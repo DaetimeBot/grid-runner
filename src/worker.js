@@ -1,0 +1,322 @@
+/* Grid Runner relay: one Worker (static game files + WebSocket entry point) and one Durable Object class (a room).
+   A room keeps the list of riders, passes each rider's presence to the others in small batches, and relays a few
+   kinds of events (derez credit, killfeed, chat, match start). It checks and limits everything it receives. */
+import { DurableObject } from 'cloudflare:workers';
+import { isBad, mask } from './filter.js';
+
+/* ---- limits. The three caps can also be set without touching code: Cloudflare dashboard, your Worker, Settings,
+   Variables and Secrets, add MAIN_CAP / PRIVATE_CAP / IP_CAP as text variables. ---- */
+const MAIN_CAP = 10;        /* riders per public arena; a full arena sends newcomers to the next one */
+const PRIVATE_CAP = 8;      /* riders per private match */
+const IP_CAP = 6;           /* connections from one network address into one room */
+const FLUSH_MS = 60;        /* presence batching interval, about 16 updates a second */
+const ALARM_MS = 15000;     /* how often the room checks for connections that went silent */
+const IDLE_MS = 45000;      /* a connection silent this long is dropped (clients ping every 12 seconds) */
+const MAX_MSG = 3000;       /* bytes */
+
+const ROOM_RE = /^(main-[1-9]|lb-[a-z0-9]{4,8})$/;
+const ID_RE = /^[a-z0-9]{4,16}$/;
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    if (url.pathname !== '/ws') return new Response('Not found', { status: 404 });
+    if (request.headers.get('Upgrade') !== 'websocket') return new Response('Expected a WebSocket', { status: 426 });
+    const origin = request.headers.get('Origin');
+    if (origin && !originOk(origin, url, env)) return new Response('Forbidden', { status: 403 });
+    const room = (url.searchParams.get('r') || 'main-1').toLowerCase();
+    if (!ROOM_RE.test(room)) return new Response('Bad room', { status: 400 });
+    const stub = env.ARENA.get(env.ARENA.idFromName(room));
+    const headers = new Headers(request.headers);
+    headers.set('X-Room', room);
+    headers.set('X-Client-IP', request.headers.get('CF-Connecting-IP') || 'unknown');
+    return stub.fetch(new Request(request, { headers }));
+  },
+};
+
+function originOk(origin, url, env) {
+  try {
+    const o = new URL(origin);
+    if (o.host === url.host) return true;
+    const extra = String(env.ALLOWED_ORIGINS || '').split(',').map((x) => x.trim()).filter(Boolean);
+    return extra.includes(o.origin) || extra.includes(o.host);
+  } catch (e) {
+    return false;
+  }
+}
+
+/* ---- small helpers ---- */
+const now = () => Date.now();
+const num = (v, lo, hi, d = 0) => (typeof v === 'number' && Number.isFinite(v) ? Math.max(lo, Math.min(hi, v)) : d);
+const int = (v, lo, hi, d = 0) => Math.round(num(v, lo, hi, d));
+const flag = (v) => (v ? 1 : 0);
+function cleanName(s) {
+  if (typeof s !== 'string') return '';
+  const t = s.replace(/[^\p{L}\p{N} _.-]/gu, '').trim().slice(0, 16);
+  return isBad(t) ? '' : t;
+}
+function cleanChat(s) {
+  if (typeof s !== 'string') return '';
+  const t = s.replace(/[\u0000-\u001f\u007f-\u009f​-‏‪-‮⁦-⁩]/g, '').replace(/\s+/g, ' ').trim().slice(0, 100);
+  return mask(t);
+}
+const envInt = (v, d) => { const n = parseInt(v, 10); return Number.isFinite(n) && n > 0 ? Math.min(n, 100) : d; };
+const tag = (s) => (typeof s === 'string' && ID_RE.test(s) ? s : null);
+const pf = (v) => (v === 'm' || v === 'd' ? v : '');
+
+/* presence: only known keys, only sane values */
+function cleanPresence(d) {
+  const o = {};
+  if (!d || typeof d !== 'object' || Array.isArray(d)) return o;
+  if ('me' in d) {
+    const a = d.me;
+    if (Array.isArray(a) && a.length >= 6 && a.length <= 8) {
+      o.me = [num(a[0], -1500, 1500), num(a[1], -1500, 1500), num(a[2], -100, 100), num(a[3], 0, 500), flag(a[4]), int(a[5], 0, 100000), int(a[6], 0, 10000)];
+    } else o.me = 0;
+  }
+  if ('ai' in d) {
+    const a = d.ai;
+    o.ai = Array.isArray(a) && a.length <= 28 ? a.map((v) => num(v, -5000, 5000)) : 0;
+  }
+  if ('col' in d) o.col = int(d.col, 0, 0xffffff);
+  if ('nm' in d) o.nm = cleanName(d.nm);
+  if ('hp' in d) o.hp = flag(d.hp);
+  if ('pf' in d) o.pf = pf(d.pf);
+  if ('hs' in d) o.hs = flag(d.hs);
+  if ('rd' in d) o.rd = flag(d.rd);
+  if ('pl' in d) o.pl = flag(d.pl);
+  if ('cfg' in d && Array.isArray(d.cfg) && d.cfg.length >= 2) o.cfg = [int(d.cfg[0], 0, 4), int(d.cfg[1], 0, 2)];
+  return o;
+}
+
+/* events: only the four the game uses, each reduced to the fields it reads */
+function cleanEvent(k, d, room, peers) {
+  if (!d || typeof d !== 'object') return null;
+  if (k === 'derez') {
+    const to = tag(d.to);
+    if (!to || !peers.has(to)) return null;
+    return { to, n: cleanName(d.n) || 'a rider' };
+  }
+  if (k === 'kf') {
+    const t = d.t === 'k' || d.t === 'self' ? d.t : 'wall';
+    const o = { t, v: cleanName(d.v) || 'Rider', vc: int(d.vc, 0, 0xffffff), vp: tag(d.vp) };
+    if (pf(d.vd)) o.vd = d.vd;
+    if (t === 'k') {
+      o.k = cleanName(d.k) || 'Rider';
+      o.kc = int(d.kc, 0, 0xffffff);
+      o.kp = tag(d.kp);
+      if (pf(d.kd)) o.kd = d.kd;
+    }
+    return o;
+  }
+  if (k === 'chat') {
+    const t = cleanChat(d.t);
+    return t ? { t } : null;
+  }
+  if (k === 'go') {
+    if (!room.startsWith('lb-')) return null;
+    const code = room.slice(3).toUpperCase();
+    if (d.c !== code) return null;
+    const g = Array.isArray(d.g) && d.g.length >= 2 ? [int(d.g[0], 0, 4), int(d.g[1], 0, 2)] : [0, 1];
+    return { c: code, g };
+  }
+  return null;
+}
+
+/* token bucket */
+function bucket(cap, perSec) {
+  return { tok: cap, cap, rate: perSec, t: now() };
+}
+function take(b) {
+  const t = now();
+  b.tok = Math.min(b.cap, b.tok + ((t - b.t) / 1000) * b.rate);
+  b.t = t;
+  if (b.tok < 1) return false;
+  b.tok -= 1;
+  return true;
+}
+
+export class Arena extends DurableObject {
+  constructor(ctx, env) {
+    super(ctx, env);
+    this.live = new Map(); /* WebSocket -> in-memory state (rebuilt from attachments after hibernation) */
+    this.dirty = new Map(); /* peer id -> merged presence patch waiting for the next batch */
+    this.flushT = null;
+    this.banned = new Map(); /* ip -> until */
+  }
+
+  /* state for a socket; after the object wakes from hibernation it is rebuilt from the saved attachment */
+  st(ws) {
+    let s = this.live.get(ws);
+    if (!s) {
+      const a = ws.deserializeAttachment() || {};
+      s = { id: a.id || null, ip: a.ip || '', by: a.by || '', room: a.room || '', pres: a.pres || {}, hello: !!a.hello, seen: now(), born: now(), attT: 0,
+        pb: bucket(40, 25), eb: bucket(14, 6), cb: bucket(4, 0.8), viol: 0, violT: now() };
+      this.live.set(ws, s);
+    }
+    return s;
+  }
+  save(ws, s, force) {
+    const t = now();
+    if (!force && t - s.attT < 1000) return;
+    s.attT = t;
+    const { me, ai, ...keep } = s.pres;
+    try { ws.serializeAttachment({ id: s.id, ip: s.ip, by: s.by, room: s.room, pres: keep, hello: s.hello }); } catch (e) {}
+  }
+  sockets() {
+    return this.ctx.getWebSockets();
+  }
+  byId(id) {
+    for (const ws of this.sockets()) if (this.st(ws).id === id) return ws;
+    return null;
+  }
+  peerMap() {
+    const m = new Map();
+    for (const ws of this.sockets()) { const s = this.st(ws); if (s.id && s.hello) m.set(s.id, s); }
+    return m;
+  }
+  send(ws, obj) {
+    try { ws.send(typeof obj === 'string' ? obj : JSON.stringify(obj)); } catch (e) {}
+  }
+  broadcast(obj, except) {
+    const str = typeof obj === 'string' ? obj : JSON.stringify(obj);
+    for (const ws of this.sockets()) if (ws !== except) this.send(ws, str);
+  }
+
+  async fetch(request) {
+    const room = request.headers.get('X-Room') || 'main-1';
+    const ip = request.headers.get('X-Client-IP') || 'unknown';
+    const cap = room.startsWith('main') ? envInt(this.env.MAIN_CAP, MAIN_CAP) : envInt(this.env.PRIVATE_CAP, PRIVATE_CAP);
+    const ipCap = envInt(this.env.IP_CAP, IP_CAP);
+    const pair = new WebSocketPair();
+    const [client, server] = Object.values(pair);
+    this.ctx.acceptWebSocket(server);
+    const existing = this.sockets().filter((w) => w !== server && !this.st(w).rej);
+    const ban = this.banned.get(ip);
+    let sameIp = 0;
+    for (const w of existing) if (this.st(w).ip === ip) sameIp++;
+    const s = this.st(server);
+    s.ip = ip;
+    s.room = room;
+    this.save(server, s, true);
+    /* the "x" message carries the reason too, because a close sent before the connection finishes opening can lose its code */
+    const refuse = (c, why) => { s.rej = true; this.send(server, { t: 'x', c }); try { server.close(c, why); } catch (e) {} };
+    if (ban && ban > now()) refuse(4003, 'slow down');
+    else if (existing.length >= cap) refuse(4001, 'full');
+    else if (sameIp >= ipCap) refuse(4002, 'busy');
+    else await this.armAlarm();
+    return new Response(null, { status: 101, webSocket: client });
+  }
+
+  async armAlarm() {
+    const cur = await this.ctx.storage.getAlarm();
+    if (cur == null) await this.ctx.storage.setAlarm(now() + ALARM_MS);
+  }
+  async alarm() {
+    const t = now();
+    let n = 0;
+    for (const ws of this.sockets()) {
+      const s = this.st(ws);
+      if (s.rej || t - s.seen > IDLE_MS || (!s.hello && t - s.born > 20000)) { try { ws.close(4000, 'idle'); } catch (e) {} this.drop(ws); continue; }
+      n++;
+    }
+    for (const [ip, until] of this.banned) if (until < t) this.banned.delete(ip);
+    if (n > 0) await this.ctx.storage.setAlarm(t + ALARM_MS);
+  }
+
+  drop(ws) {
+    const s = this.live.get(ws) || this.st(ws);
+    this.live.delete(ws);
+    if (s.id && s.hello) {
+      this.dirty.delete(s.id);
+      this.broadcast({ t: 'l', id: s.id }, ws);
+    }
+  }
+  webSocketClose(ws) { this.drop(ws); }
+  webSocketError(ws) { this.drop(ws); }
+
+  strike(ws, s, n = 1) {
+    const t = now();
+    if (t - s.violT > 10000) { s.viol = 0; s.violT = t; }
+    s.viol += n;
+    if (s.viol > 250) {
+      this.banned.set(s.ip, t + 120000);
+      try { ws.close(4003, 'slow down'); } catch (e) {}
+      this.drop(ws);
+    }
+  }
+
+  async webSocketMessage(ws, msg) {
+    const s = this.st(ws);
+    s.seen = now();
+    if (typeof msg !== 'string') return;
+    if (msg.length > MAX_MSG) { try { ws.close(1009, 'too big'); } catch (e) {} this.drop(ws); return; }
+    let m;
+    try { m = JSON.parse(msg); } catch (e) { this.strike(ws, s, 5); return; }
+    if (!m || typeof m !== 'object') return;
+    switch (m.t) {
+      case 'k': this.send(ws, '{"t":"k"}'); return;
+      case 'h': return this.hello(ws, s, m);
+      case 'p': {
+        if (!s.hello) return;
+        if (!take(s.pb)) { this.strike(ws, s); return; }
+        const patch = cleanPresence(m.d);
+        if (!Object.keys(patch).length) return;
+        Object.assign(s.pres, patch);
+        this.dirty.set(s.id, Object.assign(this.dirty.get(s.id) || {}, patch));
+        this.save(ws, s, false);
+        this.scheduleFlush();
+        return;
+      }
+      case 'e': {
+        if (!s.hello) return;
+        if (!take(s.eb) || (m.k === 'chat' && !take(s.cb))) { this.strike(ws, s, 2); return; }
+        const d = cleanEvent(m.k, m.d, s.room, this.peerMap());
+        if (!d) return;
+        this.broadcast({ t: 'e', k: m.k, d, f: s.id }, ws);
+        return;
+      }
+      default: return;
+    }
+  }
+
+  hello(ws, s, m) {
+    if (s.hello) return;
+    const peers = this.peerMap();
+    s.id = newId(peers);
+    s.by = typeof m.u === 'string' ? m.u.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 40) : '';
+    s.pres = cleanPresence(m.p);
+    s.hello = true;
+    this.save(ws, s, true);
+    const list = [];
+    for (const [id, p] of peers) list.push({ id, by: p.by, p: p.pres });
+    this.send(ws, { t: 'w', id: s.id, peers: list });
+    this.broadcast({ t: 'j', id: s.id, by: s.by, p: s.pres }, ws);
+  }
+
+  scheduleFlush() {
+    if (this.flushT) return;
+    this.flushT = setTimeout(() => this.flush(), FLUSH_MS);
+  }
+  flush() {
+    this.flushT = null;
+    if (!this.dirty.size) return;
+    const frags = [];
+    for (const [id, patch] of this.dirty) frags.push([id, JSON.stringify([id, patch])]);
+    this.dirty.clear();
+    for (const ws of this.sockets()) {
+      const s = this.st(ws);
+      if (!s.hello) continue;
+      const mine = frags.filter((f) => f[0] !== s.id).map((f) => f[1]);
+      if (mine.length) this.send(ws, '{"t":"u","u":[' + mine.join(',') + ']}');
+    }
+  }
+}
+
+function newId(taken) {
+  for (;;) {
+    const b = crypto.getRandomValues(new Uint8Array(6));
+    const id = Array.from(b, (x) => (x % 36).toString(36)).join('');
+    if (!taken.has(id)) return id;
+  }
+}

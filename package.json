@@ -1,0 +1,16 @@
+{
+  "name": "grid-runner",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Grid Runner: single-file Three.js light-wall game with a Cloudflare Worker relay for live multiplayer.",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "dev": "node scripts/build.mjs && wrangler dev",
+    "deploy": "node scripts/build.mjs && wrangler deploy",
+    "test": "node test/relay.mjs"
+  },
+  "devDependencies": {
+    "wrangler": "^4.171.0"
+  }
+}

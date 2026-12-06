@@ -1,0 +1,211 @@
+/* Relay protocol tests. Start the site first (npm run dev, or wrangler dev --port 8799), then:
+     BASE=ws://localhost:8799 node test/relay.mjs
+   Needs Node 22 or newer (built-in WebSocket). Add SLOW=1 to also test waking from sleep (takes about 25 seconds). */
+const BASE = process.env.BASE || 'ws://localhost:8799';
+let fails = 0, passes = 0;
+const ok = (c, m, x) => { if (c) { passes++; console.log('  ok  ', m); } else { fails++; console.log('  FAIL', m, x === undefined ? '' : JSON.stringify(x)); } };
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const rnd = () => Math.random().toString(36).slice(2, 8);
+
+class C {
+  constructor(room, ip) {
+    this.msgs = [];
+    this.closed = null;
+    this.ws = new WebSocket(`${BASE}/ws?r=${room}`, ip ? { headers: { 'CF-Connecting-IP': ip } } : undefined);
+    this.opened = new Promise((res) => { this.ws.onopen = () => res(true); this.ws.onerror = () => res(false); });
+    this.ws.onmessage = (e) => { try { this.msgs.push(JSON.parse(e.data)); } catch (x) {} };
+    this.ws.onclose = (e) => { this.closed = e.code; };
+  }
+  send(o) { this.ws.send(typeof o === 'string' ? o : JSON.stringify(o)); }
+  async wait(pred, ms = 2000) {
+    const t0 = Date.now();
+    for (;;) {
+      const m = this.msgs.find(pred);
+      if (m) return m;
+      if (Date.now() - t0 > ms) return null;
+      await sleep(15);
+    }
+  }
+  async hello(p, u) {
+    await this.opened;
+    this.send({ t: 'h', u: u || 'u' + rnd(), p: p || { nm: 'Rider', col: 0x19e6ff, me: [0, 0, 0, 74, 1, 0, 0] } });
+    const w = await this.wait((m) => m.t === 'w');
+    this.id = w && w.id;
+    return w;
+  }
+  close() { try { this.ws.close(); } catch (e) {} }
+}
+
+const room = 'main-' + (1 + Math.floor(Math.random() * 8)); /* a random arena so reruns start empty */
+console.log('arena', room);
+
+(async () => {
+  /* ---- basics ---- */
+  const a = new C(room), b = new C(room);
+  const wa = await a.hello({ nm: 'Alice', col: 0x57ff7a, me: [1, 2, 0.5, 74, 1, 3, 1], hp: 1, pf: 'd' }, 'alicealice');
+  ok(wa && wa.t === 'w' && wa.id && wa.peers.length === 0, 'first rider gets a welcome with no peers', wa);
+  const wb = await b.hello({ nm: 'Bob', col: 0xff4d4d, me: [5, 6, 1, 74, 1, 0, 0] }, 'bobbobbob');
+  ok(wb && wb.peers.length === 1 && wb.peers[0].id === a.id && wb.peers[0].p.nm === 'Alice' && wb.peers[0].p.me[0] === 1 && wb.peers[0].by === 'alicealice', 'second rider is told about the first (name, position, id)', wb);
+  const ja = await a.wait((m) => m.t === 'j' && m.id === b.id);
+  ok(ja && ja.p.nm === 'Bob', 'first rider is told when the second joins', ja);
+
+  /* ---- presence ---- */
+  a.msgs.length = 0; b.msgs.length = 0;
+  a.send({ t: 'p', d: { me: [10, 20, 1, 80, 1, 4, 2], ai: [1, 2, 3, 4, 5, 6, 7] } });
+  const ub = await b.wait((m) => m.t === 'u');
+  ok(ub && ub.u[0][0] === a.id && ub.u[0][1].me[0] === 10 && ub.u[0][1].ai.length === 7, 'presence reaches the other rider', ub);
+  await sleep(150);
+  ok(!a.msgs.some((m) => m.t === 'u'), 'you do not receive your own presence');
+  /* batching: many quick updates become few messages carrying the newest values */
+  b.msgs.length = 0;
+  for (let i = 0; i < 20; i++) a.send({ t: 'p', d: { me: [i, i, 0, 70, 1, 0, 0] } });
+  await sleep(300);
+  const ups = b.msgs.filter((m) => m.t === 'u');
+  const last = ups[ups.length - 1];
+  ok(ups.length >= 1 && ups.length <= 8 && last.u[0][1].me[0] === 19, '20 quick updates arrive as a few batches ending on the newest', { batches: ups.length, last: last && last.u[0][1].me });
+  /* values are clamped / cleaned */
+  b.msgs.length = 0;
+  a.send({ t: 'p', d: { me: [1e9, -1e9, 'x', 999999, 1, 9999999, -5], col: -3, hs: 'yes', nm: 'fuck', evil: 'x', pf: 'zzz' } });
+  const cl = await b.wait((m) => m.t === 'u');
+  const pc = cl && cl.u[0][1];
+  ok(pc && pc.me[0] === 1500 && pc.me[1] === -1500 && pc.me[2] === 0 && pc.me[3] === 500 && pc.me[5] === 100000 && pc.me[6] === 0 && pc.col === 0 && pc.hs === 1 && pc.nm === '' && pc.pf === '' && !('evil' in pc), 'out-of-range values are clamped, bad names blanked, unknown keys dropped', pc);
+
+  /* ---- events ---- */
+  b.msgs.length = 0;
+  a.send({ t: 'e', k: 'derez', d: { to: b.id, n: 'Alice' } });
+  const dz = await b.wait((m) => m.t === 'e' && m.k === 'derez');
+  ok(dz && dz.d.to === b.id && dz.d.n === 'Alice' && dz.f === a.id, 'derez credit reaches the rider it names', dz);
+  b.msgs.length = 0;
+  a.send({ t: 'e', k: 'derez', d: { to: 'zzzzzz', n: 'Alice' } });
+  await sleep(200);
+  ok(!b.msgs.some((m) => m.k === 'derez'), 'derez for someone who is not here is dropped');
+  a.send({ t: 'e', k: 'chat', d: { t: 'gg  well\u0000 played‮' } });
+  const ch = await b.wait((m) => m.k === 'chat');
+  ok(ch && ch.d.t === 'gg well played', 'chat text is cleaned (control characters, spacing)', ch);
+  await sleep(1300);
+  a.send({ t: 'e', k: 'chat', d: { t: 'you fucking noob, shit' } });
+  const ch2 = await b.wait((m) => m.k === 'chat' && m.d.t !== 'gg well played');
+  ok(ch2 && !/fuck|shit/i.test(ch2.d.t) && /noob/.test(ch2.d.t), 'chat filter masks the bad words and keeps the rest', ch2);
+  await sleep(1300);
+  a.send({ t: 'e', k: 'chat', d: { t: 'x'.repeat(400) } });
+  const ch3 = await b.wait((m) => m.k === 'chat' && m.d.t.startsWith('xxx'));
+  ok(ch3 && ch3.d.t.length === 100, 'chat is cut to 100 characters', ch3 && ch3.d.t.length);
+  b.msgs.length = 0;
+  a.send({ t: 'e', k: 'kf', d: { t: 'k', v: 'Alice', vc: 255, vp: a.id, k: 'Bob', kc: 16711680, kp: b.id, vd: 'd', junk: '<script>', big: 'x'.repeat(100) } });
+  const kf = await b.wait((m) => m.k === 'kf');
+  ok(kf && kf.d.t === 'k' && kf.d.v === 'Alice' && kf.d.k === 'Bob' && !('junk' in kf.d) && !('big' in kf.d), 'killfeed events keep only the fields the game reads', kf);
+  b.msgs.length = 0;
+  a.send({ t: 'e', k: 'go', d: { c: 'ABCDE', g: [2, 1] } });
+  a.send({ t: 'e', k: 'invite', d: { to: ['x'], c: 'ABCDE' } });
+  a.send({ t: 'e', k: 'whatever', d: { x: 1 } });
+  await sleep(250);
+  ok(!b.msgs.some((m) => m.t === 'e'), 'match-start in the public arena, invites and unknown events are dropped');
+
+  /* ---- names ---- */
+  const nn = new C(room);
+  const wn = await nn.hello({ nm: 'N1gger', col: 1, me: 0 });
+  const nn2 = new C(room);
+  const wn2 = await nn2.hello({ nm: 'Nigeria', col: 1, me: 0 });
+  ok(wn && wn2 && wn2.peers.find((p) => p.id === nn.id).p.nm === '', 'a slur is removed from a name even with look-alike characters');
+  const w3 = new C(room); await w3.hello({ nm: 'Nigeria', col: 1, me: 0 });
+  ok(w3.msgs.find((m) => m.t === 'w').peers.find((p) => p.id === nn2.id).p.nm === 'Nigeria', 'an ordinary name that only contains part of a bad word is kept');
+  nn.close(); nn2.close(); w3.close();
+
+  /* ---- keepalive, leave ---- */
+  a.msgs.length = 0;
+  a.send({ t: 'k' });
+  ok(!!(await a.wait((m) => m.t === 'k')), 'keepalive is answered');
+  b.msgs.length = 0;
+  const aid = a.id;
+  a.close();
+  const lv = await b.wait((m) => m.t === 'l' && m.id === aid);
+  ok(!!lv, 'the others are told when a rider leaves');
+
+  /* ---- limits ---- */
+  const big = new C(room);
+  await big.hello();
+  big.send(JSON.stringify({ t: 'p', d: { nm: 'x'.repeat(5000) } }));
+  await sleep(300);
+  ok(big.closed === 1009, 'an oversized message closes the connection', big.closed);
+  const junk = new C(room); await junk.hello();
+  for (let i = 0; i < 30; i++) junk.send('not json ' + i);
+  await sleep(300);
+  ok(junk.closed === null, 'a little junk is tolerated');
+  junk.close();
+
+  const spam = new C(room); await spam.hello();
+  const bystander = new C(room); await bystander.hello();
+  for (let r = 0; r < 12 && spam.closed === null; r++) { for (let i = 0; i < 60; i++) { try { spam.send({ t: 'p', d: { me: [i, 0, 0, 70, 1, 0, 0] } }); } catch (e) {} } await sleep(40); }
+  await sleep(300);
+  ok(spam.closed === 4003, 'a rider who floods the relay is cut off (code 4003)', spam.closed);
+  const again = new C(room);
+  await again.opened;
+  const x = await again.wait((m) => m.t === 'x', 1500);
+  ok(x && x.c === 4003, 'and cannot come straight back in', x);
+  ok(bystander.closed === null, 'other riders are not affected by the flood');
+  const evs = new C(room); await evs.hello();
+  const recv = new C(room); await recv.hello(); recv.msgs.length = 0;
+  for (let i = 0; i < 40; i++) evs.send({ t: 'e', k: 'chat', d: { t: 'spam ' + i } });
+  await sleep(400);
+  ok(recv.msgs.filter((m) => m.k === 'chat').length <= 5, 'chat flood is limited to a few messages', recv.msgs.filter((m) => m.k === 'chat').length);
+  [b, big, bystander, again, evs, recv, spam].forEach((c) => c.close());
+
+  /* ---- private matches ---- */
+  const code = 'K7M2Q';
+  const p1 = new C('lb-k7m2q'), p2 = new C('lb-k7m2q');
+  await p1.hello({ nm: 'Host', col: 1, hs: 1, rd: 0, pl: 0, cfg: [2, 1] });
+  await p2.hello({ nm: 'Guest', col: 2, rd: 0, pl: 0 });
+  p2.msgs.length = 0;
+  p1.send({ t: 'e', k: 'go', d: { c: code, g: [2, 1] } });
+  const go = await p2.wait((m) => m.k === 'go');
+  ok(go && go.d.c === code && go.d.g[0] === 2 && go.f === p1.id, 'match start reaches the guests of a private match', go);
+  p2.msgs.length = 0;
+  p1.send({ t: 'e', k: 'go', d: { c: 'ZZZZZ', g: [2, 1] } });
+  await sleep(200);
+  ok(!p2.msgs.some((m) => m.k === 'go'), 'a match start with the wrong code is dropped');
+  const other = new C('main-9'); await other.hello();
+  ok(!other.msgs.some((m) => m.t === 'j'), 'riders in the public arena do not see private match riders');
+  other.close(); p1.close(); p2.close();
+  const bad = new C('nope'); await bad.opened; await sleep(200);
+  ok((await bad.opened) === false && !(await bad.wait((m) => m.t === 'w', 100)), 'a made-up room name is refused');
+
+  /* ---- sleep and wake ---- */
+  if (process.env.SLOW) {
+    const s1 = new C('lb-sleep1'), s2 = new C('lb-sleep1');
+    await s1.hello({ nm: 'Sleepy', col: 3, me: [1, 1, 0, 70, 1, 0, 0] }, 'sleepyuser1');
+    await s2.hello({ nm: 'Wakey', col: 4, me: [2, 2, 0, 70, 1, 0, 0] }, 'wakeyuser22');
+    console.log('  ... waiting 22 s so the room goes to sleep');
+    await sleep(22000);
+    s2.msgs.length = 0;
+    s1.send({ t: 'p', d: { me: [9, 9, 0, 70, 1, 0, 0] } });
+    const up = await s2.wait((m) => m.t === 'u', 3000);
+    ok(up && up.u[0][0] === s1.id && up.u[0][1].me[0] === 9, 'after sleeping, the room still knows who is who');
+    s1.send({ t: 'e', k: 'derez', d: { to: s2.id, n: 'Sleepy' } });
+    ok(!!(await s2.wait((m) => m.k === 'derez', 2000)), 'after sleeping, events still reach the right rider');
+    const s3 = new C('lb-sleep1');
+    const w3b = await s3.hello({ nm: 'Third', col: 5 }, 'thirduser33');
+    ok(w3b && w3b.peers.length === 2 && w3b.peers.some((p) => p.by === 'sleepyuser1' && p.p.nm === 'Sleepy'), 'after sleeping, a newcomer sees both riders with their names', w3b && w3b.peers.map((p) => [p.id, p.by, p.p.nm]));
+    s1.close(); s2.close(); s3.close();
+  }
+
+  /* ---- arena cap and per-address cap (needs the default limits: 10 and 6; skipped when a header cannot set the address) ---- */
+  const cr = 'main-' + (1 + Math.floor(Math.random() * 8));
+  const ips = [];
+  for (let i = 0; i < 12; i++) { const c = new C(cr, '10.9.8.' + (i + 1)); ips.push(c); await c.opened; await sleep(30); }
+  await sleep(300);
+  const rej = (c) => { const m = c.msgs.find((x) => x.t === 'x'); return m ? m.c : 0; };
+  const welcomed = ips.filter((c) => !rej(c)).length;
+  const full = ips.filter((c) => rej(c) === 4001).length;
+  const sameAddr = ips.filter((c) => rej(c) === 4002).length;
+  if (sameAddr > 0) {
+    console.log('  note: the test could not set distinct addresses on this server, so the arena cap was not tested separately');
+    ok(sameAddr >= 1, 'more than the allowed connections from one address are refused (code 4002)', { welcomed, sameAddr });
+  } else {
+    ok(welcomed === 10 && full === 2, 'an arena holds 10 riders and sends the 11th and 12th to the next arena (code 4001)', { welcomed, full });
+  }
+  ips.forEach((c) => c.close());
+  await sleep(200);
+
+  console.log(`\n${fails ? 'FAILED ' + fails : 'ALL PASSED'} (${passes} ok)`);
+  process.exit(fails ? 1 : 0);
+})().catch((e) => { console.error(e); process.exit(2); });

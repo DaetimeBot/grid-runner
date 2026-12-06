@@ -1,0 +1,358 @@
+/* Grid Runner live client: gives the game the same "window.claude" room calls it uses inside Claude, but over a plain
+   WebSocket to this site's own relay (src/worker.js). Handles reconnecting, connection status and the private-match rooms.
+   The game code is not changed for this: build.mjs puts this script in front of it. */
+(function () {
+  'use strict';
+  var W = window;
+  var MIN_GAP = 66; /* presence is sent at most about 15 times a second */
+  var SHARDS = 6; /* public arenas main-1 .. main-6; a full one sends newcomers to the next */
+  var HELLO_WAIT = 7000;
+
+  function ld(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function sv(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function rand(n) {
+    var a = '', s = 'abcdefghijklmnopqrstuvwxyz0123456789';
+    try {
+      var b = crypto.getRandomValues(new Uint8Array(n));
+      for (var i = 0; i < n; i++) a += s[b[i] % 36];
+    } catch (e) { for (var j = 0; j < n; j++) a += s[Math.floor(Math.random() * 36)]; }
+    return a;
+  }
+
+  W.GR_LIVE = true;
+
+  /* who am I: a random id kept in this browser (used for "mute", not a login), and a default rider name */
+  var uid = ld('gr-uid');
+  if (!/^[a-z0-9]{8,24}$/.test(uid || '')) { uid = rand(16); sv('gr-uid', uid); }
+  if (ld('gr-name') === null) sv('gr-name', 'Rider' + (1000 + Math.floor(Math.random() * 9000)));
+
+  /* a shared link like  https://site/?m=K7M2Q  opens that private match's lobby */
+  try {
+    var q = new URLSearchParams(location.search), mc = (q.get('m') || '').toUpperCase();
+    if (/^[A-HJ-NP-Z2-9]{4,8}$/.test(mc)) sv('gr-join', mc);
+    if (q.has('m') && history.replaceState) history.replaceState(null, '', location.pathname);
+  } catch (e) {}
+
+  /* connection status, shown by the game as a dot and (when not healthy) words */
+  var NET = (W.GR_NET = { state: 'connecting', shard: 1 });
+  function setNet(st) {
+    if (NET.state === st) return;
+    NET.state = st;
+    try { W.dispatchEvent(new Event('grnet')); } catch (e) {}
+  }
+
+  function wsBase() {
+    if (W.GR_WS) return W.GR_WS;
+    return (location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws';
+  }
+  var now = function () { return Date.now(); };
+
+  function Room(name, root) {
+    this.name = name;
+    this.root = root;
+    this.h = {};
+    this.subs = new Set();
+    this.pres = {};
+    this.pend = {};
+    this.sent = {};
+    this.rem = new Map();
+    this.myId = null;
+    this.arr = [];
+    this.ws = null;
+    this.left = false;
+    this.fails = 0;
+    this.tried = 0;
+    this.everOn = false;
+    this.shard = 1;
+    this.lastSend = 0;
+    this.lastRecv = 0;
+    this.ft = 0;
+    this.rt = 0;
+    this.nq = 0;
+    this.t0 = 0;
+    this.lastPing = 0;
+    this.conns = 0;
+    this.kt = setInterval(this.tick.bind(this), 4000);
+    this.waiters = [];
+    this.kids = new Set();
+  }
+  var R = Room.prototype;
+
+  R.open = function () { return !!this.ws && this.ws.readyState === 1 && this.myId !== null; };
+  R.target = function () { return this.root ? 'main-' + this.shard : this.name; };
+
+  /* ---- what the game reads ---- */
+  R.peers = function () { return this.arr; };
+  R.rebuild = function () {
+    var a = [];
+    if (this.myId !== null) a.push({ peer: this.myId, kind: 'viewer', isMe: true, sameTab: true, by: uid, presence: this.pres });
+    this.rem.forEach(function (p) { a.push(p); });
+    this.arr = a;
+  };
+  R.notify = function () {
+    var self = this;
+    if (self.nq) return;
+    self.nq = 1;
+    Promise.resolve().then(function () {
+      self.nq = 0;
+      self.rebuild();
+      var ch = { peers: self.arr };
+      self.subs.forEach(function (fn) { try { fn(ch); } catch (e) { try { console.error(e); } catch (x) {} } });
+    });
+  };
+  R.onPeers = function (fn) {
+    var self = this;
+    self.subs.add(fn);
+    Promise.resolve().then(function () { if (self.subs.has(fn)) { try { fn({ peers: self.arr }); } catch (e) {} } });
+    return function () { self.subs.delete(fn); };
+  };
+  R.on = function (topic, fn) {
+    var set = this.h[topic] || (this.h[topic] = new Set());
+    set.add(fn);
+    return function () { set.delete(fn); };
+  };
+  R.fire = function (topic, msg) {
+    var set = this.h[topic];
+    if (!set) return;
+    set.forEach(function (fn) { try { fn(msg); } catch (e) { try { console.error(e); } catch (x) {} } });
+  };
+
+  /* ---- what the game does ---- */
+  R.presence = function (patch) {
+    if (!patch || typeof patch !== 'object') return Promise.resolve();
+    var chg = false;
+    for (var k in patch) {
+      if (k !== 'me' && k !== 'ai' && JSON.stringify(this.pres[k]) !== JSON.stringify(patch[k])) chg = true;
+      this.pres[k] = patch[k];
+      this.pend[k] = 1;
+    }
+    if (chg && this.myId !== null) this.notify();
+    this.sched();
+    return Promise.resolve();
+  };
+  R.sched = function () {
+    var self = this;
+    if (self.ft || !self.open()) return;
+    self.ft = setTimeout(function () { self.ft = 0; self.flush(); }, Math.max(0, MIN_GAP - (now() - self.lastSend)));
+  };
+  R.flush = function () {
+    if (!this.open()) return;
+    var out = {}, any = false;
+    for (var k in this.pend) {
+      var s = JSON.stringify(this.pres[k]);
+      if (s !== this.sent[k]) { out[k] = this.pres[k] === undefined ? null : this.pres[k]; this.sent[k] = s; any = true; }
+    }
+    this.pend = {};
+    if (any) this.tx({ t: 'p', d: out });
+  };
+  R.tx = function (obj) {
+    if (!this.ws || this.ws.readyState !== 1) return false;
+    try { this.ws.send(JSON.stringify(obj)); this.lastSend = now(); return true; } catch (e) { return false; }
+  };
+  R.emit = function (topic, data) {
+    var self = this;
+    if (!self.open()) return Promise.reject(new Error('offline'));
+    if (!self.tx({ t: 'e', k: topic, d: data })) return Promise.reject(new Error('offline'));
+    /* the game expects to hear its own events too (killfeed, "go") */
+    Promise.resolve().then(function () { self.fire(topic, { data: data, peer: self.myId, isMe: true, sameTab: true, by: uid }); });
+    return Promise.resolve();
+  };
+  R.join = function (name) {
+    var self = this;
+    name = String(name || '').toLowerCase();
+    if (!/^lb-[a-z0-9]{4,8}$/.test(name)) return Promise.reject(new Error('bad room'));
+    if (W.navigator && navigator.onLine === false) return Promise.reject(new Error('offline'));
+    var sub = new Room(name, false);
+    self.kids.add(sub);
+    var origLeave = sub.leave;
+    sub.leave = function () { self.kids.delete(sub); return origLeave.call(sub); };
+    sub.connect();
+    return new Promise(function (res, rej) {
+      var tm = setTimeout(function () { sub.leave(); rej(new Error('timeout')); }, HELLO_WAIT);
+      sub.waiters.push({ ok: function () { clearTimeout(tm); res(sub); }, no: function (e) { clearTimeout(tm); sub.leave(); rej(e); } });
+    });
+  };
+  R.leave = function () {
+    this.left = true;
+    clearInterval(this.kt);
+    clearTimeout(this.rt);
+    clearTimeout(this.ft);
+    this.kids.forEach(function (k) { k.leave(); });
+    var ws = this.ws;
+    this.ws = null;
+    if (ws) { ws.onopen = ws.onmessage = ws.onclose = ws.onerror = null; try { ws.close(1000); } catch (e) {} }
+    this.rem.clear();
+    this.myId = null;
+    this.subs.clear();
+    var w = this.waiters;
+    this.waiters = [];
+    w.forEach(function (x) { x.no(new Error('left')); });
+    return Promise.resolve();
+  };
+
+  /* ---- connection ---- */
+  R.connect = function () {
+    var self = this;
+    if (self.left || self.ws) return;
+    var ws;
+    try { ws = new WebSocket(wsBase() + '?r=' + encodeURIComponent(self.target())); } catch (e) { self.lost(null, 0); return; }
+    self.ws = ws;
+    self.conns++;
+    self.t0 = now();
+    ws.onopen = function () {
+      if (self.ws !== ws) return;
+      self.lastRecv = now();
+      self.sent = {};
+      var full = {};
+      for (var k in self.pres) { full[k] = self.pres[k]; self.sent[k] = JSON.stringify(self.pres[k]); }
+      self.pend = {};
+      try { ws.send(JSON.stringify({ t: 'h', u: uid, p: full })); self.lastSend = now(); } catch (e) {}
+    };
+    ws.onmessage = function (ev) { if (self.ws === ws) self.rx(ev.data); };
+    ws.onclose = function (ev) { if (self.ws === ws) self.lost(ws, ev.code); };
+    ws.onerror = function () {};
+  };
+  function mkPeer(id, by, p) { return { peer: id, kind: 'viewer', isMe: false, sameTab: false, by: by || '', presence: p || {} }; }
+  R.rx = function (data) {
+    this.lastRecv = now();
+    if (this.root && this.myId !== null && NET.state !== 'online') setNet('online'); /* hearing from the relay means the line is fine */
+    var m;
+    try { m = JSON.parse(data); } catch (e) { return; }
+    if (!m || typeof m !== 'object') return;
+    var i;
+    switch (m.t) {
+      case 'w':
+        this.myId = String(m.id);
+        this.rem.clear();
+        for (i = 0; i < (m.peers || []).length; i++) { var q = m.peers[i]; this.rem.set(q.id, mkPeer(q.id, q.by, q.p)); }
+        this.fails = 0;
+        this.tried = 0;
+        this.everOn = true;
+        if (this.root) { NET.shard = this.shard; setNet('online'); }
+        this.notify();
+        var w = this.waiters;
+        this.waiters = [];
+        w.forEach(function (x) { x.ok(); });
+        this.sched();
+        break;
+      case 'j':
+        this.rem.set(m.id, mkPeer(m.id, m.by, m.p));
+        this.notify();
+        break;
+      case 'l':
+        if (this.rem.delete(m.id)) this.notify();
+        break;
+      case 'u': {
+        var u = m.u || [], ch = false;
+        for (i = 0; i < u.length; i++) {
+          var p = this.rem.get(u[i][0]);
+          if (p && u[i][1]) { Object.assign(p.presence, u[i][1]); ch = true; }
+        }
+        if (ch) this.notify();
+        break;
+      }
+      case 'e': {
+        var f = this.rem.get(m.f);
+        this.fire(m.k, { data: m.d, peer: m.f, isMe: false, sameTab: false, by: f ? f.by : '' });
+        break;
+      }
+      case 'x': /* the relay turned this connection away (full, busy, slow down); act now, the close code may not arrive */
+        this.lost(this.ws, +m.c || 0);
+        break;
+      default: break;
+    }
+  };
+  /* the connection ended or was found dead: forget the other riders, then try again */
+  R.lost = function (ws, code) {
+    var self = this;
+    if (ws && self.ws !== ws) return;
+    var old = self.ws;
+    self.ws = null;
+    if (old) { old.onopen = old.onmessage = old.onclose = old.onerror = null; try { old.close(); } catch (e) {} }
+    clearTimeout(self.ft);
+    self.ft = 0;
+    var had = self.myId !== null || self.rem.size > 0;
+    self.myId = null;
+    self.rem.clear();
+    if (had) self.notify();
+    if (self.left) return;
+    var delay;
+    if (code === 4001) { /* arena full */
+      if (self.root) {
+        self.shard = (self.shard % SHARDS) + 1;
+        self.tried++;
+        if (self.tried >= SHARDS) { self.tried = 0; setNet('full'); delay = 5000; } else delay = 120;
+      } else { self.failWaiters(new Error('full')); self.leave(); return; }
+    } else if (code === 4002 || code === 4003) {
+      if (self.root) { setNet('busy'); delay = code === 4002 ? 15000 : 30000; } else { self.failWaiters(new Error('busy')); self.leave(); return; }
+    } else {
+      self.fails++;
+      delay = Math.min(10000, 500 * Math.pow(1.6, self.fails - 1)) * (0.75 + Math.random() * 0.5);
+      if (self.root) setNet(navigator.onLine === false || self.fails >= 4 ? 'offline' : (self.everOn ? 'reconnecting' : 'connecting'));
+    }
+    self.rt = setTimeout(function () { self.rt = 0; self.connect(); }, delay);
+  };
+  R.failWaiters = function (e) {
+    var w = this.waiters;
+    this.waiters = [];
+    w.forEach(function (x) { x.no(e); });
+  };
+  /* every few seconds: keep the line warm, and notice a line that has gone silent without closing */
+  R.tick = function () {
+    if (this.left || !this.ws) return;
+    var t = now();
+    if (this.myId !== null) {
+      /* nobody to hear from is normal (alone in the arena), so ask the relay for a reply when it has been quiet */
+      if (t - this.lastRecv > 9000 && t - this.lastPing > 9000) { this.lastPing = t; this.tx({ t: 'k' }); }
+      if (t - this.lastRecv > 22000) this.lost(this.ws, 0);
+    } else if (t - this.t0 > 10000) {
+      this.lost(this.ws, 0); /* an attempt that never finished, or an open line that never got its welcome */
+    }
+  };
+  /* the tab came back, or the network came back: reconnect now, or check the line is really alive */
+  R.wake = function () {
+    var self = this;
+    if (self.left) return;
+    self.kids.forEach(function (k) { k.wake(); });
+    if (!self.ws) {
+      clearTimeout(self.rt);
+      self.rt = 0;
+      self.fails = Math.min(self.fails, 2);
+      self.connect();
+      return;
+    }
+    if (self.open()) {
+      var ws = self.ws, t0 = now();
+      self.tx({ t: 'k' });
+      setTimeout(function () { if (self.ws === ws && self.lastRecv < t0) self.lost(ws, 0); }, 4000);
+    }
+  };
+
+  var root = new Room('main', true);
+  root.connect();
+
+  var user = {
+    me: function () { return Promise.resolve({ name: ld('gr-name') || '' }); },
+    id: function () { return Promise.resolve(uid); },
+    profiles: function () { return Promise.resolve({}); }
+  };
+  W.claude = {
+    use: function (name) {
+      if (name === 'room') return Promise.resolve(root);
+      if (name === 'user') return Promise.resolve(user);
+      return Promise.resolve(null); /* no shared database here: the game hides the global leaderboard */
+    }
+  };
+
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) root.wake(); });
+  addEventListener('online', function () { if (!root.ws) setNet('reconnecting'); root.wake(); });
+  addEventListener('offline', function () { setNet('offline'); });
+  addEventListener('pageshow', function (e) { if (e.persisted) root.wake(); });
+  /* leaving the page frees the seat at once instead of after a timeout */
+  addEventListener('pagehide', function () {
+    var all = [root];
+    root.kids.forEach(function (k) { all.push(k); });
+    all.forEach(function (r) { var ws = r.ws; if (ws) { try { ws.close(1000); } catch (e) {} } });
+  });
+  W.GR_ROOT = root; /* handy for tests and the browser console */
+})();
