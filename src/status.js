@@ -82,5 +82,5 @@ export class Status extends DurableObject {
   }
 
   /* for the tests */
-  peek() { return { text: this.text(), msg: this.get('msg') }; }
+  async peek() { return { text: this.text(), msg: !!this.get('msg'), last: this.get('last'), editT: this.get('editT'), alarm: await this.ctx.storage.getAlarm(), now: Date.now(), on: on(this.env, 'DISCORD_STATUS') }; }
 }
