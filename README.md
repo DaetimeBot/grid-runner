@@ -8,7 +8,9 @@ Grid Runner as its own website: anyone with the link can play, no sign-in. It ru
 - Connection dot on the title screen and pause menu: green Online, yellow Connecting/Reconnecting, red Offline. It reconnects by itself.
 - Voice chat ("Open Mic"): proximity voice on computers and phones. Off until a rider turns it on in Settings, where they also pick their microphone. See "Voice chat" below.
 - Safety: rider cap, per-address cap, flood limits, name and chat filter, and a per-rider Mute (Tab leaderboard or pause menu) that silences chat and voice.
-- The global leaderboard is switched off here (it only exists inside Claude). The per-game leaderboard and career stats still work.
+- Global leaderboard (kills, and longest ride) kept by the Worker, no sign-in. Scores are on the honor system, with sanity limits. See "Global leaderboard" below.
+- Join banner ("Pete joined the arena") for everyone riding, and the host can add or remove AI riders from the Menu while the game runs.
+- Settings are saved in each browser; Settings says whether the browser is actually keeping them.
 
 ## What is in this folder
 
@@ -19,10 +21,11 @@ Grid Runner as its own website: anyone with the link can play, no sign-in. It ru
 | `client/voice.js` | Proximity voice chat: microphone, direct rider-to-rider audio connections, volume and left/right by distance. |
 | `client/pwa.js` | "Install app" button and offline cache registration. |
 | `src/worker.js` | The relay (Cloudflare Worker + Durable Object). Limits and checks are at the top. |
+| `src/board.js` | The global leaderboard: the `/lb` route and the Durable Object that stores one row per browser. Limits are at the top. |
 | `src/filter.js` | Name and chat filter, used by both the page and the relay. Edit the word lists here. |
 | `scripts/build.mjs` | Builds `public/index.html` and `public/sw.js` from the game plus the pieces above. |
 | `public/` | What gets served. `index.html` and `sw.js` are generated, the rest (icons, fonts, three.js, manifest) is fixed. |
-| `wrangler.jsonc` | Cloudflare settings (Worker name, the room storage). |
+| `wrangler.jsonc` | Cloudflare settings (Worker name, the room storage, the leaderboard storage). |
 | `test/` | Automated tests (see "Testing"). |
 
 `public/index.html` is committed on purpose, so Cloudflare does not need to build anything to deploy.
@@ -119,7 +122,17 @@ To see usage: Cloudflare dashboard, **Workers & Pages**, your Worker, **Metrics*
 - Voice connection messages go only to the one rider they are for, only between riders who both have voice on, with their own size and rate limits.
 - No accounts, no personal data: a random id in each browser, and the rider name they type.
 
-What it does not do: scores and kills are trusted from each player's own game, so someone with technical skill can fake them. That is fine for a friends game; it is why there is no global leaderboard. For heavier abuse protection, Cloudflare's own rate limiting rules (dashboard, your domain, **Security**, **WAF**) can sit in front of it, but that needs a custom domain.
+What it does not do: scores and kills are trusted from each player's own game, so someone with technical skill can fake them (the global leaderboard has sanity limits, below, but it is still the honor system). For heavier abuse protection, Cloudflare's own rate limiting rules (dashboard, your domain, **Security**, **WAF**) can sit in front of it, but that needs a custom domain.
+
+## Global leaderboard
+
+Open it from the title screen (**Global leaderboard**) or the top-left button while riding. It lists the top riders by career derezzes and by longest single ride.
+
+- **How it is stored:** one row per browser in a small database inside a second Durable Object (`Board`, in `src/board.js`). Your first deploy after this update runs the extra migration by itself. Nothing to set up.
+- **No sign-in:** each browser keeps a private random key (`gr-lbk` in its storage). The public row id is a hash of it, so nobody can write someone else's row, and the key is never shown to anyone. Clearing the browser's site data starts a new row; the old one stays on the board under the old name.
+- **Honor system, with limits:** kills and longest ride only go up, and only as fast as a person could plausibly add them; a new row can bring at most 3,000 career kills and a 30-minute ride; a browser can write at most once every 8 seconds and a network address 30 times a minute; names go through the same filter as chat. Somebody determined can still drip-feed numbers. To clear a row or reset the board, open the Durable Object storage in the Cloudflare dashboard, or ask for a reset script.
+- **Cost:** a page load reads the board once, opening the board panel reads it again, and a rider's score is sent at most every 20 seconds while they are scoring. The list is cached for 15 seconds. This is small next to the live arenas.
+- **Tuning:** the numbers are constants at the top of `src/board.js`. `LB_MIN_MS` and `LB_CACHE_MS` can be set as Worker variables (the tests use short ones).
 
 ## Testing
 
@@ -131,6 +144,8 @@ npm run dev          # builds, then serves on http://localhost:8787
 ```
 
 Relay tests (Node 22 or newer, in a second terminal): `BASE=ws://localhost:8787 node test/relay.mjs` (add `SLOW=1` to also test waking from sleep).
+
+Leaderboard tests need short limits: start the site with `npx wrangler dev --port 8799 --var LB_MIN_MS:300 --var LB_CACHE_MS:0`, then `BASE=http://localhost:8799 node test/board.mjs`.
 
 Browser tests need Playwright (the voice test also needs Chromium's fake microphone, see the header of `test/voice.cjs`): `npm i -D playwright && npx playwright install chromium`, then `SITE=http://localhost:8787 node test/e2e.cjs` (three riders, reconnect, full arena, private match), `node test/pwa.cjs` (offline start, install button), `node test/mute.cjs`, `SITE=http://localhost:8787 node test/voice.cjs` and `node test/voice-group.cjs` (riders talking over fake microphones: volume by distance, left/right, mute, microphone switch, blocked microphone, dropped line).
 

@@ -4,7 +4,7 @@
   "main": "src/worker.js",
   "compatibility_date": "2025-09-01",
   "assets": { "directory": "./public", "binding": "ASSETS" },
-  "durable_objects": { "bindings": [{ "name": "ARENA", "class_name": "Arena" }] },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Arena"] }],
+  "durable_objects": { "bindings": [{ "name": "ARENA", "class_name": "Arena" }, { "name": "BOARD", "class_name": "Board" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Arena"] }, { "tag": "v2", "new_sqlite_classes": ["Board"] }],
   "observability": { "enabled": true }
 }

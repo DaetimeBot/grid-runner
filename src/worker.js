@@ -3,6 +3,8 @@
    kinds of events (derez credit, killfeed, chat, match start). It checks and limits everything it receives. */
 import { DurableObject } from 'cloudflare:workers';
 import { isBad, mask } from './filter.js';
+import { boardRoute, Board } from './board.js';
+export { Board };
 
 /* ---- limits. The three caps can also be set without touching code: Cloudflare dashboard, your Worker, Settings,
    Variables and Secrets, add MAIN_CAP / PRIVATE_CAP / IP_CAP as text variables. ---- */
@@ -22,6 +24,7 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (url.pathname === '/turn') return turn(request, url, env);
+    if (url.pathname === '/lb') return boardRoute(request, url, env, originOk);
     if (url.pathname !== '/ws') return new Response('Not found', { status: 404 });
     if (request.headers.get('Upgrade') !== 'websocket') return new Response('Expected a WebSocket', { status: 426 });
     const origin = request.headers.get('Origin');

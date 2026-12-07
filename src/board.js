@@ -1,0 +1,146 @@
+/* Global leaderboard: one Durable Object (SQLite) with one row per browser, and the /lb route that fronts it.
+
+   There is no sign-in on this site, so scores are on the honor system with sanity limits:
+     - a browser keeps a private random key; the public row id is a hash of it, so nobody else can write your row
+     - kills only go up, and only as fast as a person could plausibly derez; the longest life only as fast as time passes
+     - names go through the same filter as chat, and writes are limited per browser and per network address
+   Somebody determined can still drip-feed numbers. It is a friendly board, not an anti-cheat system. */
+import { DurableObject } from 'cloudflare:workers';
+import { isBad } from './filter.js';
+
+const TOP_EACH = 100;       /* rows sent: the top 100 by kills plus the top 100 by longest life (shared rows count once) */
+const MAX_ROWS = 1000;      /* the board never holds more than this; the lowest scores drop off */
+const MAX_KILLS = 1000000;
+const MAX_LIFE = 7200;      /* seconds, the longest single ride that is believable */
+const SEED_KILLS = 3000;    /* a first upload may bring this many career kills saved on the device before the board existed */
+const SEED_LIFE = 1800;
+const KPS = 1.5;            /* most derezzes a rider can add per second of real time, plus a small burst allowance */
+const GAP_MS = 8000;        /* least time between two writes for one browser */
+const IP_PER_MIN = 30;      /* writes per minute from one network address */
+const CACHE_MS = 15000;     /* the Worker keeps the top list this long, so many open boards cost one lookup */
+
+const ID_RE = /^[a-f0-9]{16}$/;
+const KEY_RE = /^[a-z0-9]{24,32}$/;
+const HDR = { 'Cache-Control': 'no-store', 'Content-Type': 'application/json' };
+
+const num = (v, lo, hi, d = 0) => (typeof v === 'number' && Number.isFinite(v) ? Math.max(lo, Math.min(hi, v)) : d);
+const int = (v, lo, hi, d = 0) => Math.round(num(v, lo, hi, d));
+const envInt = (v, d) => { const n = parseInt(v, 10); return Number.isFinite(n) && n >= 0 ? n : d; };
+function cleanName(s) {
+  if (typeof s !== 'string') return '';
+  const t = s.replace(/[^\p{L}\p{N} _.-]/gu, '').trim().slice(0, 16);
+  return isBad(t) ? '' : t;
+}
+
+/* the public row id: the browser's private key, hashed. The browser computes the same value to find its own row. */
+async function idOf(key) {
+  const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('gr1:' + key));
+  return [...new Uint8Array(b)].slice(0, 8).map((x) => x.toString(16).padStart(2, '0')).join('');
+}
+
+let cache = null;
+async function top(stub, env) {
+  const t = Date.now();
+  if (cache && cache.until > t) return cache.rows;
+  const rows = await stub.top();
+  cache = { rows, until: t + envInt(env.LB_CACHE_MS, CACHE_MS) };
+  return rows;
+}
+
+/* GET /lb[?me=<row id>]  ->  { rows, mine }      POST /lb  { k, kills, life, nm, c, pf }  ->  204 */
+export async function boardRoute(request, url, env, originOk) {
+  if (!env.BOARD) return new Response('Not found', { status: 404 });
+  const origin = request.headers.get('Origin');
+  if (origin && !originOk(origin, url, env)) return new Response('Forbidden', { status: 403 });
+  const stub = env.BOARD.get(env.BOARD.idFromName('global'));
+  try {
+    if (request.method === 'GET') {
+      const me = url.searchParams.get('me') || '';
+      const rows = await top(stub, env);
+      const mine = ID_RE.test(me) ? await stub.one(me) : null; /* always fresh, so a rider sees their own latest score even while the list is cached */
+      return new Response(JSON.stringify({ rows, mine }), { headers: HDR });
+    }
+    if (request.method === 'POST') {
+      const len = parseInt(request.headers.get('Content-Length') || '0', 10);
+      if (len > 1000) return new Response('Too large', { status: 413, headers: HDR });
+      const text = await request.text();
+      if (text.length > 1000) return new Response('Too large', { status: 413, headers: HDR });
+      let d = null;
+      try { d = JSON.parse(text); } catch (e) { /* falls through */ }
+      if (!d || typeof d !== 'object' || typeof d.k !== 'string' || !KEY_RE.test(d.k)) return new Response('Bad request', { status: 400, headers: HDR });
+      const v = {
+        kills: int(d.kills, 0, MAX_KILLS),
+        life: Math.round(num(d.life, 0, MAX_LIFE) * 10) / 10,
+        nm: cleanName(d.nm) || 'Rider',
+        c: int(d.c, 0, 0xffffff),
+        pf: d.pf === 'm' || d.pf === 'd' ? d.pf : '',
+      };
+      const res = await stub.put(await idOf(d.k), v, request.headers.get('CF-Connecting-IP') || 'unknown');
+      return new Response(res.ok ? null : res.code === 429 ? 'Slow down' : 'Rejected', { status: res.ok ? 204 : res.code, headers: HDR });
+    }
+    return new Response('Method not allowed', { status: 405, headers: HDR });
+  } catch (e) {
+    return new Response('Unavailable', { status: 503, headers: HDR });
+  }
+}
+
+export class Board extends DurableObject {
+  constructor(ctx, env) {
+    super(ctx, env);
+    this.sql = ctx.storage.sql;
+    this.sql.exec('CREATE TABLE IF NOT EXISTS lb (id TEXT PRIMARY KEY, kills INTEGER NOT NULL, life REAL NOT NULL, nm TEXT NOT NULL, c INTEGER NOT NULL, pf TEXT NOT NULL, t INTEGER NOT NULL)');
+    this.n = this.sql.exec('SELECT COUNT(*) AS n FROM lb').toArray()[0].n;
+    this.ips = new Map();
+    this.gap = envInt(env.LB_MIN_MS, GAP_MS);
+  }
+
+  /* the rows people see: top by kills and top by longest life */
+  top() {
+    const cols = 'id, kills, life, nm, c, pf';
+    const a = this.sql.exec(`SELECT ${cols} FROM lb WHERE kills > 0 ORDER BY kills DESC, t ASC LIMIT ?`, TOP_EACH).toArray();
+    const b = this.sql.exec(`SELECT ${cols} FROM lb WHERE life > 0 ORDER BY life DESC, t ASC LIMIT ?`, TOP_EACH).toArray();
+    const seen = new Set(), out = [];
+    for (const r of a.concat(b)) if (!seen.has(r.id)) { seen.add(r.id); out.push(r); }
+    return out;
+  }
+
+  one(id) {
+    const r = this.sql.exec('SELECT id, kills, life, nm, c, pf FROM lb WHERE id = ?', id).toArray()[0];
+    return r || null;
+  }
+
+  put(id, v, ip) {
+    const t = Date.now();
+    let b = this.ips.get(ip);
+    if (!b || t - b.t > 60000) b = { t, n: 0 };
+    b.n++;
+    this.ips.set(ip, b);
+    if (this.ips.size > 500) for (const [k, x] of this.ips) if (t - x.t > 60000) this.ips.delete(k);
+    if (b.n > IP_PER_MIN) return { ok: false, code: 429 };
+
+    const old = this.sql.exec('SELECT kills, life, t FROM lb WHERE id = ?', id).toArray()[0];
+    if (old && t - old.t < this.gap) return { ok: false, code: 429 };
+    let { kills, life } = v;
+    if (old) {
+      const dt = Math.max(1, (t - old.t) / 1000);
+      kills = Math.max(old.kills, Math.min(kills, old.kills + Math.ceil(dt * KPS) + 3));
+      life = Math.max(old.life, Math.min(life, Math.round((old.life + dt + 5) * 10) / 10));
+    } else {
+      kills = Math.min(kills, SEED_KILLS);
+      life = Math.min(life, SEED_LIFE);
+      if (kills <= 0 && life <= 0) return { ok: true };
+    }
+    this.sql.exec(
+      'INSERT INTO lb (id, kills, life, nm, c, pf, t) VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET kills = excluded.kills, life = excluded.life, nm = excluded.nm, c = excluded.c, pf = excluded.pf, t = excluded.t',
+      id, kills, life, v.nm, v.c, v.pf, t
+    );
+    if (!old) {
+      this.n++;
+      if (this.n > MAX_ROWS) {
+        this.sql.exec('DELETE FROM lb WHERE id IN (SELECT id FROM lb ORDER BY kills ASC, life ASC, t ASC LIMIT ?)', this.n - MAX_ROWS);
+        this.n = MAX_ROWS;
+      }
+    }
+    return { ok: true };
+  }
+}

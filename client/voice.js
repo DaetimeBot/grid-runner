@@ -14,7 +14,7 @@
 
   /* how far a voice carries (arena units; the arena is 900 wide), and the nearest part is full volume */
   var RANGES = [100, 180, 320];
-  var DEF = { on: 0, live: 1, mic: '', vol: 100, range: 1, ec: 1, ns: 1, ag: 1, rly: 0 };
+  var DEF = { on: 0, live: 1, mic: '', lbl: '', vol: 100, range: 1, ec: 1, ns: 1, ag: 1, rly: 0 };
   var CONNECT_MS = 15000;
 
   function ld(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
@@ -37,6 +37,7 @@
     o.vol = Math.max(0, Math.min(100, Math.round(o.vol)));
     o.range = [0, 1, 2].indexOf(o.range) >= 0 ? o.range : 1;
     o.mic = /^[\w\-+=\/.:{}@#%~ ]{0,300}$/.test(o.mic) ? o.mic : '';
+    o.lbl = String(o.lbl || '').replace(/[\u0000-\u001f\u007f]/g, '').slice(0, 120);
     return o;
   })();
   function save() { sv('gr-voice', JSON.stringify(cfg)); }
@@ -101,11 +102,20 @@
     var first = base;
     if (cfg.mic) { first = {}; for (var k in base) first[k] = base[k]; first.deviceId = { exact: cfg.mic }; }
     var tried = ask(first).catch(function (e) {
-      if (cfg.mic && classify(e) === 'nomic') { /* the saved microphone is gone: fall back to the default one */
-        cfg.mic = '';
-        save();
-        V.notice = 'Your chosen microphone was not found, so the default one is used.';
-        return ask(base);
+      if (cfg.mic && classify(e) === 'nomic') {
+        /* the saved microphone id is not there. Some browsers hand out new device ids each session, so look for the same microphone by
+           name. If it is really gone, use the default one for now but keep the choice, so it comes back when the device does. */
+        var dflt = function () { V.notice = 'Your chosen microphone was not found, so the default one is used.'; return ask(base); };
+        return V.devices().then(function (list) {
+          var m = cfg.lbl && list.filter(function (d) { return d.label === cfg.lbl && d.id !== cfg.mic; })[0];
+          if (!m) return dflt();
+          cfg.mic = m.id;
+          save();
+          var f = {};
+          for (var k in base) f[k] = base[k];
+          f.deviceId = { exact: m.id };
+          return ask(f).catch(dflt);
+        });
       }
       throw e;
     });
@@ -116,6 +126,10 @@
       mic.track = st.getAudioTracks()[0] || null;
       mic.key = micKey();
       V.err = '';
+      if (cfg.mic && mic.track && mic.track.getSettings) {
+        var cur = mic.track.getSettings().deviceId || cfg.mic;
+        V.devices().then(function (list) { var m = list.filter(function (d) { return d.id === cur; })[0]; if (m && m.label && cfg.lbl !== m.label) { cfg.lbl = m.label; save(); } });
+      }
       if (mic.track) {
         mic.track.onended = function () {
           if (mic.track && mic.track.readyState === 'ended') { release(); V.err = 'lost'; ui(); }
@@ -481,7 +495,10 @@
     save();
     if (k === 'vol' && master && ctx) master.gain.setTargetAtTime(volGain(), ctx.currentTime, 0.03);
     else if (k === 'live') { applySend(); if (cfg.live && !mic.track && need()) acquire(); }
-    else if (k === 'mic' || k === 'ec' || k === 'ns' || k === 'ag') { if (need()) { release(); acquire(); } }
+    else if (k === 'mic' || k === 'ec' || k === 'ns' || k === 'ag') {
+      if (k === 'mic') { cfg.lbl = ''; if (v) V.devices().then(function (list) { var m = list.filter(function (d) { return d.id === cfg.mic; })[0]; if (m && m.label) { cfg.lbl = m.label; save(); } }); }
+      if (need()) { release(); acquire(); }
+    }
     else if (k === 'rly') closeAll(true);
     ui();
   };

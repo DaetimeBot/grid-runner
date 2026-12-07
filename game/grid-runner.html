@@ -58,7 +58,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 .kfr .pf{margin:0 -2px 0 0}.kfr .pf svg{width:19px;height:19px}#rd .pf{margin:0 0 0 8px;gap:3px}#rd .pf svg{width:13px;height:13px}#rd .pf b{font-size:12px;color:inherit}@media (max-width:400px){.rdl{display:none}}
 #lbx,#glx,#stgx{margin-top:10px;font:800 13px Orbitron,sans-serif;color:var(--void);background:var(--cy);border:0;padding:10px 20px;border-radius:4px;cursor:pointer}
 #stk{color:var(--or);font-weight:800;text-shadow:0 0 8px var(--or)}
-#duel,#pf,#stgm{font:800 15px Orbitron,sans-serif;color:var(--cy);background:transparent;border:2px solid var(--cy);padding:12px 26px;border-radius:4px;cursor:pointer}
+#duel,#pf,#stgm,#glm{font:800 15px Orbitron,sans-serif;color:var(--cy);background:transparent;border:2px solid var(--cy);padding:12px 26px;border-radius:4px;cursor:pointer}
 #duel:focus-visible,#pf:focus-visible{outline:3px solid var(--or);outline-offset:3px}
 .diff{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;font-size:13px;color:#8fdcf0}
 .diff button{font:800 12px Orbitron,sans-serif;color:var(--cy);background:transparent;border:1px solid var(--dim);border-radius:4px;padding:8px 14px;cursor:pointer}
@@ -200,7 +200,7 @@ body.paused #hb{z-index:5}body.paused #hb button:not(#pzb):not(#mutb):not(#micb)
 .nb-connecting,.nb-reconnecting,.nb-full{color:#ffd23f}.nb-offline,.nb-busy{color:#ff8a8a}
 .nb-connecting .ndot,.nb-reconnecting .ndot,.nb-full .ndot{background:#ffd23f;box-shadow:0 0 8px #ffd23f;animation:nbp 1s infinite}.nb-offline .ndot,.nb-busy .ndot{background:#ff4d4d;box-shadow:0 0 8px #ff4d4d}
 @keyframes nbp{50%{opacity:.3}}@media (prefers-reduced-motion:reduce){.ndot{animation:none!important}}
-body.live #glbb{display:none}#pz .pzlv{color:var(--or);border-color:var(--or)}
+#pz .pzlv{color:var(--or);border-color:var(--or)}
 @media (max-width:380px){#ov{padding-top:56px}}
 </style></head><body>
 <canvas id="c"></canvas>
@@ -220,12 +220,12 @@ body.live #glbb{display:none}#pz .pzlv{color:var(--or);border-color:var(--or)}
 <div id="tag">Neon light-wall arena</div>
 <p id="intro">Ride the open grid and trap rivals behind your solid light wall. First to 30 derezzes wins the round, and walls and towers end your run too. Ride close beside a rival's wall to slipstream for a speed boost. Anyone who opens this page joins your arena, on PC or phone. Want a quieter fight? Duel Claude one on one, or start a private match with friends.</p>
 <div id="how"></div>
-<div id="btns"><button id="go">Start riding</button><button id="duel">1v1 duel vs Claude</button><button id="pf">Private match</button><button id="stgm">Settings</button></div><div id="mst"></div><button id="mutm" class="ui mutbtn"></button></div>
+<div id="btns"><button id="go">Start riding</button><button id="duel">1v1 duel vs Claude</button><button id="pf">Private match</button><button id="glm">Global leaderboard</button><button id="stgm">Settings</button></div><div id="mst"></div><button id="mutm" class="ui mutbtn"></button></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 const LIVE=!!window.GR_LIVE;/* true only in the standalone web build, where the page talks to its own relay server */
 if(LIVE)document.body.classList.add('live');
-const LBW=LIVE?'Leaderboard':'Leaderboards',BW=LIVE?'button':'buttons';
+const LBW='Leaderboards',BW='buttons';
 const VCX=LIVE&&window.GR_VOICE?window.GR_VOICE:null,VC=VCX&&VCX.supported?VCX:null;/* proximity voice chat: standalone build only */
 const vcDir=VC?new THREE.Vector3():null;
 const T=THREE,cv=document.getElementById('c');
@@ -244,6 +244,10 @@ const GFX=(()=>{let o={},has=false;try{const r=localStorage.getItem('gr-gfx');if
  return{cap:has&&[0,30,60,120,144].includes(o.cap)?o.cap:d.cap,q:has&&[0,1,2,3,4].includes(+o.q)?+o.q:d.q,fps:has?!!o.fps:d.fps}})();
 const SET=(()=>{let o={};try{o=JSON.parse(localStorage.getItem('gr-set'))||{}}catch(e){}
  return{cam:[0,1,2].includes(o.cam)?o.cam:1,fov:Number.isFinite(o.fov)?Math.max(80,Math.min(120,Math.round(o.fov/5)*5)):100,mm:[0,1,2].includes(o.mm)?o.mm:(o.mm===false?0:1),tips:o.tips!==false,vib:o.vib!==false,lb:o.lb!==false}})(),CAMM=[[.72,.8],[1,1],[1.4,1.3]];
+/* saved settings: notice when this browser will not keep them, and ask it to keep this site's data instead of clearing it when space runs low */
+const STO={ok:true};
+try{const k='gr-probe',v=String(Math.random());localStorage.setItem(k,v);STO.ok=localStorage.getItem(k)===v;localStorage.removeItem(k)}catch(e){STO.ok=false}
+try{if(STO.ok&&navigator.storage&&navigator.storage.persist&&!/Firefox/i.test(navigator.userAgent))navigator.storage.persisted().then(p=>{if(!p)navigator.storage.persist().catch(()=>{})}).catch(()=>{})}catch(e){}
 const fpsEl=document.getElementById('fps');let autoK=IS_MOBILE?.8:1;const QM=[.6,.8,1,1.5],prFor=()=>Math.max(.5,Math.min(3,Math.min(window.devicePixelRatio||1,2)*(GFX.q===4?autoK:QM[GFX.q])));
 const R=new T.WebGLRenderer({canvas:cv,antialias:!IS_MOBILE,stencil:false,powerPreference:'high-performance'});R.setPixelRatio(prFor());
 const S=new T.Scene();S.background=new T.Color(0x02060d);S.fog=new T.Fog(0x02060d,70,430);
@@ -719,7 +723,7 @@ function careerSave(){if(!gDirty)return;gDirty=false;sv('gr-career',JSON.stringi
 if(LIVE){try{const o=JSON.parse(ld('gr-career')||'{}');gKills=Math.max(0,+o.k||0);gBest=Math.max(0,+o.b||0)}catch(e){}setInterval(careerSave,5000)}
 addEventListener('visibilitychange',()=>{if(document.hidden){gFlush();if(LIVE)careerSave()}});
 function gRender(){const el=$('glr');if(!el||$('glb').style.display!=='block')return;el.textContent='';
- if(gState==='off'){el.textContent='The global leaderboard is not available here.';return}
+ if(gState==='off'){el.textContent=LIVE?'Cannot reach the global leaderboard right now. Try again in a moment.':'The global leaderboard is not available here.';return}
  if(!gRows.length){el.textContent=gState==='ok'?'No scores yet. Derez a rider or bot to get on the board.':(gState==='slow'?'Cannot reach the leaderboard yet.':'Loading...');return}
  const key=gTab,rs=gRows.filter(r=>(+r[key]||0)>0).sort((a,b)=>(+b[key]||0)-(+a[key]||0));
  if(!rs.length){el.textContent='No scores yet.';return}
@@ -729,15 +733,17 @@ function gRender(){const el=$('glr');if(!el||$('glb').style.display!=='block')re
   a.append((rs.indexOf(r)+1)+'. ');const ic=pfIcon(r.pf);if(ic)a.append(ic);a.append(clean(r.nm)||names.get(r.id)||'Rider');b.textContent=key==='life'?fmtT(r.life):String(r.kills|0);
   d.append(a,b);el.append(d);
   if(!clean(r.nm)&&!names.has(r.id)&&userCap&&userCap.profiles){names.set(r.id,'');userCap.profiles([r.id]).then(m=>{const q=m&&m[r.id];names.set(r.id,(q&&q.name)||'Rider');gRender()}).catch(()=>names.set(r.id,'Rider'))}})}
-function showG(on){$('glb').style.display=on?'block':'none';if(on)gRender()}
-$('glbb').onclick=()=>showG($('glb').style.display!=='block');$('glx').onclick=()=>showG(false);
+let gPoll=0;
+function showG(on){$('glb').style.display=on?'block':'none';clearInterval(gPoll);if(on){gRender();if(window.GR_LB){GR_LB.refresh();gPoll=setInterval(()=>GR_LB.refresh(),20000)}}}
+$('glbb').onclick=()=>showG($('glb').style.display!=='block');$('glx').onclick=()=>showG(false);$('glm').onclick=()=>showG(true);
 document.querySelectorAll('#glb .tabs button').forEach(b=>b.onclick=()=>{gTab=b.dataset.t;
  document.querySelectorAll('#glb .tabs button').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b)});gRender()});
+if(LIVE)$('glb').querySelector('p').textContent='Human riders only. Kills are career derezzes; game time is your longest single life. Scores are saved per browser with no sign-in, so this board runs on the honor system.';
 (async()=>{try{if(!window.claude){gState='off';return}
  const u=await claude.use('user'),d=await claude.use('db');if(!u||!d){gState='off';return}
  gMe=await u.id();if(!gMe){gState='off';return}
  gDoc=d.doc('lb/'+gMe);
- const s=await gDoc.get();if(s.exists){const v=s.data()||{};gKills=Math.max(gKills,+v.kills||0);gBest=Math.max(gBest,+v.life||0);if(v.pf!==PF)gDirty=true;mstUpdate()}
+ const s=await gDoc.get();if(s.exists){const v=s.data()||{};gKills=Math.max(gKills,+v.kills||0);gBest=Math.max(gBest,+v.life||0);if(v.pf!==PF||gKills>(+v.kills||0)||gBest>(+v.life||0))gDirty=true;mstUpdate()}
  const t=setTimeout(()=>{if(gState==='loading'){gState='slow';gRender()}},10000);
  d.collection('lb').limit(300).onSnapshot(sn=>{clearTimeout(t);gState='ok';gRows=sn.docs.map(x=>Object.assign({id:x.id},x.data()));gRender()},()=>{clearTimeout(t);gState='off';gRender()})
 }catch(e){gState='off'}})();
@@ -946,7 +952,7 @@ function voiceSet(L,row,oo){const c=VCX.cfg;L.append(mkEl('h2','sub','Voice chat
  if(!c.on)return;
  L.append(row('Microphone',[['Live',1],['Muted',0]],c.live,v=>{VCX.set('live',v);micBtn();renderSet()}));
  const d=mkEl('div','sr'),sel=document.createElement('select');sel.setAttribute('aria-label','Microphone device');sel.id='vsel';sel.append(new Option('Default microphone',''));
- VCX.devices().then(l=>{l.forEach(x=>sel.append(new Option(x.label,x.id)));sel.value=l.some(x=>x.id===c.mic)?c.mic:''});
+ VCX.devices().then(l=>{l.forEach(x=>sel.append(new Option(x.label,x.id)));const m=l.find(x=>x.id===c.mic)||(c.lbl&&l.find(x=>x.label===c.lbl));sel.value=m?m.id:''});
  sel.onchange=()=>VCX.set('mic',sel.value);d.append(mkEl('span','sl','Mic device'),sel);L.append(d);
  const m=mkEl('div','sr'),mt=mkEl('div','vmt'),fl=mkEl('i');fl.id='vlev';mt.append(fl);mt.setAttribute('role','img');mt.setAttribute('aria-label','Microphone level');m.append(mkEl('span','sl','Mic level'),mt);L.append(m);
  const er=VCX.errText()||VCX.notice;if(er){const n=mkEl('p','vnote',er);n.setAttribute('role','status');L.append(n)}
@@ -983,6 +989,7 @@ function renderSet(){const L=$('stg'),a=document.activeElement,grp=a&&a.parentNo
   mkEl('div','sg','Render quality'),seg('Render quality',[['Auto',4],['Low',0],['Medium',1],['High',2],['Ultra',3]],GFX.q,v=>set('q',v)),
   mkEl('p','',GFX.q===4?'Auto lowers the sharpness a little whenever your frame rate drops and raises it again when there is room. Now at '+Math.round(autoK*100)+'%.':'Low and Medium take load off a weaker device. Ultra needs a strong graphics card. Auto adjusts for you.'),
   row('FPS counter',oo,GFX.fps?1:0,v=>set('fps',!!v)));
+ const sn=mkEl('p','',STO.ok?'Your settings are saved on this device, in this browser.':'This browser is not keeping saved settings (a private window, or site data is blocked or cleared). Your choices will reset next time you open the game.');if(!STO.ok)sn.style.color='#ff7a18';L.append(sn);
  const x=mkEl('button','','Close');x.id='stgx';x.type='button';x.onclick=()=>showSet(false);L.append(x);
  if(grp){const g=L.querySelector('[aria-label="'+grp+'"]');if(g&&g.children[idx])g.children[idx].focus()}}
 function showSet(on){kCap=null;kMsg='';$('stg').style.display=on?'block':'none';if(VC)VC.preview(!!on);if(on)renderSet()}

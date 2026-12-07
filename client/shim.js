@@ -331,6 +331,97 @@
   var root = new Room('main', true);
   root.connect();
 
+  /* ---- global leaderboard ----
+     Scores live in this site's Worker (/lb). The game uses the same calls it uses inside Claude (one document per rider, one list of
+     all of them); here they go over plain fetch. No sign-in: a private random key stays in this browser, and the public row id is a
+     hash of it, so nobody can write your row but you. Writes are batched (one per 20 seconds at most). */
+  var lbKey = ld('gr-lbk');
+  if (!/^[a-z0-9]{24,32}$/.test(lbKey || '')) { lbKey = rand(32); sv('gr-lbk', lbKey); }
+  var lbIdP = null;
+  function lbId() {
+    if (!lbIdP) {
+      lbIdP = (W.crypto && crypto.subtle && W.TextEncoder ? crypto.subtle.digest('SHA-256', new TextEncoder().encode('gr1:' + lbKey)) : Promise.reject(new Error('no crypto')))
+        .then(function (b) { var a = new Uint8Array(b), h = ''; for (var i = 0; i < 8; i++) h += (a[i] < 16 ? '0' : '') + a[i].toString(16); return h; });
+    }
+    return lbIdP;
+  }
+  var LB = { subs: [], last: 0, busy: null, pend: null, lastPost: 0, timer: 0, rows: [], mine: null };
+  function lbDoc(id, row) { var o = {}; for (var k in row) if (k !== 'id') o[k] = row[k]; return { id: id, data: function () { return o; } }; }
+  function lbFetch() {
+    if (LB.busy) return LB.busy;
+    var p = lbId().then(function (me) {
+      return fetch('/lb?me=' + me, { cache: 'no-store' })
+        .then(function (r) { if (!r.ok) throw new Error('lb ' + r.status); return r.json(); })
+        .then(function (j) {
+          var rows = (j && Array.isArray(j.rows) ? j.rows : []).filter(function (r) { return r.id !== me; }).slice(0, 400);
+          if (j && j.mine) rows.push(j.mine); /* the server's copy of my row is always the latest */
+          /* my own row carries my id, so the game can highlight it */
+          LB.rows = rows.map(function (r) { return lbDoc(r.id === me ? uid : r.id, r); });
+          LB.mine = j && j.mine ? lbDoc(uid, j.mine) : null;
+          LB.last = now();
+        });
+    });
+    LB.busy = p;
+    var done = function () { if (LB.busy === p) LB.busy = null; };
+    p.then(done, done);
+    return p;
+  }
+  function lbTell(ok) {
+    LB.subs.slice().forEach(function (s) { try { if (ok) s.ok({ docs: LB.rows }); else if (s.bad) s.bad(new Error('offline')); } catch (e) {} });
+  }
+  function lbRefresh() {
+    if (!LB.subs.length || now() - LB.last < 5000) return;
+    lbFetch().then(function () { lbTell(true); }, function () { lbTell(false); });
+  }
+  function lbSend(keep) {
+    var v = LB.pend;
+    if (!v) return;
+    LB.pend = null; LB.lastPost = now();
+    var again = function () { if (!LB.pend) LB.pend = v; lbSched(30000); };
+    try {
+      fetch('/lb', { method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: !!keep,
+        body: JSON.stringify({ k: lbKey, kills: v.kills, life: v.life, nm: v.nm, c: v.c, pf: v.pf }) })
+        .then(function (r) { if (r.status === 429 || r.status >= 500) again(); else LB.last = 0; /* my row changed: the next look must not reuse an older list */ }, again);
+    } catch (e) { again(); }
+  }
+  function lbSched(wait) {
+    if (LB.timer) return;
+    LB.timer = setTimeout(function () { LB.timer = 0; lbSend(); }, Math.max(0, wait));
+  }
+  function lbFlush() { /* leaving the page: send what is waiting now, if the site would accept it */
+    if (LB.pend && now() - LB.lastPost > 9000) { if (LB.timer) { clearTimeout(LB.timer); LB.timer = 0; } lbSend(true); }
+  }
+  var db = {
+    doc: function () {
+      return {
+        get: function () {
+          var none = { exists: false, data: function () { return {}; } };
+          return lbFetch().then(function () { var m = LB.mine; return m ? { exists: true, data: function () { return m.data(); } } : none; }, function () { return none; });
+        },
+        set: function (v) {
+          LB.pend = v;
+          var wait = LB.lastPost + 20000 - now();
+          if (wait <= 0) lbSend(); else lbSched(wait);
+          return Promise.resolve();
+        }
+      };
+    },
+    collection: function () {
+      var q = {
+        limit: function () { return q; },
+        onSnapshot: function (ok, bad) {
+          var s = { ok: ok, bad: bad };
+          LB.subs.push(s);
+          var fresh = LB.last && now() - LB.last < 3000;
+          (fresh ? Promise.resolve() : lbFetch()).then(function () { if (LB.subs.indexOf(s) >= 0) ok({ docs: LB.rows }); }, function () { if (LB.subs.indexOf(s) >= 0 && bad) bad(new Error('offline')); });
+          return function () { var i = LB.subs.indexOf(s); if (i >= 0) LB.subs.splice(i, 1); };
+        }
+      };
+      return q;
+    }
+  };
+  W.GR_LB = { refresh: lbRefresh };
+
   var user = {
     me: function () { return Promise.resolve({ name: ld('gr-name') || '' }); },
     id: function () { return Promise.resolve(uid); },
@@ -340,16 +431,18 @@
     use: function (name) {
       if (name === 'room') return Promise.resolve(root);
       if (name === 'user') return Promise.resolve(user);
-      return Promise.resolve(null); /* no shared database here: the game hides the global leaderboard */
+      if (name === 'db') return Promise.resolve(db);
+      return Promise.resolve(null);
     }
   };
 
-  document.addEventListener('visibilitychange', function () { if (!document.hidden) root.wake(); });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) root.wake(); else lbFlush(); });
   addEventListener('online', function () { if (!root.ws) setNet('reconnecting'); root.wake(); });
   addEventListener('offline', function () { setNet('offline'); });
   addEventListener('pageshow', function (e) { if (e.persisted) root.wake(); });
   /* leaving the page frees the seat at once instead of after a timeout */
   addEventListener('pagehide', function () {
+    lbFlush();
     var all = [root];
     root.kids.forEach(function (k) { all.push(k); });
     all.forEach(function (r) { var ws = r.ws; if (ws) { try { ws.close(1000); } catch (e) {} } });
