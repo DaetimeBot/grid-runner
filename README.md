@@ -6,7 +6,8 @@ Grid Runner as its own website: anyone with the link can play, no sign-in. It ru
 - Private matches: a 5-letter code or a link like `https://your-site/?m=K7M2Q`.
 - Phones: install as an app (Android prompt, or iPhone "Add to Home Screen" guide), full screen, plays solo offline.
 - Connection dot on the title screen and pause menu: green Online, yellow Connecting/Reconnecting, red Offline. It reconnects by itself.
-- Safety: rider cap, per-address cap, flood limits, name and chat filter, and a per-rider Mute in the pause menu.
+- Voice chat ("Open Mic"): proximity voice on computers and phones. Off until a rider turns it on in Settings, where they also pick their microphone. See "Voice chat" below.
+- Safety: rider cap, per-address cap, flood limits, name and chat filter, and a per-rider Mute (Tab leaderboard or pause menu) that silences chat and voice.
 - The global leaderboard is switched off here (it only exists inside Claude). The per-game leaderboard and career stats still work.
 
 ## What is in this folder
@@ -15,6 +16,7 @@ Grid Runner as its own website: anyone with the link can play, no sign-in. It ru
 | --- | --- |
 | `game/grid-runner.html` | The game itself. The same file I keep updating. Replace it to update the game. |
 | `client/shim.js` | Lets the game talk to the relay over a WebSocket: reconnecting, status dot, private-match rooms. |
+| `client/voice.js` | Proximity voice chat: microphone, direct rider-to-rider audio connections, volume and left/right by distance. |
 | `client/pwa.js` | "Install app" button and offline cache registration. |
 | `src/worker.js` | The relay (Cloudflare Worker + Durable Object). Limits and checks are at the top. |
 | `src/filter.js` | Name and chat filter, used by both the page and the relay. Edit the word lists here. |
@@ -70,9 +72,32 @@ Cloudflare dashboard, your Worker, **Settings**, **Variables and Secrets**, **Ad
 | `MAIN_CAP` | 10 | Riders per public arena. |
 | `PRIVATE_CAP` | 8 | Riders per private match. |
 | `IP_CAP` | 6 | Connections from one network address into one arena (stops one person filling an arena; households and schools share an address, so do not set this too low). |
+| `TURN_KEY_ID` | (none) | Optional, voice only. See "Voice on strict networks" below. |
+| `TURN_KEY_API_TOKEN` | (none) | Optional, voice only. Add it as a **Secret**, not Text. |
 | `ALLOWED_ORIGINS` | (none) | Only needed if the game page is served from a different address than the relay. Comma separated, like `https://play.example.com`. |
 
 The word lists for the name and chat filter are at the top of `src/filter.js`. Edit, commit, done. It is a sensible baseline, not a guarantee: no word filter catches everything, which is why every rider also has Mute.
+
+## Voice chat
+
+Riders who switch on **Settings, Voice chat** hear each other like in a room: louder the closer they are, quieter and a little muffled further away, and from the left or right depending on where the rider is around you. Nobody is heard beyond the hearing range (Settings: Near, Normal or Far, which is 100, 180 or 320 units in an arena 900 units wide). It is off by default, and the browser asks for the microphone only when a rider turns it on.
+
+- **Computer and phone:** the same page, the same Settings. The **Mic** button on the screen (or the **V** key on a computer, changeable under Controls) switches the microphone on and off. A small list at the top right shows who is talking.
+- **Choosing a microphone:** Settings, Voice chat, **Mic device**, with a level meter to check it. Echo cancel and Noise filter can be switched off for a good headset.
+- **Muting someone:** **Mute** next to their name in the Tab leaderboard (or in the pause menu) silences their chat and voice. A muted rider is never even connected.
+- **No microphone, or it is blocked:** the rider can still hear others (the Mic button says "No mic" and Settings explains how to unblock it).
+- **How it works:** audio goes straight between the riders' browsers (WebRTC). The relay only passes the small connection messages and never sees any audio. The microphone is only on while riding, and a rider only connects to riders who are close enough to hear, so a full arena does not mean ten connections.
+- **Privacy to know about:** a direct connection means the riders it connects can see each other's network (IP) address. Strangers in a public arena are a reason to think about this; private matches among friends are not. Voice works for the page opened over https (the `workers.dev` address is). A relay server (next section) can hide addresses.
+- **Cost:** none on the free plan to speak of. The connection messages are about a dozen small messages per pair of riders when they first connect.
+
+### Voice on strict networks (optional)
+
+Most home, mobile and Wi-Fi networks connect directly with no extra help. A few (some offices, schools, some mobile carriers) block direct connections, and those riders hear nothing. A relay server (called TURN) fixes that. Cloudflare offers one: the first 1,000 GB each month are free, then $0.05 per GB (Cloudflare Realtime TURN pricing; a voice connection through the relay is roughly 20 MB per hour, so that is a lot of headroom). It also lets riders choose **Hide my address**, which sends their voice through the relay so others never see their address.
+
+1. Cloudflare dashboard, **Realtime**, **TURN Server**, create a key. Copy the **key ID** and the **secret** (the secret is shown only once).
+2. Your Worker, **Settings**, **Variables and Secrets**: add `TURN_KEY_ID` (type Text) with the key ID, and `TURN_KEY_API_TOKEN` (type **Secret**) with the secret. **Deploy**.
+
+Nothing else changes. Without these two, the game uses direct connections only and works as above. The site hands the temporary relay credentials to riders at the address `/turn`.
 
 ## Limits and cost
 
@@ -91,6 +116,7 @@ To see usage: Cloudflare dashboard, **Workers & Pages**, your Worker, **Metrics*
 - Every message is checked and cleaned by the relay: only known fields, numbers clamped to sane ranges, names and chat run through the filter, chat limited to 100 characters, a few messages per second at most.
 - Flooding gets a rider cut off and blocked from that arena for 2 minutes.
 - Each rider can Mute anyone in the pause menu (saved in their browser).
+- Voice connection messages go only to the one rider they are for, only between riders who both have voice on, with their own size and rate limits.
 - No accounts, no personal data: a random id in each browser, and the rider name they type.
 
 What it does not do: scores and kills are trusted from each player's own game, so someone with technical skill can fake them. That is fine for a friends game; it is why there is no global leaderboard. For heavier abuse protection, Cloudflare's own rate limiting rules (dashboard, your domain, **Security**, **WAF**) can sit in front of it, but that needs a custom domain.
@@ -106,13 +132,13 @@ npm run dev          # builds, then serves on http://localhost:8787
 
 Relay tests (Node 22 or newer, in a second terminal): `BASE=ws://localhost:8787 node test/relay.mjs` (add `SLOW=1` to also test waking from sleep).
 
-Browser tests need Playwright: `npm i -D playwright && npx playwright install chromium`, then `SITE=http://localhost:8787 node test/e2e.cjs` (three riders, reconnect, full arena, private match), `node test/pwa.cjs` (offline start, install button), `node test/mute.cjs`.
+Browser tests need Playwright (the voice test also needs Chromium's fake microphone, see the header of `test/voice.cjs`): `npm i -D playwright && npx playwright install chromium`, then `SITE=http://localhost:8787 node test/e2e.cjs` (three riders, reconnect, full arena, private match), `node test/pwa.cjs` (offline start, install button), `node test/mute.cjs`, `SITE=http://localhost:8787 node test/voice.cjs` and `node test/voice-group.cjs` (riders talking over fake microphones: volume by distance, left/right, mute, microphone switch, blocked microphone, dropped line).
 
-What has been tested: all of the above against the real Cloudflare runtime locally with Chromium (desktop and emulated phones). Not yet tested on physical phones; please try an iPhone and an Android phone once it is live and tell me what you see.
+What has been tested: all of the above against the real Cloudflare runtime locally with Chromium (desktop and emulated phones), voice with Chromium's fake microphones. Not yet tested on physical phones or on real microphones, and the relay-server (TURN) part was only tested against a stand-in for Cloudflare's service. Please try an iPhone and an Android phone, with headphones, once it is live and tell me what you see.
 
 ## Good to know
 
-- iPhone: sound is muted while the phone's silent switch is on (a Safari rule for web audio), and the first tap on the page starts audio.
+- iPhone: sound is muted while the phone's silent switch is on (a Safari rule for web audio), and the first tap on the page starts audio. Voice on iPhone needs the microphone permission; use headphones, because a phone speaker next to its own microphone echoes.
 - The connection dot: green = online; yellow = connecting, reconnecting or the arena is full and it is trying the next one; red = offline (no network or the relay is down) and you can still ride solo.
 - Rider names default to `Rider1234` until the player types their own.
 

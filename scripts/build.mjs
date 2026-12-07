@@ -22,8 +22,9 @@ if (!html.includes('window.GR_LIVE')) throw new Error('build: this game file has
 const filter = rd('src/filter.js').replace(/^export\s+/gm, '');
 const filterJs = `(function(){${filter}\nwindow.GR_BAD=isBad;window.GR_MASK=mask;})();`;
 const shimJs = rd('client/shim.js');
+const voiceJs = rd('client/voice.js');
 const pwaJs = rd('client/pwa.js');
-const inline = [filterJs, shimJs, pwaJs].map((s) => s.replace(/<\/script/gi, '<\\/script')).join('\n');
+const inline = [filterJs, shimJs, voiceJs, pwaJs].map((s) => s.replace(/<\/script/gi, '<\\/script')).join('\n');
 
 const head = `<meta name="description" content="Neon light-wall arena. Ride the grid, trap rivals behind your wall, derez them. Free, no sign-in.">
 <meta name="theme-color" content="#02060d">

@@ -12,7 +12,8 @@ const IP_CAP = 6;           /* connections from one network address into one roo
 const FLUSH_MS = 60;        /* presence batching interval, about 16 updates a second */
 const ALARM_MS = 15000;     /* how often the room checks for connections that went silent */
 const IDLE_MS = 45000;      /* a connection silent this long is dropped (clients ping every 12 seconds) */
-const MAX_MSG = 3000;       /* bytes */
+const MAX_MSG = 3000;       /* bytes, for everything except voice connection messages */
+const MAX_RTC = 6000;       /* bytes, a voice connection message (an offer or answer is about 1 to 2 KB) */
 
 const ROOM_RE = /^(main-[1-9]|lb-[a-z0-9]{4,8})$/;
 const ID_RE = /^[a-z0-9]{4,16}$/;
@@ -20,6 +21,7 @@ const ID_RE = /^[a-z0-9]{4,16}$/;
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (url.pathname === '/turn') return turn(request, url, env);
     if (url.pathname !== '/ws') return new Response('Not found', { status: 404 });
     if (request.headers.get('Upgrade') !== 'websocket') return new Response('Expected a WebSocket', { status: 426 });
     const origin = request.headers.get('Origin');
@@ -33,6 +35,44 @@ export default {
     return stub.fetch(new Request(request, { headers }));
   },
 };
+
+/* Voice: riders connect to each other directly. On most networks that just works; for the rest a relay (TURN) server is needed.
+   This is optional. Create a free "TURN key" in Cloudflare (Realtime, TURN) and add TURN_KEY_ID and TURN_KEY_API_TOKEN (secret) as
+   Worker variables. Without them this answers 204 (nothing to give) and voice uses direct connections only. */
+let turnCache = null;
+async function turn(request, url, env) {
+  const h = { 'Cache-Control': 'no-store', 'Content-Type': 'application/json' };
+  if (request.method !== 'GET') return new Response('Method not allowed', { status: 405 });
+  const origin = request.headers.get('Origin');
+  if (origin && !originOk(origin, url, env)) return new Response('Forbidden', { status: 403 });
+  if (!env.TURN_KEY_ID || !env.TURN_KEY_API_TOKEN) return new Response(null, { status: 204, headers: h });
+  const t = now();
+  if (turnCache && turnCache.until > t) return new Response(turnCache.body, { headers: h });
+  try {
+    const api = env.TURN_API || 'https://rtc.live.cloudflare.com';
+    const r = await fetch(`${api}/v1/turn/keys/${encodeURIComponent(env.TURN_KEY_ID)}/credentials/generate-ice-servers`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${env.TURN_KEY_API_TOKEN}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ttl: 86400 }),
+    });
+    if (!r.ok) return new Response(null, { status: 204, headers: h });
+    const j = await r.json();
+    const list = Array.isArray(j && j.iceServers) ? j.iceServers : [];
+    const clean = list.slice(0, 4).map((s) => {
+      const urls = (Array.isArray(s.urls) ? s.urls : [s.urls]).filter((u) => typeof u === 'string' && /^(stun|turn|turns):/.test(u)).slice(0, 12);
+      const o = { urls };
+      if (typeof s.username === 'string') o.username = s.username;
+      if (typeof s.credential === 'string') o.credential = s.credential;
+      return o;
+    }).filter((s) => s.urls.length);
+    if (!clean.length) return new Response(null, { status: 204, headers: h });
+    const body = JSON.stringify({ iceServers: clean });
+    turnCache = { body, until: t + 10 * 60000 }; /* the credentials last a day; share one set for ten minutes */
+    return new Response(body, { headers: h });
+  } catch (e) {
+    return new Response(null, { status: 204, headers: h });
+  }
+}
 
 function originOk(origin, url, env) {
   try {
@@ -83,6 +123,7 @@ function cleanPresence(d) {
   if ('hp' in d) o.hp = flag(d.hp);
   if ('pf' in d) o.pf = pf(d.pf);
   if ('hs' in d) o.hs = flag(d.hs);
+  if ('vc' in d) o.vc = flag(d.vc);
   if ('rd' in d) o.rd = flag(d.rd);
   if ('pl' in d) o.pl = flag(d.pl);
   if ('cfg' in d && Array.isArray(d.cfg) && d.cfg.length >= 2) o.cfg = [int(d.cfg[0], 0, 4), int(d.cfg[1], 0, 2)];
@@ -123,6 +164,23 @@ function cleanEvent(k, d, room, peers) {
   return null;
 }
 
+/* voice connection message, sent to one rider only: an offer (o), an answer (a), a network candidate (c) or a goodbye (b).
+   Both riders must have voice on. Nothing here is audio; it is only the handshake. */
+function cleanRtc(d, s, peers) {
+  if (!d || typeof d !== 'object') return null;
+  const to = tag(d.to);
+  const target = to && to !== s.id ? peers.get(to) : null;
+  if (!target || !target.pres.vc || !s.pres.vc) return null;
+  if (typeof d.g !== 'string' || !/^[a-z0-9]{4,12}$/.test(d.g)) return null;
+  const out = { g: d.g };
+  if (typeof d.o === 'string' && d.o.length <= 4500 && d.o.startsWith('v=0')) out.o = d.o;
+  else if (typeof d.a === 'string' && d.a.length <= 4500 && d.a.startsWith('v=0')) out.a = d.a;
+  else if (typeof d.c === 'string' && d.c.length <= 400 && d.c.startsWith('candidate:')) out.c = d.c;
+  else if (d.b) out.b = 1;
+  else return null;
+  return { to, d: out };
+}
+
 /* token bucket */
 function bucket(cap, perSec) {
   return { tok: cap, cap, rate: perSec, t: now() };
@@ -151,7 +209,7 @@ export class Arena extends DurableObject {
     if (!s) {
       const a = ws.deserializeAttachment() || {};
       s = { id: a.id || null, ip: a.ip || '', by: a.by || '', room: a.room || '', pres: a.pres || {}, hello: !!a.hello, seen: now(), born: now(), attT: 0,
-        pb: bucket(40, 25), eb: bucket(14, 6), cb: bucket(4, 0.8), viol: 0, violT: now() };
+        pb: bucket(40, 25), eb: bucket(14, 6), cb: bucket(4, 0.8), rb: bucket(100, 40), viol: 0, violT: now() };
       this.live.set(ws, s);
     }
     return s;
@@ -250,10 +308,11 @@ export class Arena extends DurableObject {
     const s = this.st(ws);
     s.seen = now();
     if (typeof msg !== 'string') return;
-    if (msg.length > MAX_MSG) { try { ws.close(1009, 'too big'); } catch (e) {} this.drop(ws); return; }
+    if (msg.length > MAX_RTC) { try { ws.close(1009, 'too big'); } catch (e) {} this.drop(ws); return; }
     let m;
     try { m = JSON.parse(msg); } catch (e) { this.strike(ws, s, 5); return; }
     if (!m || typeof m !== 'object') return;
+    if (msg.length > MAX_MSG && !(m.t === 'e' && m.k === 'rtc')) { this.strike(ws, s, 5); return; }
     switch (m.t) {
       case 'k': this.send(ws, '{"t":"k"}'); return;
       case 'h': return this.hello(ws, s, m);
@@ -270,6 +329,13 @@ export class Arena extends DurableObject {
       }
       case 'e': {
         if (!s.hello) return;
+        if (m.k === 'rtc') {
+          if (!take(s.rb)) { this.strike(ws, s); return; }
+          const r = cleanRtc(m.d, s, this.peerMap());
+          const target = r && this.byId(r.to);
+          if (target) this.send(target, { t: 'e', k: 'rtc', d: r.d, f: s.id });
+          return;
+        }
         if (!take(s.eb) || (m.k === 'chat' && !take(s.cb))) { this.strike(ws, s, 2); return; }
         const d = cleanEvent(m.k, m.d, s.room, this.peerMap());
         if (!d) return;

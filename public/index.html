@@ -37,7 +37,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 #mm{display:none;position:fixed;top:auto;right:auto;left:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);width:150px;height:150px;border-radius:4px;border:2px solid var(--dim);box-shadow:0 0 16px rgba(25,230,255,.25);pointer-events:none;z-index:2}
 #mm.clear{border:1px solid rgba(25,230,255,.45);box-shadow:none}
 #hb{position:fixed;left:18px;top:calc(env(safe-area-inset-top,0px) + 100px);z-index:3;display:none;flex-direction:column;align-items:flex-start;gap:10px}
-#lbb,#glbb,#stgb,#chb{font:800 12px Orbitron,sans-serif;color:var(--cy);background:rgba(2,6,13,.7);border:1px solid var(--cy);border-radius:4px;padding:10px 14px;cursor:pointer}
+#lbb,#glbb,#stgb,#chb,#micb{font:800 12px Orbitron,sans-serif;color:var(--cy);background:rgba(2,6,13,.7);border:1px solid var(--cy);border-radius:4px;padding:10px 14px;cursor:pointer}
 #lbb:focus-visible,#lbx:focus-visible{outline:3px solid var(--or);outline-offset:2px}
 #lb,#win,#glb,#lobby,#stg{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(380px,86vw);max-height:80vh;overflow:auto;background:rgba(2,6,13,.94);border:1px solid var(--cy);border-radius:6px;padding:18px;box-shadow:0 0 30px rgba(25,230,255,.3);display:none;z-index:4}
 #win{text-align:center}
@@ -46,7 +46,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 #lb p,#win p,#glb p,#lobby p,#stg p{margin:0 0 10px;font-size:12px;color:#8fdcf0;font-weight:500}
 .row{position:relative;display:flex;justify-content:space-between;gap:12px;padding:9px 10px 11px;margin:6px 0;border:1px solid var(--dim);border-radius:4px;overflow:hidden;font-size:14px;text-align:left}
 .row i{position:absolute;left:0;bottom:0;height:3px;background:var(--or)}
-.row.me{border-color:var(--cy);color:#fff}
+.row.me{border-color:var(--cy);color:#fff}.lmb{flex:none;align-self:center;font:800 10px Orbitron,sans-serif;color:#eadcff;background:rgba(2,6,13,.55);border:1px solid var(--lvd,#7d54d6);border-radius:4px;padding:4px 9px;cursor:pointer;position:relative;z-index:1;pointer-events:auto}.lmb:hover,.lmb:focus-visible{border-color:#ffd23f;outline:none}.lma{display:block;margin:0 0 4px auto}#lb .row.mt{opacity:.6}#lb .row.mt .lmb{color:var(--or);border-color:var(--or)}
 /* leaderboards get their own violet and gold palette so they never blend into the cyan game behind them */
 :root{--lv:#b88cff;--lvd:#6c46c8;--lvbg:rgba(20,9,42,.97)}
 #lb,#glb,#win{background:var(--lvbg);border-color:var(--lv);color:#efe7ff;box-shadow:0 0 36px rgba(160,110,255,.42)}
@@ -161,7 +161,7 @@ kbd{font:700 11px Orbitron,sans-serif;color:#cfeefa;background:rgba(15,111,138,.
 @media (max-width:640px),(max-height:520px){
 #mm{width:112px;height:112px}#kills{font-size:30px}#spd{font-size:22px}body{--mmo:112px;--kft:120px;--bsz:68px}body.mmoff{--mmo:-12px}#lcol{max-width:46vw}
 .kfr{font-size:12px;padding:6px 9px;gap:7px}.kfr.gold,.kfr.red{padding:5px 8px}.kfn{max-width:96px}.kfx{font-size:11px}.kfr .pf svg{width:15px;height:15px}.kfi{width:22px}#perks{right:6px;width:112px;gap:3px}.pkc{padding:3px 6px;font-size:8px;background:rgba(2,6,13,.4)}.pkc small{font-size:8px}#pk{font-size:14px;top:calc(env(safe-area-inset-top,0px) + 46px)}
-#lbb,#glbb,#stgb,#chb{font-size:10px;padding:7px 9px}#hb{left:10px;top:calc(env(safe-area-inset-top,0px) + 86px);gap:6px}
+#lbb,#glbb,#stgb,#chb,#micb{font-size:10px;padding:7px 9px}#hb{left:10px;top:calc(env(safe-area-inset-top,0px) + 86px);gap:6px}
 #bst{width:68px;height:68px}}
 @media (max-width:640px){#tag{font-size:10px;letter-spacing:.22em}#how{font-size:11px;gap:6px 12px}#ov{gap:12px;padding:16px}#ov p{font-size:13px;line-height:1.45}}
 @media (max-aspect-ratio:1/1) and (max-width:640px){#hb{flex-direction:row;flex-wrap:wrap;width:calc(100vw - 20px)}#pk{top:calc(env(safe-area-inset-top,0px) + 126px)}#hint{top:calc(env(safe-area-inset-top,0px) + 158px)}#chl{max-width:min(300px,100%)}}
@@ -179,7 +179,16 @@ kbd{font:700 11px Orbitron,sans-serif;color:#cfeefa;background:rgba(15,111,138,.
 @media (max-width:640px),(max-height:520px){#mutb,#mutm{width:40px;height:40px;top:calc(env(safe-area-inset-top,0px) + 10px);right:10px}}
 #pzb{position:fixed;top:calc(env(safe-area-inset-top,0px) + 12px);right:64px;width:44px;height:44px;padding:0;border-radius:50%;z-index:3}
 @media (max-width:640px),(max-height:520px){#pzb{width:40px;height:40px;top:calc(env(safe-area-inset-top,0px) + 10px);right:58px}}
-body.paused #hb{z-index:5}body.paused #hb button:not(#pzb):not(#mutb){visibility:hidden}body.paused #pzb{color:var(--or);border-color:var(--or);box-shadow:0 0 12px rgba(255,122,24,.35)}
+#micb::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:currentColor;margin-right:7px;vertical-align:1px}
+#micb.mic-muted{color:var(--or);border-color:var(--or)}#micb.mic-none{color:#8a9aa6;border-color:#4a5a66}#micb.talk{box-shadow:0 0 14px rgba(25,230,255,.7)}#micb:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+#vox{position:fixed;right:12px;top:calc(env(safe-area-inset-top,0px) + 66px);z-index:2;display:flex;flex-direction:column;align-items:flex-end;gap:4px;pointer-events:none;max-width:44vw}#vox:empty{display:none}
+#vox .vx{font:700 12px "Segoe UI",Arial,sans-serif;color:#fff;background:rgba(2,6,13,.62);border-radius:3px;padding:3px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+#vox .vx::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--cy);box-shadow:0 0 8px var(--cy);margin-right:6px}#vox .vx.me::before{background:#7dff9b;box-shadow:0 0 8px #7dff9b}
+@media (max-width:640px),(max-height:520px){#vox{right:10px;top:calc(env(safe-area-inset-top,0px) + 58px)}}
+#stg select{font:500 12px Orbitron,sans-serif;color:#fff;background:rgba(2,6,13,.9);border:1px solid var(--cy);border-radius:4px;padding:7px 8px;flex:1;min-width:0;max-width:62%}#stg select:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+#stg .vmt{flex:1;max-width:62%;height:10px;border:1px solid var(--dim);border-radius:3px;overflow:hidden;background:rgba(15,111,138,.15)}#stg .vmt i{display:block;height:100%;width:0;background:linear-gradient(90deg,#19e6ff,#7dff9b 70%,#ffd23f);transition:width .08s linear}
+#stg .vnote{color:#ffd23f}
+body.paused #hb{z-index:5}body.paused #hb button:not(#pzb):not(#mutb):not(#micb){visibility:hidden}body.paused #pzb{color:var(--or);border-color:var(--or);box-shadow:0 0 12px rgba(255,122,24,.35)}
 #pz{position:fixed;inset:0;z-index:4;display:none;align-items:center;justify-content:center;background:rgba(2,6,13,.62);padding:16px}
 #pz .pzc{width:min(340px,86vw);max-height:90vh;overflow:auto;background:rgba(2,6,13,.95);border:1px solid var(--cy);border-radius:6px;padding:18px;box-shadow:0 0 30px rgba(25,230,255,.3);display:flex;flex-direction:column;gap:10px;text-align:center}
 #pz h2{margin:0;font-size:22px;font-weight:800}#pz p{margin:0 0 4px;font-size:12px;line-height:1.45;color:#8fdcf0;font-weight:500}
@@ -201,8 +210,8 @@ body.live #glbb{display:none}#pz .pzlv{color:var(--or);border-color:var(--or)}
 <canvas id="mm" width="300" height="300"></canvas>
 <div id="lb" class="ui"><h2>Leaderboard</h2><p>Free for all. First to 30 derezzes wins the round.</p><div id="lbr"></div><button id="lbx">Close</button></div>
 <div id="win"><h2 id="wt"></h2><p>Final standings. The next round starts in a few seconds.</p><div id="wr"></div></div>
-<div id="hb"><button id="lbb" class="ui">Leaderboard (Tab)</button><button id="glbb" class="ui">Global leaderboard</button><button id="stgb" class="ui">Settings</button><button id="chb" class="ui">Chat</button><button id="pzb" class="ui" type="button" title="Pause (Esc)" aria-label="Pause"></button><button id="mutb" class="ui mutbtn"></button></div>
-<div id="pz" class="ui"></div><div id="stg" class="ui"></div><div id="fps"></div>
+<div id="hb"><button id="lbb" class="ui">Leaderboard (Tab)</button><button id="glbb" class="ui">Global leaderboard</button><button id="stgb" class="ui">Settings</button><button id="chb" class="ui">Chat</button><button id="micb" class="ui" type="button" style="display:none"></button><button id="pzb" class="ui" type="button" title="Pause (Esc)" aria-label="Pause"></button><button id="mutb" class="ui mutbtn"></button></div>
+<div id="vox" aria-hidden="true"></div><div id="pz" class="ui"></div><div id="stg" class="ui"></div><div id="fps"></div>
 <div id="lobby" class="ui"></div><div id="inv" class="ui"></div><div id="lcol"><div id="chl" role="log" aria-live="polite" aria-label="Chat"></div><div id="kf"></div></div><div id="perks"></div><div id="pk"></div><div id="hint"></div>
 <form id="chf" class="ui" autocomplete="off"><input id="chi" maxlength="100" placeholder="Message the other riders" aria-label="Chat message" enterkeyhint="send"><button type="submit" class="chs">Send</button><button type="button" id="cht"></button><div id="chq"></div></form>
 <div id="glb" class="ui"><h2>Global leaderboard</h2><p>Human riders only. Kills are career derezzes. Game time is your longest single life.</p><div class="tabs" role="group" aria-label="Leaderboard type"><button type="button" data-t="kills" class="on" aria-pressed="true">Kills</button><button type="button" data-t="life" aria-pressed="false">Game time</button></div><div id="glr"></div><button id="glx">Close</button></div>
@@ -631,6 +640,566 @@ window.GR_BAD=isBad;window.GR_MASK=mask;})();
   W.GR_ROOT = root; /* handy for tests and the browser console */
 })();
 
+/* Grid Runner proximity voice ("Open Mic"): riders who switch it on hear each other, louder the closer they are, panned left or
+   right by where they are around you. Audio goes straight between browsers (WebRTC); this site's relay only passes the small
+   connection messages (event "rtc") and never sees or stores any audio. Off until a rider turns it on in Settings.
+   The game calls GR_VOICE.tick() every frame and reads a few fields back; everything else lives in here. */
+(function () {
+  'use strict';
+  var W = window, D = document, N = navigator;
+  var AC = W.AudioContext || W.webkitAudioContext;
+  var RTC = W.RTCPeerConnection || W.webkitRTCPeerConnection;
+  var why = '';
+  if (!(N.mediaDevices && N.mediaDevices.getUserMedia) || W.isSecureContext === false) why = 'insecure';
+  else if (!AC || !RTC) why = 'nortc';
+  var supported = !why;
+
+  /* how far a voice carries (arena units; the arena is 900 wide), and the nearest part is full volume */
+  var RANGES = [100, 180, 320];
+  var DEF = { on: 0, live: 1, mic: '', vol: 100, range: 1, ec: 1, ns: 1, ag: 1, rly: 0 };
+  var CONNECT_MS = 15000;
+
+  function ld(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function sv(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function noop() {}
+  var now = function () { return Date.now(); };
+  function rand(n) {
+    var s = 'abcdefghijklmnopqrstuvwxyz0123456789', a = '';
+    for (var i = 0; i < n; i++) a += s[Math.floor(Math.random() * 36)];
+    return a;
+  }
+
+  var cfg = (function () {
+    var o = {}, k, j = {};
+    try { j = JSON.parse(ld('gr-voice') || '{}') || {}; } catch (e) {}
+    for (k in DEF) o[k] = DEF[k];
+    for (k in DEF) if (typeof j[k] === typeof DEF[k]) o[k] = j[k];
+    o.on = o.on ? 1 : 0;
+    o.live = o.live ? 1 : 0;
+    o.vol = Math.max(0, Math.min(100, Math.round(o.vol)));
+    o.range = [0, 1, 2].indexOf(o.range) >= 0 ? o.range : 1;
+    o.mic = /^[\w\-+=\/.:{}@#%~ ]{0,300}$/.test(o.mic) ? o.mic : '';
+    return o;
+  })();
+  function save() { sv('gr-voice', JSON.stringify(cfg)); }
+
+  var V = {
+    supported: supported, why: why, cfg: cfg, err: '', notice: '',
+    onchange: null, onspeak: null,
+    speakers: [], meSpeaking: false
+  };
+
+  /* ---- audio context shared by all voices ---- */
+  var ctx = null, master = null, comp = null;
+  function ensureCtx() {
+    if (ctx || !AC) return ctx;
+    try {
+      ctx = new AC({ latencyHint: 'interactive' });
+      master = ctx.createGain();
+      master.gain.value = volGain();
+      comp = ctx.createDynamicsCompressor();
+      master.connect(comp);
+      comp.connect(ctx.destination);
+    } catch (e) { ctx = null; }
+    return ctx;
+  }
+  function volGain() { return cfg.vol / 100 * 1.4; }
+  function unlock() {
+    if (!ctx) return;
+    if (ctx.state === 'suspended' || ctx.state === 'interrupted') { try { var r = ctx.resume(); if (r && r.catch) r.catch(noop); } catch (e) {} }
+  }
+  ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'].forEach(function (ev) { addEventListener(ev, unlock, true); });
+
+  function ui() { if (V.onchange) { try { V.onchange(); } catch (e) {} } }
+
+  /* ---- microphone ---- */
+  var mic = { stream: null, track: null, src: null, an: null, buf: null, key: '', p: null };
+  var prev = false, active = false, activeAt = 0;
+  function micKey() { return [cfg.mic, cfg.ec, cfg.ns, cfg.ag].join('|'); }
+  function need() { return supported && !!cfg.on && (active || prev); }
+  function classify(e) {
+    var n = (e && e.name) || '';
+    if (n === 'NotAllowedError' || n === 'SecurityError' || n === 'PermissionDeniedError') return 'denied';
+    if (n === 'NotFoundError' || n === 'DevicesNotFoundError' || n === 'OverconstrainedError') return 'nomic';
+    if (n === 'NotReadableError' || n === 'TrackStartError' || n === 'AbortError') return 'busy';
+    return 'fail';
+  }
+  function release() {
+    var m = mic;
+    if (m.stream) { try { m.stream.getTracks().forEach(function (t) { t.onended = null; t.stop(); }); } catch (e) {} }
+    if (m.src) { try { m.src.disconnect(); } catch (e) {} }
+    mic.stream = mic.track = mic.src = mic.an = mic.buf = null;
+    mic.key = '';
+    V.meSpeaking = false;
+    applySend();
+  }
+  function acquire() {
+    if (!supported || !cfg.on) return Promise.resolve(false);
+    if (mic.p) return mic.p;
+    if (mic.track && mic.track.readyState === 'live' && mic.key === micKey()) return Promise.resolve(true);
+    release();
+    var base = { echoCancellation: !!cfg.ec, noiseSuppression: !!cfg.ns, autoGainControl: !!cfg.ag, channelCount: 1 };
+    function ask(a) { return N.mediaDevices.getUserMedia({ audio: a, video: false }); }
+    var first = base;
+    if (cfg.mic) { first = {}; for (var k in base) first[k] = base[k]; first.deviceId = { exact: cfg.mic }; }
+    var tried = ask(first).catch(function (e) {
+      if (cfg.mic && classify(e) === 'nomic') { /* the saved microphone is gone: fall back to the default one */
+        cfg.mic = '';
+        save();
+        V.notice = 'Your chosen microphone was not found, so the default one is used.';
+        return ask(base);
+      }
+      throw e;
+    });
+    mic.p = tried.then(function (st) {
+      mic.p = null;
+      if (!need()) { try { st.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {} ui(); return false; }
+      mic.stream = st;
+      mic.track = st.getAudioTracks()[0] || null;
+      mic.key = micKey();
+      V.err = '';
+      if (mic.track) {
+        mic.track.onended = function () {
+          if (mic.track && mic.track.readyState === 'ended') { release(); V.err = 'lost'; ui(); }
+        };
+        try {
+          ensureCtx();
+          if (ctx) {
+            mic.src = ctx.createMediaStreamSource(st);
+            mic.an = ctx.createAnalyser();
+            mic.an.fftSize = 512;
+            mic.buf = new Uint8Array(mic.an.fftSize);
+            mic.src.connect(mic.an);
+          }
+        } catch (e) {}
+      }
+      applySend();
+      ui();
+      return !!mic.track;
+    }, function (e) {
+      mic.p = null;
+      V.err = classify(e);
+      ui();
+      return false;
+    });
+    return mic.p;
+  }
+  function level(an, buf) {
+    if (!an || !buf) return 0;
+    an.getByteTimeDomainData(buf);
+    var s = 0;
+    for (var i = 0; i < buf.length; i++) { var v = (buf[i] - 128) / 128; s += v * v; }
+    return Math.sqrt(s / buf.length);
+  }
+  /* 0..1, how loud the microphone is right now (for the level meter in Settings) */
+  V.level = function () { return mic.track && cfg.live ? Math.min(1, level(mic.an, mic.buf) * 3) : 0; };
+  V.micState = function () {
+    if (!cfg.on) return 'off';
+    if (V.err === 'denied' || V.err === 'nomic' || V.err === 'busy' || V.err === 'lost' || V.err === 'fail') return 'none';
+    return cfg.live ? 'live' : 'muted';
+  };
+
+  /* who the microphone is sent to: nobody while muted or not riding */
+  function applySend() {
+    var tk = active && cfg.live && mic.track && mic.track.readyState === 'live' ? mic.track : null;
+    peers.forEach(function (p) {
+      if (p.sender && p.sent !== tk) { p.sent = tk; try { p.sender.replaceTrack(tk).catch(noop); } catch (e) {} }
+    });
+  }
+
+  /* ---- connection settings: STUN always, plus a relay (TURN) server when this site has one set up ---- */
+  var ice = null, iceP = null, iceAt = 0;
+  var STUN = [{ urls: 'stun:stun.cloudflare.com:3478' }];
+  function getIce() {
+    if (ice && now() - iceAt < 20 * 60000) return Promise.resolve(ice);
+    if (iceP) return iceP;
+    var done = function (v) { ice = v; iceAt = now(); iceP = null; ui(); return v; };
+    var fb = { servers: STUN, turn: false };
+    iceP = new Promise(function (res) {
+      var tm = setTimeout(function () { res(fb); }, 3500);
+      try {
+        fetch('/turn', { cache: 'no-store' }).then(function (r) { return r.status === 200 ? r.json() : null; }).then(function (j) {
+          clearTimeout(tm);
+          res(j && Array.isArray(j.iceServers) && j.iceServers.length ? { servers: j.iceServers.slice(0, 6), turn: true } : fb);
+        }, function () { clearTimeout(tm); res(fb); });
+      } catch (e) { clearTimeout(tm); res(fb); }
+    }).then(done);
+    return iceP;
+  }
+  V.turn = function () { return !!(ice && ice.turn); };
+
+  /* ---- per-rider connections ---- */
+  var peers = new Map();
+  var ch = null, offSig = null, myId = null;
+  var logs = [];
+  function log(m) { logs.push(((now() % 100000) / 1000).toFixed(1) + ' ' + m); if (logs.length > 60) logs.shift(); }
+
+  function sig(p, body) {
+    if (!ch) return;
+    body.to = p.id;
+    body.g = p.gen;
+    log('tx ' + (body.o ? 'offer' : body.a ? 'answer' : body.c ? 'cand' : 'bye') + ' to ' + p.id);
+    try { ch.emit('rtc', body).catch(function (e) { log('tx failed ' + (e && e.message)); }); } catch (e) {}
+  }
+  function mkPeer(id) {
+    var p = { id: id, by: '', nm: '', pc: null, gen: '', role: '', sender: null, sent: undefined, cq: [], rd: false, nc: 0, fail: 0, cool: 0,
+      ct: 0, dt: 0, at: 0, far: 0, ok: false, pend: null, pendC: null, pendT: 0, why: '', d: 1e9, st: null, el: null, src: null, lp: null, gn: null, pn: null, an: null, buf: null,
+      vol: 0, spk: false, spkT: 0, lastAudio: 0, up: false };
+    peers.set(id, p);
+    return p;
+  }
+  function dropAudio(p) {
+    try { if (p.src) p.src.disconnect(); } catch (e) {}
+    try { if (p.pn) p.pn.disconnect(); } catch (e) {}
+    try { if (p.gn) p.gn.disconnect(); } catch (e) {}
+    try { if (p.lp) p.lp.disconnect(); } catch (e) {}
+    if (p.el) { try { p.el.pause(); p.el.srcObject = null; } catch (e) {} }
+    p.src = p.lp = p.gn = p.pn = p.an = p.buf = p.el = p.st = null;
+    p.spk = false;
+  }
+  /* end the connection to one rider (bye: tell them, so they stop at once) */
+  function closePeer(p, bye) {
+    clearTimeout(p.ct);
+    clearTimeout(p.dt);
+    clearTimeout(p.at);
+    var pc = p.pc;
+    if (pc && bye && p.gen) sig(p, { b: 1 });
+    p.pc = null;
+    p.sender = null;
+    p.sent = undefined;
+    p.cq = [];
+    p.rd = false;
+    p.nc = 0;
+    p.up = false;
+    p.far = 0;
+    if (pc) {
+      pc.onicecandidate = pc.ontrack = pc.onconnectionstatechange = null;
+      try { pc.close(); } catch (e) {}
+    }
+    dropAudio(p);
+  }
+  function closeAll(bye) {
+    peers.forEach(function (p) { closePeer(p, bye); });
+    peers.clear();
+    V.speakers = [];
+  }
+  function failPeer(p, why) {
+    closePeer(p, true);
+    p.why = why || '';
+    log('fail ' + p.id + ' ' + p.why);
+    p.fail++;
+    p.cool = now() + Math.min(60000, 4000 * Math.pow(2, Math.min(p.fail - 1, 4)));
+  }
+
+  function mkPc(p) {
+    var iceNow = ice || { servers: STUN, turn: false };
+    var pc = new RTC({ iceServers: iceNow.servers, iceTransportPolicy: cfg.rly && iceNow.turn ? 'relay' : 'all', bundlePolicy: 'max-bundle' });
+    p.pc = pc;
+    p.rd = false;
+    p.cq = [];
+    p.nc = 0;
+    p.up = false;
+    pc.onicecandidate = function (e) {
+      if (p.pc !== pc || !e.candidate) return;
+      var c = e.candidate.candidate;
+      if (!c || / tcp /i.test(c) || p.nc >= 14) return; /* UDP is enough; keep the messages few */
+      p.nc++;
+      sig(p, { c: c });
+    };
+    pc.ontrack = function (e) { if (p.pc === pc) hook(p, e); };
+    pc.onconnectionstatechange = function () {
+      if (p.pc !== pc) return;
+      var s = pc.connectionState;
+      if (s === 'connected') { p.up = true; p.fail = 0; clearTimeout(p.ct); clearTimeout(p.dt); ui(); }
+      else if (s === 'failed') failPeer(p, 'ice failed');
+      else if (s === 'disconnected') {
+        clearTimeout(p.dt);
+        p.dt = setTimeout(function () { if (p.pc === pc && pc.connectionState !== 'connected') failPeer(p, 'lost'); }, 6000);
+      }
+    };
+    clearTimeout(p.ct);
+    p.ct = setTimeout(function () { if (p.pc === pc && !p.up) failPeer(p, 'timeout'); }, CONNECT_MS);
+    return pc;
+  }
+  function flushCands(p, pc) {
+    var q = p.cq;
+    p.cq = [];
+    q.forEach(function (c) { try { pc.addIceCandidate({ candidate: c, sdpMLineIndex: 0 }).catch(noop); } catch (e) {} });
+  }
+  function sendTrack() { return active && cfg.live && mic.track && mic.track.readyState === 'live' ? mic.track : null; }
+
+  /* the rider with the lower id makes the offer; the other answers (so two riders never offer at once) */
+  function startOffer(p) {
+    if (p.pc || !ice) return;
+    p.gen = rand(8);
+    p.role = 'o';
+    var pc;
+    try { pc = mkPc(p); } catch (e) { p.pc = null; return; }
+    var tk = sendTrack(), tr;
+    try { tr = tk ? pc.addTransceiver(tk, { direction: 'sendrecv' }) : pc.addTransceiver('audio', { direction: 'sendrecv' }); }
+    catch (e) { failPeer(p, 'transceiver'); return; }
+    p.sender = tr.sender;
+    p.sent = tk;
+    clearTimeout(p.at);
+    p.at = setTimeout(function () { if (p.pc === pc && !p.rd) failPeer(p, 'no answer'); }, 6000);
+    pc.createOffer().then(function (o) { return p.pc === pc ? pc.setLocalDescription(o) : null; }).then(function () {
+      if (p.pc === pc && pc.localDescription) sig(p, { o: pc.localDescription.sdp });
+    }).catch(function (e) { if (p.pc === pc) failPeer(p, 'offer ' + (e && e.message)); });
+  }
+  function onOffer(p, d) {
+    if (p.pc && p.gen === d.g) { log('dup offer'); return; } /* a repeat */
+    var R = RANGES[cfg.range];
+    if (p.d > R * 1.8 + 60) { log('decline offer, d=' + Math.round(p.d)); p.gen = d.g; sig(p, { b: 1 }); p.gen = ''; p.cool = now() + 6000; return; } /* too far for me to hear: say so, they try later */
+    if (p.pc) closePeer(p, false);
+    p.gen = d.g;
+    p.role = 'a';
+    var pc;
+    try { pc = mkPc(p); } catch (e) { p.pc = null; return; }
+    if (p.pendC) { p.cq = p.pendC; p.pendC = null; }
+    pc.setRemoteDescription({ type: 'offer', sdp: d.o }).then(function () {
+      if (p.pc !== pc) return null;
+      p.rd = true;
+      flushCands(p, pc);
+      var tr = pc.getTransceivers()[0];
+      if (!tr) throw new Error('no audio');
+      try { tr.direction = 'sendrecv'; } catch (e) {}
+      p.sender = tr.sender;
+      var tk = sendTrack();
+      p.sent = tk;
+      return tk ? tr.sender.replaceTrack(tk) : null;
+    }).then(function () { return p.pc === pc ? pc.createAnswer() : null; })
+      .then(function (a) { return a && p.pc === pc ? pc.setLocalDescription(a) : null; })
+      .then(function () { if (p.pc === pc && pc.localDescription) sig(p, { a: pc.localDescription.sdp }); })
+      .catch(function (e) { if (p.pc === pc) failPeer(p, 'answer ' + (e && e.message)); });
+  }
+  function onSig(m) {
+    if (!m || m.isMe || !m.data || typeof m.data !== 'object') return;
+    if (!active) { log('rx while idle'); return; }
+    var d = m.data, id = m.peer;
+    if (typeof id !== 'string' || typeof d.g !== 'string') return;
+    var p = peers.get(id);
+    log('rx ' + (d.o ? 'offer' : d.a ? 'answer' : d.c ? 'cand' : 'bye') + ' from ' + id + (p ? ' ok=' + p.ok + ' gen=' + p.gen + '/' + d.g : ' (new)'));
+    if (typeof d.o === 'string') {
+      if (id > myId) return; /* only the lower id offers; ignore a wrong-way offer */
+      if (!p) p = mkPeer(id);
+      if (!p.ok) { p.pend = d; p.pendT = now(); log('offer waits'); return; } /* not matched to a riding rider yet; the next tick looks again */
+      if (!ice) getIce().then(function () { if (peers.get(id) === p && p.ok) onOffer(p, d); }); else onOffer(p, d);
+    } else if (p && p.pend && p.pend.g === d.g && typeof d.c === 'string') {
+      if (!p.pendC) p.pendC = [];
+      if (p.pendC.length < 24) p.pendC.push(d.c); /* the offer is still waiting for its rider to show up in the list: keep its candidates */
+    } else if (!p || p.gen !== d.g) {
+      return;
+    } else if (typeof d.a === 'string') {
+      var pc = p.pc;
+      if (p.role === 'o' && pc && pc.signalingState === 'have-local-offer') {
+        pc.setRemoteDescription({ type: 'answer', sdp: d.a }).then(function () { if (p.pc === pc) { p.rd = true; flushCands(p, pc); } }).catch(function (e) { if (p.pc === pc) failPeer(p, 'setanswer ' + (e && e.message)); });
+      }
+    } else if (typeof d.c === 'string') {
+      if (!p.pc) return;
+      if (!p.rd) { if (p.cq.length < 24) p.cq.push(d.c); }
+      else { try { p.pc.addIceCandidate({ candidate: d.c, sdpMLineIndex: 0 }).catch(noop); } catch (e) {} }
+    } else if (d.b) {
+      closePeer(p, false);
+      p.cool = now() + 8000;
+    }
+  }
+
+  /* a rider's sound arrives: voice -> lowpass (muffled when far) -> volume by distance -> left/right -> master */
+  function hook(p, e) {
+    var st = e.streams && e.streams[0] ? e.streams[0] : null;
+    if (!st) { try { st = new MediaStream([e.track]); } catch (x) { return; } }
+    if (p.st === st && p.src) return;
+    dropAudio(p);
+    p.st = st;
+    /* some browsers only feed a remote stream into Web Audio while it is also attached to a (muted) media element */
+    try { var a = new Audio(); a.muted = true; a.srcObject = st; var pr = a.play(); if (pr && pr.catch) pr.catch(noop); p.el = a; } catch (x) {}
+    ensureCtx();
+    if (!ctx) return;
+    try {
+      p.src = ctx.createMediaStreamSource(st);
+      p.lp = ctx.createBiquadFilter();
+      p.lp.type = 'lowpass';
+      p.lp.frequency.value = 16000;
+      p.gn = ctx.createGain();
+      p.gn.gain.value = 0;
+      p.an = ctx.createAnalyser();
+      p.an.fftSize = 512;
+      p.buf = new Uint8Array(p.an.fftSize);
+      p.src.connect(p.an);
+      p.src.connect(p.lp);
+      p.lp.connect(p.gn);
+      if (ctx.createStereoPanner) { p.pn = ctx.createStereoPanner(); p.gn.connect(p.pn); p.pn.connect(master); } else p.gn.connect(master);
+      p.vol = 0;
+    } catch (x) { dropAudio(p); }
+  }
+
+  /* ---- the channel the game is using (public arena, or a private match) ---- */
+  function attach(r) {
+    if (offSig) { try { offSig(); } catch (e) {} offSig = null; }
+    closeAll(true);
+    ch = r || null;
+    if (ch && typeof ch.on === 'function') offSig = ch.on('rtc', onSig);
+  }
+  function activate() {
+    active = true;
+    activeAt = now();
+    ensureCtx();
+    unlock();
+    getIce();
+    acquire();
+  }
+  function deactivate() {
+    active = false;
+    closeAll(true);
+    applySend();
+    if (!prev) release();
+    if (V.speakers.length) { V.speakers = []; if (V.onspeak) { try { V.onspeak(V.speakers); } catch (e) {} } }
+    ui();
+  }
+
+  var lastT = 0, lastSp = 0, spKey = '';
+  /* every frame from the game: o = { room, me, run, x, z, va, remotes, muted }  (cheap: real work about 20 times a second) */
+  V.tick = function (o) {
+    if (!supported) return;
+    var want = !!cfg.on && !!o.run && !!o.room && !!o.me, target = want ? o.room : null;
+    if (target !== ch) attach(target);
+    if (!want) { if (active) deactivate(); return; }
+    myId = o.me;
+    if (!active) activate();
+    var t = now();
+    if (t - lastT < 50) return;
+    lastT = t;
+    var R = RANGES[cfg.range], inner = R * 0.25, ca = Math.cos(o.va), sa = Math.sin(o.va), seen = new Set();
+    o.remotes.forEach(function (c) {
+      var id = c.peer;
+      if (!id || !c.p) return;
+      seen.add(id);
+      var p = peers.get(id) || mkPeer(id);
+      p.by = c.by || '';
+      p.nm = c.nm || 'Rider';
+      var dx = c.p.x - o.x, dz = c.p.z - o.z, d = Math.sqrt(dx * dx + dz * dz);
+      p.d = d;
+      p.ok = !!c.vc && !(c.by && o.muted && o.muted.has(c.by));
+      if (!p.ok) { p.pend = null; p.pendC = null; if (p.pc) closePeer(p, true); return; }
+      if (p.pend && t - p.pendT > 6000) { p.pend = null; p.pendC = null; }
+      if (p.pend && !p.pc) { var pd = p.pend; if (ice) { p.pend = null; onOffer(p, pd); } else getIce(); }
+      if (p.pc) {
+        if (d > R * 1.8 + 60) { if (!p.far) p.far = t; else if (t - p.far > 4000) { closePeer(p, true); p.cool = t + 3000; return; } } else p.far = 0;
+      } else if (d < R * 1.25 + 30 && t >= p.cool && myId < id && t - activeAt > 800) startOffer(p); /* wait a moment so our own "voice on" flag reaches the relay before the offer does */
+      if (!p.gn) return;
+      var g = d <= inner ? 1 : d >= R ? 0 : Math.pow(1 - (d - inner) / (R - inner), 2);
+      var lt = dx * ca - dz * sa; /* positive = to the left of where you are looking */
+      var pan = d > 1 ? -lt / d * Math.min(1, d / 30) * 0.85 : 0;
+      var tc = ctx.currentTime;
+      p.gn.gain.setTargetAtTime(g, tc, 0.06);
+      p.lp.frequency.setTargetAtTime(600 + 15400 * Math.sqrt(g), tc, 0.1);
+      if (p.pn) p.pn.pan.setTargetAtTime(pan, tc, 0.06);
+      p.vol = g;
+    });
+    peers.forEach(function (p, id) { if (!seen.has(id)) { closePeer(p, false); peers.delete(id); } });
+    /* who is talking (louder than a whisper and close enough to hear), about 8 times a second */
+    if (t - lastSp >= 120) {
+      lastSp = t;
+      var names = [], me = mic.track && cfg.live && level(mic.an, mic.buf) > 0.03;
+      peers.forEach(function (p) {
+        if (!p.an) return;
+        var l = level(p.an, p.buf);
+        if (l > 0.02) { p.spkT = t; }
+        p.spk = t - p.spkT < 450 && p.vol > 0.03;
+        if (p.spk) names.push(p.nm);
+      });
+      var key = names.join('|') + (me ? '+' : '');
+      V.meSpeaking = !!me;
+      if (key !== spKey) { spKey = key; V.speakers = names.slice(0, 5); if (V.onspeak) { try { V.onspeak(V.speakers, !!me); } catch (e) {} } }
+    }
+  };
+
+  /* ---- what Settings and the HUD button call ---- */
+  V.set = function (k, v) {
+    if (!(k in DEF) || k === 'on') return;
+    cfg[k] = typeof DEF[k] === 'number' && typeof v === 'boolean' ? (v ? 1 : 0) : v;
+    save();
+    if (k === 'vol' && master && ctx) master.gain.setTargetAtTime(volGain(), ctx.currentTime, 0.03);
+    else if (k === 'live') { applySend(); if (cfg.live && !mic.track && need()) acquire(); }
+    else if (k === 'mic' || k === 'ec' || k === 'ns' || k === 'ag') { if (need()) { release(); acquire(); } }
+    else if (k === 'rly') closeAll(true);
+    ui();
+  };
+  /* turning voice on must happen inside a click or tap, so the browser lets us ask for the microphone and start sound */
+  V.enable = function () {
+    if (!supported) return Promise.resolve(false);
+    cfg.on = 1;
+    save();
+    ensureCtx();
+    unlock();
+    getIce();
+    var p = acquire();
+    ui();
+    return p;
+  };
+  V.disable = function () {
+    cfg.on = 0;
+    save();
+    if (active) deactivate();
+    release();
+    V.err = '';
+    V.notice = '';
+    ui();
+  };
+  V.toggleMic = function () {
+    if (!cfg.on) return;
+    V.set('live', cfg.live ? 0 : 1);
+  };
+  /* Settings is open: hold the microphone so the level meter works, even before a ride */
+  V.preview = function (on) {
+    prev = !!on;
+    if (prev && cfg.on) { ensureCtx(); acquire(); }
+    else if (!prev && !active) release();
+  };
+  V.devices = function () {
+    if (!supported || !N.mediaDevices.enumerateDevices) return Promise.resolve([]);
+    return N.mediaDevices.enumerateDevices().then(function (l) {
+      var o = [], n = 0;
+      l.forEach(function (d) {
+        if (d.kind !== 'audioinput' || d.deviceId === 'default' || d.deviceId === 'communications') return;
+        n++;
+        o.push({ id: d.deviceId, label: d.label || 'Microphone ' + n });
+      });
+      return o;
+    }, function () { return []; });
+  };
+  /* a plain-data look inside, for the automated tests and for debugging in the browser console */
+  V.debug = function () {
+    var l = [];
+    peers.forEach(function (p) {
+      l.push({ id: p.id, nm: p.nm, role: p.role, up: p.up, state: p.pc ? p.pc.connectionState : 'none', d: Math.round(p.d), gain: p.gn ? p.gn.gain.value : null,
+        pan: p.pn ? p.pn.pan.value : null, lp: p.lp ? Math.round(p.lp.frequency.value) : null, vol: p.vol, spk: p.spk, sending: !!p.sent, fail: p.fail, why: p.why });
+    });
+    return { active: active, ctx: ctx ? ctx.state : 'none', ice: ice ? (ice.turn ? 'turn' : 'stun') : 'none', peers: l,
+      log: logs.slice(-30), tracks: mic.stream ? mic.stream.getTracks().map(function (t) { return t.readyState + (t.enabled ? '' : ' disabled'); }) : [],
+      device: mic.track && mic.track.getSettings ? mic.track.getSettings().deviceId || '' : '' };
+  };
+  V.active = function () { return active; };
+  V.on = function () { return supported && !!cfg.on && active; };
+  V.connected = function () { var n = 0; peers.forEach(function (p) { if (p.up) n++; }); return n; };
+  V.range = function () { return RANGES[cfg.range]; };
+  V.rangeNames = ['Near', 'Normal', 'Far'];
+  V.errText = function () {
+    return { denied: 'Microphone blocked. Allow it in your browser (the lock icon by the address), then turn voice off and on again. You can still hear others.',
+      nomic: 'No microphone found. You can still hear others.', busy: 'The microphone is in use by another app. You can still hear others.',
+      lost: 'The microphone was disconnected. Pick it again or plug it back in.', fail: 'Could not start the microphone. You can still hear others.' }[V.err] || '';
+  };
+  if (supported && N.mediaDevices.addEventListener) N.mediaDevices.addEventListener('devicechange', ui);
+  addEventListener('pagehide', function () { closeAll(true); release(); });
+  D.addEventListener('visibilitychange', function () {
+    if (D.hidden) return;
+    unlock();
+    if (need() && (!mic.track || mic.track.readyState !== 'live') && !mic.p) acquire();
+  });
+
+  W.GR_VOICE = V;
+})();
+
 /* Install-as-app helper: registers the offline cache and shows an "Install app" button on the title screen.
    Android and desktop Chrome/Edge: a real install prompt. iPhone and iPad: a short "Add to Home Screen" guide. */
 (function () {
@@ -717,6 +1286,8 @@ window.GR_BAD=isBad;window.GR_MASK=mask;})();
 const LIVE=!!window.GR_LIVE;/* true only in the standalone web build, where the page talks to its own relay server */
 if(LIVE)document.body.classList.add('live');
 const LBW=LIVE?'Leaderboard':'Leaderboards',BW=LIVE?'button':'buttons';
+const VCX=LIVE&&window.GR_VOICE?window.GR_VOICE:null,VC=VCX&&VCX.supported?VCX:null;/* proximity voice chat: standalone build only */
+const vcDir=VC?new THREE.Vector3():null;
 const T=THREE,cv=document.getElementById('c');
 /* graphics settings (saved in this browser): FPS limit, render quality, FPS counter. Phones start on 60 fps + Auto quality */
 const IS_MOBILE=(()=>{try{return matchMedia('(pointer:coarse)').matches||/Android|iPhone|iPad|iPod|Mobi/i.test(navigator.userAgent)}catch(e){return false}})();
@@ -997,6 +1568,7 @@ const keys={};let tl=0,tr=0;const turnQ=[];function qTurn(t){if(!menuOpen&&turnQ
 /* ---- keyboard bindings: every action has a few key slots, all changeable in Settings ---- */
 const KDEF={L:['KeyA','ArrowLeft'],R:['KeyD','ArrowRight'],B:['Space','Shift','KeyW','ArrowUp'],LB:['Tab'],CH:['Enter','KeyT'],MU:['KeyM']};
 const KNAME={L:'Turn left',R:'Turn right',B:'Boost',LB:'Leaderboard',CH:'Chat',MU:'Mute'};
+if(VC){KDEF.MC=['KeyV'];KNAME.MC='Mic'}
 const nk=c=>c==='ShiftLeft'||c==='ShiftRight'?'Shift':c==='ControlLeft'||c==='ControlRight'?'Ctrl':c==='AltLeft'||c==='AltRight'?'Alt':c==='NumpadEnter'?'Enter':c;
 const KOK=c=>typeof c==='string'&&/^[A-Za-z0-9]{1,16}$/.test(c)&&!/^(Escape|F\d+|Meta.*|OS.*|ContextMenu|Unidentified|CapsLock|NumLock|ScrollLock|PrintScreen|Pause|Insert|Dead|Audio.*|Media.*|Launch.*|Browser.*|Lang.*|Convert|NonConvert|KanaMode)$/.test(c);
 const KSYM={ArrowLeft:'\u2190',ArrowRight:'\u2192',ArrowUp:'\u2191',ArrowDown:'\u2193',Backquote:'`',Minus:'-',Equal:'=',BracketLeft:'[',BracketRight:']',Backslash:'\\',Semicolon:';',Quote:"'",Comma:',',Period:'.',Slash:'/',Backspace:'Bksp',Delete:'Del',PageUp:'PgUp',PageDown:'PgDn'};
@@ -1064,7 +1636,7 @@ function ingest(ch){if(duel||(room&&ch.peers!==room.peers()))return;
   seen.add(p.peer);let c=remotes.get(p.peer);const pc=Number(p.presence.col),want=PAL.includes(pc)?pc:0xffffff;
   if(c&&c.col!==want){dropRemote(p.peer);c=null}
   if(!c){c=mk(want,false,'Rider');c.kind='remote';c.peer=p.peer;c.alive=false;c.g.visible=false;remotes.set(p.peer,c)}
-  c.net={x:+d[0]||0,z:+d[1]||0,a:+d[2]||0,v:+d[3]||0,al:d[4]?1:0,t:now};c.kills=+d[5]||0;c.streak=+d[6]||0;c.hp=+p.presence.hp?1:0;c.by=p.by||'';c.pf=pfOk(p.presence.pf);c.nm=clean(p.presence.nm)||names.get(p.by)||'Rider';
+  c.net={x:+d[0]||0,z:+d[1]||0,a:+d[2]||0,v:+d[3]||0,al:d[4]?1:0,t:now};c.kills=+d[5]||0;c.streak=+d[6]||0;c.hp=+p.presence.hp?1:0;c.vc=+p.presence.vc?1:0;c.by=p.by||'';c.pf=pfOk(p.presence.pf);c.nm=clean(p.presence.nm)||names.get(p.by)||'Rider';
   if(p.by&&userCap&&userCap.profiles&&!names.has(p.by)){const id=p.by;names.set(id,'');userCap.profiles([id]).then(m=>{const q=m&&m[id];names.set(id,(q&&q.name)||'Rider')}).catch(()=>names.set(id,'Rider'))}}
  for(const id of[...remotes.keys()])if(!seen.has(id))dropRemote(id);
  const host=elect();
@@ -1090,21 +1662,29 @@ function setRd(seen){const el=$('rd');let d=PF==='d'?1:0,m=PF==='m'?1:0;for(cons
  for(const p of['d','m']){const n=p==='d'?d:m;if(!n)continue;const i=pfIcon(p);i.title=PFN[p]+' riders';i.append(String(n));el.append(i)}}
 function emitDerez(to,n){if(room)room.emit('derez',{to,n}).catch(()=>{})}
 function netSend(){if(!room||duel||now-lastSend<.05)return;lastSend=now;
- room.presence({me:[rnd(P.p.x,10),rnd(P.p.z,10),rnd(P.a,100),rnd(P.v,10),P.alive?1:0,P.score,P.streak|0],col:myCol,nm:myName,hp:IS_MOBILE?0:1,pf:PF,
-  ai:isHost?AIs.flatMap(c=>[rnd(c.p.x,10),rnd(c.p.z,10),rnd(c.a,100),rnd(c.v,10),c.alive?1:0,c.score|0,c.streak|0]):null}).catch(()=>{})}
+ const pr={me:[rnd(P.p.x,10),rnd(P.p.z,10),rnd(P.a,100),rnd(P.v,10),P.alive?1:0,P.score,P.streak|0],col:myCol,nm:myName,hp:IS_MOBILE?0:1,pf:PF,
+  ai:isHost?AIs.flatMap(c=>[rnd(c.p.x,10),rnd(c.p.z,10),rnd(c.a,100),rnd(c.v,10),c.alive?1:0,c.score|0,c.streak|0]):null};if(VC)pr.vc=VC.on()?1:0;room.presence(pr).catch(()=>{})}
 let mainRoom=null;
 (async()=>{try{if(!window.claude)return;const r=await claude.use('room');if(!r)return;room=r;mainRoom=r;r.onPeers(ingest);
  r.on('derez',m=>{const d=m.data;if(d&&d.to===myPeer&&!m.isMe){P.score++;$('k').textContent=P.score;addKill(clean(d.n)||'a rider')}});r.on('chat',m=>{if(room===r)recvChat(m)})}catch(e){room=null}})();
 /* leaderboard + free-for-all rounds (first to 30) */
 const WIN=30;let userCap=null,over=false,grace=0;const names=new Map();
 (async()=>{try{if(window.claude)userCap=await claude.use('user')}catch(e){}})();
-function rows(){const r=[{n:myName?myName+' (you)':'You',k:P.score,me:1,s:P.streak|0,pf:PF}];for(const c of remotes.values())r.push({n:c.nm||'Rider',k:c.kills|0,s:c.streak|0,pf:c.pf});for(const c of AIs)if(!c.off)r.push({n:c.name,k:c.score|0,ai:1,s:c.streak|0});return r.sort((a,b)=>b.k-a.k)}
-function fillRows(el,rs,den=WIN){el.textContent='';rs.forEach((r,i)=>{const d=document.createElement('div');d.className='row'+(r.me?' me':'');
+function rows(){const r=[{n:myName?myName+' (you)':'You',k:P.score,me:1,s:P.streak|0,pf:PF}];for(const c of remotes.values())r.push({n:c.nm||'Rider',k:c.kills|0,s:c.streak|0,pf:c.pf,by:c.by||c.peer});for(const c of AIs)if(!c.off)r.push({n:c.name,k:c.score|0,ai:1,s:c.streak|0});return r.sort((a,b)=>b.k-a.k)}
+function fillRows(el,rs,den=WIN){el.textContent='';const mutable=LIVE&&el.id==='lbr';
+ if(mutable){const hs=rs.filter(r=>r.by);if(hs.length){const all=hs.every(r=>muted.has(r.by)),h=mkEl('button','lmb lma',all?'Unmute all':'Mute all');h.type='button';h.dataset.all=all?'0':'1';el.append(h)}}
+ rs.forEach((r,i)=>{const d=document.createElement('div');d.className='row'+(r.me?' me':'')+(mutable&&r.by&&muted.has(r.by)?' mt':'');
  const a=document.createElement('span'),b=document.createElement('span'),bar=document.createElement('i');
- a.append((i+1)+'. ');const ic=pfIcon(r.pf);if(ic)a.append(ic);a.append(r.n+(r.ai?' (bot)':''));b.textContent=r.k+' / '+den+(r.s>=3?' - streak '+r.s:'');bar.style.width=Math.min(100,r.k/den*100)+'%';d.append(a,b,bar);el.append(d)})}
+ a.append((i+1)+'. ');const ic=pfIcon(r.pf);if(ic)a.append(ic);a.append(r.n+(r.ai?' (bot)':''));b.textContent=r.k+' / '+den+(r.s>=3?' - streak '+r.s:'');bar.style.width=Math.min(100,r.k/den*100)+'%';
+  if(mutable&&r.by){const m=mkEl('button','lmb',muted.has(r.by)?'Unmute':'Mute');m.type='button';m.dataset.by=r.by;d.append(a,b,m,bar)}else d.append(a,b,bar);el.append(d)})}
 let lbT=0;
 function showLB(on){$('lb').style.display=on?'block':'none';clearInterval(lbT);if(on){fillRows($('lbr'),rows());lbT=setInterval(()=>fillRows($('lbr'),rows()),400)}}
 const toggleLB=()=>showLB($('lb').style.display!=='block');
+/* mute buttons in the leaderboard (live site): act on pointer-down, because the rows are redrawn every 0.4 s and a slow click would miss */
+if(LIVE){$('lb').querySelector('p').textContent='Free for all. First to 30 derezzes wins the round. Mute silences a rider\'s chat and voice.';
+ $('lbr').addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('button.lmb');if(!b)return;e.preventDefault();e.stopPropagation();
+  const all=b.dataset.all!==undefined,ids=all?rows().filter(r=>r.by).map(r=>r.by):[b.dataset.by],on=all?b.dataset.all==='1':!muted.has(b.dataset.by);
+  for(const id of ids){if(on)muted.add(id);else muted.delete(id)}saveMuted();fillRows($('lbr'),rows())})}
 $('lbr').before(pfLegend());$('glr').before(pfLegend());$('lbb').onclick=toggleLB;$('lbx').onclick=()=>showLB(false);
 addEventListener('keydown',e=>{if(kCap||KM[nk(e.code)]!=='LB'||e.metaKey||kTyping(e)||kPanel(e)||menuOpen)return;e.preventDefault();if(run&&!duel&&!e.repeat)showLB(true)});
 addEventListener('keyup',e=>{if(kCap||KM[nk(e.code)]!=='LB'||kTyping(e))return;e.preventDefault();showLB(false)});
@@ -1331,7 +1911,7 @@ function addFeed(e){if(!run||!e||typeof e!=='object')return;
  f.append(r);fitCol();
  setTimeout(()=>{r.classList.add('out');setTimeout(()=>{if(r.parentNode)r.parentNode.removeChild(r)},450)},7000)}
 /* in-game text chat: Enter (or the Chat button) opens a one-line box, Enter sends to everyone in this room */
-const muted=new Set();if(LIVE)try{JSON.parse(ld('gr-muted')||'[]').forEach(x=>typeof x==='string'&&muted.add(x))}catch(e){}
+const saveMuted=()=>sv('gr-muted',JSON.stringify([...muted].slice(-200)));const muted=new Set();if(LIVE)try{JSON.parse(ld('gr-muted')||'[]').forEach(x=>typeof x==='string'&&muted.add(x))}catch(e){}
 let chatOpen=false,chatOff=ld('gr-chat')==='0',chatSent=0,chatNote=-1e9;const chatLast=new Map();
 const chatClean=s=>{const t=chatRaw(s);return LIVE&&window.GR_MASK?window.GR_MASK(t):t},chatRaw=s=>typeof s==='string'?s.replace(/[\u0000-\u001f\u007f-\u009f​-‏‪-‮⁦-⁩]/g,'').replace(/\s+/g,' ').trim().slice(0,100):'';
 const chatOK=()=>run&&!menuOpen;/* typing works any time during a ride, even alone or against the bots */
@@ -1401,6 +1981,32 @@ addEventListener('keydown',e=>{if(!kCap)return;e.preventDefault();e.stopPropagat
  if(e.code==='Backspace'||e.code==='Delete'){kAssign('');return}
  const c=nk(e.code);if(!KOK(c)){kMsg='That key cannot be used';renderSet();return}kAssign(c)},true);
 addEventListener('keyup',e=>{if(kCap){e.preventDefault();e.stopPropagation()}},true);
+/* proximity voice chat (standalone build only): mic button, who is talking, and the Settings section */
+function micBtn(){if(!VC)return;const b=$('micb'),on=!!VC.cfg.on&&run&&!duel;if(!on){if(b.style.display!=='none')b.style.display='none';return}
+ const s=VC.micState(),k=!IS_MOBILE&&KB.MC?KB.MC.find(Boolean):'',t=(s==='live'?'Mic on':s==='muted'?'Mic muted':'No mic')+(k&&s!=='none'?' ('+kLabel(k)+')':''),cls='ui mic-'+s+(VC.meSpeaking&&s==='live'?' talk':'');
+ if(b.textContent!==t)b.textContent=t;if(b.className!==cls)b.className=cls;b.style.display='block';
+ b.setAttribute('aria-label',s==='live'?'Microphone on. Press to mute':s==='muted'?'Microphone muted. Press to unmute':'No microphone. Press to open settings');b.setAttribute('aria-pressed',String(s==='live'))}
+function voiceSet(L,row,oo){const c=VCX.cfg;L.append(mkEl('h2','sub','Voice chat'));
+ if(!VCX.supported){L.append(mkEl('p','',VCX.why==='insecure'?'Voice chat needs a secure (https) connection and a browser that can use a microphone.':'This browser does not support voice chat.'));return}
+ L.append(mkEl('p','','Open mic: riders near you hear you, louder the closer they are and from the side they are on. Off until you switch it on here.'),
+  row('Voice chat',oo,c.on,v=>{if(v)VCX.enable();else VCX.disable();renderSet();micBtn()}));
+ if(!c.on)return;
+ L.append(row('Microphone',[['Live',1],['Muted',0]],c.live,v=>{VCX.set('live',v);micBtn();renderSet()}));
+ const d=mkEl('div','sr'),sel=document.createElement('select');sel.setAttribute('aria-label','Microphone device');sel.id='vsel';sel.append(new Option('Default microphone',''));
+ VCX.devices().then(l=>{l.forEach(x=>sel.append(new Option(x.label,x.id)));sel.value=l.some(x=>x.id===c.mic)?c.mic:''});
+ sel.onchange=()=>VCX.set('mic',sel.value);d.append(mkEl('span','sl','Mic device'),sel);L.append(d);
+ const m=mkEl('div','sr'),mt=mkEl('div','vmt'),fl=mkEl('i');fl.id='vlev';mt.append(fl);mt.setAttribute('role','img');mt.setAttribute('aria-label','Microphone level');m.append(mkEl('span','sl','Mic level'),mt);L.append(m);
+ const er=VCX.errText()||VCX.notice;if(er){const n=mkEl('p','vnote',er);n.setAttribute('role','status');L.append(n)}
+ L.append(rangeRow('Voice volume','Voice volume in percent',0,100,5,c.vol,v=>v+'%',v=>VCX.set('vol',v)),
+  row('Hearing range',VCX.rangeNames.map((t,i)=>[t,i]),c.range,v=>{VCX.set('range',v);renderSet()}),
+  row('Echo cancel',oo,c.ec,v=>{VCX.set('ec',v);renderSet()}),row('Noise filter',oo,c.ns,v=>{VCX.set('ns',v);renderSet()}));
+ if(VCX.turn())L.append(row('Hide my address',oo,c.rly,v=>{VCX.set('rly',v);renderSet()}));
+ L.append(mkEl('p','','Voice goes straight between players\' browsers, so riders you connect to can see your network address. Use headphones to avoid echo. Muting a rider (Tab, or the pause menu) cuts their voice and never connects you.'))}
+if(VC){$('micb').onclick=e=>{if(VC.micState()==='none')showSet(true);else VC.toggleMic();micBtn();try{e.currentTarget.blur()}catch(x){}};
+ VC.onspeak=(names,me)=>{const v=$('vox');v.textContent='';if(me)v.append(mkEl('div','vx me','You'));names.forEach(n=>v.append(mkEl('div','vx',n)))};
+ VC.onchange=()=>{micBtn();if($('stg').style.display==='block'&&!(document.activeElement&&document.activeElement.type==='range'))renderSet()};
+ setInterval(()=>{micBtn();const e=$('vlev');if(e)e.style.width=Math.round(VC.level()*100)+'%'},120);
+ addEventListener('keydown',e=>{if(kCap||e.repeat||e.metaKey||e.ctrlKey||e.altKey||KM[nk(e.code)]!=='MC'||kTyping(e)||!run||duel||!VC.cfg.on)return;e.preventDefault();VC.toggleMic();micBtn()})}
 function renderSet(){const L=$('stg'),a=document.activeElement,grp=a&&a.parentNode&&a.parentNode.getAttribute?a.parentNode.getAttribute('aria-label'):null,idx=grp?[...a.parentNode.children].indexOf(a):-1;
  L.textContent='';L.append(mkEl('h2','','Settings'),mkEl('p','','Saved in this browser.'));
  const put=(k,v)=>{kCap=null;SET[k]=v;sv('gr-set',JSON.stringify(SET));if(k==='mm')applyMm();if(k==='lb')applyLb();if(k==='tips'&&!v)$('hint').style.opacity=0;if(k==='vib'&&v){try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}}renderSet()};
@@ -1414,10 +2020,11 @@ function renderSet(){const L=$('stg'),a=document.activeElement,grp=a&&a.parentNo
  if(IS_MOBILE)L.append(row('Left boost',oo,SET.lb?1:0,v=>put('lb',!!v)));
  if(IS_MOBILE&&navigator.vibrate)L.append(row('Vibration',oo,SET.vib?1:0,v=>put('vib',!!v)));
  if(!IS_MOBILE){L.append(mkEl('h2','sub','Controls'),mkEl('p','','Click a key, then press the key you want. Esc cancels and Backspace clears it.'));
-  for(const a of ['L','R','B','LB','CH','MU'])L.append(kbRow(a));
+  for(const a of ['L','R','B','LB','CH','MU',...(VC?['MC']:[])])L.append(kbRow(a));
   const m=mkEl('p','',kMsg);m.id='kmsg';m.setAttribute('aria-live','polite');L.append(m);
   const rb=mkEl('button','kr','Reset keys');rb.type='button';rb.onclick=()=>{kCap=null;KB={};for(const a in KDEF)KB[a]=KDEF[a].slice();mapKeys();sv('gr-keys',JSON.stringify(KB));kMsg='Keys reset to default';kApply();renderSet()};L.append(rb)}
  L.append(mkEl('h2','sub','Sound'),row('Mute',oo,SNS.mute,v=>sndPut('mute',v)),volRow(),row('Effects',oo,SNS.sfx,v=>sndPut('sfx',v)),row('Engine hum',oo,SNS.eng,v=>sndPut('eng',v)),row('Music',oo,SNS.mus,v=>sndPut('mus',v)),row('Announcer',oo,SNS.ann,v=>sndPut('ann',v)));
+ if(VCX)voiceSet(L,row,oo);
  L.append(mkEl('h2','sub','Graphics'),mkEl('div','sg','FPS limit'),seg('FPS limit',[['Max',0],['144',144],['120',120],['60',60],['30',30]],GFX.cap,v=>set('cap',v)),
   mkEl('p','','No page can draw faster than your monitor refreshes, so Max means your display\'s full refresh rate, such as 144 or 240 Hz.'),
   mkEl('div','sg','Render quality'),seg('Render quality',[['Auto',4],['Low',0],['Medium',1],['High',2],['Ultra',3]],GFX.q,v=>set('q',v)),
@@ -1425,7 +2032,7 @@ function renderSet(){const L=$('stg'),a=document.activeElement,grp=a&&a.parentNo
   row('FPS counter',oo,GFX.fps?1:0,v=>set('fps',!!v)));
  const x=mkEl('button','','Close');x.id='stgx';x.type='button';x.onclick=()=>showSet(false);L.append(x);
  if(grp){const g=L.querySelector('[aria-label="'+grp+'"]');if(g&&g.children[idx])g.children[idx].focus()}}
-function showSet(on){kCap=null;kMsg='';$('stg').style.display=on?'block':'none';if(on)renderSet()}
+function showSet(on){kCap=null;kMsg='';$('stg').style.display=on?'block':'none';if(VC)VC.preview(!!on);if(on)renderSet()}
 $('stgb').onclick=$('stgm').onclick=()=>showSet($('stg').style.display!=='block');
 addEventListener('keydown',e=>{if(e.code!=='Escape')return;if($('stg').style.display==='block'){showSet(false);return}
  if(e.repeat||kCap||kTyping(e)||!run)return;
@@ -1453,15 +2060,15 @@ function pzShow(){const p=$('pz');p.textContent='';const c=mkEl('div','pzc'),liv
  p.append(c);p.style.display='flex';const t=live?'Close menu':'Resume';$('pzb').setAttribute('aria-label',t);$('pzb').title=t+' (Esc)';
  try{c.querySelector('.go').focus({preventScroll:true})}catch(e){}}
 function pzMutes(c){const seen=new Set(),rs=[];for(const r of remotes.values()){const id=r.by||r.peer;if(!id||seen.has(id))continue;seen.add(id);rs.push([id,r.nm||'Rider'])}
- if(!rs.length)return;const w=mkEl('div','pzm');w.append(mkEl('h3','','Mute chat from'));
- rs.forEach(([id,nm])=>{const row=mkEl('div','pzr'),b=btn(muted.has(id)?'Unmute':'Mute',()=>{if(muted.has(id))muted.delete(id);else muted.add(id);sv('gr-muted',JSON.stringify([...muted].slice(-200)));b.textContent=muted.has(id)?'Unmute':'Mute'},'lbtn sm');row.append(mkEl('span','',nm),b);w.append(row)});c.append(w)}
+ if(!rs.length)return;const w=mkEl('div','pzm');w.append(mkEl('h3','','Mute chat and voice from'));
+ rs.forEach(([id,nm])=>{const row=mkEl('div','pzr'),b=btn(muted.has(id)?'Unmute':'Mute',()=>{if(muted.has(id))muted.delete(id);else muted.add(id);saveMuted();b.textContent=muted.has(id)?'Unmute':'Mute'},'lbtn sm');row.append(mkEl('span','',nm),b);w.append(row)});c.append(w)}
 function openMenu(){if(!run||menuOpen)return;
  if(!humansIn()){pauseGame();return}
  menuOpen=true;document.body.classList.add('paused');closeChat();showLB(false);showG(false);clearInput();pzShow()}
 function pauseGame(){if(!run||paused)return;
  pzOth=humansIn();pzMode=pzOth?'away':'freeze';paused=true;menuOpen=true;document.body.classList.add('paused');
  closeChat();showLB(false);showG(false);clearInput();
- if(room&&!duel){try{room.presence({me:0,ai:0}).catch(()=>{})}catch(e){}}
+ if(room&&!duel){try{room.presence(VC?{me:0,ai:0,vc:0}:{me:0,ai:0}).catch(()=>{})}catch(e){}}
  elect();pzShow()}
 function closeMenu(){if(!menuOpen)return;
  if(paused){resumeGame();return}
@@ -1475,7 +2082,7 @@ function resumeGame(){if(!paused)return;
  last=performance.now();elect();pzIcon()}
 function toMenu(){if(!run)return;
  clearTimeout(winT);clearTimeout(duelWT);const lr=lob.r;
- if(room&&!duel&&!lr){try{room.presence({me:0,ai:0}).catch(()=>{})}catch(e){}}
+ if(room&&!duel&&!lr){try{room.presence(VC?{me:0,ai:0,vc:0}:{me:0,ai:0}).catch(()=>{})}catch(e){}}
  run=false;paused=false;menuOpen=false;pzMode='';document.body.classList.remove('paused');
  closeChat();$('chl').textContent='';showLB(false);showG(false);showSet(false);$('pz').style.display='none';$('win').style.display='none';$('inv').style.display='none';
  if(lr){leaveLobby();room=mainRoom}
@@ -1554,6 +2161,7 @@ function loop(t){requestAnimationFrame(loop);
  const hf=Math.min(130,SET.fov+((run&&P.alive&&P.v>95)?12:0)+(P.alive?(P.slip||0)*7:0)),tf=2*Math.atan(Math.tan(hf*Math.PI/360)/Math.max(1,cam.aspect))*180/Math.PI;cam.fov+=(tf-cam.fov)*Math.min(1,dt*6);cam.updateProjectionMatrix();
  for(let i=PR.length-1;i>=0;i--){const m=PR[i],u=m.userData;u.l-=dt;u.v.y-=30*dt;m.position.addScaledVector(u.v,dt);if(m.position.y<.2){m.position.y=.2;u.v.y*=-.4}
   m.material.opacity=Math.max(0,u.l);if(u.l<=0){S.remove(m);m.material.dispose();PR.splice(i,1)}}
+ if(VC){cam.getWorldDirection(vcDir);VC.tick({room,me:myPeer,run:run&&!duel,x:P.p.x,z:P.p.z,va:Math.atan2(vcDir.x,vcDir.z),remotes,muted})}
  R.render(S,cam)}
 if(LIVE){mstUpdate();setRd(new Set())}
 chunks();requestAnimationFrame(loop);

@@ -26,7 +26,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 #mm{display:none;position:fixed;top:auto;right:auto;left:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);width:150px;height:150px;border-radius:4px;border:2px solid var(--dim);box-shadow:0 0 16px rgba(25,230,255,.25);pointer-events:none;z-index:2}
 #mm.clear{border:1px solid rgba(25,230,255,.45);box-shadow:none}
 #hb{position:fixed;left:18px;top:calc(env(safe-area-inset-top,0px) + 100px);z-index:3;display:none;flex-direction:column;align-items:flex-start;gap:10px}
-#lbb,#glbb,#stgb,#chb{font:800 12px Orbitron,sans-serif;color:var(--cy);background:rgba(2,6,13,.7);border:1px solid var(--cy);border-radius:4px;padding:10px 14px;cursor:pointer}
+#lbb,#glbb,#stgb,#chb,#micb{font:800 12px Orbitron,sans-serif;color:var(--cy);background:rgba(2,6,13,.7);border:1px solid var(--cy);border-radius:4px;padding:10px 14px;cursor:pointer}
 #lbb:focus-visible,#lbx:focus-visible{outline:3px solid var(--or);outline-offset:2px}
 #lb,#win,#glb,#lobby,#stg{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(380px,86vw);max-height:80vh;overflow:auto;background:rgba(2,6,13,.94);border:1px solid var(--cy);border-radius:6px;padding:18px;box-shadow:0 0 30px rgba(25,230,255,.3);display:none;z-index:4}
 #win{text-align:center}
@@ -35,7 +35,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 #lb p,#win p,#glb p,#lobby p,#stg p{margin:0 0 10px;font-size:12px;color:#8fdcf0;font-weight:500}
 .row{position:relative;display:flex;justify-content:space-between;gap:12px;padding:9px 10px 11px;margin:6px 0;border:1px solid var(--dim);border-radius:4px;overflow:hidden;font-size:14px;text-align:left}
 .row i{position:absolute;left:0;bottom:0;height:3px;background:var(--or)}
-.row.me{border-color:var(--cy);color:#fff}
+.row.me{border-color:var(--cy);color:#fff}.lmb{flex:none;align-self:center;font:800 10px Orbitron,sans-serif;color:#eadcff;background:rgba(2,6,13,.55);border:1px solid var(--lvd,#7d54d6);border-radius:4px;padding:4px 9px;cursor:pointer;position:relative;z-index:1;pointer-events:auto}.lmb:hover,.lmb:focus-visible{border-color:#ffd23f;outline:none}.lma{display:block;margin:0 0 4px auto}#lb .row.mt{opacity:.6}#lb .row.mt .lmb{color:var(--or);border-color:var(--or)}
 /* leaderboards get their own violet and gold palette so they never blend into the cyan game behind them */
 :root{--lv:#b88cff;--lvd:#6c46c8;--lvbg:rgba(20,9,42,.97)}
 #lb,#glb,#win{background:var(--lvbg);border-color:var(--lv);color:#efe7ff;box-shadow:0 0 36px rgba(160,110,255,.42)}
@@ -150,7 +150,7 @@ kbd{font:700 11px Orbitron,sans-serif;color:#cfeefa;background:rgba(15,111,138,.
 @media (max-width:640px),(max-height:520px){
 #mm{width:112px;height:112px}#kills{font-size:30px}#spd{font-size:22px}body{--mmo:112px;--kft:120px;--bsz:68px}body.mmoff{--mmo:-12px}#lcol{max-width:46vw}
 .kfr{font-size:12px;padding:6px 9px;gap:7px}.kfr.gold,.kfr.red{padding:5px 8px}.kfn{max-width:96px}.kfx{font-size:11px}.kfr .pf svg{width:15px;height:15px}.kfi{width:22px}#perks{right:6px;width:112px;gap:3px}.pkc{padding:3px 6px;font-size:8px;background:rgba(2,6,13,.4)}.pkc small{font-size:8px}#pk{font-size:14px;top:calc(env(safe-area-inset-top,0px) + 46px)}
-#lbb,#glbb,#stgb,#chb{font-size:10px;padding:7px 9px}#hb{left:10px;top:calc(env(safe-area-inset-top,0px) + 86px);gap:6px}
+#lbb,#glbb,#stgb,#chb,#micb{font-size:10px;padding:7px 9px}#hb{left:10px;top:calc(env(safe-area-inset-top,0px) + 86px);gap:6px}
 #bst{width:68px;height:68px}}
 @media (max-width:640px){#tag{font-size:10px;letter-spacing:.22em}#how{font-size:11px;gap:6px 12px}#ov{gap:12px;padding:16px}#ov p{font-size:13px;line-height:1.45}}
 @media (max-aspect-ratio:1/1) and (max-width:640px){#hb{flex-direction:row;flex-wrap:wrap;width:calc(100vw - 20px)}#pk{top:calc(env(safe-area-inset-top,0px) + 126px)}#hint{top:calc(env(safe-area-inset-top,0px) + 158px)}#chl{max-width:min(300px,100%)}}
@@ -168,7 +168,16 @@ kbd{font:700 11px Orbitron,sans-serif;color:#cfeefa;background:rgba(15,111,138,.
 @media (max-width:640px),(max-height:520px){#mutb,#mutm{width:40px;height:40px;top:calc(env(safe-area-inset-top,0px) + 10px);right:10px}}
 #pzb{position:fixed;top:calc(env(safe-area-inset-top,0px) + 12px);right:64px;width:44px;height:44px;padding:0;border-radius:50%;z-index:3}
 @media (max-width:640px),(max-height:520px){#pzb{width:40px;height:40px;top:calc(env(safe-area-inset-top,0px) + 10px);right:58px}}
-body.paused #hb{z-index:5}body.paused #hb button:not(#pzb):not(#mutb){visibility:hidden}body.paused #pzb{color:var(--or);border-color:var(--or);box-shadow:0 0 12px rgba(255,122,24,.35)}
+#micb::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:currentColor;margin-right:7px;vertical-align:1px}
+#micb.mic-muted{color:var(--or);border-color:var(--or)}#micb.mic-none{color:#8a9aa6;border-color:#4a5a66}#micb.talk{box-shadow:0 0 14px rgba(25,230,255,.7)}#micb:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+#vox{position:fixed;right:12px;top:calc(env(safe-area-inset-top,0px) + 66px);z-index:2;display:flex;flex-direction:column;align-items:flex-end;gap:4px;pointer-events:none;max-width:44vw}#vox:empty{display:none}
+#vox .vx{font:700 12px "Segoe UI",Arial,sans-serif;color:#fff;background:rgba(2,6,13,.62);border-radius:3px;padding:3px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+#vox .vx::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--cy);box-shadow:0 0 8px var(--cy);margin-right:6px}#vox .vx.me::before{background:#7dff9b;box-shadow:0 0 8px #7dff9b}
+@media (max-width:640px),(max-height:520px){#vox{right:10px;top:calc(env(safe-area-inset-top,0px) + 58px)}}
+#stg select{font:500 12px Orbitron,sans-serif;color:#fff;background:rgba(2,6,13,.9);border:1px solid var(--cy);border-radius:4px;padding:7px 8px;flex:1;min-width:0;max-width:62%}#stg select:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+#stg .vmt{flex:1;max-width:62%;height:10px;border:1px solid var(--dim);border-radius:3px;overflow:hidden;background:rgba(15,111,138,.15)}#stg .vmt i{display:block;height:100%;width:0;background:linear-gradient(90deg,#19e6ff,#7dff9b 70%,#ffd23f);transition:width .08s linear}
+#stg .vnote{color:#ffd23f}
+body.paused #hb{z-index:5}body.paused #hb button:not(#pzb):not(#mutb):not(#micb){visibility:hidden}body.paused #pzb{color:var(--or);border-color:var(--or);box-shadow:0 0 12px rgba(255,122,24,.35)}
 #pz{position:fixed;inset:0;z-index:4;display:none;align-items:center;justify-content:center;background:rgba(2,6,13,.62);padding:16px}
 #pz .pzc{width:min(340px,86vw);max-height:90vh;overflow:auto;background:rgba(2,6,13,.95);border:1px solid var(--cy);border-radius:6px;padding:18px;box-shadow:0 0 30px rgba(25,230,255,.3);display:flex;flex-direction:column;gap:10px;text-align:center}
 #pz h2{margin:0;font-size:22px;font-weight:800}#pz p{margin:0 0 4px;font-size:12px;line-height:1.45;color:#8fdcf0;font-weight:500}
@@ -190,8 +199,8 @@ body.live #glbb{display:none}#pz .pzlv{color:var(--or);border-color:var(--or)}
 <canvas id="mm" width="300" height="300"></canvas>
 <div id="lb" class="ui"><h2>Leaderboard</h2><p>Free for all. First to 30 derezzes wins the round.</p><div id="lbr"></div><button id="lbx">Close</button></div>
 <div id="win"><h2 id="wt"></h2><p>Final standings. The next round starts in a few seconds.</p><div id="wr"></div></div>
-<div id="hb"><button id="lbb" class="ui">Leaderboard (Tab)</button><button id="glbb" class="ui">Global leaderboard</button><button id="stgb" class="ui">Settings</button><button id="chb" class="ui">Chat</button><button id="pzb" class="ui" type="button" title="Pause (Esc)" aria-label="Pause"></button><button id="mutb" class="ui mutbtn"></button></div>
-<div id="pz" class="ui"></div><div id="stg" class="ui"></div><div id="fps"></div>
+<div id="hb"><button id="lbb" class="ui">Leaderboard (Tab)</button><button id="glbb" class="ui">Global leaderboard</button><button id="stgb" class="ui">Settings</button><button id="chb" class="ui">Chat</button><button id="micb" class="ui" type="button" style="display:none"></button><button id="pzb" class="ui" type="button" title="Pause (Esc)" aria-label="Pause"></button><button id="mutb" class="ui mutbtn"></button></div>
+<div id="vox" aria-hidden="true"></div><div id="pz" class="ui"></div><div id="stg" class="ui"></div><div id="fps"></div>
 <div id="lobby" class="ui"></div><div id="inv" class="ui"></div><div id="lcol"><div id="chl" role="log" aria-live="polite" aria-label="Chat"></div><div id="kf"></div></div><div id="perks"></div><div id="pk"></div><div id="hint"></div>
 <form id="chf" class="ui" autocomplete="off"><input id="chi" maxlength="100" placeholder="Message the other riders" aria-label="Chat message" enterkeyhint="send"><button type="submit" class="chs">Send</button><button type="button" id="cht"></button><div id="chq"></div></form>
 <div id="glb" class="ui"><h2>Global leaderboard</h2><p>Human riders only. Kills are career derezzes. Game time is your longest single life.</p><div class="tabs" role="group" aria-label="Leaderboard type"><button type="button" data-t="kills" class="on" aria-pressed="true">Kills</button><button type="button" data-t="life" aria-pressed="false">Game time</button></div><div id="glr"></div><button id="glx">Close</button></div>
@@ -206,6 +215,8 @@ body.live #glbb{display:none}#pz .pzlv{color:var(--or);border-color:var(--or)}
 const LIVE=!!window.GR_LIVE;/* true only in the standalone web build, where the page talks to its own relay server */
 if(LIVE)document.body.classList.add('live');
 const LBW=LIVE?'Leaderboard':'Leaderboards',BW=LIVE?'button':'buttons';
+const VCX=LIVE&&window.GR_VOICE?window.GR_VOICE:null,VC=VCX&&VCX.supported?VCX:null;/* proximity voice chat: standalone build only */
+const vcDir=VC?new THREE.Vector3():null;
 const T=THREE,cv=document.getElementById('c');
 /* graphics settings (saved in this browser): FPS limit, render quality, FPS counter. Phones start on 60 fps + Auto quality */
 const IS_MOBILE=(()=>{try{return matchMedia('(pointer:coarse)').matches||/Android|iPhone|iPad|iPod|Mobi/i.test(navigator.userAgent)}catch(e){return false}})();
@@ -486,6 +497,7 @@ const keys={};let tl=0,tr=0;const turnQ=[];function qTurn(t){if(!menuOpen&&turnQ
 /* ---- keyboard bindings: every action has a few key slots, all changeable in Settings ---- */
 const KDEF={L:['KeyA','ArrowLeft'],R:['KeyD','ArrowRight'],B:['Space','Shift','KeyW','ArrowUp'],LB:['Tab'],CH:['Enter','KeyT'],MU:['KeyM']};
 const KNAME={L:'Turn left',R:'Turn right',B:'Boost',LB:'Leaderboard',CH:'Chat',MU:'Mute'};
+if(VC){KDEF.MC=['KeyV'];KNAME.MC='Mic'}
 const nk=c=>c==='ShiftLeft'||c==='ShiftRight'?'Shift':c==='ControlLeft'||c==='ControlRight'?'Ctrl':c==='AltLeft'||c==='AltRight'?'Alt':c==='NumpadEnter'?'Enter':c;
 const KOK=c=>typeof c==='string'&&/^[A-Za-z0-9]{1,16}$/.test(c)&&!/^(Escape|F\d+|Meta.*|OS.*|ContextMenu|Unidentified|CapsLock|NumLock|ScrollLock|PrintScreen|Pause|Insert|Dead|Audio.*|Media.*|Launch.*|Browser.*|Lang.*|Convert|NonConvert|KanaMode)$/.test(c);
 const KSYM={ArrowLeft:'\u2190',ArrowRight:'\u2192',ArrowUp:'\u2191',ArrowDown:'\u2193',Backquote:'`',Minus:'-',Equal:'=',BracketLeft:'[',BracketRight:']',Backslash:'\\',Semicolon:';',Quote:"'",Comma:',',Period:'.',Slash:'/',Backspace:'Bksp',Delete:'Del',PageUp:'PgUp',PageDown:'PgDn'};
@@ -553,7 +565,7 @@ function ingest(ch){if(duel||(room&&ch.peers!==room.peers()))return;
   seen.add(p.peer);let c=remotes.get(p.peer);const pc=Number(p.presence.col),want=PAL.includes(pc)?pc:0xffffff;
   if(c&&c.col!==want){dropRemote(p.peer);c=null}
   if(!c){c=mk(want,false,'Rider');c.kind='remote';c.peer=p.peer;c.alive=false;c.g.visible=false;remotes.set(p.peer,c)}
-  c.net={x:+d[0]||0,z:+d[1]||0,a:+d[2]||0,v:+d[3]||0,al:d[4]?1:0,t:now};c.kills=+d[5]||0;c.streak=+d[6]||0;c.hp=+p.presence.hp?1:0;c.by=p.by||'';c.pf=pfOk(p.presence.pf);c.nm=clean(p.presence.nm)||names.get(p.by)||'Rider';
+  c.net={x:+d[0]||0,z:+d[1]||0,a:+d[2]||0,v:+d[3]||0,al:d[4]?1:0,t:now};c.kills=+d[5]||0;c.streak=+d[6]||0;c.hp=+p.presence.hp?1:0;c.vc=+p.presence.vc?1:0;c.by=p.by||'';c.pf=pfOk(p.presence.pf);c.nm=clean(p.presence.nm)||names.get(p.by)||'Rider';
   if(p.by&&userCap&&userCap.profiles&&!names.has(p.by)){const id=p.by;names.set(id,'');userCap.profiles([id]).then(m=>{const q=m&&m[id];names.set(id,(q&&q.name)||'Rider')}).catch(()=>names.set(id,'Rider'))}}
  for(const id of[...remotes.keys()])if(!seen.has(id))dropRemote(id);
  const host=elect();
@@ -579,21 +591,29 @@ function setRd(seen){const el=$('rd');let d=PF==='d'?1:0,m=PF==='m'?1:0;for(cons
  for(const p of['d','m']){const n=p==='d'?d:m;if(!n)continue;const i=pfIcon(p);i.title=PFN[p]+' riders';i.append(String(n));el.append(i)}}
 function emitDerez(to,n){if(room)room.emit('derez',{to,n}).catch(()=>{})}
 function netSend(){if(!room||duel||now-lastSend<.05)return;lastSend=now;
- room.presence({me:[rnd(P.p.x,10),rnd(P.p.z,10),rnd(P.a,100),rnd(P.v,10),P.alive?1:0,P.score,P.streak|0],col:myCol,nm:myName,hp:IS_MOBILE?0:1,pf:PF,
-  ai:isHost?AIs.flatMap(c=>[rnd(c.p.x,10),rnd(c.p.z,10),rnd(c.a,100),rnd(c.v,10),c.alive?1:0,c.score|0,c.streak|0]):null}).catch(()=>{})}
+ const pr={me:[rnd(P.p.x,10),rnd(P.p.z,10),rnd(P.a,100),rnd(P.v,10),P.alive?1:0,P.score,P.streak|0],col:myCol,nm:myName,hp:IS_MOBILE?0:1,pf:PF,
+  ai:isHost?AIs.flatMap(c=>[rnd(c.p.x,10),rnd(c.p.z,10),rnd(c.a,100),rnd(c.v,10),c.alive?1:0,c.score|0,c.streak|0]):null};if(VC)pr.vc=VC.on()?1:0;room.presence(pr).catch(()=>{})}
 let mainRoom=null;
 (async()=>{try{if(!window.claude)return;const r=await claude.use('room');if(!r)return;room=r;mainRoom=r;r.onPeers(ingest);
  r.on('derez',m=>{const d=m.data;if(d&&d.to===myPeer&&!m.isMe){P.score++;$('k').textContent=P.score;addKill(clean(d.n)||'a rider')}});r.on('chat',m=>{if(room===r)recvChat(m)})}catch(e){room=null}})();
 /* leaderboard + free-for-all rounds (first to 30) */
 const WIN=30;let userCap=null,over=false,grace=0;const names=new Map();
 (async()=>{try{if(window.claude)userCap=await claude.use('user')}catch(e){}})();
-function rows(){const r=[{n:myName?myName+' (you)':'You',k:P.score,me:1,s:P.streak|0,pf:PF}];for(const c of remotes.values())r.push({n:c.nm||'Rider',k:c.kills|0,s:c.streak|0,pf:c.pf});for(const c of AIs)if(!c.off)r.push({n:c.name,k:c.score|0,ai:1,s:c.streak|0});return r.sort((a,b)=>b.k-a.k)}
-function fillRows(el,rs,den=WIN){el.textContent='';rs.forEach((r,i)=>{const d=document.createElement('div');d.className='row'+(r.me?' me':'');
+function rows(){const r=[{n:myName?myName+' (you)':'You',k:P.score,me:1,s:P.streak|0,pf:PF}];for(const c of remotes.values())r.push({n:c.nm||'Rider',k:c.kills|0,s:c.streak|0,pf:c.pf,by:c.by||c.peer});for(const c of AIs)if(!c.off)r.push({n:c.name,k:c.score|0,ai:1,s:c.streak|0});return r.sort((a,b)=>b.k-a.k)}
+function fillRows(el,rs,den=WIN){el.textContent='';const mutable=LIVE&&el.id==='lbr';
+ if(mutable){const hs=rs.filter(r=>r.by);if(hs.length){const all=hs.every(r=>muted.has(r.by)),h=mkEl('button','lmb lma',all?'Unmute all':'Mute all');h.type='button';h.dataset.all=all?'0':'1';el.append(h)}}
+ rs.forEach((r,i)=>{const d=document.createElement('div');d.className='row'+(r.me?' me':'')+(mutable&&r.by&&muted.has(r.by)?' mt':'');
  const a=document.createElement('span'),b=document.createElement('span'),bar=document.createElement('i');
- a.append((i+1)+'. ');const ic=pfIcon(r.pf);if(ic)a.append(ic);a.append(r.n+(r.ai?' (bot)':''));b.textContent=r.k+' / '+den+(r.s>=3?' - streak '+r.s:'');bar.style.width=Math.min(100,r.k/den*100)+'%';d.append(a,b,bar);el.append(d)})}
+ a.append((i+1)+'. ');const ic=pfIcon(r.pf);if(ic)a.append(ic);a.append(r.n+(r.ai?' (bot)':''));b.textContent=r.k+' / '+den+(r.s>=3?' - streak '+r.s:'');bar.style.width=Math.min(100,r.k/den*100)+'%';
+  if(mutable&&r.by){const m=mkEl('button','lmb',muted.has(r.by)?'Unmute':'Mute');m.type='button';m.dataset.by=r.by;d.append(a,b,m,bar)}else d.append(a,b,bar);el.append(d)})}
 let lbT=0;
 function showLB(on){$('lb').style.display=on?'block':'none';clearInterval(lbT);if(on){fillRows($('lbr'),rows());lbT=setInterval(()=>fillRows($('lbr'),rows()),400)}}
 const toggleLB=()=>showLB($('lb').style.display!=='block');
+/* mute buttons in the leaderboard (live site): act on pointer-down, because the rows are redrawn every 0.4 s and a slow click would miss */
+if(LIVE){$('lb').querySelector('p').textContent='Free for all. First to 30 derezzes wins the round. Mute silences a rider\'s chat and voice.';
+ $('lbr').addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('button.lmb');if(!b)return;e.preventDefault();e.stopPropagation();
+  const all=b.dataset.all!==undefined,ids=all?rows().filter(r=>r.by).map(r=>r.by):[b.dataset.by],on=all?b.dataset.all==='1':!muted.has(b.dataset.by);
+  for(const id of ids){if(on)muted.add(id);else muted.delete(id)}saveMuted();fillRows($('lbr'),rows())})}
 $('lbr').before(pfLegend());$('glr').before(pfLegend());$('lbb').onclick=toggleLB;$('lbx').onclick=()=>showLB(false);
 addEventListener('keydown',e=>{if(kCap||KM[nk(e.code)]!=='LB'||e.metaKey||kTyping(e)||kPanel(e)||menuOpen)return;e.preventDefault();if(run&&!duel&&!e.repeat)showLB(true)});
 addEventListener('keyup',e=>{if(kCap||KM[nk(e.code)]!=='LB'||kTyping(e))return;e.preventDefault();showLB(false)});
@@ -820,7 +840,7 @@ function addFeed(e){if(!run||!e||typeof e!=='object')return;
  f.append(r);fitCol();
  setTimeout(()=>{r.classList.add('out');setTimeout(()=>{if(r.parentNode)r.parentNode.removeChild(r)},450)},7000)}
 /* in-game text chat: Enter (or the Chat button) opens a one-line box, Enter sends to everyone in this room */
-const muted=new Set();if(LIVE)try{JSON.parse(ld('gr-muted')||'[]').forEach(x=>typeof x==='string'&&muted.add(x))}catch(e){}
+const saveMuted=()=>sv('gr-muted',JSON.stringify([...muted].slice(-200)));const muted=new Set();if(LIVE)try{JSON.parse(ld('gr-muted')||'[]').forEach(x=>typeof x==='string'&&muted.add(x))}catch(e){}
 let chatOpen=false,chatOff=ld('gr-chat')==='0',chatSent=0,chatNote=-1e9;const chatLast=new Map();
 const chatClean=s=>{const t=chatRaw(s);return LIVE&&window.GR_MASK?window.GR_MASK(t):t},chatRaw=s=>typeof s==='string'?s.replace(/[\u0000-\u001f\u007f-\u009f​-‏‪-‮⁦-⁩]/g,'').replace(/\s+/g,' ').trim().slice(0,100):'';
 const chatOK=()=>run&&!menuOpen;/* typing works any time during a ride, even alone or against the bots */
@@ -890,6 +910,32 @@ addEventListener('keydown',e=>{if(!kCap)return;e.preventDefault();e.stopPropagat
  if(e.code==='Backspace'||e.code==='Delete'){kAssign('');return}
  const c=nk(e.code);if(!KOK(c)){kMsg='That key cannot be used';renderSet();return}kAssign(c)},true);
 addEventListener('keyup',e=>{if(kCap){e.preventDefault();e.stopPropagation()}},true);
+/* proximity voice chat (standalone build only): mic button, who is talking, and the Settings section */
+function micBtn(){if(!VC)return;const b=$('micb'),on=!!VC.cfg.on&&run&&!duel;if(!on){if(b.style.display!=='none')b.style.display='none';return}
+ const s=VC.micState(),k=!IS_MOBILE&&KB.MC?KB.MC.find(Boolean):'',t=(s==='live'?'Mic on':s==='muted'?'Mic muted':'No mic')+(k&&s!=='none'?' ('+kLabel(k)+')':''),cls='ui mic-'+s+(VC.meSpeaking&&s==='live'?' talk':'');
+ if(b.textContent!==t)b.textContent=t;if(b.className!==cls)b.className=cls;b.style.display='block';
+ b.setAttribute('aria-label',s==='live'?'Microphone on. Press to mute':s==='muted'?'Microphone muted. Press to unmute':'No microphone. Press to open settings');b.setAttribute('aria-pressed',String(s==='live'))}
+function voiceSet(L,row,oo){const c=VCX.cfg;L.append(mkEl('h2','sub','Voice chat'));
+ if(!VCX.supported){L.append(mkEl('p','',VCX.why==='insecure'?'Voice chat needs a secure (https) connection and a browser that can use a microphone.':'This browser does not support voice chat.'));return}
+ L.append(mkEl('p','','Open mic: riders near you hear you, louder the closer they are and from the side they are on. Off until you switch it on here.'),
+  row('Voice chat',oo,c.on,v=>{if(v)VCX.enable();else VCX.disable();renderSet();micBtn()}));
+ if(!c.on)return;
+ L.append(row('Microphone',[['Live',1],['Muted',0]],c.live,v=>{VCX.set('live',v);micBtn();renderSet()}));
+ const d=mkEl('div','sr'),sel=document.createElement('select');sel.setAttribute('aria-label','Microphone device');sel.id='vsel';sel.append(new Option('Default microphone',''));
+ VCX.devices().then(l=>{l.forEach(x=>sel.append(new Option(x.label,x.id)));sel.value=l.some(x=>x.id===c.mic)?c.mic:''});
+ sel.onchange=()=>VCX.set('mic',sel.value);d.append(mkEl('span','sl','Mic device'),sel);L.append(d);
+ const m=mkEl('div','sr'),mt=mkEl('div','vmt'),fl=mkEl('i');fl.id='vlev';mt.append(fl);mt.setAttribute('role','img');mt.setAttribute('aria-label','Microphone level');m.append(mkEl('span','sl','Mic level'),mt);L.append(m);
+ const er=VCX.errText()||VCX.notice;if(er){const n=mkEl('p','vnote',er);n.setAttribute('role','status');L.append(n)}
+ L.append(rangeRow('Voice volume','Voice volume in percent',0,100,5,c.vol,v=>v+'%',v=>VCX.set('vol',v)),
+  row('Hearing range',VCX.rangeNames.map((t,i)=>[t,i]),c.range,v=>{VCX.set('range',v);renderSet()}),
+  row('Echo cancel',oo,c.ec,v=>{VCX.set('ec',v);renderSet()}),row('Noise filter',oo,c.ns,v=>{VCX.set('ns',v);renderSet()}));
+ if(VCX.turn())L.append(row('Hide my address',oo,c.rly,v=>{VCX.set('rly',v);renderSet()}));
+ L.append(mkEl('p','','Voice goes straight between players\' browsers, so riders you connect to can see your network address. Use headphones to avoid echo. Muting a rider (Tab, or the pause menu) cuts their voice and never connects you.'))}
+if(VC){$('micb').onclick=e=>{if(VC.micState()==='none')showSet(true);else VC.toggleMic();micBtn();try{e.currentTarget.blur()}catch(x){}};
+ VC.onspeak=(names,me)=>{const v=$('vox');v.textContent='';if(me)v.append(mkEl('div','vx me','You'));names.forEach(n=>v.append(mkEl('div','vx',n)))};
+ VC.onchange=()=>{micBtn();if($('stg').style.display==='block'&&!(document.activeElement&&document.activeElement.type==='range'))renderSet()};
+ setInterval(()=>{micBtn();const e=$('vlev');if(e)e.style.width=Math.round(VC.level()*100)+'%'},120);
+ addEventListener('keydown',e=>{if(kCap||e.repeat||e.metaKey||e.ctrlKey||e.altKey||KM[nk(e.code)]!=='MC'||kTyping(e)||!run||duel||!VC.cfg.on)return;e.preventDefault();VC.toggleMic();micBtn()})}
 function renderSet(){const L=$('stg'),a=document.activeElement,grp=a&&a.parentNode&&a.parentNode.getAttribute?a.parentNode.getAttribute('aria-label'):null,idx=grp?[...a.parentNode.children].indexOf(a):-1;
  L.textContent='';L.append(mkEl('h2','','Settings'),mkEl('p','','Saved in this browser.'));
  const put=(k,v)=>{kCap=null;SET[k]=v;sv('gr-set',JSON.stringify(SET));if(k==='mm')applyMm();if(k==='lb')applyLb();if(k==='tips'&&!v)$('hint').style.opacity=0;if(k==='vib'&&v){try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}}renderSet()};
@@ -903,10 +949,11 @@ function renderSet(){const L=$('stg'),a=document.activeElement,grp=a&&a.parentNo
  if(IS_MOBILE)L.append(row('Left boost',oo,SET.lb?1:0,v=>put('lb',!!v)));
  if(IS_MOBILE&&navigator.vibrate)L.append(row('Vibration',oo,SET.vib?1:0,v=>put('vib',!!v)));
  if(!IS_MOBILE){L.append(mkEl('h2','sub','Controls'),mkEl('p','','Click a key, then press the key you want. Esc cancels and Backspace clears it.'));
-  for(const a of ['L','R','B','LB','CH','MU'])L.append(kbRow(a));
+  for(const a of ['L','R','B','LB','CH','MU',...(VC?['MC']:[])])L.append(kbRow(a));
   const m=mkEl('p','',kMsg);m.id='kmsg';m.setAttribute('aria-live','polite');L.append(m);
   const rb=mkEl('button','kr','Reset keys');rb.type='button';rb.onclick=()=>{kCap=null;KB={};for(const a in KDEF)KB[a]=KDEF[a].slice();mapKeys();sv('gr-keys',JSON.stringify(KB));kMsg='Keys reset to default';kApply();renderSet()};L.append(rb)}
  L.append(mkEl('h2','sub','Sound'),row('Mute',oo,SNS.mute,v=>sndPut('mute',v)),volRow(),row('Effects',oo,SNS.sfx,v=>sndPut('sfx',v)),row('Engine hum',oo,SNS.eng,v=>sndPut('eng',v)),row('Music',oo,SNS.mus,v=>sndPut('mus',v)),row('Announcer',oo,SNS.ann,v=>sndPut('ann',v)));
+ if(VCX)voiceSet(L,row,oo);
  L.append(mkEl('h2','sub','Graphics'),mkEl('div','sg','FPS limit'),seg('FPS limit',[['Max',0],['144',144],['120',120],['60',60],['30',30]],GFX.cap,v=>set('cap',v)),
   mkEl('p','','No page can draw faster than your monitor refreshes, so Max means your display\'s full refresh rate, such as 144 or 240 Hz.'),
   mkEl('div','sg','Render quality'),seg('Render quality',[['Auto',4],['Low',0],['Medium',1],['High',2],['Ultra',3]],GFX.q,v=>set('q',v)),
@@ -914,7 +961,7 @@ function renderSet(){const L=$('stg'),a=document.activeElement,grp=a&&a.parentNo
   row('FPS counter',oo,GFX.fps?1:0,v=>set('fps',!!v)));
  const x=mkEl('button','','Close');x.id='stgx';x.type='button';x.onclick=()=>showSet(false);L.append(x);
  if(grp){const g=L.querySelector('[aria-label="'+grp+'"]');if(g&&g.children[idx])g.children[idx].focus()}}
-function showSet(on){kCap=null;kMsg='';$('stg').style.display=on?'block':'none';if(on)renderSet()}
+function showSet(on){kCap=null;kMsg='';$('stg').style.display=on?'block':'none';if(VC)VC.preview(!!on);if(on)renderSet()}
 $('stgb').onclick=$('stgm').onclick=()=>showSet($('stg').style.display!=='block');
 addEventListener('keydown',e=>{if(e.code!=='Escape')return;if($('stg').style.display==='block'){showSet(false);return}
  if(e.repeat||kCap||kTyping(e)||!run)return;
@@ -942,15 +989,15 @@ function pzShow(){const p=$('pz');p.textContent='';const c=mkEl('div','pzc'),liv
  p.append(c);p.style.display='flex';const t=live?'Close menu':'Resume';$('pzb').setAttribute('aria-label',t);$('pzb').title=t+' (Esc)';
  try{c.querySelector('.go').focus({preventScroll:true})}catch(e){}}
 function pzMutes(c){const seen=new Set(),rs=[];for(const r of remotes.values()){const id=r.by||r.peer;if(!id||seen.has(id))continue;seen.add(id);rs.push([id,r.nm||'Rider'])}
- if(!rs.length)return;const w=mkEl('div','pzm');w.append(mkEl('h3','','Mute chat from'));
- rs.forEach(([id,nm])=>{const row=mkEl('div','pzr'),b=btn(muted.has(id)?'Unmute':'Mute',()=>{if(muted.has(id))muted.delete(id);else muted.add(id);sv('gr-muted',JSON.stringify([...muted].slice(-200)));b.textContent=muted.has(id)?'Unmute':'Mute'},'lbtn sm');row.append(mkEl('span','',nm),b);w.append(row)});c.append(w)}
+ if(!rs.length)return;const w=mkEl('div','pzm');w.append(mkEl('h3','','Mute chat and voice from'));
+ rs.forEach(([id,nm])=>{const row=mkEl('div','pzr'),b=btn(muted.has(id)?'Unmute':'Mute',()=>{if(muted.has(id))muted.delete(id);else muted.add(id);saveMuted();b.textContent=muted.has(id)?'Unmute':'Mute'},'lbtn sm');row.append(mkEl('span','',nm),b);w.append(row)});c.append(w)}
 function openMenu(){if(!run||menuOpen)return;
  if(!humansIn()){pauseGame();return}
  menuOpen=true;document.body.classList.add('paused');closeChat();showLB(false);showG(false);clearInput();pzShow()}
 function pauseGame(){if(!run||paused)return;
  pzOth=humansIn();pzMode=pzOth?'away':'freeze';paused=true;menuOpen=true;document.body.classList.add('paused');
  closeChat();showLB(false);showG(false);clearInput();
- if(room&&!duel){try{room.presence({me:0,ai:0}).catch(()=>{})}catch(e){}}
+ if(room&&!duel){try{room.presence(VC?{me:0,ai:0,vc:0}:{me:0,ai:0}).catch(()=>{})}catch(e){}}
  elect();pzShow()}
 function closeMenu(){if(!menuOpen)return;
  if(paused){resumeGame();return}
@@ -964,7 +1011,7 @@ function resumeGame(){if(!paused)return;
  last=performance.now();elect();pzIcon()}
 function toMenu(){if(!run)return;
  clearTimeout(winT);clearTimeout(duelWT);const lr=lob.r;
- if(room&&!duel&&!lr){try{room.presence({me:0,ai:0}).catch(()=>{})}catch(e){}}
+ if(room&&!duel&&!lr){try{room.presence(VC?{me:0,ai:0,vc:0}:{me:0,ai:0}).catch(()=>{})}catch(e){}}
  run=false;paused=false;menuOpen=false;pzMode='';document.body.classList.remove('paused');
  closeChat();$('chl').textContent='';showLB(false);showG(false);showSet(false);$('pz').style.display='none';$('win').style.display='none';$('inv').style.display='none';
  if(lr){leaveLobby();room=mainRoom}
@@ -1043,6 +1090,7 @@ function loop(t){requestAnimationFrame(loop);
  const hf=Math.min(130,SET.fov+((run&&P.alive&&P.v>95)?12:0)+(P.alive?(P.slip||0)*7:0)),tf=2*Math.atan(Math.tan(hf*Math.PI/360)/Math.max(1,cam.aspect))*180/Math.PI;cam.fov+=(tf-cam.fov)*Math.min(1,dt*6);cam.updateProjectionMatrix();
  for(let i=PR.length-1;i>=0;i--){const m=PR[i],u=m.userData;u.l-=dt;u.v.y-=30*dt;m.position.addScaledVector(u.v,dt);if(m.position.y<.2){m.position.y=.2;u.v.y*=-.4}
   m.material.opacity=Math.max(0,u.l);if(u.l<=0){S.remove(m);m.material.dispose();PR.splice(i,1)}}
+ if(VC){cam.getWorldDirection(vcDir);VC.tick({room,me:myPeer,run:run&&!duel,x:P.p.x,z:P.p.z,va:Math.atan2(vcDir.x,vcDir.z),remotes,muted})}
  R.render(S,cam)}
 if(LIVE){mstUpdate();setRd(new Set())}
 chunks();requestAnimationFrame(loop);

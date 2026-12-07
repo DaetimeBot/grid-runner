@@ -124,7 +124,10 @@ console.log('arena', room);
   /* ---- limits ---- */
   const big = new C(room);
   await big.hello();
-  big.send(JSON.stringify({ t: 'p', d: { nm: 'x'.repeat(5000) } }));
+  big.send(JSON.stringify({ t: 'p', d: { nm: 'x'.repeat(3500) } }));
+  await sleep(200);
+  ok(big.closed === null, 'a 3.5 KB message that is not a voice handshake is ignored, the connection stays', big.closed);
+  big.send(JSON.stringify({ t: 'p', d: { nm: 'x'.repeat(7000) } }));
   await sleep(300);
   ok(big.closed === 1009, 'an oversized message closes the connection', big.closed);
   const junk = new C(room); await junk.hello();
@@ -132,6 +135,54 @@ console.log('arena', room);
   await sleep(300);
   ok(junk.closed === null, 'a little junk is tolerated');
   junk.close();
+
+  /* ---- voice handshake ("rtc"): only between two riders who both have voice on, only to the one it is for ---- */
+  {
+    const vp = { nm: 'V', col: 0x19e6ff, me: [0, 0, 0, 74, 1, 0, 0], vc: 1 };
+    const v1 = new C(room), v2 = new C(room), v3 = new C(room), v4 = new C(room);
+    await v1.hello({ ...vp, nm: 'V1' }); await v2.hello({ ...vp, nm: 'V2', vc: 7 }); await v3.hello({ ...vp, nm: 'V3' }); await v4.hello({ ...vp, nm: 'V4', vc: 0 });
+    const w4 = v4.msgs.find((m) => m.t === 'w'), j4 = v1.msgs.find((m) => m.t === 'j' && m.id === v4.id);
+    ok(w4 && w4.peers.find((x) => x.id === v2.id).p.vc === 1 && j4 && j4.p.vc === 0, 'the voice flag is passed on as 0 or 1 (7 becomes 1)', [w4 && w4.peers.map((x) => x.p.vc), j4 && j4.p.vc]);
+    const SDP = 'v=0\r\no=- 1 2 IN IP4 127.0.0.1\r\ns=-\r\nt=0 0\r\nm=audio 9 UDP/TLS/RTP/SAVPF 111\r\n';
+    v1.send({ t: 'e', k: 'rtc', d: { to: v2.id, g: 'abc12345', o: SDP, evil: 'x', n: 'y' } });
+    const got = await v2.wait((m) => m.t === 'e' && m.k === 'rtc');
+    ok(got && got.f === v1.id && got.d.g === 'abc12345' && got.d.o === SDP && Object.keys(got.d).sort().join() === 'g,o', 'an offer reaches the rider it is for, stripped to its known fields', got);
+    await sleep(150);
+    ok(!v3.msgs.some((m) => m.k === 'rtc') && !v4.msgs.some((m) => m.k === 'rtc') && !v1.msgs.some((m) => m.k === 'rtc'), 'nobody else (and not the sender) gets it');
+    v2.send({ t: 'e', k: 'rtc', d: { to: v1.id, g: 'abc12345', a: SDP } });
+    const ans = await v1.wait((m) => m.k === 'rtc');
+    ok(ans && ans.f === v2.id && ans.d.a === SDP, 'the answer comes back', ans);
+    v1.send({ t: 'e', k: 'rtc', d: { to: v2.id, g: 'abc12345', c: 'candidate:1 1 udp 2122260223 10.0.0.2 5000 typ host' } });
+    v1.send({ t: 'e', k: 'rtc', d: { to: v2.id, g: 'abc12345', b: 1 } });
+    await sleep(250);
+    ok(v2.msgs.filter((m) => m.k === 'rtc').length === 3 && v2.msgs.filter((m) => m.k === 'rtc').some((m) => m.d.b === 1) && v2.msgs.some((m) => m.k === 'rtc' && m.d.c), 'candidates and goodbyes are passed on too');
+    const n0 = v3.msgs.length + v4.msgs.length + v2.msgs.length;
+    v1.send({ t: 'e', k: 'rtc', d: { to: v4.id, g: 'abc12345', o: SDP } });      /* the target has voice off */
+    v4.send({ t: 'e', k: 'rtc', d: { to: v1.id, g: 'abc12345', o: SDP } });      /* the sender has voice off */
+    v1.send({ t: 'e', k: 'rtc', d: { to: 'nobody1', g: 'abc12345', o: SDP } });   /* nobody by that id */
+    v1.send({ t: 'e', k: 'rtc', d: { to: v1.id, g: 'abc12345', o: SDP } });       /* to itself */
+    v1.send({ t: 'e', k: 'rtc', d: { to: v3.id, g: 'x', o: SDP } });              /* bad generation id */
+    v1.send({ t: 'e', k: 'rtc', d: { to: v3.id, g: 'abc12345', o: 'hello' } });   /* not an SDP */
+    v1.send({ t: 'e', k: 'rtc', d: { to: v3.id, g: 'abc12345', o: SDP + 'a'.repeat(4600) } }); /* too long */
+    v1.send({ t: 'e', k: 'rtc', d: { to: v3.id, g: 'abc12345', c: 'nope' } });
+    v1.send({ t: 'e', k: 'rtc', d: { to: v3.id, g: 'abc12345' } });
+    v1.send({ t: 'e', k: 'rtc', d: 'string' });
+    await sleep(300);
+    ok(v3.msgs.length + v4.msgs.length + v2.msgs.length === n0 && !v1.msgs.some((m) => m.k === 'rtc' && m.d.o) && v1.closed === null, 'bad or unwanted handshakes are dropped without trouble');
+    v4.send({ t: 'p', d: { vc: 1 } });
+    await v1.wait((m) => m.t === 'u' && m.u.some((x) => x[0] === v4.id && x[1].vc === 1));
+    v1.send({ t: 'e', k: 'rtc', d: { to: v4.id, g: 'abc12345', o: SDP } });
+    ok(await v4.wait((m) => m.k === 'rtc'), 'switching voice on later opens the handshake');
+    let sent = 0;
+    for (let i = 0; i < 60; i++) { v1.send({ t: 'e', k: 'rtc', d: { to: v3.id, g: 'abc12345', c: 'candidate:' + i + ' 1 udp 1 10.0.0.2 5000 typ host' } }); sent++; }
+    await sleep(500);
+    const cands = v3.msgs.filter((m) => m.k === 'rtc' && m.d.c).length;
+    ok(cands === 60 && v1.closed === null, 'a burst of 60 candidates all arrive (own allowance, not the event one)', cands);
+    v1.send({ t: 'e', k: 'chat', d: { t: 'still works' } });
+    ok(await v3.wait((m) => m.k === 'chat' && m.d.t === 'still works'), 'chat still has its own allowance');
+    [v1, v2, v3, v4].forEach((x) => x.close());
+    await sleep(100);
+  }
 
   const spam = new C(room); await spam.hello();
   const bystander = new C(room); await bystander.hello();
