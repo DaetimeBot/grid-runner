@@ -382,7 +382,7 @@ export class Arena extends DurableObject {
       if (x.id && x.hello && !x.rej && x.room === room) list.push(x.pres.nm || 'Rider');
     }
     const stub = this.env.STATUS.get(this.env.STATUS.idFromName('global'));
-    this.ctx.waitUntil(stub.report(room, list, this.site).catch(() => {}));
+    this.ctx.waitUntil(stub.report(room, list, this.site).catch((e) => console.log('discord: status report failed', String(e && e.message || e).slice(0, 200))));
   }
   webSocketClose(ws) { this.drop(ws); }
   webSocketError(ws) { this.drop(ws); }

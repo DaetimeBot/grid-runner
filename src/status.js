@@ -72,6 +72,7 @@ export class Status extends DurableObject {
     if (on(this.env, 'DISCORD_STATUS') && body !== this.get('last')) {
       const msg = `${body}\n-# Updated <t:${Math.floor(t / 1000)}:t>`;
       const id = await upsert(this.env, this.get('msg'), msg, this.get('site'));
+      console.log('discord: status board', id ? 'updated' : 'not updated');
       if (id) { this.set('msg', id); this.set('last', body); }
       this.set('editT', t);
     }
