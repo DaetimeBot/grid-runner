@@ -40,8 +40,8 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 #msg{position:absolute;top:22%;width:100%;text-align:center;font-size:20px;color:var(--or);text-shadow:0 0 14px var(--or);opacity:0;transition:opacity .3s}
 #mm{display:none;position:fixed;top:auto;right:auto;left:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);width:150px;height:150px;border-radius:4px;border:2px solid var(--dim);box-shadow:0 0 16px rgba(25,230,255,.25);pointer-events:none;z-index:2}
 #mm.clear{border:1px solid rgba(25,230,255,.45);box-shadow:none}
-#hb{position:fixed;left:18px;top:calc(env(safe-area-inset-top,0px) + 100px);z-index:3;display:none;flex-direction:column;align-items:flex-start;gap:10px}
-#lbb,#glbb,#stgb,#chb,#micb{font:800 12px Orbitron,sans-serif;color:var(--cy);background:rgba(2,6,13,.7);border:1px solid var(--cy);border-radius:4px;padding:10px 14px;cursor:pointer}
+#hb{position:fixed;left:18px;top:calc(env(safe-area-inset-top,0px) + 112px);z-index:3;display:none;flex-direction:column;align-items:flex-start;gap:10px}
+#lbb,#glbb,#stgb,#chb,#qcb,#micb{font:800 12px Orbitron,sans-serif;color:var(--cy);background:rgba(2,6,13,.7);border:1px solid var(--cy);border-radius:4px;padding:10px 14px;cursor:pointer}
 #lbb:focus-visible,#lbx:focus-visible{outline:3px solid var(--or);outline-offset:2px}
 #lb,#win,#glb,#lobby,#stg{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(380px,86vw);max-height:80vh;overflow:auto;background:rgba(2,6,13,.94);border:1px solid var(--cy);border-radius:6px;padding:18px;box-shadow:0 0 30px rgba(25,230,255,.3);display:none;z-index:4}
 #win{text-align:center}
@@ -165,7 +165,7 @@ kbd{font:700 11px Orbitron,sans-serif;color:#cfeefa;background:rgba(15,111,138,.
 @media (max-width:640px),(max-height:520px){
 #mm{width:112px;height:112px}#kills{font-size:30px}#spd{font-size:22px}body{--mmo:112px;--kft:120px;--bsz:68px}body.mmoff{--mmo:-12px}#lcol{max-width:46vw}
 .kfr{font-size:12px;padding:6px 9px;gap:7px}.kfr.gold,.kfr.red{padding:5px 8px}.kfn{max-width:96px}.kfx{font-size:11px}.kfr .pf svg{width:15px;height:15px}.kfi{width:22px}#perks{right:6px;width:112px;gap:3px}.pkc{padding:3px 6px;font-size:8px;background:rgba(2,6,13,.4)}.pkc small{font-size:8px}#pk{font-size:14px;top:calc(env(safe-area-inset-top,0px) + 46px)}
-#lbb,#glbb,#stgb,#chb,#micb{font-size:10px;padding:7px 9px}#micb{min-width:112px}#hb{left:10px;top:calc(env(safe-area-inset-top,0px) + 86px);gap:6px}
+#lbb,#glbb,#stgb,#chb,#qcb,#micb{font-size:10px;padding:7px 9px}#micb{min-width:112px}#hb{left:10px;top:calc(env(safe-area-inset-top,0px) + 86px);gap:6px}
 #bst{width:68px;height:68px}}
 @media (max-width:640px){#tag{font-size:10px;letter-spacing:.22em}#how{font-size:11px;gap:6px 12px}#ov{gap:12px;padding:16px}#ov p{font-size:13px;line-height:1.45}}
 @media (max-aspect-ratio:1/1) and (max-width:640px){#hb{flex-direction:row;flex-wrap:wrap;width:calc(100vw - 20px)}#pk{top:calc(env(safe-area-inset-top,0px) + 126px)}#hint{top:calc(env(safe-area-inset-top,0px) + 158px)}#chl{max-width:min(300px,100%)}}
@@ -264,27 +264,45 @@ body.paused #hb{z-index:5}body.paused #hb button:not(#pzb):not(#mutb):not(#micb)
 #flash.show{animation:fl 1.3s ease-out forwards}#flash.god{animation-duration:2.6s}
 @keyframes fl{0%{opacity:0}12%{opacity:.5}100%{opacity:0}}
 @media (prefers-reduced-motion:reduce){#plv.t5,.lvb.t5,#lvup.god div{animation:none}#flash.show{animation:none;opacity:.15}}
+#mhud{margin-top:2px;font:700 10px Orbitron,sans-serif;letter-spacing:.03em;color:#7fb6c8;text-shadow:none}#mhud:empty{display:none}#mhud.d{color:#57ff7a}
+@media (max-height:520px),(max-width:640px){#kills small #mhud{display:none}}
+.msn{display:flex;flex-direction:column;gap:6px;padding:9px 10px;margin:8px 0;border:1px solid rgba(15,111,138,.6);border-radius:5px;background:rgba(2,6,13,.55)}.msn.d{border-color:#57ff7a}
+.msn .mt{display:flex;justify-content:space-between;gap:10px;font:700 12px Orbitron,sans-serif;color:#fff;line-height:1.4}.msn .mt b{flex:none;color:#ffd23f}.msn.d .mt b{color:#57ff7a}
+#prg .msn .xpbar{height:6px}.msn small{font-size:10px;color:#7fb6c8}.lrow.tl{margin:0 0 10px}
+#wb{margin-top:14px;display:flex;justify-content:center}#wb:empty{display:none}
+#msb{font:800 15px Orbitron,sans-serif;color:var(--cy);background:transparent;border:2px solid var(--cy);padding:12px 26px;border-radius:4px;cursor:pointer}#msb:focus-visible{outline:3px solid var(--or);outline-offset:3px}
+#qcb{display:none}
+@media (hover:hover) and (pointer:fine){#qcb{display:none!important}}
+#qc{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 118px);z-index:5;display:none;grid-template-columns:1fr 1fr;gap:6px;width:min(380px,92vw);box-sizing:border-box;padding:8px;background:rgba(2,6,13,.94);border:1px solid var(--cy);border-radius:6px;box-shadow:0 0 18px rgba(25,230,255,.25)}
+#qc.open{display:grid}
+#qc button{display:flex;align-items:center;gap:9px;font:800 12px Orbitron,sans-serif;color:var(--cy);background:transparent;border:1px solid var(--cy);border-radius:4px;padding:10px;cursor:pointer;text-align:left}
+#qc button kbd{flex:none;min-width:18px;text-align:center;padding:1px 4px;border:1px solid currentColor;border-radius:3px;font:800 10px Orbitron,sans-serif;color:#ffd23f}
+#qc button:focus-visible,#qcb:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+@media (pointer:coarse){#qc{bottom:auto;top:calc(env(safe-area-inset-top,0px) + 8px)}#qc kbd{display:none}}
+@media (pointer:coarse) and (max-height:520px){#qc{grid-template-columns:repeat(4,1fr);width:min(560px,66vw)}#qc button{padding:8px 6px;font-size:11px}}
+#hv{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:0;box-shadow:inset 0 0 90px 16px var(--hc,#19e6ff);transition:opacity .35s}
+.sws button.lk{font:800 9px Orbitron,sans-serif;color:#fff;text-shadow:0 0 3px #000,0 0 3px #000;line-height:1;opacity:.55;filter:grayscale(.4)}
 </style></head><body>
 <canvas id="c"></canvas>
-<div id="hud"><div class="t" id="kills"><span id="k">0</span><small>Derezzes, first to 30<br><b id="stk"></b><b id="lvl"></b></small></div>
+<div id="hv"></div><div id="hud"><div class="t" id="kills"><span id="k">0</span><small>Derezzes, first to 30<br><b id="stk"></b><b id="lvl"></b><b id="mhud"></b></small></div>
 <div class="t" id="spd"><b id="slip"></b><div><span id="s">0</span><small> km/h</small></div></div>
 <div class="t" id="rd"></div><div id="msg"></div><div id="md"></div><div id="bar"><i id="be"></i></div></div>
 <canvas id="mm" width="300" height="300"></canvas><div id="xpb"><i></i></div><div id="flash"></div><div id="lvup" role="status"></div>
 <div id="lb" class="ui"><h2>Leaderboard</h2><p>Free for all. First to 30 derezzes wins the round.</p><div id="lbr"></div><button id="lbx">Close</button></div>
-<div id="win"><h2 id="wt"></h2><p>Final standings. The next round starts in a few seconds.</p><div id="wr"></div></div>
-<div id="hb"><button id="lbb" class="ui">Leaderboard (Tab)</button><button id="glbb" class="ui">Global leaderboard</button><button id="stgb" class="ui">Settings</button><button id="chb" class="ui">Chat</button><button id="micb" class="ui" type="button" style="display:none"></button><button id="pzb" class="ui" type="button" title="Pause (Esc)" aria-label="Pause"></button><button id="mutb" class="ui mutbtn"></button></div>
+<div id="win"><h2 id="wt"></h2><p>Final standings. The next round starts in a few seconds.</p><div id="wr"></div><div id="wb"></div></div>
+<div id="hb"><button id="lbb" class="ui">Leaderboard (Tab)</button><button id="glbb" class="ui">Global leaderboard</button><button id="stgb" class="ui">Settings</button><button id="chb" class="ui">Chat</button><button id="qcb" class="ui" aria-expanded="false" aria-controls="qc">Quick chat</button><button id="micb" class="ui" type="button" style="display:none"></button><button id="pzb" class="ui" type="button" title="Pause (Esc)" aria-label="Pause"></button><button id="mutb" class="ui mutbtn"></button></div>
 <div id="vox" aria-hidden="true"></div><div id="pz" class="ui"></div><div id="stg" class="ui"></div><div id="fps"></div>
 <div id="lobby" class="ui"></div><div id="prg" class="ui" role="dialog" aria-label="Progress and rewards"></div><div id="frd" class="ui" role="dialog" aria-label="Friends"></div><div id="wn" class="ui" role="dialog" aria-label="What is new"></div><div id="inv" class="ui"></div><div id="lcol"><div id="chl" role="log" aria-live="polite" aria-label="Chat"></div><div id="kf"></div></div><div id="perks"></div><div id="pk"></div><div id="ann" role="status" aria-live="polite"></div><div id="hint"></div>
-<form id="chf" class="ui" autocomplete="off"><input id="chi" maxlength="100" placeholder="Message the other riders" aria-label="Chat message" enterkeyhint="send"><button type="submit" class="chs">Send</button><button type="button" id="cht"></button><div id="chq"></div></form>
+<div id="qc" class="ui" role="dialog" aria-label="Quick chat phrases"></div><form id="chf" class="ui" autocomplete="off"><input id="chi" maxlength="100" placeholder="Message the other riders" aria-label="Chat message" enterkeyhint="send"><button type="submit" class="chs">Send</button><button type="button" id="cht"></button><div id="chq"></div></form>
 <div id="glb" class="ui"><h2>Global leaderboard</h2><p>Human riders only. Kills are career derezzes. Game time is your longest single life.</p><div class="tabs" role="group" aria-label="Leaderboard type"><button type="button" data-t="kills" class="on" aria-pressed="true">Kills</button><button type="button" data-t="life" aria-pressed="false">Game time</button></div><div id="glr"></div><button id="glx">Close</button></div>
 <button id="bst">BOOST</button><button id="bst2" aria-label="Boost">BOOST</button>
 <div id="ov"><h1>Grid Runner</h1>
 <div id="tag">Neon light-wall arena</div>
 <p id="intro">Ride the open grid and trap rivals behind your solid light wall. First to 30 derezzes wins the round, and walls and towers end your run too. Ride close beside a rival's wall to slipstream for a speed boost. Anyone who opens this page joins your arena, on PC or phone. Want a quieter fight? Duel Claude one on one, or start a private match with friends.</p>
 <div id="how"></div>
-<div id="btns"><button id="go">Start riding</button><button id="duel">1v1 duel vs Claude</button><button id="pf">Private match</button><button id="glm">Global leaderboard</button><button id="prgm">Progress</button><button id="frm" class="frb">Friends</button><button id="stgm">Settings</button></div><div id="mst"></div><button id="ver" type="button" aria-label="Game version and what is new"></button><button id="mutm" class="ui mutbtn"></button></div>
+<div id="btns"><button id="go">Start riding</button><button id="duel">1v1 duel vs Claude</button><button id="pf">Private match</button><button id="glm">Global leaderboard</button><button id="prgm">Progress</button><button id="msb">Missions</button><button id="frm" class="frb">Friends</button><button id="stgm">Settings</button></div><div id="mst"></div><button id="ver" type="button" aria-label="Game version and what is new"></button><button id="mutm" class="ui mutbtn"></button></div>
 <script src="/vendor/three.min.js"></script>
-<script>window.GR_BUILD='d9a3f45e64';
+<script>window.GR_BUILD='5f8e05ecd6';
 (function(){/* Name and chat filter, shared by the game page and the relay server.
    It is a baseline, not a guarantee: it normalises look-alike letters and spacing tricks and blocks common slurs and profanity.
    Add or remove entries in the two lists below. After editing, run `npm run build`, then commit and push. */
@@ -1654,7 +1672,7 @@ function burst(p,col,k){k=k===undefined||k===null?-1:k;const fx=SET.fx&&k>=0,n=2
 const $=id=>document.getElementById(id);let mt;
 let hintT=0;
 function showHint(){const h=$('hint');if(!SET.tips||$('chl').childElementCount){h.style.opacity=0;return}
- h.innerHTML=(duel?(LIVE?'Menu: use the button at top right':'Global leaderboard: use the button at top left'):(IS_MOBILE?LBW+': tap the '+BW+' at top left':(KB.LB.find(Boolean)?LBW+': hold <kbd>'+kLabel(KB.LB.find(Boolean))+'</kbd>, or use the '+BW+' at top left':LBW+': use the '+BW+' at top left')))+(IS_MOBILE?'<br>Chat: tap the Chat button':(KB.CH.some(Boolean)?'<br>Chat: press '+KB.CH.filter(Boolean).map(c=>'<kbd>'+kLabel(c)+'</kbd>').join(' or '):'<br>Chat: use the Chat button'));h.style.opacity=1;clearTimeout(hintT);hintT=setTimeout(()=>{h.style.opacity=0},7000)}
+ h.innerHTML=(duel?(LIVE?'Menu: use the button at top right':'Global leaderboard: use the button at top left'):(IS_MOBILE?LBW+': tap the '+BW+' at top left':(KB.LB.find(Boolean)?LBW+': hold <kbd>'+kLabel(KB.LB.find(Boolean))+'</kbd>, or use the '+BW+' at top left':LBW+': use the '+BW+' at top left')))+(IS_MOBILE?'<br>Chat: tap the Chat button':(KB.CH.some(Boolean)?'<br>Chat: press '+KB.CH.filter(Boolean).map(c=>'<kbd>'+kLabel(c)+'</kbd>').join(' or '):'<br>Chat: use the Chat button')+(!IS_MOBILE&&KB.QC.some(Boolean)?'<br>Quick chat: press <kbd>'+kLabel(KB.QC.find(Boolean))+'</kbd>':''));h.style.opacity=1;clearTimeout(hintT);hintT=setTimeout(()=>{h.style.opacity=0},7000)}
 function say(t){const m=$('msg');m.textContent=t;m.style.opacity=1;clearTimeout(mt);mt=setTimeout(()=>m.style.opacity=0,2200)}
 /* ---- sound: everything is synthesized with Web Audio (no audio files). Switches and volume live in Settings ---- */
 const SNK='gr-snd';let SNS={vol:70,sfx:1,mus:1,ann:1,mute:0,eng:1};
@@ -1747,7 +1765,7 @@ function sndKill(c,by){if(c===P){SND.play('death');mkN=0;return}
  const d=Math.hypot(c.p.x-P.p.x,c.p.z-P.p.z),v=Math.max(0,1-d/300);if(v>.04)SND.play('derez',{v:v*v});
  if(duel&&by===P)SND.play('ding')}
 function kill(c,by){if(c.kind==='me'){P.streak=0;shield=false;lifeT=0}else if(c.kind==='ai'){c.streak=0;c.sh=false}c.alive=false;c.slip=0;c.slipT=0;burst(c.p,c.col,c.fxk);sndKill(c,by);c.g.visible=false;clearPts(c);c.geo.setDrawRange(0,0);c.t=c.isP?2:3;
- if(by&&by!=='w'&&by!==c){if(by.kind==='remote')emitDerez(by.peer,c.kind==='me'?(myName||'a rider'):c.name);else{by.score++;if(by===P)addKill(c.name);else if(by.kind==='ai'&&!duel){by.e=Math.min(1,(by.e||0)+KBOOST);by.streak=(by.streak|0)+1;if(by.streak>=12&&(by.streak-12)%6===0)by.sh=true}}}
+ if(by&&by!=='w'&&by!==c){if(by.kind==='remote')emitDerez(by.peer,c.kind==='me'?(myName||'a rider'):c.name);else{by.score++;if(by===P){addKill(c.name);if(c.kind==='ai'&&!duel)shock(c.p,STK_COL[Math.max(1,stkK(P.streak|0))],16+Math.min(P.streak|0,12)*2)}else if(by.kind==='ai'&&!duel){by.e=Math.min(1,(by.e||0)+KBOOST);by.streak=(by.streak|0)+1;if(by.streak>=12&&(by.streak-12)%6===0)by.sh=true}}}
  if(c.isP){say(by==='w'?'You hit a wall':by===c?'You hit your own wall':'Derezzed by '+(by.nm||by.name));try{SET.vib&&navigator.vibrate&&navigator.vibrate(45)}catch(e){}}
  if(by===P)$('k').textContent=P.score;feedPost(c,by);if(duel)duelKill(c)}
 const SPD=74,BST=124;/* cruise / boost speed in units per second */
@@ -1825,8 +1843,8 @@ function drawMM(){
 /* input */
 const keys={};let tl=0,tr=0;const turnQ=[];function qTurn(t){if(!menuOpen&&turnQ.length<2)turnQ.push(t)}
 /* ---- keyboard bindings: every action has a few key slots, all changeable in Settings ---- */
-const KDEF={L:['KeyA','ArrowLeft'],R:['KeyD','ArrowRight'],B:['Space','Shift','KeyW','ArrowUp'],LB:['Tab'],CH:['Enter','KeyT'],MU:['KeyM']};
-const KNAME={L:'Turn left',R:'Turn right',B:'Boost',LB:'Leaderboard',CH:'Chat',MU:'Mute'};
+const KDEF={L:['KeyA','ArrowLeft'],R:['KeyD','ArrowRight'],B:['Space','Shift','KeyW','ArrowUp'],LB:['Tab'],CH:['Enter','KeyT'],MU:['KeyM'],QC:['KeyQ']};
+const KNAME={L:'Turn left',R:'Turn right',B:'Boost',LB:'Leaderboard',CH:'Chat',MU:'Mute',QC:'Quick chat'};
 if(VC){KDEF.MC=['KeyV'];KNAME.MC='Mic'}
 const nk=c=>c==='ShiftLeft'||c==='ShiftRight'?'Shift':c==='ControlLeft'||c==='ControlRight'?'Ctrl':c==='AltLeft'||c==='AltRight'?'Alt':c==='NumpadEnter'?'Enter':c;
 const KOK=c=>typeof c==='string'&&/^[A-Za-z0-9]{1,16}$/.test(c)&&!/^(Escape|F\d+|Meta.*|OS.*|ContextMenu|Unidentified|CapsLock|NumLock|ScrollLock|PrintScreen|Pause|Insert|Dead|Audio.*|Media.*|Launch.*|Browser.*|Lang.*|Convert|NonConvert|KanaMode)$/.test(c);
@@ -1849,7 +1867,7 @@ function kHow(){const h=$('how');if(IS_MOBILE)return;h.textContent='';
  const g2=mkEl('span','kg');if(b[0])g2.append(cap(b[0]));g2.append(mkEl('i','',(b[1]?'or '+kLabel(b[1])+', ':'')+'boost'));
  h.append(g1,g2)}
 function kLabels(){if(IS_MOBILE)return;const lb=KB.LB.find(Boolean),ch=KB.CH.find(Boolean);
- $('lbb').textContent='Leaderboard'+(lb?' ('+kLabel(lb)+')':'');$('chb').textContent='Chat'+(ch?' ('+kLabel(ch)+')':'')}
+ $('lbb').textContent='Leaderboard'+(lb?' ('+kLabel(lb)+')':'');$('chb').textContent='Chat'+(ch?' ('+kLabel(ch)+')':'');const qc=KB.QC.find(Boolean);$('qcb').textContent='Quick chat'+(qc?' ('+kLabel(qc)+')':'')}
 addEventListener('keydown',e=>{if(kCap||e.metaKey||kTyping(e)||menuOpen)return;const c=nk(e.code);keys[c]=1;const a=KM[c];
  if(!e.repeat&&run){if(a==='L')qTurn(1);else if(a==='R')qTurn(-1)}
  if(/^(Space|Arrow)/.test(e.code)||(a&&run&&a!=='LB'&&a!=='CH'&&!kPanel(e)))e.preventDefault()});
@@ -1876,13 +1894,13 @@ let room=null,myPeer=null,isHost=true,lastSend=0,lastPs=[],duel=false;
 /* who is on the grid: join banners, and which AI riders are in play (a 4-bit mask the host controls) */
 let hostId=null,aiM=15,aiSeen=false,annGrace=0,pzKey='';const annT=new Map();
 /* ===== levels, XP and rewards (cosmetic only): the tables and state the rest of the game reads ===== */
-const VER='2.0.0',MAXLV=100,MAXXP=2e6;
+const VER='2.1.0',MAXLV=100,MAXXP=2e6;
 function NEEDXP(l){return 120+30*l}/* XP from level l to level l+1 */
 function lvInfo(xp){let l=1,x=Math.max(0,Math.floor(xp));while(l<MAXLV&&x>=NEEDXP(l)){x-=NEEDXP(l);l++}return{lv:l,into:l>=MAXLV?0:x,need:l>=MAXLV?0:NEEDXP(l)}}
 function lvOf(xp){return lvInfo(xp).lv}
-const BASEPAL=[0x19e6ff,0x57ff7a,0xffffff,0x5b7bff,0xff4d4d,0xd6ff3a,0xff9ad5];
+const BASEPAL=[0x19e6ff,0x57ff7a,0xff4d4d];/* the three starter colors; every other color is earned */
 /* rider colors unlocked by level: [level, color, name] */
-const XCOL=[[3,0x00ffc8,'Mint'],[6,0xff8a65,'Coral'],[9,0xe040fb,'Orchid'],[12,0x40c4ff,'Sky'],[16,0xffab40,'Amber'],[20,0x7c4dff,'Violet'],[26,0xb3e5fc,'Ice'],[32,0xff1744,'Ruby'],[40,0xaeea00,'Chartreuse'],[50,0xcfd8dc,'Silver'],[65,0xff4081,'Rose'],[80,0xffc107,'Gold']];
+const XCOL=[[2,0x5b7bff,'Blue'],[3,0x00ffc8,'Mint'],[4,0xff9ad5,'Pink'],[5,0xd6ff3a,'Lime'],[6,0xff8a65,'Coral'],[8,0xffffff,'White'],[9,0xe040fb,'Orchid'],[12,0x40c4ff,'Sky'],[16,0xffab40,'Amber'],[20,0x7c4dff,'Violet'],[26,0xb3e5fc,'Ice'],[32,0xff1744,'Ruby'],[40,0xaeea00,'Chartreuse'],[50,0xcfd8dc,'Silver'],[65,0xff4081,'Rose'],[80,0xffc107,'Gold']];
 /* trail styles: [name, level]. Solid is the standard wall. */
 const STY=[['Solid',1],['Gradient',15],['Pulse',35],['Rainbow',60],['God',100]];
 /* name tag tiers: [level, name, color] and titles: [level, title] */
@@ -1891,6 +1909,15 @@ const RANK=[[1,'Rookie'],[5,'Sprite'],[10,'Courier'],[15,'Drifter'],[20,'Racer']
 const PAL=BASEPAL.concat(XCOL.map(x=>x[1]));
 const XPV={human:50,bot:20,s:5,sMax:30,round:150,duel:80,duelRd:10,sec:1/3,lifeCap:300},SEEDMAX=30000,SEEDK=25;
 let PROG={xp:0,lv:1,sty:0,hide:0,seedAmt:0},PROGL={d:0},progAcc=0,lvT=0,xpFT=0;
+/* hourly missions: [kind, goal for easy/medium/hard, text, short unit]. Three are picked every hour, the same for every rider. */
+const MIS=[
+ {k:'kills',n:[5,9,14],t:n=>'Derez '+n+' riders or bots',u:'derezzes'},
+ {k:'streak',n:[3,5,8],t:n=>'Reach a streak of '+n+' derezzes',u:'streak'},
+ {k:'life',n:[45,90,150],t:n=>'Survive '+n+' seconds in one ride',u:'seconds alive'},
+ {k:'boost',n:[8,16,28],t:n=>'Boost for '+n+' seconds',u:'seconds boosted'},
+ {k:'multi',n:[1,2,3],t:n=>n===1?'Get a double derez (two derezzes within 4 seconds)':'Get '+n+' double derezzes (two derezzes within 4 seconds)',u:'double derezzes'},
+ {k:'duelrd',n:[1,2,3],t:n=>'Win '+n+' duel round'+(n>1?'s':'')+' against Claude',u:'duel rounds'}],MISX=[60,120,220],MISALL=100;
+const MS={h:0,l:[],p:[0,0,0],d:[0,0,0],a:0};let PTAB='prog';
 const FR={on:LIVE&&!!window.GR_FR,snap:null,code:'',busy:false,err:'',t:0,poll:0,seen:null,sent:new Set()};
 const _tc=new T.Color(),_a=[0,0,0],_z=[0,0,0];let fxT=0,fxLast=0;
 const AURA_COL=[0xe0925a,0xcfd8dc,0xffd23f,0x7ff0ff,0xc49bff,0xffd23f];
@@ -1923,7 +1950,7 @@ function netStep(c,dt){const n=c.net;if(!n)return;
   if(!c.wp.length){const dx=tx-c.p.x,dz=tz-c.p.z;c.p.x+=dx*k;c.p.z+=dz*k;const m=Math.hypot(dx,dz);if(m>.05){c.hx=dx/m;c.hz=dz/m}}
   const ta=c.wp.length?Math.atan2(c.hx,c.hz):n.a;c.a+=Math.atan2(Math.sin(ta-c.a),Math.cos(ta-c.a))*k}
  c.v=n.v;c.g.position.copy(c.p);c.g.rotation.y=c.a;trailTo(c)}
-function dropRemote(id){const c=remotes.get(id);if(!c)return;if(c.tag){c.g.remove(c.tag);c.tag.userData.tx.dispose();c.tag.material.dispose();c.tag=null}S.remove(c.g);S.remove(c.tm);disp(c.g);c.geo.dispose();c.tm.material.dispose();C.splice(C.indexOf(c),1);remotes.delete(id)}
+function dropRemote(id){const c=remotes.get(id);if(!c)return;if(c.tag){c.g.remove(c.tag);c.tag.userData.tx.dispose();c.tag.material.dispose();c.tag=null}if(c.bub){c.g.remove(c.bub);c.bub.userData.tx.dispose();c.bub.material.dispose();c.bub=null}S.remove(c.g);S.remove(c.tm);disp(c.g);c.geo.dispose();c.tm.material.dispose();C.splice(C.indexOf(c),1);remotes.delete(id)}
 /* name tags: a floating name over every other rider. Real riders also get an arrow in their color, bots get a dim "AI" tag */
 const TGW=256,TGH=96;
 function tagPaint(sp,c,txt,human){const u=sp.userData,g=u.cv.getContext('2d');g.clearRect(0,0,TGW,TGH);g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';
@@ -1939,6 +1966,7 @@ function tagPaint(sp,c,txt,human){const u=sp.userData,g=u.cv.getContext('2d');g.
  u.tx.needsUpdate=true}
 function tagsUpdate(){const on=run&&!duel&&SET.nt,k=2*Math.tan(cam.fov*Math.PI/360)/innerHeight,sc=Math.max(.7,Math.min(1,Math.min(innerWidth,innerHeight*1.5)/720));
  for(const c of C){if(c===P||c.isP)continue;const human=c.kind==='remote';
+  if(c.bub&&(!on||!c.alive||c.off||now>c.bubT))c.bub.visible=false;
   if(!on||!c.alive||c.off){if(c.tag&&c.tag.visible)c.tag.visible=false;continue}
   let sp=c.tag;if(!sp){const cv=document.createElement('canvas');cv.width=TGW;cv.height=TGH;const tx=new T.CanvasTexture(cv);tx.generateMipmaps=false;tx.minFilter=T.LinearFilter;
    sp=c.tag=new T.Sprite(new T.SpriteMaterial({map:tx,transparent:true,depthWrite:false,fog:false}));sp.center.set(.5,0);sp.position.y=3;sp.renderOrder=20;sp.userData={cv,tx,key:''};c.g.add(sp)}
@@ -1946,8 +1974,9 @@ function tagsUpdate(){const on=run&&!duel&&SET.nt,k=2*Math.tan(cam.fov*Math.PI/3
   const d=Math.max(8,Math.hypot(cam.position.x-c.p.x,cam.position.z-c.p.z));
   let op=1,ph;if(human){ph=56*Math.max(.55,Math.min(1,140/d));op=d<300?1:Math.max(.45,1-(d-300)/260)}
   else{ph=46*Math.max(.55,Math.min(1,120/d));op=d<110?1:Math.max(0,1-(d-110)/90)}
-  if(op<=.02){sp.visible=false;continue}
-  sp.visible=true;sp.material.opacity=op;const h=ph*sc*d*k;sp.scale.set(h*TGW/TGH,h,1)}}
+  if(op<=.02){sp.visible=false;if(c.bub)c.bub.visible=false;continue}
+  sp.visible=true;sp.material.opacity=op;const h=ph*sc*d*k;sp.scale.set(h*TGW/TGH,h,1);
+  if(c.bub&&now<=c.bubT){const bh=h*.8;c.bub.visible=true;c.bub.material.opacity=op;c.bub.position.y=3+h*1.04;c.bub.scale.set(bh*BBW/BBH,bh,1)}}}
 function elect(){const L=[...remotes.values()].map(c=>({id:c.peer,hp:c.hp|0}));if(run&&!paused&&myPeer)L.push({id:myPeer,hp:IS_MOBILE?0:1});
  L.sort((a,b)=>b.hp-a.hp||(a.id<b.id?-1:a.id>b.id?1:0));isHost=!run||!myPeer||(L[0]&&L[0].id===myPeer);hostId=L[0]?L[0].id:null;return hostId}
 function ingest(ch){if(duel||(room&&ch.peers!==room.peers()))return;
@@ -2021,7 +2050,7 @@ $('lbr').before(pfLegend());$('glr').before(pfLegend());$('lbb').onclick=toggleL
 addEventListener('keydown',e=>{if(kCap||KM[nk(e.code)]!=='LB'||e.metaKey||kTyping(e)||kPanel(e)||menuOpen)return;e.preventDefault();if(run&&!duel&&!e.repeat)showLB(true)});
 addEventListener('keyup',e=>{if(kCap||KM[nk(e.code)]!=='LB'||kTyping(e))return;e.preventDefault();showLB(false)});
 function checkWin(){if(duel||over||now<grace)return;const rs=rows(),w=rs[0];if(!w||w.k<WIN)return;
- over=true;showLB(false);SND.play(w.me?'win':'lose');if(w.me)xpAdd(XPV.round,'round win');$('wt').textContent=w.me?'You win the round':w.n+' wins the round';fillRows($('wr'),rs);$('win').style.display='block';
+ over=true;showLB(false);SND.play(w.me?'win':'lose');if(w.me){xpAdd(XPV.round,'round win')}$('wb').textContent='';$('wt').textContent=w.me?'You win the round':w.n+' wins the round';fillRows($('wr'),rs);$('win').style.display='block';
  winT=setTimeout(()=>{over=false;P.score=0;P.streak=0;shield=false;AIs.forEach(c=>{c.score=0;c.streak=0;c.sh=false});$('k').textContent=0;grace=now+3;$('win').style.display='none';spawn(P,false);say('New round')},7000)}
 /* rider profile: name and color, saved in this browser and shown to other riders */
 function sv(k,v){try{localStorage.setItem(k,v)}catch(e){}}
@@ -2033,10 +2062,8 @@ function profileUI(){const w=document.createElement('div');w.className='prof ui'
  const inp=document.createElement('input');inp.maxLength=16;inp.placeholder='Rider name';inp.setAttribute('aria-label','Rider name');inp.value=myName;
  inp.addEventListener('input',()=>{myName=clean(inp.value);sv('gr-name',myName);gDirty=true;if(lob.r)lob.r.presence({nm:myName}).catch(()=>{})});inp.addEventListener('blur',()=>gSync(true));inp.addEventListener('change',()=>gSync(true));
  inp.addEventListener('keydown',e=>e.stopPropagation());inp.addEventListener('keyup',e=>e.stopPropagation());
- const sw=document.createElement('div');sw.className='sw';
- fillSw(sw);
- const h=document.createElement('small');h.textContent=LIVE?'Other riders see this name and color. Kills and best ride are saved for each name.':'Other riders see this name and color';
- w.append(inp,sw,h);return w}
+ const h=document.createElement('small');h.textContent=LIVE?'Other riders see this name. Kills, best ride and level are saved for each name. Pick your color under Progress.':'Other riders see this name. Pick your color under Progress.';
+ w.append(inp,h);return w}
 $('ov').insertBefore(profileUI(),$('btns'));$('lb').insertBefore(profileUI(),$('lbx'));syncProf();
 /* killstreak perks: reset on death */
 P.streak=0;AIs.forEach(c=>c.streak=0);let shield=false,invT=0,hudS='';
@@ -2045,19 +2072,22 @@ function boostFlash(){const b=$('bar');if(!b)return;b.classList.remove('bk');voi
 const PERKS={3:'Longer boost',5:'Faster boost recharge',8:'Faster cruising speed',12:'Shield, blocks one light-wall hit'};
 function streakLeader(){let b=null;for(const c of C)if(c!==P&&c.alive&&(c.streak|0)>=3&&(!b||c.streak>b.streak))b=c;return b&&P.streak>=b.streak?null:b}
 let pkKey='',pkT=0;
-function perkBanner(t){SND.play('perk',{dly:.32});const b=$('pk');b.textContent='Perk unlocked: '+t;b.style.opacity=1;clearTimeout(pkT);pkT=setTimeout(()=>{b.style.opacity=0},2600)}
+function banner(t){$('hint').style.opacity=0;const b=$('pk');b.textContent=t;b.style.opacity=1;clearTimeout(pkT);pkT=setTimeout(()=>{b.style.opacity=0},2600)}
+function perkBanner(t){SND.play('perk',{dly:.32});banner('Perk unlocked: '+t)}
 function perksPanel(){const el=$('perks');if(!run||duel){if(el.style.display!=='none')el.style.display='none';return}
  const s=P.streak|0,key=s+':'+(shield?1:0);if(key===pkKey&&el.style.display==='flex')return;pkKey=key;
  el.style.display='flex';el.textContent='';
  [[3,'Longer boost'],[5,'Faster recharge'],[8,'Cruise speed'],[12,'Shield']].forEach(([n,t])=>{const on=s>=n,d=mkEl('div','pkc'+(on?' on':'')),b=mkEl('small','',on?(n===12?(shield?'ready':'used'):'active'):n+' kills');d.append(mkEl('span','',t),b);el.append(d)})}
-function hudStreak(){perksPanel();const s=P.streak|0,n=[3,5,8,12].filter(v=>s>=v).length,t=s?'Streak '+s+(n?' - '+n+(n===1?' perk':' perks'):'')+(shield?', shield ready':''):'';if(t!==hudS){hudS=t;$('stk').textContent=t}}
+function hudStreak(){hvSet();perksPanel();const s=P.streak|0,n=[3,5,8,12].filter(v=>s>=v).length,t=s?'Streak '+s+(n?' - '+n+(n===1?' perk':' perks'):'')+(shield?', shield ready':''):'';if(t!==hudS){hudS=t;$('stk').textContent=t}}
 function addKill(name,human){if(duel)return;P.streak++;gKills++;gDirty=true;const s=P.streak;xpAdd((human?XPV.human:XPV.bot)+Math.min(XPV.sMax,(s-1)*XPV.s),human?'derez':'bot');P.e=Math.min(1,P.e+KBOOST);boostFlash();if(s>=12&&(s-12)%6===0)shield=true;
  const pk=PERKS[s]||(s>12&&(s-12)%6===0?'Shield ready':null);
  mkN=now-mkT<=4.5?mkN+1:1;mkT=now;const md=mkN>=2?MEDAL[Math.min(mkN,6)]:'';
- say(pk?'Streak '+s+': '+pk:'Derezzed '+name+' - streak '+s+', boost +'+Math.round(KBOOST*100)+'%');if(pk)perkBanner(pk);$('k').textContent=P.score;hudStreak();
- if(md){SND.play('medal',{n:Math.min(mkN,6)});showMedal(md)}else SND.play('ding')}
+ say(pk?'Streak '+s+': '+pk:'Derezzed '+name+' - streak '+s+', boost +'+Math.round(KBOOST*100)+'%');if(pk)perkBanner(pk);$('k').textContent=P.score;hudStreak();hvPulse();
+ if(md){SND.play('medal',{n:Math.min(mkN,6)});showMedal(md)}else SND.play('ding');
+ misAdd('kills',1);misAdd('streak',s,true);if(md)misAdd('multi',1);
+ if(human){const v=[...remotes.values()].find(r=>(r.nm||'Rider')===name);if(v&&v.p)shock(v.p,STK_COL[Math.max(1,stkK(s))],16+Math.min(s,12)*2)}}
 /* 1v1 duel vs Claude: smaller arena, one smarter bot, first to 5 round wins */
-let dw={me:0,bot:0},duelT=0,duelRound=null,duelOver=false;
+let dw={me:0,bot:0},dser={me:0,bot:0},duelT=0,duelRound=null,duelOver=false;
 function setArena(h){HALF=h;const f=h/450;arenaG.scale.set(f,f,f);floor.scale.set(f,f,1);tex.repeat.set(90*f,90*f);for(const m of TM.values()){S.remove(m);disp(m)}TM.clear();TWC.clear();ckey=''}
 function clearDist(c,o,max){for(let d=6;d<=max;d+=6)if(hit(c.p.x+Math.sin(c.a+o)*d,c.p.z+Math.cos(c.a+o)*d,c,14))return d;return max}
 function duelAI(c){if(now-(c.dT||0)<D.react)return c.dv||0;c.dT=now;let best=0,bs=-1e9;
@@ -2070,15 +2100,20 @@ function duelReset(){const b=AIs[0],s=HALF*.6,z=(Math.random()-.5)*60;
 function duelKill(c){if(duelOver)return;c.t=1e9;const l=c===P?'me':'bot';
  if(!duelRound){duelRound={l};duelT=now+2.2}else if(duelRound.l!==l)duelRound.draw=true}
 function duelResolve(){const r=duelRound;duelRound=null;
- if(r.draw)say('Draw, no point');else{const w=r.l==='me'?'bot':'me';dw[w]++;say(w==='me'?'Round to you':'Round to Claude');if(w==='me')xpAdd(XPV.duelRd,'round')}
+ if(r.draw)say('Draw, no point');else{const w=r.l==='me'?'bot':'me';dw[w]++;say(w==='me'?'Round to you':'Round to Claude');if(w==='me'){xpAdd(XPV.duelRd,'round');misAdd('duelrd',1)}}
  $('k').textContent=dw.me+' - '+dw.bot;
  if(dw.me>=5||dw.bot>=5){duelOver=true;
   for(const c of[P,AIs[0]]){if(c.alive){c.alive=false;burst(c.p,c.col,c.fxk);c.g.visible=false;clearTrail(c)}c.t=1e9}
   SND.play(dw.me>=5?'win':'lose');if(dw.me>=5)xpAdd(XPV.duel,'duel win');$('wt').textContent=dw.me>=5?'You win the match':'Claude wins the match';
   fillRows($('wr'),[{n:'You',k:dw.me,me:1},{n:'Claude',k:dw.bot,ai:1}].sort((a,b)=>b.k-a.k),5);$('win').style.display='block';
-  duelWT=setTimeout(()=>{duelOver=false;dw.me=dw.bot=0;$('k').textContent='0 - 0';$('win').style.display='none';duelReset()},7000);return}
+  if(dw.me>=5)dser.me++;else dser.bot++;
+  $('win').querySelector('p').textContent='Series: you '+dser.me+' - '+dser.bot+' Claude. Press Rematch for the next match, or it starts by itself in a few seconds.';
+  const wb=$('wb');wb.textContent='';wb.append(btn('Rematch'+(IS_MOBILE?'':' (R)'),duelNew,'lbtn go'));
+  duelWT=setTimeout(duelNew,9000);return}
  duelReset()}
-function startDuel(){duel=true;setArena(225);
+function duelNew(){if(!duel||!duelOver)return;clearTimeout(duelWT);duelOver=false;dw.me=dw.bot=0;$('k').textContent='0 - 0';$('win').style.display='none';$('wb').textContent='';duelReset();say('Rematch. First to 5')}
+addEventListener('keydown',e=>{if(e.code!=='KeyR'||e.repeat||!duel||!duelOver||e.ctrlKey||e.metaKey||e.altKey||kCap||kTyping(e)||KM[nk(e.code)])return;e.preventDefault();duelNew()});
+function startDuel(){duel=true;dser.me=dser.bot=0;setArena(225);
  AIs.forEach((c,i)=>{if(i){c.off=true;c.alive=false;c.g.visible=false;clearTrail(c)}else c.name='Claude'});
  $('lbb').style.display='none';$('k').textContent='0 - 0';$('stk').textContent='';
  document.querySelector('#kills small').firstChild.textContent='You vs Claude, first to 5';
@@ -2105,7 +2140,7 @@ function gFlush(){if(!gDoc||!gDirty||gBusy)return;gBusy=true;gDirty=false;
 const PROK='gr-pro';let PRO={cur:'',p:{}},proLast='';
 const nmKey=n=>clean(n).toLowerCase();
 function proInit(){let o=null;try{o=JSON.parse(ld(PROK)||'null')}catch(e){}
- if(o&&typeof o==='object'&&o.p&&typeof o.p==='object'&&!Array.isArray(o.p)){PRO={cur:'',p:{}};for(const k in o.p){const q=o.p[k];if(q&&typeof q==='object'&&/^[a-z0-9]{24,32}$/.test(q.key||''))PRO.p[k]={n:clean(q.n),k:Math.max(0,Math.floor(+q.k||0)),b:Math.max(0,+q.b||0),key:q.key,x:Math.max(0,Math.min(MAXXP,Math.floor(+q.x||0))),s:q.s|0,h:q.h?1:0,d:q.d?1:0,f:q.f?1:0,c:+q.c||0}}}
+ if(o&&typeof o==='object'&&o.p&&typeof o.p==='object'&&!Array.isArray(o.p)){PRO={cur:'',p:{}};for(const k in o.p){const q=o.p[k];if(q&&typeof q==='object'&&/^[a-z0-9]{24,32}$/.test(q.key||''))PRO.p[k]={n:clean(q.n),k:Math.max(0,Math.floor(+q.k||0)),b:Math.max(0,+q.b||0),key:q.key,x:Math.max(0,Math.min(MAXXP,Math.floor(+q.x||0))),s:q.s|0,h:q.h?1:0,d:q.d?1:0,f:q.f?1:0,c:+q.c||0,m:misClean(q.m)}}}
  else{/* first run with per-name records: the career saved so far belongs to the name in use now, and keeps its leaderboard row */
   let lg={};try{lg=JSON.parse(ld('gr-career')||'{}')}catch(e){}
   PRO={cur:'',p:{}};PRO.p[nmKey(myName)]={n:clean(myName),k:Math.max(0,Math.floor(+lg.k||0)),b:Math.max(0,+lg.b||0),key:GR_LB.legacy(),x:0,s:0,h:0,d:0,f:0,c:myCol}}
@@ -2113,7 +2148,7 @@ function proInit(){let o=null;try{o=JSON.parse(ld(PROK)||'null')}catch(e){}
 function proUse(name){const kk=nmKey(name);let q=PRO.p[kk];
  if(!q)q=PRO.p[kk]={n:clean(name),k:0,b:0,key:GR_LB.newKey(),x:0,s:0,h:0,d:0,f:0,c:0};
  PRO.cur=kk;q.n=clean(name)||q.n;gKills=q.k;gBest=q.b;gDisp=q.n;lifeT=0;GR_LB.use(q.key);progBind(q)}
-function proSave(){const q=PRO.p[PRO.cur];if(q){q.k=gKills;q.b=Math.round(gBest*10)/10;if(gDisp)q.n=gDisp;q.x=PROG.xp;q.s=PROG.sty;q.h=PROG.hide;q.c=myCol}
+function proSave(){const q=PRO.p[PRO.cur];if(q){q.k=gKills;q.b=Math.round(gBest*10)/10;if(gDisp)q.n=gDisp;q.x=PROG.xp;q.s=PROG.sty;q.h=PROG.hide;q.c=myCol;q.m=misData()}
  for(const k in PRO.p)if(k!==PRO.cur&&!(PRO.p[k].k>0||PRO.p[k].b>0||PRO.p[k].x>0||PRO.p[k].f))delete PRO.p[k];/* names that were only typed past, never played */
  const ks=Object.keys(PRO.p);if(ks.length>40)ks.filter(k=>k!==PRO.cur).sort((a,b)=>PRO.p[a].k-PRO.p[b].k).slice(0,ks.length-40).forEach(k=>delete PRO.p[k]);
  const j=JSON.stringify(PRO);if(j!==proLast){proLast=j;sv(PROK,j)}}
@@ -2196,21 +2231,38 @@ function auraTick(c,t){const A=c.aura,u=A.userData,k=c.fxk;
  if(u.halo){u.halo.rotation.z=t*1.6;if(k===5){u.halo.material.color.setHSL(.1+.05*Math.sin(t*2),1,.6);u.halo2.rotation.y=-t*1.9}}
  if(u.beam)u.beam.material.opacity=.14+.08*Math.sin(t*4)}
 function fxAll(){for(const c of C){const l=c===P?PROG.lv:(c.kind==='remote'?c.lv|0:0);c.fxk=undefined;auraSet(c,l?tix(l):-1)}}
-function fxTick(ts){const t=ts/1000;fxT=t;const upd=t-fxLast>.08;if(upd)fxLast=t;
+/* killstreak effects (your own screen): the screen edge heats up with your streak and pulses on every derez, embers fly off you from a streak of 5,
+   every derez sends out a shockwave, and a ready shield shows as a bubble. All of it follows the Rider effects setting. */
+const STK_COL=[0x19e6ff,0x19e6ff,0xfff3c4,0xff7a1a,0x8c6bff],HVO=[0,.28,.36,.46,.56];let hvK=-1,emT=0,shB=null;
+const stkK=s=>s>=12?4:s>=8?3:s>=5?2:s>=3?1:0;
+function hvSet(){const e=$('hv');if(!e)return;const st=run&&P.alive&&SET.fx?(P.streak|0):0,k=st>=3?stkK(st):-1;if(k===hvK)return;hvK=k;
+ if(k<0){e.style.opacity=0;return}e.style.setProperty('--hc','#'+STK_COL[k].toString(16).padStart(6,'0'));e.style.opacity=HVO[k]}
+function hvPulse(){const e=$('hv');if(!e||hvK<0||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches))return;
+ e.style.transition='none';e.style.opacity=.95;void e.offsetWidth;e.style.transition='opacity .7s';e.style.opacity=HVO[hvK]}
+function shock(p,col,sc){if(!SET.fx||!p)return;const m=new T.Mesh(SHG,new T.MeshBasicMaterial({color:col,transparent:true,opacity:.9,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide}));
+ m.position.set(p.x,.5,p.z);m.rotation.x=-Math.PI/2;m.userData={v:new T.Vector3(),l:.8,sh:sc||18,o:.85};S.add(m);PR.push(m)}
+function streakFx(t){const on=run&&!paused&&P.alive&&SET.fx,sb=on&&shield;
+ if(sb&&!shB){const mk=(g,o,w)=>{const m=new T.Mesh(g,new T.MeshBasicMaterial({color:0x7ff0ff,transparent:true,opacity:o,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide,wireframe:!!w}));m.userData.fx=1;m.frustumCulled=false;return m};
+  shB=new T.Group();shB.userData.fx=1;shB.userData.f=mk(new T.SphereGeometry(1,18,12),.12);shB.userData.w=mk(new T.IcosahedronGeometry(1.02,2),.5,true);shB.add(shB.userData.f,shB.userData.w);shB.scale.setScalar(2.7);shB.position.y=1.2;P.g.add(shB)}
+ if(shB){shB.visible=!!sb;if(sb){shB.userData.f.material.opacity=.1+.05*Math.sin(t*5);shB.userData.w.material.opacity=.4+.15*Math.sin(t*3);shB.rotation.y=t*.8}}
+ const st=P.streak|0;
+ if(on&&st>=5&&t-emT>(st>=12?.03:st>=8?.04:.06)){emT=t;const m=new T.Mesh(PG,new T.MeshBasicMaterial({color:STK_COL[stkK(st)],transparent:true})),a=P.a+Math.PI;
+  m.position.set(P.p.x+Math.sin(a)*1.6+(Math.random()-.5)*1.4,.6+Math.random()*1.2,P.p.z+Math.cos(a)*1.6+(Math.random()-.5)*1.4);
+  m.userData={v:new T.Vector3((Math.random()-.5)*8,6+Math.random()*10,(Math.random()-.5)*8),l:.6};S.add(m);PR.push(m)}}
+function fxTick(ts){const t=ts/1000;fxT=t;streakFx(t);const upd=t-fxLast>.08;if(upd)fxLast=t;
  for(const c of C){if(c.aura&&c.g.visible)auraTick(c,t);if(upd&&c.sty>=2&&c.pts.length>1)trailFill(c)}}
 /* colors: a rider color you have not unlocked yet cannot be picked */
 function setCol(c,quiet){myCol=c;sv('gr-col',c);recolor(P,c);syncProf();if(!quiet)gDirty=true;if(LIVE){const q=PRO.p[PRO.cur];if(q)q.c=c}try{if(lob.r)lob.r.presence({col:myCol}).catch(()=>{})}catch(e){}}
-function fillSw(sw){sw.textContent='';colList().forEach(c=>{const b=document.createElement('button');b.type='button';b.style.background=hx(c);b.dataset.c=c;b.setAttribute('aria-label','Rider color '+hx(c));b.onclick=()=>setCol(c);sw.append(b)});syncProf()}
-function refreshSw(){document.querySelectorAll('.prof .sw').forEach(fillSw)}
+function refreshSw(){if($('prg')&&$('prg').style.display==='block')prgRender()}
 /* the progress of the rider name in use: kept in that name's profile on the live site, and in this browser (plus the leaderboard doc) in Claude */
 function progBind(q){if(!q.d){q.d=1;q.x=Math.min(SEEDMAX,Math.floor((q.k|0)*SEEDK));PROG.seedAmt=q.x}else PROG.seedAmt=0;/* career derezzes from before levels existed count as XP, once */
- PROG.xp=Math.max(0,Math.min(MAXXP,q.x|0));PROG.lv=lvOf(PROG.xp);PROG.sty=q.s|0;if(!STY[PROG.sty]||PROG.lv<STY[PROG.sty][1])PROG.sty=0;PROG.hide=q.h?1:0;progAcc=0;q.x=PROG.xp;
+ PROG.xp=Math.max(0,Math.min(MAXXP,q.x|0));PROG.lv=lvOf(PROG.xp);PROG.sty=q.s|0;if(!STY[PROG.sty]||PROG.lv<STY[PROG.sty][1])PROG.sty=0;PROG.hide=q.h?1:0;progAcc=0;q.x=PROG.xp;misBind(q.m);
  setSty(P,PROG.sty);const c=+q.c;if(c&&PAL.includes(c)&&colOK(c)){if(c!==myCol)setCol(c,true)}else if(!colOK(myCol))setCol(BASEPAL[0],true);
  refreshSw();FR.snap=null;FR.code='';FR.seen=null;progUI();frBadge();if(FR.on)frSoon(300)}
 function progLocalInit(){let o=null;try{o=JSON.parse(ld('gr-xp')||'null')}catch(e){}o=o&&typeof o==='object'?o:{};
- PROG.xp=Math.max(0,Math.min(MAXXP,Math.floor(+o.x||0)));PROG.lv=lvOf(PROG.xp);PROG.sty=o.s|0;if(!STY[PROG.sty]||PROG.lv<STY[PROG.sty][1])PROG.sty=0;PROGL.d=o.d?1:0;
+ PROG.xp=Math.max(0,Math.min(MAXXP,Math.floor(+o.x||0)));PROG.lv=lvOf(PROG.xp);PROG.sty=o.s|0;if(!STY[PROG.sty]||PROG.lv<STY[PROG.sty][1])PROG.sty=0;PROGL.d=o.d?1:0;misBind(o.m);
  setSty(P,PROG.sty);if(!colOK(myCol))setCol(BASEPAL[0],true);refreshSw();progUI();
- const save=()=>sv('gr-xp',JSON.stringify({x:PROG.xp,s:PROG.sty,d:PROGL.d}));setInterval(save,5000);addEventListener('pagehide',save);addEventListener('visibilitychange',()=>{if(document.hidden)save()})}
+ const save=()=>sv('gr-xp',JSON.stringify({x:PROG.xp,s:PROG.sty,d:PROGL.d,m:misData()}));setInterval(save,5000);addEventListener('pagehide',save);addEventListener('visibilitychange',()=>{if(document.hidden)save()})}
 /* Claude version: the leaderboard document carries the XP too, and the career derezzes seed it once */
 function progDoc(v){if(LIVE)return;const dx=Math.max(0,Math.floor(+v.xp||0));
  if(!PROGL.d&&dx===0&&PROG.xp===0){PROG.xp=Math.min(SEEDMAX,Math.floor(gKills*SEEDK));PROG.seedAmt=PROG.xp}
@@ -2230,17 +2282,45 @@ function levelUp(o,n){const un=[];for(let l=o+1;l<=n;l++){XCOL.forEach(x=>{if(x[
 function plvFill(pc,i){const k=PROG.lv+':'+i.into+':'+(gDisp||myName||'');if(pc.dataset.k===k)return;pc.dataset.k=k;pc.textContent='';pc.className=tix(PROG.lv)>=0?'t'+tix(PROG.lv):'';
  const a=mkEl('div','p1');a.append('LEVEL ',mkEl('b','',String(PROG.lv)),'   '+lvRank(PROG.lv));
  const bar=mkEl('div','xpbar'),f=mkEl('i');f.style.width=(i.need?i.into/i.need*100:100)+'%';bar.append(f);
- pc.append(a,bar,mkEl('small','',(i.need?i.into+' / '+i.need+' XP':'Max level')+'   -   tap for rewards'))}
+ pc.append(a,bar,mkEl('small','',(i.need?i.into+' / '+i.need+' XP':'Max level')+'   -   tap for rewards and colors'))}
 function progUI(){auraSet(P,tix(PROG.lv));const i=lvInfo(PROG.xp),e=$('lvl');
  if(e&&!e.classList.contains('g')){const t=i.need?'LV '+i.lv+'   '+i.into+' / '+i.need+' XP':'LV '+i.lv+' MAX';if(e.textContent!==t)e.textContent=t}
  const xb=$('xpb');if(xb&&xb.firstChild)xb.firstChild.style.width=(i.need?i.into/i.need*100:100)+'%';
  const pc=$('plv');if(pc)plvFill(pc,i);
  const f=$('prgf');if(f){f.style.width=(i.need?i.into/i.need*100:100)+'%';const t=$('prgx');if(t)t.textContent=(i.need?i.into+' / '+i.need+' XP to level '+(PROG.lv+1)+'. ':'Max level reached. ')+'Total '+PROG.xp.toLocaleString()+' XP.'}}
+/* ===== hourly missions: three goals that change every hour and pay bonus XP; progress is kept per rider name ===== */
+function misRng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function misSlot(){return Math.floor(Date.now()/3600000)}
+function misGen(h){const r=misRng(h*2654435761),sh=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));const t=a[i];a[i]=a[j];a[j]=t}return a};
+ const ks=sh(MIS.map((_,i)=>i)).slice(0,3),ds=sh([0,1,2]);
+ return ks.map((k,i)=>({k:MIS[k].k,d:ds[i],n:MIS[k].n[ds[i]],x:MISX[ds[i]]})).sort((a,b)=>a.d-b.d)}
+function misDef(k){return MIS.find(m=>m.k===k)}
+function misText(x){return misDef(x.k).t(x.n)}
+function misClean(m){if(!m||typeof m!=='object')return null;const a=(v,f)=>Array.isArray(v)?v.slice(0,3).map(f):[];return{h:+m.h|0,p:a(m.p,v=>Math.max(0,Math.min(1e4,+v||0))),d:a(m.d,v=>v?1:0),a:m.a?1:0}}
+function misBind(m){const h=misSlot();MS.h=h;MS.l=misGen(h);m=m&&typeof m==='object'?m:{};const ok=m.h===h&&Array.isArray(m.p)&&Array.isArray(m.d);
+ MS.p=MS.l.map((x,i)=>ok?Math.max(0,Math.min(x.n,+m.p[i]||0)):0);MS.d=MS.l.map((x,i)=>ok&&m.d[i]?1:0);MS.a=ok&&m.a?1:0;misHud()}
+function misData(){return{h:MS.h,p:MS.p.map(v=>Math.round(v*10)/10),d:MS.d.slice(),a:MS.a}}
+function misRoll(){if(misSlot()===MS.h)return;misBind(null);if(run)banner('New missions are ready');if($('prg').style.display==='block'&&PTAB==='mis')prgRender()}
+function misAdd(k,n,max){misRoll();let hit=false;
+ MS.l.forEach((x,i)=>{if(x.k!==k||MS.d[i])return;const v=max?Math.max(MS.p[i],n):MS.p[i]+n;MS.p[i]=Math.min(x.n,v);hit=true;if(MS.p[i]>=x.n)misDone(i)});
+ if(hit)misHud()}
+function misDone(i){MS.d[i]=1;const x=MS.l[i];xpAdd(x.x,'mission');if(run){banner('Mission complete: '+misText(x)+'   +'+x.x+' XP');try{SND.play('perk')}catch(e){}}
+ if(MS.d.every(v=>v)&&!MS.a){MS.a=1;xpAdd(MISALL,'all missions');if(run)setTimeout(()=>banner('All three missions done   +'+MISALL+' bonus XP'),3000)}}
+function misHud(){const e=$('mhud'),b=$('msb'),n=MS.d.filter(v=>v).length,i=MS.d.findIndex(v=>!v);
+ if(e){const t=!MS.l.length?'':i<0?'Missions done 3/3':'Mission '+Math.floor(MS.p[i])+'/'+MS.l[i].n+' '+misDef(MS.l[i].k).u;if(e.textContent!==t){e.textContent=t;e.classList.toggle('d',i<0&&!!t)}}
+ if(b){const t='Missions '+n+'/'+MS.l.length;if(b.textContent!==t)b.textContent=t}}
+function misLeft(){const l=3600-(Date.now()/1000)%3600;return fmtT(l)}
+function misTick(){misRoll();const c=$('mscd');if(c)c.textContent='New missions in '+misLeft()}
+function misBody(L){misRoll();L.append(mkEl('h2','','Hourly missions'));const cd=mkEl('p','nx','New missions in '+misLeft());cd.id='mscd';L.append(cd);
+ MS.l.forEach((x,i)=>{const d=mkEl('div','msn'+(MS.d[i]?' d':'')),t=mkEl('div','mt'),bar=mkEl('div','xpbar'),f=mkEl('i');t.append(mkEl('span','',misText(x)),mkEl('b','',MS.d[i]?'Done':'+'+x.x+' XP'));
+  f.style.width=Math.min(100,MS.p[i]/x.n*100)+'%';bar.append(f);d.append(t,bar,mkEl('small','',(MS.d[i]?'Completed':Math.floor(MS.p[i])+' / '+x.n)+'   -   '+['Easy','Medium','Hard'][x.d]));L.append(d)});
+ L.append(mkEl('p',MS.a?'nx':'',MS.a?'All three done: +'+MISALL+' bonus XP earned this hour.':'Finish all three for +'+MISALL+' bonus XP.'));
+ L.append(mkEl('p','','The same three missions for every rider, new ones every hour. Missions count while you ride, and progress is saved for each rider name. Duel round missions count in the 1v1 duel against Claude.'))}
 /* progress panel */
 function rewardMap(){const m=new Map(),add=(l,t)=>{if(!m.has(l))m.set(l,[]);m.get(l).push(t)};
  XCOL.forEach(([l,c,n])=>add(l,n+' color'));STY.slice(1).forEach(([n,l])=>add(l,n+' trail'));TIER.forEach(([l,n],k)=>add(l,n+' tier: name tag, '+TIERFX[k]));RANK.slice(1).forEach(([l,n])=>add(l,'Title: '+n));
  return[...m.entries()].sort((a,b)=>a[0]-b[0])}
-function prgShow(on){$('prg').style.display=on?'block':'none';if(on)prgRender()}
+function prgShow(on,tab){if(on&&tab)PTAB=tab;$('prg').style.display=on?'block':'none';if(on)prgRender()}
 function b64e(s){return btoa(unescape(encodeURIComponent(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
 function b64d(s){s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';return decodeURIComponent(escape(atob(s)))}
 function recCode(){const q=LIVE&&PRO.p[PRO.cur];return q?'GRK1.'+b64e(JSON.stringify([q.n,q.key])):''}
@@ -2254,6 +2334,8 @@ function progRestore(raw,force){let d=null;const bad='That code is not valid. Pa
  if(ex&&(ex.k>0||ex.b>0||ex.x>0)&&!force)return'confirm:'+n;
  proSave();PRO.p[kk]={n,k:0,b:0,key,x:0,s:0,h:0,d:1,f:1,c:0};PRO.cur='';useName(n);return'ok'}
 function prgRender(){const L=$('prg');if(L.style.display!=='block')return;const top=L.scrollTop;L.textContent='';const i=lvInfo(PROG.xp);
+ const tb=mkEl('div','lrow tl');[['prog','Progress'],['mis','Missions '+MS.d.filter(v=>v).length+'/'+MS.l.length]].forEach(([k,n])=>{const b=btn(n,()=>{PTAB=k;prgRender()},'lbtn sm'+(PTAB===k?' go':''));b.setAttribute('aria-pressed',PTAB===k);tb.append(b)});L.append(tb);
+ if(PTAB==='mis'){misBody(L);const x=mkEl('button','lbtn go','Close');x.type='button';x.style.marginTop='14px';x.onclick=()=>prgShow(false);L.append(x);L.scrollTop=top;return}
  L.append(mkEl('h2','','Progress'+(LIVE&&(gDisp||myName)?' - '+(gDisp||myName):'')));
  const t=mkEl('div','prgt');t.append(mkEl('b','','Level '+PROG.lv),mkEl('span','',lvRank(PROG.lv)));L.append(t);
  const bar=mkEl('div','xpbar'),f=mkEl('i');f.id='prgf';bar.append(f);L.append(bar);const xt=mkEl('p','');xt.id='prgx';xt.style.marginTop='6px';L.append(xt);
@@ -2262,9 +2344,9 @@ function prgRender(){const L=$('prg');if(L.style.display!=='block')return;const 
  L.append(mkEl('h2','sub','Earn XP'),mkEl('p','','Derez a rider +'+XPV.human+', a bot +'+XPV.bot+', and a streak adds up to +'+XPV.sMax+' more. Staying alive earns about +20 a minute for the first 5 minutes of a ride. Win a round +'+XPV.round+'. Win a duel against Claude +'+XPV.duel+'.'));
  L.append(mkEl('h2','sub','Trail style'));const ts=mkEl('div','lrow');
  STY.forEach(([n,l],k)=>{const ok=PROG.lv>=l,b=btn(ok?n:n+' (Lv '+l+')',()=>{PROG.sty=k;setSty(P,k);prgRender()},'lbtn sm'+(PROG.sty===k?' go':''));b.disabled=!ok;b.setAttribute('aria-pressed',PROG.sty===k);ts.append(b)});L.append(ts);
- L.append(mkEl('h2','sub','Rider colors'));const sw=mkEl('div','sws');
- BASEPAL.concat(XCOL.map(x=>x[1])).forEach(c=>{const x=XCOL.find(y=>y[1]===c),ok=colOK(c),b=document.createElement('button');b.type='button';b.style.background=hx(c);b.setAttribute('aria-label',(x?x[2]+' ':'Rider color ')+hx(c)+(ok?'':', unlocks at level '+x[0]));b.title=x?x[2]+(ok?'':', level '+x[0]):'Standard color';
-  if(!ok)b.classList.add('lk');else{b.onclick=()=>{setCol(c);prgRender()};if(c===myCol)b.classList.add('on')}sw.append(b)});L.append(sw);
+ L.append(mkEl('h2','sub','Your rider color'),mkEl('p','','Other riders see this color. Starter colors are free; the rest unlock as you level up. Locked colors show the level they unlock at.'));const sw=mkEl('div','sws');
+ BASEPAL.concat(XCOL.map(x=>x[1])).forEach(c=>{const x=XCOL.find(y=>y[1]===c),ok=colOK(c),b=document.createElement('button');b.type='button';b.style.background=hx(c);b.setAttribute('aria-label',(x?x[2]+' ':'Rider color ')+hx(c)+(ok?'':', unlocks at level '+x[0]));b.title=x?x[2]+(ok?'':', level '+x[0]):'Starter color';
+  if(!ok){b.classList.add('lk');b.textContent=x[0]}else{b.onclick=()=>{setCol(c);prgRender()};if(c===myCol)b.classList.add('on')}sw.append(b)});L.append(sw);
  L.append(mkEl('h2','sub','All rewards'));
  rewardMap().forEach(([l,r])=>{const d=mkEl('div','rw'+(PROG.lv>=l?' on':''));d.append(mkEl('b','','Lv '+l),mkEl('span','',r.join(', ')));L.append(d)});
  if(LIVE&&window.GR_LB){
@@ -2336,6 +2418,12 @@ function applyPing(){document.body.classList.toggle('nopng',!SET.png)}
 /* ===== version box ===== */
 function verText(){const b=window.GR_BUILD?String(window.GR_BUILD).slice(0,7):'';return'v'+VER+(b?' · '+b:(LIVE?'':' · Claude'))}
 const CHANGES=[
+ ['2.1.0','Missions, rematch, quick chat and streak effects',[
+  'Hourly missions: three goals every hour, the same for every rider, each paying bonus XP, plus a bonus for finishing all three. Open them from the main menu and follow the current one in the corner of your screen.',
+  'Colors are earned. The color row is gone from the menus: pick your color in Progress. Three starter colors are free and the rest unlock as you level up.',
+  'Duel rematch: when a duel ends, press Rematch (or R) to start the next match right away. The series score carries over.',
+  'Quick chat: press Q (or the Quick chat button), then 1 to 8 to send a phrase. Chat messages also pop up over the rider who sent them.',
+  'Killstreak effects: the screen edge glows in your streak color and pulses on every derez, embers fly off you from a streak of 5, every derez sends out a shockwave, and a ready shield shows as a bubble. Switch them off with Rider effects in Settings.']],
  ['2.0.0','Levels, rewards, friends and ping',[
   'Levels 1 to 100. Earn XP for every derez, for staying alive, and for winning rounds and duels.',
   'Rewards along the way: new rider colors, trail styles (Gradient, Pulse, Rainbow, God), name tag tiers and titles.',
@@ -2354,10 +2442,10 @@ function wnShow(on){const L=$('wn');L.style.display=on?'block':'none';if(!on)ret
  for(const [v,t,items] of CHANGES){L.append(mkEl('h2','sub',(v==='1.x'?'':'Version ')+v+' - '+t));const u=mkEl('ul');items.forEach(x=>u.append(mkEl('li','',x)));L.append(u)}
  const x=mkEl('button','lbtn go','Got it');x.type='button';x.onclick=()=>wnShow(false);L.append(x)}
 /* ===== wire up ===== */
-$('prgm').onclick=()=>prgShow(true);
+$('prgm').onclick=()=>prgShow(true,'prog');$('msb').onclick=()=>prgShow(true,'mis');setInterval(misTick,1000);
 if(FR.on)$('frm').onclick=()=>frShow(true);else $('frm').style.display='none';
 $('ver').textContent=verText();$('ver').onclick=()=>wnShow(true);
-{const pc=mkEl('button','');pc.id='plv';pc.type='button';pc.setAttribute('aria-label','Open progress and rewards');pc.onclick=()=>prgShow(true);document.querySelector('#ov .prof').after(pc)}
+{const pc=mkEl('button','');pc.id='plv';pc.type='button';pc.setAttribute('aria-label','Open progress and rewards');pc.onclick=()=>prgShow(true,'prog');document.querySelector('#ov .prof').after(pc)}
 addEventListener('keydown',e=>{if(e.code!=='Escape')return;for(const id of['wn','prg','frd']){if($(id).style.display==='block'){e.preventDefault();e.stopImmediatePropagation();$(id).style.display='none';if(id==='frd')clearInterval(FR.poll);return}}},true);
 if(!LIVE)progLocalInit();
 progUI();frBadge();applyPing();setInterval(pingUI,1000);
@@ -2485,7 +2573,7 @@ const saveMuted=()=>sv('gr-muted',JSON.stringify([...muted].slice(-200)));const 
 let chatOpen=false,chatOff=ld('gr-chat')==='0',chatSent=0,chatNote=-1e9;const chatLast=new Map();
 const chatClean=s=>{const t=chatRaw(s);return LIVE&&window.GR_MASK?window.GR_MASK(t):t},chatRaw=s=>typeof s==='string'?s.replace(/[\u0000-\u001f\u007f-\u009f​-‏‪-‮⁦-⁩]/g,'').replace(/\s+/g,' ').trim().slice(0,100):'';
 const chatOK=()=>run&&!menuOpen;/* typing works any time during a ride, even alone or against the bots */
-function chatBtn(){$('chb').style.display=chatOK()?'block':'none'}
+function chatBtn(){const ok=chatOK();$('chb').style.display=ok?'block':'none';$('qcb').style.display=ok?'block':'none';if(!ok&&qcOn)qcClose()}
 /* chat and killfeed share the left column's height; rows that do not fully fit are hidden (not shown cut in half) and come back when room frees up */
 function fitCol(){for(const id of['chl','kf']){const l=$(id),top=l.getBoundingClientRect().top-.5;for(const c of l.children)c.classList.toggle('cl',c.getBoundingClientRect().top<top)}}
 if(typeof ResizeObserver!=='undefined'){const ro=new ResizeObserver(fitCol);ro.observe($('chl'));ro.observe($('kf'))}
@@ -2497,25 +2585,47 @@ const sysChat=t=>{chatLine('sys').append(t)};
 function recvChat(m){if(!run||duel||chatOff||!m||(m.isMe&&m.sameTab))return;if(LIVE&&m.by&&muted.has(m.by))return;
  const t=chatClean(m.data&&m.data.t);if(!t)return;
  const id=m.peer,tn=performance.now();if(tn-(chatLast.get(id)||0)<700)return;chatLast.set(id,tn);
- const c=remotes.get(id);addChat(c?(c.nm||'Rider'):(m.isMe?(myName||'Rider'):'Rider'),c?c.col:myCol,c?c.pf:(m.isMe?PF:''),t);SND.play('chat')}
+ const c=remotes.get(id);addChat(c?(c.nm||'Rider'):(m.isMe?(myName||'Rider'):'Rider'),c?c.col:myCol,c?c.pf:(m.isMe?PF:''),t);SND.play('chat');if(c&&c.kind==='remote')bubShow(c,t)}
 function sendChat(raw){const t=chatClean(raw);if(!t||!chatOK())return false;
  if(performance.now()-chatSent<1200){sysChat('Slow down a little');return false}
  chatSent=performance.now();addChat(myName||'You',myCol,PF,t);
  const live=!!room&&!duel;if(live)room.emit('chat',{t}).catch(()=>sysChat(LIVE?'Not connected, message not sent':'Could not send. Chat may be view-only here'));
  if((!live||!remotes.size)&&chatSent-chatNote>20000){chatNote=chatSent;sysChat('Nobody else is riding yet, so only you can see this')}
  else if(chatOff)sysChat('Chat is hidden, so you will not see replies');return true}
-function openChat(){if(!chatOK())return;chatOpen=true;$('chf').classList.add('open');for(const k in keys)if(k!=='Boost')keys[k]=0;try{$('chi').focus({preventScroll:true})}catch(e){}}
+function openChat(){if(!chatOK())return;qcClose();chatOpen=true;$('chf').classList.add('open');for(const k in keys)if(k!=='Boost')keys[k]=0;try{$('chi').focus({preventScroll:true})}catch(e){}}
 function closeChat(){chatOpen=false;$('chf').classList.remove('open');try{$('chi').blur()}catch(e){}}
 function syncCht(){const b=$('cht');b.textContent=chatOff?'Chat: off':'Chat: on';b.title=chatOff?'Show incoming chat':'Hide incoming chat';b.setAttribute('aria-pressed',!chatOff)}
 function setChat(off){chatOff=off;sv('gr-chat',off?'0':'1');if(off)$('chl').textContent='';syncCht()}
 $('cht').onclick=()=>{setChat(!chatOff);if($('stg').style.display==='block')renderSet()};syncCht();
 ['GG','Nice one!','Oops','Rematch?'].forEach(t=>{const b=mkEl('button','',t);b.type='button';b.onclick=()=>{if(sendChat(t))closeChat()};$('chq').append(b)});
-if(IS_MOBILE)$('chb').textContent='Chat';else kLabels();$('chb').onclick=()=>{chatOpen?closeChat():openChat()};
+if(IS_MOBILE){$('chb').textContent='Chat';$('qcb').textContent='Quick'}else kLabels();$('chb').onclick=()=>{chatOpen?closeChat():openChat()};
 $('chf').addEventListener('submit',e=>{e.preventDefault();const i=$('chi');if(!chatClean(i.value)){closeChat();return}if(sendChat(i.value)){i.value='';closeChat()}});
 $('chi').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape'){e.preventDefault();closeChat()}});
 $('chi').addEventListener('keyup',e=>e.stopPropagation());
 addEventListener('keydown',e=>{if(kCap||e.repeat||chatOpen||!chatOK()||KM[nk(e.code)]!=='CH'||e.ctrlKey||e.metaKey||e.altKey||kTyping(e)||kPanel(e))return;/* Enter keeps working inside open panels */
  e.preventDefault();openChat()});
+/* quick chat: Q opens a list of short phrases and 1 to 8 sends one; the tap version is a button on the HUD */
+const QCP=['GG','Good luck!','Nice derez!','Well played','Thanks!','Oops!','Watch out!','Rematch?'];let qcOn=false,qcT=0;
+function qcBuild(){const q=$('qc');q.textContent='';QCP.forEach((t,i)=>{const b=mkEl('button','');b.type='button';b.append(mkEl('kbd','',String(i+1)),t);b.onclick=()=>qcSend(i);q.append(b)})}
+function qcOpen(){if(!chatOK()||chatOpen)return;qcOn=true;$('qc').classList.add('open');$('qcb').setAttribute('aria-expanded','true');for(const k in keys)if(k!=='Boost')keys[k]=0;clearTimeout(qcT);qcT=setTimeout(qcClose,7000)}
+function qcClose(){qcOn=false;clearTimeout(qcT);const q=$('qc');if(q)q.classList.remove('open');const b=$('qcb');if(b)b.setAttribute('aria-expanded','false')}
+function qcSend(i){if(sendChat(QCP[i]))qcClose();else{clearTimeout(qcT);qcT=setTimeout(qcClose,7000)}}
+qcBuild();$('qcb').onclick=()=>{qcOn?qcClose():qcOpen()};
+addEventListener('keydown',e=>{if(kCap||e.ctrlKey||e.metaKey||e.altKey||kTyping(e))return;
+ if(qcOn&&!e.repeat){const m=/^(?:Digit|Numpad)([1-8])$/.exec(e.code);if(m){e.preventDefault();qcSend(+m[1]-1);return}}
+ if(e.repeat||KM[nk(e.code)]!=='QC'||!chatOK()||kPanel(e))return;e.preventDefault();qcOn?qcClose():qcOpen()});
+/* a chat message also pops up over the rider who sent it */
+const BBW=384,BBH=96;
+function bubShow(c,t){if(!SET.nt||!c.g)return;let sp=c.bub;
+ if(!sp){const cv=document.createElement('canvas');cv.width=BBW;cv.height=BBH;const tx=new T.CanvasTexture(cv);tx.generateMipmaps=false;tx.minFilter=T.LinearFilter;
+  sp=c.bub=new T.Sprite(new T.SpriteMaterial({map:tx,transparent:true,depthWrite:false,fog:false}));sp.center.set(.5,0);sp.renderOrder=21;sp.userData={cv,tx};sp.visible=false;c.g.add(sp)}
+ const g=sp.userData.cv.getContext('2d'),m=t.length>44?t.slice(0,43)+'…':t,col='#'+(+c.col).toString(16).padStart(6,'0');
+ g.clearRect(0,0,BBW,BBH);g.font='700 34px "Segoe UI",Arial,sans-serif';g.textAlign='center';g.textBaseline='middle';
+ const w=Math.min(BBW-16,g.measureText(m).width+40),x=(BBW-w)/2,y=6,h=56,r=16;
+ const rr=(x,y,w,h,r)=>{g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()},tail=(hw,d)=>{g.beginPath();g.moveTo(BBW/2-hw,y+h-4);g.lineTo(BBW/2+hw,y+h-4);g.lineTo(BBW/2,y+h+d);g.closePath()};
+ g.fillStyle=col;rr(x,y,w,h,r);g.fill();tail(15,25);g.fill();
+ g.fillStyle='rgba(2,6,13,.94)';rr(x+3.5,y+3.5,w-7,h-7,r-3);g.fill();tail(10,15);g.fill();
+ g.fillStyle='#fff';g.fillText(m,BBW/2,y+h/2+1,w-24);sp.userData.tx.needsUpdate=true;c.bubT=now+4}
 function showInvite(code,from){SND.play('chat');const b=$('inv');b.textContent='';b.append(mkEl('span','',nmOf(from)+' invited you to a private match'));
  b.append(btn(run?'Reload to join':'Join',()=>{if(run){sv('gr-join',code);location.reload();return}b.style.display='none';$('lobby').style.display='block';enterLobby(code,false)},'lbtn go'),btn('Dismiss',()=>{b.style.display='none'}));
  b.style.display='flex';need([from]);clearTimeout(invTm);invTm=setTimeout(()=>{b.style.display='none'},30000)}
@@ -2598,7 +2708,7 @@ function renderSet(){const L=$('stg'),a=document.activeElement,grp=a&&a.parentNo
  if(IS_MOBILE)L.append(row('Left boost',oo,SET.lb?1:0,v=>put('lb',!!v)));
  if(IS_MOBILE&&navigator.vibrate)L.append(row('Vibration',oo,SET.vib?1:0,v=>put('vib',!!v)));
  if(!IS_MOBILE){L.append(mkEl('h2','sub','Controls'),mkEl('p','','Click a key, then press the key you want. Esc cancels and Backspace clears it.'));
-  for(const a of ['L','R','B','LB','CH','MU',...(VC?['MC']:[])])L.append(kbRow(a));
+  for(const a of ['L','R','B','LB','CH','QC','MU',...(VC?['MC']:[])])L.append(kbRow(a));
   const m=mkEl('p','',kMsg);m.id='kmsg';m.setAttribute('aria-live','polite');L.append(m);
   const rb=mkEl('button','kr','Reset keys');rb.type='button';rb.onclick=()=>{kCap=null;KB={};for(const a in KDEF)KB[a]=KDEF[a].slice();mapKeys();sv('gr-keys',JSON.stringify(KB));kMsg='Keys reset to default';kApply();renderSet()};L.append(rb)}
  L.append(mkEl('h2','sub','Sound'),row('Mute',oo,SNS.mute,v=>sndPut('mute',v)),volRow(),row('Effects',oo,SNS.sfx,v=>sndPut('sfx',v)),row('Engine hum',oo,SNS.eng,v=>sndPut('eng',v)),row('Music',oo,SNS.mus,v=>sndPut('mus',v)),row('Announcer',oo,SNS.ann,v=>sndPut('ann',v)));
@@ -2614,6 +2724,7 @@ function renderSet(){const L=$('stg'),a=document.activeElement,grp=a&&a.parentNo
 function showSet(on){kCap=null;kMsg='';$('stg').style.display=on?'block':'none';if(VC)VC.preview(!!on);if(on)renderSet()}
 $('stgb').onclick=$('stgm').onclick=()=>showSet($('stg').style.display!=='block');
 addEventListener('keydown',e=>{if(e.code!=='Escape')return;if($('stg').style.display==='block'){showSet(false);return}
+ if(qcOn){qcClose();return}
  if(e.repeat||kCap||kTyping(e)||!run)return;
  if(menuOpen){closeMenu();return}
  if($('glb').style.display==='block'){showG(false);return}
@@ -2677,7 +2788,7 @@ function pzAIFill(w){w=w||$('pzai');if(!w)return;pzKey=pzAIKey();w.textContent='
   else row.append(mkEl('span','',on?'riding':'out'));
   w.append(row)});
  if(!ctl)w.append(mkEl('p','pzn','Only the host can add or remove AI riders.'))}
-function openMenu(){if(!run||menuOpen)return;
+function openMenu(){if(!run||menuOpen)return;qcClose();
  if(!humansIn()){pauseGame();return}
  menuOpen=true;document.body.classList.add('paused');closeChat();showLB(false);showG(false);clearInput();pzShow()}
 function pauseGame(){if(!run||paused)return;
@@ -2743,7 +2854,7 @@ function loop(t){requestAnimationFrame(loop);
  const dt=Math.min(.1,fms/1e3);last=t;if(!paused)now+=dt;
  if(run&&!paused){
   let tn=0;if(!P.alive)turnQ.length=0;else if(turnQ.length&&now-(P.lt||0)>.05){tn=turnQ.shift();P.lt=now}
-  const bk=boostKey(),bo=bk&&P.e>.02;
+  const bk=boostKey(),bo=bk&&P.e>.02;if(bo&&P.alive)misAdd('boost',dt);
   if(P.alive){if(tn)SND.play('turn',{p:tn>0?-.5:.5});if(bo&&!boPrev&&now-boSnd>.9){boSnd=now;SND.play('boost')}else if(bk&&!bkPrev&&!bo)SND.play('empty')}
   boPrev=bo;bkPrev=bk;SND.tick(P.alive,P.v,bo,P.slip||0,dt);
   P.e=Math.max(0,Math.min(1,P.e+(bo?(P.streak>=3?-.2:-.3):(P.streak>=5?.2:.1))*dt));
@@ -2760,10 +2871,10 @@ function loop(t){requestAnimationFrame(loop);
    for(let q=0;q<ns&&c.alive;q++){
     step(c,dt/ns,q?0:tnn,bz);
     const h=hit(c.p.x,c.p.z,c,12);
-    if(h&&!(h!=='w'&&(c===P?now<invT:now<(c.inv||0)))){if(h!=='w'&&(c===P?shield:c.sh)){if(c===P){shield=false;invT=now+.8;say('Shield blocked a hit');SND.play('shield')}else{c.sh=false;c.inv=now+.8}}else kill(c,h)}}
+    if(h&&!(h!=='w'&&(c===P?now<invT:now<(c.inv||0)))){if(h!=='w'&&(c===P?shield:c.sh)){if(c===P){shield=false;invT=now+.8;say('Shield blocked a hit');SND.play('shield');shock(P.p,0x9fe9ff,26)}else{c.sh=false;c.inv=now+.8}}else kill(c,h)}}
    c.inner.visible=!(now<(c===P?invT:(c.inv||0)))||((now*14)|0)%2===0}
   chunks();
-  if(P.alive&&!duel){lifeT+=dt;if(lifeT>gBest){gBest=lifeT;gDirty=true}xpTick(dt);}
+  if(P.alive&&!duel){lifeT+=dt;if(lifeT>gBest){gBest=lifeT;gDirty=true}xpTick(dt);misAdd('life',lifeT,true)}
   const sp2=Math.round(P.alive?P.v*3.6:0);if(sp2!==hudSp){hudSp=sp2;$('s').textContent=sp2}
   const sl2=P.alive?Math.round((P.slip||0)*(bo?SLBB:SLB)*100):0;if(sl2!==hudSl){hudSl=sl2;const e=$('slip');e.textContent=sl2>=3?(innerWidth<420?'SLIP +':'SLIPSTREAM +')+sl2+'%':'';e.style.opacity=sl2>=3?1:0}
   const be2=Math.round(P.e*200)/2;if(be2!==hudBe){hudBe=be2;$('be').style.width=be2+'%'}
