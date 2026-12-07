@@ -41,7 +41,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 #mm{display:none;position:fixed;top:auto;right:auto;left:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);width:150px;height:150px;border-radius:4px;border:2px solid var(--dim);box-shadow:0 0 16px rgba(25,230,255,.25);pointer-events:none;z-index:2}
 #mm.clear{border:1px solid rgba(25,230,255,.45);box-shadow:none}
 #hb{position:fixed;left:18px;top:calc(env(safe-area-inset-top,0px) + 112px);z-index:3;display:none;flex-direction:column;align-items:flex-start;gap:10px}
-#lbb,#glbb,#stgb,#chb,#qcb,#micb{font:800 12px Orbitron,sans-serif;color:var(--cy);background:rgba(2,6,13,.7);border:1px solid var(--cy);border-radius:4px;padding:10px 14px;cursor:pointer}
+#lbb,#glbb,#stgb,#tqb,#chb,#qcb,#micb{font:800 12px Orbitron,sans-serif;color:var(--cy);background:rgba(2,6,13,.7);border:1px solid var(--cy);border-radius:4px;padding:10px 14px;cursor:pointer}
 #lbb:focus-visible,#lbx:focus-visible{outline:3px solid var(--or);outline-offset:2px}
 #upd{position:fixed;left:0;right:0;top:0;z-index:60;display:none;align-items:center;justify-content:center;gap:12px 20px;flex-wrap:wrap;padding:calc(env(safe-area-inset-top,0px) + 14px) 16px 14px;text-align:center;background:linear-gradient(90deg,#ff7a18,#ff2d95);color:#fff;box-shadow:0 8px 44px rgba(255,45,149,.6)}
 #upd.on{display:flex}
@@ -61,6 +61,14 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 #eta.soon{background:linear-gradient(90deg,#ff7a18,#ff2d95);box-shadow:0 8px 44px rgba(255,45,149,.6);animation:etap 1s ease-in-out infinite}
 @keyframes etap{50%{filter:brightness(1.3)}}
 @media (prefers-reduced-motion:reduce){#eta.soon{animation:none}}
+#tqb.on{border-color:#ffd23f;color:#ffd23f}
+#tcd{position:fixed;left:0;right:0;top:0;z-index:61;display:none;align-items:center;justify-content:center;gap:2px 18px;flex-wrap:wrap;padding:calc(env(safe-area-inset-top,0px) + 12px) 16px 12px;text-align:center;background:linear-gradient(90deg,#a86a00,#ff7a18);color:#fff;box-shadow:0 8px 44px rgba(255,160,0,.7);pointer-events:none}
+#tcd.on{display:flex}
+#tcd .el{font-size:clamp(13px,2.8vw,20px);font-weight:800;letter-spacing:.14em;text-transform:uppercase}
+#tcd .et{font-size:clamp(34px,8vw,64px);font-weight:900;font-variant-numeric:tabular-nums;text-shadow:0 0 18px rgba(255,255,255,.6)}
+#tcd small{flex:1 1 100%;font-size:clamp(11px,2.5vw,15px);font-weight:600;line-height:1.35}
+#tcd.soon{animation:etap .6s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){#tcd.soon{animation:none}}
 @media (prefers-reduced-motion:reduce){#upd .go{animation:none}}
 #lb,#win,#glb,#lobby,#stg,#tnp{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(380px,86vw);max-height:80vh;overflow:auto;background:rgba(2,6,13,.94);border:1px solid var(--cy);border-radius:6px;padding:18px;box-shadow:0 0 30px rgba(25,230,255,.3);display:none;z-index:4}
 #win,#tnp{text-align:center}
@@ -203,7 +211,7 @@ kbd{font:700 11px Orbitron,sans-serif;color:#cfeefa;background:rgba(15,111,138,.
 @media (max-width:640px),(max-height:520px){
 #mm{width:112px;height:112px}#kills{font-size:30px}#spd{font-size:22px}body{--mmo:112px;--kft:120px;--bsz:68px}body.mmoff{--mmo:-12px}#lcol{max-width:46vw}
 .kfr{font-size:12px;padding:6px 9px;gap:7px}.kfr.gold,.kfr.red{padding:5px 8px}.kfn{max-width:96px}.kfx{font-size:11px}.kfr .pf svg{width:15px;height:15px}.kfi{width:22px}#perks{right:6px;width:112px;gap:3px}.pkc{padding:3px 6px;font-size:8px;background:rgba(2,6,13,.4)}.pkc small{font-size:8px}#pk{font-size:14px;top:calc(env(safe-area-inset-top,0px) + 46px)}
-#lbb,#glbb,#stgb,#chb,#qcb,#micb{font-size:10px;padding:7px 9px}#micb{min-width:112px}#hb{left:10px;top:calc(env(safe-area-inset-top,0px) + 86px);gap:6px}
+#lbb,#glbb,#stgb,#tqb,#chb,#qcb,#micb{font-size:10px;padding:7px 9px}#micb{min-width:112px}#hb{left:10px;top:calc(env(safe-area-inset-top,0px) + 86px);gap:6px}
 #bst{width:68px;height:68px}}
 @media (max-width:640px){#tag{font-size:10px;letter-spacing:.22em}#how{font-size:11px;gap:6px 12px}#ov{gap:12px;padding:16px}#ov p{font-size:13px;line-height:1.45}}
 @media (max-aspect-ratio:1/1) and (max-width:640px){#sc{top:calc(env(safe-area-inset-top,0px) + 214px)}#spb{left:140px;transform:none;max-width:calc(100vw - 150px)}#spb .spn small{display:none}#hb{flex-direction:row;flex-wrap:wrap;width:calc(100vw - 20px)}#pk{top:calc(env(safe-area-inset-top,0px) + 126px)}#hint{top:calc(env(safe-area-inset-top,0px) + 158px)}#chl{max-width:min(300px,100%)}}
@@ -342,8 +350,8 @@ body.paused #hb{z-index:5}body.paused #hb button:not(#pzb):not(#mutb):not(#micb)
 <div class="t" id="rd"></div><div id="msg"></div><div id="md"></div><div id="bar"><i id="be"></i></div></div>
 <canvas id="mm" width="300" height="300"></canvas><div id="xpb"><i></i></div><div id="flash"></div><div id="lvup" role="status"></div>
 <div id="lb" class="ui"><h2>Leaderboard</h2><p>Free for all. First to 30 derezzes wins the round.</p><div id="lbr"></div><button id="lbx">Close</button></div>
-<div id="upd" class="ui" role="alert"></div><div id="eta" class="ui" role="status"></div><div id="tnp" class="ui" role="dialog" aria-label="Tournament"></div><div id="win"><h2 id="wt"></h2><p>Final standings. The next round starts in a few seconds.</p><div id="wr"></div><div id="wb"></div></div>
-<div id="hb"><button id="lbb" class="ui">Leaderboard (Tab)</button><button id="glbb" class="ui">Global leaderboard</button><button id="stgb" class="ui">Settings</button><button id="chb" class="ui">Chat</button><button id="qcb" class="ui" aria-expanded="false" aria-controls="qc">Quick chat</button><button id="micb" class="ui" type="button" style="display:none"></button><button id="pzb" class="ui" type="button" title="Pause (Esc)" aria-label="Pause"></button><button id="mutb" class="ui mutbtn"></button></div>
+<div id="upd" class="ui" role="alert"></div><div id="eta" class="ui" role="status"></div><div id="tcd" class="ui" role="alert"></div><div id="tnp" class="ui" role="dialog" aria-label="Tournament"></div><div id="win"><h2 id="wt"></h2><p>Final standings. The next round starts in a few seconds.</p><div id="wr"></div><div id="wb"></div></div>
+<div id="hb"><button id="lbb" class="ui">Leaderboard (Tab)</button><button id="glbb" class="ui">Global leaderboard</button><button id="stgb" class="ui">Settings</button><button id="tqb" class="ui" style="display:none">Tournament</button><button id="chb" class="ui">Chat</button><button id="qcb" class="ui" aria-expanded="false" aria-controls="qc">Quick chat</button><button id="micb" class="ui" type="button" style="display:none"></button><button id="pzb" class="ui" type="button" title="Pause (Esc)" aria-label="Pause"></button><button id="mutb" class="ui mutbtn"></button></div>
 <div id="vox" aria-hidden="true"></div><div id="pz" class="ui"></div><div id="stg" class="ui"></div><div id="fps"></div>
 <div id="lobby" class="ui"></div><div id="prg" class="ui" role="dialog" aria-label="Progress and rewards"></div><div id="frd" class="ui" role="dialog" aria-label="Friends"></div><div id="wn" class="ui" role="dialog" aria-label="What is new"></div><div id="wnp" class="ui" role="dialog" aria-label="Update info"></div><div id="dmn" class="ui" role="dialog" aria-label="New messages"></div><div id="inv" class="ui"></div><div id="lcol"><div id="chl" role="log" aria-live="polite" aria-label="Chat"></div><div id="kf"></div></div><div id="perks"></div><div id="pk"></div><div id="sc" aria-live="polite"></div><div id="spb" class="ui"></div><div id="ann" role="status" aria-live="polite"></div><div id="hint"></div>
 <div id="qc" class="ui" role="dialog" aria-label="Quick chat phrases"></div><form id="chf" class="ui" autocomplete="off"><input id="chi" maxlength="100" placeholder="Message the other riders" aria-label="Chat message" enterkeyhint="send"><button type="submit" class="chs">Send</button><button type="button" id="cht"></button><div id="chq"></div></form>
@@ -355,7 +363,7 @@ body.paused #hb{z-index:5}body.paused #hb button:not(#pzb):not(#mutb):not(#micb)
 <div id="how"></div>
 <div id="btns"><button id="go">Start riding</button><button id="duel">1v1 duel vs Claude</button><button id="tnm" style="display:none">Tournament</button><button id="glm">Global leaderboard</button><button id="prgm">Progress</button><button id="msb">Missions</button><button id="frm" class="frb">Friends</button><button id="stgm">Settings</button></div><div id="mst"></div><button id="ver" type="button" aria-label="Game version and what is new"></button><button id="mutm" class="ui mutbtn"></button></div>
 <script src="/vendor/three.min.js"></script>
-<script>window.GR_BUILD='cf458e8296';
+<script>window.GR_BUILD='07c345279e';
 (function(){/* Name and chat filter, shared by the game page and the relay server.
    It is a baseline, not a guarantee: it normalises look-alike letters and spacing tricks and blocks common slurs and profanity.
    Add or remove entries in the two lists below. After editing, run `npm run build`, then commit and push. */
@@ -1968,13 +1976,13 @@ if(IS_MOBILE){$('lbb').textContent='Leaderboard'}
 /* loop */
 let specOn=false,specId='',specKey='',specNone=0;/* spectating, see specStart() */
 let run=false,paused=false,menuOpen=false,pzMode='',winT=0,duelWT=0,last=performance.now(),boPrev=false,bkPrev=false,boSnd=-9;
-$('go').onclick=()=>{lockScreen();$('ov').style.display='none';run=true;applyMm();$('hb').style.display='flex';xpbShow(true);prgShow(false);frShow(false);wnShow(false);frSoon(1500);showHint();chatBtn();C.forEach(c=>{if(c.kind!=='remote'&&!c.off)spawn(c,c.isP)});last=performance.now();elect()};
+$('go').onclick=()=>{lockScreen();$('ov').style.display='none';if(!lob.started)$('lobby').style.display='none';run=true;applyMm();$('hb').style.display='flex';xpbShow(true);prgShow(false);frShow(false);wnShow(false);frSoon(1500);showHint();chatBtn();C.forEach(c=>{if(c.kind!=='remote'&&!c.off)spawn(c,c.isP)});last=performance.now();elect()};
 /* multiplayer: room presence carries each rider; the lowest rider id also drives the AI bikes */
 let room=null,myPeer=null,isHost=true,lastSend=0,lastPs=[],duel=false;
 /* who is on the grid: join banners, and which AI riders are in play (a 4-bit mask the host controls) */
 let hostId=null,aiM=15,aiSeen=false,annGrace=0,pzKey='';const annT=new Map();
 /* ===== levels, XP and rewards (cosmetic only): the tables and state the rest of the game reads ===== */
-const VER='2.9.0',MAXLV=100,MAXXP=2e6;
+const VER='2.10.0',MAXLV=100,MAXXP=2e6;
 function NEEDXP(l){return 120+30*l}/* XP from level l to level l+1 */
 function lvInfo(xp){let l=1,x=Math.max(0,Math.floor(xp));while(l<MAXLV&&x>=NEEDXP(l)){x-=NEEDXP(l);l++}return{lv:l,into:l>=MAXLV?0:x,need:l>=MAXLV?0:NEEDXP(l)}}
 function lvOf(xp){return lvInfo(xp).lv}
@@ -2098,7 +2106,7 @@ function mstUpdate(){const el=$('mst'),parts=[];if(LIVE){parts.push(netBadge(tru
  if(gKills>0||gBest>0)parts.push(mkEl('span','','Career: '+gKills+' derezzes'+(gBest>0?', longest ride '+fmtT(gBest):'')));
  el.textContent='';el.append(...parts);el.style.display=parts.length?'flex':'none'}
 function setRd(seen){const el=$('rd');let d=PF==='d'?1:0,m=PF==='m'?1:0;for(const id of seen){const c=remotes.get(id),p=c&&c.pf;if(p==='d')d++;else if(p==='m')m++}
- const pre=lob.started&&lob.code?(TN&&TN.st>=1?'Tournament '+lob.code+', match '+Math.max(1,TN.m)+'/3':'Match '+lob.code):'',k=pre+'|'+(seen.size?(seen.size+1)+'|'+d+'|'+m:'');if(k===rdKey)return;rdKey=k;pzIcon();liveOthers={n:seen.size,d:d-(PF==='d'?1:0),m:m-(PF==='m'?1:0)};mstUpdate();chatBtn();el.textContent='';if(LIVE)el.append(netBadge(false),pingEl(pingMs(),true));
+ const pre=lob.started&&lob.code?(TN&&TN.st>=1?'Tournament '+lob.code+', match '+Math.max(1,TN.m)+'/'+tnBr(TN.r.length).length:'Match '+lob.code):'',k=pre+'|'+(seen.size?(seen.size+1)+'|'+d+'|'+m:'');if(k===rdKey)return;rdKey=k;pzIcon();liveOthers={n:seen.size,d:d-(PF==='d'?1:0),m:m-(PF==='m'?1:0)};mstUpdate();chatBtn();el.textContent='';if(LIVE)el.append(netBadge(false),pingEl(pingMs(),true));
  if(pre){const b=mkEl('b','',pre);b.style.color='#fff';b.style.letterSpacing='.12em';el.append(b,seen.size?'  ·  ':' · waiting for riders')}
  if(!seen.size)return;
  el.append(String(seen.size+1),mkEl('span','rdl',' riders'),' online');
@@ -2111,10 +2119,12 @@ let mainRoom=null;
 (async()=>{try{if(!window.claude)return;const r=await claude.use('room');if(!r)return;room=r;mainRoom=r;r.onPeers(ingest);
  r.on('derez',m=>{const d=m.data;if(d&&d.to===myPeer&&!m.isMe){P.score++;$('k').textContent=P.score;addKill(clean(d.n)||'a rider',true)}});r.on('chat',m=>{if(room===r)recvChat(m)})}catch(e){room=null}})();
 /* leaderboard + free-for-all rounds (first to 30) */
+/* TN is the tournament state a queued rider reads from the host, even while riding the main arena. tnOn() is true only while this screen is inside a tournament match room. */
 let WIN=30;let TN=null,TS=null,tnSeq=-1,tnHold=false,tnMiss=0,tnHb=0,tnPT=0,lobTour=false,LB0=null;/* tournament state, see tnRead() */
+const tnOn=()=>!!TN&&lob.started;
 let userCap=null,over=false,grace=0;const names=new Map();
 (async()=>{try{if(window.claude)userCap=await claude.use('user')}catch(e){}})();
-function rows(){const r=[{n:myName?myName+' (you)':'You',k:P.score,me:1,s:P.streak|0,pf:PF,lv:PROG.lv,ms:LIVE?pingMs():0}];for(const c of remotes.values())r.push({n:c.nm||'Rider',k:c.kills|0,s:c.streak|0,pf:c.pf,by:c.by||c.peer,lv:c.lv||1,ms:c.pg|0,fc:c.fc||''});for(const c of AIs)if(!c.off)r.push({n:c.name,k:c.score|0,ai:1,s:c.streak|0});if(TN&&TN.st>=1)return r.filter(x=>!x.ai&&tnIn(x.me?myUid():x.by)).sort((a,b)=>b.k-a.k);return r.sort((a,b)=>b.k-a.k)}
+function rows(){const r=[{n:myName?myName+' (you)':'You',k:P.score,me:1,s:P.streak|0,pf:PF,lv:PROG.lv,ms:LIVE?pingMs():0}];for(const c of remotes.values())r.push({n:c.nm||'Rider',k:c.kills|0,s:c.streak|0,pf:c.pf,by:c.by||c.peer,lv:c.lv||1,ms:c.pg|0,fc:c.fc||''});for(const c of AIs)if(!c.off)r.push({n:c.name,k:c.score|0,ai:1,s:c.streak|0});if(tnOn()&&TN.st>=1)return r.filter(x=>!x.ai&&tnIn(x.me?myUid():x.by)).sort((a,b)=>b.k-a.k);return r.sort((a,b)=>b.k-a.k)}
 function fillRows(el,rs,den=WIN){el.textContent='';const mutable=LIVE&&el.id==='lbr';
  if(mutable){const hs=rs.filter(r=>r.by);if(hs.length){const all=hs.every(r=>muted.has(r.by)),h=mkEl('button','lmb lma',all?'Unmute all':'Mute all');h.type='button';h.dataset.all=all?'0':'1';el.append(h)}}
  rs.forEach((r,i)=>{const d=document.createElement('div');d.className='row'+(r.me?' me':'')+(mutable&&r.by&&muted.has(r.by)?' mt':'');
@@ -2136,7 +2146,7 @@ if(LIVE){$('lb').querySelector('p').textContent='Free for all. First to 30 derez
 $('lbr').before(pfLegend());$('glr').before(pfLegend());$('lbb').onclick=toggleLB;$('lbx').onclick=()=>showLB(false);
 addEventListener('keydown',e=>{if(kCap||KM[nk(e.code)]!=='LB'||e.metaKey||kTyping(e)||kPanel(e)||menuOpen)return;e.preventDefault();if(run&&!duel&&!e.repeat)showLB(true)});
 addEventListener('keyup',e=>{if(kCap||KM[nk(e.code)]!=='LB'||kTyping(e))return;e.preventDefault();showLB(false)});
-function checkWin(){if(duel||over||TN||now<grace)return;const rs=rows(),w=rs[0];if(!w||w.k<WIN)return;
+function checkWin(){if(duel||over||tnOn()||now<grace)return;const rs=rows(),w=rs[0];if(!w||w.k<WIN)return;
  over=true;showLB(false);SND.play(w.me?'win':'lose');if(w.me){xpAdd(XPV.round,'round win')}$('wb').textContent='';$('wt').textContent=w.me?'You win the round':w.n+' wins the round';fillRows($('wr'),rs);$('win').style.display='block';
  winT=setTimeout(()=>{over=false;P.score=0;P.streak=0;shield=false;AIs.forEach(c=>{c.score=0;c.streak=0;c.sh=false;c.stun=0});itemReset();$('k').textContent=0;grace=now+3;$('win').style.display='none';spawn(P,false);say('New round')},7000)}
 /* rider profile: name and color, saved in this browser and shown to other riders */
@@ -2440,7 +2450,7 @@ function bxPop(b){const R_=Math.random;if(!SET.fx)return;for(let i=0;i<26;i++){c
  shock({x:b.x,z:b.z},0xffffff,11)}
 function bxRemote(id){const b=BX[id];if(!b||b.gone)return;b.gone=true;b.until=now+BXR-.15;bxPop(b)}
 function bxTake(b){b.gone=true;b.until=now+BXR;bxPop(b);bxSeq=(bxSeq+1)%1000;bxId=b.id;itmPend=itemPick();itmRoll=now+.9;SND.play('box')}
-function bxTick(t){const on=run&&!duel&&!TN;if(bxHalf!==HALF)bxLayout();
+function bxTick(t){const on=run&&!duel&&!tnOn();if(bxHalf!==HALF)bxLayout();
  for(const b of BX){if(b.gone&&now>=b.until){b.gone=false;b.t0=now}
   const vis=on&&!b.gone&&Math.hypot(b.x-cam.position.x,b.z-cam.position.z)<340;
   if(!vis){if(b.g)b.g.visible=false;continue}
@@ -2452,7 +2462,7 @@ const ITW=[null,[26,24],[22,12],[14,22],[28,10],[4,26]];
 function itemPick(){const rs=rows(),n=rs.length,rk=Math.max(0,rs.findIndex(r=>r.me)),back=n>1?rk/(n-1):.5;let tot=0;const w=[0];
  for(let i=1;i<ITW.length;i++){const v=ITW[i][0]+(ITW[i][1]-ITW[i][0])*back;w.push(v);tot+=v}
  let r=Math.random()*tot;for(let i=1;i<w.length;i++){r-=w[i];if(r<=0)return i}return 1}
-function itemUse(){if(!run||paused||!P.alive||duel||TN||itm<=0||now<itmRoll)return;const id=itm;itm=0;
+function itemUse(){if(!run||paused||!P.alive||duel||tnOn()||itm<=0||now<itmRoll)return;const id=itm;itm=0;
  if(id===1){P.e=1;turboT=now+2.5;SND.play('boost');say('Turbo!');if(SET.fx)shock(P.p,0xffb347,22)}
  else if(id===2){if(!shield||shieldT)shieldT=now+SHIELD_S;shield=true;SND.play('shield');say('Shield ready for '+SHIELD_S+' seconds')}
  else if(id===3){phaseT=now+3;invT=Math.max(invT,phaseT+.05);SND.play('spawn');say('Phase: light walls cannot touch you')}
@@ -2480,7 +2490,7 @@ function mineSync(c,t){const L=c.mines;if(!L||!L.length){if(c.mm&&c.mm.length)mi
   if(m.visible){u.s.rotation.y=t*2.2;u.s.rotation.x=t*1.1;u.s.scale.setScalar(1+.15*Math.sin(t*6+i));u.r.material.opacity=.5+.3*Math.sin(t*5+i);u.d.material.opacity=.4+.2*Math.sin(t*5+i)}}}
 function phTick(c,t){const on=SET.fx&&run&&c.alive&&c.g.visible&&!c.off&&(c===P?now<phaseT:!!c.ph);if(on&&!c.phb){c.phb=mkShield(0xb18cff);c.g.add(c.phb)}if(c.phb)shieldAnim(c.phb,t,on)}
 /* every frame while riding: pick up boxes, finish a roll, trip mines, expire my mines */
-function itemStep(dt){if(duel||!run||TN)return;const px=P.p.x,pz=P.p.z;
+function itemStep(dt){if(duel||!run||tnOn())return;const px=P.p.x,pz=P.p.z;
  if(P.alive){
   if(!itm&&!itmPend&&now>=itmRoll){const jump=(px-bxPx)**2+(pz-bxPz)**2>900;for(const b of BX){if(b.gone)continue;if(jump?(b.x-px)**2+(b.z-pz)**2<20:segD2(b.x,b.z,bxPx,bxPz,px,pz)<20){bxTake(b);break}}}
   if(itmPend&&now>=itmRoll){itm=itmPend;itmPend=0;hudI='';const k=KB.IT.find(Boolean);say(ITM[itm][0]+(IS_MOBILE?': tap the item':k?': press '+kLabel(k):''))}
@@ -2501,7 +2511,7 @@ function itemNet(c,pp){const ib=pp.ib;if(Array.isArray(ib)&&ib.length>=2){const 
  const pu=pp.pu;if(Array.isArray(pu)&&pu.length>=3){const sq=+pu[0]|0;if(c.pus===undefined)c.pus=sq;else if(sq!==c.pus){c.pus=sq;pulseHit(+pu[1]||0,+pu[2]||0,c)}}
  c.ph=pp.ph?1:0}
 /* the item slot on the screen */
-function itmUi(){const e=$('itm');if(!e)return;const rolling=now<itmRoll,show=run&&P.alive&&!duel&&!paused&&!TN&&(itm>0||itmPend>0||rolling);
+function itmUi(){const e=$('itm');if(!e)return;const rolling=now<itmRoll,show=run&&P.alive&&!duel&&!paused&&!tnOn()&&(itm>0||itmPend>0||rolling);
  if(!show){if(e.style.display!=='none'){e.style.display='none';hudI=''}return}
  const id=rolling||itmPend?1+(((now*12)|0)%5):itm,key=(rolling?'r':'h')+id;if(key===hudI&&e.style.display==='flex')return;hudI=key;
  e.style.display='flex';e.classList.toggle('roll',rolling||!!itmPend);e.style.setProperty('--ic','#'+ITM[id][1].toString(16).padStart(6,'0'));
@@ -2661,7 +2671,7 @@ function prgRender(){const L=$('prg');if(L.style.display!=='block')return;const 
 /* ===== friends (live site): every rider name has a friend code; requests are accepted by the other side ===== */
 const FRERR={bad:'That message was not sent: the language filter blocked it.',empty:'Write something first.',nofriend:'You can only message friends.',notfound:'No rider has that friend code.',self:'That is your own code.',already:'You are already friends.',many:'You have too many requests waiting.',busy:'That rider has too many requests waiting.',full:'A friend list is full, or this friend has too many unread messages from you. Wait until they read them.',slow:'Slow down a moment, then try again.',nohb:'Not connected yet. Try again in a moment.'};
 function frKnown(code){const s=FR.snap;return code===FR.code||FR.sent.has(code)||!!s&&(s.friends.some(f=>f.code===code)||s.reqs.some(f=>f.code===code)||s.out.some(f=>f.code===code))}
-function curRoom(){try{if(lob.r&&lob.code)return'lb-'+lob.code.toLowerCase()}catch(e){}
+function curRoom(){try{if(lob.r&&lob.code&&lob.started)return'lb-'+lob.code.toLowerCase()}catch(e){}
  if(run&&!duel&&room&&room===mainRoom&&window.GR_NET)return'main-'+(GR_NET.shard||1);return''}
 function frSoon(ms){if(!FR.on)return;clearTimeout(FR.t);FR.t=setTimeout(frSync,ms||1500)}
 async function frSync(keep){if(!FR.on)return;if(FR.busy){if(keep!==true)frSoon(700);return}FR.busy=true;FR.last=Date.now();const cur=PRO.cur;
@@ -2688,7 +2698,7 @@ function frAct(a,id){GR_FR.call({a,id}).then(frApply).catch(()=>{})}
 function frJoin(f){const r=String(f.room||'');if(!r)return;frShow(false);prgShow(false);
  if(run)toMenu();
  if(/^lb-[a-z0-9]{4,8}$/.test(r)){showSet(false);$('lobby').style.display='block';enterLobby(r.slice(3).toUpperCase(),false)}
- else if(/^main-[1-9]$/.test(r)&&window.GR_ROOT&&GR_ROOT.hop){if(lob.r)leaveLobby();GR_ROOT.hop(+r.slice(5));$('go').onclick()}}
+ else if(/^main-[1-9]$/.test(r)&&window.GR_ROOT&&GR_ROOT.hop){if(lob.r&&lob.started)leaveLobby();GR_ROOT.hop(+r.slice(5));$('go').onclick()}}
 function frShow(on){const L=$('frd');L.style.display=on?'block':'none';clearInterval(FR.poll);clearInterval(FR.thPoll);FR.th=null;FR.view='list';if(on){frBuild();frSync();FR.poll=setInterval(()=>{if(!document.hidden)frSync()},8000)}}
 function frBuild(){const L=$('frd');L.textContent='';
  L.append(mkEl('h2','','Friends'),mkEl('p','','Friends belong to your rider name, '+(gDisp||myName||'Rider')+'. Share your friend code, or press Add friend next to a rider during a match.'));
@@ -2774,6 +2784,12 @@ function applyPing(){document.body.classList.toggle('nopng',!SET.png)}
 /* ===== version box ===== */
 function verText(){const b=window.GR_BUILD?String(window.GR_BUILD).slice(0,7):'';return'v'+VER+(b?' · '+b:(LIVE?'':' · Claude'))}
 const CHANGES=[
+ ['2.10.0','Tournament queue and brackets',[
+  'Queue for a tournament and keep playing the main arena while you wait. Open Tournament (on the menu or in a ride), join with a code, and a Tournament queue button shows who is waiting.',
+  'When the host presses Start, queued riders get a 10 second countdown and are then pulled out of the main arena and into the tournament together. Riders the host benched stay where they are.',
+  'Tournaments now work with 2 to 8 riders, and the bracket fits the number: 2 riders play one match, 3 play two, 4 play three, and 5 play three with the bottom two cut after match 2 so the final is head to head. 6 to 8 riders play the usual three, with last place out after matches 1 and 2.',
+  'Riders who are out, and everyone after the champion screen, get a Back to the main arena button.',
+  'Fixed a rare glitch on the very first frame of a ride that could leave the item slot blank for a moment.']],
  ['2.9.0','Tournaments',[
   'Host a tournament from the menu. Riders join your lobby with a code or link, and you press Start when everyone is in. You need at least 4 riders to start.',
   'Three matches. Match 1 is the full arena, first to 30 derezzes, and the rider in last place is out. Match 2 is a smaller arena, first to 15, and last place is out again. Match 3 is the smallest arena and winner takes all, first to 10 derezzes unless the host picks another target.',
@@ -2873,12 +2889,12 @@ function addFriend(id){if(!id||friends.includes(id))return;friends.push(id);save
 function removeFriend(id){friends=friends.filter(x=>x!==id);saveFriends();renderLobby()}
 function invite(ids){ids=ids.filter(Boolean).slice(0,20);if(!rootRoom||!lob.code||!ids.length)return;rootRoom.emit('invite',{to:ids,c:lob.code}).then(()=>{ids.forEach(i=>lob.inv.add(i));lobMsg('Invite sent to '+(ids.length===1?nmOf(ids[0]):ids.length+' friends'))}).catch(()=>lobMsg('Could not send the invite. Contributor access is needed.'))}
 function derezH(m){const d=m.data;if(d&&d.to===myPeer&&!m.isMe){P.score++;addKill(clean(d.n)||'a rider',true)}}
-function beginLobbyGame(g){if(!lob.r||lob.started)return;lob.started=true;room=lob.r;
+function beginLobbyGame(g){if(!lob.r||lob.started)return;tcdStop();if(run)toMenu(true);/* riding the main arena or a duel: leave it first */lob.started=true;room=lob.r;
  const cf=cleanCfg(g)||lobCfg();aiM=(1<<cf[0])-1;aiSeen=false;annGrace=performance.now()+5000;/* everyone starts at once: no join banners for the riders already in this match */
  AIs.forEach((c,i)=>{if(i<cf[0])c.off=false;else{c.off=true;c.alive=false;c.g.visible=false;clearTrail(c)}});
  dname=['easy','normal','hard'][cf[1]];D=DIFFS[dname];lob.r.presence({pl:1}).catch(()=>{});
- lob.unsubs.push(lob.r.onPeers(ingest));$('lobby').style.display='none';$('inv').style.display='none';$('go').onclick();tourSync()}
-function startMatch(){lob.r.emit('go',{c:lob.code,g:lobCfg()}).catch(()=>lobMsg('Only contributors can start a private match.'))}
+ lob.unsubs.push(lob.r.onPeers(ingest));try{ingest({peers:lob.r.peers()})}catch(e){}$('lobby').style.display='none';$('inv').style.display='none';$('go').onclick();tourSync()}
+function startMatch(sec){lob.r.emit('go',{c:lob.code,g:lobCfg(),s:typeof sec==='number'?sec|0:0}).catch(()=>lobMsg('Only contributors can start a private match.'))}
 async function enterLobby(code,host,tour){code=String(code||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8);
  if(!CODE_RE.test(code)){lobMsg('Enter a match code like K7M2Q.');return}
  if(!rootRoom){lobMsg('Private matches need the live room feature, which is not available here.');return}
@@ -2886,17 +2902,17 @@ async function enterLobby(code,host,tour){code=String(code||'').toUpperCase().re
  try{const nr=await rootRoom.join('lb-'+code.toLowerCase());lob=lobNew();lob.r=nr;lob.code=code;lobMsgT='';
   nr.presence({nm:myName,col:myCol,hs:host?1:0,rd:0,pl:0,cfg:[0,1],pf:PF}).catch(()=>{});
   lob.unsubs=[nr.onPeers(ch=>{lob.members=ch.peers.filter(p=>p.kind==='viewer');tourSync();renderLobby()}),
-   nr.on('go',m=>{const d=m.data;if(d&&d.c===lob.code&&m.peer===lobHost())beginLobbyGame(d.g)}),nr.on('derez',derezH),nr.on('kf',m=>addFeed(m.data)),nr.on('chat',recvChat)];
+   nr.on('go',m=>{const d=m.data;if(d&&d.c===lob.code&&m.peer===lobHost()){if((d.s|0)>0)tnCount(d.s,d.g);else beginLobbyGame(d.g)}}),nr.on('derez',m=>{if(room===nr)derezH(m)}),nr.on('kf',m=>{if(room===nr)addFeed(m.data)}),nr.on('chat',m=>{if(room===nr)recvChat(m)})];
   if(host&&tour)tnNew();renderLobby()}catch(e){lobMsg('Could not open that match. Try again.')}}
-async function leaveLobby(){if(!lob.r)return;lob.unsubs.forEach(f=>{try{f()}catch(e){}});const r=lob.r;lob=lobNew();tnReset();try{await r.leave()}catch(e){}renderLobby()}
+async function leaveLobby(){if(!lob.r)return;tcdStop();lob.unsubs.forEach(f=>{try{f()}catch(e){}});const r=lob.r;lob=lobNew();tnReset();try{await r.leave()}catch(e){}renderLobby()}
 function onlineIds(){if(!rootRoom)return[];const s=new Set();for(const p of rootRoom.peers())if(p.kind==='viewer'&&!p.isMe&&p.by)s.add(p.by);return[...s]}
-function renderLobby(){const L=$('lobby');if(!L||L.style.display!=='block')return;
+function renderLobby(){tqUi();const L=$('lobby');if(!L||L.style.display!=='block')return;
  if(document.activeElement&&document.activeElement.tagName==='INPUT'&&L.contains(document.activeElement))return;
  const tour=lob.r?!!TN:lobTour;L.textContent='';L.append(mkEl('h2','',tour?'Tournament':'Private match'));
  if(lobMsgT)L.append(mkEl('p','warn',lobMsgT));
  const on=new Set(onlineIds()),inM=new Set(lob.members.map(p=>p.by).filter(Boolean)),ids=[];
  if(!lob.r&&lobTour){
-  L.append(mkEl('p','','Host a tournament: riders queue in your lobby and you start each of the three matches when you are ready. Last place is out after matches 1 and 2, and the last rider standing wins the prize. Or enter a code to join one.'));
+  L.append(mkEl('p','','Host a tournament: riders queue in your lobby, and can keep riding the main arena while they wait. You start each match when you are ready, and the bracket fits the number of riders (2 to 8). The last rider standing wins the prize. Or enter a code to join one.'));
   const row=mkEl('div','lrow');row.append(btn('Host a tournament',()=>enterLobby(genCode(),true,true),'lbtn go'));L.append(row);
   L.append(mkEl('h2','sub','Join with a code'));
   const jr=mkEl('div','lrow'),inp=mkEl('input');inp.placeholder='Tournament code';inp.maxLength=8;inp.setAttribute('aria-label','Tournament code');
@@ -2964,12 +2980,25 @@ function friendRows(L,on,inM,canInvite){need(friends);const fl=mkEl('div');
 /* ===== tournament (2.9): three matches, the last-place rider is out after each of the first two, the host starts every match.
    The host's screen runs it and publishes the state in its presence (tn, tr, te, tz, tw, tp), so every screen shows the same thing and a rider who comes back picks it up again.
    The host's screen also counts the kills; like the leaderboard, each rider's own game reports them. ===== */
-const TNK=[30,15,10],TNA=[450,320,225];/* kills to win and arena half-size for matches 1 to 3; the last kill target can be changed in the lobby */
+let TCDV=10;/* seconds between the host pressing Start and the move, so a rider in the main arena gets a warning */
+/* brackets, by the number of riders. Each match is [arena half-size, derezzes to win (0 = the final's target, which the host can change), riders who play the next match (0 = this is the final)].
+   2 riders play one match, 3 play two, 4 play three (last place out each time), 5 play three with the bottom two out after match 2, so the final is head to head.
+   6 or more: last place is out after matches 1 and 2, and the rest play the final. */
+function tnBr(n){
+ if(n<=2)return[[225,0,0]];
+ if(n===3)return[[320,15,2],[225,0,0]];
+ if(n===4)return[[450,30,3],[320,15,2],[225,0,0]];
+ if(n===5)return[[450,30,4],[320,15,2],[225,0,0]];
+ return[[450,30,n-1],[320,15,n-2],[225,0,0]]}
+const tnOut=(b,left)=>b[2]?Math.max(1,Math.min(left-b[2],left-2)):0;/* riders out at the end of a match that starts with `left` riders (a removed rider can change the numbers) */
+const tnArena=h=>h>=450?'full arena':h>=320?'smaller arena':'smallest arena';
+function tnInfo(n,mi,k3){const br=tnBr(n),M=br.length,i=Math.max(1,Math.min(M,mi)),b=br[i-1];return{M,i,half:b[0],k:b[1]||k3,fin:!b[2],b}}
+function tnLines(n,k3){let left=Math.max(2,n);return tnBr(left).map((b,i)=>{const o=tnOut(b,left),s=(i+1)+'. '+left+' riders, '+tnArena(b[0])+', first to '+(b[1]||k3)+'. '+(o?(o===1?'Last place is out.':'The bottom '+o+' are out.'):(left===2?'Head to head, winner takes all.':'Winner takes all.'));left-=o;return s})}
 let tnPK='';
 function myUid(){const me=lob.members.find(p=>p.isMe&&p.sameTab)||lob.members.find(p=>p.isMe);return me?(me.by||me.peer||''):''}
 const tnUid=c=>c===P?myUid():(c.by||c.peer||'');
 const tnIn=u=>!!TN&&TN.r.includes(u)&&!TN.e.includes(u);
-const tnSpec=()=>!!TN&&TN.st>=1&&!tnIn(myUid());
+const tnSpec=()=>tnOn()&&TN.st>=1&&!tnIn(myUid());
 const tnTxt=s=>chatClean(typeof s==='string'?s:'').slice(0,40);
 const tnNm=(t,u)=>{const z=t.z.find(x=>x[0]===u);return z?z[2]:'a rider'};
 function tnRead(){
@@ -2986,65 +3015,65 @@ function tnReset(){TN=null;TS=null;tnSeq=-1;tnHold=false;tnMiss=0;tnPK='';WIN=30
 /* the host presses Start: the roster is whoever is in the queue and not benched */
 function tnStart(){if(!TS||TS.st!==0||!lob.r||lob.started)return;
  const ids=[...new Set(lob.members.map(p=>p.by||p.peer).filter(u=>u&&!TS.bench.has(u)))];
- if(ids.length<4){lobMsg('You need at least 4 riders to start.');return}
- TS.r=ids.slice(0,12);TS.e=[];TS.z=[];TS.w='';TS.m=1;TS.st=1;TS.seq=(TS.seq+1)%1000;TS.grace=now+4;TS.kills={};TS.reach={};TN=tnRead();tnPush();startMatch()}
+ if(ids.length<2){lobMsg('You need at least 2 riders to start.');return}
+ TS.r=ids.slice(0,12);TS.e=[];TS.z=[];TS.w='';TS.m=1;TS.st=1;TS.seq=(TS.seq+1)%1000;TS.grace=0;TS.kills={};TS.reach={};TN=tnRead();tnPush();startMatch(TCDV)}
 function tnNext(){if(!TS||TS.st!==2)return;TS.m++;TS.st=1;TS.seq=(TS.seq+1)%1000;TS.grace=now+4;TS.kills={};TS.reach={};tnPush();tourSync()}
 function tnDQ(u){if(!TS||TS.st!==2||!TS.r.includes(u)||TS.e.includes(u)||u===myUid())return;
- const left=TS.r.filter(x=>!TS.e.includes(x)).length;if(left<=(TS.m===1?3:2))return;TS.e.push(u);tnPush();tourSync()}
+ const left=TS.r.filter(x=>!TS.e.includes(x)).length,nx=tnInfo(TS.r.length,TS.m+1,TS.k3);if(left<=(nx.fin?2:3))return;TS.e.push(u);tnPush();tourSync()}
 /* every frame on the host's screen: count the kills and end the match when somebody reaches the target */
 function tnTable(){const out=[],me=myUid();for(const u of TS.r){if(TS.e.includes(u))continue;let k=TS.kills[u]||0,n=TS.names[u]||'Rider';
   if(u===me){k=P.score;n=myName||'Rider'}else{const c=[...remotes.values()].find(x=>tnUid(x)===u);if(c){k=c.kills|0;n=c.nm||n}}
   TS.names[u]=n;out.push({u,k,n})}return out}
 function tnFinish(T){T.sort((a,b)=>b.k-a.k||(TS.reach[a.u]||0)-(TS.reach[b.u]||0)||(a.u<b.u?-1:1));/* more kills first; on a tie, whoever got there first */
- TS.z=T.map(x=>[x.u,x.k,x.n]);if(TS.m<3){TS.e.push(T[T.length-1].u);TS.st=2}else{TS.w=T[0].u;TS.st=3}
+ TS.z=T.map(x=>[x.u,x.k,x.n]);const inf=tnInfo(TS.r.length,TS.m,TS.k3);if(!inf.fin){for(const x of T.slice(T.length-tnOut(inf.b,T.length)))TS.e.push(x.u);TS.st=2}else{TS.w=T[0].u;TS.st=3}
  TS.seq=(TS.seq+1)%1000;tnPush();tourSync()}
 function tnStep(){if(!TS||!run||!lob.r||!lob.started)return;if(performance.now()-tnHb>2000){tnHb=performance.now();tnPush()}
  if(TS.st!==1||now<TS.grace)return;const T=tnTable();for(const x of T)if(TS.kills[x.u]!==x.k){TS.kills[x.u]=x.k;TS.reach[x.u]=now}
  if(T.length&&T.some(x=>x.k>=WIN))tnFinish(T)}
 /* every frame on every screen: riders who are out, and everybody between matches, only watch */
-function tnTick(){if(!TN||TN.st<1||!run)return;const sp=tnSpec();
+function tnTick(){tqUi();if(!tnOn()||TN.st<1||!run)return;const sp=tnSpec();
  if(tnHold||sp){P.t=1e9;if(P.alive){P.alive=false;P.g.visible=false}}
  if(sp&&TN.st===1&&!specOn&&!tnHold&&!menuOpen&&specList().length)specStart()}
 /* the state the host published reaches this screen */
 /* while the host waits in the lobby, the roster it publishes is the queue without the benched riders, so every screen can show who is in */
 function tnPlan(){if(!TS||TS.st!==0)return;const r=[...new Set(lob.members.map(p=>p.by||p.peer).filter(u=>u&&!TS.bench.has(u)))].slice(0,12);if(r.join()!==TS.r.join()){TS.r=r;tnPush()}}
-function tourSync(){tnPlan();const t=tnRead(),had=TN;
+function tourSync(){tnPlan();tqUi();const t=tnRead(),had=TN;
  if(!t){if(had&&had.st>=1&&run&&lob.started){if(had.st===3)return;if(!tnMiss)tnMiss=performance.now();else if(performance.now()-tnMiss>6000){tnMiss=0;tnAbort('The host left, so the tournament is over.')}}else{tnMiss=0;TN=null}return}
  tnMiss=0;TN=t;
  if(!run||!lob.started)return;
  if(t.seq!==tnSeq){tnSeq=t.seq;if(t.st===1)tnMatchStart(t);else if(t.st===2||t.st===3)tnEnd(t)}
  else if(tnHold&&t.st>=2)tnPanel(false)}
 function tnAbort(msg){toMenu();setTimeout(()=>say(msg),400)}
-function tnMatchStart(t){const mi=Math.max(1,Math.min(3,t.m));WIN=mi===3?t.k3:TNK[mi-1];
+function tnMatchStart(t){const inf=tnInfo(t.r.length,t.m,t.k3),mi=inf.i,M=inf.M,o=tnOut(inf.b,t.r.filter(x=>!t.e.includes(x)).length),tip=o?(o===1?'Last place is out at the end':'The bottom '+o+' are out at the end'):'Winner takes all';WIN=inf.k;
  clearTimeout(winT);over=false;tnHold=false;tnPK='';$('tnp').style.display='none';$('win').style.display='none';showLB(false);
- if(HALF!==TNA[mi-1])setArena(TNA[mi-1]);itemReset();
+ if(HALF!==inf.half)setArena(inf.half);itemReset();if(TS){TS.grace=now+4;TS.kills={};TS.reach={}}
  P.score=0;P.streak=0;shield=false;P.e=1;$('k').textContent=0;hudS='';pkKey='';rdKey='';specOn=false;specKey='';
- document.querySelector('#kills small').firstChild.textContent='Match '+mi+' of 3, first to '+WIN;
- const lp=$('lb').querySelector('p');if(LB0===null)LB0=lp.textContent;lp.textContent='Tournament, match '+mi+' of 3. First to '+WIN+' derezzes. '+(mi<3?'The rider in last place at the end is out.':'Winner takes all.');
- if(tnIn(myUid())){spawn(P,true);invT=Math.max(invT,now+3);banner('Match '+mi+' of 3, first to '+WIN);say(mi<3?'Last place is out at the end':'Winner takes all')}
- else{clearTrail(P);P.alive=false;P.g.visible=false;P.t=1e9;say('You are watching match '+mi+' of 3')}}
+ document.querySelector('#kills small').firstChild.textContent='Match '+mi+' of '+M+', first to '+WIN;
+ const lp=$('lb').querySelector('p');if(LB0===null)LB0=lp.textContent;lp.textContent='Tournament, match '+mi+' of '+M+'. First to '+WIN+' derezzes. '+(o?(o===1?'The rider in last place at the end is out.':'The bottom '+o+' riders at the end are out.'):'Winner takes all.');
+ if(tnIn(myUid())){spawn(P,true);invT=Math.max(invT,now+3);banner('Match '+mi+' of '+M+', first to '+WIN);say(tip)}
+ else{clearTrail(P);P.alive=false;P.g.visible=false;P.t=1e9;say('You are watching match '+mi+' of '+M)}}
 function tnEnd(t){tnHold=true;itemReset();specOn=false;specKey='';P.alive=false;P.g.visible=false;P.t=1e9;clearTrail(P);showLB(false);hudS='';
  const u=myUid(),fin=t.st===3,top=t.z[0]&&t.z[0][0],last=t.z.length?t.z[t.z.length-1][0]:'';
- SND.play(fin?(t.w===u?'win':'lose'):(u===top?'win':u===last?'lose':'ding'));
+ SND.play(fin?(t.w===u?'win':'lose'):(u===top?'win':t.e.includes(u)?'lose':'ding'));
  if(fin&&t.w===u)xpAdd(XPV.round*3,'tournament win');
  if(fin){const f=$('flash');if(f){f.style.setProperty('--fc','#ffd23f');f.className='';void f.offsetWidth;f.className='show god'}}
  tnPanel(true)}
 function tnPanel(force){const E=$('tnp'),t=TN;if(!t||!tnHold||t.st<2)return;
  const key=JSON.stringify([t.st,t.m,t.seq,t.e,t.r,t.w,t.z,t.p]);if(!force&&key===tnPK&&E.style.display==='block')return;tnPK=key;
  E.textContent='';E.style.display='block';
- const fin=t.st===3,mi=t.m,me=myUid(),den=mi===3?t.k3:TNK[mi-1],left=t.r.filter(x=>!t.e.includes(x)),last=t.z.length?t.z[t.z.length-1][0]:'';
- E.append(mkEl('h2','',fin?(t.w===me?'You win the tournament':tnNm(t,t.w)+' wins the tournament'):'Match '+mi+' of 3 is over'));
+ const inf=tnInfo(t.r.length,t.m,t.k3),fin=t.st===3,mi=t.m,M=inf.M,me=myUid(),den=inf.k,left=t.r.filter(x=>!t.e.includes(x)),outs=t.z.filter(x=>t.e.includes(x[0]));
+ E.append(mkEl('h2','',fin?(t.w===me?'You win the tournament':tnNm(t,t.w)+' wins the tournament'):'Match '+mi+' of '+M+' is over'));
  if(fin&&t.p)E.append(mkEl('p','prz','Prize: '+t.p));
  E.append(mkEl('p','',fin?'Final match standings':'Standings'));
  const rs=t.z.map(x=>({n:x[2]+(x[0]===me?' (you)':'')+(t.e.includes(x[0])?' - out':''),k:x[1],me:x[0]===me?1:0,s:0})),box=mkEl('div');fillRows(box,rs,den);E.append(box);
- if(!fin){const nx=mi+1;E.append(mkEl('p','',tnNm(t,last)+' is out. '+left.length+' riders are left.'));
-  E.append(mkEl('p','','Next: match '+nx+' of 3, '+(nx===2?'a smaller arena':'the smallest arena')+', first to '+(nx===3?t.k3:TNK[1])+(nx===3?'. Winner takes all.':'. Last place is out.')));
+ if(!fin){const nx=mi+1,ni=tnInfo(t.r.length,nx,t.k3),no=tnOut(ni.b,left.length);E.append(mkEl('p','',outs.map(x=>x[2]).join(' and ')+(outs.length===1?' is out. ':' are out. ')+left.length+' riders are left.'));
+  E.append(mkEl('p','','Next: match '+nx+' of '+M+', '+tnArena(ni.half)+', first to '+ni.k+(ni.fin?'. Winner takes all.':(no===1?'. Last place is out.':'. The bottom '+no+' are out.'))));
   if(!left.includes(me))E.append(mkEl('p','','You are out. You can keep watching.'))}
  const act=mkEl('div','lrow');
  if(TS&&!fin)act.append(btn('Start match '+(mi+1),tnNext,'lbtn go'));
  else if(!fin)act.append(mkEl('span','','Waiting for the host to start match '+(mi+1)));
- if(fin)act.append(btn('Back to menu',toMenu,'lbtn go'));E.append(act);
- if(TS&&!fin&&left.length>(mi===1?3:2)){E.append(mkEl('p','','Remove a rider, for example one who left or cheated'));
+ if(fin)act.append(btn('Back to menu',toMenu,'lbtn go'));if(fin||!left.includes(me))act.append(btn('Back to the main arena',toMain,'lbtn'));E.append(act);
+ if(TS&&!fin&&left.length>(tnInfo(t.r.length,mi+1,t.k3).fin?2:3)){E.append(mkEl('p','','Remove a rider, for example one who left or cheated'));
   const w=mkEl('div','lrow');for(const u of left)if(u!==me)w.append(btn(tnNm(t,u),()=>tnDQ(u),'lbtn sm'));E.append(w)}}
 /* the lobby, in tournament form */
 function tnStat(p){const u=p.by||p.peer;if(TN&&TN.st>=1)return TN.e.includes(u)?'out':TN.r.includes(u)?'in':'watching';return TN&&TN.r.includes(u)?'queued':'benched'}
@@ -3054,17 +3083,35 @@ function tnLobbyBox(L,imHost,riding){const t=TN,n=new Set(lob.members.map(p=>p.b
   inp.addEventListener('keydown',e=>e.stopPropagation());inp.addEventListener('keyup',e=>e.stopPropagation());
   inp.oninput=()=>{TS.p=tnTxt(inp.value);sv('gr-tprize',TS.p);clearTimeout(tnPT);tnPT=setTimeout(tnPush,300)};L.append(inp)}
  else L.append(mkEl('p','',t&&t.p?t.p:'No prize set'));
- L.append(mkEl('h2','sub','Three matches'));const k3=t?t.k3:10;
- L.append(mkEl('p','','1. Full arena, first to 30 derezzes. Last place is out.'),mkEl('p','','2. Smaller arena, first to 15. Last place is out.'),mkEl('p','','3. Smallest arena, first to '+k3+'. Winner takes all.'));
+ const k3=t?t.k3:10;L.append(mkEl('h2','sub','Bracket for '+Math.max(2,n)+' riders'));tnLines(n,k3).forEach(x=>L.append(mkEl('p','',x)));
  if(imHost&&TS&&TS.st===0)L.append(mkEl('p','','Derezzes to win the final'),seg('Derezzes to win the final',[['5',5],['10',10],['15',15],['20',20]],TS.k3,v=>{TS.k3=v;sv('gr-tk3',String(v));tnPush();tourSync();renderLobby()}));
- L.append(mkEl('p','','Item boxes and bots are off. You need at least 4 riders to start.'));
- const act=mkEl('div','lrow');
- if(TS&&TS.st===0){const go=btn('Start tournament ('+n+(n===1?' rider)':' riders)'),tnStart,'lbtn go');go.disabled=n<4;act.append(go);if(n<4)act.append(mkEl('span','','Needs '+(4-n)+' more'))}
+ L.append(mkEl('p','','Item boxes and bots are off. You need at least 2 riders to start, and the bracket changes with the number of riders.'));
+ const act=mkEl('div','lrow'),cd=tcdAt>performance.now();
+ if(cd)act.append(mkEl('span','','Starting in '+Math.max(1,Math.ceil((tcdAt-performance.now())/1000))+' seconds'));
+ else if(TS&&TS.st===0){const go=btn('Start tournament ('+n+(n===1?' rider)':' riders)'),tnStart,'lbtn go');go.disabled=n<2;act.append(go);if(n<2)act.append(mkEl('span','','Needs '+(2-n)+' more'))}
  else if(riding||(t&&t.st>=1))act.append(btn(t&&tnIn(myUid())?'Rejoin the tournament':'Watch the tournament',beginLobbyGame,'lbtn go'));
  else act.append(mkEl('span','','Waiting for the host to start the tournament'));
+ if(!cd&&!run&&!lob.started&&(!t||t.st===0))act.append(btn('Ride the main arena while you wait',()=>{$('lobby').style.display='none';$('go').onclick()},'lbtn'));
  L.append(act)}
-setInterval(()=>{if(TS&&lob.r&&!run)tnPush()},4000);/* while the host waits in the lobby, so a rider who joins or a relay that restarted gets the state again */
-$('tnm').onclick=()=>{lobTour=true;showSet(false);$('lobby').style.display='block';renderLobby()};
+setInterval(()=>{if(TS&&lob.r&&!lob.started)tnPush()},4000);/* while the host waits in the lobby, so a rider who joins or a relay that restarted gets the state again */
+function tqOpen(){lobTour=true;showSet(false);$('lobby').style.display='block';renderLobby()}
+$('tnm').onclick=$('tqb').onclick=tqOpen;
+function toMain(){toMenu();$('go').onclick()}
+/* the Tournament button in a ride, and its label while you are queued */
+let tqK='';
+function tqUi(){const b=$('tqb'),m=$('tnm');if(!b||!m)return;const q=!!lob.r&&!lob.started&&(!!TN||lobTour),n=TN&&TN.r.length?TN.r.length:lob.r?lob.members.length:0,show=!!rootRoom&&run&&!duel&&!lob.started,k=(show?1:0)+'|'+(q?n:-1);if(k===tqK)return;tqK=k;
+ b.style.display=show?'block':'none';b.textContent=q?'Tournament queue: '+n:'Tournament';b.classList.toggle('on',q);m.textContent=q?'Tournament queue ('+n+')':'Tournament'}
+/* the host pressed Start: everyone queued sees a countdown, then the riders in the tournament are moved into it, out of the main arena if they were riding there */
+let tcdAt=0,tcdT=0,tcdG=null,tcdL=-1;
+function tcdUi(){const E=$('tcd');if(!E)return;if(!tcdAt){E.classList.remove('on');return}
+ const left=Math.max(0,Math.ceil((tcdAt-performance.now())/1000)),inT=!(TN&&TN.st>=1&&!tnIn(myUid()));
+ if(left!==tcdL){tcdL=left;E.textContent='';E.append(mkEl('span','el','Tournament starts in'),mkEl('span','et',String(left)),mkEl('small','',inT?(run?'You will be moved out of the main arena into the tournament.':'Get ready to ride.'):'You are not in this tournament, so you stay here. Open Tournament to watch it.'));
+  if(left>0&&left<=5)SND.play('tick');if($('lobby').style.display==='block')renderLobby()}
+ E.classList.add('on');E.classList.toggle('soon',left<=3)}
+function tcdStop(){tcdAt=0;tcdL=-1;clearInterval(tcdT);tcdT=0;const E=$('tcd');if(E)E.classList.remove('on','soon')}
+function tnCount(sec,g){if(tcdAt||lob.started||!lob.r)return;tcdAt=performance.now()+Math.max(1,Math.min(30,sec|0))*1000;tcdG=g;tcdL=-1;tcdUi();try{SND.play('perk')}catch(e){}
+ clearInterval(tcdT);tcdT=setInterval(()=>{if(!tcdAt||!lob.r){tcdStop();return}if(performance.now()>=tcdAt){const g=tcdG;tcdStop();tnPull(g);return}tcdUi()},250)}
+function tnPull(g){tourSync();if(TN&&TN.st>=1&&!tnIn(myUid())){say('The tournament started without you. Open Tournament to watch it.');renderLobby();return}beginLobbyGame(g)}
 /* ===== a newer build is live: everyone still on this page gets a large banner telling them to refresh (live site only).
    The build id is what scripts/build.mjs writes into /build.json on every deploy, and the page carries its own as GR_BUILD. ===== */
 let updOn=false,updHide=0;
@@ -3073,7 +3120,7 @@ function updShow(j){updOn=true;etaHide();const E=$('upd');if(!E)return;E.textCon
  const t=mkEl('div','ut'),h=mkEl('b','','New update is live'),ver=j&&typeof j.v==='string'&&/^[0-9.]{1,12}$/.test(j.v)?j.v:'',ttl=j&&typeof j.t==='string'?j.t.replace(/[^\p{L}\p{N} ,.'-]/gu,'').trim().slice(0,40):'';
  let line='Refresh the page to play the latest version'+(ver?' (v'+ver+(ttl?', '+ttl:'')+')':'')+'.';
  if(TS)line='You are hosting a tournament. Refreshing ends it for everyone, so refresh after the last match.';
- else if(TN&&TN.st>=1&&TN.st<3)line='Finish your match first. After you refresh, use the Rejoin button in the tournament lobby.';
+ else if(tnOn()&&TN.st>=1&&TN.st<3)line='Finish your match first. After you refresh, use the Rejoin button in the tournament lobby.';
  else if(run&&P.alive)line+=' You can finish this ride first.';
  t.append(h,mkEl('small','',line));
  const go=btn('Refresh now',updGo,'go'),later=btn('Later',()=>{E.classList.remove('on');clearTimeout(updHide);updHide=setTimeout(()=>{E.classList.add('on');SND.play('perk')},120000)},'later');
@@ -3094,7 +3141,7 @@ function etaHide(){etaOn=false;etaAt=0;etaBeep=false;clearInterval(etaTimer);eta
 function etaDraw(){const E=$('eta');if(!E||!etaOn)return;if(updOn){etaHide();return}
  const left=etaAt-etaNow();if(left<-120000){etaHide();return}
  if(!etaEl){E.textContent='';etaEl={l:mkEl('span','el'),t:mkEl('span','et'),s:mkEl('small')};E.append(etaEl.l,etaEl.t,etaEl.s)}
- const adv=TS?'You are hosting a tournament. Refreshing ends it for everyone, so refresh after the last match.':TN&&TN.st>=1&&TN.st<3?'Finish your match first. After you refresh, use the Rejoin button in the tournament lobby.':'';
+ const adv=TS?'You are hosting a tournament. Refreshing ends it for everyone, so refresh after the last match.':tnOn()&&TN.st>=1&&TN.st<3?'Finish your match first. After you refresh, use the Rejoin button in the tournament lobby.':'';
  const a=left>0?'New update in':'New update going live',b=left>0?etaFmt(left):'Now',c=(left>0?(etaNote||'Keep playing. The game will tell you when to refresh.'):'A refresh button appears here as soon as it is ready.')+(adv?' '+adv:'');
  if(etaEl.l.textContent!==a)etaEl.l.textContent=a;if(etaEl.t.textContent!==b)etaEl.t.textContent=b;if(etaEl.s.textContent!==c)etaEl.s.textContent=c;
  E.classList.toggle('soon',left<=60000);E.classList.add('on');
@@ -3375,7 +3422,7 @@ $('pzb').onclick=e=>{menuOpen?closeMenu():openMenu();try{e.currentTarget.blur()}
 function pzShow(){const p=$('pz');p.textContent='';const c=mkEl('div','pzc'),live=!paused;c.setAttribute('role','dialog');c.setAttribute('aria-modal','true');c.setAttribute('aria-labelledby','pzh');
  const h=mkEl('h2','',live?'Menu':'Paused');h.id='pzh';
  const note=live?'The game keeps running while this menu is open, and other riders are still riding.':(duel?'The duel is frozen until you resume.':(pzMode==='away'?'Other riders keep riding. You sit out until you resume, then respawn with your streak reset.':'The game is frozen until you resume.'));
- c.append(h,mkEl('p','',note),btn(live?'Back to game':'Resume',closeMenu,'lbtn go pzbt'),btn('Progress',()=>prgShow(true),'lbtn pzbt'),...(FR.on?[btn('Friends'+frCnt(),()=>frShow(true),'lbtn pzbt frb')]:[]),btn('Settings',()=>showSet(true),'lbtn pzbt'),btn('Leave to main menu',toMenu,'lbtn pzbt pzlv'));
+ c.append(h,mkEl('p','',note),btn(live?'Back to game':'Resume',closeMenu,'lbtn go pzbt'),btn('Progress',()=>prgShow(true),'lbtn pzbt'),...(FR.on?[btn('Friends'+frCnt(),()=>frShow(true),'lbtn pzbt frb')]:[]),btn('Settings',()=>showSet(true),'lbtn pzbt'),...(rootRoom&&!lob.started?[btn('Tournament',()=>{closeMenu();tqOpen()},'lbtn pzbt')]:[]),btn('Leave to main menu',toMenu,'lbtn pzbt pzlv'));
  pzAI(c);if(LIVE)pzMutes(c);
  p.append(c);p.style.display='flex';const t=live?'Close menu':'Resume';$('pzb').setAttribute('aria-label',t);$('pzb').title=t+' (Esc)';
  try{c.querySelector('.go').focus({preventScroll:true})}catch(e){}}
@@ -3436,8 +3483,8 @@ function resumeGame(){if(!paused)return;
  if(live){P.streak=0;shield=false;lifeT=0;mkN=0;spawn(P,false);hudStreak();say('Back in the arena')}
  if(live)for(const c of AIs)if(c.net&&!c.off)netStep(c,.5);/* catch the bots up with where the host has them now */
  last=performance.now();elect();pzIcon()}
-function toMenu(){if(!run)return;
- clearTimeout(winT);clearTimeout(duelWT);tnReset();const lr=lob.r;
+function toMenu(keep){if(!run)return;
+ clearTimeout(winT);clearTimeout(duelWT);const lr=lob.r&&lob.started&&keep!==true?lob.r:null;if(!lob.r)tnReset();/* a rider who is only queued for a tournament stays queued */
  if(room&&!duel&&!lr){try{room.presence(VC?{me:0,ai:0,vc:0}:{me:0,ai:0}).catch(()=>{})}catch(e){}}
  run=false;paused=false;menuOpen=false;pzMode='';document.body.classList.remove('paused');
  closeChat();$('chl').textContent='';showLB(false);showG(false);showSet(false);$('pz').style.display='none';$('win').style.display='none';$('inv').style.display='none';
@@ -3481,7 +3528,7 @@ function loop(t){requestAnimationFrame(loop);
  if(GFX.cap){const iv=1000/GFX.cap,el=t-lastDraw;if(el<iv-1)return;lastDraw=el>iv*2?t:lastDraw+iv}
  const fms=t-last;if(GFX.q===4&&run)autoTick(t);
  if(GFX.fps){fpsN++;if(fms>fpsW&&fms<1e3)fpsW=fms;if(t-fpsT>=500){if(fpsT)fpsEl.textContent=Math.round(fpsN*1e3/(t-fpsT))+' FPS, worst frame '+Math.round(fpsW)+' ms';fpsN=0;fpsW=0;fpsT=t}}
- const dt=Math.min(.1,fms/1e3);last=t;if(!paused)now+=dt;
+ const dt=Math.max(0,Math.min(.1,fms/1e3));/* never negative: the first frame of a ride can be stamped slightly before the moment it started */last=t;if(!paused)now+=dt;
  if(run&&!paused){
   let tn=0;if(!P.alive)turnQ.length=0;else if(turnQ.length&&now-(P.lt||0)>.05){tn=turnQ.shift();P.lt=now}
   const tb=now<turboT,sn=now<(P.stun||0),bk=boostKey(),bo=((bk&&P.e>.02)||tb)&&!sn;if(bo&&P.alive)misAdd('boost',dt);

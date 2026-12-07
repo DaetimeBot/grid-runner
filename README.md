@@ -272,17 +272,25 @@ How it works (all in `game/grid-runner.html`, search for "item boxes"):
 - Bots take part only in games you host: your own mines and Pulses affect the bots you run. Items are chosen on your own screen, so a modified client could give itself items. That is accepted for a friendly game, the same as the leaderboard.
 - **Tests:** `node test/items.cjs` (layout and determinism, roll weights, pick-up and respawn, every item, receiving Pulses and mines, the shared counters, the item slot on desktop and phone sizes, mine and Pulse against bots, and two real pages), plus the presence checks in `test/relay.mjs`.
 
-## Tournaments (version 2.9)
+## Tournaments (version 2.9, queue and brackets in 2.10)
 
-Host a tournament from the **Tournament** button on the menu (it appears once the live room feature is available). It is a private match with a tournament lobby: the code and link work as usual, riders queue, and the host presses **Start tournament** (at least 4 riders, up to 8, which is the private match limit; riders who only watch count towards it).
+Host a tournament from the **Tournament** button on the menu, or from the **Tournament** button in the top left while riding (it appears once the live room feature is available). It is a private match with a tournament lobby: the code and link work as usual, riders queue, and the host presses **Start tournament** (at least 2 riders, up to 8, which is the private match limit; riders who only watch count towards it).
 
-| Match | Arena (half size) | First to | After the match |
-| --- | --- | --- | --- |
-| 1 | 450, the full arena | 30 derezzes | last place is out |
-| 2 | 320 | 15 | last place is out |
-| 3 | 225 | 10 (the host can pick 5, 10, 15 or 20) | winner takes all |
+**Queue while you play (2.10).** Joining the queue does not take you out of the main arena. Riders in the queue keep riding the public arena (or sit on the menu) and the button reads **Tournament queue: N**. When the host presses Start, every queued rider in the roster gets a 10 second countdown banner, and when it ends they are moved together: the bike leaves the main arena (its presence there is cleared, so nobody in the main arena sees it any more) and the rider joins the tournament room. Riders the host benched, and riders who joined after Start, are not moved; they stay where they are and can open Tournament to watch. Leaving the queue during the countdown cancels it for that rider. The roster is fixed when Start is pressed. Every queued rider holds two relay connections (the main arena and the lobby), and the lobby's 8 slots include queued riders and spectators.
 
-The host presses **Start match 2** and **Start match 3** when everyone is ready, so there is no timer between matches. Riders who are out (and riders who joined late, or were benched in the lobby) watch the match with the spectate camera and cannot respawn. Item boxes and bots are off. The host types a prize (up to 40 characters, kept in the browser) that shows in the lobby and on the champion screen, and the champion gets bonus XP. Last place is decided by derezzes; when riders are tied the one who reached that number first ranks higher. The host can remove a rider between matches (for example one who left), as long as at least 3 riders remain for match 2 and 2 for the final.
+The bracket depends on how many riders are in the roster:
+
+| Riders | Matches |
+| --- | --- |
+| 2 | one match: 225, first to the final target, winner takes all |
+| 3 | 320 first to 15 (last place out), then the final |
+| 4 | 450 first to 30 (last place out), 320 first to 15 (last place out), the final |
+| 5 | 450 first to 30 (last place out), 320 first to 15 (the bottom two out), a head to head final |
+| 6 to 8 | 450 first to 30 (last place out), 320 first to 15 (last place out), the final |
+
+The final is always the smallest arena (half size 225), first to 10 (the host can pick 5, 10, 15 or 20), winner takes all. The brackets live in `tnBr()` in `game/grid-runner.html` as [arena half-size, derezzes, riders who play the next match]; every text and rule (results panel, next-match preview, the host removing a rider) reads from it.
+
+The host presses **Start match 2** and **Start match 3** when everyone is ready, so there is no timer between matches. Riders who are out (and riders who joined late, or were benched in the lobby) watch the match with the spectate camera and cannot respawn, and get a **Back to the main arena** button on the results screen (the champion screen has it too). Item boxes and bots are off. The host types a prize (up to 40 characters, kept in the browser) that shows in the lobby and on the champion screen, and the champion gets bonus XP. Last place is decided by derezzes; when riders are tied the one who reached that number first ranks higher. The host can remove a rider between matches (for example one who left), as long as enough riders remain for the next match (3 before a match that cuts riders, 2 before the final).
 
 How it works (all in `game/grid-runner.html`, search for "tournament"):
 
@@ -290,7 +298,8 @@ How it works (all in `game/grid-runner.html`, search for "tournament"):
 - Riders are identified by their stable user id (the `by` of their connection), so a rider who reconnects is still in the roster.
 - The host counts kills from each rider's own report (like the leaderboard), starting 4 seconds into a match, and ends it when anyone reaches the target. A modified client could report false kills; the host can remove a rider, and for a real prize it is worth watching the matches.
 - If the host leaves before the end, the other screens go back to the menu after 6 seconds. After the champion screen the host may leave without ending anything.
-- **Tests:** `node test/tournament.cjs` (five riders: lobby, prize, bench, the 4 rider minimum, three matches, elimination, removing a rider, spectators, results, champion, items off, tie rule) and `node test/update-banner.cjs` (the refresh banner, the update countdown and the tournament screens on a phone). The minimap options have their own test, `node test/minimap.cjs` (every size and corner on desktop and laptop screens, nothing overlapping, range, and the saved settings). The relay checks for the new presence keys are in `test/relay.mjs`.
+- The countdown is the `s` field (seconds, 0 to 30) of the host's `go` event; the relay keeps it in `cleanEvent`. A rider's tournament rules (`tnOn()`) apply only while the screen is in the tournament room, so a queued rider in the main arena plays the normal game.
+- **Tests:** `node test/tournament.cjs` (five riders: lobby, prize, bench, the 2 rider minimum, three matches, elimination, removing a rider, spectators, results, champion, items off, tie rule, and the bracket for every size from 2 to 12), `node test/tournament_queue.cjs` (a fake relay with the main arena and the lobby as separate rooms: queueing while riding, the countdown, the move, benched riders staying, going to the menu while queued, Back to the main arena) and `node test/update-banner.cjs` (the refresh banner, the update countdown and the tournament screens on a phone). The minimap options have their own test, `node test/minimap.cjs` (every size and corner on desktop and laptop screens, nothing overlapping, range, and the saved settings). The relay checks for the new presence keys are in `test/relay.mjs`.
 
 ### Minimap options (PC)
 
@@ -315,7 +324,7 @@ Discord feed tests (`test/discord.mjs`) start their own stand-in for Discord on 
 
 Leaderboard tests need short limits: start the site with `npx wrangler dev --port 8799 --var LB_MIN_MS:300 --var LB_CACHE_MS:0`, then `BASE=http://localhost:8799 node test/board.mjs`.
 
-Lightning and spectating tests (`node test/arcs-spectate.cjs`), glow and burst tests (`node test/glows.cjs`), item box tests (`node test/items.cjs`) tournament tests (`node test/tournament.cjs`) and minimap tests (`node test/minimap.cjs`) need only Playwright too. The refresh banner test (`node test/update-banner.cjs`) also needs the site running, with `SITE=http://localhost:8787` (or the port you used). Lag compensation tests (`node test/lagcomp.cjs` and `DELAY=100 node test/lagcomp-net.cjs`, both on `game/grid-runner.html` and need only Playwright) are described above.
+Lightning and spectating tests (`node test/arcs-spectate.cjs`), glow and burst tests (`node test/glows.cjs`), item box tests (`node test/items.cjs`) tournament tests (`node test/tournament.cjs` and `node test/tournament_queue.cjs`) and minimap tests (`node test/minimap.cjs`) need only Playwright too. The refresh banner test (`node test/update-banner.cjs`) also needs the site running, with `SITE=http://localhost:8787` (or the port you used). Lag compensation tests (`node test/lagcomp.cjs` and `DELAY=100 node test/lagcomp-net.cjs`, both on `game/grid-runner.html` and need only Playwright) are described above.
 
 Browser tests need Playwright (the voice test also needs Chromium's fake microphone, see the header of `test/voice.cjs`): `npm i -D playwright && npx playwright install chromium`, then `SITE=http://localhost:8787 node test/e2e.cjs` (three riders, reconnect, full arena, private match), `node test/pwa.cjs` (offline start, install button), `node test/mute.cjs`, `SITE=http://localhost:8787 node test/voice.cjs` and `node test/voice-group.cjs` (riders talking over fake microphones: volume by distance, left/right, mute, microphone switch, blocked microphone, dropped line).
 

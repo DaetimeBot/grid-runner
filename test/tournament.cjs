@@ -1,4 +1,4 @@
-/* Tournaments (2.9): five riders through the lobby, bench, three matches, eliminations, spectating, results, champion, and the tie rule. Run: node test/tournament.cjs [path to grid-runner.html].  Needs Playwright (npm i -D playwright && npx playwright install chromium). Set SHOTS=folder to also save screenshots. */
+/* Tournaments (2.9, brackets for 2 to 12 riders 2.10): five riders through the lobby, bench, three matches, eliminations, spectating, results, champion, and the tie rule. Run: node test/tournament.cjs [path to grid-runner.html].  Needs Playwright (npm i -D playwright && npx playwright install chromium). Set SHOTS=folder to also save screenshots. */
 const {chromium,devices}=require('playwright');const fs=require('fs');const path=require('path');
 const THREE=fs.readFileSync(path.join(__dirname,'..','public','vendor','three.min.js'),'utf8');
 const FILE=process.argv[2]||path.join(__dirname,'..','game','grid-runner.html');
@@ -46,7 +46,7 @@ const wf=async(page,fn,arg,ms=15000)=>{try{await page.waitForFunction(fn,arg,{ti
  for(const x of [C,D,E])await x.page.evaluate(c=>{$('lobby').style.display='block';enterLobby(c,false)},code);
  ok(await wf(A.page,()=>lob.members.length===5),'five riders are in the lobby');await sleep(500);
  const LB=await A.page.evaluate(()=>$('lobby').innerText),LBb=await B.page.evaluate(()=>$('lobby').innerText);
- ok(/Tournament/.test(LB)&&/Prize/.test(LB)&&/1\. Full arena, first to 30/.test(LB)&&/2\. Smaller arena, first to 15/.test(LB)&&/3\. Smallest arena, first to 10/.test(LB),'the host sees the three matches',LB.slice(0,500));
+ ok(/Tournament/.test(LB)&&/Prize/.test(LB)&&/Bracket for 5 riders/.test(LB)&&/1\. 5 riders, full arena, first to 30\. Last place is out/.test(LB)&&/2\. 4 riders, smaller arena, first to 15\. The bottom 2 are out/.test(LB)&&/3\. 2 riders, smallest arena, first to 10\. Head to head/.test(LB),'the host sees the bracket for 5 riders',LB.slice(0,500));
  ok(/Start tournament \(5 riders\)/.test(LB)&&!/AI riders/.test(LB)&&!/\bReady\b/.test(LB)&&/Item boxes and bots are off/.test(LB),'Start button counts 5, no AI box and no Ready button, note that items and bots are off');
  ok(/Waiting for the host to start the tournament/.test(LBb)&&/Riders in the queue/.test(LBb)&&!/Start tournament/.test(LBb),'a guest sees the same list and has to wait for the host',LBb.slice(0,300));
  ok((LBb.match(/queued/g)||[]).length===5,'all five show as queued on the guest screen');
@@ -58,23 +58,27 @@ const wf=async(page,fn,arg,ms=15000)=>{try{await page.waitForFunction(fn,arg,{ti
  ok(await B.page.evaluate(()=>TN.k3===15)&&/first to 15\./.test(await B.page.evaluate(()=>$('lobby').innerText.split('3. ')[1]||'')),'the host can change the last match target (15)');
  await A.page.locator('#lobby .tabs button',{hasText:'10'}).click();await sleep(300);
  ok(await B.page.evaluate(()=>TN.k3===10),'and set it back to 10');
- /* bench and the 4 rider minimum */
+ /* bench and the 2 rider minimum */
  await A.page.evaluate(()=>{[...document.querySelectorAll('#lobby .row')].find(r=>r.textContent.includes('Eve')).querySelectorAll('button').forEach(b=>/bench/i.test(b.textContent)&&b.click())});await sleep(500);
  const LB2=await A.page.evaluate(()=>$('lobby').innerText);
  ok(/Start tournament \(4 riders\)/.test(LB2)&&await E.page.evaluate(()=>/benched/.test($('lobby').innerText)),'benching Eve makes it 4 riders, and her own screen shows benched');
  for(const x of [D,C])await x.page.evaluate(()=>{leaveLobby()});peers.delete('pC');peers.delete('pD');pushList();await sleep(600);
+ const two=await A.page.evaluate(()=>{const b=[...document.querySelectorAll('#lobby button')].find(x=>/Start tournament/.test(x.textContent));return b?[b.textContent,b.disabled,$('lobby').innerText]:null});
+ ok(two&&!two[1]&&/\(2 riders\)/.test(two[0])&&/Bracket for 2 riders/.test(two[2])&&/1\. 2 riders, smallest arena, first to 10\. Head to head, winner takes all/.test(two[2])&&!/\n2\. /.test(two[2]),'two riders are enough: Start is on, and the bracket is one head to head match',[two&&two[0],two&&two[1]]);
+ await A.page.evaluate(()=>{[...document.querySelectorAll('#lobby .row')].find(r=>r.textContent.includes('Bob')).querySelectorAll('button').forEach(b=>/bench/i.test(b.textContent)&&b.click())});await sleep(500);
  const few=await A.page.evaluate(()=>{const b=[...document.querySelectorAll('#lobby button')].find(x=>/Start tournament/.test(x.textContent));return b?[b.textContent,b.disabled]:null});
- ok(few&&few[1]&&/\(2 riders\)/.test(few[0]),'with fewer than 4 riders the Start button is disabled',few);
+ ok(few&&few[1]&&/\(1 rider\)/.test(few[0]),'with one rider the Start button is disabled',few);
  await A.page.evaluate(()=>{tnStart()});await sleep(300);
- ok(await A.page.evaluate(()=>TS.st===0&&!lob.started)&&/at least 4/.test(await A.page.evaluate(()=>$('lobby').innerText)),'and pressing Start anyway is refused with a message');
+ ok(await A.page.evaluate(()=>TS.st===0&&!lob.started)&&/at least 2/.test(await A.page.evaluate(()=>$('lobby').innerText)),'and pressing Start anyway is refused with a message');
+ await A.page.evaluate(()=>{[...document.querySelectorAll('#lobby .row')].find(r=>r.textContent.includes('Bob')).querySelectorAll('button').forEach(b=>/bench/i.test(b.textContent)&&b.click())});await sleep(400);
  /* the two who left come back */
  peers.set('pC',{page:C.page,by:'uC',presence:{}});peers.set('pD',{page:D.page,by:'uD',presence:{}});
  for(const x of [C,D])await x.page.evaluate(c=>{$('lobby').style.display='block';enterLobby(c,false)},code);
  ok(await wf(A.page,()=>lob.members.length===5),'they rejoin');await sleep(500);
  await A.page.evaluate(()=>{[...document.querySelectorAll('#lobby .row')].find(r=>r.textContent.includes('Eve')).querySelectorAll('button').forEach(b=>/bench/i.test(b.textContent)&&b.click())});await sleep(500);
- ok(await A.page.evaluate(()=>TS.r.length===5&&TS.bench.size===0),'Eve is back in the queue (5 riders)');
+ ok(await A.page.evaluate(()=>TS.r.length===5&&TS.bench.size===0),'Eve and Bob are back in the queue (5 riders)');
  /* ---------- match 1 ---------- */
- await A.page.evaluate(()=>tnStart());
+ await A.page.evaluate(()=>{TCDV=1;tnStart()});
  ok(await wf(pg[4],()=>run&&TN&&TN.st===1&&WIN===30,null,15000)&&(await Promise.all(pg.map(p=>wf(p,()=>run&&TN&&TN.st===1&&WIN===30)))).every(Boolean),'everyone is riding in match 1');
  await sleep(600);
  const M1=await all(()=>({run,m:TN.m,win:WIN,half:HALF,hud:document.querySelector('#kills small').firstChild.textContent,alive:P.alive,ais:AIs.every(a=>a.off),rows:rows().length,itm,boxes:BX.filter(b=>b.g&&b.g.visible).length,lbp:$('lb').querySelector('p').textContent,rd:$('rd').textContent}));
@@ -105,9 +109,11 @@ const wf=async(page,fn,arg,ms=15000)=>{try{await page.waitForFunction(fn,arg,{ti
  ok(R1.every(x=>JSON.stringify(x.e)==='["uD"]'),'Dan (fewest derezzes) is the one out',R1.map(x=>x.e));
  ok(R1.every(x=>x.z.join()==='uB:30,uE:9,uA:7,uC:5,uD:2'),'results are ranked and the same everywhere',R1[0].z);
  ok(R1.every(x=>/Match 1 of 3 is over/.test(x.panel)&&/Dan( \(you\))? - out/.test(x.panel)&&/Dan is out\. 4 riders are left/.test(x.panel)),'every screen shows the results panel with Dan marked out',R1[2].panel.slice(0,300));
- ok(R1.every(x=>/Next: match 2 of 3, a smaller arena, first to 15\. Last place is out/.test(x.panel)),'and a preview of match 2');
+ ok(R1.every(x=>/Next: match 2 of 3, smaller arena, first to 15\. The bottom 2 are out/.test(x.panel)),'and a preview of match 2: with 4 left the bottom two go');
  ok(R1.every(x=>!x.alive&&x.hold&&x.spb==='none'),'between matches everybody is frozen and the Watch bar is hidden',R1.map(x=>[x.alive,x.hold,x.spb]));
  ok(/You are out/.test(R1[3].panel)&&!/You are out/.test(R1[0].panel),"Dan's panel says he is out; the others do not");
+ const mainBtn=await all(()=>/Back to the main arena/.test($('tnp').innerText));
+ ok(mainBtn[3]&&!mainBtn[0]&&!mainBtn[1],'only the rider who is out gets Back to the main arena');
  ok(/Start match 2/.test(R1[0].panel)&&/Waiting for the host to start match 2/.test(R1[1].panel)&&!/Start match 2/.test(R1[1].panel),'only the host has the Start match 2 button');
  ok(/Remove a rider/.test(R1[0].panel)&&!/Remove a rider/.test(R1[2].panel),'only the host can remove a rider');
  await shot(A.page,'tn_results.png');
@@ -138,7 +144,7 @@ const wf=async(page,fn,arg,ms=15000)=>{try{await page.waitForFunction(fn,arg,{ti
  ok((await Promise.all(pg.map(p=>wf(p,()=>tnHold&&TN.st===2&&TN.m===2,null,12000)))).every(Boolean),'Bob reaching 15 ends match 2 everywhere');await sleep(400);
  const R2=await all(()=>({e:TN.e.slice(),p:$('tnp').innerText,z:TN.z.map(x=>x[0]+':'+x[1]).join()}));
  ok(R2.every(x=>JSON.stringify(x.e)==='["uD","uE","uC"]'&&x.z==='uB:15,uA:4,uC:1'),'Cara (fewest) is out; Alice and Bob go to the final',R2[0]);
- ok(R2.every(x=>/Match 2 of 3 is over/.test(x.p)&&/Next: match 3 of 3, the smallest arena, first to 10\. Winner takes all/.test(x.p)),'the panel previews the final');
+ ok(R2.every(x=>/Match 2 of 3 is over/.test(x.p)&&/Next: match 3 of 3, smallest arena, first to 10\. Winner takes all/.test(x.p)),'the panel previews the final');
  ok(!/Remove a rider/.test(R2[0].p),'no removing riders with 2 left');
  /* ---------- match 3 ---------- */
  await A.page.evaluate(()=>tnNext());
@@ -154,7 +160,7 @@ const wf=async(page,fn,arg,ms=15000)=>{try{await page.waitForFunction(fn,arg,{ti
  const F=await all(()=>({p:$('tnp').innerText,w:TN.w,fl:$('flash').className,xp:PROG.xp,btn:[...$('tnp').querySelectorAll('button')].map(b=>b.textContent)}));
  ok(F.every(x=>x.w==='uB'),'the champion is Bob',F.map(x=>x.w));
  ok(F[0].p.includes('Bob wins the tournament')&&F[1].p.includes('You win the tournament')&&F.every(x=>/Prize: 1G Cart/.test(x.p)),'champion screen: winner and the prize on every screen',F[0].p.slice(0,200));
- ok(F.every(x=>/Final match standings/.test(x.p)&&/Back to menu/.test(x.btn.join())&&!/Start match/.test(x.p)),'final standings and a Back to menu button, no more matches');
+ ok(F.every(x=>/Final match standings/.test(x.p)&&/Back to menu/.test(x.btn.join())&&/Back to the main arena/.test(x.btn.join())&&!/Start match/.test(x.p)),'final standings with Back to menu and Back to the main arena, no more matches');
  ok(/god/.test(F[1].fl)&&F[1].xp>xp0,'the champion gets the gold flash and bonus XP',[F[1].fl,xp0,F[1].xp]);
  await shot(B.page,'tn_champ.png');
  /* the host leaving after the end does not throw the others out of the champion screen */
@@ -163,6 +169,26 @@ const wf=async(page,fn,arg,ms=15000)=>{try{await page.waitForFunction(fn,arg,{ti
  await B.page.evaluate(()=>toMenu());
  const back=await B.page.evaluate(()=>({tn:TN,ts:TS,win:WIN,half:HALF,hud:document.querySelector('#kills small').firstChild.textContent,panel:$('tnp').style.display,run}));
  ok(back.tn===null&&back.ts===null&&back.win===30&&back.half===450&&!back.run&&back.panel==='none'&&/first to 30/.test(back.hud),'Back to menu resets everything for normal play',back);
+ /* ---------- brackets for 2 to 12 riders ---------- */
+ const BR=await C.page.evaluate(()=>{const o={};for(let n=2;n<=12;n++){let left=n,mi=1;const path=[];for(;;){const f=tnInfo(n,mi,10),out=tnOut(f.b,left);path.push([left,f.half,f.k,out]);if(f.fin)break;left-=out;mi++}o[n]=path}return o});
+ const J=x=>JSON.stringify(x);
+ ok(J(BR[2])===J([[2,225,10,0]]),'2 riders: one match, the smallest arena',BR[2]);
+ ok(J(BR[3])===J([[3,320,15,1],[2,225,10,0]]),'3 riders: a smaller arena match, then a head to head final',BR[3]);
+ ok(J(BR[4])===J([[4,450,30,1],[3,320,15,1],[2,225,10,0]]),'4 riders: three matches, last place out each time',BR[4]);
+ ok(J(BR[5])===J([[5,450,30,1],[4,320,15,2],[2,225,10,0]]),'5 riders: the bottom two go after match 2, so the final is head to head',BR[5]);
+ ok(J(BR[6])===J([[6,450,30,1],[5,320,15,1],[4,225,10,0]])&&J(BR[12])===J([[12,450,30,1],[11,320,15,1],[10,225,10,0]]),'6 and more: the usual three matches, last place out after matches 1 and 2',[BR[6],BR[12]]);
+ ok([2,3,4,5,6,7,8,9,10,11,12].every(n=>BR[n][BR[n].length-1][0]>=2&&BR[n].every(x=>x[0]>=2)),'every bracket always ends with at least two riders in the final');
+ const LN=await C.page.evaluate(()=>[2,3,5,6].map(n=>tnLines(n,10)));
+ ok(J(LN[0])===J(['1. 2 riders, smallest arena, first to 10. Head to head, winner takes all.'])&&J(LN[1])===J(['1. 3 riders, smaller arena, first to 15. Last place is out.','2. 2 riders, smallest arena, first to 10. Head to head, winner takes all.']),'the lobby lists the right matches for 2 and 3 riders',LN.slice(0,2));
+ ok(J(LN[2])===J(['1. 5 riders, full arena, first to 30. Last place is out.','2. 4 riders, smaller arena, first to 15. The bottom 2 are out.','3. 2 riders, smallest arena, first to 10. Head to head, winner takes all.'])&&LN[3][2]==='3. 4 riders, smallest arena, first to 10. Winner takes all.','and for 5 and 6 riders',[LN[2],LN[3][2]]);
+ /* running a bracket: who goes out when a match ends */
+ const FL=await C.page.evaluate(()=>{const run1=(n,m,already)=>{const r=[...Array(n)].map((_,i)=>'r'+i);TS={st:1,m,seq:1,k3:10,r,e:already||[],z:[],w:'',p:'',bench:new Set(),kills:{},reach:{},names:{},grace:0};lob.r={presence:()=>Promise.resolve()};
+   const T=r.filter(x=>!TS.e.includes(x)).map((u,i,a)=>({u,k:a.length-i,n:u}));tnFinish(T);const o={st:TS.st,e:TS.e.join(),w:TS.w};TS=null;TN=null;lob.r=null;return o};
+  return{two:run1(2,1),three1:run1(3,1),three2:run1(3,2,['r2']),five2:run1(5,2,['r4']),six2:run1(6,2,['r5'])}});
+ ok(FL.two.st===3&&FL.two.w==='r0'&&FL.two.e==='','2 riders: the first match is the final and ends the tournament',FL.two);
+ ok(FL.three1.st===2&&FL.three1.e==='r2'&&FL.three2.st===3&&FL.three2.w==='r0','3 riders: last place is out after match 1, then match 2 ends it',[FL.three1,FL.three2]);
+ ok(FL.five2.st===2&&FL.five2.e==='r4,r2,r3','5 riders: after match 2 the bottom two go out (three out in all)',FL.five2);
+ ok(FL.six2.st===2&&FL.six2.e.split(',').length===2,'6 riders: one more goes out after match 2',FL.six2);
  /* ---------- ties go to whoever got there first; a host who leaves ends it ---------- */
  const T=await C.page.evaluate(()=>{TS={st:1,m:1,seq:1,k3:10,r:['a','b','c','d'],e:[],z:[],w:'',p:'',bench:new Set(),kills:{},reach:{a:5,b:3,c:9,d:1},names:{},grace:0};lob.r={presence:()=>Promise.resolve()};tnFinish([{u:'a',k:4,n:'A'},{u:'b',k:4,n:'B'},{u:'c',k:4,n:'C'},{u:'d',k:4,n:'D'}]);const o=[TS.z.map(x=>x[0]).join(''),TS.e.join()];TS=null;TN=null;lob.r=null;return o});
  ok(T[0]==='dbac'&&T[1]==='c','equal kills: the rider who got there first ranks higher, so the latest to reach it is last',T);

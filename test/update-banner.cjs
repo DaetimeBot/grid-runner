@@ -59,10 +59,10 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
  /* the host of a tournament, and a rider in one */
  await pg.evaluate(()=>{updOn=false;TS={st:1}});await pg.evaluate(()=>updCheck());await pg.waitForTimeout(300);
  ok(await pg.evaluate(()=>/hosting a tournament/.test($('upd').innerText)&&/ends it for everyone/.test($('upd').innerText)),'a tournament host is warned that refreshing ends it');
- await pg.evaluate(()=>{updOn=false;TS=null;TN={st:1,m:2,seq:1,k3:10,r:[],e:[],z:[],w:'',p:''}});await pg.evaluate(()=>updCheck());await pg.waitForTimeout(300);
+ await pg.evaluate(()=>{updOn=false;TS=null;lob.started=true;TN={st:1,m:2,seq:1,k3:10,r:[],e:[],z:[],w:'',p:''}});await pg.evaluate(()=>updCheck());await pg.waitForTimeout(300);
  ok(await pg.evaluate(()=>/Finish your match first/.test($('upd').innerText)&&/Rejoin/.test($('upd').innerText)),'a tournament rider is told to finish the match and use Rejoin');
  /* refreshing: remembers the private match so you land back in its lobby */
- await pg.evaluate(()=>{updOn=false;TN=null;lob.code='ABCDE';lob.r={};addEventListener('beforeunload',()=>{sessionStorage.setItem('seenJoin',localStorage.getItem('gr-join')||'')})});
+ await pg.evaluate(()=>{updOn=false;TN=null;lob.started=false;lob.code='ABCDE';lob.r={};addEventListener('beforeunload',()=>{sessionStorage.setItem('seenJoin',localStorage.getItem('gr-join')||'')})});
  await pg.evaluate(()=>updCheck());await pg.waitForTimeout(300);
  const nav=pg.waitForNavigation({timeout:8000}).then(()=>true).catch(()=>false);
  await pg.evaluate(()=>[...$('upd').querySelectorAll('button')].find(b=>b.textContent==='Refresh now').click());
@@ -91,7 +91,8 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
  ok(!E1.soon,'it is blue until the last minute');
  await shot(pg,'eta_menu.png');
  await pg.waitForTimeout(1300);
- ok(await pg.evaluate(()=>{const m=/(\d):(\d\d)/.exec($('eta').innerText);return m&&(+m[1]*60+ +m[2])<=270}),'the countdown ticks down');
+ const s1=(m=>m?+m[1]*60+ +m[2]:0)(/(\d):(\d\d)/.exec(E1.text));
+ ok(await pg.evaluate(s=>{const m=/(\d):(\d\d)/.exec($('eta').innerText);return m&&(+m[1]*60+ +m[2])<=s-1},s1),'the countdown ticks down');
  const sk=Date.now()-3600000;etaDate=new Date(sk).toUTCString();eta={at:sk+120000};await pg.evaluate(()=>etaPoll());await pg.waitForTimeout(400);
  ok(/(1:5\d|2:0\d)/.test((await ETA()).text),'it follows the server clock, not the device clock (device an hour ahead, still about 2:00)',(await ETA()).text);
  eta={at:Date.now()+30000};await poll();
@@ -108,9 +109,9 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
  const E4=await ETA();ok(E4.on&&E4.imgs===0&&!/[<>=]/.test(E4.text),'the note is plain text only',E4.text);
  await pg.evaluate(()=>{TS={st:1}});await pg.waitForTimeout(500);
  ok(/hosting a tournament/.test((await ETA()).text),'a tournament host is told refreshing ends the tournament');
- await pg.evaluate(()=>{TS=null;TN={st:1,m:2,seq:1,k3:10,r:[],e:[],z:[],w:'',p:''}});await pg.waitForTimeout(500);
+ await pg.evaluate(()=>{TS=null;lob.started=true;TN={st:1,m:2,seq:1,k3:10,r:[],e:[],z:[],w:'',p:''}});await pg.waitForTimeout(500);
  ok(/Finish your match first/.test((await ETA()).text),'a tournament rider is told to finish the match first');
- await pg.evaluate(()=>{TN=null});
+ await pg.evaluate(()=>{TN=null;lob.started=false});
  /* when the new build is live, the refresh banner takes over */
  served={b:'cccccccccc',v:'9.9.9',t:'Test update'};await pg.evaluate(()=>updCheck());await pg.waitForTimeout(500);
  ok(await pg.evaluate(()=>$('upd').classList.contains('on')&&!$('eta').classList.contains('on')),'when the new build is live the refresh banner replaces the countdown');

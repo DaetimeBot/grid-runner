@@ -257,7 +257,8 @@ function cleanEvent(k, d, room, peers) {
     const code = room.slice(3).toUpperCase();
     if (d.c !== code) return null;
     const g = Array.isArray(d.g) && d.g.length >= 2 ? [int(d.g[0], 0, 4), int(d.g[1], 0, 2)] : [0, 1];
-    return { c: code, g };
+    /* s: seconds of warning before a tournament match starts, so riders in the main arena can be moved together */
+    return { c: code, g, s: int(d.s, 0, 30) };
   }
   return null;
 }
