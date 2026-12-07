@@ -17,6 +17,10 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 #rd{left:50%;transform:translateX(-50%);font-size:12px;color:var(--dim);text-shadow:none;white-space:nowrap}
 #bar{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 22px);width:min(320px,60vw,calc(100vw - 2*(var(--mmo) + 30px)));height:8px;transform:translateX(-50%);border:1px solid var(--dim);border-radius:4px}
 #bar i{display:block;height:100%;width:100%;background:var(--or);box-shadow:0 0 12px var(--or);border-radius:3px}
+#bar.bk{animation:bkb .7s ease-out}#bar.bk i{animation:bki .7s ease-out}
+@keyframes bkb{0%,30%{border-color:#ffd23f;box-shadow:0 0 22px 5px rgba(255,210,63,.85)}100%{border-color:var(--dim);box-shadow:0 0 0 0 rgba(255,210,63,0)}}
+@keyframes bki{0%,30%{background:#ffd23f;box-shadow:0 0 16px #ffd23f}100%{background:var(--or);box-shadow:0 0 12px var(--or)}}
+@media (prefers-reduced-motion:reduce){#bar.bk,#bar.bk i{animation:none}}
 #md{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 30%);transform:translateX(-50%);z-index:5;pointer-events:none;text-align:center;font:900 clamp(24px,4.4vw,44px) Orbitron,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#ffd23f;text-shadow:0 0 18px rgba(255,210,63,.8),0 2px 0 #7a5a00;opacity:0;white-space:nowrap}
 #md.show{animation:mdpop 1.9s ease-out forwards}
 @keyframes mdpop{0%{opacity:0;transform:translateX(-50%) scale(1.7)}10%{opacity:1;transform:translateX(-50%) scale(1)}75%{opacity:1;transform:translateX(-50%) scale(1)}100%{opacity:0;transform:translateX(-50%) scale(.97)}}
@@ -436,7 +440,7 @@ function sndKill(c,by){if(c===P){SND.play('death');mkN=0;return}
  const d=Math.hypot(c.p.x-P.p.x,c.p.z-P.p.z),v=Math.max(0,1-d/300);if(v>.04)SND.play('derez',{v:v*v});
  if(duel&&by===P)SND.play('ding')}
 function kill(c,by){if(c.kind==='me'){P.streak=0;shield=false;lifeT=0}else if(c.kind==='ai'){c.streak=0;c.sh=false}c.alive=false;c.slip=0;c.slipT=0;burst(c.p,c.col);sndKill(c,by);c.g.visible=false;clearPts(c);c.geo.setDrawRange(0,0);c.t=c.isP?2:3;
- if(by&&by!=='w'&&by!==c){if(by.kind==='remote')emitDerez(by.peer,c.kind==='me'?(myName||'a rider'):c.name);else{by.score++;if(by===P)addKill(c.name);else if(by.kind==='ai'&&!duel){by.streak=(by.streak|0)+1;if(by.streak>=12&&(by.streak-12)%6===0)by.sh=true}}}
+ if(by&&by!=='w'&&by!==c){if(by.kind==='remote')emitDerez(by.peer,c.kind==='me'?(myName||'a rider'):c.name);else{by.score++;if(by===P)addKill(c.name);else if(by.kind==='ai'&&!duel){by.e=Math.min(1,(by.e||0)+KBOOST);by.streak=(by.streak|0)+1;if(by.streak>=12&&(by.streak-12)%6===0)by.sh=true}}}
  if(c.isP){say(by==='w'?'You hit a wall':by===c?'You hit your own wall':'Derezzed by '+(by.nm||by.name));try{SET.vib&&navigator.vibrate&&navigator.vibrate(45)}catch(e){}}
  if(by===P)$('k').textContent=P.score;feedPost(c,by);if(duel)duelKill(c)}
 const SPD=74,BST=124;/* cruise / boost speed in units per second */
@@ -661,6 +665,8 @@ function profileUI(){const w=document.createElement('div');w.className='prof ui'
 $('ov').insertBefore(profileUI(),$('btns'));$('lb').insertBefore(profileUI(),$('lbx'));syncProf();
 /* killstreak perks: reset on death */
 P.streak=0;AIs.forEach(c=>c.streak=0);let shield=false,invT=0,hudS='';
+const KBOOST=.4;/* every derez refills this share of the boost bar, for riders and bots alike */
+function boostFlash(){const b=$('bar');if(!b)return;b.classList.remove('bk');void b.offsetWidth;b.classList.add('bk')}
 const PERKS={3:'Longer boost',5:'Faster boost recharge',8:'Faster cruising speed',12:'Shield, blocks one light-wall hit'};
 function streakLeader(){let b=null;for(const c of C)if(c!==P&&c.alive&&(c.streak|0)>=3&&(!b||c.streak>b.streak))b=c;return b&&P.streak>=b.streak?null:b}
 let pkKey='',pkT=0;
@@ -670,10 +676,10 @@ function perksPanel(){const el=$('perks');if(!run||duel){if(el.style.display!=='
  el.style.display='flex';el.textContent='';
  [[3,'Longer boost'],[5,'Faster recharge'],[8,'Cruise speed'],[12,'Shield']].forEach(([n,t])=>{const on=s>=n,d=mkEl('div','pkc'+(on?' on':'')),b=mkEl('small','',on?(n===12?(shield?'ready':'used'):'active'):n+' kills');d.append(mkEl('span','',t),b);el.append(d)})}
 function hudStreak(){perksPanel();const s=P.streak|0,n=[3,5,8,12].filter(v=>s>=v).length,t=s?'Streak '+s+(n?' - '+n+(n===1?' perk':' perks'):'')+(shield?', shield ready':''):'';if(t!==hudS){hudS=t;$('stk').textContent=t}}
-function addKill(name){if(duel)return;P.streak++;gKills++;gDirty=true;const s=P.streak;if(s>=12&&(s-12)%6===0)shield=true;
+function addKill(name){if(duel)return;P.streak++;gKills++;gDirty=true;const s=P.streak;P.e=Math.min(1,P.e+KBOOST);boostFlash();if(s>=12&&(s-12)%6===0)shield=true;
  const pk=PERKS[s]||(s>12&&(s-12)%6===0?'Shield ready':null);
  mkN=now-mkT<=4.5?mkN+1:1;mkT=now;const md=mkN>=2?MEDAL[Math.min(mkN,6)]:'';
- say(pk?'Streak '+s+': '+pk:'Derezzed '+name+' - streak '+s);if(pk)perkBanner(pk);$('k').textContent=P.score;hudStreak();
+ say(pk?'Streak '+s+': '+pk:'Derezzed '+name+' - streak '+s+', boost +'+Math.round(KBOOST*100)+'%');if(pk)perkBanner(pk);$('k').textContent=P.score;hudStreak();
  if(md){SND.play('medal',{n:Math.min(mkN,6)});showMedal(md)}else SND.play('ding')}
 /* 1v1 duel vs Claude: smaller arena, one smarter bot, first to 5 round wins */
 let dw={me:0,bot:0},duelT=0,duelRound=null,duelOver=false;
