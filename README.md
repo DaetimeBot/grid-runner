@@ -160,6 +160,12 @@ Open it from the title screen (**Global leaderboard**) or the top-left button wh
 - **Quick chat:** Q (rebindable in Settings; touch screens get a Quick chat button instead) opens eight short phrases; 1 to 8 sends one. They travel as ordinary chat, so the relay's chat limits and word filter apply, and no server change was needed. Chat messages also float over the sender as a speech bubble for 4 seconds.
 - **Killstreak effects** (your own screen only, switched off by Rider effects in Settings): a screen-edge glow that gets stronger at streaks 3, 5, 8 and 12 and pulses on each derez, embers from a streak of 5, a shockwave on each derez and a bubble around you while the streak-12 shield is ready.
 
+## Streak effects for other riders and the phone screen fix (version 2.2)
+
+- **Streaks are visible to everyone:** a rider's streak already travelled in presence (`me[6]`, clamped to 0-10000); version 2.2 draws it. Within 260 units of you a rider on a streak of 3 or more gets a pulsing ring in the streak color, embers from a streak of 5, and a pulse when their streak grows. A new presence flag `sd` (1 while the streak-12 shield is ready) shows the shield bubble. The relay whitelists `sd` like the other presence fields (`cleanPresence` in `src/worker.js`, covered in `test/relay.mjs`). Rider effects in Settings switches it all off for you.
+- **Canvas size:** the 3D view used to be sized from `innerWidth/innerHeight` in script (an inline style), which on iPhone could leave it about two thirds of the screen high after the browser toolbar moved. The page's CSS now sets the size (`position: fixed; inset: 0`) and the script only matches the drawing buffer to the canvas's real size. It re-checks on resize, orientation change and visual viewport changes, and once a second as a fallback.
+- **Update box:** the first time a returning rider starts a new version (the last seen version is kept in `gr-ver`), a small box offers **Read patch notes** or **Not now**; the full notes stay one tap away on the version label. Brand-new riders are not interrupted. Tapping outside the patch notes, the update box, Progress or Friends closes them.
+
 ## Testing
 
 Run the site on your computer:

@@ -141,6 +141,7 @@ function cleanPresence(d) {
   if ('lv' in d) o.lv = int(d.lv, 0, 100);   /* rider level, shown on the name tag */
   if ('pg' in d) o.pg = int(d.pg, 0, 999);   /* round-trip time to the relay in ms, shown beside the rider in the leaderboard */
   if ('ts' in d) o.ts = int(d.ts, 0, 4);     /* trail style unlocked by level */
+  if ('sd' in d) o.sd = flag(d.sd);          /* streak shield ready, so other riders can show the bubble */
   if ('fc' in d) o.fc = typeof d.fc === 'string' && /^[A-HJ-NP-Z2-9]{6}$/.test(d.fc) ? d.fc : ''; /* friend code, so others can press Add friend */
   if ('an' in d) o.an = int(d.an, 0, 15); /* which AI riders are in play, one bit each; only the host's value is used */
   if ('rd' in d) o.rd = flag(d.rd);

@@ -90,6 +90,20 @@ console.log('arena', room);
   const pr = lr && lr.u[0][1];
   ok(pr && pr.lv === 0 && pr.ts === 0 && pr.fc === '' && pr.pg === 0, 'non-numbers become zero and a code with a letter that is never used (I) is blanked', pr);
 
+  /* streak and shield flag: other riders draw the streak effects from these */
+  await sleep(120);
+  b.msgs.length = 0;
+  a.send({ t: 'p', d: { me: [1, 2, 0, 70, 1, 3, 14], sd: 1 } });
+  const ls = await b.wait((m) => m.t === 'u');
+  const ps = ls && ls.u[0][1];
+  ok(ps && ps.me[6] === 14 && ps.sd === 1, 'streak count and shield-ready flag reach the other rider', ps);
+  await sleep(120);
+  b.msgs.length = 0;
+  a.send({ t: 'p', d: { me: [1, 2, 0, 70, 1, 3, 999999], sd: 'yes' } });
+  const lt = await b.wait((m) => m.t === 'u');
+  const pt = lt && lt.u[0][1];
+  ok(pt && pt.me[6] === 10000 && pt.sd === 1, 'a huge streak is clamped and the shield flag is a plain 0 or 1', pt);
+
   /* ---- events ---- */
   b.msgs.length = 0;
   a.send({ t: 'e', k: 'derez', d: { to: b.id, n: 'Alice' } });
