@@ -166,6 +166,8 @@ Open it from the title screen (**Global leaderboard**) or the top-left button wh
 - **Canvas size:** the 3D view used to be sized from `innerWidth/innerHeight` in script (an inline style), which on iPhone could leave it about two thirds of the screen high after the browser toolbar moved. The page's CSS now sets the size (`position: fixed; inset: 0`) and the script only matches the drawing buffer to the canvas's real size. It re-checks on resize, orientation change and visual viewport changes, and once a second as a fallback.
 - **Update box:** the first time a returning rider starts a new version (the last seen version is kept in `gr-ver`), a small box offers **Read patch notes** or **Not now**; the full notes stay one tap away on the version label. Brand-new riders are not interrupted. Tapping outside the patch notes, the update box, Progress or Friends closes them.
 
+- **Menu cleanup (2.2.1):** the Private match button is gone from the main menu while the game is young. The lobby code is untouched: a shared link (`?m=CODE`) and a friend's invite still open it.
+
 ## Testing
 
 Run the site on your computer:

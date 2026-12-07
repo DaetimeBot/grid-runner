@@ -300,9 +300,9 @@ body.paused #hb{z-index:5}body.paused #hb button:not(#pzb):not(#mutb):not(#micb)
 <div id="tag">Neon light-wall arena</div>
 <p id="intro">Ride the open grid and trap rivals behind your solid light wall. First to 30 derezzes wins the round, and walls and towers end your run too. Ride close beside a rival's wall to slipstream for a speed boost. Anyone who opens this page joins your arena, on PC or phone. Want a quieter fight? Duel Claude one on one, or start a private match with friends.</p>
 <div id="how"></div>
-<div id="btns"><button id="go">Start riding</button><button id="duel">1v1 duel vs Claude</button><button id="pf">Private match</button><button id="glm">Global leaderboard</button><button id="prgm">Progress</button><button id="msb">Missions</button><button id="frm" class="frb">Friends</button><button id="stgm">Settings</button></div><div id="mst"></div><button id="ver" type="button" aria-label="Game version and what is new"></button><button id="mutm" class="ui mutbtn"></button></div>
+<div id="btns"><button id="go">Start riding</button><button id="duel">1v1 duel vs Claude</button><button id="glm">Global leaderboard</button><button id="prgm">Progress</button><button id="msb">Missions</button><button id="frm" class="frb">Friends</button><button id="stgm">Settings</button></div><div id="mst"></div><button id="ver" type="button" aria-label="Game version and what is new"></button><button id="mutm" class="ui mutbtn"></button></div>
 <script src="/vendor/three.min.js"></script>
-<script>window.GR_BUILD='6eb4dac462';
+<script>window.GR_BUILD='58f59c65fb';
 (function(){/* Name and chat filter, shared by the game page and the relay server.
    It is a baseline, not a guarantee: it normalises look-alike letters and spacing tricks and blocks common slurs and profanity.
    Add or remove entries in the two lists below. After editing, run `npm run build`, then commit and push. */
@@ -1898,7 +1898,7 @@ let room=null,myPeer=null,isHost=true,lastSend=0,lastPs=[],duel=false;
 /* who is on the grid: join banners, and which AI riders are in play (a 4-bit mask the host controls) */
 let hostId=null,aiM=15,aiSeen=false,annGrace=0,pzKey='';const annT=new Map();
 /* ===== levels, XP and rewards (cosmetic only): the tables and state the rest of the game reads ===== */
-const VER='2.2.0',MAXLV=100,MAXXP=2e6;
+const VER='2.2.1',MAXLV=100,MAXXP=2e6;
 function NEEDXP(l){return 120+30*l}/* XP from level l to level l+1 */
 function lvInfo(xp){let l=1,x=Math.max(0,Math.floor(xp));while(l<MAXLV&&x>=NEEDXP(l)){x-=NEEDXP(l);l++}return{lv:l,into:l>=MAXLV?0:x,need:l>=MAXLV?0:NEEDXP(l)}}
 function lvOf(xp){return lvInfo(xp).lv}
@@ -2435,6 +2435,8 @@ function applyPing(){document.body.classList.toggle('nopng',!SET.png)}
 /* ===== version box ===== */
 function verText(){const b=window.GR_BUILD?String(window.GR_BUILD).slice(0,7):'';return'v'+VER+(b?' · '+b:(LIVE?'':' · Claude'))}
 const CHANGES=[
+ ['2.2.1','Menu cleanup',[
+  'Private match is no longer on the main menu. Invites from friends and shared match links still work.']],
  ['2.2.0','Streak effects for everyone',[
   'Other riders can now see your killstreak: a pulsing ring in your streak color, embers from a streak of 5, a pulse each time your streak grows, and your shield bubble while it is ready. You see the same on them. Rider effects in Settings turns it all off.',
   'Phone fix: the 3D view now always fills the whole screen. It used to stop about a third short on some iPhones, leaving a black band at the bottom.']],
@@ -2543,7 +2545,7 @@ function renderLobby(){const L=$('lobby');if(!L||L.style.display!=='block')retur
   c.append(code,cp);
   if(LIVE){const url=location.origin+location.pathname+'?m='+lob.code,lk=btn('Copy link',()=>{try{navigator.clipboard.writeText(url)}catch(e){}lk.textContent='Copied';setTimeout(()=>{lk.textContent='Copy link'},1500)},'lbtn sm');c.append(lk);
    if(navigator.share)c.append(btn('Share',()=>{navigator.share({title:'Grid Runner',text:'Join my Grid Runner match',url}).catch(()=>{})},'lbtn sm'))}
-  L.append(c,mkEl('p','',LIVE?'Friends can open the link, or choose Private match, enter the code and press Join.':'Friends open this page, choose Private match, enter the code and press Join.'));
+  L.append(c,mkEl('p','',LIVE?'Friends can open the link to join.':'Friends can join from their friends list or with the code.'));
   L.append(mkEl('h2','sub','Riders in this match'));
   const list=mkEl('div');
   lob.members.forEach(p=>{const pr=p.presence||{},own=clean(pr.nm),d=mkEl('div','row'+(p.isMe?' me':''));
@@ -2663,7 +2665,6 @@ function bubShow(c,t){if(!SET.nt||!c.g)return;let sp=c.bub;
 function showInvite(code,from){SND.play('chat');const b=$('inv');b.textContent='';b.append(mkEl('span','',nmOf(from)+' invited you to a private match'));
  b.append(btn(run?'Reload to join':'Join',()=>{if(run){sv('gr-join',code);location.reload();return}b.style.display='none';$('lobby').style.display='block';enterLobby(code,false)},'lbtn go'),btn('Dismiss',()=>{b.style.display='none'}));
  b.style.display='flex';need([from]);clearTimeout(invTm);invTm=setTimeout(()=>{b.style.display='none'},30000)}
-$('pf').onclick=()=>{const L=$('lobby');L.style.display=L.style.display==='block'?'none':'block';renderLobby()};
 /* settings panel */
 function applyGfx(){R.setPixelRatio(prFor());rs();fpsEl.style.display=GFX.fps?'block':'none';if(!GFX.fps)fpsEl.textContent=''}
 function rangeRow(l,aria,min,max,step,val,fmt,fn,done){const d=mkEl('div','sr'),v=mkEl('span','sv',fmt(val)),i=document.createElement('input');i.type='range';i.min=min;i.max=max;i.step=step;i.value=val;i.setAttribute('aria-label',aria);
