@@ -352,6 +352,14 @@ How it works (all in `game/grid-runner.html`, search for "credits (2.14)"):
 - Because balances live on the rider's own device, a modified client could give itself credits. They have no cash value and cannot be moved to another rider, so that only affects that rider's own screen. Do not use credits for anything that has real value.
 - **Tests:** `node test/credits.cjs` (pledging rules, the host's snapshot, counted and uncounted pledges, payout, refunds, leaving, cashing in, saved data), the pool lines in `node test/tournament.cjs` (five riders pledge, lock at Start, Bob wins 200 and cashes the prize in), and the credit keys in `test/relay.mjs`.
 
+## Double XP week and tournament XP (version 2.14.1)
+
+**Double XP week.** Every XP gain is doubled for early testers until the end of December 21 (Alaska time). The main menu shows a large glowing "DOUBLE XP WEEK" banner with a countdown, and the XP pop-ups say `(2x)`. The end is one line in `game/grid-runner.html`: `const DXP_END=Date.UTC(2026,11,22,9,0,0)` (a UTC time; 9:00 UTC is midnight in Alaska). Change that line to end it sooner or extend it; once the time has passed, the banner removes itself and XP goes back to normal, with no other change needed. It uses each rider's own device clock, so a rider who sets their clock back could keep the doubling; XP has no value outside the game, so this is not guarded. The banner is kept compact on short screens so that the Start button stays on screen (`test/xpweek.cjs` checks eight screen sizes).
+
+**Tournament XP.** A tournament win pays 3x a round win with 2 riders, 4x with 3 or 4 riders, and 5x with 5 or more (`tnWinXp`; a round win is 150 XP). Every rider who survives a cut and moves on to the next match gets 2x a round win, or 3x with 5 or more riders (`tnAdvXp`). Both are paid once per result (the last paid result is kept in `gr-txp`, so a reload on the results screen does not pay twice), and both are doubled during Double XP week.
+
+- **Tests:** `node test/xpweek.cjs` (the banner, the countdown, doubling, the end time, the XP table, no double payment, the help text, the Start button on eight screen sizes, and everything back to normal after the week) and the XP lines in `node test/tournament.cjs`.
+
 ## Latency (version 2.11)
 
 Version 2.11.1 also made other riders' bikes and walls catch up with the network faster (`RGK` in `netStep`, 30 instead of 14, so the glide is about 0.033 s instead of 0.07 s). In the lag compensation test a rider's wall is drawn about 55 ms sooner, which narrows the window where a cut-off looks like a hit on your screen but the other rider passed first and lives. `lagOf` was not changed: with the faster glide the benefit of the doubt it gives the other rider is about 0.04 s again, as designed.

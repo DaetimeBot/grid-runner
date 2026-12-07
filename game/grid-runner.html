@@ -183,7 +183,7 @@ body.mmr #mm{left:auto;right:14px}body.mmr{--mml:-12px}body.mmr #fps{bottom:calc
 #bst2{position:fixed;left:calc(var(--mmo) + 30px);bottom:calc(env(safe-area-inset-bottom,0px) + 34px);width:var(--bsz);height:var(--bsz);border-radius:50%;border:2px solid var(--or);background:rgba(255,122,24,.12);color:var(--or);font:800 13px Orbitron,sans-serif;display:none}
 @media (pointer:coarse){body.lb2 #bst2{display:block}}
 #ov{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:18px;background:rgba(2,6,13,.82);text-align:center;padding:24px;overflow-y:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch}
-#ov>:first-child{margin-top:auto}#ov>:last-child{margin-bottom:auto}
+#ov>:first-child{margin-top:auto}#ov.dx{gap:12px}#dxp{display:flex;flex-direction:column;align-items:center;gap:2px;max-width:min(92vw,600px);box-sizing:border-box;padding:7px 22px 8px;border:2px solid #ffd23f;border-radius:10px;background:linear-gradient(90deg,rgba(255,122,24,.24),rgba(255,45,149,.24));box-shadow:0 0 34px rgba(255,210,63,.55);animation:dxpg 2.2s ease-in-out infinite}#dxp b{font:900 clamp(24px,5.4vw,40px) Orbitron,sans-serif;letter-spacing:.08em;line-height:1.1;background:linear-gradient(90deg,#ffd23f,#fff,#ff6bd6,#7ff0ff,#ffd23f);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:godsh 1.6s linear infinite;filter:drop-shadow(0 0 12px rgba(255,210,63,.8))}#dxp small{font-size:12px;color:#fff;font-weight:600;line-height:1.4;text-align:center}#dxp i{font-style:normal;color:#ffd23f;font-weight:800;white-space:nowrap}@keyframes dxpg{50%{box-shadow:0 0 54px rgba(255,45,149,.7);border-color:#ff6bd6}}@media (prefers-reduced-motion:reduce){#dxp,#dxp b{animation:none}}@media (max-height:760px){#dxp{padding:4px 16px 5px;border-width:1px}#dxp b{font-size:clamp(20px,5vw,26px)}#dxp small{font-size:11px;line-height:1.3}}@media (max-height:520px){#dxp{padding:4px 14px}#dxp small{display:none}#dxp b{font-size:20px}}#ov>:last-child{margin-bottom:auto}
 #btns{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
 #ov h1{margin:0;font-size:clamp(40px,10vw,84px);font-weight:800;letter-spacing:.04em;text-shadow:0 0 24px var(--cy),0 0 60px var(--dim)}
 #ov p{margin:0;max-width:44ch;line-height:1.6;color:#8fdcf0;font-weight:500;font-size:15px}
@@ -347,7 +347,7 @@ body.paused #hb{z-index:5}body.paused #hb button:not(#pzb):not(#mutb):not(#micb)
 <div id="qc" class="ui" role="dialog" aria-label="Quick chat phrases"></div><form id="chf" class="ui" autocomplete="off"><input id="chi" maxlength="100" placeholder="Message the other riders" aria-label="Chat message" enterkeyhint="send"><button type="submit" class="chs">Send</button><button type="button" id="cht"></button><div id="chq"></div></form>
 <div id="glb" class="ui"><h2>Global leaderboard</h2><p>Human riders only. Kills are career derezzes. Game time is your longest single life.</p><div class="tabs" role="group" aria-label="Leaderboard type"><button type="button" data-t="kills" class="on" aria-pressed="true">Kills</button><button type="button" data-t="life" aria-pressed="false">Game time</button></div><div id="glr"></div><button id="glx">Close</button></div>
 <button id="itm" type="button" aria-label="Use item"><span id="itmi"></span><b id="itmn"></b><small id="itmk"></small></button><button id="bst">BOOST</button><button id="bst2" aria-label="Boost">BOOST</button>
-<div id="ov"><h1>Grid Runner</h1>
+<div id="ov" class="dx"><div id="dxp" role="status"><b>DOUBLE XP WEEK</b><small>All early beta testers earn 2x XP on everything. <i id="dxpt"></i></small></div><h1>Grid Runner</h1>
 <div id="tag">Neon light-wall arena</div>
 <p id="intro">Ride the open grid and trap rivals behind your solid light wall. First to 30 derezzes wins the round, and walls and towers end your run too. Ride close beside a rival's wall to slipstream for a speed boost. Anyone who opens this page joins your arena, on PC or phone. Want a quieter fight? Duel Claude one on one, or start a private match with friends.</p>
 <div id="how"></div>
@@ -742,7 +742,7 @@ let room=null,myPeer=null,isHost=true,lastSend=0,lastPs=[],duel=false;
 /* who is on the grid: join banners, and which AI riders are in play (a 4-bit mask the host controls) */
 let hostId=null,aiM=15,aiSeen=false,annGrace=0,pzKey='';const annT=new Map();
 /* ===== levels, XP and rewards (cosmetic only): the tables and state the rest of the game reads ===== */
-const VER='2.14.0',MAXLV=100,MAXXP=2e6;
+const VER='2.14.1',MAXLV=100,MAXXP=2e6;
 function NEEDXP(l){return 120+30*l}/* XP from level l to level l+1 */
 function lvInfo(xp){let l=1,x=Math.max(0,Math.floor(xp));while(l<MAXLV&&x>=NEEDXP(l)){x-=NEEDXP(l);l++}return{lv:l,into:l>=MAXLV?0:x,need:l>=MAXLV?0:NEEDXP(l)}}
 function lvOf(xp){return lvInfo(xp).lv}
@@ -1390,9 +1390,13 @@ function progDoc(v){if(LIVE)return;const dx=Math.max(0,Math.floor(+v.xp||0));
  if(!PROGL.d&&dx===0&&PROG.xp===0){PROG.xp=Math.min(SEEDMAX,Math.floor(gKills*SEEDK));PROG.seedAmt=PROG.xp}
  PROGL.d=1;if(dx>PROG.xp)PROG.xp=Math.min(MAXXP,dx);PROG.lv=lvOf(PROG.xp);refreshSw();progUI();gDirty=true}
 /* XP: derezzes, surviving and wins */
-function xpAdd(n,why){n=Math.round(n);if(!(n>0))return;const o=PROG.lv;PROG.xp=Math.min(MAXXP,PROG.xp+n);PROG.lv=lvOf(PROG.xp);if(!LIVE)gDirty=true;if(why)xpFlash(n,why);progUI();if(PROG.lv>o)levelUp(o,PROG.lv)}
+function xpAdd(n,why){n=Math.round(n*(dxpOn()?2:1));if(!(n>0))return;const o=PROG.lv;PROG.xp=Math.min(MAXXP,PROG.xp+n);PROG.lv=lvOf(PROG.xp);if(!LIVE)gDirty=true;if(why)xpFlash(n,why);progUI();if(PROG.lv>o)levelUp(o,PROG.lv)}
+/* double XP week (2.14.1): every XP gain is doubled until DXP_END (the end of December 21 in Alaska), and the main menu says so */
+const DXP_END=Date.UTC(2026,11,22,9,0,0),dxpOn=()=>Date.now()<DXP_END&&!window.GR_NODXP;
+function dxpUi(){const e=$('dxp');if(!e)return;if(!dxpOn()){e.remove();const o=$('ov');if(o)o.classList.remove('dx');return}const ms=DXP_END-Date.now(),d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5),m=Math.floor(ms%36e5/6e4);$('dxpt').textContent='Ends in '+(d?d+(d===1?' day ':' days '):'')+(d||h?h+' h ':'')+m+' min'}
+setTimeout(dxpUi,0);setInterval(dxpUi,30000);
 function xpTick(dt){if(lifeT>XPV.lifeCap)return;progAcc+=dt*XPV.sec;if(progAcc>=1){const n=Math.floor(progAcc);progAcc-=n;xpAdd(n,'')}}
-function xpFlash(n,why){const e=$('lvl');if(!e)return;e.textContent='+'+n+' XP '+why;e.classList.add('g');clearTimeout(xpFT);xpFT=setTimeout(()=>{e.classList.remove('g');progUI()},1400)}
+function xpFlash(n,why){const e=$('lvl');if(!e)return;e.textContent='+'+n+' XP'+(dxpOn()?' (2x) ':' ')+why;e.classList.add('g');clearTimeout(xpFT);xpFT=setTimeout(()=>{e.classList.remove('g');progUI()},1400)}
 function xpbShow(on){const e=$('xpb');if(e)e.style.display=on?'block':'none'}
 function levelUp(o,n){const un=[];for(let l=o+1;l<=n;l++){XCOL.forEach(x=>{if(x[0]===l)un.push(x[2]+' color')});STY.forEach(s=>{if(s[1]===l&&l>1)un.push(s[0]+' trail')});GLOW.forEach(s=>{if(s[1]===l&&l>1)un.push(s[0]+' glow')});DBR.forEach(s=>{if(s[1]===l&&l>1)un.push(s[0]+' derez burst')});TIER.forEach((t,k)=>{if(t[0]===l)un.push(t[1]+' tier: '+TIERFX[k])});RANK.forEach(r=>{if(r[0]===l&&l>1)un.push('Title: '+r[1])})}
  refreshSw();if($('prg').style.display==='block')prgRender();frSoon(500);
@@ -1516,7 +1520,7 @@ function prgRender(){const L=$('prg');if(L.style.display!=='block')return;const 
  const bar=mkEl('div','xpbar'),f=mkEl('i');f.id='prgf';bar.append(f);L.append(bar);const xt=mkEl('p','');xt.id='prgx';xt.style.marginTop='6px';L.append(xt);
  const nx=rewardMap().find(r=>r[0]>PROG.lv);if(nx)L.append(mkEl('p','nx','Next reward, level '+nx[0]+': '+nx[1].join(', ')));
  const tk=tix(PROG.lv);L.append(mkEl('p','',tk>=0?TIER[tk][1]+' tier: '+TIERFX[tk]+'. Rider effects can be switched off in Settings.':'Tier effects start at level '+TIER[0][0]+': a glow around your rider that gets stronger with every tier, up to God Tier at level 100.'));
- L.append(mkEl('h2','sub','Earn XP'),mkEl('p','','Derez a rider +'+XPV.human+', a bot +'+XPV.bot+', and a streak adds up to +'+XPV.sMax+' more. Staying alive earns about +20 a minute for the first 5 minutes of a ride. Win a round +'+XPV.round+'. Win a duel against Claude +'+XPV.duel+'.'));
+ L.append(mkEl('h2','sub','Earn XP'),mkEl('p','','Derez a rider +'+XPV.human+', a bot +'+XPV.bot+', and a streak adds up to +'+XPV.sMax+' more. Staying alive earns about +20 a minute for the first 5 minutes of a ride. Win a round +'+XPV.round+'. Win a duel against Claude +'+XPV.duel+'. Win a tournament for 3x to 5x a round win (more riders, more XP), and every rider who moves on to the next match gets 2x to 3x.'+(dxpOn()?' Double XP week doubles all of it until the end of December 21.':'')));
  L.append(mkEl('h2','sub','Trail style'));const ts=mkEl('div','lrow');
  STY.forEach(([n,l],k)=>{const ok=PROG.lv>=l,b=btn(ok?n:n+' (Lv '+l+')',()=>{PROG.sty=k;setSty(P,k);prgRender()},'lbtn sm'+(PROG.sty===k?' go':''));b.disabled=!ok;b.setAttribute('aria-pressed',PROG.sty===k);ts.append(b)});L.append(ts);
  L.append(mkEl('h2','sub','Bike glow'),mkEl('p','','Glows and sparks around your rider that everyone in the match can see. They unlock as you level up. Rider effects in Settings turns them off.'));
@@ -1656,6 +1660,10 @@ function applyPing(){document.body.classList.toggle('nopng',!SET.png)}
 /* ===== version box ===== */
 function verText(){const b=window.GR_BUILD?String(window.GR_BUILD).slice(0,7):'';return'v'+VER+(b?' · '+b:(LIVE?'':' · Claude'))}
 const CHANGES=[
+ ['2.14.1','Double XP week',[
+  'Double XP week: all XP is doubled for early beta testers until the end of December 21. A big banner on the main menu counts down the time left.',
+  'Winning a tournament now pays 3x a round win with 2 riders, 4x with 3 or 4, and 5x with 5 or more.',
+  'Every rider who survives a cut and moves on to the next match gets a bonus: 2x a round win in a small tournament, 3x with 5 or more riders.']],
  ['2.14.0','Credits and the prize pool',[
   'Credits: play money with no cash value. You can only earn them two ways: win a tournament (the winner takes the whole prize pool) or cash in a prize from your Winnings list. Your balance is at the top of the Winnings tab.',
   'Prize pool: before the host presses Start, every rider in the tournament lobby, and the host, can put credits into the pool. The winner takes it all. You can take your credits back until the host starts the tournament.',
@@ -1952,10 +1960,13 @@ function tnMatchStart(t){const inf=tnInfo(t.r.length,t.m,t.k3),mi=inf.i,M=inf.M,
  const lp=$('lb').querySelector('p');if(LB0===null)LB0=lp.textContent;lp.textContent='Tournament, match '+mi+' of '+M+'. First to '+WIN+' derezzes. '+(o?(o===1?'The rider in last place at the end is out.':'The bottom '+o+' riders at the end are out.'):'Winner takes all.');
  if(tnIn(myUid())){spawn(P,true);invT=Math.max(invT,now+3);banner('Match '+mi+' of '+M+', first to '+WIN);say(tip)}
  else{clearTrail(P);P.alive=false;P.g.visible=false;P.t=1e9;say('You are watching match '+mi+' of '+M)}}
+/* tournament XP (2.14.1): a win is worth 3x a round win with 2 riders, 4x with 3 or 4, 5x with 5 or more; every rider who survives a cut gets 2x (3x with 5 or more). Paid once per result, even after a reload. */
+const tnWinXp=n=>XPV.round*(n>=5?5:n>=3?4:3),tnAdvXp=n=>XPV.round*(n>=5?3:2);
+function tnXp(t,kind,n,why){const key=(lob.code||'')+':'+t.seq+':'+kind;if(ld('gr-txp')===key)return;sv('gr-txp',key);xpAdd(n,why)}
 function tnEnd(t){tnHold=true;itemReset();specOn=false;specKey='';P.alive=false;P.g.visible=false;P.t=1e9;clearTrail(P);showLB(false);hudS='';
  const u=myUid(),fin=t.st===3,top=t.z[0]&&t.z[0][0],last=t.z.length?t.z[t.z.length-1][0]:'';
  SND.play(fin?(t.w===u?'win':'lose'):(u===top?'win':t.e.includes(u)?'lose':'ding'));
- if(fin&&t.w===u)xpAdd(XPV.round*3,'tournament win');
+ if(fin&&t.w===u)tnXp(t,'w',tnWinXp(t.r.length),'tournament win');else if(!fin&&t.r.includes(u)&&!t.e.includes(u))tnXp(t,'a',tnAdvXp(t.r.length),'advanced');
  if(fin){tnWin(t);crFinal(t)}
  if(fin){const f=$('flash');if(f){f.style.setProperty('--fc','#ffd23f');f.className='';void f.offsetWidth;f.className='show god'}}
  tnPanel(true)}

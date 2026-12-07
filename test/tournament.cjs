@@ -122,12 +122,15 @@ const wf=async(page,fn,arg,ms=15000)=>{try{await page.waitForFunction(fn,arg,{ti
  ok(await A.page.evaluate(()=>TS.st===1),'nobody at 30 yet: the match goes on');
  /* the live leaderboard */
  ok(await A.page.evaluate(()=>{const r=rows();return r.length===5&&r[0].k===12&&r[4].k===2}),'the leaderboard ranks the five by derezzes');
+ const xpA=await all(()=>PROG.xp);
  await B.page.evaluate(()=>{P.score=30});
  ok((await Promise.all(pg.map(p=>wf(p,()=>tnHold&&TN.st===2,null,12000)))).every(Boolean),'Bob reaching 30 ends match 1 on every screen');
  await sleep(500);
  const R1=await all(()=>({me:myUid(),e:TN.e.slice(),z:TN.z.map(x=>x[0]+':'+x[1]),m:TN.m,panel:$('tnp').style.display==='block'?$('tnp').innerText:'',alive:P.alive,hold:tnHold,spb:getComputedStyle($('spb')).display,t:P.t}));
  console.log(JSON.stringify(R1[0]).slice(0,400));
  ok(R1.every(x=>JSON.stringify(x.e)==='["uD"]'),'Dan (fewest derezzes) is the one out',R1.map(x=>x.e));
+ {const xpB=await all(()=>PROG.xp),g=xpB.map((v,i)=>v-xpA[i]);
+  ok([0,1,2,4].every(i=>g[i]>=900)&&g[3]<900,'everyone who moves on to match 2 gets the advance bonus (3x a round win with 5 riders, doubled in Double XP week: 900); Dan, who is out, does not',g)}
  ok(R1.every(x=>x.z.join()==='uB:30,uE:9,uA:7,uC:5,uD:2'),'results are ranked and the same everywhere',R1[0].z);
  ok(R1.every(x=>/Match 1 of 3 is over/.test(x.panel)&&/Dan( \(you\))? - out/.test(x.panel)&&/Dan is out\. 4 riders are left/.test(x.panel)),'every screen shows the results panel with Dan marked out',R1[2].panel.slice(0,300));
  ok(R1.every(x=>/Next: match 2 of 3, smaller arena, first to 15\. The bottom 2 are out/.test(x.panel)),'and a preview of match 2: with 4 left the bottom two go');
@@ -194,6 +197,7 @@ const wf=async(page,fn,arg,ms=15000)=>{try{await page.waitForFunction(fn,arg,{ti
   const pay=await B.page.evaluate(()=>{const t=TN;const b=CR.b;crFinal(t);return[b,CR.b]});
   ok(pay[0]===pay[1],'the pool is never paid out twice for the same tournament',pay)}
  ok(/god/.test(F[1].fl)&&F[1].xp>xp0,'the champion gets the gold flash and bonus XP',[F[1].fl,xp0,F[1].xp]);
+ ok(F[1].xp-xp0>=1500,'the champion of a 5 rider tournament gets 5x a round win, doubled in Double XP week (1500)',F[1].xp-xp0);
  await shot(B.page,'tn_champ.png');
  /* the host leaving after the end does not throw the others out of the champion screen */
  await A.page.evaluate(()=>toMenu());peers.delete('pA');pushList();await sleep(7500);
