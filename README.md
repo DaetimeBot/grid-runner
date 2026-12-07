@@ -245,6 +245,28 @@ How it works (all in `game/grid-runner.html`, search for "glows and derez bursts
 - The choice is saved with the rider name (`gf`, `bf` next to the trail style). A saved choice above your level is dropped when it loads, so levels cannot be skipped by editing the save.
 - **Tests:** `node test/glows.cjs` (tables and unlock levels, every glow and burst, switching and cleanup, Rider effects off, dead, menu and far riders, the saved choice, the Progress panel on desktop and two phone sizes, and two real pages where one rider's glow and burst show on the other's screen) and the new presence checks in `test/relay.mjs`.
 
+## Item boxes (version 2.8)
+
+Mario Kart style pick-ups. 24 rainbow boxes (eight clusters of three, around the middle ring of the arena, never inside a tower) sit at the same spots on every screen. Drive through one and an item rolls for about a second. Riders who are behind in kills tend to get the strong ones; riders in front get Shield and Mine.
+
+| Item | What it does |
+| --- | --- |
+| **Turbo** | 2.5 s of boost that does not use energy (energy is refilled too) |
+| **Shield** | blocks the next light-wall hit, the same bubble as the streak shield |
+| **Phase** | 3 s where light walls cannot touch you (towers and the arena edge still can) |
+| **Mine** | lobbed 26 units ahead, stays 30 s, derezzes whoever rides over it (you get the kill); at most three at once |
+| **Pulse** | a shock wave: riders within 75 units are slowed to about half speed for 2 s and lose half their energy; a Shield soaks it |
+
+Use the item with **F** (changeable in Settings) or tap the item button on a phone. A taken box is gone for everybody for 10 seconds.
+
+How it works (all in `game/grid-runner.html`, search for "item boxes"):
+
+- Nothing is decided by a server. Box spots come from an integer hash of the arena size, so every screen computes the same ones. A pick-up is announced in the rider's normal updates as a counter plus the box number (`ib`); every other screen hides that box. Mines (`mn`, a counter and up to three x,z pairs), the last Pulse (`pu`, a counter and its centre) and the Phase bubble (`ph`) travel the same way. The relay only checks and clamps them (`src/worker.js`).
+- Like walls, every hit is decided on the screen of the rider it hits: you derez yourself on someone else's mine (the kill goes to the owner through the normal derez message), and you slow yourself when a Pulse goes off near you. A mine hit is swept along your last step, so a low frame rate cannot skip over one. The owner removes a mine when a rider reaches it or is derezzed on it.
+- The first update from a rider only sets the counters, so joining a game never replays old pick-ups or Pulses.
+- Bots take part only in games you host: your own mines and Pulses affect the bots you run. Items are chosen on your own screen, so a modified client could give itself items. That is accepted for a friendly game, the same as the leaderboard.
+- **Tests:** `node test/items.cjs` (layout and determinism, roll weights, pick-up and respawn, every item, receiving Pulses and mines, the shared counters, the item slot on desktop and phone sizes, mine and Pulse against bots, and two real pages), plus the presence checks in `test/relay.mjs`.
+
 ## Testing
 
 Run the site on your computer:
@@ -264,7 +286,7 @@ Discord feed tests (`test/discord.mjs`) start their own stand-in for Discord on 
 
 Leaderboard tests need short limits: start the site with `npx wrangler dev --port 8799 --var LB_MIN_MS:300 --var LB_CACHE_MS:0`, then `BASE=http://localhost:8799 node test/board.mjs`.
 
-Lightning and spectating tests (`node test/arcs-spectate.cjs`) and glow and burst tests (`node test/glows.cjs`) need only Playwright too. Lag compensation tests (`node test/lagcomp.cjs` and `DELAY=100 node test/lagcomp-net.cjs`, both on `game/grid-runner.html` and need only Playwright) are described above.
+Lightning and spectating tests (`node test/arcs-spectate.cjs`), glow and burst tests (`node test/glows.cjs`) and item box tests (`node test/items.cjs`) need only Playwright too. Lag compensation tests (`node test/lagcomp.cjs` and `DELAY=100 node test/lagcomp-net.cjs`, both on `game/grid-runner.html` and need only Playwright) are described above.
 
 Browser tests need Playwright (the voice test also needs Chromium's fake microphone, see the header of `test/voice.cjs`): `npm i -D playwright && npx playwright install chromium`, then `SITE=http://localhost:8787 node test/e2e.cjs` (three riders, reconnect, full arena, private match), `node test/pwa.cjs` (offline start, install button), `node test/mute.cjs`, `SITE=http://localhost:8787 node test/voice.cjs` and `node test/voice-group.cjs` (riders talking over fake microphones: volume by distance, left/right, mute, microphone switch, blocked microphone, dropped line).
 

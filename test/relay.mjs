@@ -110,6 +110,32 @@ console.log('arena', room);
   const gu = gt && gt.u[0][1];
   ok(gu && gu.gf === 0 && gu.bf === 0, 'non-numbers become zero', gu);
 
+  /* item boxes (2.8): pick-up counter, mines, Pulse and Phase travel with presence and are clamped */
+  await sleep(120);
+  b.msgs.length = 0;
+  a.send({ t: 'p', d: { me: [1, 2, 0, 70, 1, 0, 0], ib: [12, 7], mn: [3, 10.5, -20, 30, 40], pu: [4, 55, -66], ph: 1 } });
+  const ip = await b.wait((m) => m.t === 'u');
+  const iq = ip && ip.u[0][1];
+  ok(iq && JSON.stringify(iq.ib) === '[12,7]' && JSON.stringify(iq.mn) === '[3,10.5,-20,30,40]' && JSON.stringify(iq.pu) === '[4,55,-66]' && iq.ph === 1, 'box pick-up, mines, Pulse and Phase reach the other rider', iq);
+  await sleep(120);
+  b.msgs.length = 0;
+  a.send({ t: 'p', d: { me: [1, 2, 0, 70, 1, 0, 0], ib: [5000, 999], mn: [-4, 99999, -99999], pu: [-1, 1e9, -1e9], ph: 7 } });
+  const ir = await b.wait((m) => m.t === 'u');
+  const is = ir && ir.u[0][1];
+  ok(is && JSON.stringify(is.ib) === '[999,63]' && JSON.stringify(is.mn) === '[0,1500,-1500]' && JSON.stringify(is.pu) === '[0,1500,-1500]' && is.ph === 1, 'out-of-range values are clamped', is);
+  await sleep(120);
+  b.msgs.length = 0;
+  a.send({ t: 'p', d: { me: [1, 2, 0, 70, 1, 0, 0], ib: [1, 2, 3], mn: [1, 2], pu: [1, 2], ph: 0 } });
+  const it = await b.wait((m) => m.t === 'u');
+  const iu = it && it.u[0][1];
+  ok(iu && iu.ib === 0 && iu.mn === 0 && iu.pu === 0 && iu.ph === 0, 'lists of the wrong length become zero', iu);
+  await sleep(120);
+  b.msgs.length = 0;
+  a.send({ t: 'p', d: { me: [1, 2, 0, 70, 1, 0, 0], mn: [1, 1, 1, 1, 1, 1, 1, 1, 1], ib: 'x', pu: { a: 1 } } });
+  const iv = await b.wait((m) => m.t === 'u');
+  const iw = iv && iv.u[0][1];
+  ok(iw && iw.mn === 0 && iw.ib === 0 && iw.pu === 0, 'more than three mines, and non-lists, become zero', iw);
+
   /* streak and shield flag: other riders draw the streak effects from these */
   await sleep(120);
   b.msgs.length = 0;

@@ -196,6 +196,15 @@ function cleanPresence(d) {
   if ('ts' in d) o.ts = int(d.ts, 0, 4);     /* trail style unlocked by level */
   if ('gf' in d) o.gf = int(d.gf, 0, 15);    /* bike glow unlocked by level */
   if ('bf' in d) o.bf = int(d.bf, 0, 15);    /* derez burst unlocked by level */
+  /* item boxes: ib = [pickup counter, box number] so every screen hides the box that was taken; mn = [counter, x, z, ...] the rider's mines (up to 3);
+     pu = [counter, x, z] the last Pulse; ph = Phase bubble on. Each rider decides for itself whether any of them hit it, like walls. */
+  if ('ib' in d) o.ib = Array.isArray(d.ib) && d.ib.length === 2 ? [int(d.ib[0], 0, 999), int(d.ib[1], 0, 63)] : 0;
+  if ('mn' in d) {
+    const a = d.mn;
+    o.mn = Array.isArray(a) && a.length % 2 === 1 && a.length <= 7 ? a.map((v, i) => (i === 0 ? int(v, 0, 999) : num(v, -1500, 1500))) : 0;
+  }
+  if ('pu' in d) o.pu = Array.isArray(d.pu) && d.pu.length === 3 ? [int(d.pu[0], 0, 999), num(d.pu[1], -1500, 1500), num(d.pu[2], -1500, 1500)] : 0;
+  if ('ph' in d) o.ph = flag(d.ph);
   if ('sd' in d) o.sd = flag(d.sd);          /* streak shield ready, so other riders can show the bubble */
   if ('fc' in d) o.fc = typeof d.fc === 'string' && /^[A-HJ-NP-Z2-9]{6}$/.test(d.fc) ? d.fc : ''; /* friend code, so others can press Add friend */
   if ('an' in d) o.an = int(d.an, 0, 15); /* which AI riders are in play, one bit each; only the host's value is used */
