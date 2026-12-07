@@ -149,7 +149,7 @@ Open it from the title screen (**Global leaderboard**) or the top-left button wh
 - **Friends:** every name has a 6 character friend code (and an Add friend button next to riders in the Tab leaderboard and pause menu). Requests have to be accepted. Only accepted friends see whether you are online and which arena or private match you are in (switchable to hidden), and **Join** takes you there. A declined request stays quiet for the sender.
 - **Ping:** the round trip to the relay is measured every 2.5 seconds and shown on screen, on the title screen and next to every rider in the Tab leaderboard and the pause menu (green up to 60 ms, yellow to 110, orange to 180, red above). Each rider's ping travels in presence (`pg`, in steps of 5 ms). The screen display can be switched off in Settings.
 - **Honor system:** XP is reported by each browser, like the leaderboard. The Hub accepts at most 40 XP per second of real time (plus a 600 XP burst), never lets XP go down, and caps the first upload at 30,000. It exists for fun and friends, not for prizes.
-- **Limits** (top of `src/hub.js`): 100 friends, 30 requests waiting out, 50 in, 90 calls a minute per address, 20,000 profiles (the least recently seen drop off). `HUB_GAP_MS` and `HUB_ONLINE_MS` can be set as Worker variables (the tests use short ones). The first deploy after this update runs the migration for the `Hub` class by itself.
+- **Limits** (top of `src/hub.js`): 100 friends, 30 requests waiting out, 50 in, 150 calls a minute per address, 20,000 profiles (the least recently seen drop off). `HUB_GAP_MS` and `HUB_ONLINE_MS` can be set as Worker variables (the tests use short ones). The first deploy after this update runs the migration for the `Hub` class by itself.
 - **Version label:** the build id shown next to the version (for example `v2.0.0 - 1a93f5a`) is the same id that names the offline cache, so everyone can see which build they are on.
 
 ## Missions, rematch, quick chat and streak effects (version 2.1)
@@ -168,6 +168,14 @@ Open it from the title screen (**Global leaderboard**) or the top-left button wh
 
 - **Menu cleanup (2.2.1):** the Private match button is gone from the main menu while the game is young. The lobby code is untouched: a shared link (`?m=CODE`) and a friend's invite still open it.
 
+## Friends, messages and the leaderboard (version 2.3)
+
+- **Add from the Global leaderboard:** every row has an **Add friend** button (it shows Requested or Friends afterwards). A leaderboard row and a friends profile share the same public id (a hash of the browser's private key), so the button just calls the Hub with `a: 'addid'`. A rider who has never opened a version with friends is not on the Hub yet and answers "not found". Requests still have to be accepted.
+- **Friends list:** the Friends panel always lists every friend, with online or offline next to the name, and your last saved list (names and levels, `gr-frc-<name>` in the browser) shows if the Hub cannot be reached. The Friends button counts waiting requests plus unread messages. The game checks in with the Hub every 15 seconds while you are in the menus and every 30 while riding.
+- **Direct messages:** between accepted friends only, online or offline. `a: 'msg'` sends (200 characters, control characters turned into spaces, the same word filter as chat, 800 ms between messages, 20 a minute, and no more than 50 unread messages from one rider to one friend), `a: 'th'` opens a conversation (the newest 60 messages, or only those after `since`) and marks the friend's messages read. Every Hub answer carries the unread count and, per friend, how many are unread plus a short preview of the newest. 100 messages are kept for each pair of friends and older ones drop off. Removing a friend deletes the conversation. Messages are plain text, shown as text only, and are stored unencrypted in the Hub's database, so the person running the site can read them: say so to your players.
+- **Notifications:** at login, or whenever you are in the menus with no other box open, unread messages open a big box with the senders, how many each wrote and the newest line; **Read** opens the conversation. While you ride, a line appears in the corner instead. The box shows again for a newer message at most every 45 seconds. Esc, **Later** or a tap outside closes it.
+- **Test limits:** `HUB_GAP_MS`, `HUB_ONLINE_MS` and the message limits `DM_GAP_MS`, `DM_UNREAD_MAX`, `DM_PER_MIN`, `DM_KEEP` can be set as Worker variables (the tests use short ones, see `test/dm.mjs`).
+
 ## Testing
 
 Run the site on your computer:
@@ -180,6 +188,8 @@ npm run dev          # builds, then serves on http://localhost:8787
 Relay tests (Node 22 or newer, in a second terminal): `BASE=ws://localhost:8787 node test/relay.mjs` (add `SLOW=1` to also test waking from sleep).
 
 Friends and XP tests need short limits too: start the site with `npx wrangler dev --port 8799 --var HUB_GAP_MS:300 --var HUB_ONLINE_MS:4000`, then `BASE=http://localhost:8799 node test/hub.mjs` (its last group uses up the per-address allowance, so leave a minute before running it again).
+
+Message tests (`test/dm.mjs`, which uses its own made-up network addresses) need: `npx wrangler dev --port 8799 --var HUB_GAP_MS:300 --var HUB_ONLINE_MS:4000 --var DM_GAP_MS:300 --var DM_UNREAD_MAX:5 --var DM_PER_MIN:12 --var DM_KEEP:8`, then `BASE=http://localhost:8799 node test/dm.mjs`.
 
 Leaderboard tests need short limits: start the site with `npx wrangler dev --port 8799 --var LB_MIN_MS:300 --var LB_CACHE_MS:0`, then `BASE=http://localhost:8799 node test/board.mjs`.
 

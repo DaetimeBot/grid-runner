@@ -235,6 +235,20 @@ body.paused #hb{z-index:5}body.paused #hb button:not(#pzb):not(#mutb):not(#micb)
 #prg,#frd,#wn,#wnp{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(400px,88vw);max-height:82vh;overflow:auto;background:rgba(2,6,13,.95);border:1px solid var(--cy);border-radius:6px;padding:18px;box-shadow:0 0 30px rgba(25,230,255,.3);display:none;z-index:4;text-align:left;touch-action:pan-y;-webkit-overflow-scrolling:touch}
 #prg h2,#frd h2,#wn h2,#wnp h2{margin:0 0 4px;font-size:18px;font-weight:800}#prg h2.sub,#frd h2.sub,#wn h2.sub{margin-top:16px;font-size:14px}
 #prg p,#frd p,#wn p,#wnp p{margin:0 0 10px;font-size:12px;line-height:1.45;color:#8fdcf0;font-weight:500}#prg p.nx,#wn p.nx,#wnp p.nx{color:#ffd23f}#wnp{width:min(360px,88vw)}
+#dmn{box-sizing:border-box;position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(430px,92vw);max-height:84vh;overflow:auto;background:rgba(2,6,13,.97);border:2px solid #ffd23f;border-radius:8px;padding:20px;box-shadow:0 0 50px rgba(255,210,63,.35);display:none;z-index:5;text-align:left;touch-action:pan-y}
+#dmn h2{margin:0 0 6px;font-size:24px;font-weight:800;color:#ffd23f;text-shadow:0 0 14px rgba(255,210,63,.5)}
+#dmn p{margin:0 0 12px;font-size:12px;line-height:1.45;color:#cfeefa;font-weight:500}
+#dmn .row{gap:8px;align-items:center;flex-wrap:wrap;background:rgba(255,210,63,.07);border-color:rgba(255,210,63,.5)}
+.dmp{flex-basis:100%;font-size:12px;line-height:1.4;color:#cfeefa;font-weight:500;overflow-wrap:anywhere}
+#frd .row{flex-wrap:wrap}#frd .row.unr{border-color:#ffd23f;background:rgba(255,210,63,.08)}
+.dmb{display:inline-block;min-width:16px;padding:1px 5px;margin-left:6px;border-radius:9px;background:#ffd23f;color:#02060d;font-size:10px;font-weight:800;text-align:center}
+#frth{max-height:min(300px,40vh);overflow:auto;border:1px solid var(--dim);border-radius:4px;padding:6px;margin:8px 0;background:rgba(2,6,13,.6)}
+#frth p{margin:4px 0}
+.dmm{margin:5px 0;padding:6px 9px;border-radius:6px;font-size:12px;line-height:1.4;max-width:86%;overflow-wrap:anywhere;font-weight:500}
+.dmm.me{margin-left:auto;background:rgba(25,230,255,.16);border:1px solid rgba(25,230,255,.45);color:#e6fbff}
+.dmm.th{background:rgba(255,210,63,.08);border:1px solid rgba(255,210,63,.35);color:#fff}
+.dmm small{display:block;font-size:9px;color:#7fb6c8;margin-top:2px}
+#glb .row{align-items:center}#glb .frs{font-size:11px;color:#7fb6c8;white-space:nowrap}#glr .gmsg{margin:0 0 8px;font-size:12px;color:#ffd23f}
 #wn ul{margin:0 0 8px;padding-left:18px;font-size:12px;line-height:1.5;color:#cfeefa;font-weight:500}#wn li{margin:3px 0}
 #prg input,#frd input{font:500 13px Orbitron,sans-serif;color:#fff;background:rgba(2,6,13,.9);border:1px solid var(--cy);border-radius:4px;padding:9px 10px;box-sizing:border-box;user-select:text;-webkit-user-select:text}
 #prg input:focus-visible,#frd input:focus-visible,#prg .sws button:focus-visible{outline:3px solid var(--or);outline-offset:2px}
@@ -292,7 +306,7 @@ body.paused #hb{z-index:5}body.paused #hb button:not(#pzb):not(#mutb):not(#micb)
 <div id="win"><h2 id="wt"></h2><p>Final standings. The next round starts in a few seconds.</p><div id="wr"></div><div id="wb"></div></div>
 <div id="hb"><button id="lbb" class="ui">Leaderboard (Tab)</button><button id="glbb" class="ui">Global leaderboard</button><button id="stgb" class="ui">Settings</button><button id="chb" class="ui">Chat</button><button id="qcb" class="ui" aria-expanded="false" aria-controls="qc">Quick chat</button><button id="micb" class="ui" type="button" style="display:none"></button><button id="pzb" class="ui" type="button" title="Pause (Esc)" aria-label="Pause"></button><button id="mutb" class="ui mutbtn"></button></div>
 <div id="vox" aria-hidden="true"></div><div id="pz" class="ui"></div><div id="stg" class="ui"></div><div id="fps"></div>
-<div id="lobby" class="ui"></div><div id="prg" class="ui" role="dialog" aria-label="Progress and rewards"></div><div id="frd" class="ui" role="dialog" aria-label="Friends"></div><div id="wn" class="ui" role="dialog" aria-label="What is new"></div><div id="wnp" class="ui" role="dialog" aria-label="Update info"></div><div id="inv" class="ui"></div><div id="lcol"><div id="chl" role="log" aria-live="polite" aria-label="Chat"></div><div id="kf"></div></div><div id="perks"></div><div id="pk"></div><div id="ann" role="status" aria-live="polite"></div><div id="hint"></div>
+<div id="lobby" class="ui"></div><div id="prg" class="ui" role="dialog" aria-label="Progress and rewards"></div><div id="frd" class="ui" role="dialog" aria-label="Friends"></div><div id="wn" class="ui" role="dialog" aria-label="What is new"></div><div id="wnp" class="ui" role="dialog" aria-label="Update info"></div><div id="dmn" class="ui" role="dialog" aria-label="New messages"></div><div id="inv" class="ui"></div><div id="lcol"><div id="chl" role="log" aria-live="polite" aria-label="Chat"></div><div id="kf"></div></div><div id="perks"></div><div id="pk"></div><div id="ann" role="status" aria-live="polite"></div><div id="hint"></div>
 <div id="qc" class="ui" role="dialog" aria-label="Quick chat phrases"></div><form id="chf" class="ui" autocomplete="off"><input id="chi" maxlength="100" placeholder="Message the other riders" aria-label="Chat message" enterkeyhint="send"><button type="submit" class="chs">Send</button><button type="button" id="cht"></button><div id="chq"></div></form>
 <div id="glb" class="ui"><h2>Global leaderboard</h2><p>Human riders only. Kills are career derezzes. Game time is your longest single life.</p><div class="tabs" role="group" aria-label="Leaderboard type"><button type="button" data-t="kills" class="on" aria-pressed="true">Kills</button><button type="button" data-t="life" aria-pressed="false">Game time</button></div><div id="glr"></div><button id="glx">Close</button></div>
 <button id="bst">BOOST</button><button id="bst2" aria-label="Boost">BOOST</button>
@@ -302,7 +316,7 @@ body.paused #hb{z-index:5}body.paused #hb button:not(#pzb):not(#mutb):not(#micb)
 <div id="how"></div>
 <div id="btns"><button id="go">Start riding</button><button id="duel">1v1 duel vs Claude</button><button id="glm">Global leaderboard</button><button id="prgm">Progress</button><button id="msb">Missions</button><button id="frm" class="frb">Friends</button><button id="stgm">Settings</button></div><div id="mst"></div><button id="ver" type="button" aria-label="Game version and what is new"></button><button id="mutm" class="ui mutbtn"></button></div>
 <script src="/vendor/three.min.js"></script>
-<script>window.GR_BUILD='58f59c65fb';
+<script>window.GR_BUILD='c7e1238f1e';
 (function(){/* Name and chat filter, shared by the game page and the relay server.
    It is a baseline, not a guarantee: it normalises look-alike letters and spacing tricks and blocks common slurs and profanity.
    Add or remove entries in the two lists below. After editing, run `npm run build`, then commit and push. */
@@ -1862,7 +1876,7 @@ function loadKeys(){let o=null;try{o=JSON.parse(ld('gr-keys'))}catch(e){}
 loadKeys();
 const boostKey=()=>{if(keys.Boost)return true;for(const c of KB.B)if(c&&keys[c])return true;return false};
 const kTyping=e=>{const t=e.target,g=t&&t.tagName;return g==='INPUT'||g==='TEXTAREA'||g==='SELECT'||!!(t&&t.isContentEditable)};
-const kPanel=e=>!!(e.target&&e.target.closest&&e.target.closest('#stg,#lobby,#glb,#lb,#win,#inv,#pz,#prg,#frd,#wn,#wnp'));
+const kPanel=e=>!!(e.target&&e.target.closest&&e.target.closest('#stg,#lobby,#glb,#lb,#win,#inv,#pz,#prg,#frd,#wn,#wnp,#dmn'));
 let kCap=null,kMsg='';
 function kHow(){const h=$('how');if(IS_MOBILE)return;h.textContent='';
  const cap=c=>mkEl('kbd','',kLabel(c)),f=a=>KB[a].filter(Boolean),l=f('L'),r=f('R'),b=f('B');
@@ -1898,7 +1912,7 @@ let room=null,myPeer=null,isHost=true,lastSend=0,lastPs=[],duel=false;
 /* who is on the grid: join banners, and which AI riders are in play (a 4-bit mask the host controls) */
 let hostId=null,aiM=15,aiSeen=false,annGrace=0,pzKey='';const annT=new Map();
 /* ===== levels, XP and rewards (cosmetic only): the tables and state the rest of the game reads ===== */
-const VER='2.2.1',MAXLV=100,MAXXP=2e6;
+const VER='2.3.0',MAXLV=100,MAXXP=2e6;
 function NEEDXP(l){return 120+30*l}/* XP from level l to level l+1 */
 function lvInfo(xp){let l=1,x=Math.max(0,Math.floor(xp));while(l<MAXLV&&x>=NEEDXP(l)){x-=NEEDXP(l);l++}return{lv:l,into:l>=MAXLV?0:x,need:l>=MAXLV?0:NEEDXP(l)}}
 function lvOf(xp){return lvInfo(xp).lv}
@@ -1922,7 +1936,7 @@ const MIS=[
  {k:'multi',n:[1,2,3],t:n=>n===1?'Get a double derez (two derezzes within 4 seconds)':'Get '+n+' double derezzes (two derezzes within 4 seconds)',u:'double derezzes'},
  {k:'duelrd',n:[1,2,3],t:n=>'Win '+n+' duel round'+(n>1?'s':'')+' against Claude',u:'duel rounds'}],MISX=[60,120,220],MISALL=100;
 const MS={h:0,l:[],p:[0,0,0],d:[0,0,0],a:0};let PTAB='prog';
-const FR={on:LIVE&&!!window.GR_FR,snap:null,code:'',busy:false,err:'',t:0,poll:0,seen:null,sent:new Set()};
+const FR={on:LIVE&&!!window.GR_FR,snap:null,code:'',busy:false,err:'',t:0,poll:0,seen:null,sent:new Set(),sentId:new Set(),view:'list',th:null,thPoll:0,thBusy:false,noted:0,annMax:null,dmnT:0,last:0};
 const _tc=new T.Color(),_a=[0,0,0],_z=[0,0,0];let fxT=0,fxLast=0;
 const AURA_COL=[0xe0925a,0xcfd8dc,0xffd23f,0x7ff0ff,0xc49bff,0xffd23f];
 const TIERFX=['glow ring','pulse ring and shockwave burst','orbiting sparks','more sparks and a bigger burst','spinning halo and crystal burst','golden halo, light beam and a divine burst'];
@@ -2168,7 +2182,9 @@ async function gLoad(){if(!gDoc)return;const cur=PRO.cur;try{const s=await gDoc.
 setInterval(gFlush,5000);
 addEventListener('visibilitychange',()=>{if(document.hidden){gSync(true);gFlush();if(LIVE)proSave()}});
 addEventListener('pagehide',()=>{if(LIVE){gSync(true);proSave()}});
-function gRender(){const el=$('glr');if(!el||$('glb').style.display!=='block')return;el.textContent='';
+let gMsg='',gMsgT=0;
+function gMsgSet(t){gMsg=t;clearTimeout(gMsgT);if(t&&t!=='Sending...')gMsgT=setTimeout(()=>{gMsg='';gRender()},5000);gRender()}
+function gRender(){const el=$('glr');if(!el||$('glb').style.display!=='block')return;el.textContent='';if(gMsg){const m=mkEl('p','gmsg',gMsg);m.setAttribute('role','status');el.append(m)}
  if(gState==='off'){el.textContent=LIVE?'Cannot reach the global leaderboard right now. Try again in a moment.':'The global leaderboard is not available here.';return}
  if(!gRows.length){el.textContent=gState==='ok'?'No scores yet. Derez a rider or bot to get on the board.':(gState==='slow'?'Cannot reach the leaderboard yet.':'Loading...');return}
  const key=gTab,rs=gRows.filter(r=>(+r[key]||0)>0).sort((a,b)=>(+b[key]||0)-(+a[key]||0));
@@ -2177,10 +2193,13 @@ function gRender(){const el=$('glr');if(!el||$('glb').style.display!=='block')re
  show.forEach(r=>{const d=document.createElement('div');d.className='row'+(r.id===gMe?' me':'');
   const a=document.createElement('span'),b=document.createElement('span');
   a.append((rs.indexOf(r)+1)+'. ');const ic=pfIcon(r.pf);if(ic)a.append(ic);a.append(clean(r.nm)||names.get(r.id)||'Rider');b.textContent=key==='life'?fmtT(r.life):String(r.kills|0);
-  d.append(a,b);el.append(d);
+  d.append(a,b);
+  if(FR.on&&r.id&&r.id!==gMe){const rel=frRel(r.id),nm=clean(r.nm)||'that rider';
+   d.append(rel==='friend'?mkEl('span','frs','Friends'):rel==='out'?mkEl('span','frs','Requested'):rel==='in'?btn('Accept',()=>frAct('acc',r.id),'lbtn sm go'):btn('Add friend',()=>frAddId(r.id,nm),'lbtn sm'))}
+  el.append(d);
   if(!clean(r.nm)&&!names.has(r.id)&&userCap&&userCap.profiles){names.set(r.id,'');userCap.profiles([r.id]).then(m=>{const q=m&&m[r.id];names.set(r.id,(q&&q.name)||'Rider');gRender()}).catch(()=>names.set(r.id,'Rider'))}})}
 let gPoll=0;
-function showG(on){$('glb').style.display=on?'block':'none';clearInterval(gPoll);if(on){gRender();if(window.GR_LB){GR_LB.refresh();gPoll=setInterval(()=>GR_LB.refresh(),20000)}}}
+function showG(on){$('glb').style.display=on?'block':'none';clearInterval(gPoll);if(on){gMsg='';gRender();if(FR.on)frSync();if(window.GR_LB){GR_LB.refresh();gPoll=setInterval(()=>GR_LB.refresh(),20000)}}}
 $('glbb').onclick=()=>showG($('glb').style.display!=='block');$('glx').onclick=()=>showG(false);$('glm').onclick=()=>showG(true);
 document.querySelectorAll('#glb .tabs button').forEach(b=>b.onclick=()=>{gTab=b.dataset.t;
  document.querySelectorAll('#glb .tabs button').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b)});gRender()});
@@ -2379,24 +2398,29 @@ function prgRender(){const L=$('prg');if(L.style.display!=='block')return;const 
   r2.append(inp,btn('Restore',go,'lbtn sm go'));L.append(r2,msg)}
  const x=mkEl('button','lbtn go','Close');x.type='button';x.style.marginTop='14px';x.onclick=()=>prgShow(false);L.append(x);progUI();L.scrollTop=top}
 /* ===== friends (live site): every rider name has a friend code; requests are accepted by the other side ===== */
-const FRERR={notfound:'No rider has that friend code.',self:'That is your own code.',already:'You are already friends.',many:'You have too many requests waiting.',busy:'That rider has too many requests waiting.',full:'A friend list is full.',slow:'Slow down a moment, then try again.',nohb:'Not connected yet. Try again in a moment.'};
+const FRERR={bad:'That message was not sent: the language filter blocked it.',empty:'Write something first.',nofriend:'You can only message friends.',notfound:'No rider has that friend code.',self:'That is your own code.',already:'You are already friends.',many:'You have too many requests waiting.',busy:'That rider has too many requests waiting.',full:'A friend list is full, or this friend has too many unread messages from you. Wait until they read them.',slow:'Slow down a moment, then try again.',nohb:'Not connected yet. Try again in a moment.'};
 function frKnown(code){const s=FR.snap;return code===FR.code||FR.sent.has(code)||!!s&&(s.friends.some(f=>f.code===code)||s.reqs.some(f=>f.code===code)||s.out.some(f=>f.code===code))}
 function curRoom(){try{if(lob.r&&lob.code)return'lb-'+lob.code.toLowerCase()}catch(e){}
  if(run&&!duel&&room&&room===mainRoom&&window.GR_NET)return'main-'+(GR_NET.shard||1);return''}
 function frSoon(ms){if(!FR.on)return;clearTimeout(FR.t);FR.t=setTimeout(frSync,ms||1500)}
-async function frSync(keep){if(!FR.on)return;if(FR.busy){if(keep!==true)frSoon(700);return}FR.busy=true;const cur=PRO.cur;
+async function frSync(keep){if(!FR.on)return;if(FR.busy){if(keep!==true)frSoon(700);return}FR.busy=true;FR.last=Date.now();const cur=PRO.cur;
  try{const j=await GR_FR.call({a:'hb',nm:gDisp||myName||'Rider',xp:PROG.xp,c:myCol,room:curRoom(),hide:PROG.hide},keep===true);if(cur===PRO.cur)frApply(j)}catch(e){FR.err='offline';frList()}finally{FR.busy=false}}
 function frApply(j){if(!j||typeof j!=='object'||!Array.isArray(j.friends))return;FR.err='';
  if(j.me){FR.code=j.me.code||FR.code;const sx=+j.me.xp|0;if(sx>PROG.xp){const o=PROG.lv;PROG.xp=Math.min(MAXXP,sx);PROG.lv=lvOf(PROG.xp);progUI();if(PROG.lv!==o){refreshSw();prgRender()}}}
- FR.snap={friends:j.friends,reqs:Array.isArray(j.reqs)?j.reqs:[],out:Array.isArray(j.out)?j.out:[]};
+ FR.snap={friends:j.friends,reqs:Array.isArray(j.reqs)?j.reqs:[],out:Array.isArray(j.out)?j.out:[],unread:Math.max(0,+j.unread|0)};
  {const q=LIVE&&PRO.p[PRO.cur];if(q&&(FR.snap.friends.length||FR.snap.reqs.length||FR.snap.out.length))q.f=1}
  const ids=new Set(FR.snap.reqs.map(r=>r.id));if(FR.seen&&run)for(const r of FR.snap.reqs)if(!FR.seen.has(r.id))annPost([document.createTextNode((r.nm||'A rider')+' sent you a friend request. Open the menu, then Friends.')],'');FR.seen=ids;
- frBadge();frList()}
-function frCnt(){const n=FR.snap?FR.snap.reqs.length:0;return n?' ('+n+')':''}
+ frSave();dmAnn();frBadge();frList();frThStatus();if($('glb').style.display==='block')gRender()}
+function frCnt(){const n=FR.snap?FR.snap.reqs.length+(FR.snap.unread|0):0;return n?' ('+n+')':''}
 function frBadge(){document.querySelectorAll('.frb').forEach(b=>{b.textContent='Friends'+frCnt()})}
 async function frAdd(code){code=String(code||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(!/^[A-HJ-NP-Z2-9]{6}$/.test(code))return'A friend code is 6 letters and numbers.';
  try{const j=await GR_FR.call({a:'add',to:code});frApply(j);if(!j.ok)return FRERR[j.err]||'Could not send that request.';return j.friends.some(f=>f.code===code)?'You are now friends.':'Request sent.'}
  catch(e){return e&&e.status===429?FRERR.slow:'Could not reach the friends service.'}}
+const FRIDERR=Object.assign({},FRERR,{notfound:'That rider is not on the friends service yet. They need to open the latest version first.'});
+function frRel(id){const s=FR.snap;if(s){if(s.friends.some(f=>f.id===id))return'friend';if(s.reqs.some(f=>f.id===id))return'in';if(s.out.some(f=>f.id===id))return'out'}return FR.sentId.has(id)?'out':''}
+async function frAddId(id,nm){FR.sentId.add(id);gMsgSet('Sending...');gRender();
+ try{const j=await GR_FR.call({a:'addid',id});frApply(j);if(!j.ok){FR.sentId.delete(id);gMsgSet(FRIDERR[j.err]||'Could not send that request.')}else gMsgSet(j.friends.some(f=>f.id===id)?'You are now friends with '+nm+'.':'Friend request sent to '+nm+'.')}
+ catch(e){FR.sentId.delete(id);gMsgSet(e&&e.status===429?FRERR.slow:'Could not reach the friends service.')}gRender()}
 async function frAddUI(code,nm){FR.sent.add(code);const r=await frAdd(code);if(r!=='Request sent.'&&r!=='You are now friends.')FR.sent.delete(code);
  say(r==='Request sent.'?'Friend request sent to '+(nm||'that rider'):r)}
 function frAct(a,id){GR_FR.call({a,id}).then(frApply).catch(()=>{})}
@@ -2404,7 +2428,7 @@ function frJoin(f){const r=String(f.room||'');if(!r)return;frShow(false);prgShow
  if(run)toMenu();
  if(/^lb-[a-z0-9]{4,8}$/.test(r)){showSet(false);$('lobby').style.display='block';enterLobby(r.slice(3).toUpperCase(),false)}
  else if(/^main-[1-9]$/.test(r)&&window.GR_ROOT&&GR_ROOT.hop){if(lob.r)leaveLobby();GR_ROOT.hop(+r.slice(5));$('go').onclick()}}
-function frShow(on){const L=$('frd');L.style.display=on?'block':'none';clearInterval(FR.poll);if(on){frBuild();frSync();FR.poll=setInterval(()=>{if(!document.hidden)frSync()},8000)}}
+function frShow(on){const L=$('frd');L.style.display=on?'block':'none';clearInterval(FR.poll);clearInterval(FR.thPoll);FR.th=null;FR.view='list';if(on){frBuild();frSync();FR.poll=setInterval(()=>{if(!document.hidden)frSync()},8000)}}
 function frBuild(){const L=$('frd');L.textContent='';
  L.append(mkEl('h2','','Friends'),mkEl('p','','Friends belong to your rider name, '+(gDisp||myName||'Rider')+'. Share your friend code, or press Add friend next to a rider during a match.'));
  const c=mkEl('div','lcode'),code=mkEl('b','',FR.code||'......');code.id='frcode';code.style.userSelect='text';code.style.webkitUserSelect='text';
@@ -2416,16 +2440,70 @@ function frBuild(){const L=$('frd');L.textContent='';
  L.append(mkEl('p','','Show me as online to friends'),seg('Show me as online to friends',[['Show',0],['Hide',1]],PROG.hide,v=>{PROG.hide=v;frSoon(100);frBuild()}));
  const list=mkEl('div');list.id='frl';L.append(list);
  const x=mkEl('button','lbtn go','Close');x.type='button';x.style.marginTop='14px';x.onclick=()=>frShow(false);L.append(x);frList()}
-function frList(){const e=$('frl');if(!e||$('frd').style.display!=='block')return;const cd=$('frcode');if(cd&&FR.code)cd.textContent=FR.code;e.textContent='';const s=FR.snap;
- if(!s){e.append(mkEl('p','',FR.err?'Cannot reach the friends service right now. It will keep trying.':'Loading...'));return}
+/* the friends list is saved on this device (names and levels only) so it still shows when the service cannot be reached */
+function frCk(){return'gr-frc-'+(PRO.cur||'')}
+function frSave(){try{const s=FR.snap;if(!s||!PRO.cur||!s.friends)return;sv(frCk(),JSON.stringify({f:s.friends.map(f=>({id:f.id,code:f.code,nm:f.nm,lv:f.lv,c:f.c}))}))}catch(e){}}
+function frLoad(){try{const o=JSON.parse(ld(frCk())||'null');if(o&&Array.isArray(o.f))return o.f.filter(f=>f&&/^[a-f0-9]{16}$/.test(f.id)).map(f=>({id:f.id,code:f.code,nm:String(f.nm||'Rider').slice(0,16),lv:Math.max(1,Math.min(MAXLV,+f.lv|0||1)),c:f.c,on:0,room:'',saved:1}))}catch(e){}return null}
+function frList(){const e=$('frl');if(!e||$('frd').style.display!=='block')return;const cd=$('frcode');if(cd&&FR.code)cd.textContent=FR.code;e.textContent='';let s=FR.snap;
+ if(!s){const sv0=frLoad();
+  if(!sv0||!sv0.length){e.append(mkEl('p','',FR.err?'Cannot reach the friends service right now. It will keep trying.':'Loading...'));return}
+  s={friends:sv0,reqs:[],out:[],unread:0};e.append(mkEl('p','',FR.err?'Cannot reach the friends service right now, so this is your last saved list. It will keep trying.':'Showing your last saved list while it loads...'))}
  if(s.reqs.length){e.append(mkEl('h2','sub','Requests ('+s.reqs.length+')'));
   s.reqs.forEach(r=>{const d=mkEl('div','row'),a=mkEl('span','',r.nm||'Rider');a.style.flex='1';a.prepend(lvBadge(r.lv||1));d.append(a,btn('Accept',()=>frAct('acc',r.id),'lbtn sm go'),btn('Decline',()=>frAct('dec',r.id),'lbtn sm'));e.append(d)})}
  e.append(mkEl('h2','sub','Friends ('+s.friends.length+')'));
- if(!s.friends.length)e.append(mkEl('p','','No friends yet. Add someone with their friend code.'));
- [...s.friends].sort((a,b)=>(b.on|0)-(a.on|0)||String(a.nm).localeCompare(String(b.nm))).forEach(f=>{const d=mkEl('div','row'),dot=mkEl('span','sw1'),a=mkEl('span','',f.nm||'Rider');dot.style.background=f.on?'#57ff7a':'#35505c';a.style.flex='1';a.prepend(lvBadge(f.lv||1));
-  const st=mkEl('span','',!f.on?'offline':!f.room?'online':(f.room.indexOf('lb-')===0?'private match':'arena '+f.room.slice(5)));st.style.fontSize='11px';
-  d.append(dot,a,st);if(f.on&&f.room)d.append(btn('Join',()=>frJoin(f),'lbtn sm go'));d.append(btn('Remove',()=>frAct('rm',f.id),'lbtn sm'));e.append(d)});
+ if(!s.friends.length)e.append(mkEl('p','','No friends yet. Add someone with their friend code, or from the Global leaderboard.'));
+ [...s.friends].sort((a,b)=>(b.un|0)-(a.un|0)||(b.on|0)-(a.on|0)||String(a.nm).localeCompare(String(b.nm))).forEach(f=>{const d=mkEl('div','row'+(f.un?' unr':'')),dot=mkEl('span','sw1'),a=mkEl('span','',f.nm||'Rider');dot.style.background=f.on?'#57ff7a':'#35505c';a.style.flex='1';a.prepend(lvBadge(f.lv||1));
+  const st=mkEl('span','',f.saved?'':!f.on?'offline':!f.room?'online':(f.room.indexOf('lb-')===0?'private match':'arena '+f.room.slice(5)));st.style.fontSize='11px';
+  d.append(dot,a,st);const mb=btn('Message',()=>frThread(f),'lbtn sm'+(f.un?' go':''));if(f.un)mb.append(mkEl('span','dmb',String(f.un)));d.append(mb);
+  if(f.on&&f.room)d.append(btn('Join',()=>frJoin(f),'lbtn sm go'));d.append(btn('Remove',()=>frAct('rm',f.id),'lbtn sm'));
+  if(f.un&&f.lm)d.append(mkEl('div','dmp','"'+f.lm+'"'));e.append(d)});
  if(s.out.length){e.append(mkEl('h2','sub','Waiting for a reply'));s.out.forEach(o=>{const d=mkEl('div','row'),a=mkEl('span','',o.nm||'Rider');a.style.flex='1';d.append(a,btn('Cancel',()=>frAct('rm',o.id),'lbtn sm'));e.append(d)})}}
+/* ===== direct messages: friends write to each other, online or not; unread ones wait on the server ===== */
+function dmTime(t){const d=new Date(t),n=new Date(),hm=d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});return d.toDateString()===n.toDateString()?hm:d.toLocaleDateString([],{month:'short',day:'numeric'})+' '+hm}
+function frThread(f){clearInterval(FR.thPoll);FR.view='th';FR.th={id:f.id,nm:f.nm||'Rider',lv:f.lv||1,last:0,msgs:[],loaded:false};frThBuild();frThLoad(true);FR.thPoll=setInterval(()=>{if(!document.hidden)frThLoad()},5000)}
+function frBack(){clearInterval(FR.thPoll);FR.th=null;FR.view='list';frBuild();frSync()}
+function frThBuild(){const L=$('frd'),T=FR.th;L.textContent='';
+ const h=mkEl('h2','',T.nm);h.prepend(lvBadge(T.lv||1));L.append(h);
+ const st=mkEl('p','');st.id='frts';L.append(st);
+ const box=mkEl('div');box.id='frth';box.setAttribute('aria-live','polite');L.append(box);
+ const row=mkEl('div','lrow'),inp=mkEl('input');inp.id='frti';inp.placeholder='Write a message';inp.maxLength=200;inp.autocomplete='off';inp.setAttribute('aria-label','Message to '+T.nm);
+ const go=()=>frThSend(inp);inp.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')go()});inp.addEventListener('keyup',e=>e.stopPropagation());
+ row.append(inp,btn('Send',go,'lbtn go'));L.append(row);
+ const m=mkEl('p','');m.id='frtm';m.setAttribute('aria-live','polite');L.append(m);
+ const x=mkEl('button','lbtn','Back');x.type='button';x.style.marginTop='8px';x.onclick=frBack;L.append(x);frThStatus();frThDraw()}
+function frThStatus(){const e=$('frts'),T=FR.th;if(!e||!T)return;const f=FR.snap&&FR.snap.friends.find(x=>x.id===T.id);e.textContent=!f?'':!f.on?'Offline right now. They will see your messages when they log in.':'Online now.'}
+function frThDraw(){const b=$('frth'),T=FR.th;if(!b||!T)return;const stick=!b.childElementCount||b.scrollHeight-b.scrollTop-b.clientHeight<40;b.textContent='';
+ if(!T.msgs.length)b.append(mkEl('p','',T.loaded?'No messages yet. Say hi.':'Loading...'));
+ for(const m of T.msgs){const d=mkEl('div','dmm '+(m.me?'me':'th'));d.append(document.createTextNode(m.tx),mkEl('small','',dmTime(m.t)));b.append(d)}
+ if(stick)b.scrollTop=b.scrollHeight}
+async function frThLoad(first){const T=FR.th;if(!T||FR.thBusy)return;FR.thBusy=true;
+ try{const j=await GR_FR.call({a:'th',id:T.id,since:first?0:T.last});if(FR.th!==T)return;
+  if(j&&j.th&&Array.isArray(j.th.msgs)){T.loaded=true;let add=0;for(const m of j.th.msgs){if(!(m.n>T.last))continue;T.last=m.n;T.msgs.push({n:m.n,me:m.me?1:0,t:+m.t||0,tx:String(m.tx||'')});add++}if(T.msgs.length>100)T.msgs.splice(0,T.msgs.length-100);if(add||first)frThDraw()}
+  else if(j&&j.err==='nofriend'){const m=$('frtm');if(m)m.textContent='You are not friends with '+T.nm+' any more.'}
+  frApply(j);if(FR.snap)FR.noted=Math.max(FR.noted,...FR.snap.friends.map(f=>f.ux|0),0)}
+ catch(e){const m=$('frtm');if(m&&FR.th===T)m.textContent='Cannot reach the friends service right now.'}
+ finally{FR.thBusy=false}}
+async function frThSend(inp){const T=FR.th,m=$('frtm');if(!T)return;const tx=inp.value.replace(/\s+/g,' ').trim();if(!tx){if(m)m.textContent=FRERR.empty;return}
+ if(m)m.textContent='Sending...';
+ try{const j=await GR_FR.call({a:'msg',to:T.id,tx});if(FR.th!==T)return;
+  if(j.ok){inp.value='';if(m)m.textContent='';FR.thBusy=false;frThLoad()}else if(m)m.textContent=FRERR[j.err]||'Could not send that message.';frApply(j)}
+ catch(e){if(m&&FR.th===T)m.textContent=e&&e.status===429?FRERR.slow:'Could not reach the friends service.'}}
+/* when new messages arrive while riding, a line in the corner; when you are in the menu, a big box (once per new message, and not while another panel is open) */
+function dmAnn(){const s=FR.snap;if(!s)return;const mx=Math.max(0,...s.friends.map(f=>f.ux|0));
+ if(FR.annMax===null){FR.annMax=mx;return}
+ if(mx>FR.annMax){if(run){for(const f of s.friends)if((f.ux|0)>FR.annMax)annPost([document.createTextNode((f.nm||'A friend')+' sent you a message. Open the menu, then Friends.')],'');SND.play('chat')}FR.annMax=mx}}
+function dmNotify(){const s=FR.snap;if(!s||!(s.unread>0)||run||$('dmn').style.display==='block')return;
+ const mx=Math.max(0,...s.friends.map(f=>f.ux|0));if(mx<=FR.noted)return;
+ if(FR.noted>0&&Date.now()-FR.dmnT<45000)return;
+ if(['prg','frd','wn','wnp','glb','lobby','stg','pz','win','lb','inv'].some(id=>{const e=$(id);return e&&getComputedStyle(e).display!=='none'}))return;
+ FR.noted=mx;FR.dmnT=Date.now();dmnShow(true)}
+function dmnShow(on){const L=$('dmn');L.style.display=on?'block':'none';if(!on)return;L.textContent='';
+ const s=FR.snap,fs=s?s.friends.filter(f=>(f.un|0)>0).sort((a,b)=>(b.ux|0)-(a.ux|0)):[],n=fs.reduce((t,f)=>t+(f.un|0),0);
+ L.append(mkEl('h2','',n===1?'1 new message':n+' new messages'),mkEl('p','','Your friends wrote to you.'));
+ fs.slice(0,4).forEach(f=>{const d=mkEl('div','row'),a=mkEl('span','',f.nm||'Rider');a.style.flex='1';a.prepend(lvBadge(f.lv||1));a.append(mkEl('span','dmb',String(f.un|0)));
+  d.append(a,btn('Read',()=>{dmnShow(false);frShow(true);frThread(f)},'lbtn sm go'));if(f.lm)d.append(mkEl('div','dmp','"'+f.lm+'"'));L.append(d)});
+ if(fs.length>4)L.append(mkEl('p','','and '+(fs.length-4)+' more friends.'));
+ const r=mkEl('div','lrow');r.append(btn('Open Friends',()=>{dmnShow(false);frShow(true)},'lbtn go'),btn('Later',()=>dmnShow(false)));L.append(r);try{SND.play('chat')}catch(e){}}
 /* ===== ping: round trip to the game server, shown for every rider in the match ===== */
 function pingMs(){const r=room;return LIVE&&r&&r.rtt>0?Math.round(r.rtt):0}
 function pgc(ms){return!ms?0:ms<=60?1:ms<=110?2:ms<=180?3:4}
@@ -2435,6 +2513,10 @@ function applyPing(){document.body.classList.toggle('nopng',!SET.png)}
 /* ===== version box ===== */
 function verText(){const b=window.GR_BUILD?String(window.GR_BUILD).slice(0,7):'';return'v'+VER+(b?' · '+b:(LIVE?'':' · Claude'))}
 const CHANGES=[
+ ['2.3.0','Friends and messages',[
+  'Add friends straight from the Global leaderboard: every other rider on it has an Add friend button.',
+  'Direct messages: open Friends and press Message next to any friend, online or offline. Messages wait for them, and a big box tells them about unread messages as soon as they log in.',
+  'The Friends list always shows all your friends, online or offline, and keeps your last saved list on this device if the connection drops.']],
  ['2.2.1','Menu cleanup',[
   'Private match is no longer on the main menu. Invites from friends and shared match links still work.']],
  ['2.2.0','Streak effects for everyone',[
@@ -2470,22 +2552,23 @@ function wnAsk(on){const L=$('wnp');L.style.display=on?'block':'none';if(!on)ret
  L.append(mkEl('p','','Want to read the patch notes? You can open them any time by tapping the version at the bottom of the menu.'));
  const r=mkEl('div','lrow'),a=mkEl('button','lbtn go','Read patch notes'),b=mkEl('button','lbtn','Not now');a.type='button';b.type='button';
  a.onclick=()=>{wnAsk(false);wnShow(true)};b.onclick=()=>wnAsk(false);r.append(a,b);L.append(r);setTimeout(()=>{try{a.focus({preventScroll:true})}catch(e){}},60)}
-setInterval(()=>{if(run&&$('wnp').style.display==='block')wnAsk(false)},400);
+setInterval(()=>{if(run&&$('wnp').style.display==='block')wnAsk(false);if(run&&$('dmn').style.display==='block')dmnShow(false)},400);
+setInterval(()=>{if(!run)dmNotify()},1500);
 /* ===== wire up ===== */
 $('prgm').onclick=()=>prgShow(true,'prog');$('msb').onclick=()=>prgShow(true,'mis');setInterval(misTick,1000);
 if(FR.on)$('frm').onclick=()=>frShow(true);else $('frm').style.display='none';
 $('ver').textContent=verText();$('ver').onclick=()=>wnShow(true);
 {const pc=mkEl('button','');pc.id='plv';pc.type='button';pc.setAttribute('aria-label','Open progress and rewards');pc.onclick=()=>prgShow(true,'prog');document.querySelector('#ov .prof').after(pc)}
-addEventListener('keydown',e=>{if(e.code!=='Escape')return;for(const id of['wnp','wn','prg','frd']){if($(id).style.display==='block'){e.preventDefault();e.stopImmediatePropagation();$(id).style.display='none';if(id==='frd')clearInterval(FR.poll);return}}},true);
+addEventListener('keydown',e=>{if(e.code!=='Escape')return;const cl={dmn:()=>dmnShow(false),wnp:()=>wnAsk(false),wn:()=>wnShow(false),prg:()=>prgShow(false),frd:()=>frShow(false)};for(const id in cl){if($(id).style.display==='block'){e.preventDefault();e.stopImmediatePropagation();cl[id]();return}}},true);
 /* tap or click outside an open panel (patch notes, update box, progress, friends) closes it; that click is swallowed so it cannot also press a menu button underneath */
 addEventListener('pointerdown',e=>{const t=e.target;if(!t||!t.closest||t.closest('#ver,#prgm,#msb,#frm,#plv'))return;
- const open=[['wnp',()=>wnAsk(false)],['wn',()=>wnShow(false)],['prg',()=>prgShow(false)],['frd',()=>frShow(false)]].filter(o=>$(o[0]).style.display==='block');
+ const open=[['dmn',()=>dmnShow(false)],['wnp',()=>wnAsk(false)],['wn',()=>wnShow(false)],['prg',()=>prgShow(false)],['frd',()=>frShow(false)]].filter(o=>$(o[0]).style.display==='block');
  if(!open.length||open.some(o=>t.closest('#'+o[0])))return;
  for(const o of open)o[1]();
  const sw=ev=>{ev.stopPropagation();ev.preventDefault();removeEventListener('click',sw,true);clearTimeout(tm)},tm=setTimeout(()=>removeEventListener('click',sw,true),500);addEventListener('click',sw,true)},true);
 if(!LIVE)progLocalInit();
 progUI();frBadge();applyPing();setInterval(pingUI,1000);
-if(FR.on){setInterval(()=>{if(!document.hidden)frSync()},30000);setTimeout(frSync,1500);addEventListener('visibilitychange',()=>{if(document.hidden)frSync(true)});addEventListener('pagehide',()=>frSync(true))}
+if(FR.on){setInterval(()=>{if(!document.hidden&&Date.now()-FR.last>=(run?30000:15000)-600)frSync()},5000);setTimeout(frSync,1500);addEventListener('visibilitychange',()=>{if(document.hidden)frSync(true)});addEventListener('pagehide',()=>frSync(true))}
 {const seen=ld('gr-ver');if(seen!==VER){sv('gr-ver',VER);$('ver').classList.add('nw');if(PROG.seedAmt>0||seen)setTimeout(()=>{if(!run)wnAsk(true)},600)}}
 /* friends + private lobbies: a lobby is a named room; the host's start signal begins the match for everyone in it */
 const ALPH='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',CODE_RE=/^[A-HJ-NP-Z2-9]{4,8}$/;

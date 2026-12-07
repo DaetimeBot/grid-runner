@@ -140,7 +140,7 @@ console.log('== limits');
 const kF = rnd(32);
 await call(kF, 'hb', { nm: 'Flood' });
 let slow = 0;
-const rs = await Promise.all(Array.from({ length: 100 }, () => raw({ k: kF, a: 'add', to: 'ABCDEF' })));
+const rs = await Promise.all(Array.from({ length: 200 }, () => raw({ k: kF, a: 'add', to: 'ABCDEF' })));
 for (const q of rs) if (q.status === 429) slow++;
 ok(slow > 0, 'too many calls from one address are asked to slow down (429)', slow);
 

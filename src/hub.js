@@ -6,6 +6,7 @@
    XP and level are self-reported on the honor system, with the same kind of sanity limits as the leaderboard. */
 import { DurableObject } from 'cloudflare:workers';
 import { idOf, cleanName } from './board.js';
+import { isBad } from './filter.js';
 
 /* the level curve; the game has the same two lines (a test checks they agree) */
 export const MAXLV = 100;
@@ -18,7 +19,7 @@ const XPS = 40;             /* most XP a rider can earn per second of real time,
 const XP_BURST = 600;
 const GAP_MS = 4000;        /* least time between two profile writes for one browser */
 const ONLINE_MS = 75000;    /* a rider counts as online this long after the last check-in (the game checks in about every 30 s) */
-const IP_PER_MIN = 90;
+const IP_PER_MIN = 150;
 const MAX_FRIENDS = 100, MAX_OUT = 30, MAX_IN = 50, MAX_PLAYERS = 20000;
 
 const KEY_RE = /^[a-z0-9]{24,32}$/;
@@ -27,7 +28,14 @@ const CODE_RE = /^[A-HJ-NP-Z2-9]{6}$/;
 const ROOM_RE = /^(main-[1-9]|lb-[a-z0-9]{4,8})$/;
 const ALPH = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const HDR = { 'Cache-Control': 'no-store', 'Content-Type': 'application/json' };
-const ACTIONS = new Set(['hb', 'add', 'acc', 'dec', 'rm']);
+const ACTIONS = new Set(['hb', 'add', 'addid', 'acc', 'dec', 'rm', 'msg', 'th']);
+/* direct messages: friends only, kept on the server until read (and a while after) */
+const MSG_LEN = 200;           /* characters per message */
+const MSG_KEEP = 100;          /* messages kept per pair of friends; older ones drop off */
+const MSG_UNREAD_MAX = 50;     /* unread messages one rider can have waiting from one friend; they must read before more can be sent */
+const MSG_GAP_MS = 800;        /* least time between two messages from one rider */
+const MSG_PER_MIN = 20;        /* messages one rider can send per minute */
+const TH_SHOW = 60;            /* messages sent back when a conversation is opened */
 
 const num = (v, lo, hi, d = 0) => (typeof v === 'number' && Number.isFinite(v) ? Math.max(lo, Math.min(hi, v)) : d);
 const int = (v, lo, hi, d = 0) => Math.round(num(v, lo, hi, d));
@@ -63,10 +71,16 @@ export class Hub extends DurableObject {
     this.sql.exec('CREATE TABLE IF NOT EXISTS pl (id TEXT PRIMARY KEY, code TEXT NOT NULL UNIQUE, nm TEXT NOT NULL, xp INTEGER NOT NULL, lv INTEGER NOT NULL, c INTEGER NOT NULL, seen INTEGER NOT NULL, room TEXT NOT NULL, hide INTEGER NOT NULL, t INTEGER NOT NULL)');
     this.sql.exec('CREATE TABLE IF NOT EXISTS fr (a TEXT NOT NULL, b TEXT NOT NULL, st INTEGER NOT NULL, t INTEGER NOT NULL, PRIMARY KEY (a, b))');
     this.sql.exec('CREATE INDEX IF NOT EXISTS fr_b ON fr (b)');
+    this.sql.exec('CREATE TABLE IF NOT EXISTS dm (n INTEGER PRIMARY KEY AUTOINCREMENT, a TEXT NOT NULL, b TEXT NOT NULL, t INTEGER NOT NULL, tx TEXT NOT NULL, rd INTEGER NOT NULL)');
+    this.sql.exec('CREATE INDEX IF NOT EXISTS dm_b ON dm (b, rd)');
+    this.sql.exec('CREATE INDEX IF NOT EXISTS dm_ab ON dm (a, b, n)');
     this.n = this.sql.exec('SELECT COUNT(*) AS n FROM pl').toArray()[0].n;
     this.ips = new Map();
+    this.sent = new Map();
     this.gap = envInt(env.HUB_GAP_MS, GAP_MS);
     this.onlineMs = envInt(env.HUB_ONLINE_MS, ONLINE_MS);
+    /* message limits can be shortened with Worker variables so the tests do not have to send hundreds of messages */
+    this.dm = { gap: envInt(env.DM_GAP_MS, MSG_GAP_MS), unread: envInt(env.DM_UNREAD_MAX, MSG_UNREAD_MAX) || MSG_UNREAD_MAX, perMin: envInt(env.DM_PER_MIN, MSG_PER_MIN) || MSG_PER_MIN, keep: envInt(env.DM_KEEP, MSG_KEEP) || MSG_KEEP };
   }
 
   one(sql, ...a) { return this.sql.exec(sql, ...a).toArray()[0] || null; }
@@ -103,6 +117,7 @@ export class Hub extends DurableObject {
     if (this.n > MAX_PLAYERS) { /* the least recently seen riders drop off, with their friend links */
       this.sql.exec('DELETE FROM pl WHERE id IN (SELECT id FROM pl ORDER BY seen ASC LIMIT 500)');
       this.sql.exec('DELETE FROM fr WHERE a NOT IN (SELECT id FROM pl) OR b NOT IN (SELECT id FROM pl)');
+      this.sql.exec('DELETE FROM dm WHERE a NOT IN (SELECT id FROM pl) OR b NOT IN (SELECT id FROM pl)');
       this.n = this.one('SELECT COUNT(*) AS n FROM pl').n;
     }
   }
@@ -111,12 +126,56 @@ export class Hub extends DurableObject {
     const t = Date.now(), me = this.one('SELECT code, xp, lv FROM pl WHERE id = ?', id);
     const fr = this.sql.exec('SELECT p.id AS id, p.code AS code, p.nm AS nm, p.lv AS lv, p.c AS c, p.seen AS seen, p.room AS room, p.hide AS hide FROM fr f JOIN pl p ON p.id = (CASE WHEN f.a = ? THEN f.b ELSE f.a END) WHERE f.st = 1 AND (f.a = ? OR f.b = ?) LIMIT ?', id, id, id, MAX_FRIENDS).toArray()
       .map((r) => { const on = !r.hide && r.seen > t - this.onlineMs; return { id: r.id, code: r.code, nm: r.nm, lv: r.lv, c: r.c, on: on ? 1 : 0, room: on ? r.room : '' }; });
+    /* unread messages waiting for me, per friend: how many, and the newest one as a short preview */
+    let unread = 0;
+    for (const u of this.sql.exec('SELECT a, COUNT(*) AS n, MAX(n) AS mx FROM dm WHERE b = ? AND rd = 0 GROUP BY a', id).toArray()) {
+      const f = fr.find((x) => x.id === u.a);
+      if (!f) continue;
+      const m = this.one('SELECT tx, t FROM dm WHERE n = ?', u.mx);
+      f.un = u.n; f.ux = u.mx; f.lm = m ? m.tx.slice(0, 80) : ''; f.lt = m ? m.t : 0;
+      unread += u.n;
+    }
     const reqs = this.sql.exec('SELECT p.id AS id, p.code AS code, p.nm AS nm, p.lv AS lv, p.c AS c FROM fr f JOIN pl p ON p.id = f.a WHERE f.b = ? AND f.st = 0 ORDER BY f.t DESC LIMIT ?', id, MAX_IN).toArray();
     const out = this.sql.exec('SELECT p.id AS id, p.code AS code, p.nm AS nm FROM fr f JOIN pl p ON p.id = f.b WHERE f.a = ? AND f.st IN (0, 2) ORDER BY f.t DESC LIMIT ?', id, MAX_OUT).toArray();
-    return { me: me ? { code: me.code, xp: me.xp, lv: me.lv } : null, friends: fr, reqs, out };
+    return { me: me ? { code: me.code, xp: me.xp, lv: me.lv } : null, friends: fr, reqs, out, unread };
   }
 
   count(sql, ...a) { return this.one(sql, ...a).n; }
+
+  friends(a, b) { return !!this.one('SELECT 1 AS x FROM fr WHERE st = 1 AND ((a = ? AND b = ?) OR (a = ? AND b = ?))', a, b, b, a); }
+
+  /* send a direct message to a friend; returns an error code or '' */
+  send(id, d, t) {
+    const to = typeof d.to === 'string' && ID_RE.test(d.to) ? d.to : '';
+    if (!to || to === id || !this.friends(id, to)) return 'nofriend';
+    const tx = typeof d.tx === 'string' ? d.tx.replace(/[\u0000-\u001f\u007f\u200b-\u200f\u2028-\u202e\u2060-\u206f\ufeff]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, MSG_LEN) : '';
+    if (!tx) return 'empty';
+    if (isBad(tx)) return 'bad';
+    let q = this.sent.get(id);
+    if (!q) this.sent.set(id, q = { last: 0, w: t, n: 0 });
+    if (t - q.last < this.dm.gap) return 'slow';
+    if (t - q.w > 60000) { q.w = t; q.n = 0; }
+    if (q.n >= this.dm.perMin) return 'slow';
+    if (this.sent.size > 1000) for (const [k, x] of this.sent) if (t - x.last > 120000) this.sent.delete(k);
+    if (this.count('SELECT COUNT(*) AS n FROM dm WHERE a = ? AND b = ? AND rd = 0', id, to) >= this.dm.unread) return 'full';
+    q.last = t; q.n++;
+    this.sql.exec('INSERT INTO dm (a, b, t, tx, rd) VALUES (?, ?, ?, ?, 0)', id, to, t, tx);
+    this.sql.exec('DELETE FROM dm WHERE n IN (SELECT n FROM dm WHERE (a = ? AND b = ?) OR (a = ? AND b = ?) ORDER BY n DESC LIMIT -1 OFFSET ?)', id, to, to, id, this.dm.keep);
+    return '';
+  }
+
+  /* open a conversation: the newest messages (or only those after d.since), and everything the friend sent me is now read */
+  thread(id, d) {
+    const o = typeof d.id === 'string' && ID_RE.test(d.id) ? d.id : '';
+    if (!o || !this.friends(id, o)) return null;
+    const since = int(d.since, 0, Number.MAX_SAFE_INTEGER);
+    const rows = since
+      ? this.sql.exec('SELECT n, a, t, tx, rd FROM dm WHERE n > ? AND ((a = ? AND b = ?) OR (a = ? AND b = ?)) ORDER BY n ASC LIMIT ?', since, id, o, o, id, this.dm.keep).toArray()
+      : this.sql.exec('SELECT n, a, t, tx, rd FROM (SELECT n, a, t, tx, rd FROM dm WHERE (a = ? AND b = ?) OR (a = ? AND b = ?) ORDER BY n DESC LIMIT ?) ORDER BY n ASC', id, o, o, id, TH_SHOW).toArray();
+    this.sql.exec('UPDATE dm SET rd = 1 WHERE a = ? AND b = ? AND rd = 0', o, id);
+    /* rd tells the sender's side whether their message has been read */
+    return { id: o, msgs: rows.map((r) => ({ n: r.n, me: r.a === id ? 1 : 0, t: r.t, tx: r.tx, rd: r.rd })) };
+  }
 
   act(id, d, ip) {
     const t = Date.now();
@@ -131,9 +190,15 @@ export class Hub extends DurableObject {
     if (!this.one('SELECT 1 AS x FROM pl WHERE id = ?', id)) return { code: 200, body: { ok: false, err: 'nohb', ...this.snap(id) } };
 
     let err = '';
-    if (d.a === 'add') {
-      const code = typeof d.to === 'string' ? d.to.toUpperCase().replace(/[^A-Z0-9]/g, '') : '';
-      const to = CODE_RE.test(code) ? this.one('SELECT id FROM pl WHERE code = ?', code) : null;
+    if (d.a === 'add' || d.a === 'addid') {
+      let to = null;
+      if (d.a === 'add') {
+        const code = typeof d.to === 'string' ? d.to.toUpperCase().replace(/[^A-Z0-9]/g, '') : '';
+        to = CODE_RE.test(code) ? this.one('SELECT id FROM pl WHERE code = ?', code) : null;
+      } else {
+        /* from the global leaderboard: its rows carry the same public id as the profile */
+        to = typeof d.id === 'string' && ID_RE.test(d.id) ? this.one('SELECT id FROM pl WHERE id = ?', d.id) : null;
+      }
       if (!to) err = 'notfound';
       else if (to.id === id) err = 'self';
       else {
@@ -157,8 +222,18 @@ export class Hub extends DurableObject {
       else this.sql.exec('UPDATE fr SET st = 1, t = ? WHERE a = ? AND b = ?', t, from, id);
     } else if (d.a === 'rm') {
       const o = typeof d.id === 'string' && ID_RE.test(d.id) ? d.id : '';
-      if (o) this.sql.exec('DELETE FROM fr WHERE (a = ? AND b = ?) OR (a = ? AND b = ?)', id, o, o, id);
+      if (o) {
+        this.sql.exec('DELETE FROM fr WHERE (a = ? AND b = ?) OR (a = ? AND b = ?)', id, o, o, id);
+        this.sql.exec('DELETE FROM dm WHERE (a = ? AND b = ?) OR (a = ? AND b = ?)', id, o, o, id);
+      }
+    } else if (d.a === 'msg') {
+      err = this.send(id, d, t);
     }
-    return { code: 200, body: { ok: !err, ...(err ? { err } : {}), ...this.snap(id) } };
+    const body = { ok: !err, ...(err ? { err } : {}) };
+    if (d.a === 'th' && !err) {
+      const th = this.thread(id, d);
+      if (th) body.th = th; else body.ok = false, body.err = 'nofriend';
+    }
+    return { code: 200, body: { ...body, ...this.snap(id) } };
   }
 }
