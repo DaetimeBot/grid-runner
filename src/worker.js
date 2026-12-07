@@ -438,6 +438,7 @@ export class Arena extends DurableObject {
     this.send(ws, { t: 'w', id: s.id, peers: list });
     this.broadcast({ t: 'j', id: s.id, by: s.by, p: s.pres }, ws);
     if (s.room.startsWith('main') && peers.size + 1 >= 2 && on(this.env, 'DISCORD_LIVE')) this.ctx.waitUntil(this.feedLive());
+    else if (s.room.startsWith('main') && peers.size + 1 >= 2) console.log('discord: feed is off (no DISCORD_WEBHOOK, or it is not a Discord webhook link)');
   }
 
   /* Discord: "riders online" when a public arena gets its second rider, at most once per LIVE_GAP_MS */

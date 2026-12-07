@@ -52,8 +52,10 @@ export async function post(env, content, extra = {}) {
   if (site) body.avatar_url = site + '/icons/icon-512.png';
   try {
     const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    if (!r.ok) console.log('discord: post refused', r.status, (await r.text().catch(() => '')).slice(0, 200));
     return r.ok;
   } catch (e) {
+    console.log('discord: post failed', String(e && e.message || e).slice(0, 200));
     return false;
   }
 }
