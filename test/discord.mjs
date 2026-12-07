@@ -1,5 +1,5 @@
 /* Discord feed tests. Starts a stand-in for Discord on port 8791, then talks to a dev server started with it:
-     npx wrangler dev --port 8799 --test-scheduled --var DISCORD_TEST_URL:http://localhost:8791/hook --var LB_MIN_MS:300 --var LB_CACHE_MS:0
+     npx wrangler dev --port 8799 --test-scheduled --var DISCORD_TEST_URL:http://localhost:8791/hook --var LB_MIN_MS:300 --var LB_CACHE_MS:0 --var STATUS_EDIT_MS:200
      BASE=http://localhost:8799 node test/discord.mjs
    Use a fresh local state (delete .wrangler/state) so the arena and the weekly snapshot start empty. Needs Node 22. */
 import http from 'node:http';
@@ -11,11 +11,18 @@ const ok = (c, m, x) => { if (!c) { fails++; console.log('  FAIL', m, x !== unde
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const rnd = (n) => Array.from({ length: n }, () => 'abcdefghijklmnopqrstuvwxyz0123456789'[Math.floor(Math.random() * 36)]).join('');
 
-const posts = [];
+const posts = [];   /* new messages (POST) */
+const edits = [];   /* edits of the live board (PATCH .../messages/<id>) */
+let nextId = 1000;
 const srv = http.createServer((req, res) => {
   let b = '';
   req.on('data', (c) => (b += c));
-  req.on('end', () => { try { posts.push(JSON.parse(b)); } catch (e) { posts.push({ bad: b }); } res.writeHead(204); res.end(); });
+  req.on('end', () => {
+    let j; try { j = JSON.parse(b); } catch (e) { j = { bad: b }; }
+    if (req.method === 'PATCH') { const id = (req.url.match(/messages\/(\d+)/) || [])[1]; edits.push({ id, ...j }); res.writeHead(id === '404' ? 404 : 200, { 'Content-Type': 'application/json' }); res.end('{}'); return; }
+    if (/wait=true/.test(req.url)) { const id = String(nextId++); posts.push({ id, ...j }); res.writeHead(200, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ id })); return; }
+    posts.push(j); res.writeHead(204); res.end();
+  });
 });
 await new Promise((r) => srv.listen(8791, r));
 const waitPost = async (pred, ms = 3000) => {
@@ -84,6 +91,22 @@ const end = await waitPost((p) => /ended/.test(p.content || ''));
 ok(end && /\*\*Bob\*\* ended \*\*Ann\*\*'s 5-derez streak/.test(end.content), 'when Ann goes down, "Bob ended Ann\'s 5-derez streak"', end && end.content);
 ok(!posts.some((p) => /Clu/.test(p.content || '')), 'an AI derez does not count toward a streak');
 
+console.log('== live riders-online board');
+const board = await waitPost((p) => p.id && /online/.test(p.content || ''), 4000);
+ok(board && /🟢 \*\*\d riders? online\*\*/.test(board.content), 'the first rider posts the board (with ?wait=true, so its id comes back)', board && board.content);
+ok(board && board.allowed_mentions && board.allowed_mentions.parse.length === 0, 'mentions are off on the board too');
+const latest = () => (edits.length ? edits[edits.length - 1] : board) || {};
+for (let i = 0; i < 80 && !/3 riders online/.test(latest().content || ''); i++) await sleep(50);
+const b3 = latest();
+ok(/🟢 \*\*3 riders online\*\*/.test(b3.content || '') && /Arena \d: 3/.test(b3.content) && /\*\*Cy\*\*/.test(b3.content) && /-# Updated <t:\d+:t>/.test(b3.content), 'with three riders it lists the count, the arena, the names and the time', b3.content);
+ok(edits.length > 0 && edits.every((e) => e.id === board.id), 'later changes edit that same message', edits.map((e) => e.id));
+const priv = new C('lb-abcd');
+await priv.hello('Dee');
+for (let i = 0; i < 80 && !/4 riders online/.test(latest().content || ''); i++) await sleep(50);
+const b4 = latest();
+ok(/4 riders online/.test(b4.content || '') && /Private matches: 1/.test(b4.content) && !/abcd/i.test(b4.content), 'a private match shows as a count, never its code', b4.content);
+ok(posts.filter((p) => p.id).length === 1, 'still only one board message');
+
 console.log('== weekly top 5');
 const k1 = rnd(32), k2 = rnd(32);
 const lb = (k, nm, kills) => fetch(BASE + '/lb', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ k, kills, life: 42, nm, c: 0, pf: '' }) });
@@ -99,7 +122,10 @@ await fetch(BASE + '/__scheduled?cron=0+2+*+*+1');
 const w2 = await waitPost((p) => /top 5/.test(p.content || ''));
 ok(w2 && /weekly top 5/.test(w2.content) && /🥇 \*\*Bob\*\*: 8 derezzes/.test(w2.content) && !/Ann\*\*: /.test(w2.content), 'the next one counts only what was gained since', w2 && w2.content);
 
-a.close(); b.close(); c.close();
+a.close(); b.close(); c.close(); priv.close();
+let e2 = null;
+for (let i = 0; i < 100 && !e2; i++) { e2 = edits.find((e) => /Nobody is riding/.test(e.content || '')); await sleep(50); }
+ok(e2 && e2.id === board.id, 'when everyone leaves, the board says nobody is riding', edits.map((e) => e.content));
 srv.close();
 console.log(fails ? `\n${fails} FAILED` : '\nall passed');
 process.exit(fails ? 1 : 0);

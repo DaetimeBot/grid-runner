@@ -4,8 +4,8 @@
   "main": "src/worker.js",
   "compatibility_date": "2025-09-01",
   "assets": { "directory": "./public", "binding": "ASSETS" },
-  "durable_objects": { "bindings": [{ "name": "ARENA", "class_name": "Arena" }, { "name": "BOARD", "class_name": "Board" }, { "name": "HUB", "class_name": "Hub" }] },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Arena"] }, { "tag": "v2", "new_sqlite_classes": ["Board"] }, { "tag": "v3", "new_sqlite_classes": ["Hub"] }],
+  "durable_objects": { "bindings": [{ "name": "ARENA", "class_name": "Arena" }, { "name": "BOARD", "class_name": "Board" }, { "name": "HUB", "class_name": "Hub" }, { "name": "STATUS", "class_name": "Status" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Arena"] }, { "tag": "v2", "new_sqlite_classes": ["Board"] }, { "tag": "v3", "new_sqlite_classes": ["Hub"] }, { "tag": "v4", "new_sqlite_classes": ["Status"] }],
   "triggers": { "crons": ["0 2 * * 1"] },
   "observability": { "enabled": true }
 }

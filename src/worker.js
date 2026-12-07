@@ -7,7 +7,8 @@ import { boardRoute, Board } from './board.js';
 import { hubRoute, Hub } from './hub.js';
 import { post, on, names, esc } from './discord.js';
 import release from './release.js';
-export { Board, Hub };
+import { Status } from './status.js';
+export { Board, Hub, Status };
 
 /* ---- limits. The three caps can also be set without touching code: Cloudflare dashboard, your Worker, Settings,
    Variables and Secrets, add MAIN_CAP / PRIVATE_CAP / IP_CAP as text variables. ---- */
@@ -356,6 +357,8 @@ export class Arena extends DurableObject {
       n++;
     }
     for (const [ip, until] of this.banned) if (until < t) this.banned.delete(ip);
+    const any = this.sockets().map((w) => this.st(w)).find((x) => x.room);
+    if (any) this.reportStatus(any.room); /* keeps this room fresh on the board; an empty list clears it */
     if (n > 0) await this.ctx.storage.setAlarm(t + ALARM_MS);
   }
 
@@ -365,7 +368,21 @@ export class Arena extends DurableObject {
     if (s.id && s.hello) {
       this.dirty.delete(s.id);
       this.broadcast({ t: 'l', id: s.id }, ws);
+      this.reportStatus(s.room, ws);
     }
+  }
+
+  /* tell the live "riders online" board (src/status.js) who is in this room now */
+  reportStatus(room, except) {
+    if (!room || !this.env.STATUS || !on(this.env, 'DISCORD_STATUS')) return;
+    const list = [];
+    for (const w of this.sockets()) {
+      if (w === except) continue;
+      const x = this.st(w);
+      if (x.id && x.hello && !x.rej && x.room === room) list.push(x.pres.nm || 'Rider');
+    }
+    const stub = this.env.STATUS.get(this.env.STATUS.idFromName('global'));
+    this.ctx.waitUntil(stub.report(room, list, this.site).catch(() => {}));
   }
   webSocketClose(ws) { this.drop(ws); }
   webSocketError(ws) { this.drop(ws); }
@@ -437,6 +454,7 @@ export class Arena extends DurableObject {
     for (const [id, p] of peers) list.push({ id, by: p.by, p: p.pres });
     this.send(ws, { t: 'w', id: s.id, peers: list });
     this.broadcast({ t: 'j', id: s.id, by: s.by, p: s.pres }, ws);
+    this.reportStatus(s.room);
     if (s.room.startsWith('main') && peers.size + 1 >= 2 && on(this.env, 'DISCORD_LIVE')) this.ctx.waitUntil(this.feedLive());
     else if (s.room.startsWith('main') && peers.size + 1 >= 2) console.log('discord: feed is off (no DISCORD_WEBHOOK, or it is not a Discord webhook link)');
   }

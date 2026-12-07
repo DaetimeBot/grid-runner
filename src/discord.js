@@ -9,6 +9,7 @@
      - derez streaks of 5, 10, 15 ... and who ended a streak of 5 or more        DISCORD_STREAKS
      - "new version is live" once per version, after it is deployed             DISCORD_RELEASES
      - a weekly top 5 (most derezzes gained that week), Sunday evening Alaska    DISCORD_WEEKLY
+     - one live message that always shows who is riding right now (src/status.js) DISCORD_STATUS
 
    Names come from players, so mentions are switched off and Markdown is escaped: nobody can ping @everyone through a rider name. */
 
@@ -58,6 +59,31 @@ export async function post(env, content, extra = {}) {
   } catch (e) {
     console.log('discord: post failed', String(e && e.message || e).slice(0, 200));
     return false;
+  }
+}
+
+/* the one message that keeps changing (the live "riders online" board). Edits message `id` if given and still there,
+   otherwise posts a new one. Returns the message id, or '' if Discord refused. */
+export async function upsert(env, id, content, site) {
+  const url = hook(env);
+  if (!url || !content) return '';
+  const body = { content: String(content).slice(0, 1900), allowed_mentions: { parse: [] }, flags: 4 };
+  try {
+    if (id && /^\d+$/.test(id)) {
+      const r = await fetch(`${url}/messages/${id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      if (r.ok) return id;
+      if (r.status !== 404) { console.log('discord: edit refused', r.status, (await r.text().catch(() => '')).slice(0, 200)); return id; }
+      /* 404: somebody deleted it, so post a fresh one below */
+    }
+    const make = { ...body, username: 'Grid Runner' };
+    if (site) make.avatar_url = site + '/icons/icon-512.png';
+    const r = await fetch(url + '?wait=true', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(make) });
+    if (!r.ok) { console.log('discord: post refused', r.status, (await r.text().catch(() => '')).slice(0, 200)); return ''; }
+    const j = await r.json().catch(() => null);
+    return j && typeof j.id === 'string' ? j.id : '';
+  } catch (e) {
+    console.log('discord: status failed', String(e && e.message || e).slice(0, 200));
+    return id || '';
   }
 }
 
