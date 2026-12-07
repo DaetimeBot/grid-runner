@@ -21,7 +21,7 @@ let fails=0;const ok=(c,m,x)=>{console.log((c?'ok   ':'FAIL ')+m+(!c&&x!==undefi
  ok(r.dupe===1&&r.dupe2===2,'the same tournament is never added twice',[r.dupe,r.dupe2]);
  ok(JSON.stringify(r.both)==='[["o","1G Cart","Bob",0],["w","1G Cart","Alice",0]]','the host gets an entry for what they owe',r.both);
  ok(r.hostWins===2&&r.noPrize===2&&r.bystander===2,'no entry when the host wins, there is no prize, or you are neither the winner nor the host',r);
- const u=await page.evaluate(()=>{prgShow(true,'win');const rows=[...document.querySelectorAll('#prg .winr')].map(x=>x.innerText.replace(/\s+/g,' ').trim());return{rows,tab:[...$('prg').querySelectorAll('.tl button')].map(b=>b.textContent),p:$('prg').innerText.slice(0,160)}});
+ const u=await page.evaluate(()=>{prgShow(true,'win');const rows=[...document.querySelectorAll('#prg .winr')].map(x=>x.innerText.replace(/\s+/g,' ').trim());return{rows,tab:[...$('prg').querySelectorAll('.tl button')].map(b=>b.textContent),p:$('prg').innerText.replace(/\s+/g,' ')}});
  ok(u.rows.length===2&&/Owe 1G Cart to Bob/.test(u.rows[0])&&/Won 1G Cart from Alice/.test(u.rows[1])&&/Paid/.test(u.rows[0])&&/Collected/.test(u.rows[1]),'both entries are listed with Collected or Paid',u.rows);
  ok(u.tab.includes('Winnings 2')&&/1 to collect\. 1 to pay\./.test(u.p),'the tab and the summary count what is open',[u.tab,u.p]);
  await page.evaluate(()=>{document.querySelector('#prg .winr input').click()});
@@ -33,5 +33,5 @@ let fails=0;const ok=(c,m,x)=>{console.log((c?'ok   ':'FAIL ')+m+(!c&&x!==undefi
  const rm=await page.evaluate(()=>({n:WNG.l.length,saved:JSON.parse(localStorage.getItem('gr-win')).length}));ok(rm.n===1&&rm.saved===1,'Remove deletes an entry',rm);
  await page.evaluate(()=>localStorage.setItem('gr-win','[{"k":"x"},5,null,{"k":"w","p":"ok"},{"k":"o","p":"'+'z'.repeat(200)+'","n":"'+'n'.repeat(99)+'"}]'));await page.reload();await page.waitForTimeout(600);
  const bad=await page.evaluate(()=>({n:WNG.l.length,p:WNG.l.map(e=>e.p.length),nm:WNG.l.map(e=>e.n.length)}));ok(bad.n===2&&bad.p[1]===40&&bad.nm[1]===30,'a damaged or oversized saved list is cleaned up when it loads',bad);
- const ch=await page.evaluate(()=>CHANGES[0][0]+' '+CHANGES[0][1]);ok(/^2\.13\.0 /.test(ch),'the what is new list starts with this version',ch);
+ const ch=await page.evaluate(()=>{const c=CHANGES.find(x=>x[0]==='2.13.0');return c?c[0]+' '+c[1]:''});ok(/^2\.13\.0 Tournament winnings/.test(ch),'the what is new list has the winnings entry',ch);
  ok(!errs.length,'no page errors',errs);await browser.close();console.log(fails?'FAILED '+fails:'ALL OK');process.exit(fails?1:0)})();

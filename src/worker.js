@@ -227,6 +227,15 @@ function cleanPresence(d) {
   }
   if ('tw' in d) o.tw = uid(d.tw);
   if ('tp' in d) o.tp = cleanChat(d.tp).slice(0, 40);
+  /* 2.14 credits: cp = what this rider pledged to the prize pool, from the host tq = the pool at the start, tv = what the prize is worth in credits,
+     tj = who pledged what at the start as [rider, credits] pairs. Credits are play money with no cash value; every screen keeps its own balance. */
+  if ('cp' in d) o.cp = int(d.cp, 0, 1000000);
+  if ('tq' in d) o.tq = int(d.tq, 0, 12000000);
+  if ('tv' in d) o.tv = int(d.tv, 0, 1000);
+  if ('tj' in d) {
+    const a = d.tj;
+    o.tj = Array.isArray(a) && a.length <= 24 && a.length % 2 === 0 ? a.map((v, i) => (i % 2 === 0 ? uid(v) : int(v, 0, 1000000))) : [];
+  }
   if ('sd' in d) o.sd = flag(d.sd);          /* streak shield ready, so other riders can show the bubble */
   if ('fc' in d) o.fc = typeof d.fc === 'string' && /^[A-HJ-NP-Z2-9]{6}$/.test(d.fc) ? d.fc : ''; /* friend code, so others can press Add friend */
   if ('an' in d) o.an = int(d.an, 0, 15); /* which AI riders are in play, one bit each; only the host's value is used */
@@ -335,7 +344,7 @@ export class Arena extends DurableObject {
     const t = now();
     if (!force && t - s.attT < 1000) return;
     s.attT = t;
-    const { me, ai, mc, ac, tn, tr, te, tz, tw, tp, ...keep } = s.pres; /* the tournament keys are large, and the host sends them again every few seconds */
+    const { me, ai, mc, ac, tn, tr, te, tz, tw, tp, tq, tv, tj, ...keep } = s.pres; /* the tournament keys are large, and the host sends them again every few seconds */
     try { ws.serializeAttachment({ id: s.id, ip: s.ip, by: s.by, room: s.room, pres: keep, hello: s.hello }); } catch (e) {}
   }
   sockets() {

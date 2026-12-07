@@ -176,6 +176,26 @@ console.log('arena', room);
   const tv = tu && tu.u[0][1];
   ok(tv && tv.tn === 0 && JSON.stringify(tv.tz) === '[]', 'a tournament list of the wrong length is dropped', tv);
 
+  /* credits (2.14): a rider's pledge and the host's pool, prize value and snapshot of who pledged what */
+  await sleep(120);
+  b.msgs.length = 0;
+  a.send({ t: 'p', d: { me: [1, 2, 0, 70, 1, 0, 0], cp: 50, tq: 150, tv: 100, tj: ['abc_1', 100, 'Def-2', 50] } });
+  const crq = await b.wait((m) => m.t === 'u');
+  const crr = crq && crq.u[0][1];
+  ok(crr && crr.cp === 50 && crr.tq === 150 && crr.tv === 100 && JSON.stringify(crr.tj) === '["abc_1",100,"Def-2",50]', 'a pledge, the pool, the prize value and the pledge list reach the other rider', crr);
+  await sleep(120);
+  b.msgs.length = 0;
+  a.send({ t: 'p', d: { me: [1, 2, 0, 70, 1, 0, 0], cp: -5, tq: 99999999999, tv: 5000, tj: ['abc_1', 99999999, 'bad id!', 7] } });
+  const crs = await b.wait((m) => m.t === 'u');
+  const crt = crs && crs.u[0][1];
+  ok(crt && crt.cp === 0 && crt.tq === 12000000 && crt.tv === 1000 && JSON.stringify(crt.tj) === '["abc_1",1000000,"",7]', 'out-of-range credit values are clamped and bad ids dropped', crt);
+  await sleep(120);
+  b.msgs.length = 0;
+  a.send({ t: 'p', d: { me: [1, 2, 0, 70, 1, 0, 0], cp: 'x', tq: null, tv: {}, tj: ['abc_1', 5, 'only one'] } });
+  const cru = await b.wait((m) => m.t === 'u');
+  const crv = cru && cru.u[0][1];
+  ok(crv && crv.cp === 0 && crv.tq === 0 && crv.tv === 0 && JSON.stringify(crv.tj) === '[]', 'text or odd-length credit values are reduced to nothing', crv);
+
   /* streak and shield flag: other riders draw the streak effects from these */
   await sleep(120);
   b.msgs.length = 0;

@@ -76,7 +76,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 #lb .row.me,#glb .row.me,#win .row.me,#tnp .row.me{background:rgba(255,210,63,.12);border-color:#ffd23f;color:#fff}
 #lb .row i,#glb .row i,#win .row i,#tnp .row i{background:var(--lv)}
 #lb .row.me i,#glb .row.me i,#win .row.me i,#tnp .row.me i{background:#ffd23f}
-#prg .winr{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.1)}#prg .winr .wt{flex:1 1 180px}#prg .winr.done .wt{opacity:.5;text-decoration:line-through}#prg .winr label{display:flex;gap:6px;align-items:center;cursor:pointer}
+#prg .winr{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.1)}#prg .winr .wt{flex:1 1 180px}#prg .winr.done .wt{opacity:.5;text-decoration:line-through}#prg .winr label{display:flex;gap:6px;align-items:center;cursor:pointer}#prg .crd{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap;margin:0 0 6px}#prg .crd b{font-size:22px;color:#ffd23f}#prg .crd span{font-size:12px;color:var(--dim)}#lobby .pool{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:4px 0}#lobby .pool input{width:90px}
 #win,#tnp{border-color:#ffd23f;box-shadow:0 0 44px rgba(255,210,63,.35)}#tnp .prz{font-size:16px;font-weight:800;color:#ffd23f}#tnp .lrow{justify-content:center}#tnp .lbtn{color:#ffd23f;border-color:#ffd23f}#tnp .lbtn.go{background:#ffd23f;color:var(--void)}
 #win h2,#tnp h2{color:#ffd23f;text-shadow:0 0 16px rgba(255,210,63,.6)}
 #glb .tabs button{color:#d9c6ff;border-color:var(--lvd)}
@@ -742,7 +742,7 @@ let room=null,myPeer=null,isHost=true,lastSend=0,lastPs=[],duel=false;
 /* who is on the grid: join banners, and which AI riders are in play (a 4-bit mask the host controls) */
 let hostId=null,aiM=15,aiSeen=false,annGrace=0,pzKey='';const annT=new Map();
 /* ===== levels, XP and rewards (cosmetic only): the tables and state the rest of the game reads ===== */
-const VER='2.13.0',MAXLV=100,MAXXP=2e6;
+const VER='2.14.0',MAXLV=100,MAXXP=2e6;
 function NEEDXP(l){return 120+30*l}/* XP from level l to level l+1 */
 function lvInfo(xp){let l=1,x=Math.max(0,Math.floor(xp));while(l<MAXLV&&x>=NEEDXP(l)){x-=NEEDXP(l);l++}return{lv:l,into:l>=MAXLV?0:x,need:l>=MAXLV?0:NEEDXP(l)}}
 function lvOf(xp){return lvInfo(xp).lv}
@@ -1444,15 +1444,58 @@ function rewardMap(){const m=new Map(),add=(l,t)=>{if(!m.has(l))m.set(l,[]);m.ge
  return[...m.entries()].sort((a,b)=>a[0]-b[0])}
 function prgShow(on,tab){if(on&&tab)PTAB=tab;$('prg').style.display=on?'block':'none';if(on)prgRender()}
 /* winnings (2.13): the prize a tournament host typed goes on the winner's list, and on the host's list as something owed. Each entry: i = id, t = time, p = prize, k = w (won) or o (owe), n = the other rider, c = collected or paid. Kept on this device. */
-const WNG={l:[]};try{const j=JSON.parse(ld('gr-win')||'[]');if(Array.isArray(j))WNG.l=j.filter(e=>e&&typeof e.p==='string'&&(e.k==='w'||e.k==='o')).slice(0,100).map(e=>({i:String(e.i||'').slice(0,60),t:+e.t||0,p:String(e.p).slice(0,40),k:e.k,n:String(e.n||'a rider').slice(0,30),c:e.c?1:0}))}catch(e){}
+const WNG={l:[]};try{const j=JSON.parse(ld('gr-win')||'[]');if(Array.isArray(j))WNG.l=j.filter(e=>e&&typeof e.p==='string'&&(e.k==='w'||e.k==='o')).slice(0,100).map(e=>({i:String(e.i||'').slice(0,60),t:+e.t||0,p:String(e.p).slice(0,40),k:e.k,n:String(e.n||'a rider').slice(0,30),c:e.c?1:0,v:Math.max(0,Math.min(1000,e.v|0)),cv:e.cv?1:0}))}catch(e){}
 function wngSave(){sv('gr-win',JSON.stringify(WNG.l.slice(0,100)))}
-function wngAdd(i,k,p,n){if(!p||WNG.l.some(e=>e.i===i&&e.k===k))return false;WNG.l.unshift({i,t:Date.now(),p:String(p).slice(0,40),k,n:String(n||'a rider').slice(0,30),c:0});if(WNG.l.length>100)WNG.l.length=100;wngSave();if($('prg').style.display==='block')prgRender();return true}
+function wngAdd(i,k,p,n,v){if(!p||WNG.l.some(e=>e.i===i&&e.k===k))return false;WNG.l.unshift({i,t:Date.now(),p:String(p).slice(0,40),k,n:String(n||'a rider').slice(0,30),c:0,v:Math.max(0,Math.min(1000,v|0)),cv:0});if(WNG.l.length>100)WNG.l.length=100;wngSave();if($('prg').style.display==='block')prgRender();return true}
 function wngOpen(){return WNG.l.filter(e=>!e.c).length}
-function wngBody(L){L.append(mkEl('h2','','Winnings'));const w=WNG.l.filter(e=>e.k==='w'&&!e.c).length,o=WNG.l.filter(e=>e.k==='o'&&!e.c).length;
+/* credits (2.14): play money with no cash value, kept on this device. b = balance, x = my pledge to the tournament lobby I am in (c = lobby code, a = amount, s = 1 once the host started and counted it, t = time), p = tournaments already paid out.
+   Credits come from only two places: the pool of a tournament you win, and cashing in a prize from the Winnings list. */
+const CR={b:0,x:null,p:[]};
+try{const j=JSON.parse(ld('gr-crd')||'{}');if(j&&typeof j==='object'){CR.b=Math.max(0,Math.min(1e9,j.b|0));
+ if(j.x&&typeof j.x.c==='string'&&(j.x.a|0)>0)CR.x={c:j.x.c.slice(0,8),a:Math.min(1e6,j.x.a|0),s:j.x.s?1:0,t:+j.x.t||0};
+ if(Array.isArray(j.p))CR.p=j.p.filter(q=>typeof q==='string').slice(0,30).map(q=>q.slice(0,60))}}catch(e){}
+/* a pledge left over from an earlier visit: before the start it goes back to the balance (the host cannot count it any more), after the start it stays in the pool for a few hours so a rider who reloads can rejoin */
+if(CR.x&&(!CR.x.s||Date.now()-CR.x.t>3*3600*1000)){if(!CR.x.s)CR.b=Math.min(1e9,CR.b+CR.x.a);CR.x=null}
+function crSave(){sv('gr-crd',JSON.stringify({b:CR.b,x:CR.x,p:CR.p}))}
+const crMine=()=>CR.x&&lob.r&&CR.x.c===lob.code?CR.x.a:0;
+const crOpen=()=>!!lob.r&&!!lob.code&&!lob.started&&!tcdAt&&(TS?TS.st===0:!!TN&&TN.st===0);
+function crPush(){try{if(lob.r)lob.r.presence({cp:crMine()}).catch(()=>{})}catch(e){}}
+function crUi(){if($('prg').style.display==='block')prgRender();if($('lobby').style.display==='block')renderLobby()}
+function crPledge(n){n=Math.floor(+n);if(!(n>=1)||!crOpen()||n>CR.b)return false;
+ if(CR.x&&CR.x.c!==lob.code){if(!CR.x.s)CR.b+=CR.x.a;CR.x=null}
+ if(CR.x&&CR.x.a+n>1e6)return false;
+ CR.b-=n;if(CR.x)CR.x.a+=n;else CR.x={c:lob.code,a:n,s:0,t:Date.now()};crSave();crPush();crUi();return true}
+function crTake(){if(!CR.x||CR.x.s||CR.x.c!==lob.code||!crOpen())return false;CR.b=Math.min(1e9,CR.b+CR.x.a);CR.x=null;crSave();crPush();crUi();return true}
+/* the host's screen, at Start: who pledged what, for the riders who are in */
+function crSnap(ids){const me=myUid(),j=[];let q=0;
+ for(const u of ids){let a=0;if(u===me)a=crMine();else{const m=lob.members.find(p=>(p.by||p.peer)===u);a=Math.max(0,Math.min(1e6,((m&&m.presence&&m.presence.cp)|0)))}
+  if(a>0){j.push([u,a]);q+=a}}
+ if(CR.x&&CR.x.c===lob.code&&ids.includes(me)){CR.x.s=1;CR.x.t=Date.now();crSave()}
+ return{j,q}}
+/* the pledges as they stand: live in the lobby, or the host's list once it started */
+function crList(){if(TN&&TN.st>=1)return TN.j;const me=myUid(),r=TN?TN.r:[],out=[];
+ for(const m of lob.members){const u=m.by||m.peer;if(!u||(r.length&&!r.includes(u)))continue;const a=u===me?crMine():Math.max(0,Math.min(1e6,((m.presence&&m.presence.cp)|0)));if(a>0)out.push([u,a])}return out}
+/* a screen sees that the tournament started: my pledge counts as far as the host counted it, the rest goes back, and a rider the host left out gets everything back */
+function crSeen(t){if(!CR.x||CR.x.s||CR.x.c!==lob.code)return;const u=myUid(),mine=t.j.find(x=>x[0]===u),got=mine?mine[1]:0;
+ if(got<CR.x.a){CR.b=Math.min(1e9,CR.b+CR.x.a-got);CR.x.a=got}
+ if(CR.x.a<=0)CR.x=null;else{CR.x.s=1;CR.x.t=Date.now()}crSave()}
+/* the final result: the champion takes the pool (once per tournament), and every pledge is spent */
+function crFinal(t){if(!t||t.st!==3||!t.w)return;const id=tnWid(t);
+ if(t.w===myUid()&&t.q>0&&!CR.p.includes(id)){CR.p.unshift(id);CR.p.length=Math.min(CR.p.length,30);CR.b=Math.min(1e9,CR.b+t.q);say('You won the prize pool: '+t.q+' credits')}
+ if(CR.x&&CR.x.c===lob.code)CR.x=null;crSave()}
+/* the host left before the end: nobody won, so the pledge goes back */
+function crRefund(){if(CR.x&&CR.x.c===lob.code){CR.b=Math.min(1e9,CR.b+CR.x.a);CR.x=null;crSave()}}
+/* leaving the lobby: before the start the pledge goes back, after it stays in the pool */
+function crLeft(){if(!CR.x||CR.x.c!==lob.code)return;const a=CR.x.a,st=CR.x.s;if(!st)CR.b=Math.min(1e9,CR.b+a);CR.x=null;crSave();if(st)say('You left the tournament, so your '+a+' credits stay in the pool.')}
+function crCash(e){if(!e||e.k!=='w'||e.cv||!(e.v>0))return false;e.cv=1;e.c=1;CR.b=Math.min(1e9,CR.b+e.v);crSave();wngSave();say('Cashed in: '+e.v+' credits');prgRender();return true}
+function wngBody(L){L.append(mkEl('h2','','Winnings'));
+ const cb0=mkEl('div','crd');cb0.append(mkEl('b','',CR.b+' credits'));cb0.append(mkEl('span','',CR.x&&CR.x.a?CR.x.a+' in the prize pool':''));L.append(cb0);
+ L.append(mkEl('p','','Credits are play money with no cash value. You earn them by winning a tournament (the winner takes the prize pool) or by cashing in a prize below. Put them in the prize pool of the next tournament to win more.'));
+const w=WNG.l.filter(e=>e.k==='w'&&!e.c).length,o=WNG.l.filter(e=>e.k==='o'&&!e.c).length;
  L.append(mkEl('p','',WNG.l.length?(w?w+' to collect. ':'')+(o?o+' to pay. ':'')+(w||o?'':'Everything is settled. ')+'Tick an entry when it has been collected or paid. This list is kept on this device.':'Nothing yet. When a tournament host types a prize and someone wins, it is added here for the winner, and the host gets a reminder that it is owed. This list is kept on this device.'));
  for(const e of WNG.l){const row=mkEl('div','winr'+(e.c?' done':'')),won=e.k==='w',lab=mkEl('label'),cb=mkEl('input');cb.type='checkbox';cb.checked=!!e.c;cb.setAttribute('aria-label',(won?'Collected: ':'Paid: ')+e.p);
   cb.onchange=()=>{e.c=cb.checked?1:0;wngSave();prgRender()};lab.append(cb,mkEl('span','',won?'Collected':'Paid'));
-  const d=e.t?new Date(e.t).toLocaleDateString():'';row.append(mkEl('span','wt',(won?'Won ':'Owe ')+e.p+(won?' from ':' to ')+e.n+(d?' ('+d+')':'')),lab,btn('Remove',()=>{const q=WNG.l.indexOf(e);if(q>=0)WNG.l.splice(q,1);wngSave();prgRender()},'lbtn sm'));L.append(row)}}
+  const d=e.t?new Date(e.t).toLocaleDateString():'';row.append(mkEl('span','wt',(won?'Won ':'Owe ')+e.p+(won?' from ':' to ')+e.n+(d?' ('+d+')':'')+(e.v?(e.cv?', cashed in for '+e.v+' credits':', worth '+e.v+' credits'):'')),lab,...(won&&e.v>0&&!e.cv?[btn('Cash in for '+e.v+' credits',()=>crCash(e),'lbtn sm')]:[]),btn('Remove',()=>{const q=WNG.l.indexOf(e);if(q>=0)WNG.l.splice(q,1);wngSave();prgRender()},'lbtn sm'));L.append(row)}}
 function b64e(s){return btoa(unescape(encodeURIComponent(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
 function b64d(s){s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';return decodeURIComponent(escape(atob(s)))}
 function recCode(){const q=LIVE&&PRO.p[PRO.cur];return q?'GRK1.'+b64e(JSON.stringify([q.n,q.key])):''}
@@ -1613,6 +1656,10 @@ function applyPing(){document.body.classList.toggle('nopng',!SET.png)}
 /* ===== version box ===== */
 function verText(){const b=window.GR_BUILD?String(window.GR_BUILD).slice(0,7):'';return'v'+VER+(b?' · '+b:(LIVE?'':' · Claude'))}
 const CHANGES=[
+ ['2.14.0','Credits and the prize pool',[
+  'Credits: play money with no cash value. You can only earn them two ways: win a tournament (the winner takes the whole prize pool) or cash in a prize from your Winnings list. Your balance is at the top of the Winnings tab.',
+  'Prize pool: before the host presses Start, every rider in the tournament lobby, and the host, can put credits into the pool. The winner takes it all. You can take your credits back until the host starts the tournament.',
+  'The host can say what the prize is worth in credits, so the winner can cash it in for credits and use them in the next tournament.']],
  ['2.13.0','Tournament winnings',[
   'Winnings: the prize a tournament host types now goes on the winner\'s Winnings list (Progress menu, Winnings tab). The host gets the same prize on their list as something they owe, so nobody forgets.',
   'Each entry has a tick for collected or paid, and a Remove button. The list is kept on your device.',
@@ -1750,7 +1797,7 @@ async function enterLobby(code,host,tour){code=String(code||'').toUpperCase().re
   lob.unsubs=[nr.onPeers(ch=>{lob.members=ch.peers.filter(p=>p.kind==='viewer');tourSync();renderLobby()}),
    nr.on('go',m=>{const d=m.data;if(d&&d.c===lob.code&&m.peer===lobHost()){if((d.s|0)>0)tnCount(d.s,d.g);else beginLobbyGame(d.g)}}),nr.on('derez',m=>{if(room===nr)derezH(m)}),nr.on('kf',m=>{if(room===nr)addFeed(m.data)}),nr.on('chat',m=>{if(room===nr)recvChat(m)})];
   if(host&&tour)tnNew();renderLobby()}catch(e){lobMsg('Could not open that match. Try again.')}}
-async function leaveLobby(){if(!lob.r)return;tcdStop();lob.unsubs.forEach(f=>{try{f()}catch(e){}});const r=lob.r;lob=lobNew();tnReset();try{await r.leave()}catch(e){}renderLobby()}
+async function leaveLobby(){if(!lob.r)return;tcdStop();crLeft();lob.unsubs.forEach(f=>{try{f()}catch(e){}});const r=lob.r;lob=lobNew();tnReset();try{await r.leave()}catch(e){}renderLobby()}
 function onlineIds(){if(!rootRoom)return[];const s=new Set();for(const p of rootRoom.peers())if(p.kind==='viewer'&&!p.isMe&&p.by)s.add(p.by);return[...s]}
 function renderLobby(){tqUi();const L=$('lobby');if(!L||L.style.display!=='block')return;
  if(document.activeElement&&document.activeElement.tagName==='INPUT'&&L.contains(document.activeElement))return;
@@ -1851,24 +1898,25 @@ const tnNm=(t,u)=>{const z=t.z.find(x=>x[0]===u);return z?z[2]:'a rider'};
 function tnHost(){if(TS)return{uid:myUid(),nm:clean(myName)||'the host'};const m=lob.members.find(p=>p.peer===lobHost());if(!m)return null;return{uid:m.by||m.peer||'',nm:clean(m.presence&&m.presence.nm)||(names.get(m.by)||'')||'the host'}}
 const tnWid=t=>(lob.code||'')+':'+t.seq+':'+t.w;
 function tnWin(t){if(!t.p||!t.w)return;const me=myUid(),h=tnHost();if(!h||!h.uid||h.uid===t.w)return;const id=tnWid(t);
- if(t.w===me){if(wngAdd(id,'w',t.p,h.nm))say('Added to your winnings: '+t.p)}
- else if(h.uid===me){const n=tnNm(t,t.w);if(wngAdd(id,'o',t.p,n))say('You owe '+n+': '+t.p)}}
+ if(t.w===me){if(wngAdd(id,'w',t.p,h.nm,t.v))say('Added to your winnings: '+t.p+(t.v>0?' (worth '+t.v+' credits)':''))}
+ else if(h.uid===me){const n=tnNm(t,t.w);if(wngAdd(id,'o',t.p,n,t.v))say('You owe '+n+': '+t.p)}}
 function tnRead(){
- if(TS)return{st:TS.st,m:TS.m,seq:TS.seq,k3:TS.k3,r:TS.r,e:TS.e,z:TS.z,w:TS.w,p:TS.p};
+ if(TS)return{st:TS.st,m:TS.m,seq:TS.seq,k3:TS.k3,r:TS.r,e:TS.e,z:TS.z,w:TS.w,p:TS.p,v:TS.v|0,q:TS.q|0,j:TS.j||[]};
  const o=lob.r?lob.members.find(p=>p.peer===lobHost()):null,pr=o&&o.presence;
  if(!pr||!Array.isArray(pr.tn)||pr.tn.length<4)return null;
  const a=pr.tn,ids=x=>Array.isArray(x)?x.filter(s=>typeof s==='string'&&s).slice(0,12):[],z=[],tz=Array.isArray(pr.tz)?pr.tz:[];
  for(let i=0;i+2<tz.length&&z.length<12;i+=3)z.push([String(tz[i]),Math.max(0,tz[i+1]|0),clean(tz[i+2])||'Rider']);
- return{st:Math.max(0,Math.min(3,a[0]|0)),m:Math.max(0,Math.min(3,a[1]|0)),seq:a[2]|0,k3:Math.max(1,Math.min(30,a[3]|0||10)),r:ids(pr.tr),e:ids(pr.te),z,w:typeof pr.tw==='string'?pr.tw:'',p:tnTxt(pr.tp)}}
+ const tj=Array.isArray(pr.tj)?pr.tj:[],j=[];for(let i=0;i+1<tj.length&&j.length<12;i+=2)if(typeof tj[i]==='string'&&tj[i]&&(tj[i+1]|0)>0)j.push([tj[i],Math.min(1e6,tj[i+1]|0)]);
+ return{st:Math.max(0,Math.min(3,a[0]|0)),m:Math.max(0,Math.min(3,a[1]|0)),seq:a[2]|0,k3:Math.max(1,Math.min(30,a[3]|0||10)),r:ids(pr.tr),e:ids(pr.te),z,w:typeof pr.tw==='string'?pr.tw:'',p:tnTxt(pr.tp),v:Math.max(0,Math.min(1000,pr.tv|0)),q:Math.max(0,Math.min(12e6,pr.tq|0)),j}}
 function tnPush(){if(!TS||!lob.r)return;const z=[];for(const x of TS.z)z.push(x[0],x[1],x[2]);
- lob.r.presence({tn:[TS.st,TS.m,TS.seq,TS.k3],tr:TS.r,te:TS.e,tz:z,tw:TS.w,tp:TS.p,cfg:[0,1]}).catch(()=>{})}
-function tnNew(){const k=+ld('gr-tk3');TS={st:0,m:0,seq:0,k3:[5,10,15,20].includes(k)?k:10,r:[],e:[],z:[],w:'',p:tnTxt(ld('gr-tprize')||''),bench:new Set(),kills:{},reach:{},names:{},grace:0};TN=tnRead();tnPush()}
+ const tj=[];for(const x of TS.j||[])tj.push(x[0],x[1]);lob.r.presence({tn:[TS.st,TS.m,TS.seq,TS.k3],tr:TS.r,te:TS.e,tz:z,tw:TS.w,tp:TS.p,tv:TS.v|0,tq:TS.q|0,tj,cfg:[0,1]}).catch(()=>{})}
+function tnNew(){const k=+ld('gr-tk3');TS={st:0,m:0,seq:0,k3:[5,10,15,20].includes(k)?k:10,r:[],e:[],z:[],w:'',p:tnTxt(ld('gr-tprize')||''),v:Math.max(0,Math.min(1000,+ld('gr-tval')|0)),q:0,j:[],bench:new Set(),kills:{},reach:{},names:{},grace:0};TN=tnRead();tnPush()}
 function tnReset(){TN=null;TS=null;tnSeq=-1;tnHold=false;tnMiss=0;tnPK='';WIN=30;const p=$('tnp');if(p)p.style.display='none';if(LB0!==null){$('lb').querySelector('p').textContent=LB0;LB0=null}}
 /* the host presses Start: the roster is whoever is in the queue and not benched */
 function tnStart(){if(!TS||TS.st!==0||!lob.r||lob.started)return;
  const ids=[...new Set(lob.members.map(p=>p.by||p.peer).filter(u=>u&&!TS.bench.has(u)))];
  if(ids.length<2){lobMsg('You need at least 2 riders to start.');return}
- TS.r=ids.slice(0,12);TS.e=[];TS.z=[];TS.w='';TS.m=1;TS.st=1;TS.seq=(TS.seq+1)%1000;TS.grace=0;TS.kills={};TS.reach={};TN=tnRead();tnPush();startMatch(TCDV)}
+ TS.r=ids.slice(0,12);const cs=crSnap(TS.r);TS.j=cs.j;TS.q=cs.q;TS.e=[];TS.z=[];TS.w='';TS.m=1;TS.st=1;TS.seq=(TS.seq+1)%1000;TS.grace=0;TS.kills={};TS.reach={};TN=tnRead();tnPush();startMatch(TCDV)}
 function tnNext(){if(!TS||TS.st!==2)return;TS.m++;TS.st=1;TS.seq=(TS.seq+1)%1000;TS.grace=now+4;TS.kills={};TS.reach={};tnPush();tourSync()}
 function tnDQ(u){if(!TS||TS.st!==2||!TS.r.includes(u)||TS.e.includes(u)||u===myUid())return;
  const left=TS.r.filter(x=>!TS.e.includes(x)).length,nx=tnInfo(TS.r.length,TS.m+1,TS.k3);if(left<=(nx.fin?2:3))return;TS.e.push(u);tnPush();tourSync()}
@@ -1891,11 +1939,11 @@ function tnTick(){tqUi();if(!tnOn()||TN.st<1||!run)return;const sp=tnSpec();
 function tnPlan(){if(!TS||TS.st!==0)return;const r=[...new Set(lob.members.map(p=>p.by||p.peer).filter(u=>u&&!TS.bench.has(u)))].slice(0,12);if(r.join()!==TS.r.join()){TS.r=r;tnPush()}}
 function tourSync(){tnPlan();tqUi();const t=tnRead(),had=TN;
  if(!t){if(had&&had.st>=1&&run&&lob.started){if(had.st===3)return;if(!tnMiss)tnMiss=performance.now();else if(performance.now()-tnMiss>6000){tnMiss=0;tnAbort('The host left, so the tournament is over.')}}else{tnMiss=0;TN=null}return}
- tnMiss=0;TN=t;
+ tnMiss=0;TN=t;if(t.st>=1)crSeen(t);
  if(!run||!lob.started)return;
  if(t.seq!==tnSeq){tnSeq=t.seq;if(t.st===1)tnMatchStart(t);else if(t.st===2||t.st===3)tnEnd(t)}
  else if(tnHold&&t.st>=2)tnPanel(false)}
-function tnAbort(msg){toMenu();setTimeout(()=>say(msg),400)}
+function tnAbort(msg){crRefund();toMenu();setTimeout(()=>say(msg),400)}
 function tnMatchStart(t){const inf=tnInfo(t.r.length,t.m,t.k3),mi=inf.i,M=inf.M,o=tnOut(inf.b,t.r.filter(x=>!t.e.includes(x)).length),tip=o?(o===1?'Last place is out at the end':'The bottom '+o+' are out at the end'):'Winner takes all';WIN=inf.k;
  clearTimeout(winT);over=false;tnHold=false;tnPK='';$('tnp').style.display='none';$('win').style.display='none';showLB(false);
  if(HALF!==inf.half)setArena(inf.half);itemReset();if(TS){TS.grace=now+4;TS.kills={};TS.reach={}}
@@ -1908,15 +1956,16 @@ function tnEnd(t){tnHold=true;itemReset();specOn=false;specKey='';P.alive=false;
  const u=myUid(),fin=t.st===3,top=t.z[0]&&t.z[0][0],last=t.z.length?t.z[t.z.length-1][0]:'';
  SND.play(fin?(t.w===u?'win':'lose'):(u===top?'win':t.e.includes(u)?'lose':'ding'));
  if(fin&&t.w===u)xpAdd(XPV.round*3,'tournament win');
- if(fin)tnWin(t);
+ if(fin){tnWin(t);crFinal(t)}
  if(fin){const f=$('flash');if(f){f.style.setProperty('--fc','#ffd23f');f.className='';void f.offsetWidth;f.className='show god'}}
  tnPanel(true)}
 function tnPanel(force){const E=$('tnp'),t=TN;if(!t||!tnHold||t.st<2)return;
- const key=JSON.stringify([t.st,t.m,t.seq,t.e,t.r,t.w,t.z,t.p]);if(!force&&key===tnPK&&E.style.display==='block')return;tnPK=key;
+ const key=JSON.stringify([t.st,t.m,t.seq,t.e,t.r,t.w,t.z,t.p,t.q,CR.b]);if(!force&&key===tnPK&&E.style.display==='block')return;tnPK=key;
  E.textContent='';E.style.display='block';
  const inf=tnInfo(t.r.length,t.m,t.k3),fin=t.st===3,mi=t.m,M=inf.M,me=myUid(),den=inf.k,left=t.r.filter(x=>!t.e.includes(x)),outs=t.z.filter(x=>t.e.includes(x[0]));
  E.append(mkEl('h2','',fin?(t.w===me?'You win the tournament':tnNm(t,t.w)+' wins the tournament'):'Match '+mi+' of '+M+' is over'));
- if(fin&&t.p){E.append(mkEl('p','prz','Prize: '+t.p));const wi=WNG.l.find(x=>x.i===tnWid(t));if(wi)E.append(mkEl('p','nx',wi.k==='w'?'Added to your Winnings (Progress menu).':'Added to your Winnings as something you owe.'))}
+ if(fin&&t.q>0)E.append(mkEl('p','prz','Prize pool: '+t.q+' credits'+(t.w===me?'. It is yours, added to your balance.':', won by '+tnNm(t,t.w))));
+ if(fin&&t.p){E.append(mkEl('p','prz','Prize: '+t.p+(t.v>0?' (worth '+t.v+' credits)':'')));const wi=WNG.l.find(x=>x.i===tnWid(t));if(wi)E.append(mkEl('p','nx',wi.k==='w'?'Added to your Winnings (Progress menu).':'Added to your Winnings as something you owe.'))}
  E.append(mkEl('p','',fin?'Final match standings':'Standings'));
  const rs=t.z.map(x=>({n:x[2]+(x[0]===me?' (you)':'')+(t.e.includes(x[0])?' - out':''),k:x[1],me:x[0]===me?1:0,s:0})),box=mkEl('div');fillRows(box,rs,den);E.append(box);
  if(!fin){const nx=mi+1,ni=tnInfo(t.r.length,nx,t.k3),no=tnOut(ni.b,left.length);E.append(mkEl('p','',outs.map(x=>x[2]).join(' and ')+(outs.length===1?' is out. ':' are out. ')+left.length+' riders are left.'));
@@ -1929,6 +1978,7 @@ function tnPanel(force){const E=$('tnp'),t=TN;if(!t||!tnHold||t.st<2)return;
  if(TS&&!fin&&left.length>(tnInfo(t.r.length,mi+1,t.k3).fin?2:3)){E.append(mkEl('p','','Remove a rider, for example one who left or cheated'));
   const w=mkEl('div','lrow');for(const u of left)if(u!==me)w.append(btn(tnNm(t,u),()=>tnDQ(u),'lbtn sm'));E.append(w)}}
 /* the lobby, in tournament form */
+const crNm=u=>{const m=lob.members.find(p=>(p.by||p.peer)===u);return clean(m&&m.presence&&m.presence.nm)||(TN&&TN.z.find(x=>x[0]===u)||[])[2]||nmOf(u)||'Rider'};
 function tnStat(p){const u=p.by||p.peer;if(TN&&TN.st>=1)return TN.e.includes(u)?'out':TN.r.includes(u)?'in':'watching';return TN&&TN.r.includes(u)?'queued':'benched'}
 function tnLobbyBox(L,imHost,riding){const t=TN,n=new Set(lob.members.map(p=>p.by||p.peer).filter(u=>u&&!(TS&&TS.bench.has(u)))).size;
  L.append(mkEl('h2','sub','Prize'));
@@ -1936,6 +1986,24 @@ function tnLobbyBox(L,imHost,riding){const t=TN,n=new Set(lob.members.map(p=>p.b
   inp.addEventListener('keydown',e=>e.stopPropagation());inp.addEventListener('keyup',e=>e.stopPropagation());
   inp.oninput=()=>{TS.p=tnTxt(inp.value);sv('gr-tprize',TS.p);clearTimeout(tnPT);tnPT=setTimeout(tnPush,300)};L.append(inp);L.append(mkEl('p','nx','The winner gets it added to their Winnings. You get a reminder that you owe it.'))}
  else L.append(mkEl('p','',t&&t.p?t.p:'No prize set'));
+ L.append(mkEl('h2','sub','Prize pool'));
+ if(imHost&&TS&&TS.st===0){const vi=mkEl('input');vi.type='number';vi.min='0';vi.max='1000';vi.step='1';vi.value=TS.v||'';vi.placeholder='0';vi.setAttribute('aria-label','What the prize is worth in credits');
+  vi.addEventListener('keydown',e=>e.stopPropagation());vi.addEventListener('keyup',e=>e.stopPropagation());
+  vi.oninput=()=>{TS.v=Math.max(0,Math.min(1000,Math.floor(+vi.value)||0));sv('gr-tval',String(TS.v));clearTimeout(tnPT);tnPT=setTimeout(tnPush,300)};
+  const vr=mkEl('div','pool');vr.append(mkEl('span','','Prize is worth'),vi,mkEl('span','','credits'));L.append(vr,mkEl('p','nx','The winner can cash the prize in for this many credits. At 0 it cannot be cashed in.'))}
+ else if(t&&t.v>0)L.append(mkEl('p','','The winner can cash the prize in for '+t.v+' credits.'));
+ const pl=crList(),pt=t&&t.st>=1?t.q:pl.reduce((s,x)=>s+x[1],0);
+ L.append(mkEl('p','prz',pt+' credits in the pool'+(pl.length?'':'. Nobody has added any yet.')));
+ pl.forEach(x=>L.append(mkEl('p','',crNm(x[0])+': '+x[1])));
+ if(crOpen()){const mi=crMine(),row=mkEl('div','pool');
+  if(CR.b>0){const pi=mkEl('input');pi.type='number';pi.min='1';pi.max=String(CR.b);pi.step='1';pi.placeholder='Credits';pi.setAttribute('aria-label','Credits to add to the pool');
+   pi.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')go()});pi.addEventListener('keyup',e=>e.stopPropagation());
+   const go=()=>{const n=Math.floor(+pi.value);if(!(n>=1)||n>CR.b){say('Enter 1 to '+CR.b+' credits');return}crPledge(n)};
+   row.append(mkEl('span','','You have '+CR.b),pi,btn('Add to the pool',go,'lbtn sm'))}
+  else row.append(mkEl('span','','You have no credits. Win a tournament or cash in a prize to earn some.'));
+  if(mi>0)row.append(btn('Take back '+mi,crTake,'lbtn sm'));
+  L.append(row,mkEl('p','nx','Everyone in the tournament can add credits, the host too. The winner takes the whole pool. You can take yours back until the host presses Start; after that, leaving keeps your credits in the pool.'))}
+ else if(t&&t.st>=1)L.append(mkEl('p','nx','The pool is locked. The winner takes it all.'));
  const k3=t?t.k3:10;L.append(mkEl('h2','sub','Bracket for '+Math.max(2,n)+' riders'));tnLines(n,k3).forEach(x=>L.append(mkEl('p','',x)));
  if(imHost&&TS&&TS.st===0)L.append(mkEl('p','','Derezzes to win the final'),seg('Derezzes to win the final',[['5',5],['10',10],['15',15],['20',20]],TS.k3,v=>{TS.k3=v;sv('gr-tk3',String(v));tnPush();tourSync();renderLobby()}));
  L.append(mkEl('p','','Item boxes and bots are off. You need at least 2 riders to start, and the bracket changes with the number of riders.'));

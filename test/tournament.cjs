@@ -77,6 +77,23 @@ const wf=async(page,fn,arg,ms=15000)=>{try{await page.waitForFunction(fn,arg,{ti
  ok(await wf(A.page,()=>lob.members.length===5),'they rejoin');await sleep(500);
  await A.page.evaluate(()=>{[...document.querySelectorAll('#lobby .row')].find(r=>r.textContent.includes('Eve')).querySelectorAll('button').forEach(b=>/bench/i.test(b.textContent)&&b.click())});await sleep(500);
  ok(await A.page.evaluate(()=>TS.r.length===5&&TS.bench.size===0),'Eve and Bob are back in the queue (5 riders)');
+ /* ---------- the prize pool (2.14): the host and riders put credits in, the prize is worth credits ---------- */
+ await all(()=>{CR.x=null;CR.p=[]});
+ for(const [i,v] of [[0,200],[1,100],[2,50],[3,40],[4,60]])await pg[i].evaluate(x=>{CR.b=x},v);
+ await A.page.evaluate(()=>{TS.v=100;tnPush()});
+ const bad=await pg[4].evaluate(()=>[crPledge(61),crPledge(0),crPledge('x'),crPledge(-3),CR.b,CR.x]);
+ ok(bad[0]===false&&bad[1]===false&&bad[2]===false&&bad[3]===false&&bad[4]===60&&bad[5]===null,'a pledge of more than you have, zero, text or a negative number is refused',bad);
+ for(const [i,v] of [[0,100],[1,50],[2,30],[3,20]])await pg[i].evaluate(x=>crPledge(x),v);
+ await sleep(900);
+ const PL=await all(()=>({b:CR.b,m:crMine(),pool:crList().reduce((s,x)=>s+x[1],0),t:$('lobby').style.display==='block'?$('lobby').innerText:''}));
+ ok(PL.map(x=>x.b).join()==='100,50,20,20,60'&&PL.map(x=>x.m).join()==='100,50,30,20,0','the pledges leave each balance: Alice 100, Bob 50, Cara 30, Dan 20, Eve nothing',PL.map(x=>[x.b,x.m]));
+ ok(PL.every(x=>x.pool===200),'every screen counts 200 credits in the pool',PL.map(x=>x.pool));
+ ok(/200 credits in the pool/.test(PL[0].t)&&/200 credits in the pool/.test(PL[4].t)&&/The winner can cash the prize in for 100 credits/.test(PL[4].t),'the lobby shows the pool and what the prize is worth, on the host and a rider',[PL[0].t.slice(0,60),PL[4].t.length]);
+ await pg[3].evaluate(()=>crTake());await sleep(700);
+ const TK=await all(()=>({b:CR.b,pool:crList().reduce((s,x)=>s+x[1],0)}));
+ ok(TK[3].b===40&&TK.every(x=>x.pool===180),'Dan takes his 20 back before the start: the pool drops to 180 everywhere',TK);
+ await pg[3].evaluate(()=>crPledge(20));await sleep(700);
+ ok((await all(()=>crList().reduce((s,x)=>s+x[1],0))).every(x=>x===200),'and puts it in again: 200');
  /* ---------- match 1 ---------- */
  await A.page.evaluate(()=>{TCDV=1;tnStart()});
  ok(await wf(pg[4],()=>run&&TN&&TN.st===1&&WIN===30,null,15000)&&(await Promise.all(pg.map(p=>wf(p,()=>run&&TN&&TN.st===1&&WIN===30)))).every(Boolean),'everyone is riding in match 1');
@@ -86,6 +103,10 @@ const wf=async(page,fn,arg,ms=15000)=>{try{await page.waitForFunction(fn,arg,{ti
  ok(M1.every(x=>/Match 1 of 3, first to 30/.test(x.hud)),'the kill counter reads Match 1 of 3, first to 30',M1[0].hud);
  ok(M1.every(x=>x.alive&&x.ais&&x.rows===5),'all five riding, no bots, the leaderboard lists only the five',M1.map(x=>[x.alive,x.ais,x.rows]));
  ok(M1.every(x=>x.itm===0&&x.boxes===0),'item boxes are not drawn and nobody holds an item');
+ {const S=await all(()=>({q:TN.q,j:JSON.stringify(TN.j.slice().sort()),b:CR.b,x:CR.x&&[CR.x.a,CR.x.s]}));
+  ok(S.every(x=>x.q===200&&x.j==='[["uA",100],["uB",50],["uC",30],["uD",20]]'),'at the start the host fixes the pool at 200 and the list of who put in what',S[0]);
+  ok(S.map(x=>x.b).join()==='100,50,20,20,60'&&S.map(x=>JSON.stringify(x.x)).join()==='[100,1],[50,1],[30,1],[20,1],null','pledges are locked in after the start, and balances stay put',S.map(x=>[x.b,x.x]));
+  const late=await pg[4].evaluate(()=>[crPledge(10),CR.b]);ok(late[0]===false&&late[1]===60,'nobody can add to the pool once the tournament has started',late)}
  ok(/Tournament/.test(M1[1].rd)&&/match 1\/3/.test(M1[1].rd),'the top line names the tournament and match',M1[1].rd);
  const itemTry=await A.page.evaluate(()=>{itm=2;itemUse();const k=itm;itm=0;const b=BX[0];P.p.set(b.x+3,0,b.z);bxPx=b.x-3;bxPz=b.z;itemStep(.016);return[k,b.gone,itm,itmPend]});
  ok(itemTry[0]===2&&itemTry[1]===false&&itemTry[2]===0&&itemTry[3]===0,'driving over a box gives nothing, and the item key does nothing',itemTry);
@@ -164,6 +185,14 @@ const wf=async(page,fn,arg,ms=15000)=>{try{await page.waitForFunction(fn,arg,{ti
  {const WL=await all(()=>WNG.l.map(e=>[e.k,e.p,e.n,e.c])),AD=await all(()=>/Added to your Winnings/.test($('tnp').innerText));
   ok(JSON.stringify(WL[1])==='[["w","1G Cart","Alice",0]]'&&JSON.stringify(WL[0])==='[["o","1G Cart","Bob",0]]'&&[2,3,4].every(i=>WL[i].length===0),'the prize lands in Bob\'s winnings, Alice (who typed it) is reminded that she owes it, nobody else gets an entry',WL);
   ok(AD[0]&&AD[1]&&!AD[2],'the champion screen says it was added to the winner and to the host',AD)}
+ {const C2=await all(()=>({b:CR.b,x:CR.x,p:$('tnp').innerText.replace(/\s+/g,' '),v:WNG.l.map(e=>[e.k,e.v])}));
+  ok(C2.map(x=>x.b).join()==='100,250,20,20,60'&&C2.every(x=>x.x===null),'Bob, the champion, takes the 200 pool (50 + 200 = 250); everyone else has spent their pledge',C2.map(x=>[x.b,x.x]));
+  ok(/Prize pool: 200 credits\. It is yours/.test(C2[1].p)&&/Prize pool: 200 credits, won by Bob/.test(C2[0].p)&&/Prize: 1G Cart \(worth 100 credits\)/.test(C2[2].p),'the champion screen says who took the pool and what the prize is worth',[C2[1].p.slice(0,160)]);
+  ok(JSON.stringify(C2[1].v)==='[["w",100]]'&&JSON.stringify(C2[0].v)==='[["o",100]]','Bob\'s winnings entry and Alice\'s owe entry both carry the 100 credit value',C2.map(x=>x.v));
+  const cash=await B.page.evaluate(()=>{const e=WNG.l[0],r=[crCash(e),CR.b,e.cv,e.c,crCash(e),CR.b];return r});
+  ok(JSON.stringify(cash)==='[true,350,1,1,false,350]','Bob cashes the prize in for 100 credits once: 350, and a second try does nothing',cash);
+  const pay=await B.page.evaluate(()=>{const t=TN;const b=CR.b;crFinal(t);return[b,CR.b]});
+  ok(pay[0]===pay[1],'the pool is never paid out twice for the same tournament',pay)}
  ok(/god/.test(F[1].fl)&&F[1].xp>xp0,'the champion gets the gold flash and bonus XP',[F[1].fl,xp0,F[1].xp]);
  await shot(B.page,'tn_champ.png');
  /* the host leaving after the end does not throw the others out of the champion screen */

@@ -335,6 +335,23 @@ Rules and limits:
 - The host can type anything in the prize line, and a rider only sees the prize text and the host's name. A modified client could fake an entry on its own device, which only affects that device's list.
 - **Test:** `node test/winnings.cjs` (entries for the winner and the host, no duplicates, nothing when the host wins or there is no prize, the Winnings tab and its count, ticking and removing, reload, and a damaged saved list), plus the winnings lines in `node test/tournament.cjs` (the right two of five riders get entries).
 
+## Credits and the prize pool (version 2.14)
+
+Credits are play money with **no cash value**. A rider can only get them two ways: by **winning a tournament** (the winner takes the whole prize pool) or by **cashing in a prize** from the Winnings list. Nothing else gives credits, not playing, not kills, not levels. The balance is at the top of **Progress menu, Winnings tab**.
+
+**The pool.** In a tournament lobby, before the host presses Start, every rider in the tournament and the host can put credits in the pool (a number box and **Add to the pool**). **Take back** returns them until the Start button is pressed. The lobby shows the pool and who put in what. When the host presses Start, the pool is fixed, and the winner of the final takes all of it. Riders the host benched, and riders who joined after Start, get their credits back. If the host leaves before the end, everyone gets their credits back. A rider who leaves after the start leaves the credits in the pool.
+
+**Cashing in.** The host can say what the prize is worth (0 to 1000 credits) under **Prize pool** in the lobby. The winner then sees **Cash in for N credits** on that entry in the Winnings tab. Cashing in gives up the prize, so the winner should tell the host. The host's "I owe" entry is not cleared automatically; the host ticks Paid.
+
+How it works (all in `game/grid-runner.html`, search for "credits (2.14)"):
+
+- Each screen keeps its own balance in `localStorage` (`gr-crd`), so there is no server to cheat or to pay. A rider's pledge is held aside (`CR.x`) from the moment it is added. A pledge that was never counted goes back to the balance when the page loads, and a counted one is kept for 3 hours so a rider who reloads can rejoin.
+- New presence keys, cleaned in `src/worker.js`: `cp` = a rider's pledge, and from the host `tv` = what the prize is worth, `tq` = the pool, `tj` = who put in what, as rider and credits pairs. The host works out `tq` and `tj` once, at Start (`crSnap`). Every other screen checks that its own pledge was counted (`crSeen`) and gets back anything that was not.
+- At the final, the champion's screen adds the pool to the balance once per tournament (`crFinal`, the tournament id is remembered). Everyone else's pledge is spent.
+- Limits: 1,000,000 credits per rider per pool, 1 billion balance, prize value 1000.
+- Because balances live on the rider's own device, a modified client could give itself credits. They have no cash value and cannot be moved to another rider, so that only affects that rider's own screen. Do not use credits for anything that has real value.
+- **Tests:** `node test/credits.cjs` (pledging rules, the host's snapshot, counted and uncounted pledges, payout, refunds, leaving, cashing in, saved data), the pool lines in `node test/tournament.cjs` (five riders pledge, lock at Start, Bob wins 200 and cashes the prize in), and the credit keys in `test/relay.mjs`.
+
 ## Latency (version 2.11)
 
 Version 2.11.1 also made other riders' bikes and walls catch up with the network faster (`RGK` in `netStep`, 30 instead of 14, so the glide is about 0.033 s instead of 0.07 s). In the lag compensation test a rider's wall is drawn about 55 ms sooner, which narrows the window where a cut-off looks like a hit on your screen but the other rider passed first and lives. `lagOf` was not changed: with the faster glide the benefit of the doubt it gives the other rider is about 0.04 s again, as designed.
