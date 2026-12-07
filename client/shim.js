@@ -409,7 +409,7 @@
     }
     return lbIds[k];
   }
-  var LB = { subs: [], last: 0, busy: null, pend: {}, lastPost: 0, timer: 0, rows: [], mine: null, gen: 0 };
+  var LB = { subs: [], last: 0, busy: null, pend: {}, lastPost: 0, timer: 0, rows: [], mine: null, gen: 0, wins: [], gifts: [] };
   function lbDoc(id, row) { var o = {}; for (var k in row) if (k !== 'id') o[k] = row[k]; return { id: id, data: function () { return o; } }; }
   function lbFetch() {
     if (LB.busy) return LB.busy;
@@ -424,7 +424,11 @@
           /* my own row carries my id, so the game can highlight it */
           LB.rows = rows.map(function (r) { return lbDoc(r.id === me ? uid : r.id, r); });
           LB.mine = j && j.mine ? lbDoc(uid, j.mine) : null;
+          /* previous tournament winners, and prizes the host has given this rider that they have not collected yet */
+          LB.wins = (j && Array.isArray(j.wins) ? j.wins : []).slice(0, 40).map(function (w) { var o = {}; for (var k in w) o[k] = w[k]; if (o.id === me) o.id = uid; return o; });
+          LB.gifts = j && Array.isArray(j.gifts) ? j.gifts.slice(0, 5) : [];
           LB.last = now();
+          try { W.dispatchEvent(new Event('gr-wins')); } catch (e) {}
         });
     });
     LB.busy = p;
@@ -492,12 +496,50 @@
       return q;
     }
   };
+  /* a tournament win is reported by the winner's game once the final is over. It waits here (and survives a reload) until the site takes it:
+     404 = the rider is not on the board yet, 429 = too soon, so it tries again; any other answer ends it. After 6 hours it is dropped. */
+  var WQ = [], wqTimer = 0, wqBusy = false, WID = /^[\w:.-]{3,90}$/;
+  try { var wq0 = JSON.parse(ld('gr-wq') || '[]'); if (Array.isArray(wq0)) WQ = wq0.filter(function (e) { return e && typeof e.i === 'string' && WID.test(e.i) && /^[a-z0-9]{24,32}$/.test(e.k || ''); }).slice(0, 10); } catch (e) {}
+  function wqSave() { sv('gr-wq', JSON.stringify(WQ)); }
+  function wqSched(ms) { if (wqTimer || !WQ.length) return; wqTimer = setTimeout(wqSend, ms); }
+  function wqSend() {
+    wqTimer = 0;
+    while (WQ.length && Date.now() - (+WQ[0].t || 0) > 6 * 3600000) { WQ.shift(); wqSave(); }
+    if (wqBusy || !WQ.length) return;
+    var e = WQ[0]; wqBusy = true;
+    var next = function (ms) { wqBusy = false; wqSched(ms); };
+    try {
+      fetch('/lb', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ k: e.k, win: { i: e.i, p: e.p, q: e.q, n: e.n } }) })
+        .then(function (r) {
+          if (r.status === 404 || r.status === 429 || r.status >= 500) { next(r.status === 429 ? 62000 : 30000); return; }
+          WQ.shift(); wqSave(); LB.last = 0; /* taken (or refused for good): the next look at the board must not reuse an older list */
+          next(1500);
+        }, function () { next(60000); });
+    } catch (x) { next(60000); }
+  }
+  function lbWin(o) {
+    if (!o) return;
+    var e = { k: lbCur, i: String(o.i || '').slice(0, 90), p: String(o.p || '').slice(0, 40), q: Math.max(0, Math.min(1e6, o.q | 0)), n: Math.max(2, Math.min(12, o.n | 0)), t: Date.now() };
+    if (!WID.test(e.i) || WQ.some(function (x) { return x.i === e.i && x.k === e.k; })) return;
+    WQ.push(e); if (WQ.length > 10) WQ.shift(); wqSave(); wqSched(3000);
+  }
+  /* the game has put a gift into the rider's Winnings list: tell the site, so it is not offered again */
+  function lbClaim(w) {
+    if (!WID.test(w || '')) return;
+    var k = lbCur;
+    try {
+      fetch('/lb', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ k: k, claim: w }) })
+        .then(function (r) { if (r.status === 204) { LB.gifts = LB.gifts.filter(function (g) { return g.w !== w; }); LB.last = 0; } }, function () {});
+    } catch (e) {}
+  }
+  if (WQ.length) wqSched(6000);
   function lbUse(k) {
     if (!/^[a-z0-9]{24,32}$/.test(k || '') || k === lbCur) return;
     lbCur = k; LB.gen++; LB.busy = null; LB.mine = null; LB.last = 0;
     if (Object.keys(LB.pend).length) { if (LB.timer) { clearTimeout(LB.timer); LB.timer = 0; } lbSend(); } /* the name left behind gets its latest score sent now */
   }
-  W.GR_LB = { refresh: lbRefresh, use: lbUse, legacy: function () { return lbKey; }, newKey: function () { return rand(32); } };
+  W.GR_LB = { refresh: lbRefresh, use: lbUse, legacy: function () { return lbKey; }, newKey: function () { return rand(32); },
+    win: lbWin, claim: lbClaim, wins: function () { return LB.wins.slice(); }, gifts: function () { return LB.gifts.slice(); } };
   /* accounts: the game's sign-in screens talk to /acct through this. Resolves { s: HTTP status, j: the JSON answer }; rejects when the site cannot be reached. */
   W.GR_ACCT = {
     call: function (body, keep) {

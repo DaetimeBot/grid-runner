@@ -285,6 +285,10 @@ body.paused #hb{z-index:5}body.paused #hb button:not(#pzb):not(#mutb):not(#micb)
 .dmm.me{margin-left:auto;background:rgba(25,230,255,.16);border:1px solid rgba(25,230,255,.45);color:#e6fbff}
 .dmm.th{background:rgba(255,210,63,.08);border:1px solid rgba(255,210,63,.35);color:#fff}
 .dmm small{display:block;font-size:9px;color:#7fb6c8;margin-top:2px}
+#glb .tabs #glw[hidden]{display:none}
+#glb .wsub{display:block;font-size:11px;color:#9fc5d4;margin-top:3px;font-weight:500}#glb .wpz{font-weight:800;color:#ffd23f;text-align:right;overflow-wrap:anywhere;min-width:0}#glb .wnm{min-width:0;overflow-wrap:anywhere}
+#glb .wbd{display:flex;align-items:center;gap:6px;margin:-2px 0 8px 10px;font-size:11px;font-weight:700;color:#ffd23f}#glb .wbd svg{flex:none;width:13px;height:13px;fill:#ffd23f;stroke:#ffd23f}#glb .wbd span{min-width:0;overflow-wrap:anywhere}
+#glb .wnote{margin:0 0 8px;font-size:12px;color:#9fc5d4;line-height:1.45}
 #glb .row{align-items:center}#glb .frs{font-size:11px;color:#7fb6c8;white-space:nowrap}#glr .gmsg{margin:0 0 8px;font-size:12px;color:#ffd23f}
 #wn ul{margin:0 0 8px;padding-left:18px;font-size:12px;line-height:1.5;color:#cfeefa;font-weight:500}#wn li{margin:3px 0}
 #prg input,#frd input{font:500 13px Orbitron,sans-serif;color:#fff;background:rgba(2,6,13,.9);border:1px solid var(--cy);border-radius:4px;padding:9px 10px;box-sizing:border-box;user-select:text;-webkit-user-select:text}
@@ -365,7 +369,7 @@ body.paused #hb{z-index:5}body.paused #hb button:not(#pzb):not(#mutb):not(#micb)
 <div id="vox" aria-hidden="true"></div><div id="pz" class="ui"></div><div id="stg" class="ui"></div><div id="fps"></div>
 <div id="acg" class="ui" role="dialog" aria-modal="true" aria-label="Account"></div><div id="lobby" class="ui"></div><div id="prg" class="ui" role="dialog" aria-label="Progress and rewards"></div><div id="frd" class="ui" role="dialog" aria-label="Friends"></div><div id="wn" class="ui" role="dialog" aria-label="What is new"></div><div id="wnp" class="ui" role="dialog" aria-label="Update info"></div><div id="dmn" class="ui" role="dialog" aria-label="New messages"></div><div id="inv" class="ui"></div><div id="lcol"><div id="chl" role="log" aria-live="polite" aria-label="Chat"></div><div id="kf"></div></div><div id="perks"></div><div id="pk"></div><div id="sc" aria-live="polite"></div><div id="spb" class="ui"></div><div id="ann" role="status" aria-live="polite"></div><div id="hint"></div>
 <div id="qc" class="ui" role="dialog" aria-label="Quick chat phrases"></div><form id="chf" class="ui" autocomplete="off"><input id="chi" maxlength="100" placeholder="Message the other riders" aria-label="Chat message" enterkeyhint="send"><button type="submit" class="chs">Send</button><button type="button" id="cht"></button><div id="chq"></div></form>
-<div id="glb" class="ui"><h2>Global leaderboard</h2><p>Human riders only. Kills are career derezzes. Game time is your longest single life.</p><div class="tabs" role="group" aria-label="Leaderboard type"><button type="button" data-t="kills" class="on" aria-pressed="true">Kills</button><button type="button" data-t="life" aria-pressed="false">Game time</button></div><div id="glr"></div><button id="glx">Close</button></div>
+<div id="glb" class="ui"><h2>Global leaderboard</h2><p>Human riders only. Kills are career derezzes. Game time is your longest single life.</p><div class="tabs" role="group" aria-label="Leaderboard type"><button type="button" data-t="kills" class="on" aria-pressed="true">Kills</button><button type="button" data-t="life" aria-pressed="false">Game time</button><button type="button" data-t="win" id="glw" aria-pressed="false">Winners</button></div><div id="glr"></div><button id="glx">Close</button></div>
 <button id="itm" type="button" aria-label="Use item"><span id="itmi"></span><b id="itmn"></b><small id="itmk"></small></button><button id="bst">BOOST</button><button id="bst2" aria-label="Boost">BOOST</button>
 <div id="ov" class="dx"><div id="dxp" role="status"><b>DOUBLE XP WEEK</b><small>All early beta testers earn 2x XP on everything. <i id="dxpt"></i></small></div><h1>Grid Runner</h1>
 <div id="tag">Neon light-wall arena</div>
@@ -762,7 +766,7 @@ let room=null,myPeer=null,isHost=true,lastSend=0,lastPs=[],duel=false;
 /* who is on the grid: join banners, and which AI riders are in play (a 4-bit mask the host controls) */
 let hostId=null,aiM=15,aiSeen=false,annGrace=0,pzKey='';const annT=new Map();
 /* ===== levels, XP and rewards (cosmetic only): the tables and state the rest of the game reads ===== */
-const VER='2.15.0',MAXLV=100,MAXXP=2e6;
+const VER='2.16.0',MAXLV=100,MAXXP=2e6;
 function NEEDXP(l){return 120+30*l}/* XP from level l to level l+1 */
 function lvInfo(xp){let l=1,x=Math.max(0,Math.floor(xp));while(l<MAXLV&&x>=NEEDXP(l)){x-=NEEDXP(l);l++}return{lv:l,into:l>=MAXLV?0:x,need:l>=MAXLV?0:NEEDXP(l)}}
 function lvOf(xp){return lvInfo(xp).lv}
@@ -1051,10 +1055,29 @@ async function gLoad(){if(!gDoc)return;const cur=PRO.cur;try{const s=await gDoc.
 setInterval(gFlush,5000);
 addEventListener('visibilitychange',()=>{if(document.hidden){gSync(true);gFlush();if(LIVE)proSave()}});
 addEventListener('pagehide',()=>{if(LIVE){gSync(true);proSave()}});
+/* tournament winners (2.16): the list of previous winners and what they won, a trophy badge under riders who have won, and prizes the host gave by hand */
+function trophy(){const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('viewBox','0 0 12 12');s.setAttribute('aria-hidden','true');
+ const p=document.createElementNS('http://www.w3.org/2000/svg','path');p.setAttribute('d','M3 1h6v3.4A3 3 0 0 1 3 4.4zM3 2H1.2v1A1.8 1.8 0 0 0 3 4.8M9 2h1.8v1A1.8 1.8 0 0 1 9 4.8M5.2 7.4h1.6V9H8.2v1.6H3.8V9h1.4z');p.setAttribute('stroke-width','.7');p.setAttribute('stroke-linejoin','round');s.append(p);return s}
+function gBadge(r){const n=r.tw|0,t=(n===1?'1 tournament win':n+' tournament wins')+(r.tp?': '+r.tp:''),b=mkEl('div','wbd'),sp=mkEl('span','',t);b.append(trophy(),sp);b.title=t;return b}
+function gWinRender(el){const L=window.GR_LB&&GR_LB.wins?GR_LB.wins():[];
+ el.append(mkEl('p','wnote','Winners of past tournaments and what they won, newest first. A win is reported by the winner\'s game, so like the rest of the board this runs on the honor system.'));
+ if(!L.length){el.append(mkEl('p','',gState==='ok'?'No tournament winners yet.':'Loading...'));return}
+ for(const w of L){const d=mkEl('div','row'+(w.id===gMe?' me':'')),a=mkEl('span','wnm'),b=mkEl('span','wpz');
+  a.append(clean(w.nm)||'Rider');
+  const bits=[];if(w.n>1)bits.push(w.n+' riders');if(w.q>0)bits.push((w.p?'plus ':'')+w.q+' credits from the prize pool');bits.push(w.t>1e12?new Date(w.t).toLocaleDateString():'earlier tournament');
+  a.append(mkEl('small','wsub',bits.join(', ')));
+  b.textContent=w.p?w.p:(w.q>0?w.q+' credits':'Tournament win');
+  d.append(a,b);el.append(d)}}
+/* a prize the host gave a rider by hand arrives with the next look at the board: it goes into Winnings, and the site is told so it is not offered twice */
+function gGifts(){if(!LIVE||!window.GR_LB||!GR_LB.gifts)return;
+ for(const g of GR_LB.gifts()){if(!g||typeof g.w!=='string'||typeof g.p!=='string')continue;const id='srv:'+g.w;
+  const added=wngAdd(id,'w',g.p,'Grid Runner',g.v|0);if(added)say('Added to your winnings: '+g.p+((g.v|0)>0?' (worth '+(g.v|0)+' credits)':''));
+  if(added||WNG.l.some(e=>e.i===id&&e.k==='w'))GR_LB.claim(g.w)}}
 let gMsg='',gMsgT=0;
 function gMsgSet(t){gMsg=t;clearTimeout(gMsgT);if(t&&t!=='Sending...')gMsgT=setTimeout(()=>{gMsg='';gRender()},5000);gRender()}
-function gRender(){const el=$('glr');if(!el||$('glb').style.display!=='block')return;el.textContent='';if(gMsg){const m=mkEl('p','gmsg',gMsg);m.setAttribute('role','status');el.append(m)}
+function gRender(){const el=$('glr');if(!el||$('glb').style.display!=='block')return;el.textContent='';const lg=el.previousElementSibling;if(lg&&lg.classList.contains('pfl'))lg.style.display=gTab==='win'?'none':'';if(gMsg){const m=mkEl('p','gmsg',gMsg);m.setAttribute('role','status');el.append(m)}
  if(gState==='off'){el.textContent=LIVE?'Cannot reach the global leaderboard right now. Try again in a moment.':'The global leaderboard is not available here.';return}
+ if(gTab==='win'){gWinRender(el);return}
  if(!gRows.length){el.textContent=gState==='ok'?'No scores yet. Derez a rider or bot to get on the board.':(gState==='slow'?'Cannot reach the leaderboard yet.':'Loading...');return}
  const key=gTab,rs=gRows.filter(r=>(+r[key]||0)>0).sort((a,b)=>(+b[key]||0)-(+a[key]||0));
  if(!rs.length){el.textContent='No scores yet.';return}
@@ -1066,13 +1089,16 @@ function gRender(){const el=$('glr');if(!el||$('glb').style.display!=='block')re
   if(FR.on&&r.id&&r.id!==gMe){const rel=frRel(r.id),nm=clean(r.nm)||'that rider';
    d.append(rel==='friend'?mkEl('span','frs','Friends'):rel==='out'?mkEl('span','frs','Requested'):rel==='in'?btn('Accept',()=>frAct('acc',r.id),'lbtn sm go'):btn('Add friend',()=>frAddId(r.id,nm),'lbtn sm'))}
   el.append(d);
+  if(r.tw>0)el.append(gBadge(r));
   if(!clean(r.nm)&&!names.has(r.id)&&userCap&&userCap.profiles){names.set(r.id,'');userCap.profiles([r.id]).then(m=>{const q=m&&m[r.id];names.set(r.id,(q&&q.name)||'Rider');gRender()}).catch(()=>names.set(r.id,'Rider'))}})}
 let gPoll=0;
 function showG(on){$('glb').style.display=on?'block':'none';clearInterval(gPoll);if(on){gMsg='';gRender();if(FR.on)frSync();if(window.GR_LB){GR_LB.refresh();gPoll=setInterval(()=>GR_LB.refresh(),20000)}}}
 $('glbb').onclick=()=>showG($('glb').style.display!=='block');$('glx').onclick=()=>showG(false);$('glm').onclick=()=>showG(true);
 document.querySelectorAll('#glb .tabs button').forEach(b=>b.onclick=()=>{gTab=b.dataset.t;
  document.querySelectorAll('#glb .tabs button').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b)});gRender()});
-if(LIVE)$('glb').querySelector('p').textContent='Human riders only. Kills are career derezzes; game time is your longest single life. Each rider name keeps its own record on this device, with no sign-in, so this board runs on the honor system.';
+$('glw').hidden=!LIVE;
+addEventListener('gr-wins',()=>{gGifts();if($('glb').style.display==='block'&&(gTab==='win'||gRows.some(r=>r.tw>0)))gRender()});
+if(LIVE)$('glb').querySelector('p').textContent='Human riders only. Kills are career derezzes; game time is your longest single life. Each rider name is an account with its own record. Scores and tournament wins are reported by each rider\'s game, so this board runs on the honor system.';
 (async()=>{try{if(!window.claude){gState='off';return}
  const u=await claude.use('user'),d=await claude.use('db');if(!u||!d){gState='off';return}
  gMe=await u.id();if(!gMe){gState='off';return}
@@ -1808,6 +1834,11 @@ function applyPing(){document.body.classList.toggle('nopng',!SET.png)}
 /* ===== version box ===== */
 function verText(){const b=window.GR_BUILD?String(window.GR_BUILD).slice(0,7):'';return'v'+VER+(b?' · '+b:(LIVE?'':' · Claude'))}
 const CHANGES=[
+ ['2.16.0','Tournament winners',[
+  'The leaderboard has a new Winners tab: the winners of past tournaments and what they won, newest first.',
+  'A rider who has won a tournament gets a small trophy badge under their name on the Kills and Game time boards, with their number of wins and their latest prize.',
+  'Est x 99 and XIM each get a 1G Cart for the tournaments they won before. It appears in Winnings (Progress menu) the next time they open the game, and can be cashed in for credits to put in the next tournament.'
+ ]],
  ['2.15.0','Accounts: username and password',[
   'Every rider name is now an account with a password. Nobody else can use your name or take your progress. New riders pick a name and a password; if you already ride, you will see an URGENT screen asking you to add a password before you can ride.',
   'Names that look the same count as the same name: "Est x 99" and "EST X99" are one name, and so are look-alike letters such as i, l and 1.',
@@ -2060,6 +2091,7 @@ const tnNm=(t,u)=>{const z=t.z.find(x=>x[0]===u);return z?z[2]:'a rider'};
 /* the host who typed the prize: me when I run the tournament, otherwise the lobby host */
 function tnHost(){if(TS)return{uid:myUid(),nm:clean(myName)||'the host'};const m=lob.members.find(p=>p.peer===lobHost());if(!m)return null;return{uid:m.by||m.peer||'',nm:clean(m.presence&&m.presence.nm)||(names.get(m.by)||'')||'the host'}}
 const tnWid=t=>(lob.code||'')+':'+t.seq+':'+t.w;
+function tnRep(t){if(!LIVE||!window.GR_LB||!GR_LB.win||!t||t.st!==3||!t.w||t.w!==myUid())return;GR_LB.win({i:tnWid(t),p:t.p||'',q:t.q|0,n:t.r.length})}
 function tnWin(t){if(!t.p||!t.w)return;const me=myUid(),h=tnHost();if(!h||!h.uid||h.uid===t.w)return;const id=tnWid(t);
  if(t.w===me){if(wngAdd(id,'w',t.p,h.nm,t.v))say('Added to your winnings: '+t.p+(t.v>0?' (worth '+t.v+' credits)':''))}
  else if(h.uid===me){const n=tnNm(t,t.w);if(wngAdd(id,'o',t.p,n,t.v))say('You owe '+n+': '+t.p)}}
@@ -2122,7 +2154,7 @@ function tnEnd(t){tnHold=true;itemReset();specOn=false;specKey='';P.alive=false;
  const u=myUid(),fin=t.st===3,top=t.z[0]&&t.z[0][0],last=t.z.length?t.z[t.z.length-1][0]:'';
  SND.play(fin?(t.w===u?'win':'lose'):(u===top?'win':t.e.includes(u)?'lose':'ding'));
  if(fin&&t.w===u)tnXp(t,'w',tnWinXp(t.r.length),'tournament win');else if(!fin&&t.r.includes(u)&&!t.e.includes(u))tnXp(t,'a',tnAdvXp(t.r.length),'advanced');
- if(fin){tnWin(t);crFinal(t)}
+ if(fin){tnWin(t);crFinal(t);tnRep(t)}
  if(fin){const f=$('flash');if(f){f.style.setProperty('--fc','#ffd23f');f.className='';void f.offsetWidth;f.className='show god'}}
  tnPanel(true)}
 function tnPanel(force){const E=$('tnp'),t=TN;if(!t||!tnHold||t.st<2)return;

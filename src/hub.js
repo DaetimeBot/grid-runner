@@ -1,6 +1,6 @@
 /* Players and friends: one Durable Object (SQLite) and the /fr route that fronts it.
 
-   There is no sign-in on this site. Like the leaderboard, a browser keeps a private random key; the public id is a hash of it, so nobody
+   Like the leaderboard (a name can also be protected with a password, see acct.js), a browser keeps a private random key; the public id is a hash of it, so nobody
    else can act as you. Each rider also gets a short friend code to share. Friend requests have to be accepted, and only accepted friends
    see whether you are online and which arena or private match you are in (you can switch that off).
    XP and level are self-reported on the honor system, with the same kind of sanity limits as the leaderboard. */

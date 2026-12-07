@@ -1,6 +1,6 @@
 /* Global leaderboard: one Durable Object (SQLite) with one row per browser, and the /lb route that fronts it.
 
-   There is no sign-in on this site, so scores are on the honor system with sanity limits:
+   Scores are on the honor system with sanity limits (a rider name can be protected with a password, see acct.js, but the scores themselves are still reported by the rider's own game):
      - a browser keeps a private random key; the public row id is a hash of it, so nobody else can write your row
      - kills only go up, and only as fast as a person could plausibly derez; the longest life only as fast as time passes
      - names go through the same filter as chat, and writes are limited per browser and per network address
@@ -19,7 +19,24 @@ const GAP_MS = 8000;        /* least time between two writes for one browser */
 const IP_PER_MIN = 30;      /* writes per minute from one network address */
 const CACHE_MS = 15000;     /* the Worker keeps the top list this long, so many open boards cost one lookup */
 
+/* Tournament winners (2.16). The winner's own game reports a win once the final is over, so this is the honor system too: a report needs a
+   board row with at least WIN_MIN_KILLS kills, one rider key can report WIN_MAX_EACH wins and one per WIN_GAP_MS, and one address
+   WIN_IP_DAY a day. The list shows the newest WIN_LIST; the site keeps WIN_KEEP reports (gifts are never dropped). */
+const WIN_MIN_KILLS = 10;
+const WIN_MAX_EACH = 60;
+const WIN_GAP_MS = 60000;
+const WIN_IP_DAY = 30;
+const WIN_LIST = 40;
+const WIN_KEEP = 400;
+/* Prizes the host gives by hand: a gift is a row in the winners list that its rider collects once (it lands in their Winnings list, where it
+   can be cashed in for GIFT_V credits). id = the rider's public row id (see /lb). To give another rider one, add a line and redeploy. */
+const GIFT_W = 'gift-1g-cart';
+const GIFT_P = '1G Cart';
+const GIFT_V = 300;
+const GIFTS = [{ id: '07ad96a9a1db2757', nm: 'Est x 99' }, { id: 'eaaf4d0f1f489ed9', nm: 'XIM' }];
+
 const ID_RE = /^[a-f0-9]{16}$/;
+const WID_RE = /^[\w:.-]{3,90}$/; /* a tournament win id: lobby code, match number and the winner's id */
 const KEY_RE = /^[a-z0-9]{24,32}$/;
 const HDR = { 'Cache-Control': 'no-store', 'Content-Type': 'application/json' };
 
@@ -29,6 +46,12 @@ const envInt = (v, d) => { const n = parseInt(v, 10); return Number.isFinite(n) 
 export function cleanName(s) {
   if (typeof s !== 'string') return '';
   const t = s.replace(/[^\p{L}\p{N} _.-]/gu, '').trim().slice(0, 16);
+  return isBad(t) ? '' : t;
+}
+/* a prize is a few typed words: letters, digits and a little punctuation, through the same filter as names */
+export function cleanPrize(s) {
+  if (typeof s !== 'string') return '';
+  const t = s.replace(/[^\p{L}\p{N} .,!'&+()\/:-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 40);
   return isBad(t) ? '' : t;
 }
 
@@ -51,10 +74,10 @@ export async function idOf(key) {
 let cache = null;
 async function top(stub, env) {
   const t = Date.now();
-  if (cache && cache.until > t) return cache.rows;
-  const rows = await stub.top();
-  cache = { rows, until: t + envInt(env.LB_CACHE_MS, CACHE_MS) };
-  return rows;
+  if (cache && cache.until > t) return cache;
+  const v = await stub.view();
+  cache = { rows: v.rows, wins: v.wins, until: t + envInt(env.LB_CACHE_MS, CACHE_MS) };
+  return cache;
 }
 
 /* GET /lb[?me=<row id>]  ->  { rows, mine }      POST /lb  { k, kills, life, nm, c, pf }  ->  204 */
@@ -66,9 +89,10 @@ export async function boardRoute(request, url, env, originOk) {
   try {
     if (request.method === 'GET') {
       const me = url.searchParams.get('me') || '';
-      const rows = await top(stub, env);
+      const { rows, wins } = await top(stub, env);
       const mine = ID_RE.test(me) ? await stub.one(me) : null; /* always fresh, so a rider sees their own latest score even while the list is cached */
-      return new Response(JSON.stringify({ rows, mine }), { headers: HDR });
+      const gifts = ID_RE.test(me) ? await stub.gifts(me) : []; /* prizes waiting for this rider to collect (private: only their key can claim them) */
+      return new Response(JSON.stringify({ rows, mine, wins, gifts }), { headers: HDR });
     }
     if (request.method === 'POST') {
       const len = parseInt(request.headers.get('Content-Length') || '0', 10);
@@ -78,6 +102,19 @@ export async function boardRoute(request, url, env, originOk) {
       let d = null;
       try { d = JSON.parse(text); } catch (e) { /* falls through */ }
       if (!d || typeof d !== 'object' || typeof d.k !== 'string' || !KEY_RE.test(d.k)) return new Response('Bad request', { status: 400, headers: HDR });
+      const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
+      const reply = (res) => new Response(res.ok ? null : res.code === 429 ? 'Slow down' : 'Rejected', { status: res.ok ? 204 : res.code, headers: HDR });
+      if (d.win && typeof d.win === 'object') { /* the winner's game reports a tournament win */
+        const w = typeof d.win.i === 'string' && WID_RE.test(d.win.i) ? d.win.i : '';
+        if (!w) return new Response('Bad request', { status: 400, headers: HDR });
+        const res = await stub.winAdd(await idOf(d.k), w, cleanPrize(d.win.p), int(d.win.q, 0, 1000000), int(d.win.n, 2, 12, 2), ip);
+        if (res.ok) cache = null;
+        return reply(res);
+      }
+      if (typeof d.claim === 'string') { /* the rider's game has put a gift in their Winnings list */
+        if (!WID_RE.test(d.claim)) return new Response('Bad request', { status: 400, headers: HDR });
+        return reply(await stub.claim(await idOf(d.k), d.claim));
+      }
       const v = {
         kills: int(d.kills, 0, MAX_KILLS),
         life: Math.round(num(d.life, 0, MAX_LIFE) * 10) / 10,
@@ -85,14 +122,17 @@ export async function boardRoute(request, url, env, originOk) {
         c: int(d.c, 0, 0xffffff),
         pf: d.pf === 'm' || d.pf === 'd' ? d.pf : '',
       };
-      const res = await stub.put(await idOf(d.k), v, request.headers.get('CF-Connecting-IP') || 'unknown');
-      return new Response(res.ok ? null : res.code === 429 ? 'Slow down' : 'Rejected', { status: res.ok ? 204 : res.code, headers: HDR });
+      return reply(await stub.put(await idOf(d.k), v, ip));
     }
     return new Response('Method not allowed', { status: 405, headers: HDR });
   } catch (e) {
     return new Response('Unavailable', { status: 503, headers: HDR });
   }
 }
+
+/* a board row, with how many tournaments the rider has won (tw) and the latest prize they were given (tp) */
+const COLS = "id, kills, life, nm, c, pf, (SELECT COUNT(*) FROM win WHERE win.id = lb.id) AS tw, (SELECT p FROM win WHERE win.id = lb.id AND win.p <> '' ORDER BY win.t DESC LIMIT 1) AS tp";
+const tidy = (r) => { if (!r.tw) delete r.tw; if (!r.tp) delete r.tp; return r; };
 
 export class Board extends DurableObject {
   constructor(ctx, env) {
@@ -106,25 +146,62 @@ export class Board extends DurableObject {
     this.sql.exec('CREATE TABLE IF NOT EXISTS acct (u TEXT PRIMARY KEY, nm TEXT NOT NULL, id TEXT NOT NULL, k TEXT NOT NULL, ph TEXT NOT NULL, t INTEGER NOT NULL)');
     this.sql.exec('CREATE INDEX IF NOT EXISTS acct_id ON acct (id)');
     this.sql.exec('CREATE TABLE IF NOT EXISTS atry (k TEXT PRIMARY KEY, n INTEGER NOT NULL, t INTEGER NOT NULL)'); /* failed attempts, to slow guessing down */
+    /* tournament wins: w = the win id, p = what was won (typed by the host), q = prize pool credits, n = riders; s = 0 reported by the winner,
+       1 = a gift waiting to be collected, 2 = a gift collected. t is 1 on gifts, which have no known date. */
+    this.sql.exec('CREATE TABLE IF NOT EXISTS win (id TEXT NOT NULL, w TEXT NOT NULL, nm TEXT NOT NULL, p TEXT NOT NULL, q INTEGER NOT NULL, n INTEGER NOT NULL, v INTEGER NOT NULL, t INTEGER NOT NULL, s INTEGER NOT NULL, PRIMARY KEY (id, w))');
+    /* GIFT_EXTRA="<row id>:<name>,..." (a Worker variable) gives the same prize to more riders without a code change; tests use it */
+    const extra = String(env.GIFT_EXTRA || '').split(',').map((x) => x.split(':')).filter((a) => ID_RE.test(a[0] || '') && a[1]).map((a) => ({ id: a[0], nm: cleanName(a[1]) || 'Rider' }));
+    for (const g of GIFTS.concat(extra)) this.sql.exec('INSERT OR IGNORE INTO win (id, w, nm, p, q, n, v, t, s) VALUES (?, ?, ?, ?, 0, 0, ?, 1, 1)', g.id, GIFT_W, g.nm, GIFT_P, GIFT_V);
     this.n = this.sql.exec('SELECT COUNT(*) AS n FROM lb').toArray()[0].n;
     this.ips = new Map();
+    this.winGap = envInt(env.WIN_MIN_MS, WIN_GAP_MS);
+    this.winIp = envInt(env.WIN_IP_DAY, WIN_IP_DAY);
+    this.winMax = envInt(env.WIN_MAX, WIN_MAX_EACH);
     this.gap = envInt(env.LB_MIN_MS, GAP_MS);
     this.ipFails = envInt(env.ACCT_IP_FAILS, 100); /* wrong passwords from one address in ten minutes, across all names (a school shares one address) */
   }
 
   /* the rows people see: top by kills and top by longest life */
   top() {
-    const cols = 'id, kills, life, nm, c, pf';
+    const cols = COLS;
     const a = this.sql.exec(`SELECT ${cols} FROM lb WHERE kills > 0 ORDER BY kills DESC, t ASC LIMIT ?`, TOP_EACH).toArray();
     const b = this.sql.exec(`SELECT ${cols} FROM lb WHERE life > 0 ORDER BY life DESC, t ASC LIMIT ?`, TOP_EACH).toArray();
     const seen = new Set(), out = [];
-    for (const r of a.concat(b)) if (!seen.has(r.id)) { seen.add(r.id); out.push(r); }
+    for (const r of a.concat(b)) if (!seen.has(r.id)) { seen.add(r.id); out.push(tidy(r)); }
     return out;
   }
 
   one(id) {
-    const r = this.sql.exec('SELECT id, kills, life, nm, c, pf FROM lb WHERE id = ?', id).toArray()[0];
-    return r || null;
+    const r = this.sql.exec(`SELECT ${COLS} FROM lb WHERE id = ?`, id).toArray()[0];
+    return r ? tidy(r) : null;
+  }
+
+  /* the rows, and the list of previous tournament winners (newest first) */
+  view() {
+    const wins = this.sql.exec(
+      `SELECT win.id AS id, COALESCE(lb.nm, win.nm) AS nm, win.p AS p, win.q AS q, win.n AS n, win.t AS t, win.s AS s
+       FROM win LEFT JOIN lb ON lb.id = win.id ORDER BY win.t DESC LIMIT ?`, WIN_LIST).toArray()
+      .map((r) => { const o = { id: r.id, nm: r.nm }; if (r.p) o.p = r.p; if (r.q > 0) o.q = r.q; if (r.n > 1) o.n = r.n; if (r.t > 1e12) o.t = r.t; if (r.s > 0) o.g = 1; return o; });
+    return { rows: this.top(), wins };
+  }
+
+  /* gifts this rider has not collected yet */
+  gifts(id) { return this.sql.exec('SELECT w, p, v FROM win WHERE id = ? AND s = 1', id).toArray(); }
+  claim(id, w) { this.sql.exec('UPDATE win SET s = 2 WHERE id = ? AND w = ? AND s = 1', id, w); return { ok: true }; }
+
+  winAdd(id, w, p, q, n, ip) {
+    const t = Date.now();
+    const row = this.sql.exec('SELECT nm, kills FROM lb WHERE id = ?', id).toArray()[0];
+    if (!row || row.kills < WIN_MIN_KILLS) return { ok: false, code: 404 }; /* no row on the board yet: the game asks again later */
+    if (this.sql.exec('SELECT 1 FROM win WHERE id = ? AND w = ?', id, w).toArray().length) return { ok: true }; /* already known */
+    const st = this.sql.exec('SELECT COUNT(*) AS n, MAX(t) AS t FROM win WHERE id = ? AND s = 0', id).toArray()[0];
+    if (st.n >= this.winMax) return { ok: false, code: 403 };
+    if (st.t && t - st.t < this.winGap) return { ok: false, code: 429 };
+    if (!this.tick('win:' + ip, this.winIp, 86400000)) return { ok: false, code: 429 };
+    this.sql.exec('INSERT INTO win (id, w, nm, p, q, n, v, t, s) VALUES (?, ?, ?, ?, ?, ?, 0, ?, 0)', id, w, row.nm, p, q, n, t);
+    const c = this.sql.exec('SELECT COUNT(*) AS n FROM win WHERE s = 0').toArray()[0].n;
+    if (c > WIN_KEEP) this.sql.exec('DELETE FROM win WHERE s = 0 AND rowid IN (SELECT rowid FROM win WHERE s = 0 ORDER BY t ASC LIMIT ?)', c - WIN_KEEP);
+    return { ok: true };
   }
 
   put(id, v, ip) {
