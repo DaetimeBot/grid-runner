@@ -124,6 +124,7 @@ function cleanPresence(d) {
   if ('pf' in d) o.pf = pf(d.pf);
   if ('hs' in d) o.hs = flag(d.hs);
   if ('vc' in d) o.vc = flag(d.vc);
+  if ('an' in d) o.an = int(d.an, 0, 15); /* which AI riders are in play, one bit each; only the host's value is used */
   if ('rd' in d) o.rd = flag(d.rd);
   if ('pl' in d) o.pl = flag(d.pl);
   if ('cfg' in d && Array.isArray(d.cfg) && d.cfg.length >= 2) o.cfg = [int(d.cfg[0], 0, 4), int(d.cfg[1], 0, 2)];

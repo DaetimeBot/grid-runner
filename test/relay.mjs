@@ -136,6 +136,22 @@ console.log('arena', room);
   ok(junk.closed === null, 'a little junk is tolerated');
   junk.close();
 
+  /* ---- AI riders: the host's mask ("an", one bit per bot) is passed on as a whole number from 0 to 15 ---- */
+  {
+    const hp = { nm: 'H', col: 0x19e6ff, me: [0, 0, 0, 74, 1, 0, 0], an: 5 };
+    const h1 = new C(room), h2 = new C(room);
+    await h1.hello({ ...hp, nm: 'AH1' }); await h2.hello({ ...hp, nm: 'AH2', an: 99 });
+    const wa = h2.msgs.find((m) => m.t === 'w');
+    ok(wa && wa.peers.find((x) => x.id === h1.id).p.an === 5, 'the AI mask is passed on', wa && wa.peers.map((x) => x.p.an));
+    h1.send({ t: 'p', d: { an: 12 } });
+    ok(await h2.wait((m) => m.t === 'u' && m.u.some((x) => x[0] === h1.id && x[1].an === 12)), 'a change reaches the others');
+    h1.send({ t: 'p', d: { an: 99 } }); h1.send({ t: 'p', d: { an: -3 } }); h1.send({ t: 'p', d: { an: 'x' } });
+    await sleep(250);
+    const seen = h2.msgs.filter((m) => m.t === 'u').flatMap((m) => m.u.filter((x) => x[0] === h1.id && 'an' in x[1]).map((x) => x[1].an));
+    ok(seen.every((v) => Number.isInteger(v) && v >= 0 && v <= 15) && h1.closed === null, 'out-of-range or odd values are clamped to 0-15', seen);
+    h1.close(); h2.close();
+  }
+
   /* ---- voice handshake ("rtc"): only between two riders who both have voice on, only to the one it is for ---- */
   {
     const vp = { nm: 'V', col: 0x19e6ff, me: [0, 0, 0, 74, 1, 0, 0], vc: 1 };

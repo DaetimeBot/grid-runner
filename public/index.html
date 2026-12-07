@@ -199,6 +199,13 @@ body.paused #hb{z-index:5}body.paused #hb button:not(#pzb):not(#mutb):not(#micb)
 #pz .pzbt{min-height:44px;padding:12px;font-size:13px}
 .pzm{text-align:left;border-top:1px solid var(--dim);padding-top:8px;max-height:26vh;overflow:auto}.pzm h3{margin:0 0 4px;font-size:11px;color:#8fdcf0;font-weight:500}
 .pzr{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:3px 0;font-size:12px}.pzr span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#ann{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 124px);transform:translateX(-50%);z-index:4;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none;width:max-content;max-width:min(92vw,460px)}
+#ann .an{display:flex;align-items:center;gap:7px;font:700 13px Orbitron,sans-serif;color:#fff;background:rgba(2,6,13,.8);border:1px solid var(--cy);border-radius:4px;padding:7px 14px;box-shadow:0 0 14px rgba(25,230,255,.35);text-align:center;animation:anin .25s ease-out;transition:opacity .5s}
+#ann .an .pf{margin:0}#ann .an.ai{border-color:var(--or);box-shadow:0 0 14px rgba(255,122,24,.35)}#ann .an.out{opacity:0}
+@keyframes anin{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+@media (max-aspect-ratio:1/1) and (max-width:640px){#ann{top:calc(env(safe-area-inset-top,0px) + 200px)}#ann .an{font-size:12px;padding:6px 11px}}
+@media (prefers-reduced-motion:reduce){#ann .an{animation:none}}
+#pzai{max-height:none}#pzai .pzr{gap:10px}#pzai .pzr .sw1{flex:none;width:12px;height:12px;border-radius:50%;display:inline-block}#pzai .pzn{margin:6px 0 0;font-size:11px;color:#8fdcf0}
 .nb{display:inline-flex;align-items:center;gap:6px;margin-right:8px;vertical-align:middle;white-space:nowrap}
 .ndot{width:8px;height:8px;border-radius:50%;background:#57ff7a;box-shadow:0 0 8px #57ff7a;display:inline-block;flex:none}
 .nb-connecting,.nb-reconnecting,.nb-full{color:#ffd23f}.nb-offline,.nb-busy{color:#ff8a8a}
@@ -216,7 +223,7 @@ body.live #glbb{display:none}#pz .pzlv{color:var(--or);border-color:var(--or)}
 <div id="win"><h2 id="wt"></h2><p>Final standings. The next round starts in a few seconds.</p><div id="wr"></div></div>
 <div id="hb"><button id="lbb" class="ui">Leaderboard (Tab)</button><button id="glbb" class="ui">Global leaderboard</button><button id="stgb" class="ui">Settings</button><button id="chb" class="ui">Chat</button><button id="micb" class="ui" type="button" style="display:none"></button><button id="pzb" class="ui" type="button" title="Pause (Esc)" aria-label="Pause"></button><button id="mutb" class="ui mutbtn"></button></div>
 <div id="vox" aria-hidden="true"></div><div id="pz" class="ui"></div><div id="stg" class="ui"></div><div id="fps"></div>
-<div id="lobby" class="ui"></div><div id="inv" class="ui"></div><div id="lcol"><div id="chl" role="log" aria-live="polite" aria-label="Chat"></div><div id="kf"></div></div><div id="perks"></div><div id="pk"></div><div id="hint"></div>
+<div id="lobby" class="ui"></div><div id="inv" class="ui"></div><div id="lcol"><div id="chl" role="log" aria-live="polite" aria-label="Chat"></div><div id="kf"></div></div><div id="perks"></div><div id="pk"></div><div id="ann" role="status" aria-live="polite"></div><div id="hint"></div>
 <form id="chf" class="ui" autocomplete="off"><input id="chi" maxlength="100" placeholder="Message the other riders" aria-label="Chat message" enterkeyhint="send"><button type="submit" class="chs">Send</button><button type="button" id="cht"></button><div id="chq"></div></form>
 <div id="glb" class="ui"><h2>Global leaderboard</h2><p>Human riders only. Kills are career derezzes. Game time is your longest single life.</p><div class="tabs" role="group" aria-label="Leaderboard type"><button type="button" data-t="kills" class="on" aria-pressed="true">Kills</button><button type="button" data-t="life" aria-pressed="false">Game time</button></div><div id="glr"></div><button id="glx">Close</button></div>
 <button id="bst">BOOST</button><button id="bst2" aria-label="Boost">BOOST</button>
@@ -1620,6 +1627,8 @@ let run=false,paused=false,menuOpen=false,pzMode='',winT=0,duelWT=0,last=perform
 $('go').onclick=()=>{lockScreen();$('ov').style.display='none';run=true;applyMm();$('hb').style.display='flex';showHint();chatBtn();C.forEach(c=>{if(c.kind!=='remote'&&!c.off)spawn(c,c.isP)});last=performance.now();elect()};
 /* multiplayer: room presence carries each rider; the lowest rider id also drives the AI bikes */
 let room=null,myPeer=null,isHost=true,lastSend=0,lastPs=[],duel=false;
+/* who is on the grid: join banners, and which AI riders are in play (a 4-bit mask the host controls) */
+let hostId=null,aiM=15,aiSeen=false,annGrace=0,pzKey='';const annT=new Map();
 const PAL=[0x19e6ff,0x57ff7a,0xffffff,0x5b7bff,0xff4d4d,0xd6ff3a,0xff9ad5];let myCol=PAL[Math.floor(Math.random()*PAL.length)],myName='';const remotes=new Map();
 function clean(s){if(typeof s!=='string')return'';const t=s.replace(/[^\p{L}\p{N} _.-]/gu,'').trim().slice(0,16);return LIVE&&window.GR_BAD&&window.GR_BAD(t)?'':t}
 const rnd=(v,n)=>Math.round(v*n)/n;
@@ -1634,21 +1643,27 @@ function netStep(c,dt){const n=c.net;if(!n)return;
  c.v=n.v;c.g.position.copy(c.p);c.g.rotation.y=c.a;trailTo(c)}
 function dropRemote(id){const c=remotes.get(id);if(!c)return;S.remove(c.g);S.remove(c.tm);disp(c.g);c.geo.dispose();c.tm.material.dispose();C.splice(C.indexOf(c),1);remotes.delete(id)}
 function elect(){const L=[...remotes.values()].map(c=>({id:c.peer,hp:c.hp|0}));if(run&&!paused&&myPeer)L.push({id:myPeer,hp:IS_MOBILE?0:1});
- L.sort((a,b)=>b.hp-a.hp||(a.id<b.id?-1:a.id>b.id?1:0));isHost=!run||!myPeer||(L[0]&&L[0].id===myPeer);return L[0]&&L[0].id}
+ L.sort((a,b)=>b.hp-a.hp||(a.id<b.id?-1:a.id>b.id?1:0));isHost=!run||!myPeer||(L[0]&&L[0].id===myPeer);hostId=L[0]?L[0].id:null;return hostId}
 function ingest(ch){if(duel||(room&&ch.peers!==room.peers()))return;
  const ps=lastPs=ch.peers,me=ps.find(p=>p.isMe&&p.sameTab);if(me)myPeer=me.peer;
- const seen=new Set();
+ const seen=new Set(),joins=[];
  for(const p of ps){const d=p.presence&&p.presence.me;if(p.isMe||p.kind!=='viewer'||!Array.isArray(d)||d.length<6)continue;
-  seen.add(p.peer);let c=remotes.get(p.peer);const pc=Number(p.presence.col),want=PAL.includes(pc)?pc:0xffffff;
+  seen.add(p.peer);let c=remotes.get(p.peer);const fresh=!c,pc=Number(p.presence.col),want=PAL.includes(pc)?pc:0xffffff;
   if(c&&c.col!==want){dropRemote(p.peer);c=null}
   if(!c){c=mk(want,false,'Rider');c.kind='remote';c.peer=p.peer;c.alive=false;c.g.visible=false;remotes.set(p.peer,c)}
-  c.net={x:+d[0]||0,z:+d[1]||0,a:+d[2]||0,v:+d[3]||0,al:d[4]?1:0,t:now};c.kills=+d[5]||0;c.streak=+d[6]||0;c.hp=+p.presence.hp?1:0;c.vc=+p.presence.vc?1:0;c.by=p.by||'';c.pf=pfOk(p.presence.pf);c.nm=clean(p.presence.nm)||names.get(p.by)||'Rider';
+  c.net={x:+d[0]||0,z:+d[1]||0,a:+d[2]||0,v:+d[3]||0,al:d[4]?1:0,t:now};c.kills=+d[5]||0;c.streak=+d[6]||0;c.hp=+p.presence.hp?1:0;c.vc=+p.presence.vc?1:0;c.by=p.by||'';c.pf=pfOk(p.presence.pf);c.nm=clean(p.presence.nm)||names.get(p.by)||'Rider';if(fresh)joins.push(p.peer);
   if(p.by&&userCap&&userCap.profiles&&!names.has(p.by)){const id=p.by;names.set(id,'');userCap.profiles([id]).then(m=>{const q=m&&m[id];names.set(id,(q&&q.name)||'Rider')}).catch(()=>names.set(id,'Rider'))}}
  for(const id of[...remotes.keys()])if(!seen.has(id))dropRemote(id);
  const host=elect();
+ /* the host's AI mask is the rule for everyone: in a private match that is its creator, in the arena the rider who runs the bots */
+ const ctl=lob.started&&lob.r&&room===lob.r?lobHost():host;
+ if(ctl&&ctl!==myPeer){const cp=ps.find(p=>p.peer===ctl),m=cp&&cp.presence&&cp.presence.an;
+  if(Number.isInteger(m)&&m>=0&&m<=15){if(m!==aiM){const o=aiM;applyAI(m);if(aiSeen)aiAnn(o,m,cp)}aiSeen=true}}
+ if(joins.length)annJoin(joins);
  if(!isHost){const hp=ps.find(p=>p.peer===host),a=hp&&hp.presence&&hp.presence.ai;
   if(Array.isArray(a))AIs.forEach((c,i)=>{const o=i*7;if(a.length>=o+7){c.net={x:+a[o]||0,z:+a[o+1]||0,a:+a[o+2]||0,v:+a[o+3]||0,al:a[o+4]?1:0,t:now};c.score=+a[o+5]||0;c.streak=+a[o+6]||0}})}
- setRd(seen);if(paused&&pzMode==='freeze'&&remotes.size&&!duel)goLive()}
+ setRd(seen);if(menuOpen&&$('pzai')&&pzAIKey()!==pzKey)pzAIFill();
+ if(paused&&pzMode==='freeze'&&remotes.size&&!duel)goLive()}
 let rdKey='',liveOthers={n:0,d:0,m:0};
 /* connection status (standalone build): a dot, plus words whenever the connection is not healthy */
 const NET_TXT={online:'Online',connecting:'Connecting...',reconnecting:'Reconnecting...',offline:'Offline, solo ride only',full:'Arena is full, retrying...',busy:'Too many connections from your network'};
@@ -1668,7 +1683,7 @@ function setRd(seen){const el=$('rd');let d=PF==='d'?1:0,m=PF==='m'?1:0;for(cons
  for(const p of['d','m']){const n=p==='d'?d:m;if(!n)continue;const i=pfIcon(p);i.title=PFN[p]+' riders';i.append(String(n));el.append(i)}}
 function emitDerez(to,n){if(room)room.emit('derez',{to,n}).catch(()=>{})}
 function netSend(){if(!room||duel||now-lastSend<.05)return;lastSend=now;
- const pr={me:[rnd(P.p.x,10),rnd(P.p.z,10),rnd(P.a,100),rnd(P.v,10),P.alive?1:0,P.score,P.streak|0],col:myCol,nm:myName,hp:IS_MOBILE?0:1,pf:PF,
+ const pr={me:[rnd(P.p.x,10),rnd(P.p.z,10),rnd(P.a,100),rnd(P.v,10),P.alive?1:0,P.score,P.streak|0],col:myCol,nm:myName,hp:IS_MOBILE?0:1,pf:PF,an:aiM,
   ai:isHost?AIs.flatMap(c=>[rnd(c.p.x,10),rnd(c.p.z,10),rnd(c.a,100),rnd(c.v,10),c.alive?1:0,c.score|0,c.streak|0]):null};if(VC)pr.vc=VC.on()?1:0;room.presence(pr).catch(()=>{})}
 let mainRoom=null;
 (async()=>{try{if(!window.claude)return;const r=await claude.use('room');if(!r)return;room=r;mainRoom=r;r.onPeers(ingest);
@@ -1821,7 +1836,7 @@ function removeFriend(id){friends=friends.filter(x=>x!==id);saveFriends();render
 function invite(ids){ids=ids.filter(Boolean).slice(0,20);if(!rootRoom||!lob.code||!ids.length)return;rootRoom.emit('invite',{to:ids,c:lob.code}).then(()=>{ids.forEach(i=>lob.inv.add(i));lobMsg('Invite sent to '+(ids.length===1?nmOf(ids[0]):ids.length+' friends'))}).catch(()=>lobMsg('Could not send the invite. Contributor access is needed.'))}
 function derezH(m){const d=m.data;if(d&&d.to===myPeer&&!m.isMe){P.score++;addKill(clean(d.n)||'a rider')}}
 function beginLobbyGame(g){if(!lob.r||lob.started)return;lob.started=true;room=lob.r;
- const cf=cleanCfg(g)||lobCfg();
+ const cf=cleanCfg(g)||lobCfg();aiM=(1<<cf[0])-1;aiSeen=false;annGrace=performance.now()+5000;/* everyone starts at once: no join banners for the riders already in this match */
  AIs.forEach((c,i)=>{if(i<cf[0])c.off=false;else{c.off=true;c.alive=false;c.g.visible=false;clearTrail(c)}});
  dname=['easy','normal','hard'][cf[1]];D=DIFFS[dname];lob.r.presence({pl:1}).catch(()=>{});
  lob.unsubs.push(lob.r.onPeers(ingest));$('lobby').style.display='none';$('inv').style.display='none';$('go').onclick()}
@@ -2067,12 +2082,45 @@ function pzShow(){const p=$('pz');p.textContent='';const c=mkEl('div','pzc'),liv
  const h=mkEl('h2','',live?'Menu':'Paused');h.id='pzh';
  const note=live?'The game keeps running while this menu is open, and other riders are still riding.':(duel?'The duel is frozen until you resume.':(pzMode==='away'?'Other riders keep riding. You sit out until you resume, then respawn with your streak reset.':'The game is frozen until you resume.'));
  c.append(h,mkEl('p','',note),btn(live?'Back to game':'Resume',closeMenu,'lbtn go pzbt'),btn('Settings',()=>showSet(true),'lbtn pzbt'),btn('Leave to main menu',toMenu,'lbtn pzbt pzlv'));
- if(LIVE)pzMutes(c);
+ pzAI(c);if(LIVE)pzMutes(c);
  p.append(c);p.style.display='flex';const t=live?'Close menu':'Resume';$('pzb').setAttribute('aria-label',t);$('pzb').title=t+' (Esc)';
  try{c.querySelector('.go').focus({preventScroll:true})}catch(e){}}
 function pzMutes(c){const seen=new Set(),rs=[];for(const r of remotes.values()){const id=r.by||r.peer;if(!id||seen.has(id))continue;seen.add(id);rs.push([id,r.nm||'Rider'])}
  if(!rs.length)return;const w=mkEl('div','pzm');w.append(mkEl('h3','','Mute chat and voice from'));
  rs.forEach(([id,nm])=>{const row=mkEl('div','pzr'),b=btn(muted.has(id)?'Unmute':'Mute',()=>{if(muted.has(id))muted.delete(id);else muted.add(id);saveMuted();b.textContent=muted.has(id)?'Unmute':'Mute'},'lbtn sm');row.append(mkEl('span','',nm),b);w.append(row)});c.append(w)}
+/* join banners: everyone already riding sees when another person joins. Riders who were here before you start, and reconnects, stay quiet. */
+function annPost(parts,kind){const box=$('ann');if(!box)return;const d=mkEl('div','an'+(kind?' '+kind:''));d.append(...parts);box.append(d);
+ while(box.childElementCount>3)box.firstElementChild.remove();
+ setTimeout(()=>d.classList.add('out'),4200);setTimeout(()=>d.remove(),4800)}
+function annJoin(ids){if(!run||duel||performance.now()<annGrace)return;
+ for(const id of ids)setTimeout(()=>{const c=remotes.get(id);if(!c||!run||duel)return;
+  const key=c.by||id,t=performance.now();if(t-(annT.get(key)||-1e9)<20000)return;annT.set(key,t);
+  const n=mkEl('b','',c.nm||'Rider'),i=pfIcon(c.pf);n.style.color=hx(c.col);
+  annPost([...(i?[i]:[]),n,document.createTextNode(' joined the '+(lob.started?'match':'arena'))]);SND.play('ding')},700)}
+addEventListener('grnet',()=>{if(run&&window.GR_NET&&window.GR_NET.state==='online')annGrace=performance.now()+4000});
+/* AI riders: aiM has one bit per bot (Ember, Pulse, Volt, Haze). Only the host changes it; every other rider copies the host's value from its presence. */
+function applyAI(m){m&=15;aiM=m;
+ AIs.forEach((c,i)=>{const on=(m>>i)&1;
+  if(on&&c.off){c.off=false;c.alive=false;c.g.visible=false;c.t=.4+Math.random()*.6;c.score=0;c.streak=0;c.sh=false;c.inv=0;c.net=null;clearTrail(c)}
+  else if(!on&&!c.off){c.off=true;c.alive=false;c.g.visible=false;c.net=null;clearTrail(c)}});
+ if(menuOpen&&$('pzai'))pzAIFill()}
+function aiAnn(o,m,cp){if(!run||duel)return;const ad=[],rm=[];
+ AIs.forEach((c,i)=>{const a=(m>>i)&1,b=(o>>i)&1;if(a&&!b)ad.push(c.name);else if(!a&&b)rm.push(c.name)});
+ const who=cp?(clean(cp.presence.nm)||names.get(cp.by)||'The host'):'You',fmt=l=>'AI rider'+(l.length>1?'s ':' ')+l.join(', ');
+ if(ad.length)annPost([document.createTextNode(who+' added '+fmt(ad))],'ai');
+ if(rm.length)annPost([document.createTextNode(who+' removed '+fmt(rm))],'ai')}
+function aiCtl(){if(!run||duel)return false;if(paused)return !remotes.size;return lob.started&&lob.r&&room===lob.r?lobHost()===myPeer:isHost}
+function toggleAI(i){if(!aiCtl())return;const o=aiM;applyAI(aiM^(1<<i));aiAnn(o,aiM,null)}
+const pzAIKey=()=>(aiCtl()?1:0)+':'+aiM;
+function pzAI(c){if(duel)return;const w=mkEl('div','pzm');w.id='pzai';c.append(w);pzAIFill(w)}
+function pzAIFill(w){w=w||$('pzai');if(!w)return;pzKey=pzAIKey();w.textContent='';const ctl=aiCtl();
+ w.append(mkEl('h3','',ctl?'AI riders (you are the host)':'AI riders'));
+ AIs.forEach((a,i)=>{const on=!a.off,row=mkEl('div','pzr'),sw=mkEl('span','sw1'),nm=mkEl('span','',a.name+(on?'':' (out)'));sw.style.background=hx(a.col);nm.style.flex='1';nm.style.textAlign='left';
+  row.append(sw,nm);
+  if(ctl){const b=btn(on?'Remove':'Add',()=>toggleAI(i),'lbtn sm');b.setAttribute('aria-label',(on?'Remove ':'Add ')+a.name);row.append(b)}
+  else row.append(mkEl('span','',on?'riding':'out'));
+  w.append(row)});
+ if(!ctl)w.append(mkEl('p','pzn','Only the host can add or remove AI riders.'))}
 function openMenu(){if(!run||menuOpen)return;
  if(!humansIn()){pauseGame();return}
  menuOpen=true;document.body.classList.add('paused');closeChat();showLB(false);showG(false);clearInput();pzShow()}
@@ -2098,6 +2146,7 @@ function toMenu(){if(!run)return;
  closeChat();$('chl').textContent='';showLB(false);showG(false);showSet(false);$('pz').style.display='none';$('win').style.display='none';$('inv').style.display='none';
  if(lr){leaveLobby();room=mainRoom}
  duel=false;if(HALF!==450)setArena(450);
+ aiM=15;aiSeen=false;$('ann').textContent='';
  AIs.forEach((c,i)=>{c.off=false;c.name=AIN[i];c.score=0;c.streak=0;c.sh=false;c.inv=0;c.alive=false;c.g.visible=false;c.t=0;c.net=null;clearTrail(c)});
  clearTrail(P);P.alive=false;P.g.visible=false;P.score=0;P.streak=0;P.e=1;P.slip=0;P.slipT=0;P.v=52;P.t=0;
  over=false;grace=0;shield=false;invT=0;lifeT=0;mkN=0;mkT=-1e9;duelRound=null;duelOver=false;dw.me=dw.bot=0;duelT=0;
