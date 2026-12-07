@@ -445,12 +445,13 @@ export class Arena extends DurableObject {
   async feedLive() {
     try {
       const t = now();
-      const last = (await this.ctx.storage.get('liveT')) || 0;
-      if (t - last < LIVE_GAP_MS) return;
-      await this.ctx.storage.put('liveT', t);
+      const last = (await this.ctx.storage.get('liveAt')) || 0;
+      if (t - last < LIVE_GAP_MS || this.livePosting) return;
+      this.livePosting = true;
       const who = [...this.peerMap().values()].map((p) => p.pres.nm || 'Rider');
       const msg = `🟢 ${names(who)} ${who.length === 1 ? 'is' : 'are'} riding the grid right now. Jump in${this.site ? `: ${this.site}` : '!'}`;
-      await post(this.env, msg, this.site ? { site: this.site } : {});
+      if (await post(this.env, msg, this.site ? { site: this.site } : {})) await this.ctx.storage.put('liveAt', t); /* a failed post can be tried again by the next rider */
+      this.livePosting = false;
     } catch (e) {}
   }
 
