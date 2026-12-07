@@ -5,6 +5,8 @@ import { DurableObject } from 'cloudflare:workers';
 import { isBad, mask } from './filter.js';
 import { boardRoute, Board } from './board.js';
 import { hubRoute, Hub } from './hub.js';
+import { post, on, names, esc } from './discord.js';
+import release from './release.js';
 export { Board, Hub };
 
 /* ---- limits. The three caps can also be set without touching code: Cloudflare dashboard, your Worker, Settings,
@@ -19,11 +21,21 @@ const MAX_MSG = 3000;       /* bytes, for everything except voice connection mes
 const MAX_RTC = 6000;       /* bytes, a voice connection message (an offer or answer is about 1 to 2 KB) */
 
 const ROOM_RE = /^(main-[1-9]|lb-[a-z0-9]{4,8})$/;
+
+/* ---- Discord feed (src/discord.js). Only used when the DISCORD_WEBHOOK secret is set. ---- */
+const LIVE_GAP_MS = 45 * 60000;    /* at most one "riders online" post per public arena in this time */
+const STREAK_STEP = 5;             /* post derez streaks of 5, 10, 15 ... */
 const ID_RE = /^[a-z0-9]{4,16}$/;
 
+let releaseChecked = false;
+
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
+    if (!releaseChecked && on(env, 'DISCORD_RELEASES')) {
+      releaseChecked = true; /* once per Worker instance; the Board remembers which version was already announced */
+      ctx.waitUntil(announceRelease(env, url.origin));
+    }
     if (url.pathname === '/turn') return turn(request, url, env);
     if (url.pathname === '/lb') return boardRoute(request, url, env, originOk);
     if (url.pathname === '/fr') return hubRoute(request, url, env, originOk);
@@ -37,9 +49,49 @@ export default {
     const headers = new Headers(request.headers);
     headers.set('X-Room', room);
     headers.set('X-Client-IP', request.headers.get('CF-Connecting-IP') || 'unknown');
+    headers.set('X-Site', url.origin);
     return stub.fetch(new Request(request, { headers }));
   },
+
+  /* the weekly Discord post; the schedule is in wrangler.jsonc (triggers, crons) */
+  async scheduled(event, env, ctx) {
+    if (on(env, 'DISCORD_WEEKLY')) ctx.waitUntil(weeklyPost(env));
+  },
 };
+
+async function announceRelease(env, site) {
+  try {
+    if (!env.BOARD || !release || !release.ver) return;
+    const stub = env.BOARD.get(env.BOARD.idFromName('global'));
+    if (!(await stub.claimRelease(release.ver, site))) return;
+    const lines = [`🚀 **Grid Runner ${esc(release.ver)} is live**${release.title ? `: ${esc(release.title)}` : ''}`];
+    for (const n of (release.notes || []).slice(0, 4)) lines.push('• ' + String(n).slice(0, 500));
+    lines.push(`Refresh to get it: ${site}`);
+    await post(env, lines.join('\n'), { site });
+  } catch (e) {}
+}
+
+async function weeklyPost(env) {
+  try {
+    if (!env.BOARD) return;
+    const stub = env.BOARD.get(env.BOARD.idFromName('global'));
+    const w = await stub.weekly(5);
+    if (!w.top.length) return;
+    const medal = ['🥇', '🥈', '🥉', '4.', '5.'];
+    const lines = [w.first ? '🏆 **Grid Runner all-time top 5** (weekly standings start now)' : '🏆 **Grid Runner weekly top 5**, most derezzes this week'];
+    w.top.forEach((r, i) => lines.push(`${medal[i]} **${esc(r.nm)}**: ${r.gain} derez${r.gain === 1 ? '' : 'zes'}`));
+    if (w.life) lines.push(`⏱️ Longest ride ever: **${esc(w.life.nm)}**, ${fmtLife(w.life.life)}`);
+    if (w.active) lines.push(`${w.active} rider${w.active === 1 ? '' : 's'} on the board this week. New week starts now. 🏁`);
+    const site = w.site || '';
+    if (site) lines.push(site);
+    await post(env, lines.join('\n'), site ? { site } : {});
+  } catch (e) {}
+}
+
+function fmtLife(s) {
+  const m = Math.floor(s / 60), r = Math.round(s % 60);
+  return m ? `${m}m ${r}s` : `${r}s`;
+}
 
 /* Voice: riders connect to each other directly. On most networks that just works; for the rest a relay (TURN) server is needed.
    This is optional. Create a free "TURN key" in Cloudflare (Realtime, TURN) and add TURN_KEY_ID and TURN_KEY_API_TOKEN (secret) as
@@ -223,6 +275,8 @@ export class Arena extends DurableObject {
     this.dirty = new Map(); /* peer id -> merged presence patch waiting for the next batch */
     this.flushT = null;
     this.banned = new Map(); /* ip -> until */
+    this.streak = new Map(); /* peer id -> current derez streak, for the Discord feed */
+    this.site = '';
   }
 
   /* state for a socket; after the object wakes from hibernation it is rebuilt from the saved attachment */
@@ -266,6 +320,7 @@ export class Arena extends DurableObject {
   async fetch(request) {
     const room = request.headers.get('X-Room') || 'main-1';
     const ip = request.headers.get('X-Client-IP') || 'unknown';
+    this.site = request.headers.get('X-Site') || this.site;
     const cap = room.startsWith('main') ? envInt(this.env.MAIN_CAP, MAIN_CAP) : envInt(this.env.PRIVATE_CAP, PRIVATE_CAP);
     const ipCap = envInt(this.env.IP_CAP, IP_CAP);
     const pair = new WebSocketPair();
@@ -359,9 +414,11 @@ export class Arena extends DurableObject {
           return;
         }
         if (!take(s.eb) || (m.k === 'chat' && !take(s.cb))) { this.strike(ws, s, 2); return; }
-        const d = cleanEvent(m.k, m.d, s.room, this.peerMap());
+        const peers = this.peerMap();
+        const d = cleanEvent(m.k, m.d, s.room, peers);
         if (!d) return;
         this.broadcast({ t: 'e', k: m.k, d, f: s.id }, ws);
+        if (m.k === 'kf' && on(this.env, 'DISCORD_STREAKS')) this.feedStreak(d, peers);
         return;
       }
       default: return;
@@ -380,6 +437,38 @@ export class Arena extends DurableObject {
     for (const [id, p] of peers) list.push({ id, by: p.by, p: p.pres });
     this.send(ws, { t: 'w', id: s.id, peers: list });
     this.broadcast({ t: 'j', id: s.id, by: s.by, p: s.pres }, ws);
+    if (s.room.startsWith('main') && peers.size + 1 >= 2 && on(this.env, 'DISCORD_LIVE')) this.ctx.waitUntil(this.feedLive());
+  }
+
+  /* Discord: "riders online" when a public arena gets its second rider, at most once per LIVE_GAP_MS */
+  async feedLive() {
+    try {
+      const t = now();
+      const last = (await this.ctx.storage.get('liveT')) || 0;
+      if (t - last < LIVE_GAP_MS) return;
+      await this.ctx.storage.put('liveT', t);
+      const who = [...this.peerMap().values()].map((p) => p.pres.nm || 'Rider');
+      const msg = `🟢 ${names(who)} ${who.length === 1 ? 'is' : 'are'} riding the grid right now. Jump in${this.site ? `: ${this.site}` : '!'}`;
+      await post(this.env, msg, this.site ? { site: this.site } : {});
+    } catch (e) {}
+  }
+
+  /* Discord: derez streaks of real riders (the rider whose cycle died sends the killfeed entry, so each derez arrives once) */
+  feedStreak(d, peers) {
+    const out = [];
+    const victim = d.vp && peers.has(d.vp) ? d.vp : null;
+    if (victim) {
+      const n = this.streak.get(victim) || 0;
+      if (n >= STREAK_STEP) out.push(d.t === 'k' ? `💀 **${esc(d.k)}** ended **${esc(d.v)}**'s ${n}-derez streak` : `💀 **${esc(d.v)}**'s ${n}-derez streak ended`);
+      this.streak.delete(victim);
+    }
+    if (d.t === 'k' && d.kp && d.kp !== d.vp && peers.has(d.kp)) {
+      const n = (this.streak.get(d.kp) || 0) + 1;
+      this.streak.set(d.kp, n);
+      if (n % STREAK_STEP === 0) out.push(`🔥 **${esc(d.k)}** is on a **${n}-derez streak**${n >= 15 ? '. Somebody stop them!' : ''}`);
+    }
+    for (const [id] of this.streak) if (!peers.has(id)) this.streak.delete(id);
+    for (const msg of out) this.ctx.waitUntil(post(this.env, msg, this.site ? { site: this.site } : {}));
   }
 
   scheduleFlush() {

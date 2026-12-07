@@ -89,6 +89,8 @@ export class Board extends DurableObject {
     super(ctx, env);
     this.sql = ctx.storage.sql;
     this.sql.exec('CREATE TABLE IF NOT EXISTS lb (id TEXT PRIMARY KEY, kills INTEGER NOT NULL, life REAL NOT NULL, nm TEXT NOT NULL, c INTEGER NOT NULL, pf TEXT NOT NULL, t INTEGER NOT NULL)');
+    this.sql.exec('CREATE TABLE IF NOT EXISTS snap (id TEXT PRIMARY KEY, kills INTEGER NOT NULL)'); /* kills at the last weekly post */
+    this.sql.exec('CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT NOT NULL)');
     this.n = this.sql.exec('SELECT COUNT(*) AS n FROM lb').toArray()[0].n;
     this.ips = new Map();
     this.gap = envInt(env.LB_MIN_MS, GAP_MS);
@@ -142,5 +144,30 @@ export class Board extends DurableObject {
       }
     }
     return { ok: true };
+  }
+
+  /* Discord: true the first time a version is seen, so "new version is live" is posted once per version */
+  claimRelease(ver, site) {
+    if (typeof site === 'string' && /^https:\/\/[a-z0-9.-]+$/i.test(site)) this.sql.exec("INSERT INTO meta (k, v) VALUES ('site', ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v", site);
+    const old = this.sql.exec("SELECT v FROM meta WHERE k = 'release'").toArray()[0];
+    if (old && old.v === ver) return false;
+    this.sql.exec("INSERT INTO meta (k, v) VALUES ('release', ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v", ver);
+    return !!old; /* the very first deploy with this feature only records the version, so nothing old is announced */
+  }
+
+  /* Discord weekly post: who gained the most derezzes since the last one. Takes a new snapshot afterwards.
+     The first run has nothing to compare with, so it reports the all-time top instead. */
+  weekly(n = 5) {
+    const first = this.sql.exec('SELECT COUNT(*) AS n FROM snap').toArray()[0].n === 0;
+    const since = Date.now() - 7 * 86400000;
+    const top = this.sql.exec(
+      `SELECT lb.nm AS nm, lb.kills - COALESCE(snap.kills, 0) AS gain FROM lb LEFT JOIN snap ON snap.id = lb.id
+       WHERE lb.kills - COALESCE(snap.kills, 0) > 0 ORDER BY gain DESC, lb.t ASC LIMIT ?`, n).toArray();
+    const active = this.sql.exec('SELECT COUNT(*) AS n FROM lb WHERE t >= ?', since).toArray()[0].n;
+    const life = this.sql.exec('SELECT nm, life FROM lb WHERE life > 0 ORDER BY life DESC, t ASC LIMIT 1').toArray()[0] || null;
+    this.sql.exec('DELETE FROM snap');
+    this.sql.exec('INSERT INTO snap (id, kills) SELECT id, kills FROM lb');
+    const site = (this.sql.exec("SELECT v FROM meta WHERE k = 'site'").toArray()[0] || {}).v || '';
+    return { first, top, active, life, site };
   }
 }
