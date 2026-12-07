@@ -151,6 +151,8 @@
   }
   /* 0..1, how loud the microphone is right now (for the level meter in Settings) */
   V.level = function () { return mic.track && cfg.live ? Math.min(1, level(mic.an, mic.buf) * 3) : 0; };
+  /* the same, but also while muted (so the game can tell you that you are talking while muted) */
+  V.rawLevel = function () { return mic.track ? Math.min(1, level(mic.an, mic.buf) * 3) : 0; };
   V.micState = function () {
     if (!cfg.on) return 'off';
     if (V.err === 'denied' || V.err === 'nomic' || V.err === 'busy' || V.err === 'lost' || V.err === 'fail') return 'none';
@@ -458,7 +460,7 @@
     /* who is talking (louder than a whisper and close enough to hear), about 8 times a second */
     if (t - lastSp >= 120) {
       lastSp = t;
-      var names = [], me = mic.track && cfg.live && level(mic.an, mic.buf) > 0.03;
+      var names = [], me = mic.track && cfg.live && level(mic.an, mic.buf) > 0.015;
       peers.forEach(function (p) {
         if (!p.an) return;
         var l = level(p.an, p.buf);

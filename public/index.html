@@ -76,7 +76,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 .diff button.on{background:var(--cy);color:var(--void);border-color:var(--cy)}
 .diff button:focus-visible{outline:3px solid var(--or);outline-offset:2px}
 #fps{position:fixed;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 6px);z-index:2;display:none;pointer-events:none;font:700 11px Orbitron,sans-serif;color:var(--cy);opacity:.85;text-shadow:0 0 6px var(--void)}
-body{--mmo:150px;--kft:290px;--bsz:76px;--lbo:0px;--cmin:0px;--kmin:44px}#lcol.hc{--cmin:34px}body.mmoff{--mmo:-12px}
+body{--mmo:150px;--kft:290px;--bsz:76px;--lbo:0px;--cmin:0px;--kmin:44px}#lcol.hc{--cmin:46px}body.mmoff{--mmo:-12px}
 /* left column: chat messages stacked above the killfeed, both sitting over the minimap */
 #lcol{position:fixed;left:14px;right:auto;top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + var(--mmo) + 26px + var(--lbo));z-index:2;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:8px;pointer-events:none;max-width:min(600px,50vw);max-height:calc(100vh - var(--mmo) - 26px - var(--lbo) - var(--kft));overflow:hidden}
 #kf{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:6px;pointer-events:none;max-width:100%;flex:0 0 auto;min-height:0;max-height:max(var(--kmin),calc(100vh - var(--mmo) - 26px - var(--lbo) - var(--kft) - var(--cmin)));overflow:hidden}
@@ -106,7 +106,7 @@ body{--mmo:150px;--kft:290px;--bsz:76px;--lbo:0px;--cmin:0px;--kmin:44px}#lcol.h
 #chf .chs{background:var(--cy);color:var(--void)}
 #cht{border-color:var(--dim)!important;color:#8fdcf0!important}
 #chq{display:none;flex-basis:100%;flex-wrap:wrap;gap:6px}
-#chl:empty{display:none}#chl{display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:3px;max-width:min(380px,100%);flex:0 1 auto;min-height:0;overflow:hidden;pointer-events:none}
+#chl:empty{display:none}#chl{margin-bottom:12px;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:3px;max-width:min(380px,100%);flex:0 1 auto;min-height:0;overflow:hidden;pointer-events:none}
 .chm{align-self:flex-start;max-width:100%;box-sizing:border-box;background:rgba(2,6,13,.62);border-radius:3px;padding:3px 8px;font:500 13px "Segoe UI",Arial,sans-serif;color:#fff;overflow-wrap:anywhere;transition:opacity .5s}
 .chm.out{opacity:0}.chm.cl{visibility:hidden}.chm .chn{font-weight:700;margin-right:6px}.chm .pf{margin-right:5px}.chm.sys{color:#8fdcf0;font-style:italic}
 @media (pointer:coarse){#chf{left:50%;right:auto;transform:translateX(-50%);width:min(460px,92vw);bottom:auto;top:calc(env(safe-area-inset-top,0px) + 8px)}#chq{display:flex}}
@@ -161,7 +161,7 @@ kbd{font:700 11px Orbitron,sans-serif;color:#cfeefa;background:rgba(15,111,138,.
 @media (max-width:640px),(max-height:520px){
 #mm{width:112px;height:112px}#kills{font-size:30px}#spd{font-size:22px}body{--mmo:112px;--kft:120px;--bsz:68px}body.mmoff{--mmo:-12px}#lcol{max-width:46vw}
 .kfr{font-size:12px;padding:6px 9px;gap:7px}.kfr.gold,.kfr.red{padding:5px 8px}.kfn{max-width:96px}.kfx{font-size:11px}.kfr .pf svg{width:15px;height:15px}.kfi{width:22px}#perks{right:6px;width:112px;gap:3px}.pkc{padding:3px 6px;font-size:8px;background:rgba(2,6,13,.4)}.pkc small{font-size:8px}#pk{font-size:14px;top:calc(env(safe-area-inset-top,0px) + 46px)}
-#lbb,#glbb,#stgb,#chb,#micb{font-size:10px;padding:7px 9px}#hb{left:10px;top:calc(env(safe-area-inset-top,0px) + 86px);gap:6px}
+#lbb,#glbb,#stgb,#chb,#micb{font-size:10px;padding:7px 9px}#micb{min-width:112px}#hb{left:10px;top:calc(env(safe-area-inset-top,0px) + 86px);gap:6px}
 #bst{width:68px;height:68px}}
 @media (max-width:640px){#tag{font-size:10px;letter-spacing:.22em}#how{font-size:11px;gap:6px 12px}#ov{gap:12px;padding:16px}#ov p{font-size:13px;line-height:1.45}}
 @media (max-aspect-ratio:1/1) and (max-width:640px){#hb{flex-direction:row;flex-wrap:wrap;width:calc(100vw - 20px)}#pk{top:calc(env(safe-area-inset-top,0px) + 126px)}#hint{top:calc(env(safe-area-inset-top,0px) + 158px)}#chl{max-width:min(300px,100%)}}
@@ -180,10 +180,14 @@ kbd{font:700 11px Orbitron,sans-serif;color:#cfeefa;background:rgba(15,111,138,.
 #pzb{position:fixed;top:calc(env(safe-area-inset-top,0px) + 12px);right:64px;width:44px;height:44px;padding:0;border-radius:50%;z-index:3}
 @media (max-width:640px),(max-height:520px){#pzb{width:40px;height:40px;top:calc(env(safe-area-inset-top,0px) + 10px);right:58px}}
 #micb::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:currentColor;margin-right:7px;vertical-align:1px}
-#micb.mic-muted{color:var(--or);border-color:var(--or)}#micb.mic-none{color:#8a9aa6;border-color:#4a5a66}#micb.talk{box-shadow:0 0 14px rgba(25,230,255,.7)}#micb:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+#micb{position:relative;overflow:hidden;min-width:150px;text-align:left}#micb .mlv{position:absolute;left:0;bottom:0;height:4px;width:0;background:#7dff9b;display:none;transition:width .07s linear}#micb.mic-live .mlv{display:block}
+#micb.mic-muted{color:var(--or);border-color:var(--or)}#micb.mic-none{color:#8a9aa6;border-color:#4a5a66}
+#micb.talk{color:#7dff9b;border-color:#7dff9b;background:rgba(8,40,22,.82);box-shadow:0 0 16px rgba(125,255,155,.65)}#micb.talk::before{animation:micp .5s ease-in-out infinite alternate}
+#micb.warn{animation:micw .5s ease-in-out infinite alternate}@keyframes micp{from{transform:scale(1)}to{transform:scale(1.7)}}@keyframes micw{from{box-shadow:0 0 0 rgba(255,122,24,0)}to{box-shadow:0 0 16px rgba(255,122,24,.9)}}
+#micb:focus-visible{outline:3px solid var(--or);outline-offset:2px}
 #vox{position:fixed;right:12px;top:calc(env(safe-area-inset-top,0px) + 66px);z-index:2;display:flex;flex-direction:column;align-items:flex-end;gap:4px;pointer-events:none;max-width:44vw}#vox:empty{display:none}
 #vox .vx{font:700 12px "Segoe UI",Arial,sans-serif;color:#fff;background:rgba(2,6,13,.62);border-radius:3px;padding:3px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-#vox .vx::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--cy);box-shadow:0 0 8px var(--cy);margin-right:6px}#vox .vx.me::before{background:#7dff9b;box-shadow:0 0 8px #7dff9b}
+#vox .vx::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--cy);box-shadow:0 0 8px var(--cy);margin-right:6px}#vox .vx.me::before{background:#7dff9b;box-shadow:0 0 8px #7dff9b}#vox .vx.me{color:#7dff9b}
 @media (max-width:640px),(max-height:520px){#vox{right:10px;top:calc(env(safe-area-inset-top,0px) + 58px)}}
 #stg select{font:500 12px Orbitron,sans-serif;color:#fff;background:rgba(2,6,13,.9);border:1px solid var(--cy);border-radius:4px;padding:7px 8px;flex:1;min-width:0;max-width:62%}#stg select:focus-visible{outline:3px solid var(--or);outline-offset:2px}
 #stg .vmt{flex:1;max-width:62%;height:10px;border:1px solid var(--dim);border-radius:3px;overflow:hidden;background:rgba(15,111,138,.15)}#stg .vmt i{display:block;height:100%;width:0;background:linear-gradient(90deg,#19e6ff,#7dff9b 70%,#ffd23f);transition:width .08s linear}
@@ -793,6 +797,8 @@ window.GR_BAD=isBad;window.GR_MASK=mask;})();
   }
   /* 0..1, how loud the microphone is right now (for the level meter in Settings) */
   V.level = function () { return mic.track && cfg.live ? Math.min(1, level(mic.an, mic.buf) * 3) : 0; };
+  /* the same, but also while muted (so the game can tell you that you are talking while muted) */
+  V.rawLevel = function () { return mic.track ? Math.min(1, level(mic.an, mic.buf) * 3) : 0; };
   V.micState = function () {
     if (!cfg.on) return 'off';
     if (V.err === 'denied' || V.err === 'nomic' || V.err === 'busy' || V.err === 'lost' || V.err === 'fail') return 'none';
@@ -1100,7 +1106,7 @@ window.GR_BAD=isBad;window.GR_MASK=mask;})();
     /* who is talking (louder than a whisper and close enough to hear), about 8 times a second */
     if (t - lastSp >= 120) {
       lastSp = t;
-      var names = [], me = mic.track && cfg.live && level(mic.an, mic.buf) > 0.03;
+      var names = [], me = mic.track && cfg.live && level(mic.an, mic.buf) > 0.015;
       peers.forEach(function (p) {
         if (!p.an) return;
         var l = level(p.an, p.buf);
@@ -1982,9 +1988,14 @@ addEventListener('keydown',e=>{if(!kCap)return;e.preventDefault();e.stopPropagat
  const c=nk(e.code);if(!KOK(c)){kMsg='That key cannot be used';renderSet();return}kAssign(c)},true);
 addEventListener('keyup',e=>{if(kCap){e.preventDefault();e.stopPropagation()}},true);
 /* proximity voice chat (standalone build only): mic button, who is talking, and the Settings section */
+let micTalkT=0;
 function micBtn(){if(!VC)return;const b=$('micb'),on=!!VC.cfg.on&&run&&!duel;if(!on){if(b.style.display!=='none')b.style.display='none';return}
- const s=VC.micState(),k=!IS_MOBILE&&KB.MC?KB.MC.find(Boolean):'',t=(s==='live'?'Mic on':s==='muted'?'Mic muted':'No mic')+(k&&s!=='none'?' ('+kLabel(k)+')':''),cls='ui mic-'+s+(VC.meSpeaking&&s==='live'?' talk':'');
- if(b.textContent!==t)b.textContent=t;if(b.className!==cls)b.className=cls;b.style.display='block';
+ const s=VC.micState(),tn=performance.now(),lv=s==='live'?VC.level():0,raw=s==='muted'?VC.rawLevel():0;if(lv>.045)micTalkT=tn+450;
+ const talk=s==='live'&&tn<micTalkT,warn=s==='muted'&&raw>.06,k=!IS_MOBILE&&KB.MC?KB.MC.find(Boolean):'',
+  t=(s==='live'?(talk?'Talking':'Mic on'):s==='muted'?(warn?'You are muted':'Mic muted'):'No mic')+(k&&s!=='none'?' ('+kLabel(k)+')':''),cls='ui mic-'+s+(talk?' talk':'')+(warn?' warn':'');
+ if(!b.firstChild||b.firstChild.nodeType!==1){b.textContent='';b.append(mkEl('span','mt'),mkEl('i','mlv'))}
+ if(b.firstChild.textContent!==t)b.firstChild.textContent=t;b.lastChild.style.width=Math.round(Math.min(1,lv*1.6)*100)+'%';
+ if(b.className!==cls)b.className=cls;b.style.display='block';
  b.setAttribute('aria-label',s==='live'?'Microphone on. Press to mute':s==='muted'?'Microphone muted. Press to unmute':'No microphone. Press to open settings');b.setAttribute('aria-pressed',String(s==='live'))}
 function voiceSet(L,row,oo){const c=VCX.cfg;L.append(mkEl('h2','sub','Voice chat'));
  if(!VCX.supported){L.append(mkEl('p','',VCX.why==='insecure'?'Voice chat needs a secure (https) connection and a browser that can use a microphone.':'This browser does not support voice chat.'));return}
@@ -2005,7 +2016,7 @@ function voiceSet(L,row,oo){const c=VCX.cfg;L.append(mkEl('h2','sub','Voice chat
 if(VC){$('micb').onclick=e=>{if(VC.micState()==='none')showSet(true);else VC.toggleMic();micBtn();try{e.currentTarget.blur()}catch(x){}};
  VC.onspeak=(names,me)=>{const v=$('vox');v.textContent='';if(me)v.append(mkEl('div','vx me','You'));names.forEach(n=>v.append(mkEl('div','vx',n)))};
  VC.onchange=()=>{micBtn();if($('stg').style.display==='block'&&!(document.activeElement&&document.activeElement.type==='range'))renderSet()};
- setInterval(()=>{micBtn();const e=$('vlev');if(e)e.style.width=Math.round(VC.level()*100)+'%'},120);
+ setInterval(()=>{micBtn();const e=$('vlev');if(e)e.style.width=Math.round(VC.level()*100)+'%'},70);
  addEventListener('keydown',e=>{if(kCap||e.repeat||e.metaKey||e.ctrlKey||e.altKey||KM[nk(e.code)]!=='MC'||kTyping(e)||!run||duel||!VC.cfg.on)return;e.preventDefault();VC.toggleMic();micBtn()})}
 function renderSet(){const L=$('stg'),a=document.activeElement,grp=a&&a.parentNode&&a.parentNode.getAttribute?a.parentNode.getAttribute('aria-label'):null,idx=grp?[...a.parentNode.children].indexOf(a):-1;
  L.textContent='';L.append(mkEl('h2','','Settings'),mkEl('p','','Saved in this browser.'));
