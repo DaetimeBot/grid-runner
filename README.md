@@ -183,7 +183,7 @@ Open it from the title screen (**Global leaderboard**) or the top-left button wh
 
 ## Missions, rematch, quick chat and streak effects (version 2.1)
 
-- **Hourly missions:** every hour (the UTC clock hour) three missions are picked from a pool, the same for every rider: one easy (+60 XP), one medium (+120) and one hard (+220), plus +100 for finishing all three. The pool is derez count, streak, survive in one ride, boost seconds, double derezzes and duel rounds against Claude (`MIS` near the top of the game script). Progress is saved per rider name next to its XP (`m` in the `gr-pro` profile) and resets when the hour changes. Mission XP goes through the same honor-system XP as everything else, so the Hub limits above still apply (a full hour of missions is at most 500 XP).
+- **Hourly missions:** removed in version 2.18 (see "Main menu (version 2.18)"). The rest of this section still applies.
 - **Colors are earned:** the color row is gone from the title screen and pause menu. Three starter colors are free and the rest unlock from level 2 up; the picker is in **Progress**, with locked colors showing their level.
 - **Duel rematch:** the end-of-duel panel has a **Rematch** button (and the R key) that starts the next match at once, and shows the series score. Without a click a new match starts after 9 seconds.
 - **Quick chat:** Q (rebindable in Settings; touch screens get a Quick chat button instead) opens eight short phrases; 1 to 8 sends one. They travel as ordinary chat, so the relay's chat limits and word filter apply, and no server change was needed. Chat messages also float over the sender as a speech bubble for 4 seconds.
@@ -385,6 +385,18 @@ Changes for phones and tablets (a touch screen as the main pointer), made after 
 - **Stuck boost fixed.** If a finger left BOOST while the page was in the background, no release event arrived and boost stayed on. `bpsReset()` clears it when the last finger lifts, the page loses focus, or it is hidden.
 - **Small things:** a short buzz when you derez a rider (Vibration setting), and `overscroll-behavior:none` so pulling down on the menu does not refresh the page on Android.
 - **Test:** `node test/mobile.cjs` (phone portrait, landscape with a simulated notch, desktop unchanged; add `SHOTS=folder` for screenshots).
+
+## Main menu (version 2.18)
+
+The title screen is now a mode select, built from the third of three mockups that were compared.
+
+- **Desktop:** a sidebar on the left (272px, wider by the notch inset) holds the Grid Runner name, a profile card (color square, rider name with a pencil button, level and rank, XP bar, career derezzes and longest ride), the links Leaderboard, Progress, Friends and Settings, then the connection status (`#mst`), the sound button and the version label. The right side has the Double XP banner (while it runs), "Choose how to ride", and three tall tiles: **Start riding** (`#go`, with "N riders in the arena now" in `#mnow`), **1v1 duel vs Claude** (`#duel`, with the Easy / Normal / Hard buttons on the tile) and **Tournament** (`#tnm`, labelled Open lobby, or Tournament queue (n) once queued). The tournament tile is hidden until rooms work, like the old button; call `tnmShow(true/false)`.
+- **Phone (under 861px wide):** the same pieces stack: name and sound at the top, profile card, Double XP pill (only the countdown), Start riding, the duel card, the tournament row, the controls hint, and a four-tab bar fixed at the bottom (Leaderboard, Progress, Friends, Settings, 64px tall plus the home-bar inset). On phones under 700px tall the Start riding picture and the extra profile lines are dropped so Play always sits above the tab bar. Wide tablets keep the card stack, centered at 560px.
+- **Short windows and phones on their side (under 521px tall):** the sidebar stays (links in a 2x2 grid; icons only under 721px wide), the tiles lose their pictures and descriptions, and the difficulty buttons stack.
+- **Same ids:** `go`, `duel`, `tnm`, `glm`, `prgm`, `frm`, `stgm`, `ver`, `mutm`, `mst`, `dxp`, `how`, `plv` and the `.prof` and `.diff` blocks are still there, so the code that drives them did not change. `mstUpdate()` now fills three places: `#mst` (connection), `#mnow` (riders in the arena) and `#mcar` (career line). `syncProf()` also colors the avatar square.
+- **Missions are gone:** the menu button, the Progress tab, the line over the game, the banners and the bonus XP. Derezzes pay a little more to make up: 60 XP for a rider (was 50) and 25 for a bot (was 20).
+- **Install button:** `client/pwa.js` puts it in the sidebar above the connection row.
+- **Test:** `node test/menu.cjs` (desktop at ten window sizes, five phone sizes in portrait, three in landscape with a simulated notch). Set `ORBITRON_CSS=file.css` (an `@font-face` for Orbitron) so text is as wide as on a real device; without it the fallback font is narrower and layout problems can hide. `SHOTS=folder` saves screenshots.
 
 ## Tournament winners (version 2.16)
 

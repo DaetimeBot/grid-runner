@@ -34,7 +34,7 @@ const wf=async(page,fn,arg,ms=15000)=>{try{await page.waitForFunction(fn,arg,{ti
  const [A,B,C,D,E]=R,pg=R.map(r=>r.page);
  const all=(fn,arg)=>Promise.all(pg.map(p=>p.evaluate(fn,arg)));
  /* ---------- menu button and the way in ---------- */
- ok(await A.page.evaluate(()=>getComputedStyle($('tnm')).display!=='none'&&$('tnm').textContent==='Tournament'),'the menu has a Tournament button once rooms work');
+ ok(await A.page.evaluate(()=>getComputedStyle($('tnm')).display!=='none'&&$('tnm').textContent==='Open lobby'),'the menu has a Tournament button once rooms work');
  await A.page.click('#tnm');
  const intro=await A.page.evaluate(()=>$('lobby').innerText);
  ok(/Tournament/.test(intro)&&/Host a tournament/.test(intro)&&/Join with a code/.test(intro)&&!/Create private match/.test(intro),'it opens a tournament panel with Host and Join',intro.slice(0,200));

@@ -35,7 +35,8 @@
     btn.type = 'button';
     btn.textContent = label;
     btn.addEventListener('click', fn);
-    ov.appendChild(btn);
+    var side = D.getElementById('mside'), foot = D.getElementById('mfoot');
+    if (side && foot && foot.parentNode === side) side.insertBefore(btn, foot); else ov.appendChild(btn);
   }
   function remove() { if (btn) { btn.remove(); btn = null; } }
 

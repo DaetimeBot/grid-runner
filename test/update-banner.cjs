@@ -162,7 +162,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
  ok(l3.l>=0&&l3.r<=375&&l3.over===0&&l3.pw<=l3.iw,'phone: the champion screen fits',l3);
  await shot(S.page,'tn_champ_phone.png');
  await S.page.evaluate(()=>{tnHold=false;run=false;$('tnp').style.display='none';TS=null;TN=null;lob=lobNew();$('lobby').style.display='none';$('ov').style.display=''});await S.page.waitForTimeout(300);
- const mb=await S.page.evaluate(()=>{$('tnm').style.display='';const b=$('tnm'),r=b.getBoundingClientRect();return{vis:getComputedStyle(b).display!=='none',l:Math.round(r.left),r:Math.round(r.right),pw:document.documentElement.scrollWidth,iw:innerWidth}});
+ const mb=await S.page.evaluate(()=>{tnmShow(true);const b=$('tnm'),r=b.getBoundingClientRect();return{vis:getComputedStyle(b).display!=='none',l:Math.round(r.left),r:Math.round(r.right),pw:document.documentElement.scrollWidth,iw:innerWidth}});
  ok(mb.vis&&mb.l>=0&&mb.r<=375&&mb.pw<=mb.iw,'phone: the Tournament menu button fits',mb);
  await shot(S.page,'tn_menu_phone.png');
  ok(S.errs.length===0,'no page errors',S.errs);

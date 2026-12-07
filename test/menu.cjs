@@ -1,0 +1,118 @@
+/* Main menu (2.18): profile and links in a sidebar, three mode tiles, Missions removed; on phones a card stack with a bottom tab bar.
+   Needs Playwright. Run: node test/menu.cjs [path to grid-runner.html]
+   SHOTS=folder saves screenshots. ORBITRON_CSS=file serves that @font-face CSS in place of Google Fonts, so text is as wide as on a real device. */
+const {chromium}=require('playwright');const fs=require('fs');const path=require('path');
+const THREE=fs.readFileSync(path.join(__dirname,'..','public','vendor','three.min.js'),'utf8');
+const FILE=process.argv[2]||path.join(__dirname,'..','game','grid-runner.html'),SHOTS=process.env.SHOTS;
+const ORB=process.env.ORBITRON_CSS?fs.readFileSync(process.env.ORBITRON_CSS,'utf8'):null;
+let fails=0;const ok=(c,m,x)=>{console.log((c?'ok   ':'FAIL ')+m+(!c&&x!==undefined?' '+JSON.stringify(x):''));if(!c)fails++};
+const UA='Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1';
+const SH=SHOTS?SHOTS.replace(/\/?$/,'/'):'';if(SHOTS)fs.mkdirSync(SHOTS,{recursive:true});
+async function open(browser,w,h,mobile,extra){const ctx=await browser.newContext(Object.assign({viewport:{width:w,height:h},deviceScaleFactor:mobile?2:1,isMobile:!!mobile,hasTouch:!!mobile,userAgent:mobile?UA:undefined},extra||{}));const page=await ctx.newPage();const errs=[];
+ page.on('pageerror',e=>errs.push('PAGEERROR '+e.message));page.on('console',m=>{if(m.type()==='error'&&!/fonts|net::ERR|favicon/i.test(m.text()))errs.push('CONSOLE '+m.text())});
+ await page.route('**/three.min.js',r=>r.fulfill({contentType:'application/javascript',body:THREE}));
+ if(ORB){await page.route('**/fonts.googleapis.com/**',r=>r.fulfill({contentType:'text/css',body:ORB}));await page.route('**/fonts.gstatic.com/**',r=>r.abort())}else await page.route('**/fonts.*/**',r=>r.abort());
+ await page.goto('file://'+FILE);await page.waitForTimeout(700);
+ /* the tournament tile and the friends link only exist once rooms and the friends server work: show them so their layout is tested too */
+ await page.evaluate(()=>{tnmShow(true);document.getElementById('frm').style.display='';liveOthers={n:3,d:2,m:1};mstUpdate()});await page.waitForTimeout(150);
+ return{page,ctx,errs}}
+const R=(page,sel)=>page.evaluate(s=>{const e=document.querySelector(s);if(!e)return null;const r=e.getBoundingClientRect(),c=getComputedStyle(e);return{l:Math.round(r.left),t:Math.round(r.top),r:Math.round(r.right),b:Math.round(r.bottom),w:Math.round(r.width),h:Math.round(r.height),disp:c.display,vis:c.visibility}},sel);
+const noScrollX=page=>page.evaluate(()=>{const o=document.getElementById('ov');return{ov:o.scrollWidth-o.clientWidth,doc:document.documentElement.scrollWidth-innerWidth}});
+(async()=>{const browser=await chromium.launch({args:['--ignore-gpu-blocklist','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+ /* ---- desktop ---- */
+ {const {page,ctx,errs}=await open(browser,1280,800);
+  const has=await page.evaluate(()=>['go','duel','glm','prgm','stgm','mutm','ver','plv','mav','mpen','mcard','mnav','mst','mnow','mcar','dxp','how','tgo','tdu','tnt','tnm'].filter(i=>!document.getElementById(i)));
+  ok(has.length===0,'desktop: every menu piece is there',has);
+  const gone=await page.evaluate(()=>({msb:!!document.getElementById('msb'),mhud:!!document.getElementById('mhud'),fn:typeof misData,txt:/Missions/i.test(document.getElementById('ov').textContent)}));
+  ok(!gone.msb&&!gone.mhud&&gone.fn==='undefined'&&!gone.txt,'Missions are gone from the menu, the HUD and the code',gone);
+  const xv=await page.evaluate(()=>[XPV.human,XPV.bot]);ok(xv[0]===60&&xv[1]===25,'derezzes give 60 XP for a rider and 25 for a bot',xv);
+  const side=await R(page,'#mside'),main=await R(page,'#mmain'),tg=await R(page,'#tgo'),td=await R(page,'#tdu'),tt=await R(page,'#tnt');
+  ok(side.w>=236&&side.l===0&&main.l>=side.r-1,'sidebar on the left, tiles on the right',[side,main]);
+  ok(tg.t===td.t&&td.t===tt.t&&tg.r<=td.l&&td.r<=tt.l,'three mode tiles side by side',[tg,td,tt]);
+  const nav=await page.evaluate(()=>['glm','prgm','frm','stgm'].map(i=>{const r=document.getElementById(i).getBoundingClientRect();return{i,h:Math.round(r.height),l:Math.round(r.left),r:Math.round(r.right)}}));
+  ok(nav.every(n=>n.h>=44&&n.r<=272),'sidebar links are 44px or taller and stay in the sidebar',nav);
+  const mu=await R(page,'#mutm');ok(mu.w>=40&&mu.l>=side.l&&mu.r<=side.r&&mu.b<=800,'mute button sits in the sidebar',mu);
+  const cut=await page.evaluate(()=>['glm','prgm','frm','stgm','plv'].map(i=>document.getElementById(i)).filter(e=>e.scrollWidth>e.clientWidth+1).map(e=>e.id));ok(cut.length===0,'desktop: sidebar text is not cut off',cut);
+  ok((await noScrollX(page)).ov<=0,'no sideways scroll');
+  /* profile */
+  const pr=await page.evaluate(()=>{const i=document.querySelector('#mrow .prof input');document.getElementById('mpen').click();const f=document.activeElement===i;const note=getComputedStyle(document.querySelector('#mrow .prof small')).display;i.blur();const note2=getComputedStyle(document.querySelector('#mrow .prof small')).display;return{f,note,note2,lvl:document.getElementById('plv').textContent}});
+  ok(pr.f,'the pencil puts the cursor in the name box',pr);ok(pr.note!=='none'&&pr.note2==='none','the account note shows only while editing the name',pr);
+  ok(/LEVEL\s*\d+/i.test(pr.lvl),'the level card shows the level',pr.lvl);
+  await page.evaluate(()=>{setCol(PAL[PAL.length>1?1:0]);syncProf()});const bg=await page.evaluate(()=>getComputedStyle(document.getElementById('mav')).backgroundColor);
+  ok(bg==='rgb('+[(await page.evaluate(()=>(myCol>>16)&255)),(await page.evaluate(()=>(myCol>>8)&255)),(await page.evaluate(()=>myCol&255))].join(', ')+')','the avatar square shows your color',bg);
+  await page.evaluate(()=>{gKills=30;gBest=40;mstUpdate()});ok(/30 derezzes/.test(await page.evaluate(()=>document.getElementById('mcar').textContent)),'the career line shows derezzes and longest ride');
+  ok(/3 riders in the arena now/.test(await page.evaluate(()=>document.getElementById('mnow').textContent)),'the Start riding tile shows how many riders are in the arena');
+  /* difficulty buttons live on the duel tile */
+  await page.click('#tdu .diff button[data-k="hard"]');
+  const df=await page.evaluate(()=>({d:dname,on:[...document.querySelectorAll('#tdu .diff button')].filter(b=>b.classList.contains('on')).map(b=>b.dataset.k)}));
+  ok(df.d==='hard'&&df.on.join()==='hard','Hard picks the hard AI and lights up',df);
+  await page.click('#tdu .diff button[data-k="normal"]');
+  /* links open their panels */
+  for(const [b,p,n] of [['#glm','#glb','Leaderboard'],['#prgm','#prg','Progress'],['#stgm','#stg','Settings']]){await page.click(b);await page.waitForTimeout(200);const o=await page.evaluate(s=>getComputedStyle(document.querySelector(s)).display,p);ok(o!=='none',n+' opens');await page.keyboard.press('Escape');await page.evaluate(s=>{document.querySelector(s).style.display='none'},p)}
+  await page.click('#plv');await page.waitForTimeout(200);ok(await page.evaluate(()=>getComputedStyle(document.getElementById('prg')).display!=='none'),'tapping your level card opens Progress');await page.evaluate(()=>{document.getElementById('prg').style.display='none'});
+  const tabs=await page.evaluate(()=>{prgShow(true,'prog');const t=document.getElementById('prg').textContent;prgShow(false);return t});ok(tabs.length>50&&!/mission/i.test(tabs),'Progress has no Missions tab',tabs.slice(0,120));
+  if(SHOTS)await page.screenshot({path:SH+'desktop-1280x800.png'});
+  /* tournament tile only with rooms */
+  await page.evaluate(()=>tnmShow(false));ok((await R(page,'#tnt')).disp==='none'&&(await R(page,'#tnm')).disp==='none','Tournament tile is hidden until rooms work');
+  await page.evaluate(()=>tnmShow(true));
+  ok((await R(page,'#tnm')).disp!=='none'&&await page.evaluate(()=>document.getElementById('tnm').textContent==='Open lobby'),'Tournament tile shows an Open lobby button');
+  /* the duel and play buttons start the game */
+  await page.click('#duel');await page.waitForTimeout(700);
+  const dd=await page.evaluate(()=>({run,duel,ov:getComputedStyle(document.getElementById('ov')).display}));ok(dd.run&&dd.duel&&dd.ov==='none','Duel starts a duel and closes the menu',dd);
+  ok(!errs.length,'desktop: no errors',errs);await ctx.close()}
+ {const {page,ctx,errs}=await open(browser,1280,800);
+  await page.click('#go');await page.waitForTimeout(700);
+  const g=await page.evaluate(()=>({run,duel,ov:getComputedStyle(document.getElementById('ov')).display}));ok(g.run&&!g.duel&&g.ov==='none','Play starts the public arena and closes the menu',g);
+  ok(!errs.length,'play: no errors',errs);await ctx.close()}
+ /* ---- Play is on screen at many window sizes ---- */
+ for(const [w,h] of [[1920,1080],[1440,900],[1366,768],[1280,720],[1100,700],[1000,600],[900,640],[1024,768],[800,500],[1280,480]]){
+  const {page,ctx,errs}=await open(browser,w,h,false);
+  const m=await page.evaluate(()=>{const o=document.getElementById('ov'),g=document.getElementById('go').getBoundingClientRect(),d=document.getElementById('duel').getBoundingClientRect();return{go:[Math.round(g.top),Math.round(g.bottom)],duel:[Math.round(d.top),Math.round(d.bottom)],x:o.scrollWidth-o.clientWidth}});
+  ok(m.go[0]>=0&&m.go[1]<=h&&m.duel[1]<=h&&m.x<=0,w+'x'+h+': Play and Duel are fully on screen, no sideways scroll',m);
+  const ov=await page.evaluate(()=>{const o=[...document.querySelectorAll('#ov button,#ov input')].filter(e=>e.offsetParent!==null);const bad=[];for(const e of o){const r=e.getBoundingClientRect();if(r.right>innerWidth+1||r.left<-1)bad.push(e.id||e.className)}return bad});ok(ov.length===0,w+'x'+h+': no button is cut off at the sides',ov);
+  ok(!errs.length,w+'x'+h+': no errors',errs);await ctx.close()}
+ /* ---- phone, portrait ---- */
+ for(const [w,h] of [[390,844],[412,915],[375,667],[360,640],[320,568]]){
+  const {page,ctx,errs}=await open(browser,w,h,true);
+  const nav=await R(page,'#mnav'),go=await R(page,'#go'),mu=await R(page,'#mutm');
+  ok(nav&&nav.b===h&&nav.h>=60&&nav.disp==='flex','phone '+w+'x'+h+': tab bar sits at the bottom',nav);
+  const tb=await page.evaluate(()=>['glm','prgm','frm','stgm'].map(i=>{const r=document.getElementById(i).getBoundingClientRect();return{i,w:Math.round(r.width),h:Math.round(r.height)}}));
+  ok(tb.every(b=>b.h>=56&&b.w>=60),'phone '+w+'x'+h+': tab buttons are big enough for a thumb',tb);
+  ok(go.t>=0&&go.b<=nav.t&&go.h>=44,'phone '+w+'x'+h+': Play is on screen above the tab bar without scrolling',[go,nav.t]);
+  ok(mu&&mu.w>=40&&mu.h>=40&&mu.r<=w&&mu.t>=0,'phone '+w+'x'+h+': mute button is thumb sized and on screen',mu);
+  const sx=await noScrollX(page);ok(sx.ov<=0&&sx.doc<=0,'phone '+w+'x'+h+': no sideways scroll',sx);
+  const dd=await page.evaluate(()=>{const b=[...document.querySelectorAll('#tdu .diff button')].map(x=>{const r=x.getBoundingClientRect();return Math.round(r.height)});const t=document.getElementById('duel').getBoundingClientRect();return{b,duel:[Math.round(t.width),Math.round(t.height)]}});
+  ok(dd.b.length===3&&dd.b.every(x=>x>=40)&&dd.duel[1]>=40,'phone '+w+'x'+h+': Easy, Normal, Hard and Duel are 40px or taller',dd);
+  const tn=await R(page,'#tnm'),tt=await R(page,'#tnt');ok(tn&&tt&&tn.h>=40&&tn.r<=tt.r&&tn.l>=tt.l,'phone '+w+'x'+h+': Open lobby sits inside the tournament card',[tn,tt]);
+  /* everything can be reached by scrolling: the last card ends above the tab bar once scrolled to the bottom */
+  const last=await page.evaluate(()=>{const o=document.getElementById('ov');o.scrollTop=99999;const l=[...document.querySelectorAll('#ver,#how')].filter(e=>e.offsetParent!==null).pop(),r=l.getBoundingClientRect(),n=document.getElementById('mnav').getBoundingClientRect();o.scrollTop=0;return{b:Math.round(r.bottom),navT:Math.round(n.top)}});
+  ok(last.b<=last.navT,'phone '+w+'x'+h+': scrolled to the bottom, nothing hides behind the tab bar',last);
+  if(w===390&&SHOTS)await page.screenshot({path:SH+'phone-390x844.png'});
+  if(w===320&&SHOTS)await page.screenshot({path:SH+'phone-320x568.png'});
+  /* tabs open their panels, and tapping Play starts the game */
+  if(w===390){for(const [b,p,n] of [['#glm','#glb','Leaderboard'],['#prgm','#prg','Progress'],['#stgm','#stg','Settings']]){await page.tap(b);await page.waitForTimeout(250);ok(await page.evaluate(s=>getComputedStyle(document.querySelector(s)).display!=='none',p),'phone: the '+n+' tab opens '+n);await page.evaluate(s=>{document.querySelector(s).style.display='none'},p)}
+   await page.tap('#go');await page.waitForTimeout(900);const g=await page.evaluate(()=>({run,ov:getComputedStyle(document.getElementById('ov')).display,nav:document.getElementById('mnav').getClientRects().length}));ok(g.run&&g.ov==='none'&&g.nav===0,'phone: Play starts the game and the tab bar goes away',g)}
+  ok(!errs.length,'phone '+w+'x'+h+': no errors',errs);await ctx.close()}
+ /* ---- phone, landscape (with and without a notch) ---- */
+ for(const [w,h] of [[844,390],[740,360],[667,375]]){
+  const {page,ctx,errs}=await open(browser,w,h,true);
+  await page.addStyleTag({content:':root{--sal:47px!important;--sar:47px!important}'});await page.waitForTimeout(150);
+  const m=await page.evaluate(()=>{const q=i=>document.getElementById(i).getBoundingClientRect(),o=document.getElementById('ov'),b=document.getElementById('mbrand').getBoundingClientRect(),mm=document.getElementById('mmain'),go=q('go'),nv=['glm','prgm','frm','stgm'].map(i=>Math.round(q(i).height));
+   const tiles=['tgo','tdu','tnt'].map(i=>{const r=q(i);return[Math.round(r.left),Math.round(r.right)]});const right=Math.max(...tiles.map(t=>t[1]));
+   return{brandL:Math.round(b.left),go:[Math.round(go.top),Math.round(go.bottom)],nv,rightEdge:right,x:o.scrollWidth-o.clientWidth,tiles}});
+  ok(m.brandL>=47,'landscape '+w+'x'+h+': the sidebar clears the left notch',m.brandL);
+  ok(m.rightEdge<=w-47,'landscape '+w+'x'+h+': the tiles clear the right notch',m);
+  ok(m.go[0]>=0&&m.go[1]<=h,'landscape '+w+'x'+h+': Play is on screen',m.go);
+  ok(m.nv.every(x=>x>=40),'landscape '+w+'x'+h+': links are 40px or taller',m.nv);
+  const dd=await page.evaluate(()=>[...document.querySelectorAll('#tdu .diff button')].map(b=>{const r=b.getBoundingClientRect(),c=b.scrollWidth>b.clientWidth+1;return{h:Math.round(r.height),cut:c}}));ok(dd.every(x=>x.h>=30&&!x.cut),'landscape '+w+'x'+h+': Easy, Normal and Hard are not cut off',dd);
+  const tl=await page.evaluate(()=>['tgo','tdu','tnt'].map(i=>{const r=document.getElementById(i).getBoundingClientRect();return Math.round(r.bottom)}));ok(tl.every(b=>b<=h),'landscape '+w+'x'+h+': the tiles fit the screen',tl);
+  const cut=await page.evaluate(()=>['glm','prgm','frm','stgm','mcar','plv'].map(i=>document.getElementById(i)).filter(e=>e&&e.offsetParent!==null&&e.scrollWidth>e.clientWidth+1).map(e=>e.id));ok(cut.length===0,'landscape '+w+'x'+h+': sidebar text is not cut off',cut);
+  ok((await noScrollX(page)).ov<=0,'landscape '+w+'x'+h+': no sideways scroll');
+  if(w===844&&SHOTS)await page.screenshot({path:SH+'phone-landscape-844x390.png'});
+  ok(!errs.length,'landscape '+w+'x'+h+': no errors',errs);await ctx.close()}
+ /* ---- double XP banner ends: the menu closes up ---- */
+ {const {page,ctx,errs}=await open(browser,1280,800);
+  const h=await page.evaluate(()=>{const had=!!document.getElementById('dxp'),real=Date.now;Date.now=()=>real()+60*864e5;dxpUi();return{had,gone:!document.getElementById('dxp'),cls:document.getElementById('ov').classList.contains('dx'),go:document.getElementById('go').getBoundingClientRect().bottom}});
+  ok(h.had&&h.gone&&!h.cls&&h.go<=800,'when Double XP week ends the banner leaves and the menu still fits',h);
+  ok(!errs.length,'dxp end: no errors',errs);await ctx.close()}
+ await browser.close();console.log(fails?'FAILED '+fails:'ALL OK');process.exit(fails?1:0)})();

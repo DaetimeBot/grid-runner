@@ -184,7 +184,6 @@ body.mmr #mm{left:auto;right:calc(var(--sar) + 14px)}body.mmr{--mml:-12px}body.m
 @media (pointer:coarse){body.lb2 #bst2{display:block}}
 #ov{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:18px;background:rgba(2,6,13,.82);text-align:center;padding:24px;overflow-y:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch}
 #ov>:first-child{margin-top:auto}#ov.dx{gap:12px}#dxp{display:flex;flex-direction:column;align-items:center;gap:2px;max-width:min(92vw,600px);box-sizing:border-box;padding:7px 22px 8px;border:2px solid #ffd23f;border-radius:10px;background:linear-gradient(90deg,rgba(255,122,24,.24),rgba(255,45,149,.24));box-shadow:0 0 34px rgba(255,210,63,.55);animation:dxpg 2.2s ease-in-out infinite}#dxp b{font:900 clamp(24px,5.4vw,40px) Orbitron,sans-serif;letter-spacing:.08em;line-height:1.1;background:linear-gradient(90deg,#ffd23f,#fff,#ff6bd6,#7ff0ff,#ffd23f);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:godsh 1.6s linear infinite;filter:drop-shadow(0 0 12px rgba(255,210,63,.8))}#dxp small{font-size:12px;color:#fff;font-weight:600;line-height:1.4;text-align:center}#dxp i{font-style:normal;color:#ffd23f;font-weight:800;white-space:nowrap}@keyframes dxpg{50%{box-shadow:0 0 54px rgba(255,45,149,.7);border-color:#ff6bd6}}@media (prefers-reduced-motion:reduce){#dxp,#dxp b{animation:none}}@media (max-height:760px){#dxp{padding:4px 16px 5px;border-width:1px}#dxp b{font-size:clamp(20px,5vw,26px)}#dxp small{font-size:11px;line-height:1.3}}@media (max-height:520px){#dxp{padding:4px 14px}#dxp small{display:none}#dxp b{font-size:20px}}#ov>:last-child{margin-bottom:auto}
-#btns{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
 #ov h1{margin:0;font-size:clamp(40px,10vw,84px);font-weight:800;letter-spacing:.04em;text-shadow:0 0 24px var(--cy),0 0 60px var(--dim)}
 #ov p{margin:0;max-width:44ch;line-height:1.6;color:#8fdcf0;font-weight:500;font-size:15px}
 #tag{margin:-8px 0 0;font:700 12px Orbitron,sans-serif;letter-spacing:.3em;text-transform:uppercase;color:var(--or);text-shadow:0 0 12px rgba(255,122,24,.55)}
@@ -212,7 +211,7 @@ kbd{font:700 11px Orbitron,sans-serif;color:#cfeefa;background:rgba(15,111,138,.
 @media (pointer:coarse) and (min-aspect-ratio:1/1){body.lb2.mmoff{--lbo:calc(var(--bsz) + 34px)}}
 @media (max-width:359px){#spd{font-size:18px}#spd small{font-size:10px}#slip{font-size:10px;letter-spacing:.08em}}
 @media (max-height:720px) and (min-height:521px) and (min-aspect-ratio:1/1){#sc .scr:not(:last-child){display:none}}
-@media (max-height:520px){#sc{top:calc(env(safe-area-inset-top,0px) + 140px)}#md{top:calc(env(safe-area-inset-top,0px) + 40%);font-size:24px}#hint{top:calc(env(safe-area-inset-top,0px) + 30px);padding:4px 10px;line-height:1.35}#tag,#mst{display:none!important}#how{font-size:11px}#hb{flex-direction:row;flex-wrap:wrap;width:min(calc(100vw - 190px),560px)}#ov{gap:8px;padding:12px}#ov h1{font-size:32px}#ov p{font-size:12px;line-height:1.4}#intro{display:none}.prof{flex-direction:row;flex-wrap:wrap;justify-content:center}.prof small{display:none}.prof input{width:160px}#go,#duel,#pf,#stgm{padding:9px 16px;font-size:13px}.prof{margin:0}.prof input{padding:7px 10px}.diff button{padding:6px 10px}}
+@media (max-height:520px){#sc{top:calc(env(safe-area-inset-top,0px) + 140px)}#md{top:calc(env(safe-area-inset-top,0px) + 40%);font-size:24px}#hint{top:calc(env(safe-area-inset-top,0px) + 30px);padding:4px 10px;line-height:1.35}#how{font-size:11px}#hb{flex-direction:row;flex-wrap:wrap;width:min(calc(100vw - 190px),560px)}#ov{gap:8px;padding:12px}#ov h1{font-size:32px}#ov p{font-size:12px;line-height:1.4}#intro{display:none}.prof{flex-direction:row;flex-wrap:wrap;justify-content:center}.prof small{display:none}.prof input{width:160px}#go,#duel,#pf,#stgm{padding:9px 16px;font-size:13px}.prof{margin:0}.prof input{padding:7px 10px}.diff button{padding:6px 10px}}
 .mutbtn,#pzb{display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;color:var(--cy);background:rgba(2,6,13,.7);border:1px solid var(--cy);border-radius:4px;font:800 12px Orbitron,sans-serif}
 .mutbtn svg,#pzb svg{width:18px;height:18px;flex:none;overflow:visible}.mutbtn .mx{display:none}.mutbtn.muted .mw{display:none}.mutbtn.muted .mx{display:block}
 .mutbtn.muted{color:var(--or);border-color:var(--or);box-shadow:0 0 12px rgba(255,122,24,.35)}.mutbtn:focus-visible,#pzb:focus-visible{outline:3px solid var(--or);outline-offset:2px}
@@ -339,13 +338,8 @@ body.paused #hb{z-index:5}body.paused #hb button:not(#pzb):not(#mutb):not(#micb)
 #flash.show{animation:fl 1.3s ease-out forwards}#flash.god{animation-duration:2.6s}
 @keyframes fl{0%{opacity:0}12%{opacity:.5}100%{opacity:0}}
 @media (prefers-reduced-motion:reduce){#plv.t5,.lvb.t5,#lvup.god div{animation:none}#flash.show{animation:none;opacity:.15}}
-#mhud{margin-top:2px;font:700 10px Orbitron,sans-serif;letter-spacing:.03em;color:#7fb6c8;text-shadow:none}#mhud:empty{display:none}#mhud.d{color:#57ff7a}
-@media (max-height:520px),(max-width:640px){#kills small #mhud{display:none}}
-.msn{display:flex;flex-direction:column;gap:6px;padding:9px 10px;margin:8px 0;border:1px solid rgba(15,111,138,.6);border-radius:5px;background:rgba(2,6,13,.55)}.msn.d{border-color:#57ff7a}
-.msn .mt{display:flex;justify-content:space-between;gap:10px;font:700 12px Orbitron,sans-serif;color:#fff;line-height:1.4}.msn .mt b{flex:none;color:#ffd23f}.msn.d .mt b{color:#57ff7a}
-#prg .msn .xpbar{height:6px}.msn small{font-size:10px;color:#7fb6c8}.lrow.tl{margin:0 0 10px}
+.lrow.tl{margin:0 0 10px}
 #wb{margin-top:14px;display:flex;justify-content:center}#wb:empty{display:none}
-#msb{font:800 15px Orbitron,sans-serif;color:var(--cy);background:transparent;border:2px solid var(--cy);padding:12px 26px;border-radius:4px;cursor:pointer}#msb:focus-visible{outline:3px solid var(--or);outline-offset:3px}
 #qcb{display:none}
 @media (hover:hover) and (pointer:fine){#qcb{display:none!important}}
 #qc{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 118px);z-index:5;display:none;grid-template-columns:1fr 1fr;gap:6px;width:min(380px,92vw);box-sizing:border-box;padding:8px;background:rgba(2,6,13,.94);border:1px solid var(--cy);border-radius:6px;box-shadow:0 0 18px rgba(25,230,255,.25)}
@@ -377,9 +371,114 @@ body{--kft:138px}
 .stgxt{display:inline-flex;align-items:center;min-height:40px;padding:0 18px;font:800 12px Orbitron,sans-serif;color:var(--void);background:var(--cy);border:0;border-radius:6px;cursor:pointer}
 }
 @media (pointer:coarse) and (max-aspect-ratio:1/1) and (max-width:640px){#perks{max-width:112px}}
+/* ---- 2.18 main menu: mode select. Desktop: profile and links in a sidebar, three tall mode tiles. Phone: stacked cards with a bottom tab bar. ---- */
+#ov,#ov.dx{--mp:#b88cff;flex-direction:row;align-items:stretch;justify-content:flex-start;gap:0;padding:0;text-align:left;overflow:hidden;background-color:rgba(2,6,13,.92);background-image:linear-gradient(rgba(25,230,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(25,230,255,.06) 1px,transparent 1px);background-size:40px 40px}
+#ov>:first-child{margin-top:0}#ov>:last-child{margin-bottom:0}
+#mside{width:calc(252px + max(20px,var(--sal)));flex:none;box-sizing:border-box;display:flex;flex-direction:column;gap:20px;padding:28px 20px 16px max(20px,var(--sal));border-right:1px solid var(--dim);background:#050f17;overflow-y:auto;overflow-x:hidden}
+#mmain{flex:1;min-width:0;box-sizing:border-box;display:flex;flex-direction:column;gap:20px;padding:28px max(36px,var(--sar)) 20px 36px;overflow-y:auto}
+#ov #mbrand h1{margin:0;font:800 26px/1 Orbitron,sans-serif;letter-spacing:.02em;color:var(--cy);text-shadow:0 0 16px rgba(25,230,255,.6)}
+#ov #tag{margin:7px 0 0;font:500 9px/1 Orbitron,sans-serif;letter-spacing:.26em;text-shadow:none}
+#mcard{display:flex;flex-direction:column;gap:12px;padding:16px;border:1px solid var(--mp);border-radius:12px;background:#0d0a1f}
+#mrow{display:flex;align-items:center;gap:12px}
+#mav{width:44px;height:44px;flex:none;border-radius:9px;background:var(--cy);box-shadow:0 0 14px rgba(25,230,255,.6)}
+#mrow .prof{flex:1;min-width:0;margin:0;gap:4px;align-items:stretch}
+#mrow .prof input{width:100%;min-width:0;padding:5px 6px;margin-left:-7px;font:800 19px/1.1 Orbitron,sans-serif;text-align:left;color:#fff;background:transparent;border:1px solid transparent;border-radius:6px;text-overflow:ellipsis}
+#mrow .prof input:hover{border-color:#6c46c8}#mrow .prof input:focus{border-color:var(--cy);background:rgba(2,6,13,.9)}
+#mrow .prof small{display:none;font-size:11px;line-height:1.4;color:#c9b3f5}#mrow .prof:focus-within small{display:block}
+#mpen{width:36px;height:36px;flex:none;display:flex;align-items:center;justify-content:center;padding:0;border:1px solid #6c46c8;border-radius:8px;background:transparent;color:var(--mp);cursor:pointer}
+#mpen:hover{border-color:var(--mp)}#mpen:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+#ov #plv{width:auto;margin:0;padding:0;border:0;background:transparent;box-shadow:none;animation:none;gap:7px;color:#c9b3f5}
+#ov #plv .p1{font:700 10px/1 Orbitron,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--tc,var(--mp))}#ov #plv .p1 b{color:#fff;font-size:12px}
+#ov #plv .xpbar{height:8px;border-radius:4px;background:#241947}#ov #plv .xpbar i{border-radius:4px;background:var(--tc,var(--mp))}
+#ov #plv small{font-size:12px;line-height:1.35;color:#c9b3f5}
+#ov #plv:hover small{color:#fff}#ov #plv:focus-visible{outline:3px solid var(--or);outline-offset:4px;border-radius:4px}
+#mcar{font-size:12px;color:#8fc2d3}#mcar:empty{display:none}
+#mnav{display:flex;flex-direction:column;gap:6px}
+#mnav button{display:flex;align-items:center;gap:14px;height:52px;padding:0 14px;border:1px solid transparent;border-radius:10px;background:transparent;text-align:left;font:700 14px/1 Orbitron,sans-serif;color:#e6faff;cursor:pointer}
+#mnav button svg{flex:none}#mnav button:hover{background:rgba(25,230,255,.07);border-color:var(--dim)}#mnav button:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+#mfoot{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px}
+#ov #mst{font-size:13px;gap:4px 10px;color:#8fc2d3;justify-content:flex-start}#mst .nb{margin:0}
+#ov #mutm{position:static;width:44px;height:44px;margin-left:auto;flex:none;border-radius:50%}
+#ov #ver{position:static;z-index:auto;align-self:flex-start;margin:0;flex:none}#ov #inst{margin:0;align-self:flex-start}
+#ov #dxp{align-self:stretch;flex:none;flex-direction:row;flex-wrap:wrap;justify-content:flex-start;align-items:center;gap:4px 14px;max-width:none;padding:12px 20px;border:1px solid #ffd23f;border-radius:12px;background:rgba(255,210,63,.08);box-shadow:0 0 22px rgba(255,210,63,.18);animation:none}
+#ov #dxp b{font:800 14px/1 Orbitron,sans-serif;letter-spacing:.12em}#ov #dxp small{font-size:14px;text-align:left;font-weight:500;line-height:1.35}
+#intro,#mhd{display:none}
+#mhd{margin:0;font:700 14px/1 Orbitron,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#8fc2d3}
+#mtiles{flex:1 0 auto;max-height:560px;display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));grid-auto-rows:1fr;gap:20px}
+#ov #mhd{display:block}
+.mtile{position:relative;display:flex;flex-direction:column;min-width:0;border:1px solid var(--dim);border-radius:14px;background:#07141d;overflow:hidden}
+.mimg{height:150px;flex:none;display:flex;align-items:center;justify-content:center;background:#06111a;border-bottom:1px solid var(--dim);color:var(--cy)}.mimg svg{width:84px;height:84px}
+.mgo{border-color:var(--cy);background:#062431;box-shadow:0 0 36px rgba(25,230,255,.16)}.mgo .mimg{background:#04202b}.mgo .mimg svg{width:220px;height:120px;filter:drop-shadow(0 0 6px rgba(25,230,255,.7))}
+.mtn{border-color:#6c46c8;background:#0d0a1f}.mtn .mimg{background:#0a0818;border-color:#6c46c8;color:var(--mp)}
+.mbody{flex:1;min-width:0;display:flex;flex-direction:column;gap:10px;padding:22px}
+.mk{font:500 10px/1 Orbitron,sans-serif;letter-spacing:.22em;text-transform:uppercase;color:var(--cy)}.mgo .mk{color:var(--or)}.mtn .mk{color:var(--mp)}
+.mtile h3{margin:0;font:800 24px/1.15 Orbitron,sans-serif;color:#fff}
+#ov .mtile p{margin:0;max-width:none;font-size:14px;line-height:1.5;color:#bfeaf5}#ov .mtn p{color:#c9b3f5}
+.msub{display:none}
+#mnow{font-size:12px;color:#8fc2d3}#mnow:empty{display:none}#mnow>span{display:block;line-height:1.7}#mnow .pf{margin:0 0 0 12px;gap:4px;vertical-align:middle}#mnow .mdot{margin-right:7px}
+#ov #go,#ov #duel,#ov #tnm{display:block;width:100%;height:52px;margin-top:auto;padding:0 12px;border-radius:8px;font:800 16px/1 Orbitron,sans-serif;cursor:pointer}
+#ov #go{border:0;background:var(--cy);color:var(--void);box-shadow:0 0 22px rgba(25,230,255,.55)}
+#ov #duel{border:1px solid var(--cy);background:transparent;color:var(--cy)}#ov #tnm{border:1px solid var(--mp);background:transparent;color:var(--mp)}
+#ov #go:hover{filter:brightness(1.12)}#ov #duel:hover{background:rgba(25,230,255,.1)}#ov #tnm:hover{background:rgba(184,140,255,.12)}
+#ov .diff{display:flex;flex-wrap:nowrap;justify-content:stretch;gap:6px}#ov .diff span{display:none}
+#ov .diff button{flex:1;min-width:0;height:38px;padding:0;border:1px solid var(--dim);border-radius:6px;font:700 11px/1 Orbitron,sans-serif;color:#bfeaf5}
+#ov .diff button.on{background:var(--cy);border-color:var(--cy);color:var(--void);font-weight:800}
+#ov #how{margin-top:auto;flex:none;justify-content:center;gap:8px 24px;font-size:13px;color:#8fc2d3}
+@media (max-width:1000px) and (min-width:861px){#mside{width:calc(216px + max(20px,var(--sal)))}#mmain{padding-left:24px;padding-right:max(24px,var(--sar))}#mtiles{gap:14px}.mbody{padding:18px}}
+@media (min-width:861px) and (max-height:760px){.mimg{height:100px}.mimg svg{width:60px;height:60px}.mgo .mimg svg{width:170px;height:90px}#mside{gap:14px;padding-top:20px}#mmain{gap:14px;padding-top:20px}#mnav button{height:46px}.mbody{padding:16px;gap:8px}.mtile h3{font-size:21px}}
+@media (min-width:861px) and (max-height:640px){.mimg{display:none}}
+/* short windows and phones on their side: sidebar stays, tiles lose their pictures and shrink */
+@media (max-height:520px){
+ #mside{width:calc(232px + max(12px,var(--sal)));gap:8px;padding:8px 12px 8px max(12px,var(--sal))}#mmain{gap:8px;padding:8px max(14px,var(--sar)) 8px 14px}
+ #ov #mbrand h1{font-size:20px}#ov #tag{margin-top:4px;font-size:8px}
+ #mcard{gap:6px;padding:8px 10px}#mav{width:32px;height:32px}#mpen{width:32px;height:32px}#mrow{gap:8px}#mrow .prof input{font-size:15px}
+ #ov #plv{gap:5px}#ov #plv small,#mcar{display:none}
+ #mnav{display:grid;grid-template-columns:1fr 1fr;gap:4px}#mnav button{height:40px;gap:6px;padding:0 6px;font-size:10px}#mnav button svg{width:18px;height:18px}
+ #mfoot{min-height:0}#ov #mutm{width:40px;height:40px}
+ #ov #dxp{padding:6px 12px;border-radius:8px}
+ #ov #mhd,#ov #how{display:none}
+ #mtiles{grid-template-columns:repeat(auto-fit,minmax(116px,1fr));gap:10px;max-height:none}
+ .mimg{display:none}.mbody{padding:12px;gap:6px}.mtile h3{font-size:15px}#ov .mtile p{display:none}
+ #ov #go,#ov #duel,#ov #tnm{height:40px;font-size:12px;padding:0 6px}#ov .diff{flex-direction:column;gap:4px}#ov .diff button{flex:none;width:100%;height:34px;font-size:11px}
+ #ov #ver{padding:3px 6px}
+}
+@media (max-height:520px) and (max-width:720px){
+ #mside{width:calc(166px + max(10px,var(--sal)));padding:8px 10px 8px max(10px,var(--sal))}#mmain{padding-left:10px}
+ #mnav{grid-template-columns:repeat(4,1fr);gap:2px}#mnav button{position:relative;justify-content:center;padding:0}#mnav .mnl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+}
+/* phone and narrow windows: one column of cards, links in a bottom tab bar */
+@media (max-width:860px) and (min-height:521px){
+ #ov,#ov.dx{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-auto-rows:max-content;align-content:start;column-gap:10px;row-gap:12px;overflow-x:hidden;overflow-y:auto;padding:calc(env(safe-area-inset-top,0px) + 14px) max(16px,var(--sar),calc((100vw - 560px)/2)) calc(env(safe-area-inset-bottom,0px) + 84px) max(16px,var(--sal),calc((100vw - 560px)/2))}
+ #mside,#mmain,#mtiles{display:contents}
+ #mbrand{order:1;grid-column:1;align-self:center}#mfoot{order:2;grid-column:2;margin:0;gap:10px;min-height:0}#mcard{order:3}#ov #dxp{order:4}#tgo{order:5}#tdu{order:6}#tnt{order:7}#ov #how{order:8}#ov #ver{order:9;justify-self:start}
+ #mcard,#ov #dxp,.mtile,#ov #how,#ov #ver{grid-column:1/-1}
+ #ov #inst{order:8;grid-column:1/-1;justify-self:start}
+ #ov #mhd,#intro{display:none}
+ #ov #mbrand h1{font-size:24px}
+ #mcard{display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:12px;row-gap:6px;padding:12px;align-items:center}
+ #mrow{display:contents}#mav{grid-row:1/4;grid-column:1;width:40px;height:40px;align-self:start}#mrow .prof{grid-column:2}#mpen{grid-column:3;grid-row:1}#ov #plv{grid-column:2/4}#mcar{grid-column:2/4}
+ #mrow .prof input{font-size:16px}
+ #ov #dxp{flex-wrap:wrap;justify-content:center;gap:2px 10px;padding:6px 14px;min-height:38px;border-radius:19px;box-shadow:none}#ov #dxp b{font-size:11px;letter-spacing:.1em;white-space:nowrap}#ov #dxp small{font-size:0;line-height:1.25}#ov #dxp small i{font-size:12px}
+ .mimg{height:70px}.mgo .mimg svg{width:220px;height:60px}.mbody{padding:16px;gap:6px}.mtile h3{font-size:24px}
+ #ov .mgo p{display:none}
+
+ #ov #go,#ov #duel,#ov #tnm{height:48px;font-size:16px}#ov #go{margin-top:8px}
+ .mdu{display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:10px;row-gap:12px;align-items:center;padding:16px;background:#07141d}
+ .mdu .mimg{height:auto;border:0;background:none;grid-row:1;grid-column:1}.mdu .mimg svg{width:22px;height:22px;stroke-width:1.8}
+ .mdu .mbody{display:contents}.mdu .mk,.mdu p{display:none}.mdu h3{grid-row:1;grid-column:2/4;font-size:16px}
+ .mdu .diff{grid-row:2;grid-column:1/3}#ov .mdu .diff button{height:44px;font-size:10px}#ov #duel{grid-row:2;grid-column:3;width:92px;height:44px;margin:0;font-size:13px}
+ .mtn{display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:14px;row-gap:3px;align-items:center;min-height:76px;padding:12px 16px}
+ .mtn .mimg{height:auto;width:auto;border:0;background:none;grid-row:1/3;grid-column:1}.mtn .mimg svg{width:26px;height:26px;stroke-width:1.8}
+ .mtn .mbody{display:contents}.mtn .mk,#ov .mtn p{display:none}.mtn h3{grid-column:2;grid-row:1;align-self:end;font-size:16px}.msub{display:block;grid-column:2;grid-row:2;align-self:start;font-size:12px;line-height:1.35;color:#c9b3f5}
+ #ov #tnm{grid-column:3;grid-row:1/3;width:auto;height:40px;margin:0;padding:0 14px;font-size:12px}#tnm::after{content:"";position:absolute;inset:0}
+ #ov #mnav{position:fixed;z-index:2;left:0;right:0;bottom:0;flex-direction:row;gap:0;height:calc(64px + env(safe-area-inset-bottom,0px));padding:0 var(--sar) env(safe-area-inset-bottom,0px) var(--sal);border-top:1px solid var(--dim);background:#050f17}
+ #mnav button{flex:1;min-width:0;flex-direction:column;justify-content:center;gap:5px;height:auto;padding:0;border:0;border-radius:0;font:600 11px/1 'Segoe UI',system-ui,sans-serif}
+ #ov #how{font-size:11px;gap:6px 12px;justify-content:flex-start}
+}
+@media (max-width:860px) and (min-height:521px) and (max-height:700px){.mgo .mimg,#mcar,#plv .tp{display:none}#ov #go{margin-top:6px}}
 </style></head><body>
 <canvas id="c"></canvas>
-<div id="hv"></div><div id="hud"><div class="t" id="kills"><span id="k">0</span><small>Derezzes, first to 30<br><b id="stk"></b><b id="lvl"></b><b id="mhud"></b></small></div>
+<div id="hv"></div><div id="hud"><div class="t" id="kills"><span id="k">0</span><small>Derezzes, first to 30<br><b id="stk"></b><b id="lvl"></b></small></div>
 <div class="t" id="spd"><b id="slip"></b><div><span id="s">0</span><small> mph</small></div></div>
 <div class="t" id="rd"></div><div id="msg"></div><div id="md"></div><div id="bar"><i id="be"></i></div></div>
 <canvas id="mm" width="300" height="300"></canvas><div id="xpb"><i></i></div><div id="flash"></div><div id="lvup" role="status"></div>
@@ -391,11 +490,26 @@ body{--kft:138px}
 <div id="qc" class="ui" role="dialog" aria-label="Quick chat phrases"></div><form id="chf" class="ui" autocomplete="off"><input id="chi" maxlength="100" placeholder="Message the other riders" aria-label="Chat message" enterkeyhint="send"><button type="submit" class="chs">Send</button><button type="button" id="cht"></button><div id="chq"></div></form>
 <div id="glb" class="ui"><h2>Global leaderboard</h2><p>Human riders only. Kills are career derezzes. Game time is your longest single life.</p><div class="tabs" role="group" aria-label="Leaderboard type"><button type="button" data-t="kills" class="on" aria-pressed="true">Kills</button><button type="button" data-t="life" aria-pressed="false">Game time</button><button type="button" data-t="win" id="glw" aria-pressed="false">Winners</button></div><div id="glr"></div><button id="glx">Close</button></div>
 <button id="itm" type="button" aria-label="Use item"><span id="itmi"></span><b id="itmn"></b><small id="itmk"></small></button><button id="bst">BOOST</button><button id="bst2" aria-label="Boost">BOOST</button>
-<div id="ov" class="dx"><div id="dxp" role="status"><b>DOUBLE XP WEEK</b><small>All early beta testers earn 2x XP on everything. <i id="dxpt"></i></small></div><h1>Grid Runner</h1>
-<div id="tag">Neon light-wall arena</div>
+<div id="ov" class="dx">
+<aside id="mside">
+<div id="mbrand"><h1>Grid Runner</h1><div id="tag">Neon light-wall arena</div></div>
+<div id="mcard"><div id="mrow"><span id="mav" aria-hidden="true"></span><button id="mpen" type="button" aria-label="Change rider name"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19l1-4 9-9 3 3-9 9z"/></svg></button></div><div id="mcar"></div></div>
+<nav id="mnav" aria-label="Menu"><button id="glm" type="button"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffd23f" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 5H5v1.5A3 3 0 0 0 8 9.5M16 5h3v1.5a3 3 0 0 1-3 3"/><path d="M12 13v4M8.5 20h7M10 17h4"/></svg><span class="mnl">Leaderboard</span></button><button id="prgm" type="button"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#b88cff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19v-6M12 19V8M19 19V4"/></svg><span class="mnl">Progress</span></button><button id="frm" type="button" class="frb"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#19e6ff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c.6-3.3 3-5 6-5s5.4 1.7 6 5"/><circle cx="17" cy="9" r="2.4"/><path d="M16.5 14.2c2.5.2 4 1.7 4.5 4.3"/></svg><span class="mnl">Friends</span></button><button id="stgm" type="button"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#8fc2d3" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg><span class="mnl">Settings</span></button></nav>
+<div id="mfoot"><div id="mst"></div><button id="mutm" class="ui mutbtn"></button></div>
+<button id="ver" type="button" aria-label="Game version and what is new"></button>
+</aside>
+<main id="mmain">
+<div id="dxp" role="status"><b>DOUBLE XP WEEK</b><small>All early beta testers earn 2x XP on everything. <i id="dxpt"></i></small></div>
 <p id="intro">Ride the open grid and trap rivals behind your solid light wall. First to 30 derezzes wins the round, and walls and towers end your run too. Ride close beside a rival's wall to slipstream for a speed boost. Anyone who opens this page joins your arena, on PC or phone. Want a quieter fight? Duel Claude one on one, or start a private match with friends.</p>
+<h2 id="mhd">Choose how to ride</h2>
+<div id="mtiles">
+<section id="tgo" class="mtile mgo"><div class="mimg"><svg aria-hidden="true" viewBox="0 0 220 120"><path d="M12 108V64h80V18h116" fill="none" stroke="#19e6ff" stroke-width="4" stroke-linejoin="round"/><path d="M208 108h-60V70h50V40" fill="none" stroke="#ff7a18" stroke-width="4" stroke-linejoin="round"/><circle cx="208" cy="18" r="6" fill="#19e6ff"/><circle cx="198" cy="40" r="6" fill="#ff7a18"/></svg></div><div class="mbody"><span class="mk">Public arena</span><h3>Start riding</h3><p>Jump into the live arena with riders on PC and phone. First to 30 derezzes wins the round.</p><span id="mnow"></span><button id="go" type="button">Play</button></div></section>
+<section id="tdu" class="mtile mdu"><div class="mimg"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4l9 9M13 13l-3 3M5 19l5-5M20 4l-9 9M11 13l3 3M19 19l-5-5"/></svg></div><div class="mbody"><span class="mk">One on one</span><h3>1v1 duel vs Claude</h3><p>A quiet fight against the AI. Choose how hard it plays.</p><button id="duel" type="button">Duel</button></div></section>
+<section id="tnt" class="mtile mtn" style="display:none"><div class="mimg"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h5v4H4zM4 15h5v4H4zM15 10h5v4h-5z"/><path d="M9 7h3v10H9M12 12h3"/></svg></div><div class="mbody"><span class="mk">Private, with friends</span><h3>Tournament</h3><p>Brackets for 2 to 8 riders. Put credits in the prize pool and the winner takes it.</p><span class="msub">Brackets with friends and a prize pool</span><button id="tnm" type="button" style="display:none">Open lobby</button></div></section>
+</div>
 <div id="how"></div>
-<div id="btns"><button id="go">Start riding</button><button id="duel">1v1 duel vs Claude</button><button id="tnm" style="display:none">Tournament</button><button id="glm">Global leaderboard</button><button id="prgm">Progress</button><button id="msb">Missions</button><button id="frm" class="frb">Friends</button><button id="stgm">Settings</button></div><div id="mst"></div><button id="ver" type="button" aria-label="Game version and what is new"></button><button id="mutm" class="ui mutbtn"></button></div>
+</main>
+</div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 const LIVE=!!window.GR_LIVE;/* true only in the standalone web build, where the page talks to its own relay server */
@@ -796,7 +910,7 @@ let room=null,myPeer=null,isHost=true,lastSend=0,lastPs=[],duel=false;
 /* who is on the grid: join banners, and which AI riders are in play (a 4-bit mask the host controls) */
 let hostId=null,aiM=15,aiSeen=false,annGrace=0,pzKey='';const annT=new Map();
 /* ===== levels, XP and rewards (cosmetic only): the tables and state the rest of the game reads ===== */
-const VER='2.17.0',MAXLV=100,MAXXP=2e6;
+const VER='2.18.0',MAXLV=100,MAXXP=2e6;
 function NEEDXP(l){return 120+30*l}/* XP from level l to level l+1 */
 function lvInfo(xp){let l=1,x=Math.max(0,Math.floor(xp));while(l<MAXLV&&x>=NEEDXP(l)){x-=NEEDXP(l);l++}return{lv:l,into:l>=MAXLV?0:x,need:l>=MAXLV?0:NEEDXP(l)}}
 function lvOf(xp){return lvInfo(xp).lv}
@@ -816,17 +930,9 @@ const DBR=[['Standard',1,'The usual burst, bigger with your tier'],['Confetti',1
 const TIER=[[10,'Copper','#e0925a'],[25,'Silver','#cfd8dc'],[40,'Gold','#ffd23f'],[60,'Platinum','#7ff0ff'],[80,'Diamond','#c49bff'],[100,'God','#ff6bd6']];
 const RANK=[[1,'Rookie'],[5,'Sprite'],[10,'Courier'],[15,'Drifter'],[20,'Racer'],[30,'Arc'],[40,'Phantom'],[50,'Vector'],[60,'Warden'],[70,'Overlord'],[80,'Sentinel'],[90,'Architect'],[100,'Grid God']];
 const PAL=BASEPAL.concat(XCOL.map(x=>x[1]));
-const XPV={human:50,bot:20,s:5,sMax:30,round:150,duel:80,duelRd:10,sec:1/3,lifeCap:300},SEEDMAX=30000,SEEDK=25;
+const XPV={human:60,bot:25,s:5,sMax:30,round:150,duel:80,duelRd:10,sec:1/3,lifeCap:300},SEEDMAX=30000,SEEDK=25;
 let PROG={xp:0,lv:1,sty:0,gfx:0,bfx:0,hide:0,seedAmt:0},PROGL={d:0},progAcc=0,lvT=0,xpFT=0;
-/* hourly missions: [kind, goal for easy/medium/hard, text, short unit]. Three are picked every hour, the same for every rider. */
-const MIS=[
- {k:'kills',n:[5,9,14],t:n=>'Derez '+n+' riders or bots',u:'derezzes'},
- {k:'streak',n:[3,5,8],t:n=>'Reach a streak of '+n+' derezzes',u:'streak'},
- {k:'life',n:[45,90,150],t:n=>'Survive '+n+' seconds in one ride',u:'seconds alive'},
- {k:'boost',n:[8,16,28],t:n=>'Boost for '+n+' seconds',u:'seconds boosted'},
- {k:'multi',n:[1,2,3],t:n=>n===1?'Get a double derez (two derezzes within 4 seconds)':'Get '+n+' double derezzes (two derezzes within 4 seconds)',u:'double derezzes'},
- {k:'duelrd',n:[1,2,3],t:n=>'Win '+n+' duel round'+(n>1?'s':'')+' against Claude',u:'duel rounds'}],MISX=[60,120,220],MISALL=100;
-const MS={h:0,l:[],p:[0,0,0],d:[0,0,0],a:0};let PTAB='prog';
+let PTAB='prog';
 const FR={on:LIVE&&!!window.GR_FR,snap:null,code:'',busy:false,err:'',t:0,poll:0,seen:null,sent:new Set(),sentId:new Set(),view:'list',th:null,thPoll:0,thBusy:false,noted:0,annMax:null,dmnT:0,last:0};
 const _tc=new T.Color(),_a=[0,0,0],_z=[0,0,0];let fxT=0,fxLast=0;
 const AURA_COL=[0xe0925a,0xcfd8dc,0xffd23f,0x7ff0ff,0xc49bff,0xffd23f];
@@ -918,9 +1024,9 @@ function nbFill(e,full){const st=(window.GR_NET&&window.GR_NET.state)||'connecti
 function netBadge(full){const e=mkEl('span','nb');nbFill(e,full);return e}
 addEventListener('grnet',()=>document.querySelectorAll('.nb').forEach(e=>nbFill(e,e.dataset.f==='1')));
 /* title-screen status line: riders in the arena right now, and your own career numbers */
-function mstUpdate(){const el=$('mst'),parts=[];if(LIVE){parts.push(netBadge(true));parts.push(pingEl(pingMs(),true))}
- if(liveOthers.n){const s=mkEl('span','');s.append(mkEl('i','mdot'),liveOthers.n+(liveOthers.n===1?' rider':' riders')+' in the arena now');for(const p of['d','m']){const n=liveOthers[p];if(!n)continue;const i=pfIcon(p);i.title=PFN[p]+' riders';i.append(String(n));s.append(i)}parts.push(s)}
- if(gKills>0||gBest>0)parts.push(mkEl('span','','Career: '+gKills+' derezzes'+(gBest>0?', longest ride '+fmtT(gBest):'')));
+function mstUpdate(){const el=$('mst'),nw=$('mnow'),parts=[];if(LIVE){parts.push(netBadge(true));parts.push(pingEl(pingMs(),true))}
+ nw.textContent='';if(liveOthers.n){const s=mkEl('span','');s.append(mkEl('i','mdot'),liveOthers.n+(liveOthers.n===1?' rider':' riders')+' in the arena now');for(const p of['d','m']){const n=liveOthers[p];if(!n)continue;const i=pfIcon(p);i.title=PFN[p]+' riders';i.append(String(n));s.append(i)}nw.append(s)}
+ $('mcar').textContent=gKills>0||gBest>0?gKills+' derezzes'+(gBest>0?' \u00b7 longest ride '+fmtT(gBest):''):'';
  el.textContent='';el.append(...parts);el.style.display=parts.length?'flex':'none'}
 function setRd(seen){const el=$('rd');let d=PF==='d'?1:0,m=PF==='m'?1:0;for(const id of seen){const c=remotes.get(id),p=c&&c.pf;if(p==='d')d++;else if(p==='m')m++}
  const pre=lob.started&&lob.code?(TN&&TN.st>=1?'Tournament '+lob.code+', match '+Math.max(1,TN.m)+'/'+tnBr(TN.r.length).length:'Match '+lob.code):'',k=pre+'|'+(seen.size?(seen.size+1)+'|'+d+'|'+m:'');if(k===rdKey)return;rdKey=k;pzIcon();liveOthers={n:seen.size,d:d-(PF==='d'?1:0),m:m-(PF==='m'?1:0)};mstUpdate();chatBtn();el.textContent='';if(LIVE)el.append(netBadge(false),pingEl(pingMs(),true));
@@ -974,14 +1080,14 @@ function sv(k,v){try{localStorage.setItem(k,v)}catch(e){}}
 function ld(k){try{return localStorage.getItem(k)}catch(e){return null}}
 function recolor(c,col){c.col=col;c.g.traverse(o=>{if(!o.isSprite&&o.material&&o.material.color&&!o.userData.fx&&o.material.color.getHex()!==0x050b12)o.material.color.setHex(col)});c.tm.material.color.setHex(c.sty?0xffffff:col);if(c.sty)restyle(c)}
 myName=clean(ld('gr-name'));{const sc=Number(ld('gr-col'));if(PAL.includes(sc))myCol=sc}recolor(P,myCol);
-function syncProf(){document.querySelectorAll('.prof').forEach(w=>{const i=w.querySelector('input');if(document.activeElement!==i)i.value=myName;w.querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.c===myCol))})}
+function syncProf(){const av=$('mav');if(av){const h='#'+(myCol>>>0).toString(16).padStart(6,'0');av.style.background=h;av.style.boxShadow='0 0 14px '+h+'99'}document.querySelectorAll('.prof').forEach(w=>{const i=w.querySelector('input');if(document.activeElement!==i)i.value=myName;w.querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.c===myCol))})}
 function profileUI(){const w=document.createElement('div');w.className='prof ui';
  const inp=document.createElement('input');inp.maxLength=16;inp.placeholder='Rider name';inp.setAttribute('aria-label','Rider name');inp.value=myName;
  inp.addEventListener('input',()=>{myName=clean(inp.value);sv('gr-name',myName);gDirty=true;if(lob.r)lob.r.presence({nm:myName}).catch(()=>{})});inp.addEventListener('blur',()=>gSync(true));inp.addEventListener('change',()=>gSync(true));
  inp.addEventListener('keydown',e=>e.stopPropagation());inp.addEventListener('keyup',e=>e.stopPropagation());
  const h=document.createElement('small');h.textContent=LIVE?'Other riders see this name. Your name is an account: kills, best ride and level are saved for each name. Typing a new name makes a new account. Pick your color under Progress.':'Other riders see this name. Pick your color under Progress.';
  w.append(inp,h);return w}
-$('ov').insertBefore(profileUI(),$('btns'));$('lb').insertBefore(profileUI(),$('lbx'));syncProf();
+$('mrow').insertBefore(profileUI(),$('mpen'));$('mpen').onclick=()=>{const i=$('mrow').querySelector('input');i.focus();i.select()};$('lb').insertBefore(profileUI(),$('lbx'));syncProf();
 /* killstreak perks: reset on death */
 P.streak=0;AIs.forEach(c=>c.streak=0);let shield=false,shieldT=0,invT=0,hudS='';/* shieldT: when an item Shield runs out (0 = the streak shield, which stays until it blocks a hit) */let itm=0,itmPend=0,itmRoll=0,turboT=0,phaseT=0,bxSeq=0,bxId=0,mnSeq=0,puSeq=0,pux=0,puz=0,lzSeq=0,lzx=0,lzz=0,lza=0,wiSeq=0,dcSeq=0,dcx=0,dcz=0,dca=0,dcv=0,szx=0,szz=0,szT=0,inZ=0,hudI='',bxPx=0,bxPz=0;P.mines=[];P.stun=0;
 const KBOOST=.4;/* every derez refills this share of the boost bar, for riders and bots alike */
@@ -1004,8 +1110,7 @@ function addKill(name,human){if(duel)return;P.streak++;try{SET.vib&&navigator.vi
  mkN=now-mkT<=4.5?mkN+1:1;mkT=now;const md=mkN>=2?MEDAL[Math.min(mkN,6)]:'';
  say(pk?'Streak '+s+': '+pk:'Derezzed '+name+' - streak '+s+', boost +'+Math.round(KBOOST*100)+'%');if(pk)perkBanner(pk);$('k').textContent=P.score;hudStreak();hvPulse();
  if(md){SND.play('medal',{n:Math.min(mkN,6)});showMedal(md)}else SND.play('ding');
- misAdd('kills',1);misAdd('streak',s,true);if(md)misAdd('multi',1);
- if(human){const v=[...remotes.values()].find(r=>(r.nm||'Rider')===name);if(v&&v.p)shock(v.p,STK_COL[Math.max(1,stkK(s))],16+Math.min(s,12)*2)}}
+  if(human){const v=[...remotes.values()].find(r=>(r.nm||'Rider')===name);if(v&&v.p)shock(v.p,STK_COL[Math.max(1,stkK(s))],16+Math.min(s,12)*2)}}
 /* 1v1 duel vs Claude: smaller arena, one smarter bot, first to 5 round wins */
 let dw={me:0,bot:0},dser={me:0,bot:0},duelT=0,duelRound=null,duelOver=false;
 function setArena(h){HALF=h;const f=h/450;arenaG.scale.set(f,f,f);floor.scale.set(f,f,1);tex.repeat.set(90*f,90*f);for(const m of TM.values()){S.remove(m);disp(m)}TM.clear();TWC.clear();ckey=''}
@@ -1020,7 +1125,7 @@ function duelReset(){const b=AIs[0],s=HALF*.6,z=(Math.random()-.5)*60;
 function duelKill(c){if(duelOver)return;c.t=1e9;const l=c===P?'me':'bot';
  if(!duelRound){duelRound={l};duelT=now+2.2}else if(duelRound.l!==l)duelRound.draw=true}
 function duelResolve(){const r=duelRound;duelRound=null;
- if(r.draw)say('Draw, no point');else{const w=r.l==='me'?'bot':'me';dw[w]++;say(w==='me'?'Round to you':'Round to Claude');if(w==='me'){xpAdd(XPV.duelRd,'round');misAdd('duelrd',1)}}
+ if(r.draw)say('Draw, no point');else{const w=r.l==='me'?'bot':'me';dw[w]++;say(w==='me'?'Round to you':'Round to Claude');if(w==='me'){xpAdd(XPV.duelRd,'round')}}
  $('k').textContent=dw.me+' - '+dw.bot;
  if(dw.me>=5||dw.bot>=5){duelOver=true;
   for(const c of[P,AIs[0]]){if(c.alive){c.alive=false;burst(c.p,c.col,c.fxk,bfxOf(c));c.g.visible=false;clearTrail(c)}c.t=1e9}
@@ -1047,7 +1152,7 @@ function diffUI(){const w=document.createElement('div');w.className='diff ui';w.
  for(const k of Object.keys(DIFFS)){const b=document.createElement('button');b.type='button';b.textContent=k[0].toUpperCase()+k.slice(1);b.dataset.k=k;
   b.onclick=()=>{dname=k;D=DIFFS[k];sv('gr-diff',k);syncDiff()};w.append(b)}
  return w}
-$('ov').insertBefore(diffUI(),$('btns'));syncDiff();
+$('duel').before(diffUI());syncDiff();
 $('duel').onclick=()=>{startDuel();$('go').onclick();duelReset()};
 /* global leaderboard (humans only): one db doc per rider, saved when it changes */
 let gKills=0,gBest=0,lifeT=0,gDirty=false,gDoc=null,gRows=[],gTab='kills',gState='loading',gMe=null,gBusy=false,gDisp='',gNT=0;
@@ -1061,7 +1166,7 @@ const AC={on:0,off:0,open:0,hold:0,busy:0,swb:0,pass:'',pend:null,t:null,cancel:
 const PROK='gr-pro';let PRO={cur:'',p:{}},proLast='';
 const nmKey=n=>clean(n).toLowerCase();
 function proInit(){let o=null;try{o=JSON.parse(ld(PROK)||'null')}catch(e){}
- if(o&&typeof o==='object'&&o.p&&typeof o.p==='object'&&!Array.isArray(o.p)){PRO={cur:'',p:{}};for(const k in o.p){const q=o.p[k];if(q&&typeof q==='object'&&/^[a-z0-9]{24,32}$/.test(q.key||''))PRO.p[k]={n:clean(q.n),k:Math.max(0,Math.floor(+q.k||0)),b:Math.max(0,+q.b||0),key:q.key,x:Math.max(0,Math.min(MAXXP,Math.floor(+q.x||0))),s:q.s|0,gf:q.gf|0,bf:q.bf|0,h:q.h?1:0,d:q.d?1:0,f:q.f?1:0,a:q.a?1:0,c:+q.c||0,m:misClean(q.m)}}}
+ if(o&&typeof o==='object'&&o.p&&typeof o.p==='object'&&!Array.isArray(o.p)){PRO={cur:'',p:{}};for(const k in o.p){const q=o.p[k];if(q&&typeof q==='object'&&/^[a-z0-9]{24,32}$/.test(q.key||''))PRO.p[k]={n:clean(q.n),k:Math.max(0,Math.floor(+q.k||0)),b:Math.max(0,+q.b||0),key:q.key,x:Math.max(0,Math.min(MAXXP,Math.floor(+q.x||0))),s:q.s|0,gf:q.gf|0,bf:q.bf|0,h:q.h?1:0,d:q.d?1:0,f:q.f?1:0,a:q.a?1:0,c:+q.c||0}}}
  else{/* first run with per-name records: the career saved so far belongs to the name in use now, and keeps its leaderboard row */
   let lg={};try{lg=JSON.parse(ld('gr-career')||'{}')}catch(e){}
   PRO={cur:'',p:{}};PRO.p[nmKey(myName)]={n:clean(myName),k:Math.max(0,Math.floor(+lg.k||0)),b:Math.max(0,+lg.b||0),key:GR_LB.legacy(),x:0,s:0,h:0,d:0,f:0,c:myCol}}
@@ -1069,7 +1174,7 @@ function proInit(){let o=null;try{o=JSON.parse(ld(PROK)||'null')}catch(e){}
 function proUse(name){const kk=nmKey(name);let q=PRO.p[kk];
  if(!q)q=PRO.p[kk]={n:clean(name),k:0,b:0,key:GR_LB.newKey(),x:0,s:0,h:0,d:0,f:0,c:0};
  PRO.cur=kk;q.n=clean(name)||q.n;gKills=q.k;gBest=q.b;gDisp=q.n;lifeT=0;GR_LB.use(q.key);progBind(q)}
-function proSave(){const q=PRO.p[PRO.cur];if(q){q.k=gKills;q.b=Math.round(gBest*10)/10;if(gDisp)q.n=gDisp;q.x=PROG.xp;q.s=PROG.sty;q.gf=PROG.gfx;q.bf=PROG.bfx;q.h=PROG.hide;q.c=myCol;q.m=misData()}
+function proSave(){const q=PRO.p[PRO.cur];if(q){q.k=gKills;q.b=Math.round(gBest*10)/10;if(gDisp)q.n=gDisp;q.x=PROG.xp;q.s=PROG.sty;q.gf=PROG.gfx;q.bf=PROG.bfx;q.h=PROG.hide;q.c=myCol}
  for(const k in PRO.p)if(k!==PRO.cur&&!(PRO.p[k].k>0||PRO.p[k].b>0||PRO.p[k].x>0||PRO.p[k].f))delete PRO.p[k];/* names that were only typed past, never played */
  const ks=Object.keys(PRO.p);if(ks.length>40)ks.filter(k=>k!==PRO.cur).sort((a,b)=>PRO.p[a].k-PRO.p[b].k).slice(0,ks.length-40).forEach(k=>delete PRO.p[k]);
  const j=JSON.stringify(PRO);if(j!==proLast){proLast=j;sv(PROK,j)}}
@@ -1459,13 +1564,13 @@ function setCol(c,quiet){myCol=c;sv('gr-col',c);recolor(P,c);syncProf();if(!quie
 function refreshSw(){if($('prg')&&$('prg').style.display==='block')prgRender()}
 /* the progress of the rider name in use: kept in that name's profile on the live site, and in this browser (plus the leaderboard doc) in Claude */
 function progBind(q){if(!q.d){q.d=1;q.x=Math.min(SEEDMAX,Math.floor((q.k|0)*SEEDK));PROG.seedAmt=q.x}else PROG.seedAmt=0;/* career derezzes from before levels existed count as XP, once */
- PROG.xp=Math.max(0,Math.min(MAXXP,q.x|0));PROG.lv=lvOf(PROG.xp);PROG.sty=q.s|0;if(!STY[PROG.sty]||PROG.lv<STY[PROG.sty][1])PROG.sty=0;PROG.gfx=q.gf|0;PROG.bfx=q.bf|0;fxClamp();PROG.hide=q.h?1:0;progAcc=0;q.x=PROG.xp;misBind(q.m);
+ PROG.xp=Math.max(0,Math.min(MAXXP,q.x|0));PROG.lv=lvOf(PROG.xp);PROG.sty=q.s|0;if(!STY[PROG.sty]||PROG.lv<STY[PROG.sty][1])PROG.sty=0;PROG.gfx=q.gf|0;PROG.bfx=q.bf|0;fxClamp();PROG.hide=q.h?1:0;progAcc=0;q.x=PROG.xp;
  setSty(P,PROG.sty);const c=+q.c;if(c&&PAL.includes(c)&&colOK(c)){if(c!==myCol)setCol(c,true)}else if(!colOK(myCol))setCol(BASEPAL[0],true);
  refreshSw();FR.snap=null;FR.code='';FR.seen=null;progUI();frBadge();if(FR.on)frSoon(300)}
 function progLocalInit(){let o=null;try{o=JSON.parse(ld('gr-xp')||'null')}catch(e){}o=o&&typeof o==='object'?o:{};
- PROG.xp=Math.max(0,Math.min(MAXXP,Math.floor(+o.x||0)));PROG.lv=lvOf(PROG.xp);PROG.sty=o.s|0;if(!STY[PROG.sty]||PROG.lv<STY[PROG.sty][1])PROG.sty=0;PROG.gfx=o.g|0;PROG.bfx=o.e|0;fxClamp();PROGL.d=o.d?1:0;misBind(o.m);
+ PROG.xp=Math.max(0,Math.min(MAXXP,Math.floor(+o.x||0)));PROG.lv=lvOf(PROG.xp);PROG.sty=o.s|0;if(!STY[PROG.sty]||PROG.lv<STY[PROG.sty][1])PROG.sty=0;PROG.gfx=o.g|0;PROG.bfx=o.e|0;fxClamp();PROGL.d=o.d?1:0;
  setSty(P,PROG.sty);if(!colOK(myCol))setCol(BASEPAL[0],true);refreshSw();progUI();
- const save=()=>sv('gr-xp',JSON.stringify({x:PROG.xp,s:PROG.sty,g:PROG.gfx,e:PROG.bfx,d:PROGL.d,m:misData()}));setInterval(save,5000);addEventListener('pagehide',save);addEventListener('visibilitychange',()=>{if(document.hidden)save()})}
+ const save=()=>sv('gr-xp',JSON.stringify({x:PROG.xp,s:PROG.sty,g:PROG.gfx,e:PROG.bfx,d:PROGL.d}));setInterval(save,5000);addEventListener('pagehide',save);addEventListener('visibilitychange',()=>{if(document.hidden)save()})}
 /* Claude version: the leaderboard document carries the XP too, and the career derezzes seed it once */
 function progDoc(v){if(LIVE)return;const dx=Math.max(0,Math.floor(+v.xp||0));
  if(!PROGL.d&&dx===0&&PROG.xp===0){PROG.xp=Math.min(SEEDMAX,Math.floor(gKills*SEEDK));PROG.seedAmt=PROG.xp}
@@ -1489,40 +1594,12 @@ function levelUp(o,n){const un=[];for(let l=o+1;l<=n;l++){XCOL.forEach(x=>{if(x[
 function plvFill(pc,i){const k=PROG.lv+':'+i.into+':'+(gDisp||myName||'');if(pc.dataset.k===k)return;pc.dataset.k=k;pc.textContent='';pc.className=tix(PROG.lv)>=0?'t'+tix(PROG.lv):'';
  const a=mkEl('div','p1');a.append('LEVEL ',mkEl('b','',String(PROG.lv)),'   '+lvRank(PROG.lv));
  const bar=mkEl('div','xpbar'),f=mkEl('i');f.style.width=(i.need?i.into/i.need*100:100)+'%';bar.append(f);
- pc.append(a,bar,mkEl('small','',(i.need?i.into+' / '+i.need+' XP':'Max level')+'   -   tap for rewards and colors'))}
+ const sm=mkEl('small','',i.need?i.into+' / '+i.need+' XP':'Max level');sm.append(mkEl('span','tp','   -   tap for rewards and colors'));pc.append(a,bar,sm)}
 function progUI(){auraSet(P,tix(PROG.lv));const i=lvInfo(PROG.xp),e=$('lvl');
  if(e&&!e.classList.contains('g')){const t=i.need?'LV '+i.lv+'   '+i.into+' / '+i.need+' XP':'LV '+i.lv+' MAX';if(e.textContent!==t)e.textContent=t}
  const xb=$('xpb');if(xb&&xb.firstChild)xb.firstChild.style.width=(i.need?i.into/i.need*100:100)+'%';
  const pc=$('plv');if(pc)plvFill(pc,i);
  const f=$('prgf');if(f){f.style.width=(i.need?i.into/i.need*100:100)+'%';const t=$('prgx');if(t)t.textContent=(i.need?i.into+' / '+i.need+' XP to level '+(PROG.lv+1)+'. ':'Max level reached. ')+'Total '+PROG.xp.toLocaleString()+' XP.'}}
-/* ===== hourly missions: three goals that change every hour and pay bonus XP; progress is kept per rider name ===== */
-function misRng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
-function misSlot(){return Math.floor(Date.now()/3600000)}
-function misGen(h){const r=misRng(h*2654435761),sh=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));const t=a[i];a[i]=a[j];a[j]=t}return a};
- const ks=sh(MIS.map((_,i)=>i)).slice(0,3),ds=sh([0,1,2]);
- return ks.map((k,i)=>({k:MIS[k].k,d:ds[i],n:MIS[k].n[ds[i]],x:MISX[ds[i]]})).sort((a,b)=>a.d-b.d)}
-function misDef(k){return MIS.find(m=>m.k===k)}
-function misText(x){return misDef(x.k).t(x.n)}
-function misClean(m){if(!m||typeof m!=='object')return null;const a=(v,f)=>Array.isArray(v)?v.slice(0,3).map(f):[];return{h:+m.h|0,p:a(m.p,v=>Math.max(0,Math.min(1e4,+v||0))),d:a(m.d,v=>v?1:0),a:m.a?1:0}}
-function misBind(m){const h=misSlot();MS.h=h;MS.l=misGen(h);m=m&&typeof m==='object'?m:{};const ok=m.h===h&&Array.isArray(m.p)&&Array.isArray(m.d);
- MS.p=MS.l.map((x,i)=>ok?Math.max(0,Math.min(x.n,+m.p[i]||0)):0);MS.d=MS.l.map((x,i)=>ok&&m.d[i]?1:0);MS.a=ok&&m.a?1:0;misHud()}
-function misData(){return{h:MS.h,p:MS.p.map(v=>Math.round(v*10)/10),d:MS.d.slice(),a:MS.a}}
-function misRoll(){if(misSlot()===MS.h)return;misBind(null);if(run)banner('New missions are ready');if($('prg').style.display==='block'&&PTAB==='mis')prgRender()}
-function misAdd(k,n,max){misRoll();let hit=false;
- MS.l.forEach((x,i)=>{if(x.k!==k||MS.d[i])return;const v=max?Math.max(MS.p[i],n):MS.p[i]+n;MS.p[i]=Math.min(x.n,v);hit=true;if(MS.p[i]>=x.n)misDone(i)});
- if(hit)misHud()}
-function misDone(i){MS.d[i]=1;const x=MS.l[i];xpAdd(x.x,'mission');if(run){banner('Mission complete: '+misText(x)+'   +'+x.x+' XP');try{SND.play('perk')}catch(e){}}
- if(MS.d.every(v=>v)&&!MS.a){MS.a=1;xpAdd(MISALL,'all missions');if(run)setTimeout(()=>banner('All three missions done   +'+MISALL+' bonus XP'),3000)}}
-function misHud(){const e=$('mhud'),b=$('msb'),n=MS.d.filter(v=>v).length,i=MS.d.findIndex(v=>!v);
- if(e){const t=!MS.l.length?'':i<0?'Missions done 3/3':'Mission '+Math.floor(MS.p[i])+'/'+MS.l[i].n+' '+misDef(MS.l[i].k).u;if(e.textContent!==t){e.textContent=t;e.classList.toggle('d',i<0&&!!t)}}
- if(b){const t='Missions '+n+'/'+MS.l.length;if(b.textContent!==t)b.textContent=t}}
-function misLeft(){const l=3600-(Date.now()/1000)%3600;return fmtT(l)}
-function misTick(){misRoll();const c=$('mscd');if(c)c.textContent='New missions in '+misLeft()}
-function misBody(L){misRoll();L.append(mkEl('h2','','Hourly missions'));const cd=mkEl('p','nx','New missions in '+misLeft());cd.id='mscd';L.append(cd);
- MS.l.forEach((x,i)=>{const d=mkEl('div','msn'+(MS.d[i]?' d':'')),t=mkEl('div','mt'),bar=mkEl('div','xpbar'),f=mkEl('i');t.append(mkEl('span','',misText(x)),mkEl('b','',MS.d[i]?'Done':'+'+x.x+' XP'));
-  f.style.width=Math.min(100,MS.p[i]/x.n*100)+'%';bar.append(f);d.append(t,bar,mkEl('small','',(MS.d[i]?'Completed':Math.floor(MS.p[i])+' / '+x.n)+'   -   '+['Easy','Medium','Hard'][x.d]));L.append(d)});
- L.append(mkEl('p',MS.a?'nx':'',MS.a?'All three done: +'+MISALL+' bonus XP earned this hour.':'Finish all three for +'+MISALL+' bonus XP.'));
- L.append(mkEl('p','','The same three missions for every rider, new ones every hour. Missions count while you ride, and progress is saved for each rider name. Duel round missions count in the 1v1 duel against Claude.'))}
 /* progress panel */
 function rewardMap(){const m=new Map(),add=(l,t)=>{if(!m.has(l))m.set(l,[]);m.get(l).push(t)};
  XCOL.forEach(([l,c,n])=>add(l,n+' color'));STY.slice(1).forEach(([n,l])=>add(l,n+' trail'));GLOW.slice(1).forEach(([n,l])=>add(l,n+' glow'));DBR.slice(1).forEach(([n,l])=>add(l,n+' derez burst'));TIER.forEach(([l,n],k)=>add(l,n+' tier: name tag, '+TIERFX[k]));RANK.slice(1).forEach(([l,n])=>add(l,'Title: '+n));
@@ -1718,8 +1795,8 @@ function progRestore(raw,force){let d=null;const bad='That code is not valid. Pa
  if(ex&&(ex.k>0||ex.b>0||ex.x>0)&&!force)return'confirm:'+n;
  proSave();PRO.p[kk]={n,k:0,b:0,key,x:0,s:0,h:0,d:1,f:1,c:0};PRO.cur='';useName(n);return'ok'}
 function prgRender(){const L=$('prg');if(L.style.display!=='block')return;const top=L.scrollTop;L.textContent='';const i=lvInfo(PROG.xp);
- const tb=mkEl('div','lrow tl');[['prog','Progress'],['mis','Missions '+MS.d.filter(v=>v).length+'/'+MS.l.length],['win','Winnings'+(wngOpen()?' '+wngOpen():'')]].forEach(([k,n])=>{const b=btn(n,()=>{PTAB=k;prgRender()},'lbtn sm'+(PTAB===k?' go':''));b.setAttribute('aria-pressed',PTAB===k);tb.append(b)});L.append(tb);
- if(PTAB==='mis'||PTAB==='win'){if(PTAB==='win')wngBody(L);else misBody(L);const x=mkEl('button','lbtn go','Close');x.type='button';x.style.marginTop='14px';x.onclick=()=>prgShow(false);L.append(x);L.scrollTop=top;return}
+ const tb=mkEl('div','lrow tl');[['prog','Progress'],['win','Winnings'+(wngOpen()?' '+wngOpen():'')]].forEach(([k,n])=>{const b=btn(n,()=>{PTAB=k;prgRender()},'lbtn sm'+(PTAB===k?' go':''));b.setAttribute('aria-pressed',PTAB===k);tb.append(b)});L.append(tb);
+ if(PTAB==='win'){wngBody(L);const x=mkEl('button','lbtn go','Close');x.type='button';x.style.marginTop='14px';x.onclick=()=>prgShow(false);L.append(x);L.scrollTop=top;return}
  L.append(mkEl('h2','','Progress'+(LIVE&&(gDisp||myName)?' - '+(gDisp||myName):'')));
  const t=mkEl('div','prgt');t.append(mkEl('b','','Level '+PROG.lv),mkEl('span','',lvRank(PROG.lv)));L.append(t);
  const bar=mkEl('div','xpbar'),f=mkEl('i');f.id='prgf';bar.append(f);L.append(bar);const xt=mkEl('p','');xt.id='prgx';xt.style.marginTop='6px';L.append(xt);
@@ -1765,7 +1842,7 @@ function frApply(j){if(!j||typeof j!=='object'||!Array.isArray(j.friends))return
  const ids=new Set(FR.snap.reqs.map(r=>r.id));if(FR.seen&&run)for(const r of FR.snap.reqs)if(!FR.seen.has(r.id))annPost([document.createTextNode((r.nm||'A rider')+' sent you a friend request. Open the menu, then Friends.')],'');FR.seen=ids;
  frSave();dmAnn();frBadge();frList();frThStatus();if($('glb').style.display==='block')gRender()}
 function frCnt(){const n=FR.snap?FR.snap.reqs.length+(FR.snap.unread|0):0;return n?' ('+n+')':''}
-function frBadge(){document.querySelectorAll('.frb').forEach(b=>{b.textContent='Friends'+frCnt()})}
+function frBadge(){document.querySelectorAll('.frb').forEach(b=>{(b.querySelector('.mnl')||b).textContent='Friends'+frCnt()})}
 async function frAdd(code){code=String(code||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(!/^[A-HJ-NP-Z2-9]{6}$/.test(code))return'A friend code is 6 letters and numbers.';
  try{const j=await GR_FR.call({a:'add',to:code});frApply(j);if(!j.ok)return FRERR[j.err]||'Could not send that request.';return j.friends.some(f=>f.code===code)?'You are now friends.':'Request sent.'}
  catch(e){return e&&e.status===429?FRERR.slow:'Could not reach the friends service.'}}
@@ -1866,6 +1943,13 @@ function applyPing(){document.body.classList.toggle('nopng',!SET.png)}
 /* ===== version box ===== */
 function verText(){const b=window.GR_BUILD?String(window.GR_BUILD).slice(0,7):'';return'v'+VER+(b?' · '+b:(LIVE?'':' · Claude'))}
 const CHANGES=[
+ ['2.18.0','New main menu',[
+  'The main menu is new. Your name, level and progress are in a panel on the left with Leaderboard, Progress, Friends and Settings under it. On the right you pick how to ride: Start riding (the public arena), a 1v1 duel vs Claude with Easy, Normal and Hard buttons right on it, or a Tournament.',
+  'On phones the menu is a stack of cards with a bar of tabs at the bottom, so every button is easy to reach with your thumb.',
+  'Missions are gone: the Missions button, the Progress tab, the line over the game and the bonus XP. Nobody was using them.',
+  'Derezzes give a little more XP: 60 for a rider (was 50) and 25 for a bot (was 20).',
+  'The Tournament button now says Open lobby, and shows the queue size once you are in a queue.'
+ ]],
  ['2.17.0','Mobile pass',[
   'On phones the six buttons over the game are now one Menu button at top left. Tap it for Leaderboard, Global leaderboard, Settings, Tournament, Chat and Quick chat as big, easy buttons. They no longer cover the view.',
   'The killstreak unlock list on the right is now one small line showing your next perk, so it stops blocking your view.',
@@ -1983,13 +2067,13 @@ function wnAsk(on){const L=$('wnp');L.style.display=on?'block':'none';if(!on)ret
 setInterval(()=>{if(run&&$('wnp').style.display==='block')wnAsk(false);if(run&&$('dmn').style.display==='block')dmnShow(false)},400);
 setInterval(()=>{if(!run)dmNotify()},1500);
 /* ===== wire up ===== */
-$('prgm').onclick=()=>prgShow(true,'prog');$('msb').onclick=()=>prgShow(true,'mis');setInterval(misTick,1000);
+$('prgm').onclick=()=>prgShow(true,'prog');
 if(FR.on)$('frm').onclick=()=>frShow(true);else $('frm').style.display='none';
 $('ver').textContent=verText();$('ver').onclick=()=>wnShow(true);
-{const pc=mkEl('button','');pc.id='plv';pc.type='button';pc.setAttribute('aria-label','Open progress and rewards');pc.onclick=()=>prgShow(true,'prog');document.querySelector('#ov .prof').after(pc)}
+{const pc=mkEl('button','');pc.id='plv';pc.type='button';pc.setAttribute('aria-label','Open progress and rewards');pc.onclick=()=>prgShow(true,'prog');$('mrow').after(pc)}
 addEventListener('keydown',e=>{if(e.code!=='Escape')return;const cl={dmn:()=>dmnShow(false),wnp:()=>wnAsk(false),wn:()=>wnShow(false),prg:()=>prgShow(false),frd:()=>frShow(false)};for(const id in cl){if($(id).style.display==='block'){e.preventDefault();e.stopImmediatePropagation();cl[id]();return}}},true);
 /* tap or click outside an open panel (patch notes, update box, progress, friends) closes it; that click is swallowed so it cannot also press a menu button underneath */
-addEventListener('pointerdown',e=>{const t=e.target;if(!t||!t.closest||t.closest('#ver,#prgm,#msb,#frm,#plv'))return;
+addEventListener('pointerdown',e=>{const t=e.target;if(!t||!t.closest||t.closest('#ver,#prgm,#frm,#plv'))return;
  const open=[['dmn',()=>dmnShow(false)],['wnp',()=>wnAsk(false)],['wn',()=>wnShow(false)],['prg',()=>prgShow(false)],['frd',()=>frShow(false)]].filter(o=>$(o[0]).style.display==='block');
  if(!open.length||open.some(o=>t.closest('#'+o[0])))return;
  for(const o of open)o[1]();
@@ -2262,7 +2346,8 @@ function toMain(){toMenu();$('go').onclick()}
 /* the Tournament button in a ride, and its label while you are queued */
 let tqK='';
 function tqUi(){const b=$('tqb'),m=$('tnm');if(!b||!m)return;const q=!!lob.r&&!lob.started&&(!!TN||lobTour),n=TN&&TN.r.length?TN.r.length:lob.r?lob.members.length:0,show=!!rootRoom&&run&&!duel&&!lob.started,k=(show?1:0)+'|'+(q?n:-1);if(k===tqK)return;tqK=k;
- b.style.display=show?'block':'none';b.textContent=q?'Tournament queue: '+n:'Tournament';b.classList.toggle('on',q);m.textContent=q?'Tournament queue ('+n+')':'Tournament'}
+ b.style.display=show?'block':'none';b.textContent=q?'Tournament queue: '+n:'Tournament';b.classList.toggle('on',q);m.textContent=q?'Tournament queue ('+n+')':'Open lobby'}
+function tnmShow(on){$('tnm').style.display=on?'':'none';$('tnt').style.display=on?'':'none'}
 /* the host pressed Start: everyone queued sees a countdown, then the riders in the tournament are moved into it, out of the main arena if they were riding there */
 let tcdAt=0,tcdT=0,tcdG=null,tcdL=-1;
 function tcdUi(){const E=$('tcd');if(!E)return;if(!tcdAt){E.classList.remove('on');return}
@@ -2672,7 +2757,7 @@ function toMenu(keep){if(!run)return;
  rdKey='';setRd(new Set());if(room){try{ingest({peers:room.peers()})}catch(e){}}
  chunks()}
 applyGfx();applyMm();applyLb();
-(async()=>{try{if(!window.claude)return;rootRoom=await claude.use('room');if(!rootRoom)return;$('tnm').style.display='';
+(async()=>{try{if(!window.claude)return;rootRoom=await claude.use('room');if(!rootRoom)return;tnmShow(true);
  rootRoom.onPeers(()=>{if($('lobby').style.display!=='block')return;const k=onlineIds().sort().join();if(k!==onKey){onKey=k;renderLobby()}});
  rootRoom.on('kf',m=>{if(room===rootRoom)addFeed(m.data)});
  rootRoom.on('invite',m=>{const d=m.data;if(m.isMe||!m.by||!gMe||!d||!Array.isArray(d.to)||!d.to.includes(gMe)||typeof d.c!=='string'||!CODE_RE.test(d.c))return;lastInv={c:d.c,f:m.by};showInvite(d.c,m.by)});
@@ -2699,7 +2784,7 @@ function loop(t){requestAnimationFrame(loop);
   let tn=0,tf=0;if(!P.alive)turnQ.length=0;else if(turnQ.length&&now-(P.lt||0)>.05){const q=turnQ.shift(),t0=now-dt;tn=q.d;
    /* where in this frame the turn happened: when the key was pressed, but not before the lockout after the previous turn ended */
    const tt=Math.max(now-(t-q.ts)/1000,(P.lt||0)+.05);tf=dt>0?Math.max(0,Math.min(1,(tt-t0)/dt)):0;P.lt=t0+tf*dt}
-  const tb=now<turboT,sn=now<(P.stun||0),bk=boostKey(),bo=((bk&&P.e>.02)||tb)&&!sn;if(bo&&P.alive)misAdd('boost',dt);
+  const tb=now<turboT,sn=now<(P.stun||0),bk=boostKey(),bo=((bk&&P.e>.02)||tb)&&!sn;
   if(P.alive){if(tn)SND.play('turn',{p:tn>0?-.5:.5});if(bo&&!boPrev&&now-boSnd>.9){boSnd=now;SND.play('boost')}else if(bk&&!bkPrev&&!bo)SND.play('empty')}
   boPrev=bo;bkPrev=bk;SND.tick(P.alive,P.v,bo,P.slip||0,dt);
   P.e=Math.max(0,Math.min(1,P.e+(bo&&!tb?(P.streak>=3?-.2:-.3):(P.streak>=5?.2:.1))*dt));
@@ -2722,7 +2807,7 @@ function loop(t){requestAnimationFrame(loop);
     off+=sd}
    c.inner.visible=!(now<(c===P?invT:(c.inv||0)))||(c===P&&now<phaseT)||((now*14)|0)%2===0}
   chunks();itemStep(dt);
-  if(P.alive&&!duel){lifeT+=dt;if(lifeT>gBest){gBest=lifeT;gDirty=true}xpTick(dt);misAdd('life',lifeT,true)}
+  if(P.alive&&!duel){lifeT+=dt;if(lifeT>gBest){gBest=lifeT;gDirty=true}xpTick(dt)}
   const sp2=Math.round(P.alive?P.v*2.23694:0);if(sp2!==hudSp){hudSp=sp2;$('s').textContent=sp2}
   const sl2=P.alive?Math.round((P.slip||0)*(bo?SLBB:SLB)*100):0;if(sl2!==hudSl){hudSl=sl2;const e=$('slip');e.textContent=sl2>=3?(innerWidth<420?'SLIP +':'SLIPSTREAM +')+sl2+'%':'';e.style.opacity=sl2>=3?1:0}
   const be2=Math.round(P.e*200)/2;if(be2!==hudBe){hudBe=be2;$('be').style.width=be2+'%'}
