@@ -26,6 +26,7 @@ const ROOM_RE = /^(main-[1-9]|lb-[a-z0-9]{4,8})$/;
 /* ---- Discord feed (src/discord.js). Only used when the DISCORD_WEBHOOK secret is set. ---- */
 const LIVE_GAP_MS = 45 * 60000;    /* at most one "riders online" post per public arena in this time */
 const STREAK_STEP = 5;             /* post derez streaks of 5, 10, 15 ... */
+const RIDING_MS = 20000;           /* a rider counts as online for the Discord board while it sent a position this recently */
 const ID_RE = /^[a-z0-9]{4,16}$/;
 
 let releaseChecked = false;
@@ -389,7 +390,8 @@ export class Arena extends DurableObject {
     for (const w of this.sockets()) {
       if (w === except) continue;
       const x = this.st(w);
-      if (x.id && x.hello && !x.rej && x.room === room) list.push(x.pres.nm || 'Rider');
+      /* only riders who are on the grid right now (sent a position lately), like the game's own "riders online" count */
+      if (x.id && x.hello && !x.rej && x.room === room && now() - (x.meT || 0) < RIDING_MS) list.push(x.pres.nm || 'Rider');
     }
     const stub = this.env.STATUS.get(this.env.STATUS.idFromName('global'));
     this.ctx.waitUntil(stub.report(room, list, this.site).catch((e) => console.log('discord: status report failed', String(e && e.message || e).slice(0, 200))));
@@ -426,6 +428,11 @@ export class Arena extends DurableObject {
         const patch = cleanPresence(m.d);
         if (!Object.keys(patch).length) return;
         Object.assign(s.pres, patch);
+        if (patch.me) { /* sending its position: actually riding, not just sitting on the title screen */
+          const was = now() - (s.meT || 0) < RIDING_MS;
+          s.meT = now();
+          if (!was) this.reportStatus(s.room);
+        }
         this.dirty.set(s.id, Object.assign(this.dirty.get(s.id) || {}, patch));
         this.save(ws, s, false);
         this.scheduleFlush();
@@ -458,6 +465,7 @@ export class Arena extends DurableObject {
     s.id = newId(peers);
     s.by = typeof m.u === 'string' ? m.u.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 40) : '';
     s.pres = cleanPresence(m.p);
+    if (s.pres.me) s.meT = now();
     s.hello = true;
     this.save(ws, s, true);
     const list = [];
