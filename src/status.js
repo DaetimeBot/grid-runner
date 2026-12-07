@@ -17,6 +17,9 @@ const EDIT_MS = 30000;     /* least time between two edits of the Discord messag
 const STALE_MS = 90000;    /* an arena silent this long counts as empty */
 const CHECK_MS = 60000;    /* while anyone is listed, look for silent arenas this often */
 const RENAME_MS = 5 * 60000; /* the counter channel: Discord allows two renames per 10 minutes, so at most one per 5 */
+const TF_MS = 3600000;     /* tournament posts: a key is remembered this long, and the caps below count over this long */
+const TF_IP = 10;          /* at most this many tournament posts per hour for one address (a tournament makes two) */
+const TF_ALL = 30;         /* and this many in all */
 const COUNTER_RE = /Grid Runner: \d+ online$/; /* how the bot finds the counter channel: a voice channel named like this */
 
 export class Status extends DurableObject {
@@ -25,6 +28,7 @@ export class Status extends DurableObject {
     this.sql = ctx.storage.sql;
     this.sql.exec('CREATE TABLE IF NOT EXISTS rooms (room TEXT PRIMARY KEY, names TEXT NOT NULL, t INTEGER NOT NULL)');
     this.sql.exec('CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT NOT NULL)');
+    this.sql.exec('CREATE TABLE IF NOT EXISTS tfeed (k TEXT PRIMARY KEY, ip TEXT NOT NULL, t INTEGER NOT NULL)');
   }
 
   editMs() { const n = parseInt(this.env.STATUS_EDIT_MS, 10); return Number.isFinite(n) && n >= 0 ? n : EDIT_MS; } /* tests set it short */
@@ -41,6 +45,20 @@ export class Status extends DurableObject {
     if (nm === '[]') this.sql.exec('DELETE FROM rooms WHERE room = ?', room);
     else this.sql.exec('INSERT INTO rooms (room, names, t) VALUES (?, ?, ?) ON CONFLICT(room) DO UPDATE SET names = excluded.names, t = excluded.t', room, nm, Date.now());
     if ((old ? old.names : '[]') !== nm) await this.soon();
+  }
+
+  /* may this tournament post go out? Each key (one tournament opening, one champion) is allowed once, and one address or the whole site can only
+     make so many a hour, so a forged lobby cannot flood the channel. Returns true and remembers the key, or false. */
+  tgate(key, ip) {
+    if (typeof key !== 'string' || !/^[\w:.-]{3,90}$/.test(key)) return false;
+    const t = Date.now(), who = String(ip || '').slice(0, 64);
+    const cap = (v, d) => { const n = parseInt(v, 10); return Number.isFinite(n) && n > 0 ? Math.min(n, 1000) : d; };
+    this.sql.exec('DELETE FROM tfeed WHERE t < ?', t - TF_MS);
+    if (this.sql.exec('SELECT 1 FROM tfeed WHERE k = ?', key).toArray().length) return false;
+    if (this.sql.exec('SELECT COUNT(*) AS n FROM tfeed WHERE ip = ?', who).toArray()[0].n >= cap(this.env.TFEED_IP, TF_IP)) return false;
+    if (this.sql.exec('SELECT COUNT(*) AS n FROM tfeed').toArray()[0].n >= cap(this.env.TFEED_ALL, TF_ALL)) return false;
+    this.sql.exec('INSERT INTO tfeed (k, ip, t) VALUES (?, ?, ?)', key, who, t);
+    return true;
   }
 
   async soon() {

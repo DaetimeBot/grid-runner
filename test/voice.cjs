@@ -17,12 +17,13 @@ async function rider(b,name,opts,init){const ctx=await b.newContext(Object.assig
  await page.goto(BASE+'/');return{name,ctx,page,ev:(f,a)=>page.evaluate(f,a)}}
 /* hold riders at chosen spots: the game's call into voice gets our listener position/heading and remote positions instead */
 const PATCH=()=>{window.__pos={me:{x:0,z:0,va:0},o:{x:60,z:0}};const t0=GR_VOICE.tick;GR_VOICE.tick=function(o){const q=window.__pos,m=new Map();o.remotes.forEach((c,k)=>m.set(k,Object.assign(Object.create(c),{p:{x:q.o.x,z:q.o.z}})));return t0.call(this,Object.assign({},o,{x:q.me.x,z:q.me.z,va:q.me.va,remotes:m}))}};
+const OFF=()=>{try{if(!localStorage.getItem('gr-voice'))localStorage.setItem('gr-voice','{"on":0}')}catch(e){}}; /* voice is on by default since 2.19, so this test starts from a rider who had it off */
 const dbg=r=>r.ev(()=>GR_VOICE.debug());
 const peer=async r=>(await dbg(r)).peers[0]||null;
 
 (async()=>{const b=await chromium.launch({args:ARGS});
  console.log('== settings: turn voice on');
- const A=await rider(b,'Alice'),B=await rider(b,'Bobby');
+ const A=await rider(b,'Alice',null,OFF),B=await rider(b,'Bobby',null,OFF);
  for(const r of [A,B]){
   ok(await r.ev(()=>!!window.GR_VOICE&&GR_VOICE.supported),r.name+': voice is supported here');
   ok(await r.ev(()=>$('micb').style.display==='none'),r.name+': no mic button while voice is off');
@@ -44,7 +45,7 @@ const peer=async r=>(await dbg(r)).peers[0]||null;
  ok(await until(async()=>(await Promise.all([A,B].map(r=>r.ev(()=>GR_VOICE.connected())))).every(n=>n===1),15000),'a direct audio connection is made both ways',[await dbg(A),await dbg(B)]);
  let da=await dbg(A),db=await dbg(B);
  ok(da.peers.length===1&&db.peers.length===1&&(da.peers[0].role==='o')!==(db.peers[0].role==='o'),'one side offers, the other answers',[da.peers[0].role,db.peers[0].role]);
- ok(await A.ev(()=>$('micb').style.display==='block'&&/Mic on/.test($('micb').textContent)),'the HUD shows "Mic on"',await A.ev(()=>$('micb').textContent));
+ ok(await A.ev(()=>$('micb').style.display==='block'&&/Mic open|Talking/.test($('micb').textContent)),'the HUD shows "Mic open" (or "Talking" while the fake mic beeps)',await A.ev(()=>$('micb').textContent));
  ok(await until(()=>A.ev(()=>GR_VOICE.speakers.includes('Bobby')),8000),'Alice hears Bobby (the fake mic beeps reach her speaking detector)',await A.ev(()=>GR_VOICE.speakers));
  ok(await until(()=>A.ev(()=>[...document.querySelectorAll('#vox .vx')].some(e=>e.textContent==='Bobby')),3000),'and the speaking list shows Bobby',await A.ev(()=>$('vox').textContent));
  await A.page.screenshot({path:OUT+'/gr-voice_hud.png'});

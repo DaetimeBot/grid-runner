@@ -351,6 +351,13 @@ body.paused #hb{z-index:5}body.paused #hb button:not(#pzb):not(#mutb):not(#micb)
 @media (pointer:coarse) and (max-height:520px){#qc{grid-template-columns:repeat(4,1fr);width:min(560px,66vw)}#qc button{padding:8px 6px;font-size:11px}}
 #hv{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:0;box-shadow:inset 0 0 90px 16px var(--hc,#19e6ff);transition:opacity .35s}
 .sws button.lk{font:800 9px Orbitron,sans-serif;color:#fff;text-shadow:0 0 3px #000,0 0 3px #000;line-height:1;opacity:.55;filter:grayscale(.4)}
+/* 2.19.0 voice: on touch screens the mic button is a round button that is always on screen, under the sound button, and the list of who is talking moves down */
+@media (pointer:coarse){#micb{position:fixed;top:calc(env(safe-area-inset-top,0px) + 64px);right:calc(var(--sar) + 12px);z-index:3;width:44px;height:44px;min-width:0;padding:0;border-radius:50%;text-align:center}
+#micb .mt{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#micb::before{content:"";position:absolute;left:50%;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:0;background:currentColor;vertical-align:baseline;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z'/%3E%3C/svg%3E") center/contain no-repeat}
+#micb.mic-muted::before,#micb.mic-none::before{-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z'/%3E%3Cpath d='M3.3 4.7 4.7 3.3 20.7 19.3 19.3 20.7z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z'/%3E%3Cpath d='M3.3 4.7 4.7 3.3 20.7 19.3 19.3 20.7z'/%3E%3C/svg%3E") center/contain no-repeat}
+#micb.talk::before{animation:none}#vox{top:calc(env(safe-area-inset-top,0px) + 116px)}}
+@media (pointer:coarse) and (max-width:640px),(pointer:coarse) and (max-height:520px){#micb{top:calc(env(safe-area-inset-top,0px) + 58px);right:calc(var(--sar) + 10px);width:40px;height:40px}#vox{top:calc(env(safe-area-inset-top,0px) + 106px)}}
 /* 2.17.0 mobile pass */
 body.inmenu #hud,body.inmenu #bst,body.inmenu #bst2{visibility:hidden}
 #ov{padding-left:max(16px,var(--sal));padding-right:max(16px,var(--sar))}
@@ -360,10 +367,10 @@ body.inmenu #hud,body.inmenu #bst,body.inmenu #bst2{visibility:hidden}
 #hbt{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:96px;font:800 12px Orbitron,sans-serif;color:var(--cy);background:rgba(2,6,13,.7);border:1px solid var(--cy);border-radius:8px;padding:0 18px;cursor:pointer}
 #hbt:focus-visible{outline:3px solid var(--or);outline-offset:2px}
 #hb:not(.open){width:auto!important}
-#hb:not(.open)>:is(#lbb,#glbb,#stgb,#tqb,#chb,#qcb,#micb){display:none!important}
+#hb:not(.open)>:is(#lbb,#glbb,#stgb,#tqb,#chb,#qcb){display:none!important}
 #hb.open{z-index:8;flex-direction:row;flex-wrap:wrap;align-items:stretch;gap:8px;width:min(calc(100vw - var(--sal) - var(--sar) - 20px),360px);box-sizing:border-box;padding:8px;background:rgba(2,6,13,.95);border:1px solid var(--cy);border-radius:10px;box-shadow:0 0 28px rgba(25,230,255,.3)}
 #hb.open>#hbt{flex:1 1 100%}
-#hb.open>:is(#lbb,#glbb,#stgb,#tqb,#chb,#qcb,#micb){flex:1 1 calc(50% - 8px);min-height:48px;font-size:12px;padding:8px 10px}
+#hb.open>:is(#lbb,#glbb,#stgb,#tqb,#chb,#qcb){flex:1 1 calc(50% - 8px);min-height:48px;font-size:12px;padding:8px 10px}
 .tabs button,#stg .sr .tabs button{min-height:40px}
 body{--kft:138px}
 #perks{width:auto;max-width:150px}.pkc{padding:5px 9px;font-size:10px}.pkc small{font-size:10px}
@@ -667,7 +674,7 @@ const $=id=>document.getElementById(id);let mt;
 let hintT=0;
 function showHint(){const h=$('hint');if(!SET.tips||$('chl').childElementCount){h.style.opacity=0;return}
  h.innerHTML=(duel?(LIVE?'Menu: use the button at top right':'Global leaderboard: use the button at top left'):(IS_MOBILE?'Leaderboards, chat and settings: tap Menu at top left':(KB.LB.find(Boolean)?LBW+': hold <kbd>'+kLabel(KB.LB.find(Boolean))+'</kbd>, or use the '+BW+' at top left':LBW+': use the '+BW+' at top left')))+(IS_MOBILE?'':(KB.CH.some(Boolean)?'<br>Chat: press '+KB.CH.filter(Boolean).map(c=>'<kbd>'+kLabel(c)+'</kbd>').join(' or '):'<br>Chat: use the Chat button')+(!IS_MOBILE&&KB.QC.some(Boolean)?'<br>Quick chat: press <kbd>'+kLabel(KB.QC.find(Boolean))+'</kbd>':''));h.style.opacity=1;clearTimeout(hintT);hintT=setTimeout(()=>{h.style.opacity=0},7000)}
-function say(t){const m=$('msg');m.textContent=t;m.style.opacity=1;clearTimeout(mt);mt=setTimeout(()=>m.style.opacity=0,2200)}
+function say(t,ms){const m=$('msg');m.textContent=t;m.style.opacity=1;clearTimeout(mt);mt=setTimeout(()=>m.style.opacity=0,ms||2200)}
 /* ---- sound: everything is synthesized with Web Audio (no audio files). Switches and volume live in Settings ---- */
 const SNK='gr-snd';let SNS={vol:70,sfx:1,mus:1,ann:1,mute:0,eng:1};
 try{const o=JSON.parse(ld(SNK));if(o&&typeof o==='object'){const v=Number(o.vol);if(Number.isFinite(v)&&v>=0&&v<=100)SNS.vol=Math.round(v/5)*5;for(const k of['sfx','mus','ann','mute','eng'])if(o[k]===0||o[k]===1)SNS[k]=o[k]}}catch(e){}
@@ -910,7 +917,7 @@ let room=null,myPeer=null,isHost=true,lastSend=0,lastPs=[],duel=false;
 /* who is on the grid: join banners, and which AI riders are in play (a 4-bit mask the host controls) */
 let hostId=null,aiM=15,aiSeen=false,annGrace=0,pzKey='';const annT=new Map();
 /* ===== levels, XP and rewards (cosmetic only): the tables and state the rest of the game reads ===== */
-const VER='2.18.0',MAXLV=100,MAXXP=2e6;
+const VER='2.19.0',MAXLV=100,MAXXP=2e6;
 function NEEDXP(l){return 120+30*l}/* XP from level l to level l+1 */
 function lvInfo(xp){let l=1,x=Math.max(0,Math.floor(xp));while(l<MAXLV&&x>=NEEDXP(l)){x-=NEEDXP(l);l++}return{lv:l,into:l>=MAXLV?0:x,need:l>=MAXLV?0:NEEDXP(l)}}
 function lvOf(xp){return lvInfo(xp).lv}
@@ -1095,7 +1102,7 @@ function boostFlash(){const b=$('bar');if(!b)return;b.classList.remove('bk');voi
 const PERKS={3:'Longer boost',5:'Faster boost recharge',8:'Faster cruising speed',12:'Shield, blocks one light-wall hit'};
 function streakLeader(){let b=null;for(const c of C)if(c!==P&&c.alive&&(c.streak|0)>=3&&(!b||c.streak>b.streak))b=c;return b&&P.streak>=b.streak?null:b}
 let pkKey='',pkT=0;
-function banner(t){$('hint').style.opacity=0;const b=$('pk');b.textContent=t;b.style.opacity=1;clearTimeout(pkT);pkT=setTimeout(()=>{b.style.opacity=0},2600)}
+function banner(t,ms){$('hint').style.opacity=0;const b=$('pk');b.textContent=t;b.style.opacity=1;clearTimeout(pkT);pkT=setTimeout(()=>{b.style.opacity=0},ms||2600)}
 function perkBanner(t){SND.play('perk',{dly:.32});banner('Perk unlocked: '+t)}
 function perksPanel(){const el=$('perks');if(!run||duel){if(el.style.display!=='none')el.style.display='none';return}
  const s=P.streak|0,key=s+':'+(shield?1:0);if(key===pkKey&&el.style.display==='flex')return;pkKey=key;
@@ -1943,6 +1950,11 @@ function applyPing(){document.body.classList.toggle('nopng',!SET.png)}
 /* ===== version box ===== */
 function verText(){const b=window.GR_BUILD?String(window.GR_BUILD).slice(0,7):'';return'v'+VER+(b?' · '+b:(LIVE?'':' · Claude'))}
 const CHANGES=[
+ ['2.19.0','Voice chat on for everyone, tournament news in Discord',[
+  'Voice chat is on by default. You hear riders near you as soon as you ride, louder the closer they are. The browser asks for your microphone the first time. If you block it or have none, you still hear everybody.',
+  'Your mic starts open. The Mic button shows "Mic open" or "Mic muted" and mutes or opens it with one tap or click (V on a keyboard). On phones it is a round button at the top of the screen that is always there, no need to open the Menu.',
+  'Anybody who had turned voice off keeps it off. You can still switch it off in Settings.',
+  'Discord: when someone opens a tournament the server posts it with the prize and the code to join, and when it ends it announces the champion and how many riders they won out of.']],
  ['2.18.0','New main menu',[
   'The main menu is new. Your name, level and progress are in a panel on the left with Leaderboard, Progress, Friends and Settings under it. On the right you pick how to ride: Start riding (the public arena), a 1v1 duel vs Claude with Easy, Normal and Hard buttons right on it, or a Tournament.',
   'On phones the menu is a stack of cards with a bar of tabs at the bottom, so every button is easy to reach with your thumb.',
@@ -2585,21 +2597,22 @@ addEventListener('keydown',e=>{if(!kCap)return;e.preventDefault();e.stopPropagat
  const c=nk(e.code);if(!KOK(c)){kMsg='That key cannot be used';renderSet();return}kAssign(c)},true);
 addEventListener('keyup',e=>{if(kCap){e.preventDefault();e.stopPropagation()}},true);
 /* proximity voice chat (standalone build only): mic button, who is talking, and the Settings section */
-let micTalkT=0;
+let micTalkT=0,vHint=0;
 function micBtn(){if(!VC)return;const b=$('micb'),on=!!VC.cfg.on&&run&&!duel;if(!on){if(b.style.display!=='none')b.style.display='none';return}
  const s=VC.micState(),tn=performance.now(),lv=s==='live'?VC.level():0,raw=s==='muted'?VC.rawLevel():0;if(lv>.045)micTalkT=tn+450;
+ if(!vHint&&s!=='none'){vHint=1;if(!ld('gr-vhint')){sv('gr-vhint','1');banner('Voice chat is on, mic '+(s==='live'?'open':'muted')+'. '+(IS_MOBILE?'Tap the mic button':'Press '+kLabel((KB.MC||[]).find(Boolean)||'KeyV'))+' to '+(s==='live'?'mute.':'open it.'),6500)}}
  const talk=s==='live'&&tn<micTalkT,warn=s==='muted'&&raw>.06,k=!IS_MOBILE&&KB.MC?KB.MC.find(Boolean):'',
-  t=(s==='live'?(talk?'Talking':'Mic on'):s==='muted'?(warn?'You are muted':'Mic muted'):'No mic')+(k&&s!=='none'?' ('+kLabel(k)+')':''),cls='ui mic-'+s+(talk?' talk':'')+(warn?' warn':'');
+  t=(s==='live'?(talk?'Talking':'Mic open'):s==='muted'?(warn?'You are muted':'Mic muted'):'No mic')+(k&&s!=='none'?' ('+kLabel(k)+')':''),cls='ui mic-'+s+(talk?' talk':'')+(warn?' warn':'');
  if(!b.firstChild||b.firstChild.nodeType!==1){b.textContent='';b.append(mkEl('span','mt'),mkEl('i','mlv'))}
  if(b.firstChild.textContent!==t)b.firstChild.textContent=t;b.lastChild.style.width=Math.round(Math.min(1,lv*1.6)*100)+'%';
  if(b.className!==cls)b.className=cls;b.style.display='block';
- b.setAttribute('aria-label',s==='live'?'Microphone on. Press to mute':s==='muted'?'Microphone muted. Press to unmute':'No microphone. Press to open settings');b.setAttribute('aria-pressed',String(s==='live'))}
+ b.setAttribute('aria-label',s==='live'?'Microphone open. Press to mute':s==='muted'?'Microphone muted. Press to unmute':'No microphone. Press to open settings');b.setAttribute('aria-pressed',String(s==='live'))}
 function voiceSet(L,row,oo){const c=VCX.cfg;L.append(mkEl('h2','sub','Voice chat'));
  if(!VCX.supported){L.append(mkEl('p','',VCX.why==='insecure'?'Voice chat needs a secure (https) connection and a browser that can use a microphone.':'This browser does not support voice chat.'));return}
- L.append(mkEl('p','','Open mic: riders near you hear you, louder the closer they are and from the side they are on. Off until you switch it on here.'),
+ L.append(mkEl('p','','On for everyone: you hear riders near you, louder the closer they are and from the side they are on, and they hear you while your mic is open. Mute or open your mic any time with the Mic button'+(IS_MOBILE?' at the top of the screen.':' ('+kLabel((KB.MC||[]).find(Boolean)||"KeyV")+').')),
   row('Voice chat',oo,c.on,v=>{if(v)VCX.enable();else VCX.disable();renderSet();micBtn()}));
  if(!c.on)return;
- L.append(row('Microphone',[['Live',1],['Muted',0]],c.live,v=>{VCX.set('live',v);micBtn();renderSet()}));
+ L.append(row('Microphone',[['Open',1],['Muted',0]],c.live,v=>{VCX.set('live',v);micBtn();renderSet()}));
  const d=mkEl('div','sr'),sel=document.createElement('select');sel.setAttribute('aria-label','Microphone device');sel.id='vsel';sel.append(new Option('Default microphone',''));
  VCX.devices().then(l=>{l.forEach(x=>sel.append(new Option(x.label,x.id)));const m=l.find(x=>x.id===c.mic)||(c.lbl&&l.find(x=>x.label===c.lbl));sel.value=m?m.id:''});
  sel.onchange=()=>VCX.set('mic',sel.value);d.append(mkEl('span','sl','Mic device'),sel);L.append(d);

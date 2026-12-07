@@ -22,11 +22,12 @@ async function rider(b,name,init,url){const ctx=await b.newContext({viewport:{wi
 const PATCH=name=>{window.__me=name;window.__at={};const t0=GR_VOICE.tick;GR_VOICE.tick=function(o){const m=new Map(),a=window.__at,me=a[window.__me]||{x:0,z:0,va:0};o.remotes.forEach((c,k)=>{const q=a[c.nm]||{x:300,z:300};m.set(k,Object.assign(Object.create(c),{p:{x:q.x,z:q.z}}))});return t0.call(this,Object.assign({},o,{x:me.x,z:me.z,va:me.va||0,remotes:m}))}};
 const dbg=r=>r.ev(()=>GR_VOICE.debug());
 const setAt=async(R,at)=>{for(const r of R)await r.ev(a=>{window.__at=a},at)};
+const OFF=()=>{try{if(!localStorage.getItem('gr-voice'))localStorage.setItem('gr-voice','{"on":0}')}catch(e){}}; /* voice is on by default since 2.19; the first part of this test is a rider who had it off */
 const turnOn=async r=>{await r.page.click('#stgm');await r.page.click('#stg .sr:has(.sl:text-is("Voice chat")) button:text-is("On")');await sleep(400);await r.page.click('#stgx')};
 
 (async()=>{const b=await chromium.launch({args:ARGS});
  console.log('== voice off means nothing is switched on');
- const O=await rider(b,'Olga'),P2=await rider(b,'Pete');
+ const O=await rider(b,'Olga',OFF),P2=await rider(b,'Pete',OFF);
  for(const r of [O,P2]){await r.ev(PATCH,r.name);await r.page.click('#go')}
  await setAt([O,P2],{Olga:{x:0,z:0},Pete:{x:30,z:0}});
  await sleep(4000);

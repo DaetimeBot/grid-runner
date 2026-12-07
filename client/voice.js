@@ -1,6 +1,8 @@
 /* Grid Runner proximity voice ("Open Mic"): riders who switch it on hear each other, louder the closer they are, panned left or
    right by where they are around you. Audio goes straight between browsers (WebRTC); this site's relay only passes the small
-   connection messages (event "rtc") and never sees or stores any audio. Off until a rider turns it on in Settings.
+   connection messages (event "rtc") and never sees or stores any audio. On by default (2.19): every rider hears riders near them, and
+   the microphone starts open; the browser asks for it the first time. A rider who turns voice off in Settings stays off. If the
+   microphone is blocked or missing the rider still hears everyone.
    The game calls GR_VOICE.tick() every frame and reads a few fields back; everything else lives in here. */
 (function () {
   'use strict';
@@ -14,7 +16,7 @@
 
   /* how far a voice carries (arena units; the arena is 900 wide), and the nearest part is full volume */
   var RANGES = [100, 180, 320];
-  var DEF = { on: 0, live: 1, mic: '', lbl: '', vol: 100, range: 1, ec: 1, ns: 1, ag: 1, rly: 0 };
+  var DEF = { on: 1, live: 1, mic: '', lbl: '', vol: 100, range: 1, ec: 1, ns: 1, ag: 1, rly: 0 };
   var CONNECT_MS = 15000;
 
   function ld(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
