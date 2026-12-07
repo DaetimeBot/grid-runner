@@ -187,6 +187,15 @@ Every player simulates only their own bike, and another rider's wall reaches you
 
 `test/lagcomp.cjs` checks the rule directly (what hits, what does not, shield, spawn protection, ping scaling). `test/lagcomp-net.cjs` runs two real pages through a relay that delays every update by `DELAY` ms (default 100), crosses their paths with measured gaps from 60 to 150 ms and checks that the later rider dies with the fix and that nobody dies without it. It also checks that riders in neighbouring lanes (same way and head-on) are never hit, and that a clear pass is decided by the normal wall as before.
 
+## Streak calls (version 2.5)
+
+When a rider reaches a kill streak of 3, 5, 7, 8, 9, 10 and every kill after that, everyone in the arena sees a message at the top of the screen: "Alice is on a 5 kill streak" (and "You are on a 5 kill streak" for yourself). No new network messages are used: every game already receives each rider's streak in its normal updates, so each one notices the rise itself (`streakCall()` in `game/grid-runner.html`).
+
+- **Where it is called from:** your own kills (`addKill`), other riders (the update handler, only when the rider is alive and the streak went up, so someone who joins already on a streak, or a round reset, is not announced), the bots (`kill()` on the host, and the bot updates on every other player's game).
+- **Rules:** a jump over a milestone (two kills in one update) still announces it. Bots are announced from 5 up so a busy arena does not fill with bot messages. Nothing shows in duels or while the menu is open. At most two messages are on screen, each for about 4 seconds, and the colour follows the streak tier (cyan 3, white-gold 5, orange 8, violet 12).
+- **Layout:** top centre on desktop, below the buttons and the center text on phones in portrait, below the button row on phones in landscape; on short desktop windows only the newest message shows so it never covers the centre text.
+- **Test:** `node test/streaks.cjs` (own streak, bots, jumps, the two-message cap, duels and menus, fade-out, layout on six screen sizes, and two real pages where one rider's streak shows on the other's screen).
+
 ## Testing
 
 Run the site on your computer:

@@ -1,7 +1,7 @@
 /* Two real pages joined through a relay that delays every presence update by DELAY ms; pingMs() reports the matching ping.
-/* Needs Playwright: npm i -D playwright && npx playwright install chromium. Run: node test/lagcomp-net.cjs [path to grid-runner.html] */
    Riders cross each other's path with a chosen gap. Expectation: with the fix the LATER rider dies when the gap is shorter than the delay;
-   without it nobody dies; riders who clearly passed first never die. */
+   without it nobody dies; riders who clearly passed first never die.
+   Needs Playwright: npm i -D playwright && npx playwright install chromium. Run: node test/lagcomp-net.cjs [path to grid-runner.html] */
 const {chromium}=require('playwright');const fs=require('fs');
 const path=require('path');const THREE=fs.readFileSync(path.join(__dirname,'..','public','vendor','three.min.js'),'utf8');
 const FILE=process.argv[2]||path.join(__dirname,'..','game','grid-runner.html');

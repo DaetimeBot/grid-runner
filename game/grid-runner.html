@@ -89,6 +89,11 @@ body{--mmo:150px;--kft:290px;--bsz:76px;--lbo:0px;--cmin:0px;--kmin:44px}#lcol.h
 .pkc small{font-size:10px;font-weight:500;color:inherit;white-space:nowrap}
 .pkc.on{border-color:var(--or);color:#fff;background:rgba(60,28,0,.6);box-shadow:0 0 10px rgba(255,122,24,.45)}
 #pk{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 54px);transform:translateX(-50%);z-index:5;pointer-events:none;text-align:center;font:800 18px Orbitron,sans-serif;color:var(--or);text-shadow:0 0 14px var(--or);opacity:0;transition:opacity .3s;width:90vw}
+#sc{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 82px);transform:translateX(-50%);z-index:5;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:6px;width:92vw}
+.scr{max-width:100%;box-sizing:border-box;padding:5px 12px;border:1px solid var(--sc,#19e6ff);border-radius:4px;background:rgba(2,6,13,.78);box-shadow:0 0 14px var(--sc,#19e6ff);font:700 13px Orbitron,sans-serif;letter-spacing:.04em;color:#fff;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;animation:scin .35s ease-out;transition:opacity .45s,transform .45s}
+.scr b{color:var(--sc,#19e6ff);text-shadow:0 0 8px var(--sc,#19e6ff)}.scr .scn{text-shadow:none}.scr.big{font-size:16px;padding:6px 14px}.scr.out{opacity:0;transform:translateY(-8px)}
+@keyframes scin{from{opacity:0;transform:translateY(-10px) scale(.92)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.scr{animation:none}}
 #hint{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 38px);transform:translateX(-50%);z-index:1;pointer-events:none;width:max-content;max-width:min(92vw,440px);box-sizing:border-box;text-align:center;padding:6px 12px;border:1px solid var(--dim);border-radius:4px;background:rgba(2,6,13,.72);font:500 12px Orbitron,sans-serif;line-height:1.5;color:#cfeefa;opacity:0;transition:opacity .4s}
 #chb{display:none}
 #chf{position:fixed;left:auto;right:calc(50% + 20px);transform:none;bottom:calc(env(safe-area-inset-bottom,0px) + 100px);z-index:5;display:none;flex-wrap:wrap;gap:6px;width:min(400px,calc(50vw - 200px));min-width:200px;box-sizing:border-box;padding:8px;background:rgba(2,6,13,.93);border:1px solid var(--cy);border-radius:6px;box-shadow:0 0 18px rgba(25,230,255,.25)}
@@ -157,14 +162,15 @@ kbd{font:700 11px Orbitron,sans-serif;color:#cfeefa;background:rgba(15,111,138,.
 #lbb,#glbb,#stgb,#chb,#qcb,#micb{font-size:10px;padding:7px 9px}#micb{min-width:112px}#hb{left:10px;top:calc(env(safe-area-inset-top,0px) + 86px);gap:6px}
 #bst{width:68px;height:68px}}
 @media (max-width:640px){#tag{font-size:10px;letter-spacing:.22em}#how{font-size:11px;gap:6px 12px}#ov{gap:12px;padding:16px}#ov p{font-size:13px;line-height:1.45}}
-@media (max-aspect-ratio:1/1) and (max-width:640px){#hb{flex-direction:row;flex-wrap:wrap;width:calc(100vw - 20px)}#pk{top:calc(env(safe-area-inset-top,0px) + 126px)}#hint{top:calc(env(safe-area-inset-top,0px) + 158px)}#chl{max-width:min(300px,100%)}}
+@media (max-aspect-ratio:1/1) and (max-width:640px){#sc{top:calc(env(safe-area-inset-top,0px) + 214px)}#hb{flex-direction:row;flex-wrap:wrap;width:calc(100vw - 20px)}#pk{top:calc(env(safe-area-inset-top,0px) + 126px)}#hint{top:calc(env(safe-area-inset-top,0px) + 158px)}#chl{max-width:min(300px,100%)}}
 @media (max-aspect-ratio:1/1){#bar{left:140px;transform:none;width:calc(100vw - 240px)}#spd{left:140px;transform:none;width:calc(100vw - 240px)}}
 @media (max-aspect-ratio:1/1) and (min-width:641px){#bar,#spd{left:max(50%,calc(var(--mmo) + 190px));transform:translateX(-50%)}#spd{width:auto}#bar{width:min(320px,60vw)}}
 @media (pointer:coarse) and (max-aspect-ratio:1/1){#bst2{left:18px;bottom:calc(env(safe-area-inset-bottom,0px) + max(34px,var(--mmo) + 26px))}body.lb2{--lbo:calc(var(--bsz) + 14px)}body.lb2.mmoff{--lbo:calc(var(--bsz) + 34px)}}
 @media (pointer:coarse) and (max-aspect-ratio:1/1) and (max-width:640px){#lcol{max-width:calc(100vw - 132px)}}
 @media (pointer:coarse) and (min-aspect-ratio:1/1){body.lb2.mmoff{--lbo:calc(var(--bsz) + 34px)}}
 @media (max-width:359px){#spd{font-size:18px}#spd small{font-size:10px}#slip{font-size:10px;letter-spacing:.08em}}
-@media (max-height:520px){#md{top:calc(env(safe-area-inset-top,0px) + 40%);font-size:24px}#hint{top:calc(env(safe-area-inset-top,0px) + 30px);padding:4px 10px;line-height:1.35}#tag,#mst{display:none!important}#how{font-size:11px}#hb{flex-direction:row;flex-wrap:wrap;width:min(calc(100vw - 190px),560px)}#ov{gap:8px;padding:12px}#ov h1{font-size:32px}#ov p{font-size:12px;line-height:1.4}#intro{display:none}.prof{flex-direction:row;flex-wrap:wrap;justify-content:center}.prof small{display:none}.prof input{width:160px}#go,#duel,#pf,#stgm{padding:9px 16px;font-size:13px}.prof{margin:0}.prof input{padding:7px 10px}.diff button{padding:6px 10px}}
+@media (max-height:720px) and (min-height:521px) and (min-aspect-ratio:1/1){#sc .scr:not(:last-child){display:none}}
+@media (max-height:520px){#sc{top:calc(env(safe-area-inset-top,0px) + 140px)}#md{top:calc(env(safe-area-inset-top,0px) + 40%);font-size:24px}#hint{top:calc(env(safe-area-inset-top,0px) + 30px);padding:4px 10px;line-height:1.35}#tag,#mst{display:none!important}#how{font-size:11px}#hb{flex-direction:row;flex-wrap:wrap;width:min(calc(100vw - 190px),560px)}#ov{gap:8px;padding:12px}#ov h1{font-size:32px}#ov p{font-size:12px;line-height:1.4}#intro{display:none}.prof{flex-direction:row;flex-wrap:wrap;justify-content:center}.prof small{display:none}.prof input{width:160px}#go,#duel,#pf,#stgm{padding:9px 16px;font-size:13px}.prof{margin:0}.prof input{padding:7px 10px}.diff button{padding:6px 10px}}
 .mutbtn,#pzb{display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;color:var(--cy);background:rgba(2,6,13,.7);border:1px solid var(--cy);border-radius:4px;font:800 12px Orbitron,sans-serif}
 .mutbtn svg,#pzb svg{width:18px;height:18px;flex:none;overflow:visible}.mutbtn .mx{display:none}.mutbtn.muted .mw{display:none}.mutbtn.muted .mx{display:block}
 .mutbtn.muted{color:var(--or);border-color:var(--or);box-shadow:0 0 12px rgba(255,122,24,.35)}.mutbtn:focus-visible,#pzb:focus-visible{outline:3px solid var(--or);outline-offset:2px}
@@ -295,7 +301,7 @@ body.paused #hb{z-index:5}body.paused #hb button:not(#pzb):not(#mutb):not(#micb)
 <div id="win"><h2 id="wt"></h2><p>Final standings. The next round starts in a few seconds.</p><div id="wr"></div><div id="wb"></div></div>
 <div id="hb"><button id="lbb" class="ui">Leaderboard (Tab)</button><button id="glbb" class="ui">Global leaderboard</button><button id="stgb" class="ui">Settings</button><button id="chb" class="ui">Chat</button><button id="qcb" class="ui" aria-expanded="false" aria-controls="qc">Quick chat</button><button id="micb" class="ui" type="button" style="display:none"></button><button id="pzb" class="ui" type="button" title="Pause (Esc)" aria-label="Pause"></button><button id="mutb" class="ui mutbtn"></button></div>
 <div id="vox" aria-hidden="true"></div><div id="pz" class="ui"></div><div id="stg" class="ui"></div><div id="fps"></div>
-<div id="lobby" class="ui"></div><div id="prg" class="ui" role="dialog" aria-label="Progress and rewards"></div><div id="frd" class="ui" role="dialog" aria-label="Friends"></div><div id="wn" class="ui" role="dialog" aria-label="What is new"></div><div id="wnp" class="ui" role="dialog" aria-label="Update info"></div><div id="dmn" class="ui" role="dialog" aria-label="New messages"></div><div id="inv" class="ui"></div><div id="lcol"><div id="chl" role="log" aria-live="polite" aria-label="Chat"></div><div id="kf"></div></div><div id="perks"></div><div id="pk"></div><div id="ann" role="status" aria-live="polite"></div><div id="hint"></div>
+<div id="lobby" class="ui"></div><div id="prg" class="ui" role="dialog" aria-label="Progress and rewards"></div><div id="frd" class="ui" role="dialog" aria-label="Friends"></div><div id="wn" class="ui" role="dialog" aria-label="What is new"></div><div id="wnp" class="ui" role="dialog" aria-label="Update info"></div><div id="dmn" class="ui" role="dialog" aria-label="New messages"></div><div id="inv" class="ui"></div><div id="lcol"><div id="chl" role="log" aria-live="polite" aria-label="Chat"></div><div id="kf"></div></div><div id="perks"></div><div id="pk"></div><div id="sc" aria-live="polite"></div><div id="ann" role="status" aria-live="polite"></div><div id="hint"></div>
 <div id="qc" class="ui" role="dialog" aria-label="Quick chat phrases"></div><form id="chf" class="ui" autocomplete="off"><input id="chi" maxlength="100" placeholder="Message the other riders" aria-label="Chat message" enterkeyhint="send"><button type="submit" class="chs">Send</button><button type="button" id="cht"></button><div id="chq"></div></form>
 <div id="glb" class="ui"><h2>Global leaderboard</h2><p>Human riders only. Kills are career derezzes. Game time is your longest single life.</p><div class="tabs" role="group" aria-label="Leaderboard type"><button type="button" data-t="kills" class="on" aria-pressed="true">Kills</button><button type="button" data-t="life" aria-pressed="false">Game time</button></div><div id="glr"></div><button id="glx">Close</button></div>
 <button id="bst">BOOST</button><button id="bst2" aria-label="Boost">BOOST</button>
@@ -548,7 +554,7 @@ function sndKill(c,by){if(c===P){SND.play('death');mkN=0;return}
  const d=Math.hypot(c.p.x-P.p.x,c.p.z-P.p.z),v=Math.max(0,1-d/300);if(v>.04)SND.play('derez',{v:v*v});
  if(duel&&by===P)SND.play('ding')}
 function kill(c,by){if(c.kind==='me'){P.streak=0;shield=false;lifeT=0}else if(c.kind==='ai'){c.streak=0;c.sh=false}c.alive=false;c.slip=0;c.slipT=0;burst(c.p,c.col,c.fxk);sndKill(c,by);c.g.visible=false;clearPts(c);c.geo.setDrawRange(0,0);c.t=c.isP?2:3;
- if(by&&by!=='w'&&by!==c){if(by.kind==='remote')emitDerez(by.peer,c.kind==='me'?(myName||'a rider'):c.name);else{by.score++;if(by===P){addKill(c.name);if(c.kind==='ai'&&!duel)shock(c.p,STK_COL[Math.max(1,stkK(P.streak|0))],16+Math.min(P.streak|0,12)*2)}else if(by.kind==='ai'&&!duel){by.e=Math.min(1,(by.e||0)+KBOOST);by.streak=(by.streak|0)+1;if(by.streak>=12&&(by.streak-12)%6===0)by.sh=true}}}
+ if(by&&by!=='w'&&by!==c){if(by.kind==='remote')emitDerez(by.peer,c.kind==='me'?(myName||'a rider'):c.name);else{by.score++;if(by===P){addKill(c.name);if(c.kind==='ai'&&!duel)shock(c.p,STK_COL[Math.max(1,stkK(P.streak|0))],16+Math.min(P.streak|0,12)*2)}else if(by.kind==='ai'&&!duel){by.e=Math.min(1,(by.e||0)+KBOOST);by.streak=(by.streak|0)+1;streakCall(by,by.streak-1,by.streak);if(by.streak>=12&&(by.streak-12)%6===0)by.sh=true}}}
  if(c.isP){say(by==='w'?'You hit a wall':by===c?'You hit your own wall':'Derezzed by '+(by.nm||by.name));try{SET.vib&&navigator.vibrate&&navigator.vibrate(45)}catch(e){}}
  if(by===P)$('k').textContent=P.score;feedPost(c,by);if(duel)duelKill(c)}
 const SPD=74,BST=124;/* cruise / boost speed in units per second */
@@ -677,7 +683,7 @@ let room=null,myPeer=null,isHost=true,lastSend=0,lastPs=[],duel=false;
 /* who is on the grid: join banners, and which AI riders are in play (a 4-bit mask the host controls) */
 let hostId=null,aiM=15,aiSeen=false,annGrace=0,pzKey='';const annT=new Map();
 /* ===== levels, XP and rewards (cosmetic only): the tables and state the rest of the game reads ===== */
-const VER='2.4.0',MAXLV=100,MAXXP=2e6;
+const VER='2.5.0',MAXLV=100,MAXXP=2e6;
 function NEEDXP(l){return 120+30*l}/* XP from level l to level l+1 */
 function lvInfo(xp){let l=1,x=Math.max(0,Math.floor(xp));while(l<MAXLV&&x>=NEEDXP(l)){x-=NEEDXP(l);l++}return{lv:l,into:l>=MAXLV?0:x,need:l>=MAXLV?0:NEEDXP(l)}}
 function lvOf(xp){return lvInfo(xp).lv}
@@ -769,7 +775,7 @@ function ingest(ch){if(duel||(room&&ch.peers!==room.peers()))return;
   seen.add(p.peer);let c=remotes.get(p.peer);const fresh=!c,pc=Number(p.presence.col),want=PAL.includes(pc)?pc:0xffffff;
   if(c&&c.col!==want){dropRemote(p.peer);c=null}
   if(!c){c=mk(want,false,'Rider');c.kind='remote';c.peer=p.peer;c.alive=false;c.g.visible=false;remotes.set(p.peer,c)}
-  c.net={x:+d[0]||0,z:+d[1]||0,a:+d[2]||0,v:+d[3]||0,al:d[4]?1:0,t:now,cr:0};{const mc=p.presence.mc;if(Array.isArray(mc)&&mc.length>=1+KC*2){c.net.cr=1;netCorners(c,+mc[0]||0,mc,1,KC)}}{const s0=c.streak|0;c.kills=+d[5]||0;c.streak=+d[6]||0;if(!fresh&&c.alive&&c.streak>s0)rkp(c)}c.hp=+p.presence.hp?1:0;c.vc=+p.presence.vc?1:0;c.sd=+p.presence.sd?1:0;c.by=p.by||'';c.pf=pfOk(p.presence.pf);c.lv=Math.max(1,Math.min(MAXLV,+p.presence.lv|0||1));c.pg=Math.max(0,Math.min(999,+p.presence.pg|0));auraSet(c,tix(c.lv));c.fc=/^[A-HJ-NP-Z2-9]{6}$/.test(p.presence.fc||'')?p.presence.fc:'';setSty(c,+p.presence.ts|0);c.nm=clean(p.presence.nm)||names.get(p.by)||'Rider';if(fresh)joins.push(p.peer);
+  c.net={x:+d[0]||0,z:+d[1]||0,a:+d[2]||0,v:+d[3]||0,al:d[4]?1:0,t:now,cr:0};{const mc=p.presence.mc;if(Array.isArray(mc)&&mc.length>=1+KC*2){c.net.cr=1;netCorners(c,+mc[0]||0,mc,1,KC)}}{const s0=c.streak|0;c.kills=+d[5]||0;c.streak=+d[6]||0;if(!fresh&&c.alive&&c.streak>s0){rkp(c);streakCall(c,s0,c.streak)}}c.hp=+p.presence.hp?1:0;c.vc=+p.presence.vc?1:0;c.sd=+p.presence.sd?1:0;c.by=p.by||'';c.pf=pfOk(p.presence.pf);c.lv=Math.max(1,Math.min(MAXLV,+p.presence.lv|0||1));c.pg=Math.max(0,Math.min(999,+p.presence.pg|0));auraSet(c,tix(c.lv));c.fc=/^[A-HJ-NP-Z2-9]{6}$/.test(p.presence.fc||'')?p.presence.fc:'';setSty(c,+p.presence.ts|0);c.nm=clean(p.presence.nm)||names.get(p.by)||'Rider';if(fresh)joins.push(p.peer);
   if(p.by&&userCap&&userCap.profiles&&!names.has(p.by)){const id=p.by;names.set(id,'');userCap.profiles([id]).then(m=>{const q=m&&m[id];names.set(id,(q&&q.name)||'Rider')}).catch(()=>names.set(id,'Rider'))}}
  for(const id of[...remotes.keys()])if(!seen.has(id))dropRemote(id);
  const host=elect();
@@ -780,7 +786,7 @@ function ingest(ch){if(duel||(room&&ch.peers!==room.peers()))return;
  if(joins.length)annJoin(joins);
  if(!isHost){const hp=ps.find(p=>p.peer===host),a=hp&&hp.presence&&hp.presence.ai;
   const ac=hp&&hp.presence&&hp.presence.ac;
-  if(Array.isArray(a))AIs.forEach((c,i)=>{const o=i*7;if(a.length>=o+7){c.net={x:+a[o]||0,z:+a[o+1]||0,a:+a[o+2]||0,v:+a[o+3]||0,al:a[o+4]?1:0,t:now,cr:0};const q=i*(1+2*KA);if(Array.isArray(ac)&&ac.length>=q+1+2*KA){c.net.cr=1;netCorners(c,+ac[q]||0,ac,q+1,KA)}c.score=+a[o+5]||0;c.streak=+a[o+6]||0}})}
+  if(Array.isArray(a))AIs.forEach((c,i)=>{const o=i*7;if(a.length>=o+7){c.net={x:+a[o]||0,z:+a[o+1]||0,a:+a[o+2]||0,v:+a[o+3]||0,al:a[o+4]?1:0,t:now,cr:0};const q=i*(1+2*KA);if(Array.isArray(ac)&&ac.length>=q+1+2*KA){c.net.cr=1;netCorners(c,+ac[q]||0,ac,q+1,KA)}c.score=+a[o+5]||0;{const s0=c.streak|0;c.streak=+a[o+6]||0;if(c.alive&&!c.off&&c.streak>s0)streakCall(c,s0,c.streak)}}})}
  setRd(seen);if(menuOpen&&$('pzai')&&pzAIKey()!==pzKey)pzAIFill();
  if(paused&&pzMode==='freeze'&&remotes.size&&!duel)goLive()}
 let rdKey='',liveOthers={n:0,d:0,m:0};
@@ -862,7 +868,7 @@ function perksPanel(){const el=$('perks');if(!run||duel){if(el.style.display!=='
  el.style.display='flex';el.textContent='';
  [[3,'Longer boost'],[5,'Faster recharge'],[8,'Cruise speed'],[12,'Shield']].forEach(([n,t])=>{const on=s>=n,d=mkEl('div','pkc'+(on?' on':'')),b=mkEl('small','',on?(n===12?(shield?'ready':'used'):'active'):n+' kills');d.append(mkEl('span','',t),b);el.append(d)})}
 function hudStreak(){hvSet();perksPanel();const s=P.streak|0,n=[3,5,8,12].filter(v=>s>=v).length,t=s?'Streak '+s+(n?' - '+n+(n===1?' perk':' perks'):'')+(shield?', shield ready':''):'';if(t!==hudS){hudS=t;$('stk').textContent=t}}
-function addKill(name,human){if(duel)return;P.streak++;gKills++;gDirty=true;const s=P.streak;xpAdd((human?XPV.human:XPV.bot)+Math.min(XPV.sMax,(s-1)*XPV.s),human?'derez':'bot');P.e=Math.min(1,P.e+KBOOST);boostFlash();if(s>=12&&(s-12)%6===0)shield=true;
+function addKill(name,human){if(duel)return;P.streak++;gKills++;gDirty=true;const s=P.streak;streakCall(P,s-1,s);xpAdd((human?XPV.human:XPV.bot)+Math.min(XPV.sMax,(s-1)*XPV.s),human?'derez':'bot');P.e=Math.min(1,P.e+KBOOST);boostFlash();if(s>=12&&(s-12)%6===0)shield=true;
  const pk=PERKS[s]||(s>12&&(s-12)%6===0?'Shield ready':null);
  mkN=now-mkT<=4.5?mkN+1:1;mkT=now;const md=mkN>=2?MEDAL[Math.min(mkN,6)]:'';
  say(pk?'Streak '+s+': '+pk:'Derezzed '+name+' - streak '+s+', boost +'+Math.round(KBOOST*100)+'%');if(pk)perkBanner(pk);$('k').textContent=P.score;hudStreak();hvPulse();
@@ -1278,6 +1284,9 @@ function applyPing(){document.body.classList.toggle('nopng',!SET.png)}
 /* ===== version box ===== */
 function verText(){const b=window.GR_BUILD?String(window.GR_BUILD).slice(0,7):'';return'v'+VER+(b?' · '+b:(LIVE?'':' · Claude'))}
 const CHANGES=[
+ ['2.5.0','Streak calls',[
+  'Everyone in the arena now sees a message when a rider reaches a kill streak of 3, 5, 7, 8, 9, 10 and every kill after that. You see your own too.',
+  'Bots only show up from a streak of 5, so a busy arena does not fill with bot messages.']],
  ['2.4.0','Fairer crossings',[
   'Fixed riders going through each other\'s tails. When you cut someone off and they turn the same way, their wall can reach your screen a moment after you rode through the spot. The game now looks back over the last moments of your ride when a wall appears: if you were already inside it, you derez. The rider who got through first is never hit by this.',
   'It works from both riders\' connection speed, so it only applies in live games. Bots, duels and solo rides are not affected.']],
@@ -1455,6 +1464,16 @@ function addFeed(e){if(!run||!e||typeof e!=='object')return;
  const mx=(innerWidth<=640&&innerHeight>=innerWidth)||innerHeight<=520?3:5;while(f.children.length>=mx)f.removeChild(f.firstChild);
  f.append(r);fitCol();
  setTimeout(()=>{r.classList.add('out');setTimeout(()=>{if(r.parentNode)r.parentNode.removeChild(r)},450)},7000)}
+/* streak calls: everyone sees when a rider reaches a streak of 3, 5, 7, 8, 9, 10 and every kill after that (bots only from 5, so they do not fill the screen) */
+function streakCall(c,s0,s1){
+ if(!run||duel||menuOpen||!(s1>s0))return;
+ let m=0;for(let v=s0+1;v<=s1;v++)if(v===3||v===5||v>=7)m=v;
+ if(!m||(c.kind==='ai'&&m<5))return;
+ const el=$('sc'),me=c===P,nm=me?'You':clean(c.kind==='remote'?c.nm:c.name)||'Rider',sc=hx(STK_COL[Math.max(1,stkK(s1))]);
+ const r=mkEl('div','scr'+(m>=7?' big':'')),a=mkEl('b','scn',nm);r.style.setProperty('--sc',sc);a.style.color=KFC.includes(c.col)?hx(c.col):'#fff';
+ r.append(a,(me?' are':' is')+' on a ',mkEl('b','',String(s1)),' kill streak');
+ while(el.children.length>=2)el.removeChild(el.firstChild);el.append(r);
+ setTimeout(()=>{r.classList.add('out');setTimeout(()=>{if(r.parentNode)r.parentNode.removeChild(r)},450)},3800)}
 /* in-game text chat: Enter (or the Chat button) opens a one-line box, Enter sends to everyone in this room */
 const saveMuted=()=>sv('gr-muted',JSON.stringify([...muted].slice(-200)));const muted=new Set();if(LIVE)try{JSON.parse(ld('gr-muted')||'[]').forEach(x=>typeof x==='string'&&muted.add(x))}catch(e){}
 let chatOpen=false,chatOff=ld('gr-chat')==='0',chatSent=0,chatNote=-1e9;const chatLast=new Map();
