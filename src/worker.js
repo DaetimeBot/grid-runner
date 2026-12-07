@@ -211,6 +211,11 @@ function cleanPresence(d) {
   }
   if ('pu' in d) o.pu = Array.isArray(d.pu) && d.pu.length === 3 ? [int(d.pu[0], 0, 999), num(d.pu[1], -1500, 1500), num(d.pu[2], -1500, 1500)] : 0;
   if ('ph' in d) o.ph = flag(d.ph);
+  /* 2.12 items: lz = [counter, x, z, angle] the last Laser shot; wi = Trail Wipe counter; sz = [x, z] the rider's Slow Zone while it lasts; dc = [counter, x, z, angle, speed] the last Decoy */
+  if ('lz' in d) o.lz = Array.isArray(d.lz) && d.lz.length === 4 ? [int(d.lz[0], 0, 999), num(d.lz[1], -1500, 1500), num(d.lz[2], -1500, 1500), num(d.lz[3], -10, 10)] : 0;
+  if ('wi' in d) o.wi = int(d.wi, 0, 999);
+  if ('sz' in d) o.sz = Array.isArray(d.sz) && d.sz.length === 2 ? [num(d.sz[0], -1500, 1500), num(d.sz[1], -1500, 1500)] : 0;
+  if ('dc' in d) o.dc = Array.isArray(d.dc) && d.dc.length === 5 ? [int(d.dc[0], 0, 999), num(d.dc[1], -1500, 1500), num(d.dc[2], -1500, 1500), num(d.dc[3], -10, 10), num(d.dc[4], 0, 200)] : 0;
   /* tournament, published by the private match's host: tn = [stage, match, counter, kills to win the last match], tr = the riders in it, te = the riders who are out,
      tz = the last match's results as [rider, kills, name] triples, tw = the champion, tp = the prize text */
   if ('tn' in d) o.tn = Array.isArray(d.tn) && d.tn.length === 4 ? [int(d.tn[0], 0, 3), int(d.tn[1], 0, 3), int(d.tn[2], 0, 999), int(d.tn[3], 1, 30)] : 0;

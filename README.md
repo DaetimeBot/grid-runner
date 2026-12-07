@@ -307,6 +307,19 @@ How it works (all in `game/grid-runner.html`, search for "tournament"):
 
 On a computer, Settings has three extra rows once the minimap is on: **Minimap size** (Small, Medium, Large, Huge), **Minimap range** (Close, Normal, Wide, Far: how far from your bike it sees, 110 to 400 units) and **Minimap corner** (left or right). The map is drawn sharp at every size, never takes more than 40% of the screen height or 36% of its width, and the kill feed, chat, watch bar, speed readout and item slot move out of its way. Close shows the nearest 110 units, bigger on the map, and Far sees out to 400. Phones keep the one fixed size. The three choices are saved on the device.
 
+## Items (version 2.12)
+
+The item boxes now hand out nine items. Turbo, Shield, Phase, Mine and Pulse are as before, except that **Pulse also derezzes every rider within 30 units** (`PULK`) of where it went off. A Shield soaks it up, Phase protects from the derez, and anyone else within 75 units is slowed as before. The new ones:
+
+| Item | What it does | How it is shared |
+|---|---|---|
+| Laser | A beam straight ahead, 130 units long (`LZL`), that derezzes the first rider it touches. A Shield blocks it. | `lz = [counter, x, z, angle]`, every screen works out whether it is the first rider on the line |
+| Trail Wipe | Erases your own light wall. | `wi = counter`, other screens clear that rider's wall when it changes |
+| Slow Zone | A patch (radius 26, `SZR`) that slows every other rider inside it for 8 seconds (`SZT`). It does not slow its owner and a Shield does not stop it. | `sz = [x, z]` for as long as it lasts |
+| Decoy | A copy of the rider's bike that rides off at a right angle for 5 seconds (`DCT`) with a harmless glowing wall. It is not a rider: it is not in `C`, has no kills and is not on the minimap. | `dc = [counter, x, z, angle, speed]`, every screen works out its place from that |
+
+Like walls and mines, every hit is decided on the screen of the rider it hits (bots: on the host's screen). The relay clamps the new fields in `src/worker.js`. Items are off in tournaments, as before. Tests: `node test/items2.cjs` (two riders and bots) and the new lines in `test/relay.mjs`. The speedometer shows miles per hour (`P.v * 2.23694`).
+
 ## Latency (version 2.11)
 
 Version 2.11.1 also made other riders' bikes and walls catch up with the network faster (`RGK` in `netStep`, 30 instead of 14, so the glide is about 0.033 s instead of 0.07 s). In the lag compensation test a rider's wall is drawn about 55 ms sooner, which narrows the window where a cut-off looks like a hit on your screen but the other rider passed first and lives. `lagOf` was not changed: with the faster glide the benefit of the doubt it gives the other rider is about 0.04 s again, as designed.

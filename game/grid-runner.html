@@ -335,7 +335,7 @@ body.paused #hb{z-index:5}body.paused #hb button:not(#pzb):not(#mutb):not(#micb)
 </style></head><body>
 <canvas id="c"></canvas>
 <div id="hv"></div><div id="hud"><div class="t" id="kills"><span id="k">0</span><small>Derezzes, first to 30<br><b id="stk"></b><b id="lvl"></b><b id="mhud"></b></small></div>
-<div class="t" id="spd"><b id="slip"></b><div><span id="s">0</span><small> km/h</small></div></div>
+<div class="t" id="spd"><b id="slip"></b><div><span id="s">0</span><small> mph</small></div></div>
 <div class="t" id="rd"></div><div id="msg"></div><div id="md"></div><div id="bar"><i id="be"></i></div></div>
 <canvas id="mm" width="300" height="300"></canvas><div id="xpb"><i></i></div><div id="flash"></div><div id="lvup" role="status"></div>
 <div id="lb" class="ui"><h2>Leaderboard</h2><p>Free for all. First to 30 derezzes wins the round.</p><div id="lbr"></div><button id="lbx">Close</button></div>
@@ -545,7 +545,11 @@ const SND=(()=>{
   chat:(a,o,t)=>{tone(a,o,t,{f:988,d:.1,g:.09,type:'triangle'});tone(a,o,t+.08,{f:1319,d:.16,g:.09,type:'triangle'})},
   box:(a,o,t)=>{[784,988,1175,1568].forEach((f,i)=>tone(a,o,t+i*.05,{f,d:.16,g:.12,type:'triangle'}));noise(a,o,t+.12,{type:'highpass',f:6500,d:.25,g:.04})},
   pulse:(a,o,t,x)=>{const v=x&&x.v!=null?x.v:1;tone(a,o,t,{f:520,f2:70,d:.7,g:.3*v});noise(a,o,t,{type:'lowpass',f:2400,f2:200,d:.6,g:.2*v,q:.8})},
-  mine:(a,o,t)=>{tone(a,o,t,{f:420,f2:150,d:.14,g:.12,type:'square',lp:1500});tone(a,o,t+.12,{f:150,d:.18,g:.1,type:'square',lp:600})}
+  mine:(a,o,t)=>{tone(a,o,t,{f:420,f2:150,d:.14,g:.12,type:'square',lp:1500});tone(a,o,t+.12,{f:150,d:.18,g:.1,type:'square',lp:600})},
+  laser:(a,o,t,x)=>{const v=x&&x.v!=null?x.v:1;tone(a,o,t,{f:1900,f2:260,d:.35,g:.2*v,type:'sawtooth',lp:3500});noise(a,o,t,{type:'highpass',f:4000,d:.25,g:.12*v})},
+  wipe:(a,o,t)=>{noise(a,o,t,{type:'lowpass',f:3200,f2:300,d:.35,g:.18});tone(a,o,t+.05,{f:600,f2:1300,d:.2,g:.08,type:'triangle'})},
+  zone:(a,o,t)=>{tone(a,o,t,{f:210,f2:90,d:.5,g:.18});tone(a,o,t+.1,{f:320,f2:120,d:.4,g:.1,type:'triangle'})},
+  decoy:(a,o,t)=>{tone(a,o,t,{f:500,f2:900,d:.12,g:.1,type:'square',lp:2000});tone(a,o,t+.1,{f:900,f2:500,d:.14,g:.08,type:'square',lp:2000})}
  };
  const mf=m=>440*Math.pow(2,(m-69)/12),CHD=[[57,60,64],[53,57,60],[48,52,55],[55,59,62]],BAS=[33,29,36,31],SD=60/104/4;
  function pad(t,len,fr){for(const f of fr){const o=ac.createOscillator(),g=ac.createGain(),l=ac.createBiquadFilter();o.type='sawtooth';o.frequency.value=f;o.detune.value=(Math.random()-.5)*14;l.type='lowpass';l.frequency.value=700;
@@ -737,7 +741,7 @@ let room=null,myPeer=null,isHost=true,lastSend=0,lastPs=[],duel=false;
 /* who is on the grid: join banners, and which AI riders are in play (a 4-bit mask the host controls) */
 let hostId=null,aiM=15,aiSeen=false,annGrace=0,pzKey='';const annT=new Map();
 /* ===== levels, XP and rewards (cosmetic only): the tables and state the rest of the game reads ===== */
-const VER='2.11.1',MAXLV=100,MAXXP=2e6;
+const VER='2.12.0',MAXLV=100,MAXXP=2e6;
 function NEEDXP(l){return 120+30*l}/* XP from level l to level l+1 */
 function lvInfo(xp){let l=1,x=Math.max(0,Math.floor(xp));while(l<MAXLV&&x>=NEEDXP(l)){x-=NEEDXP(l);l++}return{lv:l,into:l>=MAXLV?0:x,need:l>=MAXLV?0:NEEDXP(l)}}
 function lvOf(xp){return lvInfo(xp).lv}
@@ -750,7 +754,8 @@ const STY=[['Solid',1],['Gradient',15],['Pulse',35],['Rainbow',60],['God',100]];
 const GLOW=[['Standard',1,'No extra glow'],['Underglow',6,'A pool of light in your color under the rider'],['Flame',14,'Fire licks off the back of the rider'],['Electric',24,'Crackling bolts jump around the rider'],['Frost',34,'Ice crystals drift off the rider'],['Stardust',46,'Twinkling gold and pink stars trail behind'],['Plasma',60,'Glowing orbs spin around the rider and smear into ribbons'],['Aurora',76,'Color-shifting light swirls up from the ground']];
 /* item boxes (2.8): [name, color, what it does] */
 const SHIELD_S=8;/* the Shield item only lasts this long, so nobody can hide behind it */
-const ITM=[null,['Turbo',0xffb347,'A full boost bar and 2.5 seconds of top speed'],['Shield',0x7ff0ff,'Blocks the next light-wall hit, but only for '+SHIELD_S+' seconds'],['Phase',0xb18cff,'Ride through light walls for 3 seconds (not towers or the edge)'],['Mine',0xff4d6d,'Lobs a mine ahead of you that derezzes the first rider to touch it'],['Pulse',0x5cf2ff,'Slows every rider and bot near you for 2 seconds']];
+const PULR=75,PULK=30,LZL=130,LZW=2.6,SZR=26,SZT=8,DCT=5;
+const ITM=[null,['Turbo',0xffb347,'A full boost bar and 2.5 seconds of top speed'],['Shield',0x7ff0ff,'Blocks the next light-wall hit, but only for '+SHIELD_S+' seconds'],['Phase',0xb18cff,'Ride through light walls for 3 seconds (not towers or the edge)'],['Mine',0xff4d6d,'Lobs a mine ahead of you that derezzes the first rider to touch it'],['Pulse',0x5cf2ff,'Slows every rider and bot near you for 2 seconds, and derezzes anyone within '+PULK+' units'],['Laser',0xff3df2,'A beam straight ahead that derezzes the first rider it touches within '+LZL+' units'],['Trail Wipe',0x9dff7a,'Erases your own light wall behind you, so you can get out of a box-in'],['Slow Zone',0x4da3ff,'Drops a patch that slows every other rider crossing it for '+SZT+' seconds'],['Decoy',0xffe86b,'Sends a fake copy of your bike riding off, leaving a harmless glowing trail']];
 const DBR=[['Standard',1,'The usual burst, bigger with your tier'],['Confetti',11,'A pop of party colors'],['Shatter',28,'A spray of big shards'],['Glitch',44,'Flickering pixels in cyan and magenta'],['Supernova',68,'A white flash, rings and a column of light']];
 /* name tag tiers: [level, name, color] and titles: [level, title] */
 const TIER=[[10,'Copper','#e0925a'],[25,'Silver','#cfd8dc'],[40,'Gold','#ffd23f'],[60,'Platinum','#7ff0ff'],[80,'Diamond','#c49bff'],[100,'God','#ff6bd6']];
@@ -801,7 +806,7 @@ function netStep(c,dt){const n=c.net;if(!n)return;
   if(!c.wp.length){const dx=tx-c.p.x,dz=tz-c.p.z;c.p.x+=dx*k;c.p.z+=dz*k;const m=Math.hypot(dx,dz);if(m>.05){c.hx=dx/m;c.hz=dz/m}}
   const ta=c.wp.length?Math.atan2(c.hx,c.hz):n.a;c.a+=Math.atan2(Math.sin(ta-c.a),Math.cos(ta-c.a))*k}
  c.v=n.v;c.g.position.copy(c.p);c.g.rotation.y=c.a;trailTo(c)}
-function dropRemote(id){const c=remotes.get(id);if(!c)return;if(c.tag){c.g.remove(c.tag);c.tag.userData.tx.dispose();c.tag.material.dispose();c.tag=null}if(c.bub){c.g.remove(c.bub);c.bub.userData.tx.dispose();c.bub.material.dispose();c.bub=null}arcFree(c);glFree(c);mineFree(c);if(c.phb){c.g.remove(c.phb);disp(c.phb);c.phb=null}S.remove(c.g);S.remove(c.tm);disp(c.g);c.geo.dispose();c.tm.material.dispose();C.splice(C.indexOf(c),1);remotes.delete(id)}
+function dropRemote(id){const c=remotes.get(id);if(!c)return;if(c.tag){c.g.remove(c.tag);c.tag.userData.tx.dispose();c.tag.material.dispose();c.tag=null}if(c.bub){c.g.remove(c.bub);c.bub.userData.tx.dispose();c.bub.material.dispose();c.bub=null}arcFree(c);glFree(c);mineFree(c);zoneFree(c);decoyDrop(c.peer);if(c.phb){c.g.remove(c.phb);disp(c.phb);c.phb=null}S.remove(c.g);S.remove(c.tm);disp(c.g);c.geo.dispose();c.tm.material.dispose();C.splice(C.indexOf(c),1);remotes.delete(id)}
 /* name tags: a floating name over every other rider. Real riders also get an arrow in their color, bots get a dim "AI" tag */
 const TGW=256,TGH=96;
 function tagPaint(sp,c,txt,human){const u=sp.userData,g=u.cv.getContext('2d');g.clearRect(0,0,TGW,TGH);g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';
@@ -923,7 +928,7 @@ function profileUI(){const w=document.createElement('div');w.className='prof ui'
  w.append(inp,h);return w}
 $('ov').insertBefore(profileUI(),$('btns'));$('lb').insertBefore(profileUI(),$('lbx'));syncProf();
 /* killstreak perks: reset on death */
-P.streak=0;AIs.forEach(c=>c.streak=0);let shield=false,shieldT=0,invT=0,hudS='';/* shieldT: when an item Shield runs out (0 = the streak shield, which stays until it blocks a hit) */let itm=0,itmPend=0,itmRoll=0,turboT=0,phaseT=0,bxSeq=0,bxId=0,mnSeq=0,puSeq=0,pux=0,puz=0,hudI='',bxPx=0,bxPz=0;P.mines=[];P.stun=0;
+P.streak=0;AIs.forEach(c=>c.streak=0);let shield=false,shieldT=0,invT=0,hudS='';/* shieldT: when an item Shield runs out (0 = the streak shield, which stays until it blocks a hit) */let itm=0,itmPend=0,itmRoll=0,turboT=0,phaseT=0,bxSeq=0,bxId=0,mnSeq=0,puSeq=0,pux=0,puz=0,lzSeq=0,lzx=0,lzz=0,lza=0,wiSeq=0,dcSeq=0,dcx=0,dcz=0,dca=0,dcv=0,szx=0,szz=0,szT=0,inZ=0,hudI='',bxPx=0,bxPz=0;P.mines=[];P.stun=0;
 const KBOOST=.4;/* every derez refills this share of the boost bar, for riders and bots alike */
 function boostFlash(){const b=$('bar');if(!b)return;b.classList.remove('bk');void b.offsetWidth;b.classList.add('bk')}
 const PERKS={3:'Longer boost',5:'Faster boost recharge',8:'Faster cruising speed',12:'Shield, blocks one light-wall hit'};
@@ -1181,14 +1186,18 @@ function burstFx(st,p,col){const R_=Math.random,x=p.x,z=p.z;
 /* ===== item boxes (2.8). 24 boxes sit at fixed spots, the same on every screen (the spots come from a small integer hash of the arena size, nothing is random).
    Drive through one and an item rolls; riders who are behind get the better ones. A box someone takes is gone for everybody for 10 seconds: the taker's presence carries
    ib=[counter, box] and every screen hides it. Mines (mn) and the Pulse (pu) travel the same way. Like walls, every hit is decided on the screen of the rider it hits. ===== */
-const BXN=24,BXR=10,MINEL=30,MINER=5.5,PULR=75;
+const BXN=24,BXR=10,MINEL=30,MINER=5.5;
 const bh=n=>{n=Math.imul(n^n>>>15,n|1);n^=n+Math.imul(n^n>>>7,n|61);return((n^n>>>14)>>>0)/4294967296};
 const ITI=[null,
  '<path d="M4 6l7 6-7 6M12 6l7 6-7 6"/>',
  '<path d="M12 3l7 3v5c0 5-3.2 8.2-7 10-3.8-1.8-7-5-7-10V6z"/>',
  '<circle cx="12" cy="12" r="8" stroke-dasharray="3.2 3"/><circle cx="12" cy="12" r="2.6"/>',
  '<circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v4M12 17.5v4M2.5 12h4M17.5 12h4M5.3 5.3l2.8 2.8M15.9 15.9l2.8 2.8M18.7 5.3l-2.8 2.8M8.1 15.9l-2.8 2.8"/>',
- '<circle cx="12" cy="12" r="2"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="10"/>'];
+ '<circle cx="12" cy="12" r="2"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="10"/>',
+ '<path d="M2.5 12h15M14.5 7.5l5.5 4.5-5.5 4.5"/>',
+ '<path d="M4 20h16M7.5 16.5L16 8l3 3-8.5 8.5H7.5z"/>',
+ '<circle cx="12" cy="12" r="9.5"/><path d="M12 6.5V12l3.5 2.2"/>',
+ '<path d="M5 18l2.6-9h8.8L19 18z"/><path d="M8.5 13h7" stroke-dasharray="2 2"/>'];
 const BX=[],BXG=new T.BoxGeometry(4.4,4.4,4.4),BXE=new T.EdgesGeometry(BXG),BXB=new T.CylinderGeometry(.7,.7,36,10,1,true);let bxHalf=0,BXQ=null;
 function bxTex(){if(BXQ)return BXQ;const c=document.createElement('canvas');c.width=c.height=96;const x=c.getContext('2d');x.fillStyle='rgba(255,255,255,.22)';x.fillRect(0,0,96,96);
  x.strokeStyle='#fff';x.lineWidth=7;x.strokeRect(5,5,86,86);x.fillStyle='#fff';x.font='800 70px Orbitron,Arial,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('?',48,52);return BXQ=new T.CanvasTexture(c)}
@@ -1218,7 +1227,7 @@ function bxTick(t){const on=run&&!duel&&!tnOn();if(bxHalf!==HALF)bxLayout();
   u.c.rotation.y=t*1.3+b.id;u.c.position.y=3.4+Math.sin(t*2+b.id)*.5;u.c.scale.setScalar(Math.max(.01,s));
   _tc.setHSL((t*.12+b.id*.04)%1,1,.6);for(const m of u.m)m.color.copy(_tc)}}
 /* what an item roll gives: leaders get weaker items, riders behind get the strong ones */
-const ITW=[null,[26,24],[22,12],[14,22],[28,10],[4,26]];
+const ITW=[null,[26,24],[22,12],[14,22],[28,10],[4,22],[10,20],[18,12],[14,16],[12,14]];
 function itemPick(){const rs=rows(),n=rs.length,rk=Math.max(0,rs.findIndex(r=>r.me)),back=n>1?rk/(n-1):.5;let tot=0;const w=[0];
  for(let i=1;i<ITW.length;i++){const v=ITW[i][0]+(ITW[i][1]-ITW[i][0])*back;w.push(v);tot+=v}
  let r=Math.random()*tot;for(let i=1;i<w.length;i++){r-=w[i];if(r<=0)return i}return 1}
@@ -1229,12 +1238,17 @@ function itemUse(){if(!run||paused||!P.alive||duel||tnOn()||itm<=0||now<itmRoll)
  else if(id===4){const fx=Math.sin(P.a),fz=Math.cos(P.a);let x=P.p.x+fx*26,z=P.p.z+fz*26;const m=HALF-8;x=Math.max(-m,Math.min(m,x));z=Math.max(-m,Math.min(m,z));
   for(let q=0;q<6&&bxTowerAt(x,z);q++){x-=fx*6;z-=fz*6}P.mines.push([x,z,now]);while(P.mines.length>3)P.mines.shift();mnSeq=(mnSeq+1)%1000;SND.play('mine');say('Mine lobbed')}
  else if(id===5){puSeq=(puSeq+1)%1000;pux=P.p.x;puz=P.p.z;pulseHit(pux,puz,P)}
+ else if(id===6){lzSeq=(lzSeq+1)%1000;lzx=P.p.x;lzz=P.p.z;lza=P.a;laserFire(lzx,lzz,lza,P)}
+ else if(id===7){wiSeq=(wiSeq+1)%1000;clearTrail(P);wipeFx(P.p,0x9dff7a);SND.play('wipe');say('Trail wiped')}
+ else if(id===8){szx=P.p.x;szz=P.p.z;szT=now+SZT;SND.play('zone');say('Slow Zone down for '+SZT+' seconds')}
+ else if(id===9){dcSeq=(dcSeq+1)%1000;dcx=P.p.x;dcz=P.p.z;dca=P.a+(Math.random()<.5?1:-1)*Math.PI/2;dcv=P.v;decoyStart('me',P.col,dcx,dcz,dca,dcv);SND.play('decoy');say('Decoy sent')}
  hudI=''}
-function pulseHit(x,z,from){shock({x,z},0x5cf2ff,PULR*.95);shock({x,z},0xffffff,PULR*.6);if(Math.hypot(P.p.x-x,P.p.z-z)<260)SND.play('pulse',{v:from===P?1:.7});
+function pulseHit(x,z,from){shock({x,z},0x5cf2ff,PULR*.95);shock({x,z},0xffffff,PULR*.6);shock({x,z},0xff4d6d,PULK);if(Math.hypot(P.p.x-x,P.p.z-z)<260)SND.play('pulse',{v:from===P?1:.7});
  if(from!==P&&run&&!duel&&P.alive&&Math.hypot(P.p.x-x,P.p.z-z)<PULR){
   if(shield){shield=false;invT=Math.max(invT,now+.8);say('Shield blocked a Pulse');SND.play('shield');shock(P.p,0x9fe9ff,26)}
+  else if(Math.hypot(P.p.x-x,P.p.z-z)<PULK&&now>=invT)kill(P,from);
   else{P.stun=now+2;P.e=Math.max(0,P.e-.5);say('Pulse! You are slowed'+(from&&from.nm?' by '+from.nm:''));const f=$('flash');if(f){f.style.setProperty('--fc','#5cf2ff');f.className='';void f.offsetWidth;f.className='show'}}}
- if(isHost&&!duel)for(const a of AIs)if(!a.off&&a.alive&&a!==from&&Math.hypot(a.p.x-x,a.p.z-z)<PULR)a.stun=now+2}
+ if(isHost&&!duel)for(const a of AIs)if(!a.off&&a.alive&&a!==from){const d=Math.hypot(a.p.x-x,a.p.z-z);if(d<PULK&&now>=(a.inv||0)){if(a.sh){a.sh=false;a.inv=now+.8}else{kill(a,from);continue}}if(d<PULR)a.stun=now+2}}
 function mineBoom(x,z){const R_=Math.random;if(SET.fx)for(let i=0;i<34;i++){const a=R_()*6.283,s=5+R_()*14;fxp(x,1,z,Math.cos(a)*s,5+R_()*10,Math.sin(a)*s,.7,1.1,.2,0xffe27a,0xff2a2a,18,.8)}
  shock({x,z},0xff4d6d,16);if(Math.hypot(P.p.x-x,P.p.z-z)<200)SND.play('derez',{v:.4})}
 function mineMk(c){const G=new T.Group(),am=(col,op)=>new T.MeshBasicMaterial({color:col,transparent:true,opacity:op,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide});
@@ -1258,22 +1272,66 @@ function itemStep(dt){if(duel||!run||tnOn())return;const px=P.p.x,pz=P.p.z;
   for(const c of remotes.values()){if(!c.mines||!c.mines.length||now<invT)continue;
    for(const m of c.mines)if((jmp?(m[0]-px)**2+(m[1]-pz)**2:segD2(m[0],m[1],bxPx,bxPz,px,pz))<MINER*MINER){if(shield){shield=false;invT=Math.max(invT,now+.8);say('Shield blocked a mine');SND.play('shield');shock(P.p,0x9fe9ff,26)}else kill(P,c);break}
    if(!P.alive)break}}
+ if(P.alive){let zin=0;for(const c of remotes.values()){const Z=c.zone;if(Z&&(px-Z[0])**2+(pz-Z[1])**2<SZR*SZR){zin=1;break}}
+  if(zin){P.stun=Math.max(P.stun||0,now+.25);if(!inZ){inZ=1;say('Slow Zone!')}}else inZ=0}
+ if(isHost){const zs=[];if(now<szT)zs.push([szx,szz]);for(const c of remotes.values())if(c.zone)zs.push(c.zone);
+  if(zs.length)for(const a of AIs)if(!a.off&&a.alive)for(const Z of zs)if((a.p.x-Z[0])**2+(a.p.z-Z[1])**2<SZR*SZR){a.stun=Math.max(a.stun||0,now+.25);break}}
  bxPx=px;bxPz=pz;
  for(let i=P.mines.length-1;i>=0;i--){const m=P.mines[i];let boom=now-m[2]>MINEL?-1:0;
   if(!boom)for(const c of remotes.values()){const n=c.net;if(!n)continue;const d=(n.x-m[0])**2+(n.z-m[1])**2;
    if(c.alive?d<(MINER+.5)**2:now-(c.dT||-9)<1.5&&d<(MINER+4)**2){boom=1;break}}
   if(!boom&&isHost)for(const a of AIs)if(!a.off&&a.alive&&(a.p.x-m[0])**2+(a.p.z-m[1])**2<MINER*MINER){boom=1;if(now>=(a.inv||0)){if(a.sh){a.sh=false;a.inv=now+.8}else kill(a,P)}break}
   if(boom){if(boom>0)mineBoom(m[0],m[1]);P.mines.splice(i,1);mnSeq=(mnSeq+1)%1000}}}
-function itemReset(){itm=0;itmPend=0;itmRoll=0;turboT=0;phaseT=0;P.stun=0;if(P.mines.length){P.mines.length=0;mnSeq=(mnSeq+1)%1000}for(const b of BX){b.gone=false;b.t0=-9}hudI=''}
-function itemOut(){const mn=[mnSeq];for(const m of P.mines)mn.push(Math.round(m[0]*10)/10,Math.round(m[1]*10)/10);return{ib:[bxSeq,bxId],mn,pu:[puSeq,Math.round(pux),Math.round(puz)],ph:now<phaseT?1:0}}
+/* ===== 2.12 items: Laser, Trail Wipe, Slow Zone, Decoy. Like the others they travel in the owner's presence (lz, wi, sz, dc) and every rider decides for itself whether it was hit. ===== */
+const LZG=new T.BoxGeometry(1,1,1),LZB=[],DCY=new Map();
+function lzFx(x,z,a,len){const fx=Math.sin(a),fz=Math.cos(a),bm=(c,o)=>new T.MeshBasicMaterial({color:c,transparent:true,opacity:o,blending:T.AdditiveBlending,depthWrite:false}),
+ m=new T.Mesh(LZG,bm(0xff3df2,.9)),m2=new T.Mesh(LZG,bm(0xffffff,.95));
+ m.scale.set(LZW*.8,1.6,len);m2.scale.set(.5,.5,len);for(const q of[m,m2]){q.rotation.y=a;q.position.set(x+fx*len/2,1.3,z+fz*len/2);q.frustumCulled=false;S.add(q)}LZB.push({m,m2,t0:now})}
+function lzTick(){for(let i=LZB.length-1;i>=0;i--){const b=LZB[i],age=now-b.t0;if(age>.45||age<0){S.remove(b.m,b.m2);b.m.material.dispose();b.m2.material.dispose();LZB.splice(i,1);continue}
+  const k=1-age/.45;b.m.material.opacity=.9*k;b.m2.material.opacity=.95*k;b.m.scale.x=LZW*.8*(.4+.6*k)}}
+/* the beam hits the first rider on the line, as seen on this screen; only the rider (or the host, for a bot) acts on it */
+function laserFire(x,z,a,from){const fx=Math.sin(a),fz=Math.cos(a);let best=null;
+ if(!duel&&!tnOn())for(const c of C){if(c===from||!c.alive||c.off||!c.g.visible)continue;const dx=c.p.x-x,dz=c.p.z-z,t=dx*fx+dz*fz,l=Math.abs(dx*fz-dz*fx);if(t>1&&t<LZL&&l<LZW&&(!best||t<best.t))best={c,t}}
+ lzFx(x,z,a,best?best.t:LZL);if(Math.hypot(P.p.x-x,P.p.z-z)<300)SND.play('laser',{v:from===P?1:.7});
+ if(!best||!run)return;const c=best.c;
+ if(c===P){if(from!==P&&P.alive&&now>=invT){if(shield){shield=false;invT=Math.max(invT,now+.8);say('Shield blocked a Laser');SND.play('shield');shock(P.p,0x9fe9ff,26)}else kill(P,from)}}
+ else if(c.kind==='ai'&&isHost&&now>=(c.inv||0)){if(c.sh){c.sh=false;c.inv=now+.8}else kill(c,from)}}
+function wipeFx(p,col){shock({x:p.x,z:p.z},col,20);shock({x:p.x,z:p.z},0xffffff,11)}
+/* Slow Zone: a patch on the grid. The owner's own bike is not slowed by it. */
+function zoneMk(){const G=new T.Group(),am=(col,op,map)=>new T.MeshBasicMaterial({color:col,map:map||null,transparent:true,opacity:op,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide});
+ const d=new T.Mesh(GLG,am(0x4da3ff,.3,glTex())),r=new T.Mesh(new T.RingGeometry(SZR-1.2,SZR,56),am(0x7fc2ff,.8)),r2=new T.Mesh(new T.RingGeometry(SZR*.55-.7,SZR*.55,48),am(0x4da3ff,.5));
+ for(const m of[d,r,r2])m.rotation.x=-Math.PI/2;d.position.y=.2;d.scale.setScalar(SZR*2.2);r.position.y=.25;r2.position.y=.25;G.add(d,r,r2);G.userData={d,r,r2};G.frustumCulled=false;return G}
+function zoneFree(c){if(c.zg){S.remove(c.zg);c.zg.traverse(n=>{if(n.geometry&&n.geometry!==GLG)n.geometry.dispose();if(n.material)n.material.dispose()});c.zg=null}}
+function zoneOf(c){return c===P?(now<szT?[szx,szz]:null):(c.kind==='remote'?c.zone:null)}
+function zoneSync(c,t){const Z=zoneOf(c);if(!Z||!run||duel||tnOn()){if(c.zg)c.zg.visible=false;return}
+ if(!c.zg){c.zg=zoneMk();S.add(c.zg)}const G=c.zg,u=G.userData;G.position.set(Z[0],0,Z[1]);G.visible=Math.hypot(Z[0]-cam.position.x,Z[1]-cam.position.z)<420;
+ if(G.visible){u.r2.rotation.z=t*.9;u.d.material.opacity=.26+.1*Math.sin(t*3);u.r.material.opacity=.65+.2*Math.sin(t*4)}}
+/* Decoy: a copy of the owner's bike that rides straight off at the owner's speed and pops after a few seconds. Every screen works out its place from the start, and it is harmless. */
+function decoyMk(col){const g=new T.Group(),inner=new T.Group();g.add(inner);
+ const m=new T.MeshBasicMaterial({color:0x050b12}),l=new T.MeshBasicMaterial({color:col});
+ const body=new T.Mesh(new T.BoxGeometry(.5,.45,2.4),m);body.position.y=.8;inner.add(body);
+ const e=new T.LineSegments(new T.EdgesGeometry(body.geometry),new T.LineBasicMaterial({color:col}));e.position.copy(body.position);inner.add(e);
+ for(const z of[-.9,.9]){const w=new T.Mesh(new T.TorusGeometry(.6,.1,8,24),l);w.rotation.y=Math.PI/2;w.position.set(0,.7,z);inner.add(w)}return g}
+function decoyDrop(key,pop){const d=DCY.get(key);if(!d)return;if(pop)shock({x:d.g.position.x,z:d.g.position.z},d.col,14);S.remove(d.g,d.tr);d.g.traverse(n=>{if(n.geometry)n.geometry.dispose();if(n.material)n.material.dispose()});d.tr.material.dispose();DCY.delete(key)}
+function decoyStart(key,col,x,z,a,v){decoyDrop(key);const g=decoyMk(col),tr=new T.Mesh(LZG,new T.MeshBasicMaterial({color:col,transparent:true,opacity:.6,side:T.DoubleSide,blending:T.AdditiveBlending,depthWrite:false}));
+ g.frustumCulled=false;tr.frustumCulled=false;g.position.set(x,0,z);g.rotation.y=a;tr.scale.set(.3,2.2,.01);tr.rotation.y=a;tr.position.set(x,1.1,z);S.add(g,tr);DCY.set(key,{g,tr,x0:x,z0:z,a,v:Math.max(30,Math.min(130,+v||74)),t0:now,col})}
+function decoyTick(){for(const [k,d] of DCY){const age=now-d.t0,fx=Math.sin(d.a),fz=Math.cos(d.a),m=HALF-6,L=d.v*Math.max(0,age),x=d.x0+fx*L,z=d.z0+fz*L;
+  if(age>=DCT||Math.abs(x)>m||Math.abs(z)>m||!run||duel){decoyDrop(k,run&&!duel);continue}
+  d.g.position.set(x,0,z);d.tr.scale.z=Math.max(.01,L);d.tr.position.set(d.x0+fx*L/2,1.1,d.z0+fz*L/2)}}
+function itemReset(){szT=0;for(const k of[...DCY.keys()])decoyDrop(k);itm=0;itmPend=0;itmRoll=0;turboT=0;phaseT=0;P.stun=0;if(P.mines.length){P.mines.length=0;mnSeq=(mnSeq+1)%1000}for(const b of BX){b.gone=false;b.t0=-9}hudI=''}
+function itemOut(){const mn=[mnSeq];for(const m of P.mines)mn.push(Math.round(m[0]*10)/10,Math.round(m[1]*10)/10);return{ib:[bxSeq,bxId],mn,pu:[puSeq,Math.round(pux),Math.round(puz)],ph:now<phaseT?1:0,lz:[lzSeq,Math.round(lzx*10)/10,Math.round(lzz*10)/10,Math.round(lza*1000)/1000],wi:wiSeq,sz:now<szT?[Math.round(szx),Math.round(szz)]:0,dc:[dcSeq,Math.round(dcx*10)/10,Math.round(dcz*10)/10,Math.round(dca*1000)/1000,Math.round(dcv)]}}
 function itemNet(c,pp){const ib=pp.ib;if(Array.isArray(ib)&&ib.length>=2){const sq=+ib[0]|0;if(c.ibs===undefined)c.ibs=sq;else if(sq!==c.ibs){c.ibs=sq;bxRemote(+ib[1]|0)}}
  const mn=pp.mn;if(Array.isArray(mn)&&mn.length%2===1&&mn.length<=7){const L=[];for(let i=1;i+1<mn.length;i+=2){const x=+mn[i],z=+mn[i+1];if(Number.isFinite(x)&&Number.isFinite(z))L.push([x,z])}c.mines=L}else c.mines=[];
  const pu=pp.pu;if(Array.isArray(pu)&&pu.length>=3){const sq=+pu[0]|0;if(c.pus===undefined)c.pus=sq;else if(sq!==c.pus){c.pus=sq;pulseHit(+pu[1]||0,+pu[2]||0,c)}}
- c.ph=pp.ph?1:0}
+ c.ph=pp.ph?1:0;
+ const lz=pp.lz;if(Array.isArray(lz)&&lz.length>=4){const sq=+lz[0]|0;if(c.lzs===undefined)c.lzs=sq;else if(sq!==c.lzs){c.lzs=sq;laserFire(+lz[1]||0,+lz[2]||0,+lz[3]||0,c)}}
+ if(pp.wi!==undefined){const sq=+pp.wi|0;if(c.wis===undefined)c.wis=sq;else if(sq!==c.wis){c.wis=sq;clearTrail(c);c.wp.length=0;wipeFx(c.p,0x9dff7a)}}
+ const sz=pp.sz;c.zone=Array.isArray(sz)&&sz.length>=2&&Number.isFinite(+sz[0])&&Number.isFinite(+sz[1])?[+sz[0],+sz[1]]:null;
+ const dc=pp.dc;if(Array.isArray(dc)&&dc.length>=5){const sq=+dc[0]|0;if(c.dcs===undefined)c.dcs=sq;else if(sq!==c.dcs){c.dcs=sq;decoyStart(c.peer,c.col,+dc[1]||0,+dc[2]||0,+dc[3]||0,+dc[4]||74)}}}
 /* the item slot on the screen */
 function itmUi(){const e=$('itm');if(!e)return;const rolling=now<itmRoll,show=run&&P.alive&&!duel&&!paused&&!tnOn()&&(itm>0||itmPend>0||rolling);
  if(!show){if(e.style.display!=='none'){e.style.display='none';hudI=''}return}
- const id=rolling||itmPend?1+(((now*12)|0)%5):itm,key=(rolling?'r':'h')+id;if(key===hudI&&e.style.display==='flex')return;hudI=key;
+ const id=rolling||itmPend?1+(((now*12)|0)%(ITM.length-1)):itm,key=(rolling?'r':'h')+id;if(key===hudI&&e.style.display==='flex')return;hudI=key;
  e.style.display='flex';e.classList.toggle('roll',rolling||!!itmPend);e.style.setProperty('--ic','#'+ITM[id][1].toString(16).padStart(6,'0'));
  $('itmi').innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ITI[id]+'</svg>';
  $('itmn').textContent=rolling||itmPend?'...':ITM[id][0].toUpperCase();const k=KB.IT.find(Boolean);$('itmk').textContent=rolling||itmPend?'':IS_MOBILE?'TAP':k?kLabel(k):'';
@@ -1311,8 +1369,8 @@ function streakFx(t){const on=run&&!paused&&P.alive&&SET.fx,sb=on&&shield&&!(shi
  if(on&&st>=5&&t-emT>(st>=12?.03:st>=8?.04:.06)){emT=t;ember(P.p,P.a,stkK(st))}
  for(const c of C)if(c.kind==='remote')rstk(c,t)}
 function fxTick(ts){const t=ts/1000,dt=Math.min(.1,Math.max(0,t-(fxPrev||t)));fxPrev=t;fxT=t;streakFx(t);const upd=t-fxLast>.08;if(upd)fxLast=t;
- for(const c of C){if(c.aura&&c.g.visible)auraTick(c,t);if(upd&&c.sty>=2&&c.pts.length>1)trailFill(c);arcTick(c,t);glowTick(c,t,dt);phTick(c,t);mineSync(c,t)}
- bxTick(t);
+ for(const c of C){if(c.aura&&c.g.visible)auraTick(c,t);if(upd&&c.sty>=2&&c.pts.length>1)trailFill(c);arcTick(c,t);glowTick(c,t,dt);phTick(c,t);mineSync(c,t);zoneSync(c,t)}
+ bxTick(t);lzTick();decoyTick();
  if(fxPts&&fxAct>0){fxAct-=dt;fxPts.material.uniforms.sc.value=R.domElement.height/(2*Math.tan(cam.fov*Math.PI/360));fxStep(dt);if(fxAct<=0)fxPts.visible=false}}
 /* colors: a rider color you have not unlocked yet cannot be picked */
 function setCol(c,quiet){myCol=c;sv('gr-col',c);recolor(P,c);syncProf();if(!quiet)gDirty=true;if(LIVE){const q=PRO.p[PRO.cur];if(q)q.c=c}try{if(lob.r)lob.r.presence({col:myCol}).catch(()=>{})}catch(e){}}
@@ -1544,6 +1602,12 @@ function applyPing(){document.body.classList.toggle('nopng',!SET.png)}
 /* ===== version box ===== */
 function verText(){const b=window.GR_BUILD?String(window.GR_BUILD).slice(0,7):'';return'v'+VER+(b?' · '+b:(LIVE?'':' · Claude'))}
 const CHANGES=[
+ ['2.12.0','Four new items and a deadly Pulse',[
+  'Pulse now derezzes every rider within 30 units of you, on top of slowing everyone within 75. A Shield soaks it up, Phase protects you from the derez, and you get the kill.',
+  'Laser: a beam straight ahead that derezzes the first rider it touches within 130 units. A Shield blocks it.',
+  'Trail Wipe erases your own light wall, so you can get out of a box-in. Slow Zone drops a patch that slows every other rider who crosses it for 8 seconds, and it does not slow you.',
+  'Decoy sends a fake copy of your bike riding off to the side for 5 seconds, with a harmless glowing trail, to throw off riders who are chasing you. All four come from the same item boxes. Lasers and Zones work on bots only in games you host.',
+  'The speedometer now reads in miles per hour (mph) instead of km/h.']],
  ['2.11.1','Fairer cut-offs',[
   'Other riders\' bikes and walls reach your screen sooner. They now catch up with the network twice as fast (a glide of about 0.03 s, it was 0.07 s), so a rider you cut in front of is drawn closer to where he really is and his wall appears for him about 55 ms earlier. Fewer cut-offs look like a hit and then let the rider live.']],
  ['2.11.0','Less lag, more accurate turns',[
@@ -2327,7 +2391,7 @@ function loop(t){requestAnimationFrame(loop);
    c.inner.visible=!(now<(c===P?invT:(c.inv||0)))||(c===P&&now<phaseT)||((now*14)|0)%2===0}
   chunks();itemStep(dt);
   if(P.alive&&!duel){lifeT+=dt;if(lifeT>gBest){gBest=lifeT;gDirty=true}xpTick(dt);misAdd('life',lifeT,true)}
-  const sp2=Math.round(P.alive?P.v*3.6:0);if(sp2!==hudSp){hudSp=sp2;$('s').textContent=sp2}
+  const sp2=Math.round(P.alive?P.v*2.23694:0);if(sp2!==hudSp){hudSp=sp2;$('s').textContent=sp2}
   const sl2=P.alive?Math.round((P.slip||0)*(bo?SLBB:SLB)*100):0;if(sl2!==hudSl){hudSl=sl2;const e=$('slip');e.textContent=sl2>=3?(innerWidth<420?'SLIP +':'SLIPSTREAM +')+sl2+'%':'';e.style.opacity=sl2>=3?1:0}
   const be2=Math.round(P.e*200)/2;if(be2!==hudBe){hudBe=be2;$('be').style.width=be2+'%'}
   if(SET.mm&&now-mmLast>=mmIv){mmLast=now;drawMM()}

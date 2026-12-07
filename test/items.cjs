@@ -42,18 +42,18 @@ async function mk(browser,peer,by,name,opts,solo){
  ok(L.inArena&&L.noTower&&L.centre,'every box is inside the arena, clear of towers and away from the start',L);
  ok(L.minD>=6,'boxes never overlap each other (closest pair '+L.minD+')',L.minD);
  ok(L.small2[0]===24&&L.small2[1],'a smaller arena lays the boxes out again inside it',L.small2);ok(L.back,'and going back gives the same spots (no randomness)');
- ok(L.itm[1]==='Turbo,Shield,Phase,Mine,Pulse'&&L.ic===6,'five items, each with an icon',L.itm);
+ ok(L.itm[1]==='Turbo,Shield,Phase,Mine,Pulse,Laser,Trail Wipe,Slow Zone,Decoy'&&L.ic===10,'nine items, each with an icon',L.itm);
  const S2=await mk(browser,'pS2','uS2','Dae2',{viewport:{width:640,height:360}},true);await S2.page.click('#go');await S2.page.waitForTimeout(700);
  const a2=await S2.page.evaluate(()=>JSON.stringify(BX.map(b=>[Math.round(b.x*100)/100,Math.round(b.z*100)/100])));ok(a2===L.a,'a second page lays them out in exactly the same spots');await S2.ctx.close();
  /* ---------- item roll weights ---------- */
  const W=await S.page.evaluate(()=>{const o={};const real=rows;
   const fake=n=>{rows=()=>Array.from({length:n},(_,i)=>({me:i===FAKE,nm:'r'+i}))};
-  const run_=(n,pos)=>{FAKE=pos;fake(n);const c=[0,0,0,0,0,0];for(let i=0;i<6000;i++)c[itemPick()]++;return c.map(x=>Math.round(x/60))};
+  const run_=(n,pos)=>{FAKE=pos;fake(n);const c=Array(ITM.length).fill(0);for(let i=0;i<6000;i++)c[itemPick()]++;return c.map(x=>Math.round(x/60))};
   window.FAKE=0;o.lead=run_(8,0);o.last=run_(8,7);o.mid=run_(8,3);o.alone=run_(1,0);rows=real;return o});
  console.log(JSON.stringify(W));
  ok(W.lead.slice(1).every(x=>x>0)&&W.last.slice(1).every(x=>x>0),'every item can come up for everyone',W);
- ok(W.lead[5]<W.last[5]-15&&W.lead[2]>W.last[2]+8&&W.lead[4]>W.last[4]+10&&W.last[3]>W.lead[3]+5,'the leader gets more Shield and Mine, the last rider more Phase and Pulse',[W.lead,W.last]);
- ok(W.last[5]>=20&&W.lead[5]<=8,'last place: Pulse about a fifth of rolls; leader under 8 percent',[W.lead[5],W.last[5]]);
+ ok(W.lead[5]<W.last[5]-8&&W.lead[2]>W.last[2]+4&&W.lead[4]>W.last[4]+8&&W.last[3]>W.lead[3]+3&&W.last[6]>W.lead[6]+4,'the leader gets more Shield and Mine, the last rider more Phase, Pulse and Laser',[W.lead,W.last]);
+ ok(W.last[5]>=11&&W.lead[5]<=8,'last place: Pulse about one roll in seven; leader under 8 percent',[W.lead[5],W.last[5]]);
  ok(W.alone.slice(1).every(x=>x>0)&&Math.abs(W.mid[5]-W.alone[5])<=6,'alone or mid-table is somewhere in between',[W.mid,W.alone]);
  /* ---------- pickup ---------- */
  const K=await S.page.evaluate(()=>{const o={};run=true;paused=false;duel=false;spawn(P,true);P.g.visible=true;P.alive=true;itemReset();
@@ -83,7 +83,7 @@ async function mk(browser,peer,by,name,opts,solo){
  ok(K.near[0]===false&&K.near[1]===0,'a rider 9 units away does not take a box',K.near);
  ok(K.hit[0]&&K.hit[1]&&K.hit[2]&&K.hit[3]===3,'riding through a box in one frame takes it, counts it and says which one',K.hit);
  ok(K.rollWait===0,'the item is not there until the roll ends',K.rollWait);ok(K.noSecond,'no second box while rolling');
- ok(K.got[0]&&K.got[1]===0&&K.item>=1&&K.item<=5,'after the roll you hold an item',K.got);ok(K.holding,'holding an item, boxes are ignored');
+ ok(K.got[0]&&K.got[1]===0&&K.item>=1&&K.item<=9,'after the roll you hold an item',K.got);ok(K.holding,'holding an item, boxes are ignored');
  ok(K.resp[0]===false&&K.resp[1],'a box comes back after its time, with a pop-in',K.resp);
  ok(K.drawn&&K.goneHidden,'a box is drawn near you and not drawn while taken',K);ok(K.duelHidden&&K.menuHidden,'no boxes in duels or on the menu',K);
  ok(K.jump===true&&K.jump2===true,'after a long jump only the spot you land on counts',K);ok(K.dead,'a derezzed rider takes nothing');

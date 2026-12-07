@@ -136,6 +136,26 @@ console.log('arena', room);
   const iw = iv && iv.u[0][1];
   ok(iw && iw.mn === 0 && iw.ib === 0 && iw.pu === 0, 'more than three mines, and non-lists, become zero', iw);
 
+  /* new items (2.12): Laser, Trail Wipe, Slow Zone and Decoy travel with presence and are clamped */
+  await sleep(120);
+  b.msgs.length = 0;
+  a.send({ t: 'p', d: { me: [1, 2, 0, 70, 1, 0, 0], lz: [5, 10.5, -20, 1.57], wi: 9, sz: [30, -40], dc: [6, 1, 2, 3, 74] } });
+  const j1 = await b.wait((m) => m.t === 'u');
+  const j2 = j1 && j1.u[0][1];
+  ok(j2 && JSON.stringify(j2.lz) === '[5,10.5,-20,1.57]' && j2.wi === 9 && JSON.stringify(j2.sz) === '[30,-40]' && JSON.stringify(j2.dc) === '[6,1,2,3,74]', 'Laser, Trail Wipe, Slow Zone and Decoy reach the other rider', j2);
+  await sleep(120);
+  b.msgs.length = 0;
+  a.send({ t: 'p', d: { me: [1, 2, 0, 70, 1, 0, 0], lz: [5000, 1e9, -1e9, 99], wi: -3, sz: [1e9, 1e9], dc: [-1, 1e9, -1e9, -99, 5000] } });
+  const j3 = await b.wait((m) => m.t === 'u');
+  const j4 = j3 && j3.u[0][1];
+  ok(j4 && JSON.stringify(j4.lz) === '[999,1500,-1500,10]' && j4.wi === 0 && JSON.stringify(j4.sz) === '[1500,1500]' && JSON.stringify(j4.dc) === '[0,1500,-1500,-10,200]', 'the new item values are clamped', j4);
+  await sleep(120);
+  b.msgs.length = 0;
+  a.send({ t: 'p', d: { me: [1, 2, 0, 70, 1, 0, 0], lz: [1, 2], sz: 'x', dc: { a: 1 } } });
+  const j5 = await b.wait((m) => m.t === 'u');
+  const j6 = j5 && j5.u[0][1];
+  ok(j6 && j6.lz === 0 && j6.sz === 0 && j6.dc === 0, 'lists of the wrong length become zero', j6);
+
   /* tournament (2.9): the host's stage, riders, results, champion and prize travel with presence and are cleaned */
   await sleep(120);
   b.msgs.length = 0;
