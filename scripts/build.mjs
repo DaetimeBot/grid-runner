@@ -27,13 +27,13 @@ const pwaJs = rd('client/pwa.js');
 const buildJs = "window.GR_BUILD='__BUILD__';"; /* the page shows this next to its version number; filled in below once the build id is known */
 const inline = [buildJs, filterJs, shimJs, voiceJs, pwaJs].map((s) => s.replace(/<\/script/gi, '<\\/script')).join('\n');
 
-const head = `<meta name="description" content="Neon light-wall arena. Ride the grid, trap rivals behind your wall, derez them. Free, no sign-in.">
+const head = `<meta name="description" content="Neon light-wall arena. Ride the grid, trap rivals behind your wall, derez them. Free to play.">
 <meta name="theme-color" content="#02060d">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Grid Runner">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta property="og:title" content="Grid Runner"><meta property="og:description" content="Neon light-wall arena. Free, no sign-in.">
+<meta property="og:title" content="Grid Runner"><meta property="og:description" content="Neon light-wall arena. Free to play.">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" href="/icon.svg"><link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">

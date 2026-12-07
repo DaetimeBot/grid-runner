@@ -1,6 +1,6 @@
 # Grid Runner, live site
 
-Grid Runner as its own website: anyone with the link can play, no sign-in. It runs on one free Cloudflare Worker that does two jobs: it hands out the game files, and it relays live multiplayer between riders.
+Grid Runner as its own website: anyone with the link can play. A rider picks a name and a password (an account, version 2.15). It runs on one free Cloudflare Worker that does two jobs: it hands out the game files, and it relays live multiplayer between riders.
 
 - Public arenas: everyone who opens the site rides together (10 per arena, extra riders move to a new arena automatically).
 - Private matches: a 5-letter code or a link like `https://your-site/?m=K7M2Q`.
@@ -8,7 +8,7 @@ Grid Runner as its own website: anyone with the link can play, no sign-in. It ru
 - Connection dot on the title screen and pause menu: green Online, yellow Connecting/Reconnecting, red Offline. It reconnects by itself.
 - Voice chat ("Open Mic"): proximity voice on computers and phones. Off until a rider turns it on in Settings, where they also pick their microphone. See "Voice chat" below.
 - Safety: rider cap, per-address cap, flood limits, name and chat filter, and a per-rider Mute (Tab leaderboard or pause menu) that silences chat and voice.
-- Global leaderboard (kills, and longest ride) kept by the Worker, no sign-in. Scores are on the honor system, with sanity limits. See "Global leaderboard" below.
+- Global leaderboard (kills, and longest ride) kept by the Worker. Scores are on the honor system, with sanity limits. See "Global leaderboard" below.
 - Join banner ("Pete joined the arena") for everyone riding, and the host can add or remove AI riders from the Menu while the game runs.
 - Name tags float over every other rider. Real riders show their name with an arrow in their own color; AI riders show a dim "(AI)" tag when close. A Settings switch turns them off.
 - Every derez refills 40% of the boost bar (the bar flashes gold).
@@ -94,6 +94,7 @@ Cloudflare dashboard, your Worker, **Settings**, **Variables and Secrets**, **Ad
 | `TURN_KEY_API_TOKEN` | (none) | Optional, voice only. Add it as a **Secret**, not Text. |
 | `DISCORD_WEBHOOK` | (none) | Optional. Add as a **Secret**: a Discord webhook link. Turns on the Discord feed (see "Discord feed" below). |
 | `DISCORD_LIVE`, `DISCORD_STATUS`, `DISCORD_STREAKS`, `DISCORD_RELEASES`, `DISCORD_WEEKLY` | 1 | Set one to `0` to turn off that kind of Discord post. |
+| `ACCT_OFF` | (none) | Set to `1` to switch accounts off. The game then skips every account screen and the leaderboard stops checking names (a switch for emergencies; nothing is deleted). |
 | `ALLOWED_ORIGINS` | (none) | Only needed if the game page is served from a different address than the relay. Comma separated, like `https://play.example.com`. |
 
 The word lists for the name and chat filter are at the top of `src/filter.js`. Edit, commit, done. It is a sensible baseline, not a guarantee: no word filter catches everything, which is why every rider also has Mute.
@@ -163,7 +164,7 @@ What it does not do: scores and kills are trusted from each player's own game, s
 Open it from the title screen (**Global leaderboard**) or the top-left button while riding. It lists the top riders by career derezzes and by longest single ride.
 
 - **How it is stored:** one row per browser *and rider name* in a small database inside a second Durable Object (`Board`, in `src/board.js`). Your first deploy after this update runs the extra migration by itself. Nothing to set up.
-- **No sign-in:** each browser keeps a private random key (`gr-lbk` in its storage). The public row id is a hash of it, so nobody can write someone else's row, and the key is never shown to anyone. Each rider name on a device has its own key (kept with its kills and longest ride in `gr-pro`); the name the browser used before names were added keeps the original `gr-lbk` key and row. Clearing the browser's site data starts new rows; the old ones stay on the board.
+- **The private key:** each browser keeps a private random key (`gr-lbk` in its storage). The public row id is a hash of it, so nobody can write someone else's row, and the key is never shown to anyone. Each rider name on a device has its own key (kept with its kills and longest ride in `gr-pro`); the name the browser used before names were added keeps the original `gr-lbk` key and row. Clearing the browser's site data starts new rows; the old ones stay on the board.
 - **Honor system, with limits:** kills and longest ride only go up, and only as fast as a person could plausibly add them; a new row can bring at most 3,000 career kills and a 30-minute ride; a browser can write at most once every 8 seconds and a network address 30 times a minute; names go through the same filter as chat. Somebody determined can still drip-feed numbers. To clear a row or reset the board, open the Durable Object storage in the Cloudflare dashboard, or ask for a reset script.
 - **Cost:** a page load reads the board once, opening the board panel reads it again, and a rider's score is sent at most every 20 seconds while they are scoring. The list is cached for 15 seconds. This is small next to the live arenas.
 - **Tuning:** the numbers are constants at the top of `src/board.js`. `LB_MIN_MS` and `LB_CACHE_MS` can be set as Worker variables (the tests use short ones).
@@ -352,6 +353,26 @@ How it works (all in `game/grid-runner.html`, search for "credits (2.14)"):
 - Because balances live on the rider's own device, a modified client could give itself credits. They have no cash value and cannot be moved to another rider, so that only affects that rider's own screen. Do not use credits for anything that has real value.
 - **Tests:** `node test/credits.cjs` (pledging rules, the host's snapshot, counted and uncounted pledges, payout, refunds, leaving, cashing in, saved data), the pool lines in `node test/tournament.cjs` (five riders pledge, lock at Start, Bob wins 200 and cashes the prize in), and the credit keys in `test/relay.mjs`.
 
+## Accounts: username and password (version 2.15)
+
+A rider name is now an account. Nobody else can use a name once it has a password, and nobody can take that rider's leaderboard row, friends or level.
+
+**What riders see.** A new rider gets a "Create your account" screen (a name and a password, typed twice) before the menu. A rider who already rides gets the same screen as an **URGENT** one: a red banner, their name filled in and locked, and "You cannot ride until this is done". It blocks the menu (everything behind it is `inert`), waits for the menu if a ride is on, and goes away for good once the password is set. A first-time visitor who has not ridden is not shown the URGENT version (the game gives them an automatic name like `Rider4821`, which does not need protecting). After creating an account the rider is shown their **recovery code** to save. Logging in on another device (name and password) brings back the same rider: the same leaderboard row, and the level and friends, which already follow the rider's private key.
+
+**Where it lives.** The Worker's `/acct` route (`src/acct.js`) and three small tables in the same Durable Object as the leaderboard (`acct`, `atry` in `src/board.js`). The game side is the "accounts" block in `game/grid-runner.html` (`acCheck`, `acSwitch`, `acRender`, `acAdopt`, `acLogout`, `acSection`) and `GR_ACCT` in `client/shim.js`.
+
+**How an account works.** An account is one name, a salted password hash, and the private key of the rider's leaderboard row. Logging in hands the key to the new device, so it is the same key, row and friend code as before. Nothing about how scores are written changed: the key was always the only secret the score route needed. The password is hashed in the Worker with PBKDF2-SHA256, 100,000 rounds (the most a Worker allows) and a random salt, and compared in constant time; an unknown name costs the same time as a wrong password, and both give the same answer.
+
+**Names.** A name counts as taken if it only differs by case, spaces, dots, dashes, underscores, accents, or the look-alike letters i, l and 1 (and o and 0): `Est x 99`, `EST X99` and `est_x_99` are one name. Names the game uses itself (`Rider`, `You`, `Claude`, `Admin` and a few more) cannot be claimed. The leaderboard also checks: a score under a name that belongs to another account is refused (409), and the game then asks that rider to pick another name. A name that is already on the leaderboard under somebody else's row cannot be claimed by a different rider; only the rider who owns that row can claim it. If two existing riders use names that fold to the same name, whichever claims it first keeps it and the other is asked to pick another name and keeps their level.
+
+**Guessing.** Five wrong passwords for one name from one network address lock that pair for ten minutes; 40 for one name in an hour, or 100 from one address in ten minutes (`ACCT_IP_FAILS`), lock more widely. A locked login answers 429 with how long to wait. Creating accounts is limited to 20 a day per address, and every account call to 90 a minute (`ACCT_NEW_DAY` and `ACCT_RPM` change those two). Passwords must be 8 to 64 characters and not the name or a common password.
+
+**Forgot the password.** There is no email on file. The recovery code (the existing `GRK1.` code under Progress, then "Back up this name") is the rider's private key, and it proves the name is theirs: "Forgot password?" takes the code and a new password. A device that still has the rider saved can reset without typing the code. Under Progress, "Account", a rider can change the password (needs the old one) and log out of this device. Changing the password does not sign out other devices, because the private key stays the same.
+
+**Limits.** Accounts protect the name, the leaderboard row and the saved rider. Lobby and match nicknames are still whatever the rider's device says (they are not checked against accounts), so someone could still show a look-alike nickname inside a private match. A rider who loses both the password and the recovery code cannot get the name back; there is nobody to ask. Money and credits are unchanged: they live on the device. `ACCT_OFF=1` switches the whole feature off if it ever has to be.
+
+- **Tests:** `node test/acct.mjs` (the server: names, passwords, lockouts, reset, leaderboard protection; 52 checks) and `node test/accounts.cjs` (the screens in a browser: new rider, URGENT, log in on a second device, name clashes, forgot password, change password, log out, switching names, phone size, accounts off; 58 checks). Both need a dev server with short limits and the account limits raised: `npx wrangler dev --port 8798 --var LB_MIN_MS:300 --var LB_CACHE_MS:0 --var ACCT_RPM:5000 --var ACCT_NEW_DAY:5000`. The other browser tests run against a server with `--var ACCT_OFF:1`, so the account screens do not cover them. `LIMITS=1 BASE=http://localhost:8797 node test/acct.mjs` checks the real limits against a server started without those variables.
+
 ## Double XP week and tournament XP (version 2.14.1)
 
 **Double XP week.** Every XP gain is doubled for early testers until the end of December 21 (Alaska time). The main menu shows a large glowing "DOUBLE XP WEEK" banner with a countdown, and the XP pop-ups say `(2x)`. The end is one line in `game/grid-runner.html`: `const DXP_END=Date.UTC(2026,11,22,9,0,0)` (a UTC time; 9:00 UTC is midnight in Alaska). Change that line to end it sooner or extend it; once the time has passed, the banner removes itself and XP goes back to normal, with no other change needed. It uses each rider's own device clock, so a rider who sets their clock back could keep the doubling; XP has no value outside the game, so this is not guarded. The banner is kept compact on short screens so that the Start button stays on screen (`test/xpweek.cjs` checks eight screen sizes).
@@ -396,6 +417,8 @@ Friends and XP tests need short limits too: start the site with `npx wrangler de
 Message tests (`test/dm.mjs`, which uses its own made-up network addresses) need: `npx wrangler dev --port 8799 --var HUB_GAP_MS:300 --var HUB_ONLINE_MS:4000 --var DM_GAP_MS:300 --var DM_UNREAD_MAX:5 --var DM_PER_MIN:12 --var DM_KEEP:8`, then `BASE=http://localhost:8799 node test/dm.mjs`.
 
 Discord feed tests (`test/discord.mjs`) start their own stand-in for Discord on port 8791: delete `.wrangler/state`, start the site with `npx wrangler dev --port 8799 --test-scheduled --var DISCORD_TEST_URL:http://localhost:8791/hook --var LB_MIN_MS:300 --var LB_CACHE_MS:0 --var STATUS_EDIT_MS:200 --var DISCORD_BOT_TOKEN:test-token --var DISCORD_API_TEST:http://localhost:8791`, then `BASE=http://localhost:8799 node test/discord.mjs`.
+
+Account tests need their own server (see "Accounts" above). The browser tests for everything else need accounts switched off: add `--var ACCT_OFF:1` to the dev server they use.
 
 Leaderboard tests need short limits: start the site with `npx wrangler dev --port 8799 --var LB_MIN_MS:300 --var LB_CACHE_MS:0`, then `BASE=http://localhost:8799 node test/board.mjs`.
 

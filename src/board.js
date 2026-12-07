@@ -32,6 +32,16 @@ export function cleanName(s) {
   return isBad(t) ? '' : t;
 }
 
+/* A name that looks the same is the same name: case, spaces, dots, dashes and underscores do not count, accents are dropped, and
+   the look-alike letters i, l and 1 (and o and 0) are treated as one. "Est x 99", "EST X99" and "est_x_99" are one name. */
+export function nameKey(s) {
+  const t = String(s || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[\s_.-]+/g, '');
+  return t.replace(/[il1]/g, 'l').replace(/[o0]/g, 'o');
+}
+/* names nobody may claim: they are what the game shows when there is no name, or whose voice the game uses */
+const RESERVED = new Set(['rider', 'you', 'guest', 'player', 'admin', 'administrator', 'moderator', 'mod', 'staff', 'host', 'system', 'server', 'bot', 'ai', 'claude', 'anthropic', 'gridrunner', 'grid'].map(nameKey));
+export const reserved = (u) => RESERVED.has(u);
+
 /* the public row id: the browser's private key, hashed. The browser computes the same value to find its own row. */
 export async function idOf(key) {
   const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('gr1:' + key));
@@ -91,9 +101,15 @@ export class Board extends DurableObject {
     this.sql.exec('CREATE TABLE IF NOT EXISTS lb (id TEXT PRIMARY KEY, kills INTEGER NOT NULL, life REAL NOT NULL, nm TEXT NOT NULL, c INTEGER NOT NULL, pf TEXT NOT NULL, t INTEGER NOT NULL)');
     this.sql.exec('CREATE TABLE IF NOT EXISTS snap (id TEXT PRIMARY KEY, kills INTEGER NOT NULL)'); /* kills at the last weekly post */
     this.sql.exec('CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT NOT NULL)');
+    /* accounts: one per name (u is the folded name). k is the private key of the rider's leaderboard row; logging in hands it to a new device.
+       ph is the salted password hash. (Level and friends already follow the key through the friends hub.) */
+    this.sql.exec('CREATE TABLE IF NOT EXISTS acct (u TEXT PRIMARY KEY, nm TEXT NOT NULL, id TEXT NOT NULL, k TEXT NOT NULL, ph TEXT NOT NULL, t INTEGER NOT NULL)');
+    this.sql.exec('CREATE INDEX IF NOT EXISTS acct_id ON acct (id)');
+    this.sql.exec('CREATE TABLE IF NOT EXISTS atry (k TEXT PRIMARY KEY, n INTEGER NOT NULL, t INTEGER NOT NULL)'); /* failed attempts, to slow guessing down */
     this.n = this.sql.exec('SELECT COUNT(*) AS n FROM lb').toArray()[0].n;
     this.ips = new Map();
     this.gap = envInt(env.LB_MIN_MS, GAP_MS);
+    this.ipFails = envInt(env.ACCT_IP_FAILS, 100); /* wrong passwords from one address in ten minutes, across all names (a school shares one address) */
   }
 
   /* the rows people see: top by kills and top by longest life */
@@ -120,6 +136,8 @@ export class Board extends DurableObject {
     if (this.ips.size > 500) for (const [k, x] of this.ips) if (t - x.t > 60000) this.ips.delete(k);
     if (b.n > IP_PER_MIN) return { ok: false, code: 429 };
 
+    const taken = this.sql.exec('SELECT id FROM acct WHERE u = ?', nameKey(v.nm)).toArray()[0];
+    if (taken && taken.id !== id) return { ok: false, code: 409 }; /* the name belongs to somebody else's account */
     const old = this.sql.exec('SELECT kills, life, t FROM lb WHERE id = ?', id).toArray()[0];
     if (old && t - old.t < this.gap) return { ok: false, code: 429 };
     let { kills, life } = v;
@@ -144,6 +162,65 @@ export class Board extends DurableObject {
       }
     }
     return { ok: true };
+  }
+
+
+  /* ---- accounts ---- */
+  acctGet(u) { return this.sql.exec('SELECT u, nm, id, k, ph FROM acct WHERE u = ?', u).toArray()[0] || null; }
+  acctById(id) { return this.sql.exec('SELECT u, nm, id, k, ph FROM acct WHERE id = ?', id).toArray()[0] || null; }
+
+  /* what a rider with the private row id `id` (or none) can do with a name:
+     free = nobody has it, mine = it is already their account, login = another account has it,
+     held = a leaderboard row of somebody else already uses it, so it is not free to claim */
+  nameState(u, id) {
+    const a = this.acctGet(u);
+    if (a) return { s: a.id === id ? 'mine' : 'login', nm: a.nm };
+    let mine = false, other = false;
+    for (const r of this.sql.exec('SELECT id, nm FROM lb').toArray()) {
+      if (nameKey(r.nm) !== u) continue;
+      if (r.id === id) mine = true; else other = true;
+    }
+    return { s: other && !mine ? 'held' : 'free', nm: '' };
+  }
+
+  acctCreate(u, nm, id, k, ph) {
+    const st = this.nameState(u, id).s;
+    if (st !== 'free') return { ok: false, code: 409, s: st };
+    if (this.sql.exec('SELECT 1 FROM acct WHERE id = ?', id).toArray().length) return { ok: false, code: 409, s: 'bound' };
+    this.sql.exec('INSERT INTO acct (u, nm, id, k, ph, t) VALUES (?, ?, ?, ?, ?, ?)', u, nm, id, k, ph, Date.now());
+    return { ok: true };
+  }
+
+  acctSetPw(u, ph) { this.sql.exec('UPDATE acct SET ph = ?, t = ? WHERE u = ?', ph, Date.now(), u); return { ok: true }; }
+
+  /* guessing: five wrong tries for one name from one address, 40 for one name in an hour, 100 from one address in ten minutes */
+  tryGate(u, ip) {
+    const t = Date.now();
+    for (const [k, lim, win] of [[u + '|' + ip, 5, 600000], [u, 40, 3600000], ['ip:' + ip, this.ipFails, 600000]]) {
+      const r = this.sql.exec('SELECT n, t FROM atry WHERE k = ?', k).toArray()[0];
+      if (r && r.n >= lim && t - r.t < win) return Math.ceil((r.t + win - t) / 1000);
+    }
+    return 0;
+  }
+  tryFail(u, ip) {
+    const t = Date.now();
+    for (const [k, win] of [[u + '|' + ip, 600000], [u, 3600000], ['ip:' + ip, 600000]]) {
+      const r = this.sql.exec('SELECT n, t FROM atry WHERE k = ?', k).toArray()[0];
+      const n = r && t - r.t < win ? r.n + 1 : 1;
+      this.sql.exec('INSERT INTO atry (k, n, t) VALUES (?, ?, ?) ON CONFLICT(k) DO UPDATE SET n = excluded.n, t = excluded.t', k, n, t);
+    }
+    if (Math.random() < 0.05) this.sql.exec('DELETE FROM atry WHERE t < ?', t - 86400000);
+  }
+  tryClear(u, ip) { this.sql.exec('DELETE FROM atry WHERE k = ?', u + '|' + ip); }
+  /* a count with a time window, for things that are not failures (new accounts per address per day) */
+  tick(k, lim, win) {
+    const t = Date.now();
+    const r = this.sql.exec('SELECT n, t FROM atry WHERE k = ?', k).toArray()[0];
+    const fresh = !r || t - r.t > win;
+    const n = fresh ? 1 : r.n + 1;
+    if (!fresh && n > lim) return false;
+    this.sql.exec('INSERT INTO atry (k, n, t) VALUES (?, ?, ?) ON CONFLICT(k) DO UPDATE SET n = excluded.n, t = excluded.t', k, n, fresh ? t : r.t);
+    return true;
   }
 
   /* Discord: true the first time a version is seen, so "new version is live" is posted once per version */

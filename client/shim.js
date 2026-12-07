@@ -449,7 +449,10 @@
       try {
         fetch('/lb', { method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: !!keep,
           body: JSON.stringify({ k: key, kills: v.kills, life: v.life, nm: v.nm, c: v.c, pf: v.pf }) })
-          .then(function (r) { if (r.status === 429 || r.status >= 500) again(); else LB.last = 0; /* my row changed: the next look must not reuse an older list */ }, again);
+          .then(function (r) {
+            if (r.status === 429 || r.status >= 500) again();
+            else { LB.last = 0; /* my row changed: the next look must not reuse an older list */ if (r.status === 409) { try { W.dispatchEvent(new Event('gr-taken')); } catch (e) {} /* the name now belongs to somebody else's account */ } }
+          }, again);
       } catch (e) { again(); }
     });
   }
@@ -495,6 +498,13 @@
     if (Object.keys(LB.pend).length) { if (LB.timer) { clearTimeout(LB.timer); LB.timer = 0; } lbSend(); } /* the name left behind gets its latest score sent now */
   }
   W.GR_LB = { refresh: lbRefresh, use: lbUse, legacy: function () { return lbKey; }, newKey: function () { return rand(32); } };
+  /* accounts: the game's sign-in screens talk to /acct through this. Resolves { s: HTTP status, j: the JSON answer }; rejects when the site cannot be reached. */
+  W.GR_ACCT = {
+    call: function (body, keep) {
+      return fetch('/acct', { method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: !!keep, cache: 'no-store', body: JSON.stringify(body) })
+        .then(function (r) { return r.json().then(function (j) { return { s: r.status, j: j || {} }; }, function () { return { s: r.status, j: {} }; }); });
+    }
+  };
 
   /* ---- progress and friends ----
      Each rider name is its own account: its levels, friends and leaderboard row all hang on that name's private key (the one GR_LB.use

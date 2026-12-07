@@ -2,13 +2,13 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Grid Runner</title>
-<meta name="description" content="Neon light-wall arena. Ride the grid, trap rivals behind your wall, derez them. Free, no sign-in.">
+<meta name="description" content="Neon light-wall arena. Ride the grid, trap rivals behind your wall, derez them. Free to play.">
 <meta name="theme-color" content="#02060d">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Grid Runner">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta property="og:title" content="Grid Runner"><meta property="og:description" content="Neon light-wall arena. Free, no sign-in.">
+<meta property="og:title" content="Grid Runner"><meta property="og:description" content="Neon light-wall arena. Free to play.">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" href="/icon.svg"><link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
@@ -309,6 +309,26 @@ body.paused #hb{z-index:5}body.paused #hb button:not(#pzb):not(#mutb):not(#micb)
 .png{flex:none;align-self:center;margin:0 8px;font:700 10px Orbitron,sans-serif;white-space:nowrap}.pg0{color:#7fb6c8}.pg1{color:#57ff7a}.pg2{color:#ffd23f}.pg3{color:#ff9a3d}.pg4{color:#ff4d4d}
 #rd .png{margin:0 0 0 12px}#mst .png{margin:0}body.nopng #rd .pngv{display:none}
 #lbr .row{flex-wrap:wrap;row-gap:4px}#lbr .row>span:first-child{flex:1;min-width:0}
+#acg{position:fixed;inset:0;z-index:70;display:none;align-items:center;justify-content:center;box-sizing:border-box;padding:calc(env(safe-area-inset-top,0px) + 12px) 12px calc(env(safe-area-inset-bottom,0px) + 12px);background:rgba(2,6,13,.96);overflow-y:auto;text-align:left;touch-action:pan-y;-webkit-overflow-scrolling:touch}
+#acg .box{width:min(420px,100%);margin:auto;box-sizing:border-box;background:rgba(2,6,13,.98);border:1px solid var(--cy);border-radius:6px;padding:18px;box-shadow:0 0 30px rgba(25,230,255,.3)}
+#acg.urg .box{border:2px solid #ff3b4d;box-shadow:0 0 46px rgba(255,59,77,.55)}
+#acg .urgb{display:block;text-align:center;background:#ff3b4d;color:#fff;font-weight:800;font-size:13px;letter-spacing:.2em;padding:7px 10px;border-radius:4px;margin:0 0 12px;animation:acp 1.6s ease-in-out infinite}
+@keyframes acp{50%{opacity:.72}}
+#acg h2{margin:0 0 8px;font-size:18px;font-weight:800}#acg h2.sub{margin-top:16px;font-size:15px}
+#acg p{margin:0 0 10px;font-size:12px;line-height:1.5;color:#8fdcf0;font-weight:500}
+#acg label{display:block;margin:10px 0 3px;font-size:11px;font-weight:700;letter-spacing:.06em;color:#8fdcf0}
+#acg label.shw{display:flex;align-items:center;gap:8px;margin:10px 0 0;font-weight:600;cursor:pointer}#acg label.shw input{width:auto;margin:0}
+#acg input[type=text],#acg input[type=password]{font:500 14px Orbitron,sans-serif;color:#fff;background:rgba(2,6,13,.9);border:1px solid var(--cy);border-radius:4px;padding:10px;width:100%;box-sizing:border-box;user-select:text;-webkit-user-select:text}
+#acg input[readonly]{opacity:.75;border-style:dashed}
+#acg input:focus-visible,#acg button:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+#acg .err{min-height:1.5em;margin:10px 0 0;color:#ff8a98;font-weight:700}
+#acg .lbtn.go{width:100%;margin-top:6px;padding:12px}#acg .lbtn:disabled{opacity:.5;cursor:default}
+#acg .links{display:flex;flex-wrap:wrap;gap:0 16px;margin-top:8px}
+#acg .lnk{background:none;border:0;color:var(--cy);font:600 12px Orbitron,sans-serif;text-decoration:underline;cursor:pointer;padding:9px 2px}
+#acg .lrow{display:flex;gap:8px;align-items:center;margin:8px 0}#acg .lrow input{flex:1;min-width:0}
+#prg input[type=password]{font:500 13px Orbitron,sans-serif;color:#fff;background:rgba(2,6,13,.9);border:1px solid var(--cy);border-radius:4px;padding:9px 10px;width:100%;box-sizing:border-box;margin:4px 0;user-select:text;-webkit-user-select:text}
+@media (prefers-reduced-motion:reduce){#acg .urgb{animation:none}}
+@media (max-width:420px){#acg{padding-left:8px;padding-right:8px}#acg .box{padding:14px}}
 #ver{position:fixed;left:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 4px);z-index:3;font:700 10px Orbitron,sans-serif;color:#7fb6c8;background:rgba(2,6,13,.7);border:1px solid var(--dim);border-radius:4px;padding:4px 8px;cursor:pointer}
 #ver:hover{color:#fff;border-color:var(--cy)}#ver:focus-visible{color:#fff;outline:3px solid var(--or);outline-offset:2px}#ver.nw::after{content:"NEW";margin-left:8px;color:var(--void);background:#ffd23f;border-radius:3px;padding:1px 5px;font-size:9px}
 @media (max-height:700px),(max-width:640px){#ver{position:static;align-self:flex-start;margin:0;flex:none}}
@@ -354,7 +374,7 @@ body.paused #hb{z-index:5}body.paused #hb button:not(#pzb):not(#mutb):not(#micb)
 <div id="upd" class="ui" role="alert"></div><div id="eta" class="ui" role="status"></div><div id="tcd" class="ui" role="alert"></div><div id="tnp" class="ui" role="dialog" aria-label="Tournament"></div><div id="win"><h2 id="wt"></h2><p>Final standings. The next round starts in a few seconds.</p><div id="wr"></div><div id="wb"></div></div>
 <div id="hb"><button id="lbb" class="ui">Leaderboard (Tab)</button><button id="glbb" class="ui">Global leaderboard</button><button id="stgb" class="ui">Settings</button><button id="tqb" class="ui" style="display:none">Tournament</button><button id="chb" class="ui">Chat</button><button id="qcb" class="ui" aria-expanded="false" aria-controls="qc">Quick chat</button><button id="micb" class="ui" type="button" style="display:none"></button><button id="pzb" class="ui" type="button" title="Pause (Esc)" aria-label="Pause"></button><button id="mutb" class="ui mutbtn"></button></div>
 <div id="vox" aria-hidden="true"></div><div id="pz" class="ui"></div><div id="stg" class="ui"></div><div id="fps"></div>
-<div id="lobby" class="ui"></div><div id="prg" class="ui" role="dialog" aria-label="Progress and rewards"></div><div id="frd" class="ui" role="dialog" aria-label="Friends"></div><div id="wn" class="ui" role="dialog" aria-label="What is new"></div><div id="wnp" class="ui" role="dialog" aria-label="Update info"></div><div id="dmn" class="ui" role="dialog" aria-label="New messages"></div><div id="inv" class="ui"></div><div id="lcol"><div id="chl" role="log" aria-live="polite" aria-label="Chat"></div><div id="kf"></div></div><div id="perks"></div><div id="pk"></div><div id="sc" aria-live="polite"></div><div id="spb" class="ui"></div><div id="ann" role="status" aria-live="polite"></div><div id="hint"></div>
+<div id="acg" class="ui" role="dialog" aria-modal="true" aria-label="Account"></div><div id="lobby" class="ui"></div><div id="prg" class="ui" role="dialog" aria-label="Progress and rewards"></div><div id="frd" class="ui" role="dialog" aria-label="Friends"></div><div id="wn" class="ui" role="dialog" aria-label="What is new"></div><div id="wnp" class="ui" role="dialog" aria-label="Update info"></div><div id="dmn" class="ui" role="dialog" aria-label="New messages"></div><div id="inv" class="ui"></div><div id="lcol"><div id="chl" role="log" aria-live="polite" aria-label="Chat"></div><div id="kf"></div></div><div id="perks"></div><div id="pk"></div><div id="sc" aria-live="polite"></div><div id="spb" class="ui"></div><div id="ann" role="status" aria-live="polite"></div><div id="hint"></div>
 <div id="qc" class="ui" role="dialog" aria-label="Quick chat phrases"></div><form id="chf" class="ui" autocomplete="off"><input id="chi" maxlength="100" placeholder="Message the other riders" aria-label="Chat message" enterkeyhint="send"><button type="submit" class="chs">Send</button><button type="button" id="cht"></button><div id="chq"></div></form>
 <div id="glb" class="ui"><h2>Global leaderboard</h2><p>Human riders only. Kills are career derezzes. Game time is your longest single life.</p><div class="tabs" role="group" aria-label="Leaderboard type"><button type="button" data-t="kills" class="on" aria-pressed="true">Kills</button><button type="button" data-t="life" aria-pressed="false">Game time</button></div><div id="glr"></div><button id="glx">Close</button></div>
 <button id="itm" type="button" aria-label="Use item"><span id="itmi"></span><b id="itmn"></b><small id="itmk"></small></button><button id="bst">BOOST</button><button id="bst2" aria-label="Boost">BOOST</button>
@@ -364,7 +384,7 @@ body.paused #hb{z-index:5}body.paused #hb button:not(#pzb):not(#mutb):not(#micb)
 <div id="how"></div>
 <div id="btns"><button id="go">Start riding</button><button id="duel">1v1 duel vs Claude</button><button id="tnm" style="display:none">Tournament</button><button id="glm">Global leaderboard</button><button id="prgm">Progress</button><button id="msb">Missions</button><button id="frm" class="frb">Friends</button><button id="stgm">Settings</button></div><div id="mst"></div><button id="ver" type="button" aria-label="Game version and what is new"></button><button id="mutm" class="ui mutbtn"></button></div>
 <script src="/vendor/three.min.js"></script>
-<script>window.GR_BUILD='a207b13bd7';
+<script>window.GR_BUILD='73d54ff39e';
 (function(){/* Name and chat filter, shared by the game page and the relay server.
    It is a baseline, not a guarantee: it normalises look-alike letters and spacing tricks and blocks common slurs and profanity.
    Add or remove entries in the two lists below. After editing, run `npm run build`, then commit and push. */
@@ -875,7 +895,10 @@ window.GR_BAD=isBad;window.GR_MASK=mask;})();
       try {
         fetch('/lb', { method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: !!keep,
           body: JSON.stringify({ k: key, kills: v.kills, life: v.life, nm: v.nm, c: v.c, pf: v.pf }) })
-          .then(function (r) { if (r.status === 429 || r.status >= 500) again(); else LB.last = 0; /* my row changed: the next look must not reuse an older list */ }, again);
+          .then(function (r) {
+            if (r.status === 429 || r.status >= 500) again();
+            else { LB.last = 0; /* my row changed: the next look must not reuse an older list */ if (r.status === 409) { try { W.dispatchEvent(new Event('gr-taken')); } catch (e) {} /* the name now belongs to somebody else's account */ } }
+          }, again);
       } catch (e) { again(); }
     });
   }
@@ -921,6 +944,13 @@ window.GR_BAD=isBad;window.GR_MASK=mask;})();
     if (Object.keys(LB.pend).length) { if (LB.timer) { clearTimeout(LB.timer); LB.timer = 0; } lbSend(); } /* the name left behind gets its latest score sent now */
   }
   W.GR_LB = { refresh: lbRefresh, use: lbUse, legacy: function () { return lbKey; }, newKey: function () { return rand(32); } };
+  /* accounts: the game's sign-in screens talk to /acct through this. Resolves { s: HTTP status, j: the JSON answer }; rejects when the site cannot be reached. */
+  W.GR_ACCT = {
+    call: function (body, keep) {
+      return fetch('/acct', { method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: !!keep, cache: 'no-store', body: JSON.stringify(body) })
+        .then(function (r) { return r.json().then(function (j) { return { s: r.status, j: j || {} }; }, function () { return { s: r.status, j: {} }; }); });
+    }
+  };
 
   /* ---- progress and friends ----
      Each rider name is its own account: its levels, friends and leaderboard row all hang on that name's private key (the one GR_LB.use
@@ -2012,7 +2042,7 @@ let room=null,myPeer=null,isHost=true,lastSend=0,lastPs=[],duel=false;
 /* who is on the grid: join banners, and which AI riders are in play (a 4-bit mask the host controls) */
 let hostId=null,aiM=15,aiSeen=false,annGrace=0,pzKey='';const annT=new Map();
 /* ===== levels, XP and rewards (cosmetic only): the tables and state the rest of the game reads ===== */
-const VER='2.14.1',MAXLV=100,MAXXP=2e6;
+const VER='2.15.0',MAXLV=100,MAXXP=2e6;
 function NEEDXP(l){return 120+30*l}/* XP from level l to level l+1 */
 function lvInfo(xp){let l=1,x=Math.max(0,Math.floor(xp));while(l<MAXLV&&x>=NEEDXP(l)){x-=NEEDXP(l);l++}return{lv:l,into:l>=MAXLV?0:x,need:l>=MAXLV?0:NEEDXP(l)}}
 function lvOf(xp){return lvInfo(xp).lv}
@@ -2195,7 +2225,7 @@ function profileUI(){const w=document.createElement('div');w.className='prof ui'
  const inp=document.createElement('input');inp.maxLength=16;inp.placeholder='Rider name';inp.setAttribute('aria-label','Rider name');inp.value=myName;
  inp.addEventListener('input',()=>{myName=clean(inp.value);sv('gr-name',myName);gDirty=true;if(lob.r)lob.r.presence({nm:myName}).catch(()=>{})});inp.addEventListener('blur',()=>gSync(true));inp.addEventListener('change',()=>gSync(true));
  inp.addEventListener('keydown',e=>e.stopPropagation());inp.addEventListener('keyup',e=>e.stopPropagation());
- const h=document.createElement('small');h.textContent=LIVE?'Other riders see this name. Kills, best ride and level are saved for each name. Pick your color under Progress.':'Other riders see this name. Pick your color under Progress.';
+ const h=document.createElement('small');h.textContent=LIVE?'Other riders see this name. Your name is an account: kills, best ride and level are saved for each name. Typing a new name makes a new account. Pick your color under Progress.':'Other riders see this name. Pick your color under Progress.';
  w.append(inp,h);return w}
 $('ov').insertBefore(profileUI(),$('btns'));$('lb').insertBefore(profileUI(),$('lbx'));syncProf();
 /* killstreak perks: reset on death */
@@ -2271,10 +2301,11 @@ function gFlush(){if(!gDoc||!gDirty||gBusy)return;gBusy=true;gDirty=false;
  gDoc.set(gSet()).catch(e=>{if(e&&e.code==='invalid_argument')gDoc=null;else gDirty=true}).finally(()=>{gBusy=false})}
 /* Career records on the live site: one record per rider name on this device. Switching to another name switches to that name's
    kills and longest ride, and switching back resumes the first name where it was left. Each name also has its own global leaderboard row. */
+const AC={on:0,off:0,open:0,hold:0,busy:0,swb:0,pass:'',pend:null,t:null,cancel:null,urg:0,mode:'',err:'',show:0,f:{},retry:0};/* accounts: see the section further down */
 const PROK='gr-pro';let PRO={cur:'',p:{}},proLast='';
 const nmKey=n=>clean(n).toLowerCase();
 function proInit(){let o=null;try{o=JSON.parse(ld(PROK)||'null')}catch(e){}
- if(o&&typeof o==='object'&&o.p&&typeof o.p==='object'&&!Array.isArray(o.p)){PRO={cur:'',p:{}};for(const k in o.p){const q=o.p[k];if(q&&typeof q==='object'&&/^[a-z0-9]{24,32}$/.test(q.key||''))PRO.p[k]={n:clean(q.n),k:Math.max(0,Math.floor(+q.k||0)),b:Math.max(0,+q.b||0),key:q.key,x:Math.max(0,Math.min(MAXXP,Math.floor(+q.x||0))),s:q.s|0,gf:q.gf|0,bf:q.bf|0,h:q.h?1:0,d:q.d?1:0,f:q.f?1:0,c:+q.c||0,m:misClean(q.m)}}}
+ if(o&&typeof o==='object'&&o.p&&typeof o.p==='object'&&!Array.isArray(o.p)){PRO={cur:'',p:{}};for(const k in o.p){const q=o.p[k];if(q&&typeof q==='object'&&/^[a-z0-9]{24,32}$/.test(q.key||''))PRO.p[k]={n:clean(q.n),k:Math.max(0,Math.floor(+q.k||0)),b:Math.max(0,+q.b||0),key:q.key,x:Math.max(0,Math.min(MAXXP,Math.floor(+q.x||0))),s:q.s|0,gf:q.gf|0,bf:q.bf|0,h:q.h?1:0,d:q.d?1:0,f:q.f?1:0,a:q.a?1:0,c:+q.c||0,m:misClean(q.m)}}}
  else{/* first run with per-name records: the career saved so far belongs to the name in use now, and keeps its leaderboard row */
   let lg={};try{lg=JSON.parse(ld('gr-career')||'{}')}catch(e){}
   PRO={cur:'',p:{}};PRO.p[nmKey(myName)]={n:clean(myName),k:Math.max(0,Math.floor(+lg.k||0)),b:Math.max(0,+lg.b||0),key:GR_LB.legacy(),x:0,s:0,h:0,d:0,f:0,c:myCol}}
@@ -2289,10 +2320,12 @@ function proSave(){const q=PRO.p[PRO.cur];if(q){q.k=gKills;q.b=Math.round(gBest*
 /* called when the name box is left or Enter is pressed (not on every keystroke): move to the record of the name now in the box */
 function gSync(force){if(!LIVE||!window.GR_LB||!PRO.cur&&!Object.keys(PRO.p).length)return;
  const a=document.activeElement;if(!force&&a&&a.closest&&a.closest('.prof'))return;
+ if(AC.hold||AC.swb)return;/* a new name is waiting for the account screen */
  if(nmKey(myName)===PRO.cur){const n=clean(myName);if(n&&n!==gDisp){gDisp=n;gDirty=true}return}
+ if(AC.on){const tk=nmKey(myName);if(AC.pass===tk)AC.pass='';else{const tq=PRO.p[tk];if(!clean(myName)){acRevert();return}if(!(tq&&tq.a)){acSwitch(myName,tq);return}}}
  if(gDoc&&gDirty){gDirty=false;gDoc.set(gSet()).catch(()=>{})}/* the old name's latest score is sent first */
  proSave();proUse(myName);proSave();gDirty=true;if(window.GR_LB)GR_LB.refresh();gLoad();mstUpdate()}
-if(LIVE&&window.GR_LB){proInit();setInterval(()=>{gSync();proSave()},5000)}
+if(LIVE&&window.GR_LB){proInit();setInterval(()=>{gSync();proSave()},5000);setTimeout(acCheck,400);addEventListener('gr-taken',()=>{const q=PRO.p[PRO.cur];if(q&&q.a){q.a=0;proSave()}acCheck()})}
 async function gLoad(){if(!gDoc)return;const cur=PRO.cur;try{const s=await gDoc.get();if(cur!==PRO.cur)return;
  if(s.exists){const v=s.data()||{};gKills=Math.max(gKills,+v.kills||0);gBest=Math.max(gBest,+v.life||0);if(v.pf!==PF||gKills>(+v.kills||0)||gBest>(+v.life||0))gDirty=true;mstUpdate();progDoc(v)}else progDoc({})}catch(e){}}
 setInterval(gFlush,5000);
@@ -2774,6 +2807,130 @@ function b64e(s){return btoa(unescape(encodeURIComponent(s))).replace(/\+/g,'-')
 function b64d(s){s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';return decodeURIComponent(escape(atob(s)))}
 function recCode(){const q=LIVE&&PRO.p[PRO.cur];return q?'GRK1.'+b64e(JSON.stringify([q.n,q.key])):''}
 function useName(n){myName=clean(n);sv('gr-name',myName);syncProf();gSync(true);try{if(lob.r)lob.r.presence({nm:myName}).catch(()=>{})}catch(e){}}
+/* ===== accounts (live site): a rider name is claimed with a password, so nobody else can use it or take its progress ===== */
+const AC_ERR={short:'That password is too short. Use at least 8 characters.',long:'That password is too long. Use 64 characters or fewer.',weak:'That password is too easy to guess. Do not use your name or a common password.',name:'That name cannot be used. Use 2 to 16 letters or numbers.',reserved:'That name is kept by the game. Pick another.',taken:'That name was just taken. Pick another name.',bound:'This rider already has an account. Log in instead.',key:'Something is wrong with this browser. Reload the page and try again.',login:'Wrong name or password.',locked:'Too many wrong tries. Wait a few minutes, then try again.',slow:'Slow down a moment, then try again.',down:'The game server is busy. Try again in a moment.'};
+function acMsg(r){const e=r&&r.j&&r.j.e;if(e==='locked'||e==='slow'){const w=+r.j.wait|0;return AC_ERR[e]+(w>0?' (about '+Math.max(1,Math.ceil(w/60))+' min)':'')}return AC_ERR[e]||'Something went wrong. Try again.'}
+/* the game gives a first-time visitor a name like Rider4821; a rider who has ridden under one still has something to protect */
+const acAuto=n=>/^Rider\d{4}$/.test(n),acProg=q=>q.k>0||q.b>0||q.x>0||!!q.f;
+function acRevert(){const q=PRO.p[PRO.cur];if(q){myName=q.n;sv('gr-name',myName);syncProf()}}
+/* asks the server about the rider in use; an unprotected one gets the screen that makes them add a password */
+async function acCheck(){if(!LIVE||!window.GR_ACCT||AC.open||AC.pend||AC.busy||AC.off)return;const cur=PRO.cur,q=PRO.p[cur];if(!q||AC.on&&q.a)return;
+ AC.busy=1;let r=null;try{r=await GR_ACCT.call({a:'chk',u:q.n||'Rider',k:q.key})}catch(e){}AC.busy=0;
+ if(cur!==PRO.cur)return;if(!r||r.s!==200){clearTimeout(AC.retry);AC.retry=setTimeout(acCheck,30000);return}
+ if(r.j.off){AC.off=1;AC.on=0;return}AC.on=1;
+ if(r.j.s==='mine'){q.a=1;proSave();return}
+ const fresh=!q.n||acAuto(q.n)&&!acProg(q);/* a visitor who never picked a name and has not ridden: nothing to protect yet */
+ acOpen({name:fresh?'':q.n,key:q.key,q,state:fresh?'free':r.j.s,urg:!fresh})}
+/* the name in the box is not the rider in use: a protected rider switches as before, anything else goes through the account screen first */
+async function acSwitch(name,tq){AC.swb=1;const key=tq?tq.key:GR_LB.newKey(),tk=nmKey(name);let r=null;try{r=await GR_ACCT.call({a:'chk',u:name,k:key})}catch(e){}AC.swb=0;
+ if(!r||r.s!==200||r.j.off){AC.pass=tk;gSync(true);return}
+ if(r.j.s==='mine'&&tq){tq.a=1;proSave();gSync(true);return}
+ acOpen({name:clean(name),key,q:tq||null,state:r.j.s,urg:!!(tq&&acProg(tq))},()=>acRevert())}
+function acOpen(t,cancel){if(AC.open||AC.pend)return;AC.pend={t,cancel:cancel||null};acPump()}
+/* the screen waits for the menu: it never covers a ride in progress */
+function acPump(){const p=AC.pend;if(!p||AC.open||run)return;AC.pend=null;const t=p.t;AC.open=1;AC.t=t;AC.cancel=p.cancel;AC.hold=p.cancel?1:0;AC.urg=!!t.urg;AC.mode=t.state==='login'?'login':'create';AC.err='';AC.busy=0;AC.show=0;
+ t.fixed=t.state==='free'&&!!t.name&&t.urg&&!acAuto(t.name);AC.f={name:t.state==='free'||t.state==='login'?(t.name||''):'',pw:'',pw2:'',code:''};
+ for(const e of document.body.children)if(e.id!=='acg'&&e.tagName!=='SCRIPT'&&!e.inert){e.inert=true;e.dataset.acin='1'}
+ acRender();acFocus()}
+function acClose(){AC.open=0;AC.hold=0;AC.t=null;AC.cancel=null;AC.f={};const g=$('acg');g.style.display='none';g.textContent='';for(const e of document.querySelectorAll('[data-acin]')){e.inert=false;delete e.dataset.acin}
+ try{$('go').focus({preventScroll:true})}catch(e){}}
+function acFocus(){const g=$('acg'),i=[...g.querySelectorAll('input:not([readonly]):not([type=checkbox]),textarea')].find(x=>!x.value)||g.querySelector('input,button');if(i)setTimeout(()=>{try{i.focus({preventScroll:true})}catch(e){}},30)}
+function acErr(m){AC.err=m;AC.busy=0;acRender();acFocus()}
+function acMode(m){AC.mode=m;AC.err='';acRender();acFocus()}
+function acField(box,label,key,o){o=o||{};const id='acf-'+key,l=mkEl('label','',label);l.htmlFor=id;const i=mkEl('input');i.id=id;i.name=o.nm||key;i.type=o.pw&&!AC.show?'password':'text';i.value=AC.f[key]||'';i.autocomplete=o.ac||'off';i.spellcheck=false;i.autocapitalize='off';i.setAttribute('autocorrect','off');if(o.max)i.maxLength=o.max;if(o.ro)i.readOnly=true;if(o.pw)i.className='acpw';
+ i.addEventListener('input',()=>{AC.f[key]=i.value});i.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'&&o.enter){e.preventDefault();o.enter()}});i.addEventListener('keyup',e=>e.stopPropagation());box.append(l,i);return i}
+function acShow(box){const l=mkEl('label','shw'),c=mkEl('input');c.type='checkbox';c.checked=!!AC.show;c.onchange=()=>{AC.show=c.checked?1:0;document.querySelectorAll('#acg .acpw').forEach(i=>{i.type=AC.show?'text':'password'})};l.append(c,mkEl('span','','Show password'));box.append(l)}
+function acLink(box,txt,fn){const b=mkEl('button','lnk',txt);b.type='button';b.onclick=fn;box.append(b)}
+function acRender(){const g=$('acg'),t=AC.t;if(!t)return;g.style.display='flex';g.className='ui'+(AC.urg&&AC.mode!=='done'?' urg':'');g.textContent='';
+ const box=mkEl('div','box');g.append(box);
+ const go=()=>AC.mode==='create'?acCreate():AC.mode==='login'?acLogin():acForgot();
+ const nm=clean(AC.f.name||'')||t.name||'';
+ const sub=(txt)=>{const b=btn(AC.busy?'Please wait...':txt,go,'lbtn go');b.disabled=!!AC.busy;box.append(b)};
+ const er=mkEl('p','err',AC.err);er.setAttribute('role','alert');
+ if(AC.urg&&AC.mode!=='done')box.append(mkEl('b','urgb','URGENT'));
+ if(AC.mode==='done'){
+  box.append(mkEl('h2','','You are protected'),mkEl('p','','"'+PRO.p[PRO.cur].n+'" now belongs to you. Log in with your name and password on any device.'),mkEl('h2','sub','Save your recovery code'),mkEl('p','','There is no email on file. If you ever forget your password, this code is the only way back in. Copy it somewhere safe and keep it private: whoever has it can use your name.'));
+  const rc=recCode(),r1=mkEl('div','lrow'),ri=mkEl('input');ri.readOnly=true;ri.value=rc;ri.setAttribute('aria-label','Your recovery code');ri.onfocus=()=>ri.select();ri.addEventListener('keydown',e=>e.stopPropagation());ri.addEventListener('keyup',e=>e.stopPropagation());
+  const cb=btn('Copy',()=>{try{navigator.clipboard.writeText(rc)}catch(e){try{ri.select();document.execCommand('copy')}catch(x){}}cb.textContent='Copied';setTimeout(()=>{cb.textContent='Copy'},1500)},'lbtn sm');r1.append(ri,cb);box.append(r1);
+  const d=btn('Start riding',()=>{acClose();say('Welcome, '+PRO.p[PRO.cur].n)},'lbtn go');box.append(d);return}
+ if(AC.mode==='create'){
+  box.append(mkEl('h2','',AC.urg&&t.name&&t.state==='free'?'Add a password to your account':'Create your account'));
+  if(AC.urg&&t.name&&t.state==='free')box.append(mkEl('p','','Your rider "'+t.name+'" has no password yet. Until it has one, anyone can type your name and take it, along with your progress. Add a password now to lock it to you. You cannot ride until this is done.'));
+  else if(t.state==='login')box.append(mkEl('p','','The name "'+t.name+'" already belongs to another account. Pick a different name. Your level and records stay with you.'));
+  else if(t.state==='held')box.append(mkEl('p','','The name "'+t.name+'" is already on the leaderboard under another rider, so it is not free. Pick a different name. Your level and records stay with you.'));
+  else if(t.state==='bad')box.append(mkEl('p','','The name "'+t.name+'" cannot be used for an account. Pick a different name. Your level and records stay with you.'));
+  else box.append(mkEl('p','','Pick a rider name and a password. Nobody else can use your name once it is yours, and you can log in on any device.'));
+  acField(box,'Rider name','name',{ac:'username',nm:'username',max:16,ro:t.fixed,enter:go});
+  acField(box,'Password (8 or more characters)','pw',{pw:1,ac:'new-password',nm:'password',enter:go});
+  acField(box,'Type the password again','pw2',{pw:1,ac:'new-password',nm:'password2',enter:go});acShow(box);box.append(er);
+  sub(AC.urg&&t.name&&t.state==='free'?'Protect "'+nm+'" now':'Create account');
+  const ls=mkEl('div','links');box.append(ls);
+  if(t.fixed)acLink(ls,'Use a different name',()=>{t.fixed=false;AC.f.name='';acRender();acFocus()});
+  acLink(ls,'I already have an account',()=>{AC.f.pw='';AC.f.pw2='';acMode('login')});
+  if(AC.cancel)acLink(ls,'Cancel',()=>{const c=AC.cancel;acClose();c()});return}
+ if(AC.mode==='login'){
+  box.append(mkEl('h2','','Log in'));
+  box.append(mkEl('p','',t.state==='login'&&t.name?'"'+t.name+'" already belongs to an account. If it is yours, log in. If not, pick a different name: your level and records stay with you.':'Type the rider name and password of your account.'));
+  acField(box,'Rider name','name',{ac:'username',nm:'username',max:16,enter:go});
+  acField(box,'Password','pw',{pw:1,ac:'current-password',nm:'password',enter:go});acShow(box);box.append(er);sub('Log in');
+  const ls=mkEl('div','links');box.append(ls);
+  acLink(ls,'Forgot password?',()=>{AC.f.pw='';AC.f.pw2='';acMode('forgot')});
+  acLink(ls,t.state==='login'?'Pick a different name':'Create a new account',()=>{t.fixed=false;AC.f.name='';AC.f.pw='';acMode('create')});
+  if(AC.cancel)acLink(ls,'Cancel',()=>{const c=AC.cancel;acClose();c()});return}
+ box.append(mkEl('h2','','Set a new password'));
+ const loc=PRO.p[nmKey(nm)];
+ box.append(mkEl('p','','There is no email on file, so your recovery code proves the name is yours. Find it under Progress, then "Back up this name", on a device where you are logged in.'+(loc?' This device has "'+loc.n+'" saved, so you can leave the code empty.':'')));
+ acField(box,'Rider name','name',{ac:'username',nm:'username',max:16,enter:go});
+ acField(box,'Recovery code','code',{ac:'off',enter:go});
+ acField(box,'New password (8 or more characters)','pw',{pw:1,ac:'new-password',nm:'password',enter:go});
+ acField(box,'Type it again','pw2',{pw:1,ac:'new-password',nm:'password2',enter:go});acShow(box);box.append(er);sub('Set new password');
+ const ls=mkEl('div','links');box.append(ls);acLink(ls,'Back to log in',()=>{AC.f.pw='';AC.f.pw2='';acMode('login')})}
+function acParse(raw){try{const t=String(raw||'').trim();if(t.indexOf('GRK1.')!==0)return null;const d=JSON.parse(b64d(t.slice(5))),n=clean(d&&d[0]),k=d&&d[1];return n&&typeof k==='string'&&/^[a-z0-9]{24,32}$/.test(k)?{n,k}:null}catch(e){return null}}
+async function acCreate(){if(AC.busy)return;const f=AC.f,t=AC.t,name=clean(f.name||'');
+ if(name.length<2)return acErr(AC_ERR.name);if((f.pw||'').length<8)return acErr(AC_ERR.short);if(f.pw!==f.pw2)return acErr('The two passwords do not match.');
+ const key=t.q?t.q.key:t.key;AC.busy=1;AC.err='';acRender();let r=null;try{r=await GR_ACCT.call({a:'new',u:name,p:f.pw,k:key})}catch(e){}
+ if(!AC.open)return;AC.busy=0;if(!r)return acErr(AC_ERR.down);
+ if(r.j.ok){acAdopt(r.j.nm||name,key,t.q);AC.mode='done';AC.f={};AC.err='';acRender();acFocus();return}
+ if(r.j.e==='taken')return acErr(r.j.s==='login'?'That name already has an account. If it is yours, press "I already have an account". Otherwise pick a different name.':'That name is already on the leaderboard under another rider. Pick a different name.');
+ acErr(acMsg(r))}
+async function acLogin(){if(AC.busy)return;const f=AC.f,name=clean(f.name||'');if(!name||!f.pw)return acErr('Type your rider name and password.');
+ AC.busy=1;AC.err='';acRender();let r=null;try{r=await GR_ACCT.call({a:'login',u:name,p:f.pw})}catch(e){}
+ if(!AC.open)return;AC.busy=0;if(!r)return acErr(AC_ERR.down);
+ if(r.j.ok&&r.j.k){acAdopt(r.j.nm||name,r.j.k,null);acClose();say('Logged in as '+(r.j.nm||name));return}
+ AC.f.pw='';acErr(acMsg(r))}
+async function acForgot(){if(AC.busy)return;const f=AC.f,name=clean(f.name||''),loc=PRO.p[nmKey(name)];if(!name)return acErr('Type your rider name.');
+ let key='';if((f.code||'').trim()){const c=acParse(f.code);if(!c)return acErr('That recovery code is not valid. Paste the whole code.');if(nmKey(c.n)!==nmKey(name))return acErr('That recovery code is for "'+c.n+'", not "'+name+'".');key=c.k}else if(loc)key=loc.key;
+ if(!key)return acErr('Paste your recovery code to prove this name is yours.');
+ if((f.pw||'').length<8)return acErr(AC_ERR.short);if(f.pw!==f.pw2)return acErr('The two passwords do not match.');
+ AC.busy=1;AC.err='';acRender();let r=null,l=null;try{r=await GR_ACCT.call({a:'rst',k:key,np:f.pw});if(r.j.ok)l=await GR_ACCT.call({a:'login',u:name,p:f.pw})}catch(e){}
+ if(!AC.open)return;AC.busy=0;if(!r)return acErr(AC_ERR.down);
+ if(!r.j.ok)return acErr(r.s===401?'That recovery code does not belong to an account.':acMsg(r));
+ if(l&&l.j.ok&&l.j.k){acAdopt(l.j.nm||name,l.j.k,null);acClose();say('New password set. Logged in as '+(l.j.nm||name));return}
+ AC.f.pw='';AC.f.pw2='';AC.f.code='';AC.err='';acMode('login');AC.err='Your new password is set. Log in with it.';acRender()}
+/* make the rider (name, key) the one in use and mark it protected. `from` is a local rider being protected, which may take a new name. */
+function acAdopt(name,key,from){const nm=clean(name),nk=nmKey(nm);proSave();let q=PRO.p[nk];
+ if(from&&from.key===key){for(const k in PRO.p)if(PRO.p[k]===from)delete PRO.p[k];q=PRO.p[nk]=from;q.n=nm}
+ else if(q){q.key=key;q.n=nm}
+ else q=PRO.p[nk]={n:nm,k:0,b:0,key,x:0,s:0,gf:0,bf:0,h:0,d:1,f:1,c:0};
+ q.a=1;q.f=1;AC.on=1;AC.hold=0;PRO.cur='';useName(nm);proSave()}
+function acLogout(){proSave();const q=PRO.p[PRO.cur];if(q)delete PRO.p[PRO.cur];PRO.cur='';
+ const alt=Object.keys(PRO.p).map(k=>PRO.p[k]).filter(p=>p.a).sort((a,b)=>b.x-a.x)[0];
+ if(alt){useName(alt.n)}else{myName='';sv('gr-name','');syncProf();proUse('');proSave();gDirty=false}
+ if(window.GR_FR&&FR.on){FR.snap=null;FR.code=''}prgShow(false);setTimeout(acCheck,0)}
+/* Progress screen: account status, change password, log out */
+function acSection(L){const q=LIVE&&PRO.p[PRO.cur];if(!q||!AC.on)return;L.append(mkEl('h2','sub','Account'));
+ if(!q.a){L.append(mkEl('p','','"'+q.n+'" has no password yet.'));L.append(btn('Add a password',()=>{prgShow(false);acOpen({name:q.n,key:q.key,q,state:'free',urg:!!q.n})},'lbtn sm go'));return}
+ L.append(mkEl('p','','"'+q.n+'" is protected by a password. Nobody else can use this name.'));
+ const f={o:'',n:'',n2:''},msg=mkEl('p','');msg.setAttribute('aria-live','polite');
+ for(const [k,lab,ac] of [['o','Current password','current-password'],['n','New password (8 or more characters)','new-password'],['n2','Type the new password again','new-password']]){const l=mkEl('label','',lab),i=mkEl('input');i.type='password';i.autocomplete=ac;i.setAttribute('aria-label',lab);i.placeholder=lab;i.addEventListener('input',()=>{f[k]=i.value});i.addEventListener('keydown',e=>e.stopPropagation());i.addEventListener('keyup',e=>e.stopPropagation());L.append(i)}
+ let busy=0;const go=async()=>{if(busy)return;if(!f.o)return void(msg.textContent='Type your current password.');if(f.n.length<8)return void(msg.textContent=AC_ERR.short);if(f.n!==f.n2)return void(msg.textContent='The two new passwords do not match.');
+  busy=1;msg.textContent='Saving...';let r=null;try{r=await GR_ACCT.call({a:'pw',u:q.n,p:f.o,np:f.n})}catch(e){}busy=0;
+  if(!r)msg.textContent=AC_ERR.down;else if(r.j.ok){msg.textContent='Password changed.';L.querySelectorAll('input[type=password]').forEach(i=>{i.value=''});f.o=f.n=f.n2=''}else msg.textContent=acMsg(r)};
+ const row=mkEl('div','lrow');row.append(btn('Change password',go,'lbtn sm go'));L.append(row,msg);
+ let sure=0;const lo=btn('Log out of this device',()=>{if(!sure){sure=1;lo.textContent='Press again to log out';setTimeout(()=>{sure=0;lo.textContent='Log out of this device'},4000);return}acLogout()},'lbtn sm');
+ L.append(mkEl('p','','Logging out removes "'+q.n+'" from this device. Log back in any time with your name and password.'),lo)}
+
+$('acg').addEventListener('keydown',e=>e.stopPropagation());$('acg').addEventListener('keyup',e=>e.stopPropagation());setInterval(acPump,1000);
 /* restoring a recovery code brings a rider name (and everything saved under it on the server) back on this device */
 function progRestore(raw,force){let d=null;const bad='That code is not valid. Paste the whole recovery code.';
  try{const t=String(raw||'').trim();if(t.indexOf('GRK1.')!==0)return bad;d=JSON.parse(b64d(t.slice(5)))}catch(e){return bad}
@@ -2806,6 +2963,7 @@ function prgRender(){const L=$('prg');if(L.style.display!=='block')return;const 
   L.append(mkEl('h2','sub','Your rider names'),mkEl('p','','Each rider name is its own account on this device, with its own level, unlocks, friends and leaderboard record. Change your name on the main menu to switch.'));
   Object.keys(PRO.p).map(k=>PRO.p[k]).sort((a,b)=>b.x-a.x).forEach(q=>{const cur=nmKey(q.n)===PRO.cur,d=mkEl('div','row'+(cur?' me':'')),a=mkEl('span','',q.n+(cur?' (in use)':''));a.style.flex='1';a.prepend(lvBadge(cur?PROG.lv:lvOf(q.x)));
    d.append(a,mkEl('span','',(cur?gKills:q.k)+' derezzes'));if(!cur)d.append(btn('Use',()=>{useName(q.n);prgRender()},'lbtn sm'));L.append(d)});
+  acSection(L);
   L.append(mkEl('h2','sub','Back up this name'),mkEl('p','','Progress is kept in this browser and on the game server. If you clear your browser data or play on another device, this recovery code brings the name back with its level and records. Keep it private: whoever has it can use this name.'));
   const rc=recCode(),r1=mkEl('div','lrow'),ri=mkEl('input');ri.readOnly=true;ri.value=rc;ri.setAttribute('aria-label','Recovery code for this name');ri.onfocus=()=>ri.select();ri.addEventListener('keydown',e=>e.stopPropagation());ri.addEventListener('keyup',e=>e.stopPropagation());
   const cb=btn('Copy',()=>{try{navigator.clipboard.writeText(rc)}catch(e){try{ri.select();document.execCommand('copy')}catch(x){}}cb.textContent='Copied';setTimeout(()=>{cb.textContent='Copy'},1500)},'lbtn sm');r1.append(ri,cb);L.append(r1);
@@ -2930,6 +3088,13 @@ function applyPing(){document.body.classList.toggle('nopng',!SET.png)}
 /* ===== version box ===== */
 function verText(){const b=window.GR_BUILD?String(window.GR_BUILD).slice(0,7):'';return'v'+VER+(b?' · '+b:(LIVE?'':' · Claude'))}
 const CHANGES=[
+ ['2.15.0','Accounts: username and password',[
+  'Every rider name is now an account with a password. Nobody else can use your name or take your progress. New riders pick a name and a password; if you already ride, you will see an URGENT screen asking you to add a password before you can ride.',
+  'Names that look the same count as the same name: "Est x 99" and "EST X99" are one name, and so are look-alike letters such as i, l and 1.',
+  'Log in on any device with your name and password. Your leaderboard row, level and friends come with you.',
+  'Forgot your password? Use your recovery code (Progress, then Back up this name). You can change your password and log out under Progress, Account.',
+  'Only one rider can have a name on the leaderboard now. If someone else already uses yours, you are asked to pick another and keep your level.'
+ ]],
  ['2.14.1','Double XP week',[
   'Double XP week: all XP is doubled for early beta testers until the end of December 21. A big banner on the main menu counts down the time left.',
   'Winning a tournament now pays 3x a round win with 2 riders, 4x with 3 or 4, and 5x with 5 or more.',
