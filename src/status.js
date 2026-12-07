@@ -72,7 +72,6 @@ export class Status extends DurableObject {
     if (on(this.env, 'DISCORD_STATUS') && body !== this.get('last')) {
       const msg = `${body}\n-# Updated <t:${Math.floor(t / 1000)}:t>`;
       const id = await upsert(this.env, this.get('msg'), msg, this.get('site'));
-      console.log('discord: status board', id ? 'updated' : 'not updated');
       if (id) { this.set('msg', id); this.set('last', body); }
       this.set('editT', t);
     }
@@ -80,7 +79,4 @@ export class Status extends DurableObject {
     if (on(this.env, 'DISCORD_STATUS') && body !== this.get('last')) await this.ctx.storage.setAlarm(t + Math.max(this.editMs(), 5000)); /* the edit did not go through: try again */
     else if (left) await this.ctx.storage.setAlarm(t + CHECK_MS);
   }
-
-  /* for the tests */
-  async peek() { return { text: this.text(), msg: !!this.get('msg'), last: this.get('last'), editT: this.get('editT'), alarm: await this.ctx.storage.getAlarm(), now: Date.now(), on: on(this.env, 'DISCORD_STATUS') }; }
 }
