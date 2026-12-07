@@ -47,6 +47,7 @@ export async function post(env, content, extra = {}) {
     content: String(content).slice(0, 1900),
     username: 'Grid Runner',
     allowed_mentions: { parse: [] },
+    flags: 4, /* no link preview under each post; the channel already has one */
     ...rest,
   };
   if (site) body.avatar_url = site + '/icons/icon-512.png';
