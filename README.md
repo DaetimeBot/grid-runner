@@ -320,6 +320,21 @@ The item boxes now hand out nine items. Turbo, Shield, Phase, Mine and Pulse are
 
 Like walls and mines, every hit is decided on the screen of the rider it hits (bots: on the host's screen). The relay clamps the new fields in `src/worker.js`. Items are off in tournaments, as before. Tests: `node test/items2.cjs` (two riders and bots) and the new lines in `test/relay.mjs`. The speedometer shows miles per hour (`P.v * 2.23694`).
 
+## Tournament winnings (version 2.13)
+
+The prize line the host types in the tournament lobby (up to 40 characters, for example `1G Cart`) is now a bet. When the tournament ends, the champion gets it added to their **Winnings** list and the host gets a matching "I owe" entry, so both sides have the same reminder.
+
+Where to see it: **Progress menu, Winnings tab** (the tab shows how many entries are still open). Each entry reads "Won 1G Cart from Alice" or "Owe 1G Cart to Bob" with the date, a **Collected** (winner) or **Paid** (host) tick, and a Remove button. The champion screen says when the prize was added.
+
+Rules and limits:
+
+- Nothing is paid or enforced in the game. It is a ledger: the winner and the host settle it themselves.
+- Entries are made by each rider's own screen when the final result arrives, from the host's published prize (`tp`) and champion (`tw`), so there are no new relay events and no new presence keys. The same tournament is never added twice (the entry id is lobby code, tournament counter and champion).
+- A host who wins their own prize gets no entry, and a tournament with no prize line adds nothing. Spectators and benched riders get nothing.
+- The list is stored on the device (`localStorage`, key `gr-win`, newest 100 entries), so it does not follow the rider to another browser.
+- The host can type anything in the prize line, and a rider only sees the prize text and the host's name. A modified client could fake an entry on its own device, which only affects that device's list.
+- **Test:** `node test/winnings.cjs` (entries for the winner and the host, no duplicates, nothing when the host wins or there is no prize, the Winnings tab and its count, ticking and removing, reload, and a damaged saved list), plus the winnings lines in `node test/tournament.cjs` (the right two of five riders get entries).
+
 ## Latency (version 2.11)
 
 Version 2.11.1 also made other riders' bikes and walls catch up with the network faster (`RGK` in `netStep`, 30 instead of 14, so the glide is about 0.033 s instead of 0.07 s). In the lag compensation test a rider's wall is drawn about 55 ms sooner, which narrows the window where a cut-off looks like a hit on your screen but the other rider passed first and lives. `lagOf` was not changed: with the faster glide the benefit of the doubt it gives the other rider is about 0.04 s again, as designed.

@@ -87,6 +87,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 #lb .row.me,#glb .row.me,#win .row.me,#tnp .row.me{background:rgba(255,210,63,.12);border-color:#ffd23f;color:#fff}
 #lb .row i,#glb .row i,#win .row i,#tnp .row i{background:var(--lv)}
 #lb .row.me i,#glb .row.me i,#win .row.me i,#tnp .row.me i{background:#ffd23f}
+#prg .winr{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.1)}#prg .winr .wt{flex:1 1 180px}#prg .winr.done .wt{opacity:.5;text-decoration:line-through}#prg .winr label{display:flex;gap:6px;align-items:center;cursor:pointer}
 #win,#tnp{border-color:#ffd23f;box-shadow:0 0 44px rgba(255,210,63,.35)}#tnp .prz{font-size:16px;font-weight:800;color:#ffd23f}#tnp .lrow{justify-content:center}#tnp .lbtn{color:#ffd23f;border-color:#ffd23f}#tnp .lbtn.go{background:#ffd23f;color:var(--void)}
 #win h2,#tnp h2{color:#ffd23f;text-shadow:0 0 16px rgba(255,210,63,.6)}
 #glb .tabs button{color:#d9c6ff;border-color:var(--lvd)}
@@ -363,7 +364,7 @@ body.paused #hb{z-index:5}body.paused #hb button:not(#pzb):not(#mutb):not(#micb)
 <div id="how"></div>
 <div id="btns"><button id="go">Start riding</button><button id="duel">1v1 duel vs Claude</button><button id="tnm" style="display:none">Tournament</button><button id="glm">Global leaderboard</button><button id="prgm">Progress</button><button id="msb">Missions</button><button id="frm" class="frb">Friends</button><button id="stgm">Settings</button></div><div id="mst"></div><button id="ver" type="button" aria-label="Game version and what is new"></button><button id="mutm" class="ui mutbtn"></button></div>
 <script src="/vendor/three.min.js"></script>
-<script>window.GR_BUILD='fa90322226';
+<script>window.GR_BUILD='e6c2bea506';
 (function(){/* Name and chat filter, shared by the game page and the relay server.
    It is a baseline, not a guarantee: it normalises look-alike letters and spacing tricks and blocks common slurs and profanity.
    Add or remove entries in the two lists below. After editing, run `npm run build`, then commit and push. */
@@ -2011,7 +2012,7 @@ let room=null,myPeer=null,isHost=true,lastSend=0,lastPs=[],duel=false;
 /* who is on the grid: join banners, and which AI riders are in play (a 4-bit mask the host controls) */
 let hostId=null,aiM=15,aiSeen=false,annGrace=0,pzKey='';const annT=new Map();
 /* ===== levels, XP and rewards (cosmetic only): the tables and state the rest of the game reads ===== */
-const VER='2.12.0',MAXLV=100,MAXXP=2e6;
+const VER='2.13.0',MAXLV=100,MAXXP=2e6;
 function NEEDXP(l){return 120+30*l}/* XP from level l to level l+1 */
 function lvInfo(xp){let l=1,x=Math.max(0,Math.floor(xp));while(l<MAXLV&&x>=NEEDXP(l)){x-=NEEDXP(l);l++}return{lv:l,into:l>=MAXLV?0:x,need:l>=MAXLV?0:NEEDXP(l)}}
 function lvOf(xp){return lvInfo(xp).lv}
@@ -2712,6 +2713,16 @@ function rewardMap(){const m=new Map(),add=(l,t)=>{if(!m.has(l))m.set(l,[]);m.ge
  XCOL.forEach(([l,c,n])=>add(l,n+' color'));STY.slice(1).forEach(([n,l])=>add(l,n+' trail'));GLOW.slice(1).forEach(([n,l])=>add(l,n+' glow'));DBR.slice(1).forEach(([n,l])=>add(l,n+' derez burst'));TIER.forEach(([l,n],k)=>add(l,n+' tier: name tag, '+TIERFX[k]));RANK.slice(1).forEach(([l,n])=>add(l,'Title: '+n));
  return[...m.entries()].sort((a,b)=>a[0]-b[0])}
 function prgShow(on,tab){if(on&&tab)PTAB=tab;$('prg').style.display=on?'block':'none';if(on)prgRender()}
+/* winnings (2.13): the prize a tournament host typed goes on the winner's list, and on the host's list as something owed. Each entry: i = id, t = time, p = prize, k = w (won) or o (owe), n = the other rider, c = collected or paid. Kept on this device. */
+const WNG={l:[]};try{const j=JSON.parse(ld('gr-win')||'[]');if(Array.isArray(j))WNG.l=j.filter(e=>e&&typeof e.p==='string'&&(e.k==='w'||e.k==='o')).slice(0,100).map(e=>({i:String(e.i||'').slice(0,60),t:+e.t||0,p:String(e.p).slice(0,40),k:e.k,n:String(e.n||'a rider').slice(0,30),c:e.c?1:0}))}catch(e){}
+function wngSave(){sv('gr-win',JSON.stringify(WNG.l.slice(0,100)))}
+function wngAdd(i,k,p,n){if(!p||WNG.l.some(e=>e.i===i&&e.k===k))return false;WNG.l.unshift({i,t:Date.now(),p:String(p).slice(0,40),k,n:String(n||'a rider').slice(0,30),c:0});if(WNG.l.length>100)WNG.l.length=100;wngSave();if($('prg').style.display==='block')prgRender();return true}
+function wngOpen(){return WNG.l.filter(e=>!e.c).length}
+function wngBody(L){L.append(mkEl('h2','','Winnings'));const w=WNG.l.filter(e=>e.k==='w'&&!e.c).length,o=WNG.l.filter(e=>e.k==='o'&&!e.c).length;
+ L.append(mkEl('p','',WNG.l.length?(w?w+' to collect. ':'')+(o?o+' to pay. ':'')+(w||o?'':'Everything is settled. ')+'Tick an entry when it has been collected or paid. This list is kept on this device.':'Nothing yet. When a tournament host types a prize and someone wins, it is added here for the winner, and the host gets a reminder that it is owed. This list is kept on this device.'));
+ for(const e of WNG.l){const row=mkEl('div','winr'+(e.c?' done':'')),won=e.k==='w',lab=mkEl('label'),cb=mkEl('input');cb.type='checkbox';cb.checked=!!e.c;cb.setAttribute('aria-label',(won?'Collected: ':'Paid: ')+e.p);
+  cb.onchange=()=>{e.c=cb.checked?1:0;wngSave();prgRender()};lab.append(cb,mkEl('span','',won?'Collected':'Paid'));
+  const d=e.t?new Date(e.t).toLocaleDateString():'';row.append(mkEl('span','wt',(won?'Won ':'Owe ')+e.p+(won?' from ':' to ')+e.n+(d?' ('+d+')':'')),lab,btn('Remove',()=>{const q=WNG.l.indexOf(e);if(q>=0)WNG.l.splice(q,1);wngSave();prgRender()},'lbtn sm'));L.append(row)}}
 function b64e(s){return btoa(unescape(encodeURIComponent(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
 function b64d(s){s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';return decodeURIComponent(escape(atob(s)))}
 function recCode(){const q=LIVE&&PRO.p[PRO.cur];return q?'GRK1.'+b64e(JSON.stringify([q.n,q.key])):''}
@@ -2725,8 +2736,8 @@ function progRestore(raw,force){let d=null;const bad='That code is not valid. Pa
  if(ex&&(ex.k>0||ex.b>0||ex.x>0)&&!force)return'confirm:'+n;
  proSave();PRO.p[kk]={n,k:0,b:0,key,x:0,s:0,h:0,d:1,f:1,c:0};PRO.cur='';useName(n);return'ok'}
 function prgRender(){const L=$('prg');if(L.style.display!=='block')return;const top=L.scrollTop;L.textContent='';const i=lvInfo(PROG.xp);
- const tb=mkEl('div','lrow tl');[['prog','Progress'],['mis','Missions '+MS.d.filter(v=>v).length+'/'+MS.l.length]].forEach(([k,n])=>{const b=btn(n,()=>{PTAB=k;prgRender()},'lbtn sm'+(PTAB===k?' go':''));b.setAttribute('aria-pressed',PTAB===k);tb.append(b)});L.append(tb);
- if(PTAB==='mis'){misBody(L);const x=mkEl('button','lbtn go','Close');x.type='button';x.style.marginTop='14px';x.onclick=()=>prgShow(false);L.append(x);L.scrollTop=top;return}
+ const tb=mkEl('div','lrow tl');[['prog','Progress'],['mis','Missions '+MS.d.filter(v=>v).length+'/'+MS.l.length],['win','Winnings'+(wngOpen()?' '+wngOpen():'')]].forEach(([k,n])=>{const b=btn(n,()=>{PTAB=k;prgRender()},'lbtn sm'+(PTAB===k?' go':''));b.setAttribute('aria-pressed',PTAB===k);tb.append(b)});L.append(tb);
+ if(PTAB==='mis'||PTAB==='win'){if(PTAB==='win')wngBody(L);else misBody(L);const x=mkEl('button','lbtn go','Close');x.type='button';x.style.marginTop='14px';x.onclick=()=>prgShow(false);L.append(x);L.scrollTop=top;return}
  L.append(mkEl('h2','','Progress'+(LIVE&&(gDisp||myName)?' - '+(gDisp||myName):'')));
  const t=mkEl('div','prgt');t.append(mkEl('b','','Level '+PROG.lv),mkEl('span','',lvRank(PROG.lv)));L.append(t);
  const bar=mkEl('div','xpbar'),f=mkEl('i');f.id='prgf';bar.append(f);L.append(bar);const xt=mkEl('p','');xt.id='prgx';xt.style.marginTop='6px';L.append(xt);
@@ -2872,6 +2883,10 @@ function applyPing(){document.body.classList.toggle('nopng',!SET.png)}
 /* ===== version box ===== */
 function verText(){const b=window.GR_BUILD?String(window.GR_BUILD).slice(0,7):'';return'v'+VER+(b?' · '+b:(LIVE?'':' · Claude'))}
 const CHANGES=[
+ ['2.13.0','Tournament winnings',[
+  'Winnings: the prize a tournament host types now goes on the winner\'s Winnings list (Progress menu, Winnings tab). The host gets the same prize on their list as something they owe, so nobody forgets.',
+  'Each entry has a tick for collected or paid, and a Remove button. The list is kept on your device.',
+  'The champion screen says when a prize was added to your Winnings.']],
  ['2.12.0','Four new items and a deadly Pulse',[
   'Pulse now derezzes every rider within 30 units of you, on top of slowing everyone within 75. A Shield soaks it up, Phase protects you from the derez, and you get the kill.',
   'Laser: a beam straight ahead that derezzes the first rider it touches within 130 units. A Shield blocks it.',
@@ -3102,6 +3117,12 @@ const tnIn=u=>!!TN&&TN.r.includes(u)&&!TN.e.includes(u);
 const tnSpec=()=>tnOn()&&TN.st>=1&&!tnIn(myUid());
 const tnTxt=s=>chatClean(typeof s==='string'?s:'').slice(0,40);
 const tnNm=(t,u)=>{const z=t.z.find(x=>x[0]===u);return z?z[2]:'a rider'};
+/* the host who typed the prize: me when I run the tournament, otherwise the lobby host */
+function tnHost(){if(TS)return{uid:myUid(),nm:clean(myName)||'the host'};const m=lob.members.find(p=>p.peer===lobHost());if(!m)return null;return{uid:m.by||m.peer||'',nm:clean(m.presence&&m.presence.nm)||(names.get(m.by)||'')||'the host'}}
+const tnWid=t=>(lob.code||'')+':'+t.seq+':'+t.w;
+function tnWin(t){if(!t.p||!t.w)return;const me=myUid(),h=tnHost();if(!h||!h.uid||h.uid===t.w)return;const id=tnWid(t);
+ if(t.w===me){if(wngAdd(id,'w',t.p,h.nm))say('Added to your winnings: '+t.p)}
+ else if(h.uid===me){const n=tnNm(t,t.w);if(wngAdd(id,'o',t.p,n))say('You owe '+n+': '+t.p)}}
 function tnRead(){
  if(TS)return{st:TS.st,m:TS.m,seq:TS.seq,k3:TS.k3,r:TS.r,e:TS.e,z:TS.z,w:TS.w,p:TS.p};
  const o=lob.r?lob.members.find(p=>p.peer===lobHost()):null,pr=o&&o.presence;
@@ -3157,6 +3178,7 @@ function tnEnd(t){tnHold=true;itemReset();specOn=false;specKey='';P.alive=false;
  const u=myUid(),fin=t.st===3,top=t.z[0]&&t.z[0][0],last=t.z.length?t.z[t.z.length-1][0]:'';
  SND.play(fin?(t.w===u?'win':'lose'):(u===top?'win':t.e.includes(u)?'lose':'ding'));
  if(fin&&t.w===u)xpAdd(XPV.round*3,'tournament win');
+ if(fin)tnWin(t);
  if(fin){const f=$('flash');if(f){f.style.setProperty('--fc','#ffd23f');f.className='';void f.offsetWidth;f.className='show god'}}
  tnPanel(true)}
 function tnPanel(force){const E=$('tnp'),t=TN;if(!t||!tnHold||t.st<2)return;
@@ -3164,7 +3186,7 @@ function tnPanel(force){const E=$('tnp'),t=TN;if(!t||!tnHold||t.st<2)return;
  E.textContent='';E.style.display='block';
  const inf=tnInfo(t.r.length,t.m,t.k3),fin=t.st===3,mi=t.m,M=inf.M,me=myUid(),den=inf.k,left=t.r.filter(x=>!t.e.includes(x)),outs=t.z.filter(x=>t.e.includes(x[0]));
  E.append(mkEl('h2','',fin?(t.w===me?'You win the tournament':tnNm(t,t.w)+' wins the tournament'):'Match '+mi+' of '+M+' is over'));
- if(fin&&t.p)E.append(mkEl('p','prz','Prize: '+t.p));
+ if(fin&&t.p){E.append(mkEl('p','prz','Prize: '+t.p));const wi=WNG.l.find(x=>x.i===tnWid(t));if(wi)E.append(mkEl('p','nx',wi.k==='w'?'Added to your Winnings (Progress menu).':'Added to your Winnings as something you owe.'))}
  E.append(mkEl('p','',fin?'Final match standings':'Standings'));
  const rs=t.z.map(x=>({n:x[2]+(x[0]===me?' (you)':'')+(t.e.includes(x[0])?' - out':''),k:x[1],me:x[0]===me?1:0,s:0})),box=mkEl('div');fillRows(box,rs,den);E.append(box);
  if(!fin){const nx=mi+1,ni=tnInfo(t.r.length,nx,t.k3),no=tnOut(ni.b,left.length);E.append(mkEl('p','',outs.map(x=>x[2]).join(' and ')+(outs.length===1?' is out. ':' are out. ')+left.length+' riders are left.'));
@@ -3182,7 +3204,7 @@ function tnLobbyBox(L,imHost,riding){const t=TN,n=new Set(lob.members.map(p=>p.b
  L.append(mkEl('h2','sub','Prize'));
  if(imHost&&TS&&TS.st===0){const inp=mkEl('input');inp.maxLength=40;inp.placeholder='Prize for the winner';inp.value=TS.p;inp.setAttribute('aria-label','Prize');
   inp.addEventListener('keydown',e=>e.stopPropagation());inp.addEventListener('keyup',e=>e.stopPropagation());
-  inp.oninput=()=>{TS.p=tnTxt(inp.value);sv('gr-tprize',TS.p);clearTimeout(tnPT);tnPT=setTimeout(tnPush,300)};L.append(inp)}
+  inp.oninput=()=>{TS.p=tnTxt(inp.value);sv('gr-tprize',TS.p);clearTimeout(tnPT);tnPT=setTimeout(tnPush,300)};L.append(inp);L.append(mkEl('p','nx','The winner gets it added to their Winnings. You get a reminder that you owe it.'))}
  else L.append(mkEl('p','',t&&t.p?t.p:'No prize set'));
  const k3=t?t.k3:10;L.append(mkEl('h2','sub','Bracket for '+Math.max(2,n)+' riders'));tnLines(n,k3).forEach(x=>L.append(mkEl('p','',x)));
  if(imHost&&TS&&TS.st===0)L.append(mkEl('p','','Derezzes to win the final'),seg('Derezzes to win the final',[['5',5],['10',10],['15',15],['20',20]],TS.k3,v=>{TS.k3=v;sv('gr-tk3',String(v));tnPush();tourSync();renderLobby()}));

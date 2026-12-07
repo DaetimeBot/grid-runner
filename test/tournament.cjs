@@ -161,6 +161,9 @@ const wf=async(page,fn,arg,ms=15000)=>{try{await page.waitForFunction(fn,arg,{ti
  ok(F.every(x=>x.w==='uB'),'the champion is Bob',F.map(x=>x.w));
  ok(F[0].p.includes('Bob wins the tournament')&&F[1].p.includes('You win the tournament')&&F.every(x=>/Prize: 1G Cart/.test(x.p)),'champion screen: winner and the prize on every screen',F[0].p.slice(0,200));
  ok(F.every(x=>/Final match standings/.test(x.p)&&/Back to menu/.test(x.btn.join())&&/Back to the main arena/.test(x.btn.join())&&!/Start match/.test(x.p)),'final standings with Back to menu and Back to the main arena, no more matches');
+ {const WL=await all(()=>WNG.l.map(e=>[e.k,e.p,e.n,e.c])),AD=await all(()=>/Added to your Winnings/.test($('tnp').innerText));
+  ok(JSON.stringify(WL[1])==='[["w","1G Cart","Alice",0]]'&&JSON.stringify(WL[0])==='[["o","1G Cart","Bob",0]]'&&[2,3,4].every(i=>WL[i].length===0),'the prize lands in Bob\'s winnings, Alice (who typed it) is reminded that she owes it, nobody else gets an entry',WL);
+  ok(AD[0]&&AD[1]&&!AD[2],'the champion screen says it was added to the winner and to the host',AD)}
  ok(/god/.test(F[1].fl)&&F[1].xp>xp0,'the champion gets the gold flash and bonus XP',[F[1].fl,xp0,F[1].xp]);
  await shot(B.page,'tn_champ.png');
  /* the host leaving after the end does not throw the others out of the champion screen */
