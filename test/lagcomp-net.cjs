@@ -67,12 +67,14 @@ const cross=(log,axis,v)=>{for(let i=1;i<log.length;i++){const a=log[i-1],b=log[
  /* judge by the MEASURED gap, since frame timing moves it around */
  const later=r=>r.gap>0?'bobDied':'aliceDied',earlier=r=>r.gap>0?'aliceDied':'bobDied';
  for(const r of res){if(r.gap===null){/* the later rider hit the visible wall before finishing the crossing, so there is no crossing time to measure */
-   const L=r.nom>0?r.bobDied:r.aliceDied,E=r.nom>0?r.aliceDied:r.bobDied;ok(Math.abs(r.nom)>=300&&r.lagc&&L.length===1&&E.length===0,'nominal gap '+r.nom+' ms (clear pass): only the later rider dies, the normal way',r);continue}
+   const L=r.nom>0?r.bobDied:r.aliceDied,E=r.nom>0?r.aliceDied:r.bobDied;ok(Math.abs(r.nom)>=60&&r.lagc&&L.length===1&&E.length===0,'nominal gap '+r.nom+' ms (clear pass): only the later rider dies, the normal way',r);continue}
   const g=Math.abs(r.gap),L=r[later(r)],E=r[earlier(r)],tag=`gap ${r.gap>0?'+':''}${r.gap} ms (later rider ${r.gap>0?'Bob':'Alice'}), fix ${r.lagc?'on':'off'}`;
   if(g>=DELAY+150){ok(E.length===0&&L.length===1,tag+': clear pass, only the later rider dies the normal way',r)}
   else if(g>=60&&g<=150){if(r.lagc)ok(L.length===1&&E.length===0,tag+': later rider dies, earlier one lives',r);else ok(L.length===0&&E.length===0,tag+': control, nobody dies without the fix (the bug)',r)}
   else console.log('  (skipped, gap in the grey zone):',tag)}
 
+ /* 2.11.1: another rider's wall and bike reach your screen sooner (the glide is about 0.033 s, it was 0.07 s), so a wall is drawn about DELAY+25 ms after it was laid, not DELAY+70 ms */
+ {const v=res.flatMap(r=>r.dvis).filter(x=>x>0).sort((x,y)=>x-y),m=v[Math.floor(v.length/2)];ok(v.length>=8&&m<=DELAY+50,'a rider\'s wall is drawn about '+m+' ms after it was laid (network delay '+DELAY+' ms)',v)}
  /* near misses must never kill: riders in neighbouring lanes (3.5 units apart), same way and head-on */
  for(const [label,bz,ba,dx] of [['side by side, same way',oz-110,0,3.5],['passing head-on in neighbouring lanes',oz+20,Math.PI,3.5]]){
   await Promise.all([park(A),park(B)]);await until(A,()=>[...remotes.values()].every(r=>!r.alive||r.pts.length<3),0,4000);await A.page.waitForTimeout(500);

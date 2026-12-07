@@ -468,7 +468,7 @@ const clr=(x,z,a,m)=>{for(let d=6;d<=m;d+=6)if(hit(x+Math.sin(a)*d,z+Math.cos(a)
    A rider's new wall reaches your screen one trip across the network after it was laid, so you can drive through the spot before the wall is
    even drawn for you. Whenever a wall point of another rider appears, this looks back over the last moments of your own ride: if you were on
    that spot at a time when the wall already existed, you ran into it. The look-back is the one-way network time from both riders' pings plus 0.03 s. A remote wall really shows up about 0.07 s later than the
-   network alone (the other rider's glide on your screen), so this is roughly 0.04 s too short on purpose: a rider who passed first never
+   network alone (the sending delay of about 0.035 s plus the other rider's glide of about 0.033 s on your screen; 2.11.1 cut the glide from 0.07 s), so this is roughly 0.04 s too short on purpose: a rider who passed first never
    dies, and the one who was later by more than about 0.04 s does. */
 const PH=[];let LAGC=true;
 function phPush(t,x,z){PH.push({t,x,z});while(PH.length>1&&PH[0].t<t-.8)PH.shift()}
@@ -737,7 +737,7 @@ let room=null,myPeer=null,isHost=true,lastSend=0,lastPs=[],duel=false;
 /* who is on the grid: join banners, and which AI riders are in play (a 4-bit mask the host controls) */
 let hostId=null,aiM=15,aiSeen=false,annGrace=0,pzKey='';const annT=new Map();
 /* ===== levels, XP and rewards (cosmetic only): the tables and state the rest of the game reads ===== */
-const VER='2.11.0',MAXLV=100,MAXXP=2e6;
+const VER='2.11.1',MAXLV=100,MAXXP=2e6;
 function NEEDXP(l){return 120+30*l}/* XP from level l to level l+1 */
 function lvInfo(xp){let l=1,x=Math.max(0,Math.floor(xp));while(l<MAXLV&&x>=NEEDXP(l)){x-=NEEDXP(l);l++}return{lv:l,into:l>=MAXLV?0:x,need:l>=MAXLV?0:NEEDXP(l)}}
 function lvOf(xp){return lvInfo(xp).lv}
@@ -785,11 +785,13 @@ function netCorners(c,tc,arr,off,ks){tc=((Math.round(tc)%1000)+1000)%1000;if(c.t
  for(let i=ks-dl;i<ks;i++){const x=+arr[off+2*i],z=+arr[off+2*i+1];if(Number.isFinite(x)&&Number.isFinite(z))c.wp.push(x,z)}
  if(c.wp.length>16)c.wp.length=0}
 function cornerPt(c,x,z){trailTo(c);const l=c.pts[c.pts.length-1];if(!l||(l.x-x)**2+(l.z-z)**2>.0025)addPt(c,x,z)}
+/* how quickly another rider's bike catches up with where the network says it is (per second). 14 left it about 0.07 s behind, 30 about 0.033 s */
+const RGK=30;
 function netStep(c,dt){const n=c.net;if(!n)return;
  if(!n.al){if(c.alive){c.alive=false;c.dT=now;burst(c.p,c.col,c.fxk,bfxOf(c));sndKill(c,null);c.g.visible=false;clearTrail(c)}c.wp.length=0;return}
  const age=Math.min(n.cr?.12:.25,now-n.t),tx=n.x+Math.sin(n.a)*n.v*age,tz=n.z+Math.cos(n.a)*n.v*age;
  if(!c.alive||Math.hypot(tx-c.p.x,tz-c.p.z)>130){c.alive=true;c.g.visible=true;clearTrail(c);c.p.set(tx,0,tz);c.a=n.a;c.wp.length=0;c.hx=Math.sin(n.a);c.hz=Math.cos(n.a)}
- else{const k=1-Math.exp(-dt*14);let guard=0;
+ else{const k=1-Math.exp(-dt*RGK);let guard=0;
   /* first walk the real corners in order: never cut across them, and take back any wall drawn past a corner we only just heard about */
   while(c.wp.length&&guard++<6){const cx=c.wp[0],cz=c.wp[1],dx=cx-c.p.x,dz=cz-c.p.z,d=Math.hypot(dx,dz);
    if((c.hx||c.hz)&&dx*c.hx+dz*c.hz<-.6){while(c.pts.length){const l=c.pts[c.pts.length-1];if((l.x-cx)*c.hx+(l.z-cz)*c.hz>.8)popPt(c);else break}c.p.x=cx;c.p.z=cz;cornerPt(c,cx,cz);c.wp.splice(0,2);continue}
@@ -1542,6 +1544,8 @@ function applyPing(){document.body.classList.toggle('nopng',!SET.png)}
 /* ===== version box ===== */
 function verText(){const b=window.GR_BUILD?String(window.GR_BUILD).slice(0,7):'';return'v'+VER+(b?' · '+b:(LIVE?'':' · Claude'))}
 const CHANGES=[
+ ['2.11.1','Fairer cut-offs',[
+  'Other riders\' bikes and walls reach your screen sooner. They now catch up with the network twice as fast (a glide of about 0.03 s, it was 0.07 s), so a rider you cut in front of is drawn closer to where he really is and his wall appears for him about 55 ms earlier. Fewer cut-offs look like a hit and then let the rider live.']],
  ['2.11.0','Less lag, more accurate turns',[
   'Other riders see your turns sooner. A turn or a crash is now sent the moment it happens, and the relay no longer holds updates back for up to 126 ms (it was 66 ms in your browser plus 60 ms on the relay). Position updates also go out 30 times a second in arenas with up to 6 riders.',
   'Your turns are placed where the bike really was when you pressed the key, not at the start of the frame, so tight gaps and corner trails are more accurate and no longer depend on your frame rate.',

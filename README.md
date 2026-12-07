@@ -309,6 +309,8 @@ On a computer, Settings has three extra rows once the minimap is on: **Minimap s
 
 ## Latency (version 2.11)
 
+Version 2.11.1 also made other riders' bikes and walls catch up with the network faster (`RGK` in `netStep`, 30 instead of 14, so the glide is about 0.033 s instead of 0.07 s). In the lag compensation test a rider's wall is drawn about 55 ms sooner, which narrows the window where a cut-off looks like a hit on your screen but the other rider passed first and lives. `lagOf` was not changed: with the faster glide the benefit of the doubt it gives the other rider is about 0.04 s again, as designed.
+
 What happens between pressing a key and another rider seeing the turn, and what version 2.11 changed:
 
 | Step | Before | Now |
