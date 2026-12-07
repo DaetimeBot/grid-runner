@@ -4,7 +4,8 @@
 import { DurableObject } from 'cloudflare:workers';
 import { isBad, mask } from './filter.js';
 import { boardRoute, Board } from './board.js';
-export { Board };
+import { hubRoute, Hub } from './hub.js';
+export { Board, Hub };
 
 /* ---- limits. The three caps can also be set without touching code: Cloudflare dashboard, your Worker, Settings,
    Variables and Secrets, add MAIN_CAP / PRIVATE_CAP / IP_CAP as text variables. ---- */
@@ -25,6 +26,7 @@ export default {
     const url = new URL(request.url);
     if (url.pathname === '/turn') return turn(request, url, env);
     if (url.pathname === '/lb') return boardRoute(request, url, env, originOk);
+    if (url.pathname === '/fr') return hubRoute(request, url, env, originOk);
     if (url.pathname !== '/ws') return new Response('Not found', { status: 404 });
     if (request.headers.get('Upgrade') !== 'websocket') return new Response('Expected a WebSocket', { status: 426 });
     const origin = request.headers.get('Origin');
@@ -136,6 +138,10 @@ function cleanPresence(d) {
   if ('pf' in d) o.pf = pf(d.pf);
   if ('hs' in d) o.hs = flag(d.hs);
   if ('vc' in d) o.vc = flag(d.vc);
+  if ('lv' in d) o.lv = int(d.lv, 0, 100);   /* rider level, shown on the name tag */
+  if ('pg' in d) o.pg = int(d.pg, 0, 999);   /* round-trip time to the relay in ms, shown beside the rider in the leaderboard */
+  if ('ts' in d) o.ts = int(d.ts, 0, 4);     /* trail style unlocked by level */
+  if ('fc' in d) o.fc = typeof d.fc === 'string' && /^[A-HJ-NP-Z2-9]{6}$/.test(d.fc) ? d.fc : ''; /* friend code, so others can press Add friend */
   if ('an' in d) o.an = int(d.an, 0, 15); /* which AI riders are in play, one bit each; only the host's value is used */
   if ('rd' in d) o.rd = flag(d.rd);
   if ('pl' in d) o.pl = flag(d.pl);

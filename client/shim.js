@@ -73,6 +73,9 @@
     this.lastPing = 0;
     this.conns = 0;
     this.kt = setInterval(this.tick.bind(this), 4000);
+    this.pt = setInterval(this.pingNow.bind(this), 2500);
+    this.pingAt = 0;
+    this.rtt = 0; /* smoothed round trip to the relay, in ms (0 until measured) */
     this.waiters = [];
     this.kids = new Set();
   }
@@ -172,9 +175,30 @@
       sub.waiters.push({ ok: function () { clearTimeout(tm); res(sub); }, no: function (e) { clearTimeout(tm); sub.leave(); rej(e); } });
     });
   };
+  /* move this connection to another public arena (joining a friend); a full arena still sends the rider on to the next one */
+  R.hop = function (n) {
+    n = n | 0;
+    if (!this.root || n < 1 || n > SHARDS || this.left) return;
+    if (this.shard === n && this.ws) return;
+    this.shard = n;
+    this.tried = 0;
+    clearTimeout(this.rt);
+    this.rt = 0;
+    var ws = this.ws;
+    this.ws = null;
+    if (ws) { ws.onopen = ws.onmessage = ws.onclose = ws.onerror = null; try { ws.close(1000); } catch (e) {} }
+    clearTimeout(this.ft);
+    this.ft = 0;
+    var had = this.myId !== null || this.rem.size > 0;
+    this.myId = null;
+    this.rem.clear();
+    if (had) this.notify();
+    this.connect();
+  };
   R.leave = function () {
     this.left = true;
     clearInterval(this.kt);
+    clearInterval(this.pt);
     clearTimeout(this.rt);
     clearTimeout(this.ft);
     this.kids.forEach(function (k) { k.leave(); });
@@ -188,6 +212,15 @@
     this.waiters = [];
     w.forEach(function (x) { x.no(new Error('left')); });
     return Promise.resolve();
+  };
+
+  /* round trip to the relay: a small keepalive every few seconds, timed when its answer comes back */
+  R.pingNow = function () {
+    if (this.left || !this.open() || document.hidden) return;
+    var t = now();
+    if (this.pingAt && t - this.pingAt < 5000) return;
+    this.pingAt = t;
+    this.tx({ t: 'k' });
   };
 
   /* ---- connection ---- */
@@ -256,6 +289,13 @@
         this.fire(m.k, { data: m.d, peer: m.f, isMe: false, sameTab: false, by: f ? f.by : '' });
         break;
       }
+      case 'k':
+        if (this.pingAt) {
+          var d0 = now() - this.pingAt;
+          this.pingAt = 0;
+          if (d0 >= 0 && d0 < 5000) this.rtt = this.rtt ? this.rtt * 0.7 + d0 * 0.3 : d0;
+        }
+        break;
       case 'x': /* the relay turned this connection away (full, busy, slow down); act now, the close code may not arrive */
         this.lost(this.ws, +m.c || 0);
         break;
@@ -273,6 +313,8 @@
     self.ft = 0;
     var had = self.myId !== null || self.rem.size > 0;
     self.myId = null;
+    self.rtt = 0;
+    self.pingAt = 0;
     self.rem.clear();
     if (had) self.notify();
     if (self.left) return;
@@ -434,6 +476,18 @@
     if (Object.keys(LB.pend).length) { if (LB.timer) { clearTimeout(LB.timer); LB.timer = 0; } lbSend(); } /* the name left behind gets its latest score sent now */
   }
   W.GR_LB = { refresh: lbRefresh, use: lbUse, legacy: function () { return lbKey; }, newKey: function () { return rand(32); } };
+
+  /* ---- progress and friends ----
+     Each rider name is its own account: its levels, friends and leaderboard row all hang on that name's private key (the one GR_LB.use
+     switches to), and the site only ever sees a hash of it. */
+  W.GR_FR = {
+    call: function (body, ka) {
+      var o = { k: lbCur };
+      for (var k in body) o[k] = body[k];
+      return fetch('/fr', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(o), cache: 'no-store', keepalive: !!ka })
+        .then(function (r) { if (!r.ok) { var e = new Error('fr ' + r.status); e.status = r.status; throw e; } return r.json(); });
+    }
+  };
 
   var user = {
     me: function () { return Promise.resolve({ name: ld('gr-name') || '' }); },

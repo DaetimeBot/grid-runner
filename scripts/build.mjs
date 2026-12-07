@@ -24,7 +24,8 @@ const filterJs = `(function(){${filter}\nwindow.GR_BAD=isBad;window.GR_MASK=mask
 const shimJs = rd('client/shim.js');
 const voiceJs = rd('client/voice.js');
 const pwaJs = rd('client/pwa.js');
-const inline = [filterJs, shimJs, voiceJs, pwaJs].map((s) => s.replace(/<\/script/gi, '<\\/script')).join('\n');
+const buildJs = "window.GR_BUILD='__BUILD__';"; /* the page shows this next to its version number; filled in below once the build id is known */
+const inline = [buildJs, filterJs, shimJs, voiceJs, pwaJs].map((s) => s.replace(/<\/script/gi, '<\\/script')).join('\n');
 
 const head = `<meta name="description" content="Neon light-wall arena. Ride the grid, trap rivals behind your wall, derez them. Free, no sign-in.">
 <meta name="theme-color" content="#02060d">
@@ -49,6 +50,8 @@ if (/https?:\/\/(?!www\.w3\.org)[^\s"'<>)]*/.test(html.replace(/<script>[\s\S]*?
 }
 
 const version = crypto.createHash('sha256').update(html).update(rd('scripts/sw.template.js')).update(rd('public/manifest.webmanifest')).digest('hex').slice(0, 10);
+if (html.split('__BUILD__').length !== 2) throw new Error('build: expected exactly one build id placeholder in the page');
+html = html.replace('__BUILD__', version);
 fs.writeFileSync(path.join(root, 'public/index.html'), html);
 fs.writeFileSync(path.join(root, 'public/sw.js'), rd('scripts/sw.template.js').replace('__VERSION__', version));
 console.log(`built public/index.html (${(html.length / 1024).toFixed(0)} KB) and public/sw.js, version ${version}`);

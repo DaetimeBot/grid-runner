@@ -15,6 +15,7 @@ Grid Runner as its own website: anyone with the link can play, no sign-in. It ru
 - Square turns for everyone: each rider sends the positions of its last few corners (presence keys `mc` for a rider, `ac` for the host's bots), and other screens draw the trail through those corners instead of smoothing across them. Light walls are 700 points long.
 - The global leaderboard keeps one record per rider name on a device (case does not matter). Changing the name box switches to that name's kills and longest ride; switching back resumes it. Each name has its own private key and its own row. The first name keeps the row the browser had before names were added.
 - Settings are saved in each browser; Settings says whether the browser is actually keeping them.
+- **Version 2.0:** levels 1 to 100 (XP for derezzes, surviving, round and duel wins), cosmetic rewards, tier effects up to **God Tier** at level 100, a friends list, per-name accounts with a recovery code, and a ping display. The version is shown in the bottom left corner of the title screen; tapping it opens "What's new". See "Levels, rewards and friends" below.
 
 ## What is in this folder
 
@@ -26,6 +27,7 @@ Grid Runner as its own website: anyone with the link can play, no sign-in. It ru
 | `client/pwa.js` | "Install app" button and offline cache registration. |
 | `src/worker.js` | The relay (Cloudflare Worker + Durable Object). Limits and checks are at the top. |
 | `src/board.js` | The global leaderboard: the `/lb` route and the Durable Object that stores one row per browser. Limits are at the top. |
+| `src/hub.js` | Levels and friends: the `/fr` route and the Durable Object (`Hub`) that stores one profile per rider name and the friend links. Limits are at the top. |
 | `src/filter.js` | Name and chat filter, used by both the page and the relay. Edit the word lists here. |
 | `scripts/build.mjs` | Builds `public/index.html` and `public/sw.js` from the game plus the pieces above. |
 | `public/` | What gets served. `index.html` and `sw.js` are generated, the rest (icons, fonts, three.js, manifest) is fixed. |
@@ -138,6 +140,18 @@ Open it from the title screen (**Global leaderboard**) or the top-left button wh
 - **Cost:** a page load reads the board once, opening the board panel reads it again, and a rider's score is sent at most every 20 seconds while they are scoring. The list is cached for 15 seconds. This is small next to the live arenas.
 - **Tuning:** the numbers are constants at the top of `src/board.js`. `LB_MIN_MS` and `LB_CACHE_MS` can be set as Worker variables (the tests use short ones).
 
+## Levels, rewards and friends (version 2.0)
+
+- **Levels and XP:** level 1 to 100. XP from level L to L+1 is `120 + 30 x L` (about 160,000 XP in total). Derez a rider +50, a bot +20, plus up to +30 for a streak; staying alive about +20 a minute for the first 5 minutes of a ride; win a round +150; win a duel against Claude +80 (+10 per duel round). Riders who had career derezzes before 2.0 start with 25 XP per derez (at most 30,000), once per name.
+- **Rewards are cosmetic only** (nobody gets faster or stronger): 12 more rider colors (levels 3 to 80), trail styles Gradient 15, Pulse 35, Rainbow 60 and God 100, name-tag colors and titles.
+- **Tier effects:** the higher the level, the cooler the rider looks, for everyone in the match. Copper (10): glow ring. Silver (25): pulse ring and a shockwave when derezzed. Gold (40): orbiting sparks. Platinum (60): more sparks and a bigger burst. Diamond (80): spinning halo and a crystal burst. **God (100): golden halo, a light beam anyone can see, a crown on the name tag and a divine burst.** Settings has a "Rider effects" switch for slower devices.
+- **Each rider name is its own account.** Level, XP, unlocks, friend code, friends and the leaderboard row are saved per name, in the browser (`gr-pro`) and on the server (the XP and friends in the Hub, the kills in the Board, both under a hash of that name's private key). Switching the name box switches accounts. To keep a name safe when the browser's data is cleared or on another device, open **Progress** and copy that name's **recovery code**; **Restore a name** brings it back. Whoever has the code can use that name, so keep it private.
+- **Friends:** every name has a 6 character friend code (and an Add friend button next to riders in the Tab leaderboard and pause menu). Requests have to be accepted. Only accepted friends see whether you are online and which arena or private match you are in (switchable to hidden), and **Join** takes you there. A declined request stays quiet for the sender.
+- **Ping:** the round trip to the relay is measured every 2.5 seconds and shown on screen, on the title screen and next to every rider in the Tab leaderboard and the pause menu (green up to 60 ms, yellow to 110, orange to 180, red above). Each rider's ping travels in presence (`pg`, in steps of 5 ms). The screen display can be switched off in Settings.
+- **Honor system:** XP is reported by each browser, like the leaderboard. The Hub accepts at most 40 XP per second of real time (plus a 600 XP burst), never lets XP go down, and caps the first upload at 30,000. It exists for fun and friends, not for prizes.
+- **Limits** (top of `src/hub.js`): 100 friends, 30 requests waiting out, 50 in, 90 calls a minute per address, 20,000 profiles (the least recently seen drop off). `HUB_GAP_MS` and `HUB_ONLINE_MS` can be set as Worker variables (the tests use short ones). The first deploy after this update runs the migration for the `Hub` class by itself.
+- **Version label:** the build id shown next to the version (for example `v2.0.0 - 1a93f5a`) is the same id that names the offline cache, so everyone can see which build they are on.
+
 ## Testing
 
 Run the site on your computer:
@@ -148,6 +162,8 @@ npm run dev          # builds, then serves on http://localhost:8787
 ```
 
 Relay tests (Node 22 or newer, in a second terminal): `BASE=ws://localhost:8787 node test/relay.mjs` (add `SLOW=1` to also test waking from sleep).
+
+Friends and XP tests need short limits too: start the site with `npx wrangler dev --port 8799 --var HUB_GAP_MS:300 --var HUB_ONLINE_MS:4000`, then `BASE=http://localhost:8799 node test/hub.mjs` (its last group uses up the per-address allowance, so leave a minute before running it again).
 
 Leaderboard tests need short limits: start the site with `npx wrangler dev --port 8799 --var LB_MIN_MS:300 --var LB_CACHE_MS:0`, then `BASE=http://localhost:8799 node test/board.mjs`.
 

@@ -26,14 +26,14 @@ const HDR = { 'Cache-Control': 'no-store', 'Content-Type': 'application/json' };
 const num = (v, lo, hi, d = 0) => (typeof v === 'number' && Number.isFinite(v) ? Math.max(lo, Math.min(hi, v)) : d);
 const int = (v, lo, hi, d = 0) => Math.round(num(v, lo, hi, d));
 const envInt = (v, d) => { const n = parseInt(v, 10); return Number.isFinite(n) && n >= 0 ? n : d; };
-function cleanName(s) {
+export function cleanName(s) {
   if (typeof s !== 'string') return '';
   const t = s.replace(/[^\p{L}\p{N} _.-]/gu, '').trim().slice(0, 16);
   return isBad(t) ? '' : t;
 }
 
 /* the public row id: the browser's private key, hashed. The browser computes the same value to find its own row. */
-async function idOf(key) {
+export async function idOf(key) {
   const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('gr1:' + key));
   return [...new Uint8Array(b)].slice(0, 8).map((x) => x.toString(16).padStart(2, '0')).join('');
 }

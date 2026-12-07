@@ -70,6 +70,26 @@ console.log('arena', room);
   const pc = cl && cl.u[0][1];
   ok(pc && pc.me[0] === 1500 && pc.me[1] === -1500 && pc.me[2] === 0 && pc.me[3] === 500 && pc.me[5] === 100000 && pc.me[6] === 0 && pc.col === 0 && pc.hs === 1 && pc.nm === '' && pc.pf === '' && !('evil' in pc), 'out-of-range values are clamped, bad names blanked, unknown keys dropped', pc);
 
+  /* level, trail style, friend code and ping travel with presence and are cleaned like everything else */
+  await sleep(120);
+  b.msgs.length = 0;
+  a.send({ t: 'p', d: { me: [1, 2, 0, 70, 1, 0, 0], lv: 57, ts: 3, fc: 'ABCDE2', pg: 45 } });
+  const lp = await b.wait((m) => m.t === 'u');
+  const pl = lp && lp.u[0][1];
+  ok(pl && pl.lv === 57 && pl.ts === 3 && pl.fc === 'ABCDE2' && pl.pg === 45, 'level, trail style, friend code and ping reach the other rider', pl);
+  await sleep(120);
+  b.msgs.length = 0;
+  a.send({ t: 'p', d: { me: [1, 2, 0, 70, 1, 0, 0], lv: 9999, ts: 99, fc: '<script>', pg: -7 } });
+  const lq = await b.wait((m) => m.t === 'u');
+  const pq = lq && lq.u[0][1];
+  ok(pq && pq.lv === 100 && pq.ts === 4 && pq.fc === '' && pq.pg === 0, 'out-of-range level, style and ping are clamped and a bad friend code is blanked', pq);
+  await sleep(120);
+  b.msgs.length = 0;
+  a.send({ t: 'p', d: { me: [1, 2, 0, 70, 1, 0, 0], lv: 'x', ts: 'y', fc: 'ABCDEI', pg: 'z' } });
+  const lr = await b.wait((m) => m.t === 'u');
+  const pr = lr && lr.u[0][1];
+  ok(pr && pr.lv === 0 && pr.ts === 0 && pr.fc === '' && pr.pg === 0, 'non-numbers become zero and a code with a letter that is never used (I) is blanked', pr);
+
   /* ---- events ---- */
   b.msgs.length = 0;
   a.send({ t: 'e', k: 'derez', d: { to: b.id, n: 'Alice' } });
