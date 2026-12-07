@@ -76,20 +76,23 @@ export class Status extends DurableObject {
           const c = Array.isArray(cs) ? cs.find((x) => x.type === 2 && COUNTER_RE.test(x.name || '')) : null;
           if (c) { id = c.id; break; }
         }
-        if (!id) { console.log('discord: no counter channel found (a voice channel named like "Grid Runner: 0 online")'); this.set('chT', t); return t + RENAME_MS; }
+        if (!id) { this.set('chErr', 'no counter channel found: ' + JSON.stringify(gs).slice(0, 150)); console.log('discord: no counter channel found (a voice channel named like "Grid Runner: 0 online")'); this.set('chT', t); return t + RENAME_MS; }
         this.set('chId', id);
       }
       const r = await fetch(`${api}/channels/${id}`, { method: 'PATCH', headers: { ...H, 'X-Audit-Log-Reason': 'Grid Runner player count' }, body: JSON.stringify({ name: want }) });
-      if (r.ok) { this.set('chName', want); this.set('chT', t); return 0; }
+      if (r.ok) { this.set('chName', want); this.set('chT', t); this.set('chErr', ''); return 0; }
       if (r.status === 404) { this.set('chId', ''); return t + 60000; }
       if (r.status === 429) {
         const j = await r.json().catch(() => ({}));
         return t + Math.max(5000, Math.ceil((Number(j.retry_after) || 60) * 1000) + 1000);
       }
-      console.log('discord: counter rename refused', r.status, (await r.text().catch(() => '')).slice(0, 200));
+      const why = (await r.text().catch(() => '')).slice(0, 200);
+      this.set('chErr', 'rename refused ' + r.status + ' ' + why);
+      console.log('discord: counter rename refused', r.status, why);
       this.set('chT', t);
       return t + RENAME_MS;
     } catch (e) {
+      this.set('chErr', 'failed ' + String(e && e.message || e).slice(0, 150));
       console.log('discord: counter failed', String(e && e.message || e).slice(0, 200));
       return t + RENAME_MS;
     }
@@ -134,5 +137,11 @@ export class Status extends DurableObject {
     const c = await this.counter(t);
     if (c) next.push(c);
     if (next.length) await this.ctx.storage.setAlarm(Math.min(...next));
+  }
+
+  /* temporary: what the counter is doing */
+  async debug() {
+    const tok = String(this.env.DISCORD_BOT_TOKEN || '').trim();
+    return { total: this.total(), hasToken: !!tok, tokenParts: tok.split('.').length, chId: !!this.get('chId'), chName: this.get('chName'), chT: this.get('chT'), chErr: this.get('chErr'), alarm: await this.ctx.storage.getAlarm(), now: Date.now() };
   }
 }

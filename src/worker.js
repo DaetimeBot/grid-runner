@@ -40,6 +40,7 @@ export default {
     if (url.pathname === '/turn') return turn(request, url, env);
     if (url.pathname === '/lb') return boardRoute(request, url, env, originOk);
     if (url.pathname === '/fr') return hubRoute(request, url, env, originOk);
+    if (url.pathname === '/counter-debug' && env.STATUS) return Response.json(await env.STATUS.get(env.STATUS.idFromName('global')).debug());
     if (url.pathname !== '/ws') return new Response('Not found', { status: 404 });
     if (request.headers.get('Upgrade') !== 'websocket') return new Response('Expected a WebSocket', { status: 426 });
     const origin = request.headers.get('Origin');
