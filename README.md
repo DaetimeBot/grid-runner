@@ -176,6 +176,17 @@ Open it from the title screen (**Global leaderboard**) or the top-left button wh
 - **Notifications:** at login, or whenever you are in the menus with no other box open, unread messages open a big box with the senders, how many each wrote and the newest line; **Read** opens the conversation. While you ride, a line appears in the corner instead. The box shows again for a newer message at most every 45 seconds. Esc, **Later** or a tap outside closes it.
 - **Test limits:** `HUB_GAP_MS`, `HUB_ONLINE_MS` and the message limits `DM_GAP_MS`, `DM_UNREAD_MAX`, `DM_PER_MIN`, `DM_KEEP` can be set as Worker variables (the tests use short ones, see `test/dm.mjs`).
 
+## Fairer crossings (version 2.4)
+
+Every player simulates only their own bike, and another rider's wall reaches you about 0.17 s late on a 100 ms connection (the network time plus the 0.07 s the other rider's bike takes to glide to its newest position on your screen). So when two riders crossed within that time, each side saw the other's wall too late and both rode through. The game now corrects this on the side of the rider who arrived second:
+
+- `PH` keeps the last 0.8 s of your own positions, one entry for each small step of the ride loop (`phPush`).
+- Each time a wall point of another real rider is added on your screen (`addPt`, only for riders of kind `remote`), `retro()` looks back over the last `lagOf()` seconds of `PH`. If your path passed within the normal wall radius (1.14 units, the same test as `hit()`) of that point, you hit the wall and `kill(P, rider)` runs, so the kill credit, the killfeed and the derez message work as for any other death. A shield blocks it like any other hit.
+- `lagOf()` is the one-way network time from both pings (`pingMs()` and the other rider's `pg`, which they send every update) plus 0.03 s, at most 0.4 s. That is about 0.04 s shorter than the real on-screen delay on purpose: the rider who passed first never dies, and the one who was later by more than about 0.04 s (3 units) does. With no ping (solo, offline, not measured yet) it returns 0 and nothing happens.
+- It does nothing for bots (the host simulates them), in duels, while paused or dead, or during spawn protection. `LAGC` in the page turns the rule off (used by the tests for the "before" case).
+
+`test/lagcomp.cjs` checks the rule directly (what hits, what does not, shield, spawn protection, ping scaling). `test/lagcomp-net.cjs` runs two real pages through a relay that delays every update by `DELAY` ms (default 100), crosses their paths with measured gaps from 60 to 150 ms and checks that the later rider dies with the fix and that nobody dies without it. It also checks that riders in neighbouring lanes (same way and head-on) are never hit, and that a clear pass is decided by the normal wall as before.
+
 ## Testing
 
 Run the site on your computer:
@@ -192,6 +203,8 @@ Friends and XP tests need short limits too: start the site with `npx wrangler de
 Message tests (`test/dm.mjs`, which uses its own made-up network addresses) need: `npx wrangler dev --port 8799 --var HUB_GAP_MS:300 --var HUB_ONLINE_MS:4000 --var DM_GAP_MS:300 --var DM_UNREAD_MAX:5 --var DM_PER_MIN:12 --var DM_KEEP:8`, then `BASE=http://localhost:8799 node test/dm.mjs`.
 
 Leaderboard tests need short limits: start the site with `npx wrangler dev --port 8799 --var LB_MIN_MS:300 --var LB_CACHE_MS:0`, then `BASE=http://localhost:8799 node test/board.mjs`.
+
+Lag compensation tests (`node test/lagcomp.cjs` and `DELAY=100 node test/lagcomp-net.cjs`, both on `game/grid-runner.html` and need only Playwright) are described above.
 
 Browser tests need Playwright (the voice test also needs Chromium's fake microphone, see the header of `test/voice.cjs`): `npm i -D playwright && npx playwright install chromium`, then `SITE=http://localhost:8787 node test/e2e.cjs` (three riders, reconnect, full arena, private match), `node test/pwa.cjs` (offline start, install button), `node test/mute.cjs`, `SITE=http://localhost:8787 node test/voice.cjs` and `node test/voice-group.cjs` (riders talking over fake microphones: volume by distance, left/right, mute, microphone switch, blocked microphone, dropped line).
 

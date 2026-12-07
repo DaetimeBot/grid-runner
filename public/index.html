@@ -316,7 +316,7 @@ body.paused #hb{z-index:5}body.paused #hb button:not(#pzb):not(#mutb):not(#micb)
 <div id="how"></div>
 <div id="btns"><button id="go">Start riding</button><button id="duel">1v1 duel vs Claude</button><button id="glm">Global leaderboard</button><button id="prgm">Progress</button><button id="msb">Missions</button><button id="frm" class="frb">Friends</button><button id="stgm">Settings</button></div><div id="mst"></div><button id="ver" type="button" aria-label="Game version and what is new"></button><button id="mutm" class="ui mutbtn"></button></div>
 <script src="/vendor/three.min.js"></script>
-<script>window.GR_BUILD='c7e1238f1e';
+<script>window.GR_BUILD='cb150fd3fb';
 (function(){/* Name and chat filter, shared by the game page and the relay server.
    It is a baseline, not a guarantee: it normalises look-alike letters and spacing tricks and blocks common slurs and profanity.
    Add or remove entries in the two lists below. After editing, run `npm run build`, then commit and push. */
@@ -1643,7 +1643,7 @@ function clearPts(c){c.pts.length=0;c.cells.clear()}
 function addPt(c,x=c.p.x,z=c.p.z){const q={x,z,i:c.nid++};c.pts.push(q);
  const k=gk(Math.floor(x/GS),Math.floor(z/GS));let a=c.cells.get(k);if(!a)c.cells.set(k,a=[]);a.push(q);
  if(c.pts.length>MAX){const o=c.pts.shift(),ok=gk(Math.floor(o.x/GS),Math.floor(o.z/GS)),oa=c.cells.get(ok);if(oa){const j=oa.indexOf(o);if(j>=0)oa.splice(j,1);if(!oa.length)c.cells.delete(ok)}}
- trailFill(c)}
+ trailFill(c);if(c.kind==='remote')retro(c,q)}
 /* fills the wall's vertex buffers; a styled wall (Gradient, Pulse, Rainbow, Legend) also gets a color for every point */
 function trailFill(c){const n=c.pts.length,p=c.pos,s=c.sty,cl=c.cols;
  for(let i=0;i<n;i++){const q=c.pts[i],o=i*6;p[o]=q.x;p[o+1]=.05;p[o+2]=q.z;p[o+3]=q.x;p[o+4]=1.7;p[o+5]=q.z;if(s)styFill(c,q.i,cl,o)}
@@ -1664,6 +1664,22 @@ function hit(x,z,self,skip){
 const free=(x,z)=>[[0,0],[9,0],[-9,0],[0,9],[0,-9]].every(o=>!hit(x+o[0],z+o[1],null,0));
 const apart=(c,x,z)=>C.every(o=>o===c||!o.alive||Math.hypot(o.p.x-x,o.p.z-z)>(c.isP?45:80));
 const clr=(x,z,a,m)=>{for(let d=6;d<=m;d+=6)if(hit(x+Math.sin(a)*d,z+Math.cos(a)*d,null,0))return d;return m};
+/* ===== lag compensation =====
+   A rider's new wall reaches your screen one trip across the network after it was laid, so you can drive through the spot before the wall is
+   even drawn for you. Whenever a wall point of another rider appears, this looks back over the last moments of your own ride: if you were on
+   that spot at a time when the wall already existed, you ran into it. The look-back is the one-way network time from both riders' pings plus 0.03 s. A remote wall really shows up about 0.07 s later than the
+   network alone (the other rider's glide on your screen), so this is roughly 0.04 s too short on purpose: a rider who passed first never
+   dies, and the one who was later by more than about 0.04 s does. */
+const PH=[];let LAGC=true;
+function phPush(t,x,z){PH.push({t,x,z});while(PH.length>1&&PH[0].t<t-.8)PH.shift()}
+function lagOf(c){const me=pingMs();if(!(me>0))return 0;const o=c.pg>0?c.pg:me;return Math.min(.4,(me+o)/2000+.03)}
+function segD2(px,pz,ax,az,bx,bz){const dx=bx-ax,dz=bz-az,l=dx*dx+dz*dz;let u=l>1e-9?((px-ax)*dx+(pz-az)*dz)/l:0;u=u<0?0:u>1?1:u;const x=ax+dx*u-px,z=az+dz*u-pz;return x*x+z*z}
+function retro(c,q){if(!LAGC||!run||paused||duel||!P.alive||PH.length<2)return;
+ const W=lagOf(c);if(W<=0)return;const t0=now-W;let got=false;
+ for(let i=PH.length-1;i>0;i--){const a=PH[i];if(a.t<t0)break;if(segD2(q.x,q.z,a.x,a.z,PH[i-1].x,PH[i-1].z)<1.3){got=true;break}}
+ if(!got||now<invT)return;
+ if(shield){shield=false;invT=now+.8;say('Shield blocked a hit');SND.play('shield');shock(P.p,0x9fe9ff,26);return}
+ kill(P,c)}
 function spawn(c,first){
  /* pick a free spot AND a heading with lots of open road ahead and room to turn, so nobody spawns facing a wall */
  let bx=null,bs=-1e9;
@@ -1677,7 +1693,7 @@ function spawn(c,first){
   bx={x,z,h:Math.abs(x)>Math.abs(z)?(x>0?-Math.PI/2:Math.PI/2):(z>0?Math.PI:0)}}
  c.p.set(bx.x,0,bx.z);c.a=bx.h;
  c.v=52;c.slip=0;c.slipT=0;c.alive=true;c.g.visible=true;clearPts(c);c.geo.setDrawRange(0,0);c.g.position.copy(c.p);c.g.rotation.y=c.a;c.va=c.a;c.lean=0;
- if(c.isP){invT=Math.max(invT,now+1.1);SND.play('spawn')}else c.inv=now+1.1}
+ if(c.isP){PH.length=0;invT=Math.max(invT,now+1.1);SND.play('spawn')}else c.inv=now+1.1}
 /* particles */
 const PR=[];
 const PG=new T.BoxGeometry(.35,.35,.35);
@@ -1912,7 +1928,7 @@ let room=null,myPeer=null,isHost=true,lastSend=0,lastPs=[],duel=false;
 /* who is on the grid: join banners, and which AI riders are in play (a 4-bit mask the host controls) */
 let hostId=null,aiM=15,aiSeen=false,annGrace=0,pzKey='';const annT=new Map();
 /* ===== levels, XP and rewards (cosmetic only): the tables and state the rest of the game reads ===== */
-const VER='2.3.0',MAXLV=100,MAXXP=2e6;
+const VER='2.4.0',MAXLV=100,MAXXP=2e6;
 function NEEDXP(l){return 120+30*l}/* XP from level l to level l+1 */
 function lvInfo(xp){let l=1,x=Math.max(0,Math.floor(xp));while(l<MAXLV&&x>=NEEDXP(l)){x-=NEEDXP(l);l++}return{lv:l,into:l>=MAXLV?0:x,need:l>=MAXLV?0:NEEDXP(l)}}
 function lvOf(xp){return lvInfo(xp).lv}
@@ -2513,6 +2529,9 @@ function applyPing(){document.body.classList.toggle('nopng',!SET.png)}
 /* ===== version box ===== */
 function verText(){const b=window.GR_BUILD?String(window.GR_BUILD).slice(0,7):'';return'v'+VER+(b?' · '+b:(LIVE?'':' · Claude'))}
 const CHANGES=[
+ ['2.4.0','Fairer crossings',[
+  'Fixed riders going through each other\'s tails. When you cut someone off and they turn the same way, their wall can reach your screen a moment after you rode through the spot. The game now looks back over the last moments of your ride when a wall appears: if you were already inside it, you derez. The rider who got through first is never hit by this.',
+  'It works from both riders\' connection speed, so it only applies in live games. Bots, duels and solo rides are not affected.']],
  ['2.3.0','Friends and messages',[
   'Add friends straight from the Global leaderboard: every other rider on it has an Add friend button.',
   'Direct messages: open Friends and press Message next to any friend, online or offline. Messages wait for them, and a big box tells them about unread messages as soon as they log in.',
@@ -2987,7 +3006,7 @@ function loop(t){requestAnimationFrame(loop);
    c.slipT=slipScan(c);
    const ns=Math.min(8,Math.max(1,Math.ceil((c.v+8)*dt/1.7)));
    for(let q=0;q<ns&&c.alive;q++){
-    step(c,dt/ns,q?0:tnn,bz);
+    step(c,dt/ns,q?0:tnn,bz);if(c===P)phPush(now-dt+(q+1)*dt/ns,c.p.x,c.p.z);
     const h=hit(c.p.x,c.p.z,c,12);
     if(h&&!(h!=='w'&&(c===P?now<invT:now<(c.inv||0)))){if(h!=='w'&&(c===P?shield:c.sh)){if(c===P){shield=false;invT=now+.8;say('Shield blocked a hit');SND.play('shield');shock(P.p,0x9fe9ff,26)}else{c.sh=false;c.inv=now+.8}}else kill(c,h)}}
    c.inner.visible=!(now<(c===P?invT:(c.inv||0)))||((now*14)|0)%2===0}
