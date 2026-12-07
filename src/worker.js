@@ -162,6 +162,8 @@ function cleanChat(s) {
 const envInt = (v, d) => { const n = parseInt(v, 10); return Number.isFinite(n) && n > 0 ? Math.min(n, 100) : d; };
 const tag = (s) => (typeof s === 'string' && ID_RE.test(s) ? s : null);
 const pf = (v) => (v === 'm' || v === 'd' ? v : '');
+const uid = (s) => (typeof s === 'string' && /^[A-Za-z0-9_-]{1,40}$/.test(s) ? s : '');
+const uids = (a) => (Array.isArray(a) ? a.slice(0, 12).map(uid).filter(Boolean) : []);
 
 /* presence: only known keys, only sane values */
 function cleanPresence(d) {
@@ -206,6 +208,17 @@ function cleanPresence(d) {
   }
   if ('pu' in d) o.pu = Array.isArray(d.pu) && d.pu.length === 3 ? [int(d.pu[0], 0, 999), num(d.pu[1], -1500, 1500), num(d.pu[2], -1500, 1500)] : 0;
   if ('ph' in d) o.ph = flag(d.ph);
+  /* tournament, published by the private match's host: tn = [stage, match, counter, kills to win the last match], tr = the riders in it, te = the riders who are out,
+     tz = the last match's results as [rider, kills, name] triples, tw = the champion, tp = the prize text */
+  if ('tn' in d) o.tn = Array.isArray(d.tn) && d.tn.length === 4 ? [int(d.tn[0], 0, 3), int(d.tn[1], 0, 3), int(d.tn[2], 0, 999), int(d.tn[3], 1, 30)] : 0;
+  if ('tr' in d) o.tr = uids(d.tr);
+  if ('te' in d) o.te = uids(d.te);
+  if ('tz' in d) {
+    const a = d.tz;
+    o.tz = Array.isArray(a) && a.length <= 36 && a.length % 3 === 0 ? a.map((v, i) => (i % 3 === 0 ? uid(v) : i % 3 === 1 ? int(v, 0, 99) : cleanName(v))) : [];
+  }
+  if ('tw' in d) o.tw = uid(d.tw);
+  if ('tp' in d) o.tp = cleanChat(d.tp).slice(0, 40);
   if ('sd' in d) o.sd = flag(d.sd);          /* streak shield ready, so other riders can show the bubble */
   if ('fc' in d) o.fc = typeof d.fc === 'string' && /^[A-HJ-NP-Z2-9]{6}$/.test(d.fc) ? d.fc : ''; /* friend code, so others can press Add friend */
   if ('an' in d) o.an = int(d.an, 0, 15); /* which AI riders are in play, one bit each; only the host's value is used */
@@ -305,7 +318,7 @@ export class Arena extends DurableObject {
     const t = now();
     if (!force && t - s.attT < 1000) return;
     s.attT = t;
-    const { me, ai, mc, ac, ...keep } = s.pres;
+    const { me, ai, mc, ac, tn, tr, te, tz, tw, tp, ...keep } = s.pres; /* the tournament keys are large, and the host sends them again every few seconds */
     try { ws.serializeAttachment({ id: s.id, ip: s.ip, by: s.by, room: s.room, pres: keep, hello: s.hello }); } catch (e) {}
   }
   sockets() {

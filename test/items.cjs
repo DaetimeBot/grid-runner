@@ -112,6 +112,25 @@ async function mk(browser,peer,by,name,opts,solo){
  console.log(JSON.stringify(U));
  ok(U.none.join()==='0,0,0,0','using nothing does nothing',U.none);ok(U.rolling[0]===1&&U.rolling[1]===0,'cannot use it while it is still rolling',U.rolling);
  ok(U.turbo[0]&&U.turbo[1]===1&&U.turbo[2]===0,'Turbo: 2.5 s, energy refilled, item used up',U.turbo);ok(U.shield[0]&&U.shield[1]===0,'Shield: ready',U.shield);
+ /* the Shield item runs out; the streak shield does not */
+ const SD=await S.page.evaluate(()=>{const o={};run=true;paused=false;duel=false;spawn(P,true);P.g.visible=true;P.alive=true;itemReset();shield=false;shieldT=0;invT=0;P.streak=0;hudS='';const t0=now;
+  itm=2;itemUse();o.start=[shield,Math.round(shieldT-now),SHIELD_S];hudStreak();o.t0=$('stk').textContent;
+  now=t0+5;hudStreak();o.mid=[shield,$('stk').textContent];
+  now=t0+7;hudStreak();o.late=[shield,$('stk').textContent];
+  now=t0+8.1;hudStreak();o.out=[shield,$('stk').textContent,$('msg').textContent];
+  now=t0;shield=false;shieldT=0;P.streak=11;addKill('x',true);o.perk=[shield,shieldT,P.streak];now=t0+500;hudStreak();o.perkLater=[shield,$('stk').textContent];
+  now=t0+500;itm=2;itemUse();o.perkKeep=[shield,shieldT];
+  now=t0;shield=false;shieldT=0;P.streak=0;itm=2;itemUse();const had=shieldT;shield=false;now=t0+50;hudStreak();o.spent=[had>0,shield,$('stk').textContent];
+  now=t0;itm=2;itemUse();const first=shieldT;now=t0+3;itm=2;itemUse();o.refresh=[first,shieldT];
+  shield=false;shieldT=0;P.streak=0;hudS='';hudStreak();now=t0;return o});
+ console.log(JSON.stringify(SD));
+ ok(SD.start[0]&&SD.start[1]===8&&SD.start[2]===8&&SD.t0==='Shield 8s','Shield item: lasts 8 seconds and shows a countdown',SD);
+ ok(SD.mid[0]&&SD.mid[1]==='Shield 3s'&&SD.late[0]&&SD.late[1]==='Shield 1s','the countdown ticks down while it is still up',[SD.mid,SD.late]);
+ ok(SD.out[0]===false&&SD.out[1]===''&&/ran out/.test(SD.out[2]),'after 8 seconds it is gone, with a message',SD.out);
+ ok(SD.perk[0]&&SD.perk[1]===0&&SD.perkLater[0]&&/shield ready/.test(SD.perkLater[1]),'the 12 kill streak shield has no time limit',[SD.perk,SD.perkLater]);
+ ok(SD.perkKeep[0]&&SD.perkKeep[1]===0,'taking the Shield item while the streak shield is ready does not put a timer on it',SD.perkKeep);
+ ok(SD.spent[0]&&SD.spent[1]===false&&SD.spent[2]==='','a shield used up on a hit leaves no countdown',SD.spent);
+ ok(SD.refresh[1]>SD.refresh[0],'a second Shield item while one is up restarts the timer',SD.refresh);
  ok(U.phase.join()==='true,true,0','Phase: 3 s, and you cannot be touched by light walls',U.phase);
  ok(U.mine.join()==='1,true,true,true,0','Mine: lobbed about 26 units ahead',U.mine);ok(U.max===3,'at most three mines at once (the oldest goes)',U.max);
  ok(U.dir[0]>=20&&U.dir[0]<=30&&U.dir[1],'a mine goes where you are facing',U.dir);ok(U.edge,'and never outside the arena',U.edge);

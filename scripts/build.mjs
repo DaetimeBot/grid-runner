@@ -4,7 +4,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const rd = (p) => fs.readFileSync(path.join(root, p), 'utf8');
@@ -64,6 +64,11 @@ if (/https?:\/\/(?!www\.w3\.org)[^\s"'<>)]*/.test(html.replace(/<script>[\s\S]*?
 const version = crypto.createHash('sha256').update(html).update(rd('scripts/sw.template.js')).update(rd('public/manifest.webmanifest')).digest('hex').slice(0, 10);
 if (html.split('__BUILD__').length !== 2) throw new Error('build: expected exactly one build id placeholder in the page');
 html = html.replace('__BUILD__', version);
+/* the page checks this file now and then; a different build id than its own means a new version is live, and it shows the refresh banner */
+{
+  const rel = JSON.parse(JSON.stringify((await import(pathToFileURL(path.join(root, 'src/release.js')).href + '?x=' + Date.now())).default));
+  fs.writeFileSync(path.join(root, 'public/build.json'), JSON.stringify({ b: version, v: rel.ver, t: rel.title || '' }) + '\n');
+}
 fs.writeFileSync(path.join(root, 'public/index.html'), html);
 fs.writeFileSync(path.join(root, 'public/sw.js'), rd('scripts/sw.template.js').replace('__VERSION__', version));
 console.log(`built public/index.html (${(html.length / 1024).toFixed(0)} KB) and public/sw.js, version ${version}`);

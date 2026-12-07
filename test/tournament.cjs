@@ -1,0 +1,170 @@
+/* Tournaments (2.9): five riders through the lobby, bench, three matches, eliminations, spectating, results, champion, and the tie rule. Run: node test/tournament.cjs [path to grid-runner.html].  Needs Playwright (npm i -D playwright && npx playwright install chromium). Set SHOTS=folder to also save screenshots. */
+const {chromium,devices}=require('playwright');const fs=require('fs');const path=require('path');
+const THREE=fs.readFileSync(path.join(__dirname,'..','public','vendor','three.min.js'),'utf8');
+const FILE=process.argv[2]||path.join(__dirname,'..','game','grid-runner.html');
+let fails=0;const ok=(c,m,x)=>{console.log((c?'ok   ':'FAIL ')+m+(!c&&x!==undefined?' '+JSON.stringify(x):''));if(!c)fails++};
+const DELAY=30,peers=new Map();
+function pushList(){const list=[...peers].map(([peer,p])=>({peer,by:p.by,presence:JSON.parse(JSON.stringify(p.presence))}));for(const p of peers.values())setTimeout(()=>p.page.evaluate(l=>window.__peersUpdate&&window.__peersUpdate(l),list).catch(()=>{}),DELAY)}
+function relayEmit(from,topic,data){for(const [pid,p] of peers)setTimeout(()=>p.page.evaluate(([t,d,f,me])=>window.__deliver&&window.__deliver(t,d,f,me),[topic,data,from,pid===from]).catch(()=>{}),DELAY)}
+const INIT=`(()=>{const ME=window.__ME,handlers={},fns=[],peers=[],store={};
+ const mk=()=>({peers:()=>peers,onPeers(fn){fns.push(fn);return()=>{}},presence(p){window.__bus('presence',p);return Promise.resolve()},emit(t,d){window.__bus('emit',[t,d]);return Promise.resolve()},on(t,f){(handlers[t]=handlers[t]||[]).push(f);return()=>{}},join(){return Promise.resolve(mk())}});
+ const room=mk();
+ window.__peersUpdate=l=>{peers.length=0;for(const p of l)peers.push({peer:p.peer,by:p.by,isMe:p.peer===ME.peer,sameTab:p.peer===ME.peer,kind:'viewer',presence:p.presence});fns.forEach(f=>f({peers}))};
+ window.__deliver=(t,d,from,me)=>(handlers[t]||[]).forEach(h=>h({data:d,peer:from,isMe:me,sameTab:me}));
+ const doc=p=>({get:async()=>({exists:!!store[p],data:()=>store[p]}),set:async d=>{store[p]=d},update:async d=>{store[p]=Object.assign(store[p]||{},d)},onSnapshot:()=>()=>{}});
+ const col=n=>({limit:()=>col(n),onSnapshot:cb=>{setTimeout(()=>cb({docs:[]}),0);return()=>{}},doc:k=>doc(n+'/'+k)});
+ const user={id:async()=>ME.by,me:async()=>({name:ME.name}),profiles:async ids=>Object.fromEntries(ids.map(i=>[i,{name:'Rider '+i}]))};
+ window.claude={use:async n=>n==='room'?room:n==='user'?user:n==='db'?{doc,collection:col}:null};
+})();`;
+async function mk(browser,peer,by,name,opts,solo){
+ const ctx=await browser.newContext(opts);const page=await ctx.newPage();const errs=[];
+ page.on('pageerror',e=>errs.push('PAGEERROR '+e.message));page.on('console',m=>{if(m.type()==='error'&&!/fonts|net::ERR|favicon/i.test(m.text()))errs.push('CONSOLE '+m.text())});
+ if(!solo){await page.addInitScript('window.__ME='+JSON.stringify({peer,by,name})+';');
+  await page.exposeFunction('__bus',(kind,payload)=>{const me=peers.get(peer);if(!me)return;if(kind==='presence'){Object.assign(me.presence,payload);pushList()}else relayEmit(peer,payload[0],payload[1])});
+  await page.addInitScript(INIT)}
+ await page.route('**/three.min.js',r=>r.fulfill({contentType:'application/javascript',body:THREE}));await page.route('**/fonts.*/**',r=>r.abort());
+ await page.goto('file://'+FILE);await page.waitForTimeout(500);if(!solo)peers.set(peer,{page,by,presence:{}});
+ await page.evaluate(n=>{myName=n},name);return{page,ctx,errs}}
+const SH=process.env.SHOTS?process.env.SHOTS+'/':null,shot=(p,n)=>SH?p.screenshot({path:SH+n}):Promise.resolve();
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const wf=async(page,fn,arg,ms=15000)=>{try{await page.waitForFunction(fn,arg,{timeout:ms});return true}catch(e){return false}};
+(async()=>{const browser=await chromium.launch({args:['--ignore-gpu-blocklist','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+ const NM=['Alice','Bob','Cara','Dan','Eve'],ID=['uA','uB','uC','uD','uE'],PE=['pA','pB','pC','pD','pE'];
+ const R=[];for(let i=0;i<5;i++)R.push(await mk(browser,PE[i],ID[i],NM[i],{viewport:{width:520,height:340}}));
+ const [A,B,C,D,E]=R,pg=R.map(r=>r.page);
+ const all=(fn,arg)=>Promise.all(pg.map(p=>p.evaluate(fn,arg)));
+ /* ---------- menu button and the way in ---------- */
+ ok(await A.page.evaluate(()=>getComputedStyle($('tnm')).display!=='none'&&$('tnm').textContent==='Tournament'),'the menu has a Tournament button once rooms work');
+ await A.page.click('#tnm');
+ const intro=await A.page.evaluate(()=>$('lobby').innerText);
+ ok(/Tournament/.test(intro)&&/Host a tournament/.test(intro)&&/Join with a code/.test(intro)&&!/Create private match/.test(intro),'it opens a tournament panel with Host and Join',intro.slice(0,200));
+ await A.page.locator('#lobby button',{hasText:'Host a tournament'}).click();await sleep(300);
+ const code=await A.page.evaluate(()=>lob.code);ok(/^[A-HJ-NP-Z2-9]{5}$/.test(code),'hosting makes a match code',code);
+ ok(await A.page.evaluate(()=>!!TS&&TS.st===0&&!!TN&&TN.st===0&&lobHost()===myPeer),'the host holds the tournament state');
+ /* Bob joins through the panel with the code */
+ await B.page.click('#tnm');await B.page.fill('#lobby input[aria-label="Tournament code"]',code);await B.page.locator('#lobby button',{hasText:/^Join$/}).click();
+ for(const x of [C,D,E])await x.page.evaluate(c=>{$('lobby').style.display='block';enterLobby(c,false)},code);
+ ok(await wf(A.page,()=>lob.members.length===5),'five riders are in the lobby');await sleep(500);
+ const LB=await A.page.evaluate(()=>$('lobby').innerText),LBb=await B.page.evaluate(()=>$('lobby').innerText);
+ ok(/Tournament/.test(LB)&&/Prize/.test(LB)&&/1\. Full arena, first to 30/.test(LB)&&/2\. Smaller arena, first to 15/.test(LB)&&/3\. Smallest arena, first to 10/.test(LB),'the host sees the three matches',LB.slice(0,500));
+ ok(/Start tournament \(5 riders\)/.test(LB)&&!/AI riders/.test(LB)&&!/\bReady\b/.test(LB)&&/Item boxes and bots are off/.test(LB),'Start button counts 5, no AI box and no Ready button, note that items and bots are off');
+ ok(/Waiting for the host to start the tournament/.test(LBb)&&/Riders in the queue/.test(LBb)&&!/Start tournament/.test(LBb),'a guest sees the same list and has to wait for the host',LBb.slice(0,300));
+ ok((LBb.match(/queued/g)||[]).length===5,'all five show as queued on the guest screen');
+ /* prize and final target */
+ await A.page.fill('#lobby input[aria-label="Prize"]','1G Cart');await A.page.evaluate(()=>document.activeElement&&document.activeElement.blur());await sleep(700);
+ ok(await B.page.evaluate(()=>TN&&TN.p==='1G Cart'),'the prize reaches the guests');
+ ok(/1G Cart/.test(await B.page.evaluate(()=>$('lobby').innerText)),'and shows in their lobby');
+ await A.page.locator('#lobby .tabs button',{hasText:'15'}).click();await sleep(400);
+ ok(await B.page.evaluate(()=>TN.k3===15)&&/first to 15\./.test(await B.page.evaluate(()=>$('lobby').innerText.split('3. ')[1]||'')),'the host can change the last match target (15)');
+ await A.page.locator('#lobby .tabs button',{hasText:'10'}).click();await sleep(300);
+ ok(await B.page.evaluate(()=>TN.k3===10),'and set it back to 10');
+ /* bench and the 4 rider minimum */
+ await A.page.evaluate(()=>{[...document.querySelectorAll('#lobby .row')].find(r=>r.textContent.includes('Eve')).querySelectorAll('button').forEach(b=>/bench/i.test(b.textContent)&&b.click())});await sleep(500);
+ const LB2=await A.page.evaluate(()=>$('lobby').innerText);
+ ok(/Start tournament \(4 riders\)/.test(LB2)&&await E.page.evaluate(()=>/benched/.test($('lobby').innerText)),'benching Eve makes it 4 riders, and her own screen shows benched');
+ for(const x of [D,C])await x.page.evaluate(()=>{leaveLobby()});peers.delete('pC');peers.delete('pD');pushList();await sleep(600);
+ const few=await A.page.evaluate(()=>{const b=[...document.querySelectorAll('#lobby button')].find(x=>/Start tournament/.test(x.textContent));return b?[b.textContent,b.disabled]:null});
+ ok(few&&few[1]&&/\(2 riders\)/.test(few[0]),'with fewer than 4 riders the Start button is disabled',few);
+ await A.page.evaluate(()=>{tnStart()});await sleep(300);
+ ok(await A.page.evaluate(()=>TS.st===0&&!lob.started)&&/at least 4/.test(await A.page.evaluate(()=>$('lobby').innerText)),'and pressing Start anyway is refused with a message');
+ /* the two who left come back */
+ peers.set('pC',{page:C.page,by:'uC',presence:{}});peers.set('pD',{page:D.page,by:'uD',presence:{}});
+ for(const x of [C,D])await x.page.evaluate(c=>{$('lobby').style.display='block';enterLobby(c,false)},code);
+ ok(await wf(A.page,()=>lob.members.length===5),'they rejoin');await sleep(500);
+ await A.page.evaluate(()=>{[...document.querySelectorAll('#lobby .row')].find(r=>r.textContent.includes('Eve')).querySelectorAll('button').forEach(b=>/bench/i.test(b.textContent)&&b.click())});await sleep(500);
+ ok(await A.page.evaluate(()=>TS.r.length===5&&TS.bench.size===0),'Eve is back in the queue (5 riders)');
+ /* ---------- match 1 ---------- */
+ await A.page.evaluate(()=>tnStart());
+ ok(await wf(pg[4],()=>run&&TN&&TN.st===1&&WIN===30,null,15000)&&(await Promise.all(pg.map(p=>wf(p,()=>run&&TN&&TN.st===1&&WIN===30)))).every(Boolean),'everyone is riding in match 1');
+ await sleep(600);
+ const M1=await all(()=>({run,m:TN.m,win:WIN,half:HALF,hud:document.querySelector('#kills small').firstChild.textContent,alive:P.alive,ais:AIs.every(a=>a.off),rows:rows().length,itm,boxes:BX.filter(b=>b.g&&b.g.visible).length,lbp:$('lb').querySelector('p').textContent,rd:$('rd').textContent}));
+ ok(M1.every(x=>x.run&&x.m===1&&x.win===30&&x.half===450),'match 1: full arena, first to 30',M1[0]);
+ ok(M1.every(x=>/Match 1 of 3, first to 30/.test(x.hud)),'the kill counter reads Match 1 of 3, first to 30',M1[0].hud);
+ ok(M1.every(x=>x.alive&&x.ais&&x.rows===5),'all five riding, no bots, the leaderboard lists only the five',M1.map(x=>[x.alive,x.ais,x.rows]));
+ ok(M1.every(x=>x.itm===0&&x.boxes===0),'item boxes are not drawn and nobody holds an item');
+ ok(/Tournament/.test(M1[1].rd)&&/match 1\/3/.test(M1[1].rd),'the top line names the tournament and match',M1[1].rd);
+ const itemTry=await A.page.evaluate(()=>{itm=2;itemUse();const k=itm;itm=0;const b=BX[0];P.p.set(b.x+3,0,b.z);bxPx=b.x-3;bxPz=b.z;itemStep(.016);return[k,b.gone,itm,itmPend]});
+ ok(itemTry[0]===2&&itemTry[1]===false&&itemTry[2]===0&&itemTry[3]===0,'driving over a box gives nothing, and the item key does nothing',itemTry);
+ /* kills during the grace period do not count */
+ await A.page.evaluate(()=>{TS.grace=now+1e6});
+ await B.page.evaluate(()=>{P.score=30});await sleep(500);
+ ok(await A.page.evaluate(()=>TS.st===1),'kills in the first seconds (grace) do not end the match');
+ await B.page.evaluate(()=>{P.score=0});await sleep(300);
+ await A.page.evaluate(()=>{TS.grace=0});
+ /* scores: Bob 12, Cara 5, Dan 2 (last), Eve 9, Alice 7 */
+ for(let i=0;i<5;i++)await pg[i].evaluate(v=>{P.score=v},[7,12,5,2,9][i]);
+ await sleep(900);
+ ok(await A.page.evaluate(()=>TS.st===1),'nobody at 30 yet: the match goes on');
+ /* the live leaderboard */
+ ok(await A.page.evaluate(()=>{const r=rows();return r.length===5&&r[0].k===12&&r[4].k===2}),'the leaderboard ranks the five by derezzes');
+ await B.page.evaluate(()=>{P.score=30});
+ ok((await Promise.all(pg.map(p=>wf(p,()=>tnHold&&TN.st===2,null,12000)))).every(Boolean),'Bob reaching 30 ends match 1 on every screen');
+ await sleep(500);
+ const R1=await all(()=>({me:myUid(),e:TN.e.slice(),z:TN.z.map(x=>x[0]+':'+x[1]),m:TN.m,panel:$('tnp').style.display==='block'?$('tnp').innerText:'',alive:P.alive,hold:tnHold,spb:getComputedStyle($('spb')).display,t:P.t}));
+ console.log(JSON.stringify(R1[0]).slice(0,400));
+ ok(R1.every(x=>JSON.stringify(x.e)==='["uD"]'),'Dan (fewest derezzes) is the one out',R1.map(x=>x.e));
+ ok(R1.every(x=>x.z.join()==='uB:30,uE:9,uA:7,uC:5,uD:2'),'results are ranked and the same everywhere',R1[0].z);
+ ok(R1.every(x=>/Match 1 of 3 is over/.test(x.panel)&&/Dan( \(you\))? - out/.test(x.panel)&&/Dan is out\. 4 riders are left/.test(x.panel)),'every screen shows the results panel with Dan marked out',R1[2].panel.slice(0,300));
+ ok(R1.every(x=>/Next: match 2 of 3, a smaller arena, first to 15\. Last place is out/.test(x.panel)),'and a preview of match 2');
+ ok(R1.every(x=>!x.alive&&x.hold&&x.spb==='none'),'between matches everybody is frozen and the Watch bar is hidden',R1.map(x=>[x.alive,x.hold,x.spb]));
+ ok(/You are out/.test(R1[3].panel)&&!/You are out/.test(R1[0].panel),"Dan's panel says he is out; the others do not");
+ ok(/Start match 2/.test(R1[0].panel)&&/Waiting for the host to start match 2/.test(R1[1].panel)&&!/Start match 2/.test(R1[1].panel),'only the host has the Start match 2 button');
+ ok(/Remove a rider/.test(R1[0].panel)&&!/Remove a rider/.test(R1[2].panel),'only the host can remove a rider');
+ await shot(A.page,'tn_results.png');
+ /* the host removes Eve (as if she left), leaving 3 */
+ await A.page.evaluate(()=>{[...document.querySelectorAll('#tnp .lrow:last-child button')].find(b=>b.textContent==='Eve').click()});await sleep(500);
+ const dq=await all(()=>({e:TN.e.slice(),p:$('tnp').innerText}));
+ ok(dq.every(x=>JSON.stringify(x.e)==='["uD","uE"]'),'removing Eve makes her out on every screen',dq.map(x=>x.e));
+ ok(dq.every(x=>/3 riders are left/.test(x.p))&&!/Remove a rider/.test(dq[0].p),'with 3 left the host cannot remove anyone else (match 2 needs 3)');
+ /* ---------- match 2 ---------- */
+ await A.page.evaluate(()=>tnNext());
+ ok((await Promise.all(pg.map(p=>wf(p,()=>run&&TN.st===1&&TN.m===2&&!tnHold,null,12000)))).every(Boolean),'Start match 2 starts it on every screen');
+ await sleep(900);
+ const M2=await all(()=>({win:WIN,half:HALF,alive:P.alive,spec:tnSpec(),specOn,t:P.t,hud:document.querySelector('#kills small').firstChild.textContent,rows:rows().length,panel:$('tnp').style.display,spb:getComputedStyle($('spb')).display,resp:!![...$('spb').querySelectorAll('button')].find(b=>b.textContent==='Respawn'),vis:P.g.visible,boxes:BX.filter(b=>b.g&&b.g.visible).length}));
+ ok(M2.every(x=>x.win===15&&x.half===320),'match 2: a smaller arena (half-size 320), first to 15',M2.map(x=>[x.win,x.half]));
+ ok(M2.every(x=>/Match 2 of 3, first to 15/.test(x.hud)&&x.panel==='none'),'the counter and panel update');
+ ok([0,1,2].every(i=>M2[i].alive&&!M2[i].spec)&&[3,4].every(i=>!M2[i].alive&&M2[i].spec&&!M2[i].vis),'Alice, Bob and Cara ride; Dan and Eve are spectators',M2.map(x=>[x.alive,x.spec]));
+ ok(M2.every(x=>x.rows===3),'the leaderboard only lists the three still in',M2.map(x=>x.rows));
+ ok([3,4].every(i=>M2[i].specOn&&M2[i].spb!=='none'&&!M2[i].resp),'spectators automatically watch a rider, and there is no Respawn button',[M2[3].specOn,M2[3].spb,M2[3].resp]);
+ const rs=await D.page.evaluate(()=>{specStop();return new Promise(r=>setTimeout(()=>r([P.alive,P.g.visible,P.t>1e8]),700))});
+ ok(rs[0]===false&&rs[1]===false&&rs[2],'a spectator cannot respawn, even by calling the respawn code',rs);
+ ok(await D.page.evaluate(()=>new Promise(r=>setTimeout(()=>r(specOn),800))),'and goes back to watching');
+ ok(M2.every(x=>x.boxes===0),'still no item boxes in the smaller arena');
+ await shot(A.page,'tn_m2_host.png');await shot(D.page,'tn_m2_spec.png');
+ /* Alice 4, Bob 15, Cara 1: Cara out */
+ await A.page.evaluate(()=>{TS.grace=0});
+ for(const [i,v] of [[0,4],[2,1]])await pg[i].evaluate(x=>{P.score=x},v);
+ await sleep(500);await B.page.evaluate(()=>{P.score=15});
+ ok((await Promise.all(pg.map(p=>wf(p,()=>tnHold&&TN.st===2&&TN.m===2,null,12000)))).every(Boolean),'Bob reaching 15 ends match 2 everywhere');await sleep(400);
+ const R2=await all(()=>({e:TN.e.slice(),p:$('tnp').innerText,z:TN.z.map(x=>x[0]+':'+x[1]).join()}));
+ ok(R2.every(x=>JSON.stringify(x.e)==='["uD","uE","uC"]'&&x.z==='uB:15,uA:4,uC:1'),'Cara (fewest) is out; Alice and Bob go to the final',R2[0]);
+ ok(R2.every(x=>/Match 2 of 3 is over/.test(x.p)&&/Next: match 3 of 3, the smallest arena, first to 10\. Winner takes all/.test(x.p)),'the panel previews the final');
+ ok(!/Remove a rider/.test(R2[0].p),'no removing riders with 2 left');
+ /* ---------- match 3 ---------- */
+ await A.page.evaluate(()=>tnNext());
+ ok((await Promise.all(pg.map(p=>wf(p,()=>run&&TN.st===1&&TN.m===3&&!tnHold,null,12000)))).every(Boolean),'match 3 starts');await sleep(800);
+ const M3=await all(()=>({win:WIN,half:HALF,alive:P.alive,rows:rows().length,hud:document.querySelector('#kills small').firstChild.textContent,lbp:$('lb').querySelector('p').textContent}));
+ ok(M3.every(x=>x.win===10&&x.half===225),'match 3: the smallest arena (225), first to 10',M3.map(x=>[x.win,x.half]));
+ ok(M3[0].alive&&M3[1].alive&&!M3[2].alive&&M3.every(x=>x.rows===2),'only Alice and Bob ride',M3.map(x=>[x.alive,x.rows]));
+ ok(/Winner takes all/.test(M3[0].lbp),'the leaderboard text says winner takes all');
+ await A.page.evaluate(()=>{TS.grace=0});await A.page.evaluate(()=>{P.score=6});await sleep(400);
+ const xp0=await B.page.evaluate(()=>PROG.xp);
+ await B.page.evaluate(()=>{P.score=10});
+ ok((await Promise.all(pg.map(p=>wf(p,()=>tnHold&&TN.st===3,null,12000)))).every(Boolean),'Bob reaching 10 ends the tournament everywhere');await sleep(500);
+ const F=await all(()=>({p:$('tnp').innerText,w:TN.w,fl:$('flash').className,xp:PROG.xp,btn:[...$('tnp').querySelectorAll('button')].map(b=>b.textContent)}));
+ ok(F.every(x=>x.w==='uB'),'the champion is Bob',F.map(x=>x.w));
+ ok(F[0].p.includes('Bob wins the tournament')&&F[1].p.includes('You win the tournament')&&F.every(x=>/Prize: 1G Cart/.test(x.p)),'champion screen: winner and the prize on every screen',F[0].p.slice(0,200));
+ ok(F.every(x=>/Final match standings/.test(x.p)&&/Back to menu/.test(x.btn.join())&&!/Start match/.test(x.p)),'final standings and a Back to menu button, no more matches');
+ ok(/god/.test(F[1].fl)&&F[1].xp>xp0,'the champion gets the gold flash and bonus XP',[F[1].fl,xp0,F[1].xp]);
+ await shot(B.page,'tn_champ.png');
+ /* the host leaving after the end does not throw the others out of the champion screen */
+ await A.page.evaluate(()=>toMenu());peers.delete('pA');pushList();await sleep(7500);
+ ok(await B.page.evaluate(()=>run&&tnHold&&TN&&TN.st===3),'the host leaving after the end leaves the champion screen up');
+ await B.page.evaluate(()=>toMenu());
+ const back=await B.page.evaluate(()=>({tn:TN,ts:TS,win:WIN,half:HALF,hud:document.querySelector('#kills small').firstChild.textContent,panel:$('tnp').style.display,run}));
+ ok(back.tn===null&&back.ts===null&&back.win===30&&back.half===450&&!back.run&&back.panel==='none'&&/first to 30/.test(back.hud),'Back to menu resets everything for normal play',back);
+ /* ---------- ties go to whoever got there first; a host who leaves ends it ---------- */
+ const T=await C.page.evaluate(()=>{TS={st:1,m:1,seq:1,k3:10,r:['a','b','c','d'],e:[],z:[],w:'',p:'',bench:new Set(),kills:{},reach:{a:5,b:3,c:9,d:1},names:{},grace:0};lob.r={presence:()=>Promise.resolve()};tnFinish([{u:'a',k:4,n:'A'},{u:'b',k:4,n:'B'},{u:'c',k:4,n:'C'},{u:'d',k:4,n:'D'}]);const o=[TS.z.map(x=>x[0]).join(''),TS.e.join()];TS=null;TN=null;lob.r=null;return o});
+ ok(T[0]==='dbac'&&T[1]==='c','equal kills: the rider who got there first ranks higher, so the latest to reach it is last',T);
+ await browser.close();
+ console.log(fails?('\n'+fails+' FAILED'):'\nALL PASSED');process.exit(fails?1:0)})();

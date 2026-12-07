@@ -136,6 +136,26 @@ console.log('arena', room);
   const iw = iv && iv.u[0][1];
   ok(iw && iw.mn === 0 && iw.ib === 0 && iw.pu === 0, 'more than three mines, and non-lists, become zero', iw);
 
+  /* tournament (2.9): the host's stage, riders, results, champion and prize travel with presence and are cleaned */
+  await sleep(120);
+  b.msgs.length = 0;
+  a.send({ t: 'p', d: { me: [1, 2, 0, 70, 1, 0, 0], tn: [1, 2, 7, 10], tr: ['abc_1', 'Def-2'], te: ['abc_1'], tz: ['Def-2', 14, 'Dee', 'abc_1', 3, 'Abe'], tw: '', tp: '1G Cart' } });
+  const tq = await b.wait((m) => m.t === 'u');
+  const tr = tq && tq.u[0][1];
+  ok(tr && JSON.stringify(tr.tn) === '[1,2,7,10]' && JSON.stringify(tr.tr) === '["abc_1","Def-2"]' && JSON.stringify(tr.te) === '["abc_1"]' && JSON.stringify(tr.tz) === '["Def-2",14,"Dee","abc_1",3,"Abe"]' && tr.tw === '' && tr.tp === '1G Cart', 'tournament stage, riders, results and prize reach the other rider', tr);
+  await sleep(120);
+  b.msgs.length = 0;
+  a.send({ t: 'p', d: { me: [1, 2, 0, 70, 1, 0, 0], tn: [9, -3, 5000, 99], tr: ['ok_1', 'bad id!', 5, '<x>'], te: 'x', tz: ['a', 500, 'N', 'b', -4, 'M'], tw: 'x y', tp: 'z'.repeat(90) } });
+  const ts = await b.wait((m) => m.t === 'u');
+  const tt = ts && ts.u[0][1];
+  ok(tt && JSON.stringify(tt.tn) === '[3,0,999,30]' && JSON.stringify(tt.tr) === '["ok_1"]' && JSON.stringify(tt.te) === '[]' && JSON.stringify(tt.tz) === '["a",99,"N","b",0,"M"]' && tt.tw === '' && tt.tp.length === 40, 'out-of-range tournament values are clamped and bad ids dropped', tt);
+  await sleep(120);
+  b.msgs.length = 0;
+  a.send({ t: 'p', d: { me: [1, 2, 0, 70, 1, 0, 0], tn: [1, 2, 3], tz: ['a', 1] } });
+  const tu = await b.wait((m) => m.t === 'u');
+  const tv = tu && tu.u[0][1];
+  ok(tv && tv.tn === 0 && JSON.stringify(tv.tz) === '[]', 'a tournament list of the wrong length is dropped', tv);
+
   /* streak and shield flag: other riders draw the streak effects from these */
   await sleep(120);
   b.msgs.length = 0;
