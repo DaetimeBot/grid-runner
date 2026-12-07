@@ -5,13 +5,19 @@
    - an arena that has not reported for 90 seconds counts as empty (it was redeployed, or it crashed)
    - the message is edited at most once every EDIT_MS, and only when what it says changed
    - private matches show as a count only, never with their code
-   Turn it off with the text variable DISCORD_STATUS = 0. */
+   Turn it off with the text variable DISCORD_STATUS = 0.
+
+   Optional counter channel: a locked voice channel at the top of the channel list named "🟢 Grid Runner: 3 online".
+   Webhooks cannot rename channels, so this needs a bot: add its token as the secret DISCORD_BOT_TOKEN and give it
+   Manage Channels on that channel. It finds the channel by its name. DISCORD_COUNTER = 0 turns it off. */
 import { DurableObject } from 'cloudflare:workers';
 import { upsert, on, names } from './discord.js';
 
 const EDIT_MS = 30000;     /* least time between two edits of the Discord message */
 const STALE_MS = 90000;    /* an arena silent this long counts as empty */
 const CHECK_MS = 60000;    /* while anyone is listed, look for silent arenas this often */
+const RENAME_MS = 5 * 60000; /* the counter channel: Discord allows two renames per 10 minutes, so at most one per 5 */
+const COUNTER_RE = /Grid Runner: \d+ online$/; /* how the bot finds the counter channel: a voice channel named like this */
 
 export class Status extends DurableObject {
   constructor(ctx, env) {
@@ -41,6 +47,52 @@ export class Status extends DurableObject {
     const due = Math.max(Date.now() + 500, (parseInt(this.get('editT'), 10) || 0) + this.editMs());
     const cur = await this.ctx.storage.getAlarm();
     if (cur == null || cur > due) await this.ctx.storage.setAlarm(due);
+  }
+
+  total() {
+    let n = 0;
+    for (const r of this.sql.exec('SELECT names FROM rooms').toArray()) n += JSON.parse(r.names).length;
+    return n;
+  }
+
+  /* the counter channel: rename it when the number changed, at most once per RENAME_MS. Returns when to try again, or 0. */
+  async counter(t) {
+    const token = String(this.env.DISCORD_BOT_TOKEN || '').trim();
+    if (!token || String(this.env.DISCORD_COUNTER ?? '1') === '0') return 0;
+    const n = this.total();
+    const want = n ? `🟢 Grid Runner: ${n} online` : '⚫ Grid Runner: 0 online';
+    if (want === this.get('chName')) return 0;
+    const last = parseInt(this.get('chT'), 10) || 0;
+    if (t - last < RENAME_MS) return last + RENAME_MS;
+    const test = String(this.env.DISCORD_API_TEST || '');
+    const api = /^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(test) ? test : 'https://discord.com/api/v10';
+    const H = { Authorization: `Bot ${token}`, 'Content-Type': 'application/json' };
+    try {
+      let id = this.get('chId');
+      if (!id) {
+        const gs = await (await fetch(`${api}/users/@me/guilds`, { headers: H })).json();
+        for (const g of Array.isArray(gs) ? gs.slice(0, 10) : []) {
+          const cs = await (await fetch(`${api}/guilds/${g.id}/channels`, { headers: H })).json();
+          const c = Array.isArray(cs) ? cs.find((x) => x.type === 2 && COUNTER_RE.test(x.name || '')) : null;
+          if (c) { id = c.id; break; }
+        }
+        if (!id) { console.log('discord: no counter channel found (a voice channel named like "Grid Runner: 0 online")'); this.set('chT', t); return t + RENAME_MS; }
+        this.set('chId', id);
+      }
+      const r = await fetch(`${api}/channels/${id}`, { method: 'PATCH', headers: { ...H, 'X-Audit-Log-Reason': 'Grid Runner player count' }, body: JSON.stringify({ name: want }) });
+      if (r.ok) { this.set('chName', want); this.set('chT', t); return 0; }
+      if (r.status === 404) { this.set('chId', ''); return t + 60000; }
+      if (r.status === 429) {
+        const j = await r.json().catch(() => ({}));
+        return t + Math.max(5000, Math.ceil((Number(j.retry_after) || 60) * 1000) + 1000);
+      }
+      console.log('discord: counter rename refused', r.status, (await r.text().catch(() => '')).slice(0, 200));
+      this.set('chT', t);
+      return t + RENAME_MS;
+    } catch (e) {
+      console.log('discord: counter failed', String(e && e.message || e).slice(0, 200));
+      return t + RENAME_MS;
+    }
   }
 
   /* what the message says, without the "updated" time */
@@ -76,7 +128,11 @@ export class Status extends DurableObject {
       this.set('editT', t);
     }
     const left = this.sql.exec('SELECT COUNT(*) AS n FROM rooms').toArray()[0].n;
-    if (on(this.env, 'DISCORD_STATUS') && body !== this.get('last')) await this.ctx.storage.setAlarm(t + Math.max(this.editMs(), 5000)); /* the edit did not go through: try again */
-    else if (left) await this.ctx.storage.setAlarm(t + CHECK_MS);
+    const next = [];
+    if (on(this.env, 'DISCORD_STATUS') && body !== this.get('last')) next.push(t + Math.max(this.editMs(), 5000)); /* the edit did not go through: try again */
+    else if (left) next.push(t + CHECK_MS);
+    const c = await this.counter(t);
+    if (c) next.push(c);
+    if (next.length) await this.ctx.storage.setAlarm(Math.min(...next));
   }
 }

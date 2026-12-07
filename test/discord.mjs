@@ -1,5 +1,5 @@
 /* Discord feed tests. Starts a stand-in for Discord on port 8791, then talks to a dev server started with it:
-     npx wrangler dev --port 8799 --test-scheduled --var DISCORD_TEST_URL:http://localhost:8791/hook --var LB_MIN_MS:300 --var LB_CACHE_MS:0 --var STATUS_EDIT_MS:200
+     npx wrangler dev --port 8799 --test-scheduled --var DISCORD_TEST_URL:http://localhost:8791/hook --var LB_MIN_MS:300 --var LB_CACHE_MS:0 --var STATUS_EDIT_MS:200 --var DISCORD_BOT_TOKEN:test-token --var DISCORD_API_TEST:http://localhost:8791
      BASE=http://localhost:8799 node test/discord.mjs
    Use a fresh local state (delete .wrangler/state) so the arena and the weekly snapshot start empty. Needs Node 22. */
 import http from 'node:http';
@@ -14,11 +14,16 @@ const rnd = (n) => Array.from({ length: n }, () => 'abcdefghijklmnopqrstuvwxyz01
 const posts = [];   /* new messages (POST) */
 const edits = [];   /* edits of the live board (PATCH .../messages/<id>) */
 let nextId = 1000;
+const renames = [], auth = [];
 const srv = http.createServer((req, res) => {
   let b = '';
   req.on('data', (c) => (b += c));
   req.on('end', () => {
     let j; try { j = JSON.parse(b); } catch (e) { j = { bad: b }; }
+    /* stand-in for the bot API, for the counter channel */
+    if (req.url === '/users/@me/guilds') { auth.push(req.headers.authorization); res.writeHead(200, { 'Content-Type': 'application/json' }); res.end(JSON.stringify([{ id: 'g1' }])); return; }
+    if (req.url === '/guilds/g1/channels') { res.writeHead(200, { 'Content-Type': 'application/json' }); res.end(JSON.stringify([{ id: 't1', type: 0, name: 'general' }, { id: 'c1', type: 2, name: '⚫ Grid Runner: 0 online' }])); return; }
+    if (req.url.startsWith('/channels/')) { renames.push({ id: req.url.split('/')[2], ...j }); res.writeHead(200, { 'Content-Type': 'application/json' }); res.end('{}'); return; }
     if (req.method === 'PATCH') { const id = (req.url.match(/messages\/(\d+)/) || [])[1]; edits.push({ id, ...j }); res.writeHead(id === '404' ? 404 : 200, { 'Content-Type': 'application/json' }); res.end('{}'); return; }
     if (/wait=true/.test(req.url)) { const id = String(nextId++); posts.push({ id, ...j }); res.writeHead(200, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ id })); return; }
     posts.push(j); res.writeHead(204); res.end();
@@ -106,6 +111,13 @@ for (let i = 0; i < 80 && !/4 riders online/.test(latest().content || ''); i++) 
 const b4 = latest();
 ok(/4 riders online/.test(b4.content || '') && /Private matches: 1/.test(b4.content) && !/abcd/i.test(b4.content), 'a private match shows as a count, never its code', b4.content);
 ok(posts.filter((p) => p.id).length === 1, 'still only one board message');
+
+console.log('== counter channel');
+let rn = null;
+for (let i = 0; i < 80 && !rn; i++) { rn = renames[0]; await sleep(50); }
+ok(rn && rn.id === 'c1' && /^🟢 Grid Runner: \d online$/.test(rn.name), 'the bot finds the voice channel by its name and renames it with the count', renames);
+ok(auth[0] === 'Bot test-token', 'it signs in with the bot token');
+ok(renames.length === 1, 'and renames it only once inside five minutes, however many riders come and go', renames);
 
 console.log('== weekly top 5');
 const k1 = rnd(32), k2 = rnd(32);

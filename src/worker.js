@@ -383,7 +383,7 @@ export class Arena extends DurableObject {
 
   /* tell the live "riders online" board (src/status.js) who is in this room now */
   reportStatus(room, except) {
-    if (!room || !this.env.STATUS || !on(this.env, 'DISCORD_STATUS')) return;
+    if (!room || !this.env.STATUS || (!on(this.env, 'DISCORD_STATUS') && !this.env.DISCORD_BOT_TOKEN)) return;
     const list = [];
     for (const w of this.sockets()) {
       if (w === except) continue;
