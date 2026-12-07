@@ -9,7 +9,7 @@
 
    Optional counter channel: a locked voice channel at the top of the channel list named "🟢 Grid Runner: 3 online".
    Webhooks cannot rename channels, so this needs a bot: add its token as the secret DISCORD_BOT_TOKEN and give it
-   Manage Channels on that channel. It finds the channel by its name. DISCORD_COUNTER = 0 turns it off. */
+   View Channel, Manage Channel and Connect on that channel (Discord refuses to rename a voice channel the bot cannot connect to). It finds the channel by its name. DISCORD_COUNTER = 0 turns it off. */
 import { DurableObject } from 'cloudflare:workers';
 import { upsert, on, names } from './discord.js';
 
@@ -137,22 +137,5 @@ export class Status extends DurableObject {
     const c = await this.counter(t);
     if (c) next.push(c);
     if (next.length) await this.ctx.storage.setAlarm(Math.min(...next));
-  }
-
-  /* temporary: what the counter is doing */
-  async debug() {
-    const tok = String(this.env.DISCORD_BOT_TOKEN || '').trim();
-    const H = { Authorization: `Bot ${tok}` }, api = 'https://discord.com/api/v10';
-    const me = await (await fetch(`${api}/users/@me`, { headers: H })).json().catch(() => null);
-    const gs = await (await fetch(`${api}/users/@me/guilds`, { headers: H })).json().catch(() => null);
-    let chans = null;
-    if (Array.isArray(gs) && gs[0]) {
-      const cs = await (await fetch(`${api}/guilds/${gs[0].id}/channels`, { headers: H })).json().catch(() => null);
-      if (Array.isArray(cs)) chans = cs.filter((c) => /Grid Runner/.test(c.name || '')).map((c) => ({ id: c.id, type: c.type, name: c.name, ow: c.permission_overwrites }));
-    }
-    let mem = null;
-    if (me && Array.isArray(gs) && gs[0]) mem = await (await fetch(`${api}/guilds/${gs[0].id}/members/${me.id}`, { headers: H })).json().catch(() => null);
-    return { bot: me && me.id, guilds: Array.isArray(gs) ? gs.map((g) => g.id) : gs, chans, savedId: this.get('chId'), roles: mem && mem.roles,
-      total: this.total(), hasToken: !!tok, tokenParts: tok.split('.').length, chId: !!this.get('chId'), chName: this.get('chName'), chT: this.get('chT'), chErr: this.get('chErr'), alarm: await this.ctx.storage.getAlarm(), now: Date.now() };
   }
 }
