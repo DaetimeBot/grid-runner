@@ -337,22 +337,27 @@
      hash of it, so nobody can write your row but you. Writes are batched (one per 20 seconds at most). */
   var lbKey = ld('gr-lbk');
   if (!/^[a-z0-9]{24,32}$/.test(lbKey || '')) { lbKey = rand(32); sv('gr-lbk', lbKey); }
-  var lbIdP = null;
-  function lbId() {
-    if (!lbIdP) {
-      lbIdP = (W.crypto && crypto.subtle && W.TextEncoder ? crypto.subtle.digest('SHA-256', new TextEncoder().encode('gr1:' + lbKey)) : Promise.reject(new Error('no crypto')))
+  /* the game keeps one record per rider name and tells this file which private key belongs to the name in use (GR_LB.use);
+     the first key is the one this browser has always had, so the record that existed before names took over its old row */
+  var lbCur = lbKey, lbIds = {};
+  function lbId(k) {
+    k = k || lbCur;
+    if (!lbIds[k]) {
+      lbIds[k] = (W.crypto && crypto.subtle && W.TextEncoder ? crypto.subtle.digest('SHA-256', new TextEncoder().encode('gr1:' + k)) : Promise.reject(new Error('no crypto')))
         .then(function (b) { var a = new Uint8Array(b), h = ''; for (var i = 0; i < 8; i++) h += (a[i] < 16 ? '0' : '') + a[i].toString(16); return h; });
     }
-    return lbIdP;
+    return lbIds[k];
   }
-  var LB = { subs: [], last: 0, busy: null, pend: null, lastPost: 0, timer: 0, rows: [], mine: null };
+  var LB = { subs: [], last: 0, busy: null, pend: {}, lastPost: 0, timer: 0, rows: [], mine: null, gen: 0 };
   function lbDoc(id, row) { var o = {}; for (var k in row) if (k !== 'id') o[k] = row[k]; return { id: id, data: function () { return o; } }; }
   function lbFetch() {
     if (LB.busy) return LB.busy;
+    var g = LB.gen;
     var p = lbId().then(function (me) {
       return fetch('/lb?me=' + me, { cache: 'no-store' })
         .then(function (r) { if (!r.ok) throw new Error('lb ' + r.status); return r.json(); })
         .then(function (j) {
+          if (g !== LB.gen) return; /* the rider switched names while this was on its way */
           var rows = (j && Array.isArray(j.rows) ? j.rows : []).filter(function (r) { return r.id !== me; }).slice(0, 400);
           if (j && j.mine) rows.push(j.mine); /* the server's copy of my row is always the latest */
           /* my own row carries my id, so the game can highlight it */
@@ -374,22 +379,25 @@
     lbFetch().then(function () { lbTell(true); }, function () { lbTell(false); });
   }
   function lbSend(keep) {
-    var v = LB.pend;
-    if (!v) return;
-    LB.pend = null; LB.lastPost = now();
-    var again = function () { if (!LB.pend) LB.pend = v; lbSched(30000); };
-    try {
-      fetch('/lb', { method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: !!keep,
-        body: JSON.stringify({ k: lbKey, kills: v.kills, life: v.life, nm: v.nm, c: v.c, pf: v.pf }) })
-        .then(function (r) { if (r.status === 429 || r.status >= 500) again(); else LB.last = 0; /* my row changed: the next look must not reuse an older list */ }, again);
-    } catch (e) { again(); }
+    var ents = LB.pend, ks = Object.keys(ents);
+    if (!ks.length) return;
+    LB.pend = {}; LB.lastPost = now();
+    ks.forEach(function (key) {
+      var v = ents[key];
+      var again = function () { if (!LB.pend[key]) LB.pend[key] = v; lbSched(30000); };
+      try {
+        fetch('/lb', { method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: !!keep,
+          body: JSON.stringify({ k: key, kills: v.kills, life: v.life, nm: v.nm, c: v.c, pf: v.pf }) })
+          .then(function (r) { if (r.status === 429 || r.status >= 500) again(); else LB.last = 0; /* my row changed: the next look must not reuse an older list */ }, again);
+      } catch (e) { again(); }
+    });
   }
   function lbSched(wait) {
     if (LB.timer) return;
     LB.timer = setTimeout(function () { LB.timer = 0; lbSend(); }, Math.max(0, wait));
   }
   function lbFlush() { /* leaving the page: send what is waiting now, if the site would accept it */
-    if (LB.pend && now() - LB.lastPost > 9000) { if (LB.timer) { clearTimeout(LB.timer); LB.timer = 0; } lbSend(true); }
+    if (Object.keys(LB.pend).length && now() - LB.lastPost > 9000) { if (LB.timer) { clearTimeout(LB.timer); LB.timer = 0; } lbSend(true); }
   }
   var db = {
     doc: function () {
@@ -399,7 +407,7 @@
           return lbFetch().then(function () { var m = LB.mine; return m ? { exists: true, data: function () { return m.data(); } } : none; }, function () { return none; });
         },
         set: function (v) {
-          LB.pend = v;
+          LB.pend[lbCur] = v;
           var wait = LB.lastPost + 20000 - now();
           if (wait <= 0) lbSend(); else lbSched(wait);
           return Promise.resolve();
@@ -420,7 +428,12 @@
       return q;
     }
   };
-  W.GR_LB = { refresh: lbRefresh };
+  function lbUse(k) {
+    if (!/^[a-z0-9]{24,32}$/.test(k || '') || k === lbCur) return;
+    lbCur = k; LB.gen++; LB.busy = null; LB.mine = null; LB.last = 0;
+    if (Object.keys(LB.pend).length) { if (LB.timer) { clearTimeout(LB.timer); LB.timer = 0; } lbSend(); } /* the name left behind gets its latest score sent now */
+  }
+  W.GR_LB = { refresh: lbRefresh, use: lbUse, legacy: function () { return lbKey; }, newKey: function () { return rand(32); } };
 
   var user = {
     me: function () { return Promise.resolve({ name: ld('gr-name') || '' }); },

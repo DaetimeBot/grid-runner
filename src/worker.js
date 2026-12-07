@@ -121,6 +121,15 @@ function cleanPresence(d) {
     const a = d.ai;
     o.ai = Array.isArray(a) && a.length <= 28 ? a.map((v) => num(v, -5000, 5000)) : 0;
   }
+  /* recent corners: a turn counter followed by the last few turn positions, so every screen can draw the same square turns */
+  if ('mc' in d) {
+    const a = d.mc;
+    o.mc = Array.isArray(a) && a.length >= 1 && a.length <= 8 ? a.map((v, i) => (i === 0 ? int(v, 0, 999) : num(v, -1500, 1500))) : 0;
+  }
+  if ('ac' in d) {
+    const a = d.ac;
+    o.ac = Array.isArray(a) && a.length <= 20 ? a.map((v, i) => (i % 5 === 0 ? int(v, 0, 999) : num(v, -1500, 1500))) : 0;
+  }
   if ('col' in d) o.col = int(d.col, 0, 0xffffff);
   if ('nm' in d) o.nm = cleanName(d.nm);
   if ('hp' in d) o.hp = flag(d.hp);
@@ -222,7 +231,7 @@ export class Arena extends DurableObject {
     const t = now();
     if (!force && t - s.attT < 1000) return;
     s.attT = t;
-    const { me, ai, ...keep } = s.pres;
+    const { me, ai, mc, ac, ...keep } = s.pres;
     try { ws.serializeAttachment({ id: s.id, ip: s.ip, by: s.by, room: s.room, pres: keep, hello: s.hello }); } catch (e) {}
   }
   sockets() {

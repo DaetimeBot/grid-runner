@@ -12,6 +12,8 @@ Grid Runner as its own website: anyone with the link can play, no sign-in. It ru
 - Join banner ("Pete joined the arena") for everyone riding, and the host can add or remove AI riders from the Menu while the game runs.
 - Name tags float over every other rider. Real riders show their name with an arrow in their own color; AI riders show a dim "(AI)" tag when close. A Settings switch turns them off.
 - Every derez refills 40% of the boost bar (the bar flashes gold).
+- Square turns for everyone: each rider sends the positions of its last few corners (presence keys `mc` for a rider, `ac` for the host's bots), and other screens draw the trail through those corners instead of smoothing across them. Light walls are 700 points long.
+- The global leaderboard keeps one record per rider name on a device (case does not matter). Changing the name box switches to that name's kills and longest ride; switching back resumes it. Each name has its own private key and its own row. The first name keeps the row the browser had before names were added.
 - Settings are saved in each browser; Settings says whether the browser is actually keeping them.
 
 ## What is in this folder
@@ -130,8 +132,8 @@ What it does not do: scores and kills are trusted from each player's own game, s
 
 Open it from the title screen (**Global leaderboard**) or the top-left button while riding. It lists the top riders by career derezzes and by longest single ride.
 
-- **How it is stored:** one row per browser in a small database inside a second Durable Object (`Board`, in `src/board.js`). Your first deploy after this update runs the extra migration by itself. Nothing to set up.
-- **No sign-in:** each browser keeps a private random key (`gr-lbk` in its storage). The public row id is a hash of it, so nobody can write someone else's row, and the key is never shown to anyone. Clearing the browser's site data starts a new row; the old one stays on the board under the old name.
+- **How it is stored:** one row per browser *and rider name* in a small database inside a second Durable Object (`Board`, in `src/board.js`). Your first deploy after this update runs the extra migration by itself. Nothing to set up.
+- **No sign-in:** each browser keeps a private random key (`gr-lbk` in its storage). The public row id is a hash of it, so nobody can write someone else's row, and the key is never shown to anyone. Each rider name on a device has its own key (kept with its kills and longest ride in `gr-pro`); the name the browser used before names were added keeps the original `gr-lbk` key and row. Clearing the browser's site data starts new rows; the old ones stay on the board.
 - **Honor system, with limits:** kills and longest ride only go up, and only as fast as a person could plausibly add them; a new row can bring at most 3,000 career kills and a 30-minute ride; a browser can write at most once every 8 seconds and a network address 30 times a minute; names go through the same filter as chat. Somebody determined can still drip-feed numbers. To clear a row or reset the board, open the Durable Object storage in the Cloudflare dashboard, or ask for a reset script.
 - **Cost:** a page load reads the board once, opening the board panel reads it again, and a rider's score is sent at most every 20 seconds while they are scoring. The list is cached for 15 seconds. This is small next to the live arenas.
 - **Tuning:** the numbers are constants at the top of `src/board.js`. `LB_MIN_MS` and `LB_CACHE_MS` can be set as Worker variables (the tests use short ones).

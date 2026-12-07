@@ -152,6 +152,27 @@ console.log('arena', room);
     h1.close(); h2.close();
   }
 
+  /* ---- turn corners: "mc" (a rider's last corners) and "ac" (the host's bots) pass through as numbers inside fixed limits ---- */
+  {
+    const h1 = new C(room), h2 = new C(room);
+    await h1.hello({ nm: 'CN1', col: 0x19e6ff, me: [0, 0, 0, 74, 1, 0, 0], mc: [5, 0, 0, 0, 0, -10.5, 20.25] });
+    await h2.hello({ nm: 'CN2', col: 0x19e6ff, me: [0, 0, 0, 74, 1, 0, 0] });
+    const wc = h2.msgs.find((m) => m.t === 'w');
+    const pc = wc && wc.peers.find((x) => x.id === h1.id);
+    ok(pc && Array.isArray(pc.p.mc) && pc.p.mc.length === 7 && pc.p.mc[0] === 5 && pc.p.mc[5] === -10.5, 'corners are passed on', pc && pc.p.mc);
+    h1.send({ t: 'p', d: { mc: [1234, 99999, -99999, 'x', null, 3, 4], ac: [1, 1, 2, 3, 4, 2, 0, 0, 0, 0, 7, 5, 5, 5, 5, 3, 1, 1, 1, 1] } });
+    await sleep(250);
+    const us = h2.msgs.filter((m) => m.t === 'u').flatMap((m) => m.u.filter((x) => x[0] === h1.id).map((x) => x[1]));
+    const mcs = us.filter((x) => 'mc' in x).map((x) => x.mc), acs = us.filter((x) => 'ac' in x).map((x) => x.ac);
+    ok(mcs.length && mcs.every((a) => Array.isArray(a) && a.every((v) => typeof v === 'number' && Number.isFinite(v)) && a[0] <= 999 && a.slice(1).every((v) => Math.abs(v) <= 1500)), 'odd corner values are clamped to numbers inside the arena', mcs);
+    ok(acs.length && acs.every((a) => a.length === 20 && a.every((v) => Number.isFinite(v))), 'the bots\' corners pass on, 20 numbers', acs);
+    h1.send({ t: 'p', d: { mc: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], ac: new Array(30).fill(1) } });
+    await sleep(250);
+    const bad = h2.msgs.filter((m) => m.t === 'u').flatMap((m) => m.u.filter((x) => x[0] === h1.id && ('mc' in x[1] || 'ac' in x[1])).map((x) => x[1])).slice(-1)[0];
+    ok(bad && bad.mc === 0 && bad.ac === 0 && h1.closed === null, 'a list that is too long is dropped, not stored', bad);
+    h1.close(); h2.close();
+  }
+
   /* ---- voice handshake ("rtc"): only between two riders who both have voice on, only to the one it is for ---- */
   {
     const vp = { nm: 'V', col: 0x19e6ff, me: [0, 0, 0, 74, 1, 0, 0], vc: 1 };

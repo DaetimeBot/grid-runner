@@ -635,22 +635,27 @@ window.GR_BAD=isBad;window.GR_MASK=mask;})();
      hash of it, so nobody can write your row but you. Writes are batched (one per 20 seconds at most). */
   var lbKey = ld('gr-lbk');
   if (!/^[a-z0-9]{24,32}$/.test(lbKey || '')) { lbKey = rand(32); sv('gr-lbk', lbKey); }
-  var lbIdP = null;
-  function lbId() {
-    if (!lbIdP) {
-      lbIdP = (W.crypto && crypto.subtle && W.TextEncoder ? crypto.subtle.digest('SHA-256', new TextEncoder().encode('gr1:' + lbKey)) : Promise.reject(new Error('no crypto')))
+  /* the game keeps one record per rider name and tells this file which private key belongs to the name in use (GR_LB.use);
+     the first key is the one this browser has always had, so the record that existed before names took over its old row */
+  var lbCur = lbKey, lbIds = {};
+  function lbId(k) {
+    k = k || lbCur;
+    if (!lbIds[k]) {
+      lbIds[k] = (W.crypto && crypto.subtle && W.TextEncoder ? crypto.subtle.digest('SHA-256', new TextEncoder().encode('gr1:' + k)) : Promise.reject(new Error('no crypto')))
         .then(function (b) { var a = new Uint8Array(b), h = ''; for (var i = 0; i < 8; i++) h += (a[i] < 16 ? '0' : '') + a[i].toString(16); return h; });
     }
-    return lbIdP;
+    return lbIds[k];
   }
-  var LB = { subs: [], last: 0, busy: null, pend: null, lastPost: 0, timer: 0, rows: [], mine: null };
+  var LB = { subs: [], last: 0, busy: null, pend: {}, lastPost: 0, timer: 0, rows: [], mine: null, gen: 0 };
   function lbDoc(id, row) { var o = {}; for (var k in row) if (k !== 'id') o[k] = row[k]; return { id: id, data: function () { return o; } }; }
   function lbFetch() {
     if (LB.busy) return LB.busy;
+    var g = LB.gen;
     var p = lbId().then(function (me) {
       return fetch('/lb?me=' + me, { cache: 'no-store' })
         .then(function (r) { if (!r.ok) throw new Error('lb ' + r.status); return r.json(); })
         .then(function (j) {
+          if (g !== LB.gen) return; /* the rider switched names while this was on its way */
           var rows = (j && Array.isArray(j.rows) ? j.rows : []).filter(function (r) { return r.id !== me; }).slice(0, 400);
           if (j && j.mine) rows.push(j.mine); /* the server's copy of my row is always the latest */
           /* my own row carries my id, so the game can highlight it */
@@ -672,22 +677,25 @@ window.GR_BAD=isBad;window.GR_MASK=mask;})();
     lbFetch().then(function () { lbTell(true); }, function () { lbTell(false); });
   }
   function lbSend(keep) {
-    var v = LB.pend;
-    if (!v) return;
-    LB.pend = null; LB.lastPost = now();
-    var again = function () { if (!LB.pend) LB.pend = v; lbSched(30000); };
-    try {
-      fetch('/lb', { method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: !!keep,
-        body: JSON.stringify({ k: lbKey, kills: v.kills, life: v.life, nm: v.nm, c: v.c, pf: v.pf }) })
-        .then(function (r) { if (r.status === 429 || r.status >= 500) again(); else LB.last = 0; /* my row changed: the next look must not reuse an older list */ }, again);
-    } catch (e) { again(); }
+    var ents = LB.pend, ks = Object.keys(ents);
+    if (!ks.length) return;
+    LB.pend = {}; LB.lastPost = now();
+    ks.forEach(function (key) {
+      var v = ents[key];
+      var again = function () { if (!LB.pend[key]) LB.pend[key] = v; lbSched(30000); };
+      try {
+        fetch('/lb', { method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: !!keep,
+          body: JSON.stringify({ k: key, kills: v.kills, life: v.life, nm: v.nm, c: v.c, pf: v.pf }) })
+          .then(function (r) { if (r.status === 429 || r.status >= 500) again(); else LB.last = 0; /* my row changed: the next look must not reuse an older list */ }, again);
+      } catch (e) { again(); }
+    });
   }
   function lbSched(wait) {
     if (LB.timer) return;
     LB.timer = setTimeout(function () { LB.timer = 0; lbSend(); }, Math.max(0, wait));
   }
   function lbFlush() { /* leaving the page: send what is waiting now, if the site would accept it */
-    if (LB.pend && now() - LB.lastPost > 9000) { if (LB.timer) { clearTimeout(LB.timer); LB.timer = 0; } lbSend(true); }
+    if (Object.keys(LB.pend).length && now() - LB.lastPost > 9000) { if (LB.timer) { clearTimeout(LB.timer); LB.timer = 0; } lbSend(true); }
   }
   var db = {
     doc: function () {
@@ -697,7 +705,7 @@ window.GR_BAD=isBad;window.GR_MASK=mask;})();
           return lbFetch().then(function () { var m = LB.mine; return m ? { exists: true, data: function () { return m.data(); } } : none; }, function () { return none; });
         },
         set: function (v) {
-          LB.pend = v;
+          LB.pend[lbCur] = v;
           var wait = LB.lastPost + 20000 - now();
           if (wait <= 0) lbSend(); else lbSched(wait);
           return Promise.resolve();
@@ -718,7 +726,12 @@ window.GR_BAD=isBad;window.GR_MASK=mask;})();
       return q;
     }
   };
-  W.GR_LB = { refresh: lbRefresh };
+  function lbUse(k) {
+    if (!/^[a-z0-9]{24,32}$/.test(k || '') || k === lbCur) return;
+    lbCur = k; LB.gen++; LB.busy = null; LB.mine = null; LB.last = 0;
+    if (Object.keys(LB.pend).length) { if (LB.timer) { clearTimeout(LB.timer); LB.timer = 0; } lbSend(); } /* the name left behind gets its latest score sent now */
+  }
+  W.GR_LB = { refresh: lbRefresh, use: lbUse, legacy: function () { return lbKey; }, newKey: function () { return rand(32); } };
 
   var user = {
     me: function () { return Promise.resolve({ name: ld('gr-name') || '' }); },
@@ -1470,7 +1483,7 @@ function chunks(){const px=Math.round(P.p.x/CH),pz=Math.round(P.p.z/CH),k0=px+',
   TM.set(k,m)}
  for(const[k,m]of TM){const[cx,cz]=k.split(',');if(Math.abs(cx-px)>7||Math.abs(cz-pz)>7){S.remove(m);disp(m);TM.delete(k)}}}
 /* cycles */
-const MAX=500,C=[];
+const MAX=700,C=[];/* light-wall length: points, about one per unit */
 function mk(col,isP,name){
  const g=new T.Group(),inner=new T.Group();g.add(inner);
  const m=new T.MeshBasicMaterial({color:0x050b12}),l=new T.MeshBasicMaterial({color:col});
@@ -1482,7 +1495,7 @@ function mk(col,isP,name){
  const geo=new T.BufferGeometry();geo.setAttribute('position',new T.BufferAttribute(pos,3));geo.setIndex(idx);geo.setDrawRange(0,0);
  const tm=new T.Mesh(geo,new T.MeshBasicMaterial({color:col,transparent:true,opacity:.6,side:T.DoubleSide,blending:T.AdditiveBlending,depthWrite:false}));
  tm.frustumCulled=false;S.add(tm);
- const c={g,inner,col,geo,tm,pos,pts:[],nid:0,cells:new Map(),p:new T.Vector3(),a:0,v:52,alive:false,t:0,isP,name,score:0,e:1,k:Math.random()*9};C.push(c);return c}
+ const c={g,inner,col,geo,tm,pos,pts:[],nid:0,cells:new Map(),p:new T.Vector3(),a:0,v:52,alive:false,t:0,isP,name,score:0,e:1,k:Math.random()*9,wp:[],hx:0,hz:0,tc:0,tcp:[],tcs:undefined};C.push(c);return c}
 const P=mk(0x19e6ff,true,'You');
 [[0xff7a18,'Ember'],[0xff2d95,'Pulse'],[0xffd23f,'Volt'],[0xa56bff,'Haze']].forEach(([c,n])=>mk(c,false,n));
 C.forEach(c=>c.kind=c.isP?'me':'ai');const AIs=C.filter(c=>c.kind==='ai');C.forEach(c=>{c.va=0;c.lean=0});
@@ -1494,6 +1507,8 @@ function addPt(c,x=c.p.x,z=c.p.z){const q={x,z,i:c.nid++};c.pts.push(q);
  if(c.pts.length>MAX){const o=c.pts.shift(),ok=gk(Math.floor(o.x/GS),Math.floor(o.z/GS)),oa=c.cells.get(ok);if(oa){const j=oa.indexOf(o);if(j>=0)oa.splice(j,1);if(!oa.length)c.cells.delete(ok)}}
  const n=c.pts.length,p=c.pos;for(let i=0;i<n;i++){const q=c.pts[i],o=i*6;p[o]=q.x;p[o+1]=.05;p[o+2]=q.z;p[o+3]=q.x;p[o+4]=1.7;p[o+5]=q.z}
  c.geo.attributes.position.needsUpdate=true;c.geo.setDrawRange(0,Math.max(0,n-1)*6)}
+/* take back the newest light-wall point (used when a rider's real corner turns out to lie behind where we drew it) */
+function popPt(c){const o=c.pts.pop();if(!o)return;const k=gk(Math.floor(o.x/GS),Math.floor(o.z/GS)),a=c.cells.get(k);if(a){const j=a.indexOf(o);if(j>=0)a.splice(j,1);if(!a.length)c.cells.delete(k)}c.nid--;c.geo.setDrawRange(0,Math.max(0,c.pts.length-1)*6)}
 const TWC=new Map();
 function twk(cx,cz){const k=(cx+64)*256+(cz+64);let t=TWC.get(k);if(t===undefined){t=tw(cx,cz);TWC.set(k,t)}return t}
 function hit(x,z,self,skip){
@@ -1641,8 +1656,12 @@ function slipScan(c){
     if(Math.abs(tx*fx+tz*fz)/tl<.9)continue;/* only walls we are running alongside, not crossing */
     best=s}}}
  return Math.max(0,Math.min(1,best))}
+/* every real corner (where a rider turned) is logged and sent with the rider's position, so other screens draw the same square turns */
+const KC=3,KA=2;
+function cornerAdd(c){c.tc=((c.tc|0)+1)%1000;const t=c.tcp;t.push(Math.round(c.p.x*10)/10,Math.round(c.p.z*10)/10);if(t.length>KC*2)t.splice(0,2)}
+function cornerOut(c,k){const t=c.tcp,n=k*2,o=[c.tc|0];for(let i=t.length;i<n;i++)o.push(0);for(let i=Math.max(0,t.length-n);i<t.length;i++)o.push(t[i]);return o}
 function step(c,dt,tn,bo){
- if(tn){addPt(c);c.a+=tn*Math.PI/2;c.lean=tn}
+ if(tn){addPt(c);cornerAdd(c);c.a+=tn*Math.PI/2;c.lean=tn}
  c.slip=(c.slip||0)+((c.slipT||0)-(c.slip||0))*Math.min(1,dt*4);
  const sp=(bo?BST:SPD)*(c.kind==='ai'?D.sp:1)*((c.streak|0)>=8?1.06:1)*(1+(bo?SLBB:SLB)*c.slip);c.v+=(sp-c.v)*Math.min(1,dt*4.5);
  c.p.x+=Math.sin(c.a)*c.v*dt;c.p.z+=Math.cos(c.a)*c.v*dt;
@@ -1753,11 +1772,26 @@ const rnd=(v,n)=>Math.round(v*n)/n;
 function clearTrail(c){clearPts(c);c.geo.setDrawRange(0,0)}
 function trailTo(c){const l=c.pts[c.pts.length-1];if(!l){addPt(c);return}
  let lx=l.x,lz=l.z;for(let g=0;g<170;g++){const dx=c.p.x-lx,dz=c.p.z-lz,d=Math.hypot(dx,dz);if(d<=1)break;lx+=dx/d;lz+=dz/d;addPt(c,lx,lz)}}
+/* corners that arrived with a rider's position: queue the ones not seen yet (oldest first) so the drawn path follows the real one */
+function netCorners(c,tc,arr,off,ks){tc=((Math.round(tc)%1000)+1000)%1000;if(c.tcs===undefined){c.tcs=tc;return}
+ const dl=(tc-c.tcs+1000)%1000;if(!dl)return;c.tcs=tc;
+ if(dl>ks||dl>500){c.wp.length=0;return}
+ for(let i=ks-dl;i<ks;i++){const x=+arr[off+2*i],z=+arr[off+2*i+1];if(Number.isFinite(x)&&Number.isFinite(z))c.wp.push(x,z)}
+ if(c.wp.length>16)c.wp.length=0}
+function cornerPt(c,x,z){trailTo(c);const l=c.pts[c.pts.length-1];if(!l||(l.x-x)**2+(l.z-z)**2>.0025)addPt(c,x,z)}
 function netStep(c,dt){const n=c.net;if(!n)return;
- if(!n.al){if(c.alive){c.alive=false;burst(c.p,c.col);sndKill(c,null);c.g.visible=false;clearTrail(c)}return}
- const age=Math.min(.25,now-n.t),tx=n.x+Math.sin(n.a)*n.v*age,tz=n.z+Math.cos(n.a)*n.v*age;
- if(!c.alive||Math.hypot(tx-c.p.x,tz-c.p.z)>130){c.alive=true;c.g.visible=true;clearTrail(c);c.p.set(tx,0,tz);c.a=n.a}
- else{const k=1-Math.exp(-dt*14);c.p.x+=(tx-c.p.x)*k;c.p.z+=(tz-c.p.z)*k;c.a+=Math.atan2(Math.sin(n.a-c.a),Math.cos(n.a-c.a))*k}
+ if(!n.al){if(c.alive){c.alive=false;burst(c.p,c.col);sndKill(c,null);c.g.visible=false;clearTrail(c)}c.wp.length=0;return}
+ const age=Math.min(n.cr?.12:.25,now-n.t),tx=n.x+Math.sin(n.a)*n.v*age,tz=n.z+Math.cos(n.a)*n.v*age;
+ if(!c.alive||Math.hypot(tx-c.p.x,tz-c.p.z)>130){c.alive=true;c.g.visible=true;clearTrail(c);c.p.set(tx,0,tz);c.a=n.a;c.wp.length=0;c.hx=Math.sin(n.a);c.hz=Math.cos(n.a)}
+ else{const k=1-Math.exp(-dt*14);let guard=0;
+  /* first walk the real corners in order: never cut across them, and take back any wall drawn past a corner we only just heard about */
+  while(c.wp.length&&guard++<6){const cx=c.wp[0],cz=c.wp[1],dx=cx-c.p.x,dz=cz-c.p.z,d=Math.hypot(dx,dz);
+   if((c.hx||c.hz)&&dx*c.hx+dz*c.hz<-.6){while(c.pts.length){const l=c.pts[c.pts.length-1];if((l.x-cx)*c.hx+(l.z-cz)*c.hz>.8)popPt(c);else break}c.p.x=cx;c.p.z=cz;cornerPt(c,cx,cz);c.wp.splice(0,2);continue}
+   const mv=Math.min(d,Math.max(d*k,n.v*dt*1.3));if(d>1e-3){c.hx=dx/d;c.hz=dz/d}
+   if(mv>=d-.4){c.p.x=cx;c.p.z=cz;cornerPt(c,cx,cz);c.wp.splice(0,2);continue}
+   c.p.x+=c.hx*mv;c.p.z+=c.hz*mv;break}
+  if(!c.wp.length){const dx=tx-c.p.x,dz=tz-c.p.z;c.p.x+=dx*k;c.p.z+=dz*k;const m=Math.hypot(dx,dz);if(m>.05){c.hx=dx/m;c.hz=dz/m}}
+  const ta=c.wp.length?Math.atan2(c.hx,c.hz):n.a;c.a+=Math.atan2(Math.sin(ta-c.a),Math.cos(ta-c.a))*k}
  c.v=n.v;c.g.position.copy(c.p);c.g.rotation.y=c.a;trailTo(c)}
 function dropRemote(id){const c=remotes.get(id);if(!c)return;if(c.tag){c.g.remove(c.tag);c.tag.userData.tx.dispose();c.tag.material.dispose();c.tag=null}S.remove(c.g);S.remove(c.tm);disp(c.g);c.geo.dispose();c.tm.material.dispose();C.splice(C.indexOf(c),1);remotes.delete(id)}
 /* name tags: a floating name over every other rider. Real riders also get an arrow in their color, bots get a dim "AI" tag */
@@ -1788,7 +1822,7 @@ function ingest(ch){if(duel||(room&&ch.peers!==room.peers()))return;
   seen.add(p.peer);let c=remotes.get(p.peer);const fresh=!c,pc=Number(p.presence.col),want=PAL.includes(pc)?pc:0xffffff;
   if(c&&c.col!==want){dropRemote(p.peer);c=null}
   if(!c){c=mk(want,false,'Rider');c.kind='remote';c.peer=p.peer;c.alive=false;c.g.visible=false;remotes.set(p.peer,c)}
-  c.net={x:+d[0]||0,z:+d[1]||0,a:+d[2]||0,v:+d[3]||0,al:d[4]?1:0,t:now};c.kills=+d[5]||0;c.streak=+d[6]||0;c.hp=+p.presence.hp?1:0;c.vc=+p.presence.vc?1:0;c.by=p.by||'';c.pf=pfOk(p.presence.pf);c.nm=clean(p.presence.nm)||names.get(p.by)||'Rider';if(fresh)joins.push(p.peer);
+  c.net={x:+d[0]||0,z:+d[1]||0,a:+d[2]||0,v:+d[3]||0,al:d[4]?1:0,t:now,cr:0};{const mc=p.presence.mc;if(Array.isArray(mc)&&mc.length>=1+KC*2){c.net.cr=1;netCorners(c,+mc[0]||0,mc,1,KC)}}c.kills=+d[5]||0;c.streak=+d[6]||0;c.hp=+p.presence.hp?1:0;c.vc=+p.presence.vc?1:0;c.by=p.by||'';c.pf=pfOk(p.presence.pf);c.nm=clean(p.presence.nm)||names.get(p.by)||'Rider';if(fresh)joins.push(p.peer);
   if(p.by&&userCap&&userCap.profiles&&!names.has(p.by)){const id=p.by;names.set(id,'');userCap.profiles([id]).then(m=>{const q=m&&m[id];names.set(id,(q&&q.name)||'Rider')}).catch(()=>names.set(id,'Rider'))}}
  for(const id of[...remotes.keys()])if(!seen.has(id))dropRemote(id);
  const host=elect();
@@ -1798,7 +1832,8 @@ function ingest(ch){if(duel||(room&&ch.peers!==room.peers()))return;
   if(Number.isInteger(m)&&m>=0&&m<=15){if(m!==aiM){const o=aiM;applyAI(m);if(aiSeen)aiAnn(o,m,cp)}aiSeen=true}}
  if(joins.length)annJoin(joins);
  if(!isHost){const hp=ps.find(p=>p.peer===host),a=hp&&hp.presence&&hp.presence.ai;
-  if(Array.isArray(a))AIs.forEach((c,i)=>{const o=i*7;if(a.length>=o+7){c.net={x:+a[o]||0,z:+a[o+1]||0,a:+a[o+2]||0,v:+a[o+3]||0,al:a[o+4]?1:0,t:now};c.score=+a[o+5]||0;c.streak=+a[o+6]||0}})}
+  const ac=hp&&hp.presence&&hp.presence.ac;
+  if(Array.isArray(a))AIs.forEach((c,i)=>{const o=i*7;if(a.length>=o+7){c.net={x:+a[o]||0,z:+a[o+1]||0,a:+a[o+2]||0,v:+a[o+3]||0,al:a[o+4]?1:0,t:now,cr:0};const q=i*(1+2*KA);if(Array.isArray(ac)&&ac.length>=q+1+2*KA){c.net.cr=1;netCorners(c,+ac[q]||0,ac,q+1,KA)}c.score=+a[o+5]||0;c.streak=+a[o+6]||0}})}
  setRd(seen);if(menuOpen&&$('pzai')&&pzAIKey()!==pzKey)pzAIFill();
  if(paused&&pzMode==='freeze'&&remotes.size&&!duel)goLive()}
 let rdKey='',liveOthers={n:0,d:0,m:0};
@@ -1820,8 +1855,8 @@ function setRd(seen){const el=$('rd');let d=PF==='d'?1:0,m=PF==='m'?1:0;for(cons
  for(const p of['d','m']){const n=p==='d'?d:m;if(!n)continue;const i=pfIcon(p);i.title=PFN[p]+' riders';i.append(String(n));el.append(i)}}
 function emitDerez(to,n){if(room)room.emit('derez',{to,n}).catch(()=>{})}
 function netSend(){if(!room||duel||now-lastSend<.05)return;lastSend=now;
- const pr={me:[rnd(P.p.x,10),rnd(P.p.z,10),rnd(P.a,100),rnd(P.v,10),P.alive?1:0,P.score,P.streak|0],col:myCol,nm:myName,hp:IS_MOBILE?0:1,pf:PF,an:aiM,
-  ai:isHost?AIs.flatMap(c=>[rnd(c.p.x,10),rnd(c.p.z,10),rnd(c.a,100),rnd(c.v,10),c.alive?1:0,c.score|0,c.streak|0]):null};if(VC)pr.vc=VC.on()?1:0;room.presence(pr).catch(()=>{})}
+ const pr={me:[rnd(P.p.x,10),rnd(P.p.z,10),rnd(P.a,100),rnd(P.v,10),P.alive?1:0,P.score,P.streak|0],col:myCol,nm:myName,hp:IS_MOBILE?0:1,pf:PF,an:aiM,mc:cornerOut(P,KC),
+  ai:isHost?AIs.flatMap(c=>[rnd(c.p.x,10),rnd(c.p.z,10),rnd(c.a,100),rnd(c.v,10),c.alive?1:0,c.score|0,c.streak|0]):null,ac:isHost?AIs.flatMap(c=>cornerOut(c,KA)):null};if(VC)pr.vc=VC.on()?1:0;room.presence(pr).catch(()=>{})}
 let mainRoom=null;
 (async()=>{try{if(!window.claude)return;const r=await claude.use('room');if(!r)return;room=r;mainRoom=r;r.onPeers(ingest);
  r.on('derez',m=>{const d=m.data;if(d&&d.to===myPeer&&!m.isMe){P.score++;$('k').textContent=P.score;addKill(clean(d.n)||'a rider')}});r.on('chat',m=>{if(room===r)recvChat(m)})}catch(e){room=null}})();
@@ -1857,12 +1892,12 @@ myName=clean(ld('gr-name'));{const sc=Number(ld('gr-col'));if(PAL.includes(sc))m
 function syncProf(){document.querySelectorAll('.prof').forEach(w=>{const i=w.querySelector('input');if(document.activeElement!==i)i.value=myName;w.querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.c===myCol))})}
 function profileUI(){const w=document.createElement('div');w.className='prof ui';
  const inp=document.createElement('input');inp.maxLength=16;inp.placeholder='Rider name';inp.setAttribute('aria-label','Rider name');inp.value=myName;
- inp.addEventListener('input',()=>{myName=clean(inp.value);sv('gr-name',myName);gDirty=true;if(lob.r)lob.r.presence({nm:myName}).catch(()=>{})});
+ inp.addEventListener('input',()=>{myName=clean(inp.value);sv('gr-name',myName);gDirty=true;if(lob.r)lob.r.presence({nm:myName}).catch(()=>{})});inp.addEventListener('blur',()=>gSync(true));inp.addEventListener('change',()=>gSync(true));
  inp.addEventListener('keydown',e=>e.stopPropagation());inp.addEventListener('keyup',e=>e.stopPropagation());
  const sw=document.createElement('div');sw.className='sw';
  PAL.forEach(c=>{const b=document.createElement('button');b.type='button';b.style.background=hx(c);b.dataset.c=c;b.setAttribute('aria-label','Rider color '+hx(c));
   b.onclick=()=>{myCol=c;sv('gr-col',c);recolor(P,c);syncProf();gDirty=true;if(lob.r)lob.r.presence({col:myCol}).catch(()=>{})};sw.append(b)});
- const h=document.createElement('small');h.textContent='Other riders see this name and color';
+ const h=document.createElement('small');h.textContent=LIVE?'Other riders see this name and color. Kills and best ride are saved for each name.':'Other riders see this name and color';
  w.append(inp,sw,h);return w}
 $('ov').insertBefore(profileUI(),$('btns'));$('lb').insertBefore(profileUI(),$('lbx'));syncProf();
 /* killstreak perks: reset on death */
@@ -1922,14 +1957,40 @@ function diffUI(){const w=document.createElement('div');w.className='diff ui';w.
 $('ov').insertBefore(diffUI(),$('btns'));syncDiff();
 $('duel').onclick=()=>{startDuel();$('go').onclick();duelReset()};
 /* global leaderboard (humans only): one db doc per rider, saved when it changes */
-let gKills=0,gBest=0,lifeT=0,gDirty=false,gDoc=null,gRows=[],gTab='kills',gState='loading',gMe=null,gBusy=false;
+let gKills=0,gBest=0,lifeT=0,gDirty=false,gDoc=null,gRows=[],gTab='kills',gState='loading',gMe=null,gBusy=false,gDisp='',gNT=0;
 function fmtT(s){s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
+function gSet(){return{kills:gKills,life:Math.round(gBest*10)/10,nm:gDisp||myName,c:myCol,pf:PF}}
 function gFlush(){if(!gDoc||!gDirty||gBusy)return;gBusy=true;gDirty=false;
- gDoc.set({kills:gKills,life:Math.round(gBest*10)/10,nm:myName,c:myCol,pf:PF}).catch(e=>{if(e&&e.code==='invalid_argument')gDoc=null;else gDirty=true}).finally(()=>{gBusy=false})}
+ gDoc.set(gSet()).catch(e=>{if(e&&e.code==='invalid_argument')gDoc=null;else gDirty=true}).finally(()=>{gBusy=false})}
+/* Career records on the live site: one record per rider name on this device. Switching to another name switches to that name's
+   kills and longest ride, and switching back resumes the first name where it was left. Each name also has its own global leaderboard row. */
+const PROK='gr-pro';let PRO={cur:'',p:{}},proLast='';
+const nmKey=n=>clean(n).toLowerCase();
+function proInit(){let o=null;try{o=JSON.parse(ld(PROK)||'null')}catch(e){}
+ if(o&&typeof o==='object'&&o.p&&typeof o.p==='object'&&!Array.isArray(o.p)){PRO={cur:'',p:{}};for(const k in o.p){const q=o.p[k];if(q&&typeof q==='object'&&/^[a-z0-9]{24,32}$/.test(q.key||''))PRO.p[k]={n:clean(q.n),k:Math.max(0,Math.floor(+q.k||0)),b:Math.max(0,+q.b||0),key:q.key}}}
+ else{/* first run with per-name records: the career saved so far belongs to the name in use now, and keeps its leaderboard row */
+  let lg={};try{lg=JSON.parse(ld('gr-career')||'{}')}catch(e){}
+  PRO={cur:'',p:{}};PRO.p[nmKey(myName)]={n:clean(myName),k:Math.max(0,Math.floor(+lg.k||0)),b:Math.max(0,+lg.b||0),key:GR_LB.legacy()}}
+ proUse(myName);proSave()}
+function proUse(name){const kk=nmKey(name);let q=PRO.p[kk];
+ if(!q)q=PRO.p[kk]={n:clean(name),k:0,b:0,key:GR_LB.newKey()};
+ PRO.cur=kk;q.n=clean(name)||q.n;gKills=q.k;gBest=q.b;gDisp=q.n;lifeT=0;GR_LB.use(q.key)}
+function proSave(){const q=PRO.p[PRO.cur];if(q){q.k=gKills;q.b=Math.round(gBest*10)/10;if(gDisp)q.n=gDisp}
+ for(const k in PRO.p)if(k!==PRO.cur&&!(PRO.p[k].k>0||PRO.p[k].b>0))delete PRO.p[k];/* names that were only typed past, never played */
+ const ks=Object.keys(PRO.p);if(ks.length>40)ks.filter(k=>k!==PRO.cur).sort((a,b)=>PRO.p[a].k-PRO.p[b].k).slice(0,ks.length-40).forEach(k=>delete PRO.p[k]);
+ const j=JSON.stringify(PRO);if(j!==proLast){proLast=j;sv(PROK,j)}}
+/* called when the name box is left or Enter is pressed (not on every keystroke): move to the record of the name now in the box */
+function gSync(force){if(!LIVE||!window.GR_LB||!PRO.cur&&!Object.keys(PRO.p).length)return;
+ const a=document.activeElement;if(!force&&a&&a.closest&&a.closest('.prof'))return;
+ if(nmKey(myName)===PRO.cur){const n=clean(myName);if(n&&n!==gDisp){gDisp=n;gDirty=true}return}
+ if(gDoc&&gDirty){gDirty=false;gDoc.set(gSet()).catch(()=>{})}/* the old name's latest score is sent first */
+ proSave();proUse(myName);proSave();gDirty=true;if(window.GR_LB)GR_LB.refresh();gLoad();mstUpdate()}
+if(LIVE&&window.GR_LB){proInit();setInterval(()=>{gSync();proSave()},5000)}
+async function gLoad(){if(!gDoc)return;const cur=PRO.cur;try{const s=await gDoc.get();if(cur!==PRO.cur)return;
+ if(s.exists){const v=s.data()||{};gKills=Math.max(gKills,+v.kills||0);gBest=Math.max(gBest,+v.life||0);if(v.pf!==PF||gKills>(+v.kills||0)||gBest>(+v.life||0))gDirty=true;mstUpdate()}}catch(e){}}
 setInterval(gFlush,5000);
-function careerSave(){if(!gDirty)return;gDirty=false;sv('gr-career',JSON.stringify({k:gKills,b:Math.round(gBest*10)/10}))}
-if(LIVE){try{const o=JSON.parse(ld('gr-career')||'{}');gKills=Math.max(0,+o.k||0);gBest=Math.max(0,+o.b||0)}catch(e){}setInterval(careerSave,5000)}
-addEventListener('visibilitychange',()=>{if(document.hidden){gFlush();if(LIVE)careerSave()}});
+addEventListener('visibilitychange',()=>{if(document.hidden){gSync(true);gFlush();if(LIVE)proSave()}});
+addEventListener('pagehide',()=>{if(LIVE){gSync(true);proSave()}});
 function gRender(){const el=$('glr');if(!el||$('glb').style.display!=='block')return;el.textContent='';
  if(gState==='off'){el.textContent=LIVE?'Cannot reach the global leaderboard right now. Try again in a moment.':'The global leaderboard is not available here.';return}
  if(!gRows.length){el.textContent=gState==='ok'?'No scores yet. Derez a rider or bot to get on the board.':(gState==='slow'?'Cannot reach the leaderboard yet.':'Loading...');return}
@@ -1946,12 +2007,12 @@ function showG(on){$('glb').style.display=on?'block':'none';clearInterval(gPoll)
 $('glbb').onclick=()=>showG($('glb').style.display!=='block');$('glx').onclick=()=>showG(false);$('glm').onclick=()=>showG(true);
 document.querySelectorAll('#glb .tabs button').forEach(b=>b.onclick=()=>{gTab=b.dataset.t;
  document.querySelectorAll('#glb .tabs button').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b)});gRender()});
-if(LIVE)$('glb').querySelector('p').textContent='Human riders only. Kills are career derezzes; game time is your longest single life. Scores are saved per browser with no sign-in, so this board runs on the honor system.';
+if(LIVE)$('glb').querySelector('p').textContent='Human riders only. Kills are career derezzes; game time is your longest single life. Each rider name keeps its own record on this device, with no sign-in, so this board runs on the honor system.';
 (async()=>{try{if(!window.claude){gState='off';return}
  const u=await claude.use('user'),d=await claude.use('db');if(!u||!d){gState='off';return}
  gMe=await u.id();if(!gMe){gState='off';return}
  gDoc=d.doc('lb/'+gMe);
- const s=await gDoc.get();if(s.exists){const v=s.data()||{};gKills=Math.max(gKills,+v.kills||0);gBest=Math.max(gBest,+v.life||0);if(v.pf!==PF||gKills>(+v.kills||0)||gBest>(+v.life||0))gDirty=true;mstUpdate()}
+ await gLoad();
  const t=setTimeout(()=>{if(gState==='loading'){gState='slow';gRender()}},10000);
  d.collection('lb').limit(300).onSnapshot(sn=>{clearTimeout(t);gState='ok';gRows=sn.docs.map(x=>Object.assign({id:x.id},x.data()));gRender()},()=>{clearTimeout(t);gState='off';gRender()})
 }catch(e){gState='off'}})();
