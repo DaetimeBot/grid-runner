@@ -1430,7 +1430,7 @@ const GFX=(()=>{let o={},has=false;try{const r=localStorage.getItem('gr-gfx');if
  const d=IS_MOBILE?{cap:60,q:4,fps:false}:{cap:0,q:2,fps:false};
  return{cap:has&&[0,30,60,120,144].includes(o.cap)?o.cap:d.cap,q:has&&[0,1,2,3,4].includes(+o.q)?+o.q:d.q,fps:has?!!o.fps:d.fps}})();
 const SET=(()=>{let o={};try{o=JSON.parse(localStorage.getItem('gr-set'))||{}}catch(e){}
- return{cam:[0,1,2].includes(o.cam)?o.cam:1,fov:Number.isFinite(o.fov)?Math.max(80,Math.min(120,Math.round(o.fov/5)*5)):100,mm:[0,1,2].includes(o.mm)?o.mm:(o.mm===false?0:1),tips:o.tips!==false,vib:o.vib!==false,lb:o.lb!==false}})(),CAMM=[[.72,.8],[1,1],[1.4,1.3]];
+ return{cam:[0,1,2].includes(o.cam)?o.cam:1,fov:Number.isFinite(o.fov)?Math.max(80,Math.min(120,Math.round(o.fov/5)*5)):100,mm:[0,1,2].includes(o.mm)?o.mm:(o.mm===false?0:1),tips:o.tips!==false,nt:o.nt!==false,vib:o.vib!==false,lb:o.lb!==false}})(),CAMM=[[.72,.8],[1,1],[1.4,1.3]];
 /* saved settings: notice when this browser will not keep them, and ask it to keep this site's data instead of clearing it when space runs low */
 const STO={ok:true};
 try{const k='gr-probe',v=String(Math.random());localStorage.setItem(k,v);STO.ok=localStorage.getItem(k)===v;localStorage.removeItem(k)}catch(e){STO.ok=false}
@@ -1759,7 +1759,26 @@ function netStep(c,dt){const n=c.net;if(!n)return;
  if(!c.alive||Math.hypot(tx-c.p.x,tz-c.p.z)>130){c.alive=true;c.g.visible=true;clearTrail(c);c.p.set(tx,0,tz);c.a=n.a}
  else{const k=1-Math.exp(-dt*14);c.p.x+=(tx-c.p.x)*k;c.p.z+=(tz-c.p.z)*k;c.a+=Math.atan2(Math.sin(n.a-c.a),Math.cos(n.a-c.a))*k}
  c.v=n.v;c.g.position.copy(c.p);c.g.rotation.y=c.a;trailTo(c)}
-function dropRemote(id){const c=remotes.get(id);if(!c)return;S.remove(c.g);S.remove(c.tm);disp(c.g);c.geo.dispose();c.tm.material.dispose();C.splice(C.indexOf(c),1);remotes.delete(id)}
+function dropRemote(id){const c=remotes.get(id);if(!c)return;if(c.tag){c.g.remove(c.tag);c.tag.userData.tx.dispose();c.tag.material.dispose();c.tag=null}S.remove(c.g);S.remove(c.tm);disp(c.g);c.geo.dispose();c.tm.material.dispose();C.splice(C.indexOf(c),1);remotes.delete(id)}
+/* name tags: a floating name over every other rider. Real riders also get an arrow in their color, bots get a dim "AI" tag */
+const TGW=256,TGH=96;
+function tagPaint(sp,c,txt,human){const u=sp.userData,g=u.cv.getContext('2d');g.clearRect(0,0,TGW,TGH);g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';
+ const col='#'+c.col.toString(16).padStart(6,'0');
+ if(human){g.font='700 34px "Segoe UI",Arial,sans-serif';g.lineWidth=7;g.strokeStyle='rgba(2,6,13,.95)';g.strokeText(txt,TGW/2,29,TGW-14);g.fillStyle='#fff';g.fillText(txt,TGW/2,29,TGW-14);
+  g.beginPath();g.moveTo(TGW/2-21,58);g.lineTo(TGW/2+21,58);g.lineTo(TGW/2,91);g.closePath();g.lineWidth=7;g.strokeStyle='rgba(2,6,13,.95)';g.stroke();g.fillStyle=col;g.fill();g.lineWidth=2.5;g.strokeStyle='#fff';g.stroke()}
+ else{const t=txt+' (AI)';g.font='600 27px "Segoe UI",Arial,sans-serif';g.lineWidth=6;g.strokeStyle='rgba(2,6,13,.9)';g.strokeText(t,TGW/2,80,TGW-14);g.fillStyle='#b4c4cc';g.fillText(t,TGW/2,80,TGW-14)}
+ u.tx.needsUpdate=true}
+function tagsUpdate(){const on=run&&!duel&&SET.nt,k=2*Math.tan(cam.fov*Math.PI/360)/innerHeight,sc=Math.max(.7,Math.min(1,Math.min(innerWidth,innerHeight*1.5)/720));
+ for(const c of C){if(c===P||c.isP)continue;const human=c.kind==='remote';
+  if(!on||!c.alive||c.off){if(c.tag&&c.tag.visible)c.tag.visible=false;continue}
+  let sp=c.tag;if(!sp){const cv=document.createElement('canvas');cv.width=TGW;cv.height=TGH;const tx=new T.CanvasTexture(cv);tx.generateMipmaps=false;tx.minFilter=T.LinearFilter;
+   sp=c.tag=new T.Sprite(new T.SpriteMaterial({map:tx,transparent:true,depthWrite:false,fog:false}));sp.center.set(.5,0);sp.position.y=3;sp.renderOrder=20;sp.userData={cv,tx,key:''};c.g.add(sp)}
+  const txt=human?(c.nm||'Rider'):(c.name||'AI'),key=(human?'h':'a')+c.col+txt;if(sp.userData.key!==key){sp.userData.key=key;tagPaint(sp,c,txt,human)}
+  const d=Math.max(8,Math.hypot(cam.position.x-c.p.x,cam.position.z-c.p.z));
+  let op=1,ph;if(human){ph=56*Math.max(.55,Math.min(1,140/d));op=d<300?1:Math.max(.45,1-(d-300)/260)}
+  else{ph=46*Math.max(.55,Math.min(1,120/d));op=d<110?1:Math.max(0,1-(d-110)/90)}
+  if(op<=.02){sp.visible=false;continue}
+  sp.visible=true;sp.material.opacity=op;const h=ph*sc*d*k;sp.scale.set(h*TGW/TGH,h,1)}}
 function elect(){const L=[...remotes.values()].map(c=>({id:c.peer,hp:c.hp|0}));if(run&&!paused&&myPeer)L.push({id:myPeer,hp:IS_MOBILE?0:1});
  L.sort((a,b)=>b.hp-a.hp||(a.id<b.id?-1:a.id>b.id?1:0));isHost=!run||!myPeer||(L[0]&&L[0].id===myPeer);hostId=L[0]?L[0].id:null;return hostId}
 function ingest(ch){if(duel||(room&&ch.peers!==room.peers()))return;
@@ -1833,7 +1852,7 @@ function checkWin(){if(duel||over||now<grace)return;const rs=rows(),w=rs[0];if(!
 /* rider profile: name and color, saved in this browser and shown to other riders */
 function sv(k,v){try{localStorage.setItem(k,v)}catch(e){}}
 function ld(k){try{return localStorage.getItem(k)}catch(e){return null}}
-function recolor(c,col){c.col=col;c.g.traverse(o=>{if(o.material&&o.material.color&&o.material.color.getHex()!==0x050b12)o.material.color.setHex(col)});c.tm.material.color.setHex(col)}
+function recolor(c,col){c.col=col;c.g.traverse(o=>{if(!o.isSprite&&o.material&&o.material.color&&o.material.color.getHex()!==0x050b12)o.material.color.setHex(col)});c.tm.material.color.setHex(col)}
 myName=clean(ld('gr-name'));{const sc=Number(ld('gr-col'));if(PAL.includes(sc))myCol=sc}recolor(P,myCol);
 function syncProf(){document.querySelectorAll('.prof').forEach(w=>{const i=w.querySelector('input');if(document.activeElement!==i)i.value=myName;w.querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.c===myCol))})}
 function profileUI(){const w=document.createElement('div');w.className='prof ui';
@@ -2164,7 +2183,8 @@ function renderSet(){const L=$('stg'),a=document.activeElement,grp=a&&a.parentNo
   fovRow(),
   row('Minimap',[['Solid',1],['Clear',2],['Off',0]],SET.mm,v=>put('mm',v)),
   row('Chat',oo,chatOff?0:1,v=>{setChat(!v);renderSet()}),
-  row('Tips',oo,SET.tips?1:0,v=>put('tips',!!v)));
+  row('Tips',oo,SET.tips?1:0,v=>put('tips',!!v)),
+  row('Name tags',oo,SET.nt?1:0,v=>put('nt',!!v)));
  if(IS_MOBILE)L.append(row('Left boost',oo,SET.lb?1:0,v=>put('lb',!!v)));
  if(IS_MOBILE&&navigator.vibrate)L.append(row('Vibration',oo,SET.vib?1:0,v=>put('vib',!!v)));
  if(!IS_MOBILE){L.append(mkEl('h2','sub','Controls'),mkEl('p','','Click a key, then press the key you want. Esc cancels and Backspace clears it.'));
@@ -2345,7 +2365,7 @@ function loop(t){requestAnimationFrame(loop);
  for(let i=PR.length-1;i>=0;i--){const m=PR[i],u=m.userData;u.l-=dt;u.v.y-=30*dt;m.position.addScaledVector(u.v,dt);if(m.position.y<.2){m.position.y=.2;u.v.y*=-.4}
   m.material.opacity=Math.max(0,u.l);if(u.l<=0){S.remove(m);m.material.dispose();PR.splice(i,1)}}
  if(VC){cam.getWorldDirection(vcDir);VC.tick({room,me:myPeer,run:run&&!duel,x:P.p.x,z:P.p.z,va:Math.atan2(vcDir.x,vcDir.z),remotes,muted})}
- R.render(S,cam)}
+ tagsUpdate();R.render(S,cam)}
 if(LIVE){mstUpdate();setRd(new Set())}
 chunks();requestAnimationFrame(loop);
 </script></body></html>

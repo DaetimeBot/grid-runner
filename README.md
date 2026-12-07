@@ -10,6 +10,8 @@ Grid Runner as its own website: anyone with the link can play, no sign-in. It ru
 - Safety: rider cap, per-address cap, flood limits, name and chat filter, and a per-rider Mute (Tab leaderboard or pause menu) that silences chat and voice.
 - Global leaderboard (kills, and longest ride) kept by the Worker, no sign-in. Scores are on the honor system, with sanity limits. See "Global leaderboard" below.
 - Join banner ("Pete joined the arena") for everyone riding, and the host can add or remove AI riders from the Menu while the game runs.
+- Name tags float over every other rider. Real riders show their name with an arrow in their own color; AI riders show a dim "(AI)" tag when close. A Settings switch turns them off.
+- Every derez refills 40% of the boost bar (the bar flashes gold).
 - Settings are saved in each browser; Settings says whether the browser is actually keeping them.
 
 ## What is in this folder
