@@ -196,6 +196,19 @@ When a rider reaches a kill streak of 3, 5, 7, 8, 9, 10 and every kill after tha
 - **Layout:** top centre on desktop, below the buttons and the center text on phones in portrait, below the button row on phones in landscape; on short desktop windows only the newest message shows so it never covers the centre text.
 - **Test:** `node test/streaks.cjs` (own streak, bots, jumps, the two-message cap, duels and menus, fade-out, layout on six screen sizes, and two real pages where one rider's streak shows on the other's screen).
 
+## Lightning and spectating (version 2.6)
+
+**Lightning arcs.** From a kill streak of 5 up, your trail crackles: jagged white-cored bolts with a coloured glow jump along the last stretch of your wall (two bolts at 5, three at 8, five at 12; the colour follows the streak tier and turns violet at 12). The bolts are camera-facing ribbons, so they stay readable from any angle and thicker than a hairline. Everyone sees them on your wall, because every game already knows each rider's streak from the normal updates (`arcTick()` in `game/grid-runner.html`, called from `fxTick`). Nothing new is sent over the network. Nothing is drawn for riders that are far away, in duels, for bots, or when effects are turned down, and a rider's bolts are freed when they leave (`arcFree`).
+
+**Spectate a friend.** After you derez you can press **E** (or tap the **Watch** button) to follow another rider from behind. Friends come first, then the rest by streak. Left/right (or a tap on the screen) switches rider; if the rider you watch derezzes the camera moves to the next one. Boost, Space or the **Respawn** button puts you back in the game. Details:
+
+- Watching is deliberate, so mashing the turn keys after a crash never starts it.
+- Your respawn is held while you watch. If nobody is left to watch for 1.5 seconds you respawn automatically.
+- Bots are only offered when no human rider is left. Not available in duels.
+- The key is listed in Settings as "Watch a rider" and can be changed there.
+- The watch bar sits above the boost buttons and the minimap on every layout we test (desktop, phone portrait and landscape, small iPhone landscape).
+- **Test:** `node test/arcs-spectate.cjs` (bolt counts per tier, colours, the cases where nothing is drawn, the watch chip and bar, friend ordering, switching, auto-switch, key and buttons, respawn rules, layout on six screen sizes, and two real pages where one rider watches the other and sees his lightning).
+
 ## Testing
 
 Run the site on your computer:
@@ -213,7 +226,7 @@ Message tests (`test/dm.mjs`, which uses its own made-up network addresses) need
 
 Leaderboard tests need short limits: start the site with `npx wrangler dev --port 8799 --var LB_MIN_MS:300 --var LB_CACHE_MS:0`, then `BASE=http://localhost:8799 node test/board.mjs`.
 
-Lag compensation tests (`node test/lagcomp.cjs` and `DELAY=100 node test/lagcomp-net.cjs`, both on `game/grid-runner.html` and need only Playwright) are described above.
+Lightning and spectating tests (`node test/arcs-spectate.cjs`) need only Playwright too. Lag compensation tests (`node test/lagcomp.cjs` and `DELAY=100 node test/lagcomp-net.cjs`, both on `game/grid-runner.html` and need only Playwright) are described above.
 
 Browser tests need Playwright (the voice test also needs Chromium's fake microphone, see the header of `test/voice.cjs`): `npm i -D playwright && npx playwright install chromium`, then `SITE=http://localhost:8787 node test/e2e.cjs` (three riders, reconnect, full arena, private match), `node test/pwa.cjs` (offline start, install button), `node test/mute.cjs`, `SITE=http://localhost:8787 node test/voice.cjs` and `node test/voice-group.cjs` (riders talking over fake microphones: volume by distance, left/right, mute, microphone switch, blocked microphone, dropped line).
 

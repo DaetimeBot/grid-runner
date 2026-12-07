@@ -94,6 +94,11 @@ body{--mmo:150px;--kft:290px;--bsz:76px;--lbo:0px;--cmin:0px;--kmin:44px}#lcol.h
 .scr b{color:var(--sc,#19e6ff);text-shadow:0 0 8px var(--sc,#19e6ff)}.scr .scn{text-shadow:none}.scr.big{font-size:16px;padding:6px 14px}.scr.out{opacity:0;transform:translateY(-8px)}
 @keyframes scin{from{opacity:0;transform:translateY(-10px) scale(.92)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.scr{animation:none}}
+#spb{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 120px);transform:translateX(-50%);z-index:4;display:none;align-items:center;gap:8px;padding:6px 8px;border:1px solid var(--dim);border-radius:6px;background:rgba(2,6,13,.8);font:600 13px Orbitron,sans-serif;color:#fff;white-space:nowrap;max-width:min(94vw,460px,calc(100vw - 2*(var(--mmo) + 30px)));box-sizing:border-box}
+#spb .spn{overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1 1 auto}#spb .spn small{color:var(--dim);font:500 11px Orbitron,sans-serif;margin-left:6px}#spb .spn b{text-shadow:none}
+#spb button{font:700 13px Orbitron,sans-serif;color:var(--cy);background:transparent;border:1px solid var(--cy);border-radius:4px;padding:6px 11px;min-width:38px;cursor:pointer}#spb button.go{color:var(--or);border-color:var(--or)}
+#spb button:hover{background:rgba(25,230,255,.12)}#spb button.go:hover{background:rgba(255,122,24,.14)}
+#spb.chip{padding:4px}#spb.chip button{padding:7px 14px}
 #hint{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 38px);transform:translateX(-50%);z-index:1;pointer-events:none;width:max-content;max-width:min(92vw,440px);box-sizing:border-box;text-align:center;padding:6px 12px;border:1px solid var(--dim);border-radius:4px;background:rgba(2,6,13,.72);font:500 12px Orbitron,sans-serif;line-height:1.5;color:#cfeefa;opacity:0;transition:opacity .4s}
 #chb{display:none}
 #chf{position:fixed;left:auto;right:calc(50% + 20px);transform:none;bottom:calc(env(safe-area-inset-bottom,0px) + 100px);z-index:5;display:none;flex-wrap:wrap;gap:6px;width:min(400px,calc(50vw - 200px));min-width:200px;box-sizing:border-box;padding:8px;background:rgba(2,6,13,.93);border:1px solid var(--cy);border-radius:6px;box-shadow:0 0 18px rgba(25,230,255,.25)}
@@ -162,7 +167,7 @@ kbd{font:700 11px Orbitron,sans-serif;color:#cfeefa;background:rgba(15,111,138,.
 #lbb,#glbb,#stgb,#chb,#qcb,#micb{font-size:10px;padding:7px 9px}#micb{min-width:112px}#hb{left:10px;top:calc(env(safe-area-inset-top,0px) + 86px);gap:6px}
 #bst{width:68px;height:68px}}
 @media (max-width:640px){#tag{font-size:10px;letter-spacing:.22em}#how{font-size:11px;gap:6px 12px}#ov{gap:12px;padding:16px}#ov p{font-size:13px;line-height:1.45}}
-@media (max-aspect-ratio:1/1) and (max-width:640px){#sc{top:calc(env(safe-area-inset-top,0px) + 214px)}#hb{flex-direction:row;flex-wrap:wrap;width:calc(100vw - 20px)}#pk{top:calc(env(safe-area-inset-top,0px) + 126px)}#hint{top:calc(env(safe-area-inset-top,0px) + 158px)}#chl{max-width:min(300px,100%)}}
+@media (max-aspect-ratio:1/1) and (max-width:640px){#sc{top:calc(env(safe-area-inset-top,0px) + 214px)}#spb{left:140px;transform:none;max-width:calc(100vw - 150px)}#spb .spn small{display:none}#hb{flex-direction:row;flex-wrap:wrap;width:calc(100vw - 20px)}#pk{top:calc(env(safe-area-inset-top,0px) + 126px)}#hint{top:calc(env(safe-area-inset-top,0px) + 158px)}#chl{max-width:min(300px,100%)}}
 @media (max-aspect-ratio:1/1){#bar{left:140px;transform:none;width:calc(100vw - 240px)}#spd{left:140px;transform:none;width:calc(100vw - 240px)}}
 @media (max-aspect-ratio:1/1) and (min-width:641px){#bar,#spd{left:max(50%,calc(var(--mmo) + 190px));transform:translateX(-50%)}#spd{width:auto}#bar{width:min(320px,60vw)}}
 @media (pointer:coarse) and (max-aspect-ratio:1/1){#bst2{left:18px;bottom:calc(env(safe-area-inset-bottom,0px) + max(34px,var(--mmo) + 26px))}body.lb2{--lbo:calc(var(--bsz) + 14px)}body.lb2.mmoff{--lbo:calc(var(--bsz) + 34px)}}
@@ -301,7 +306,7 @@ body.paused #hb{z-index:5}body.paused #hb button:not(#pzb):not(#mutb):not(#micb)
 <div id="win"><h2 id="wt"></h2><p>Final standings. The next round starts in a few seconds.</p><div id="wr"></div><div id="wb"></div></div>
 <div id="hb"><button id="lbb" class="ui">Leaderboard (Tab)</button><button id="glbb" class="ui">Global leaderboard</button><button id="stgb" class="ui">Settings</button><button id="chb" class="ui">Chat</button><button id="qcb" class="ui" aria-expanded="false" aria-controls="qc">Quick chat</button><button id="micb" class="ui" type="button" style="display:none"></button><button id="pzb" class="ui" type="button" title="Pause (Esc)" aria-label="Pause"></button><button id="mutb" class="ui mutbtn"></button></div>
 <div id="vox" aria-hidden="true"></div><div id="pz" class="ui"></div><div id="stg" class="ui"></div><div id="fps"></div>
-<div id="lobby" class="ui"></div><div id="prg" class="ui" role="dialog" aria-label="Progress and rewards"></div><div id="frd" class="ui" role="dialog" aria-label="Friends"></div><div id="wn" class="ui" role="dialog" aria-label="What is new"></div><div id="wnp" class="ui" role="dialog" aria-label="Update info"></div><div id="dmn" class="ui" role="dialog" aria-label="New messages"></div><div id="inv" class="ui"></div><div id="lcol"><div id="chl" role="log" aria-live="polite" aria-label="Chat"></div><div id="kf"></div></div><div id="perks"></div><div id="pk"></div><div id="sc" aria-live="polite"></div><div id="ann" role="status" aria-live="polite"></div><div id="hint"></div>
+<div id="lobby" class="ui"></div><div id="prg" class="ui" role="dialog" aria-label="Progress and rewards"></div><div id="frd" class="ui" role="dialog" aria-label="Friends"></div><div id="wn" class="ui" role="dialog" aria-label="What is new"></div><div id="wnp" class="ui" role="dialog" aria-label="Update info"></div><div id="dmn" class="ui" role="dialog" aria-label="New messages"></div><div id="inv" class="ui"></div><div id="lcol"><div id="chl" role="log" aria-live="polite" aria-label="Chat"></div><div id="kf"></div></div><div id="perks"></div><div id="pk"></div><div id="sc" aria-live="polite"></div><div id="spb" class="ui"></div><div id="ann" role="status" aria-live="polite"></div><div id="hint"></div>
 <div id="qc" class="ui" role="dialog" aria-label="Quick chat phrases"></div><form id="chf" class="ui" autocomplete="off"><input id="chi" maxlength="100" placeholder="Message the other riders" aria-label="Chat message" enterkeyhint="send"><button type="submit" class="chs">Send</button><button type="button" id="cht"></button><div id="chq"></div></form>
 <div id="glb" class="ui"><h2>Global leaderboard</h2><p>Human riders only. Kills are career derezzes. Game time is your longest single life.</p><div class="tabs" role="group" aria-label="Leaderboard type"><button type="button" data-t="kills" class="on" aria-pressed="true">Kills</button><button type="button" data-t="life" aria-pressed="false">Game time</button></div><div id="glr"></div><button id="glx">Close</button></div>
 <button id="bst">BOOST</button><button id="bst2" aria-label="Boost">BOOST</button>
@@ -448,7 +453,7 @@ function spawn(c,first){
   bx={x,z,h:Math.abs(x)>Math.abs(z)?(x>0?-Math.PI/2:Math.PI/2):(z>0?Math.PI:0)}}
  c.p.set(bx.x,0,bx.z);c.a=bx.h;
  c.v=52;c.slip=0;c.slipT=0;c.alive=true;c.g.visible=true;clearPts(c);c.geo.setDrawRange(0,0);c.g.position.copy(c.p);c.g.rotation.y=c.a;c.va=c.a;c.lean=0;
- if(c.isP){PH.length=0;invT=Math.max(invT,now+1.1);SND.play('spawn')}else c.inv=now+1.1}
+ if(c.isP){PH.length=0;specOn=false;invT=Math.max(invT,now+1.1);SND.play('spawn')}else c.inv=now+1.1}
 /* particles */
 const PR=[];
 const PG=new T.BoxGeometry(.35,.35,.35);
@@ -630,10 +635,10 @@ function drawMM(){
  mc.restore();
  mc.fillStyle='#fff';mc.strokeStyle='#19e6ff';mc.lineWidth=2;mc.beginPath();mc.moveTo(150,136);mc.lineTo(158,160);mc.lineTo(150,154);mc.lineTo(142,160);mc.closePath();mc.fill();mc.stroke()}
 /* input */
-const keys={};let tl=0,tr=0;const turnQ=[];function qTurn(t){if(!menuOpen&&turnQ.length<2)turnQ.push(t)}
+const keys={};let tl=0,tr=0;const turnQ=[];function qTurn(t){if(specOn&&!P.alive){specStep(t>0?-1:1);return}if(!menuOpen&&turnQ.length<2)turnQ.push(t)}
 /* ---- keyboard bindings: every action has a few key slots, all changeable in Settings ---- */
-const KDEF={L:['KeyA','ArrowLeft'],R:['KeyD','ArrowRight'],B:['Space','Shift','KeyW','ArrowUp'],LB:['Tab'],CH:['Enter','KeyT'],MU:['KeyM'],QC:['KeyQ']};
-const KNAME={L:'Turn left',R:'Turn right',B:'Boost',LB:'Leaderboard',CH:'Chat',MU:'Mute',QC:'Quick chat'};
+const KDEF={L:['KeyA','ArrowLeft'],R:['KeyD','ArrowRight'],B:['Space','Shift','KeyW','ArrowUp'],LB:['Tab'],CH:['Enter','KeyT'],MU:['KeyM'],QC:['KeyQ'],SP:['KeyE']};
+const KNAME={L:'Turn left',R:'Turn right',B:'Boost',LB:'Leaderboard',CH:'Chat',MU:'Mute',QC:'Quick chat',SP:'Watch a rider'};
 if(VC){KDEF.MC=['KeyV'];KNAME.MC='Mic'}
 const nk=c=>c==='ShiftLeft'||c==='ShiftRight'?'Shift':c==='ControlLeft'||c==='ControlRight'?'Ctrl':c==='AltLeft'||c==='AltRight'?'Alt':c==='NumpadEnter'?'Enter':c;
 const KOK=c=>typeof c==='string'&&/^[A-Za-z0-9]{1,16}$/.test(c)&&!/^(Escape|F\d+|Meta.*|OS.*|ContextMenu|Unidentified|CapsLock|NumLock|ScrollLock|PrintScreen|Pause|Insert|Dead|Audio.*|Media.*|Launch.*|Browser.*|Lang.*|Convert|NonConvert|KanaMode)$/.test(c);
@@ -658,7 +663,7 @@ function kHow(){const h=$('how');if(IS_MOBILE)return;h.textContent='';
 function kLabels(){if(IS_MOBILE)return;const lb=KB.LB.find(Boolean),ch=KB.CH.find(Boolean);
  $('lbb').textContent='Leaderboard'+(lb?' ('+kLabel(lb)+')':'');$('chb').textContent='Chat'+(ch?' ('+kLabel(ch)+')':'');const qc=KB.QC.find(Boolean);$('qcb').textContent='Quick chat'+(qc?' ('+kLabel(qc)+')':'')}
 addEventListener('keydown',e=>{if(kCap||e.metaKey||kTyping(e)||menuOpen)return;const c=nk(e.code);keys[c]=1;const a=KM[c];
- if(!e.repeat&&run){if(a==='L')qTurn(1);else if(a==='R')qTurn(-1)}
+ if(!e.repeat&&run){if(a==='L')qTurn(1);else if(a==='R')qTurn(-1);else if(!P.alive&&!duel){if(a==='SP')specOn?specStep(1):specStart();else if(a==='B'&&specOn)specStop()}}
  if(/^(Space|Arrow)/.test(e.code)||(a&&run&&a!=='LB'&&a!=='CH'&&!kPanel(e)))e.preventDefault()});
 addEventListener('keyup',e=>{if(kCap)return;keys[nk(e.code)]=0});
 addEventListener('keydown',e=>{if(kCap||e.repeat||e.metaKey||e.ctrlKey||e.altKey||KM[nk(e.code)]!=='MU'||kTyping(e))return;e.preventDefault();toggleMute()});
@@ -676,6 +681,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&run)lockS
 if(IS_MOBILE)$('how').innerHTML='<span class="kg"><kbd>Tap left / right</kbd><i>turn 90&deg;</i></span><span class="kg"><kbd>Hold BOOST</kbd><i>go faster</i></span><span class="kg"><i>Landscape = widest view</i></span>';else kHow();
 if(IS_MOBILE){$('lbb').textContent='Leaderboard'}
 /* loop */
+let specOn=false,specId='',specKey='',specNone=0;/* spectating, see specStart() */
 let run=false,paused=false,menuOpen=false,pzMode='',winT=0,duelWT=0,last=performance.now(),boPrev=false,bkPrev=false,boSnd=-9;
 $('go').onclick=()=>{lockScreen();$('ov').style.display='none';run=true;applyMm();$('hb').style.display='flex';xpbShow(true);prgShow(false);frShow(false);wnShow(false);frSoon(1500);showHint();chatBtn();C.forEach(c=>{if(c.kind!=='remote'&&!c.off)spawn(c,c.isP)});last=performance.now();elect()};
 /* multiplayer: room presence carries each rider; the lowest rider id also drives the AI bikes */
@@ -683,7 +689,7 @@ let room=null,myPeer=null,isHost=true,lastSend=0,lastPs=[],duel=false;
 /* who is on the grid: join banners, and which AI riders are in play (a 4-bit mask the host controls) */
 let hostId=null,aiM=15,aiSeen=false,annGrace=0,pzKey='';const annT=new Map();
 /* ===== levels, XP and rewards (cosmetic only): the tables and state the rest of the game reads ===== */
-const VER='2.5.0',MAXLV=100,MAXXP=2e6;
+const VER='2.6.0',MAXLV=100,MAXXP=2e6;
 function NEEDXP(l){return 120+30*l}/* XP from level l to level l+1 */
 function lvInfo(xp){let l=1,x=Math.max(0,Math.floor(xp));while(l<MAXLV&&x>=NEEDXP(l)){x-=NEEDXP(l);l++}return{lv:l,into:l>=MAXLV?0:x,need:l>=MAXLV?0:NEEDXP(l)}}
 function lvOf(xp){return lvInfo(xp).lv}
@@ -739,7 +745,7 @@ function netStep(c,dt){const n=c.net;if(!n)return;
   if(!c.wp.length){const dx=tx-c.p.x,dz=tz-c.p.z;c.p.x+=dx*k;c.p.z+=dz*k;const m=Math.hypot(dx,dz);if(m>.05){c.hx=dx/m;c.hz=dz/m}}
   const ta=c.wp.length?Math.atan2(c.hx,c.hz):n.a;c.a+=Math.atan2(Math.sin(ta-c.a),Math.cos(ta-c.a))*k}
  c.v=n.v;c.g.position.copy(c.p);c.g.rotation.y=c.a;trailTo(c)}
-function dropRemote(id){const c=remotes.get(id);if(!c)return;if(c.tag){c.g.remove(c.tag);c.tag.userData.tx.dispose();c.tag.material.dispose();c.tag=null}if(c.bub){c.g.remove(c.bub);c.bub.userData.tx.dispose();c.bub.material.dispose();c.bub=null}S.remove(c.g);S.remove(c.tm);disp(c.g);c.geo.dispose();c.tm.material.dispose();C.splice(C.indexOf(c),1);remotes.delete(id)}
+function dropRemote(id){const c=remotes.get(id);if(!c)return;if(c.tag){c.g.remove(c.tag);c.tag.userData.tx.dispose();c.tag.material.dispose();c.tag=null}if(c.bub){c.g.remove(c.bub);c.bub.userData.tx.dispose();c.bub.material.dispose();c.bub=null}arcFree(c);S.remove(c.g);S.remove(c.tm);disp(c.g);c.geo.dispose();c.tm.material.dispose();C.splice(C.indexOf(c),1);remotes.delete(id)}
 /* name tags: a floating name over every other rider. Real riders also get an arrow in their color, bots get a dim "AI" tag */
 const TGW=256,TGH=96;
 function tagPaint(sp,c,txt,human){const u=sp.userData,g=u.cv.getContext('2d');g.clearRect(0,0,TGW,TGH);g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';
@@ -1057,7 +1063,7 @@ function streakFx(t){const on=run&&!paused&&P.alive&&SET.fx,sb=on&&shield;
  if(on&&st>=5&&t-emT>(st>=12?.03:st>=8?.04:.06)){emT=t;ember(P.p,P.a,stkK(st))}
  for(const c of C)if(c.kind==='remote')rstk(c,t)}
 function fxTick(ts){const t=ts/1000;fxT=t;streakFx(t);const upd=t-fxLast>.08;if(upd)fxLast=t;
- for(const c of C){if(c.aura&&c.g.visible)auraTick(c,t);if(upd&&c.sty>=2&&c.pts.length>1)trailFill(c)}}
+ for(const c of C){if(c.aura&&c.g.visible)auraTick(c,t);if(upd&&c.sty>=2&&c.pts.length>1)trailFill(c);arcTick(c,t)}}
 /* colors: a rider color you have not unlocked yet cannot be picked */
 function setCol(c,quiet){myCol=c;sv('gr-col',c);recolor(P,c);syncProf();if(!quiet)gDirty=true;if(LIVE){const q=PRO.p[PRO.cur];if(q)q.c=c}try{if(lob.r)lob.r.presence({col:myCol}).catch(()=>{})}catch(e){}}
 function refreshSw(){if($('prg')&&$('prg').style.display==='block')prgRender()}
@@ -1284,6 +1290,9 @@ function applyPing(){document.body.classList.toggle('nopng',!SET.png)}
 /* ===== version box ===== */
 function verText(){const b=window.GR_BUILD?String(window.GR_BUILD).slice(0,7):'';return'v'+VER+(b?' · '+b:(LIVE?'':' · Claude'))}
 const CHANGES=[
+ ['2.6.0','Lightning and spectating',[
+  'From a streak of 5, a rider\'s wall crackles with lightning that everyone can see: two bolts at 5, three at 8, five at 12, each tier in its own colour. Bots get it too. Rider effects in Settings turns it off.',
+  'After you derez, press E or tap Watch a rider to follow someone else. Friends come first. Left and right (or a tap on either side of the screen) switch rider, and boost or Respawn puts you back in the ride. The key can be changed in Settings.']],
  ['2.5.0','Streak calls',[
   'Everyone in the arena now sees a message when a rider reaches a kill streak of 3, 5, 7, 8, 9, 10 and every kill after that. You see your own too.',
   'Bots only show up from a streak of 5, so a busy arena does not fill with bot messages.']],
@@ -1474,6 +1483,65 @@ function streakCall(c,s0,s1){
  r.append(a,(me?' are':' is')+' on a ',mkEl('b','',String(s1)),' kill streak');
  while(el.children.length>=2)el.removeChild(el.firstChild);el.append(r);
  setTimeout(()=>{r.classList.add('out');setTimeout(()=>{if(r.parentNode)r.parentNode.removeChild(r)},450)},3800)}
+/* ===== lightning arcs: from a streak of 5 a rider's wall crackles with electricity; everyone sees it on everyone (bots too). Follows Rider effects. ===== */
+const ARC_COL=[0,0,0x7fe9ff,0xffb347,0xb18cff],ARC_N=[0,0,2,3,5],ARC_V=9;
+function arcMk(){const g=new T.Group();g.userData.fx=1;g.frustumCulled=false;g.userData.b=[];
+ const idx=[];for(let k=0;k<ARC_V-1;k++){const o=k*4;idx.push(o,o+1,o+2,o+1,o+3,o+2)}
+ const mkm=(op)=>{const geo=new T.BufferGeometry();geo.setAttribute('position',new T.BufferAttribute(new Float32Array((ARC_V-1)*12),3));geo.setIndex(idx);
+  const m=new T.Mesh(geo,new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:op,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide}));m.frustumCulled=false;m.visible=false;g.add(m);return m};
+ for(let i=0;i<5;i++)g.userData.b.push({halo:mkm(.45),core:mkm(1)});
+ return g}
+/* a jagged bolt drawn as a ribbon that always faces the camera, so it keeps its thickness seen from any side */
+function arcRibbon(m,P_,w){const pos=m.geometry.attributes.position.array,cx=cam.position.x,cy=cam.position.y,cz=cam.position.z;
+ for(let k=0;k<ARC_V-1;k++){const ax=P_[k*3],ay=P_[k*3+1],az=P_[k*3+2],bx=P_[k*3+3],by=P_[k*3+4],bz=P_[k*3+5],
+   dx=bx-ax,dy=by-ay,dz=bz-az,tx=cx-(ax+bx)/2,ty=cy-(ay+by)/2,tz=cz-(az+bz)/2;
+  let sx=dy*tz-dz*ty,sy=dz*tx-dx*tz,sz=dx*ty-dy*tx;const l=Math.hypot(sx,sy,sz)||1,f=w/2/l;sx*=f;sy*=f;sz*=f;
+  const o=k*12;pos[o]=ax-sx;pos[o+1]=ay-sy;pos[o+2]=az-sz;pos[o+3]=ax+sx;pos[o+4]=ay+sy;pos[o+5]=az+sz;pos[o+6]=bx-sx;pos[o+7]=by-sy;pos[o+8]=bz-sz;pos[o+9]=bx+sx;pos[o+10]=by+sy;pos[o+11]=bz+sz}
+ m.geometry.attributes.position.needsUpdate=true}
+const _ap=new Float32Array(ARC_V*3);
+function arcBolt(b,c,col){const q=c.pts,n=q.length;if(n<8)return false;
+ const i=Math.max(1,n-2-Math.floor(Math.random()*Math.random()*Math.min(n-3,70))),a=q[i],a0=q[i-1],a1=q[Math.min(n-1,i+1)];
+ let dx=a1.x-a0.x,dz=a1.z-a0.z;const dl=Math.hypot(dx,dz)||1;dx/=dl;dz/=dl;
+ const sy=1.2+Math.random()*.5;let ex,ey,ez;
+ if(Math.random()<.5){const j=Math.max(0,Math.min(n-1,i+(Math.random()<.5?-1:1)*(4+Math.floor(Math.random()*9))));ex=q[j].x;ez=q[j].z;ey=sy+(Math.random()-.5)*.4}/* crackles along the top of the wall */
+ else{const s=(Math.random()<.5?-1:1)*(1.8+Math.random()*3.2);ex=a.x-dz*s+dx*(Math.random()-.5)*4;ez=a.z+dx*s+dz*(Math.random()-.5)*4;ey=.1+Math.random()*1.1}/* leaps off the wall */
+ const amp=.35+Math.random()*.35,len=Math.hypot(ex-a.x,ez-a.z)||1,ux=(ex-a.x)/len,uz=(ez-a.z)/len;
+ for(let k=0;k<ARC_V;k++){const f=k/(ARC_V-1),w=Math.sin(Math.PI*f),j1=(Math.random()-.5)*2*amp*w,j2=(Math.random()-.5)*2*amp*w;
+  _ap[k*3]=a.x+(ex-a.x)*f-uz*j1;_ap[k*3+1]=sy+(ey-sy)*f+j2*1.2;_ap[k*3+2]=a.z+(ez-a.z)*f+ux*j1}
+ const sc=1+Math.hypot(a.x-cam.position.x,a.z-cam.position.z)/45;
+ arcRibbon(b.core,_ap,.16*sc);arcRibbon(b.halo,_ap,.7*sc);b.halo.material.color.setHex(col);b.halo.material.opacity=.3+Math.random()*.25;b.core.material.opacity=.75+Math.random()*.25;return true}
+function arcTick(c,t){const st=c.streak|0,k=stkK(st),
+  on=SET.fx&&run&&!duel&&c.alive&&c.g.visible&&!c.off&&st>=5&&(c===P||Math.hypot(c.p.x-cam.position.x,c.p.z-cam.position.z)<260);
+ let g=c.arc;if(!on){if(g&&g.visible)g.visible=false;return}
+ if(!g){g=c.arc=arcMk();S.add(g)}g.visible=true;
+ if(t-(c.arcT||0)<.07)return;c.arcT=t+Math.random()*.03;
+ const n=ARC_N[k],col=ARC_COL[k];
+ g.userData.b.forEach((b,i)=>{const show=i<n&&Math.random()<.85&&arcBolt(b,c,col);b.core.visible=b.halo.visible=!!show})}
+function arcFree(c){if(!c.arc)return;S.remove(c.arc);c.arc.traverse(n=>{if(n.geometry)n.geometry.dispose();if(n.material)n.material.dispose()});c.arc=null}
+/* ===== spectating: after you derez, Watch (the E key or the button) follows another rider with the chase camera. Friends come first, then everyone else;
+   left and right (or a tap on the left or right half of the screen) switch rider, boost or Respawn goes back in. Bots are only offered when no real rider is alive. ===== */
+const specIdOf=c=>c.kind==='remote'?c.peer:'ai:'+c.name,specNm=c=>String(c.kind==='remote'?c.nm||'Rider':c.name);
+function specList(){const fr=new Set(FR.snap&&FR.snap.friends?FR.snap.friends.map(f=>f.code):[]),L=[];
+ for(const c of C)if(c.kind==='remote'&&c.alive&&c.g.visible&&!c.off)L.push(c);
+ if(!L.length)for(const c of AIs)if(!c.off&&c.alive&&c.g.visible)L.push(c);
+ const isF=c=>c.kind==='remote'&&c.fc&&fr.has(c.fc)?1:0;L.sort((a,b)=>isF(b)-isF(a)||specNm(a).localeCompare(specNm(b)));return L}
+function specTarget(){const L=specList();return L.find(c=>specIdOf(c)===specId)||L[0]||null}
+function specStep(d){const L=specList();if(!L.length)return;let i=L.findIndex(c=>specIdOf(c)===specId);i=i<0?0:(i+d+L.length)%L.length;specId=specIdOf(L[i]);specKey='';SND.play('tick')}
+function specStart(){if(!run||duel||P.alive||menuOpen||specOn)return;const L=specList();if(!L.length){say('Nobody else is riding right now');return}specOn=true;specId=specIdOf(L[0]);P.t=1e9;specKey='';SND.play('tick')}
+function specStop(){if(!specOn)return;specOn=false;P.t=0;specKey=''}
+function specUi(dt){const el=$('spb'),dead=run&&!P.alive&&!duel&&!menuOpen;
+ if(!dead){if(specOn&&!(run&&!duel))specOn=false;if(el.style.display!=='none'){el.style.display='none';specKey=''}return}
+ let tg=null;if(specOn){tg=specTarget();if(tg){specId=specIdOf(tg);specNone=0}else{specNone+=dt;if(specNone>1.5){specStop();return}}}
+ const L=specOn?null:specList(),key=specOn?'o'+(tg?specIdOf(tg)+':'+(tg.streak|0):'-'):'c'+(P.t>0&&L.length?1:0);
+ if(key===specKey)return;specKey=key;
+ if(!specOn&&!(P.t>0&&L.length)){el.style.display='none';return}
+ el.textContent='';el.className=specOn?'':'chip';el.style.display='flex';
+ const mkb=(txt,fn,cls,label)=>{const b=mkEl('button',cls||'',txt);b.tabIndex=-1;if(label)b.setAttribute('aria-label',label);b.addEventListener('mousedown',e=>e.preventDefault());b.addEventListener('click',fn);return b};
+ if(!specOn){const k=KB.SP&&KB.SP.find(Boolean);el.append(mkb('Watch a rider'+(!IS_MOBILE&&k?' ('+kLabel(k)+')':''),specStart));return}
+ const fr=!!(tg&&tg.kind==='remote'&&tg.fc&&FR.snap&&FR.snap.friends&&FR.snap.friends.some(f=>f.code===tg.fc));
+ const n=mkEl('span','spn'),nm=mkEl('b','',tg?specNm(tg):'');nm.style.color=tg&&KFC.includes(tg.col)?hx(tg.col):'#fff';
+ n.append('Watching ',nm);if(tg){const bits=[];if(fr)bits.push('friend');if(tg.kind==='ai')bits.push('bot');if((tg.streak|0)>=3)bits.push('streak '+(tg.streak|0));if(bits.length)n.append(mkEl('small','',bits.join(' \u00b7 ')))}
+ el.append(mkb('\u2039',()=>specStep(-1),'','Previous rider'),n,mkb('\u203a',()=>specStep(1),'','Next rider'),mkb('Respawn',specStop,'go'))}
 /* in-game text chat: Enter (or the Chat button) opens a one-line box, Enter sends to everyone in this room */
 const saveMuted=()=>sv('gr-muted',JSON.stringify([...muted].slice(-200)));const muted=new Set();if(LIVE)try{JSON.parse(ld('gr-muted')||'[]').forEach(x=>typeof x==='string'&&muted.add(x))}catch(e){}
 let chatOpen=false,chatOff=ld('gr-chat')==='0',chatSent=0,chatNote=-1e9;const chatLast=new Map();
@@ -1613,7 +1681,7 @@ function renderSet(){const L=$('stg'),a=document.activeElement,grp=a&&a.parentNo
  if(IS_MOBILE)L.append(row('Left boost',oo,SET.lb?1:0,v=>put('lb',!!v)));
  if(IS_MOBILE&&navigator.vibrate)L.append(row('Vibration',oo,SET.vib?1:0,v=>put('vib',!!v)));
  if(!IS_MOBILE){L.append(mkEl('h2','sub','Controls'),mkEl('p','','Click a key, then press the key you want. Esc cancels and Backspace clears it.'));
-  for(const a of ['L','R','B','LB','CH','QC','MU',...(VC?['MC']:[])])L.append(kbRow(a));
+  for(const a of ['L','R','B','LB','CH','QC','MU','SP',...(VC?['MC']:[])])L.append(kbRow(a));
   const m=mkEl('p','',kMsg);m.id='kmsg';m.setAttribute('aria-live','polite');L.append(m);
   const rb=mkEl('button','kr','Reset keys');rb.type='button';rb.onclick=()=>{kCap=null;KB={};for(const a in KDEF)KB[a]=KDEF[a].slice();mapKeys();sv('gr-keys',JSON.stringify(KB));kMsg='Keys reset to default';kApply();renderSet()};L.append(rb)}
  L.append(mkEl('h2','sub','Sound'),row('Mute',oo,SNS.mute,v=>sndPut('mute',v)),volRow(),row('Effects',oo,SNS.sfx,v=>sndPut('sfx',v)),row('Engine hum',oo,SNS.eng,v=>sndPut('eng',v)),row('Music',oo,SNS.mus,v=>sndPut('mus',v)),row('Announcer',oo,SNS.ann,v=>sndPut('ann',v)));
@@ -1789,13 +1857,15 @@ function loop(t){requestAnimationFrame(loop);
  const fw={x:Math.sin(P.va),z:Math.cos(P.va)};
  const pa=cam.aspect<1?Math.min(.6,1-cam.aspect):0;
  if(P.alive){const cm=CAMM[SET.cam];tp.set(P.p.x-fw.x*(10+pa*9)*cm[0],(4.4+pa*3.5)*cm[1],P.p.z-fw.z*(10+pa*9)*cm[0]);cam.position.lerp(tp,1-Math.exp(-dt*8));cam.lookAt(P.p.x+fw.x*(12+pa*8),1.5,P.p.z+fw.z*(12+pa*8))}
- else{const a=now*.6;cam.position.set(P.p.x+Math.cos(a)*18,9,P.p.z+Math.sin(a)*18);cam.lookAt(P.p.x,1,P.p.z)}
+ else{const sg=specOn?specTarget():null;
+  if(sg){const sx=Math.sin(sg.a),sz=Math.cos(sg.a);tp.set(sg.p.x-sx*10,4.4,sg.p.z-sz*10);cam.position.lerp(tp,1-Math.exp(-dt*8));cam.lookAt(sg.p.x+sx*12,1.5,sg.p.z+sz*12)}
+  else{const a=now*.6;cam.position.set(P.p.x+Math.cos(a)*18,9,P.p.z+Math.sin(a)*18);cam.lookAt(P.p.x,1,P.p.z)}}
  const hf=Math.min(130,SET.fov+((run&&P.alive&&P.v>95)?12:0)+(P.alive?(P.slip||0)*7:0)),tf=2*Math.atan(Math.tan(hf*Math.PI/360)/Math.max(1,cam.aspect))*180/Math.PI;cam.fov+=(tf-cam.fov)*Math.min(1,dt*6);cam.updateProjectionMatrix();
  for(let i=PR.length-1;i>=0;i--){const m=PR[i],u=m.userData;u.l-=dt;if(u.sh)m.scale.setScalar(1+(1-u.l)*u.sh);else{u.v.y-=30*dt;m.position.addScaledVector(u.v,dt);if(m.position.y<.2){m.position.y=.2;u.v.y*=-.4}}
   m.material.opacity=Math.max(0,u.l)*(u.o||1);if(u.l<=0){S.remove(m);m.material.dispose();PR.splice(i,1)}}
  if(VC){cam.getWorldDirection(vcDir);VC.tick({room,me:myPeer,run:run&&!duel,x:P.p.x,z:P.p.z,va:Math.atan2(vcDir.x,vcDir.z),remotes,muted})}
  if(((t/1000)|0)!==rsChk){rsChk=(t/1000)|0;rs()}/* once a second, follow the real canvas size even if the browser never sent a resize */
- fxTick(t);tagsUpdate();R.render(S,cam)}
+ specUi(dt);fxTick(t);tagsUpdate();R.render(S,cam)}
 if(LIVE){mstUpdate();setRd(new Set())}
 chunks();requestAnimationFrame(loop);
 </script></body></html>
