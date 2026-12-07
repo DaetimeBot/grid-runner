@@ -1,0 +1,89 @@
+/* Phone pass (2.17): one Menu button over the game, big tap targets, notch-safe HUD, one-line perk chip, no menu ghosts, no stuck boost.
+   Needs Playwright. Run: node test/mobile.cjs [path to grid-runner.html]; set SHOTS=folder to also save screenshots. */
+const {chromium}=require('playwright');const fs=require('fs');const path=require('path');
+const THREE=fs.readFileSync(path.join(__dirname,'..','public','vendor','three.min.js'),'utf8');
+const FILE=process.argv[2]||path.join(__dirname,'..','game','grid-runner.html'),SHOTS=process.env.SHOTS;
+let fails=0;const ok=(c,m,x)=>{console.log((c?'ok   ':'FAIL ')+m+(!c&&x!==undefined?' '+JSON.stringify(x):''));if(!c)fails++};
+const UA='Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1';
+const SH=SHOTS?SHOTS.replace(/\/?$/,'/'):'';if(SHOTS)fs.mkdirSync(SHOTS,{recursive:true});
+const rect=(page,sel)=>page.evaluate(s=>{const e=document.querySelector(s);if(!e)return null;const r=e.getBoundingClientRect();return{l:Math.round(r.left),t:Math.round(r.top),r:Math.round(r.right),b:Math.round(r.bottom),w:Math.round(r.width),h:Math.round(r.height),disp:getComputedStyle(e).display,vis:getComputedStyle(e).visibility}},sel);
+async function open(browser,opts){const ctx=await browser.newContext(opts);const page=await ctx.newPage();const errs=[];
+ page.on('pageerror',e=>errs.push('PAGEERROR '+e.message));page.on('console',m=>{if(m.type()==='error'&&!/fonts|net::ERR|favicon/i.test(m.text()))errs.push('CONSOLE '+m.text())});
+ await page.route('**/three.min.js',r=>r.fulfill({contentType:'application/javascript',body:THREE}));await page.route('**/fonts.*/**',r=>r.abort());
+ await page.goto('file://'+FILE);await page.waitForTimeout(700);return{page,ctx,errs}}
+(async()=>{const browser=await chromium.launch({args:['--ignore-gpu-blocklist','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+ /* ---- phone, portrait ---- */
+ {const {page,ctx,errs}=await open(browser,{viewport:{width:390,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true,userAgent:UA});
+  const mob=await page.evaluate(()=>IS_MOBILE);ok(mob,'phone is treated as mobile');
+  ok(await page.evaluate(()=>document.body.classList.contains('inmenu')),'main menu is flagged open');
+  ok((await rect(page,'#bst')).vis==='hidden'&&(await rect(page,'#hud')).vis==='hidden','menu: BOOST buttons and HUD do not show through');
+  await page.tap('#go');await page.waitForTimeout(1200);
+  ok(!(await page.evaluate(()=>document.body.classList.contains('inmenu'))),'in game: menu flag cleared');
+  ok((await rect(page,'#bst')).vis==='visible','in game: BOOST button is back');
+  const hbt=await rect(page,'#hbt'),hb=await rect(page,'#hb'),lbb=await rect(page,'#lbb');
+  ok(hbt&&hbt.disp!=='none'&&hbt.h>=44,'one Menu button, at least 44px tall',hbt);
+  ok(lbb&&lbb.disp==='none','the six HUD buttons are hidden until Menu is tapped',lbb);
+  ok(hb&&hb.w<=130,'closed menu is only as wide as its button, so it does not eat turn taps',hb);
+  /* turn taps still work, and a tap on Menu does not turn. Turns are counted where they are queued, so the rider dying does not matter. */
+  await page.evaluate(()=>{window.__tq=[];const o=window.qTurn;window.qTurn=function(t){window.__tq.push(t);return o.apply(this,arguments)}});
+  const tq=()=>page.evaluate(()=>window.__tq.slice());
+  await page.touchscreen.tap(60,500);await page.waitForTimeout(250);
+  ok(JSON.stringify(await tq())==='[1]','tap on the left turns the rider left',await tq());
+  await page.tap('#hbt');await page.waitForTimeout(300);
+  ok(await page.evaluate(()=>document.getElementById('hb').classList.contains('open')),'tapping Menu opens it');
+  ok((await rect(page,'#hbt')).h>=44&&await page.evaluate(()=>document.getElementById('hbt').textContent==='Close'),'Menu button turns into Close');
+  const btn=await page.evaluate(()=>['lbb','glbb','stgb','chb','qcb'].map(i=>{const r=document.getElementById(i).getBoundingClientRect();return{i,w:Math.round(r.width),h:Math.round(r.height),inside:r.left>=0&&r.right<=innerWidth&&r.bottom<=innerHeight}}));
+  ok(btn.every(b=>b.h>=44&&b.w>=100&&b.inside),'open menu: every button is 44px or taller and on screen',btn);
+  ok(JSON.stringify(await tq())==='[1]','tapping Menu and its buttons does not turn the rider',await tq());
+  if(SHOTS)await page.screenshot({path:SH+'phone-menu-open.png'});
+  await page.touchscreen.tap(330,520);await page.waitForTimeout(350);
+  ok(!(await page.evaluate(()=>document.getElementById('hb').classList.contains('open'))),'tapping the game closes the menu');
+  ok(JSON.stringify(await tq())==='[1,-1]','...and that tap still turns the rider',await tq());
+  /* a menu button closes the sheet and opens its panel */
+  await page.tap('#hbt');await page.waitForTimeout(250);await page.tap('#stgb');await page.waitForTimeout(500);
+  ok(!(await page.evaluate(()=>document.getElementById('hb').classList.contains('open'))),'choosing Settings closes the menu');
+  ok(await page.evaluate(()=>getComputedStyle(document.getElementById('stg')).display==='block'),'Settings opens');
+  const sx=await rect(page,'.stgxt');ok(sx&&sx.disp!=='none'&&sx.h>=40,'Settings has a Done button',sx);
+  await page.evaluate(()=>{document.getElementById('stg').scrollTop=9999});await page.waitForTimeout(250);
+  const sx2=await rect(page,'.stgxt'),sp=await rect(page,'#stg');ok(sx2&&sp&&sx2.t>=sp.t-2&&sx2.b<=sp.t+110,'Done stays at the top while Settings is scrolled',[sx2,sp&&sp.t]);
+  const seg=await page.evaluate(()=>[...document.querySelectorAll('#stg .sr .tabs button')].map(b=>b.getBoundingClientRect().height));
+  ok(seg.length>5&&seg.every(h=>h>=39),'Settings On/Off buttons are at least 40px tall',seg.slice(0,4));
+  if(SHOTS)await page.screenshot({path:SH+'phone-settings.png'});
+  await page.tap('.stgxt');await page.waitForTimeout(300);
+  ok(await page.evaluate(()=>getComputedStyle(document.getElementById('stg')).display==='none'),'Done closes Settings');
+  /* perk chip */
+  const pk=async s=>page.evaluate(n=>{P.streak=n;pkKey='';perksPanel();const e=document.getElementById('perks');return{n:e.children.length,h:Math.round(e.getBoundingClientRect().height),t:e.textContent}},s);
+  const p0=await pk(0);ok(p0.n===1&&p0.h<60&&/Longer boost/.test(p0.t)&&/3 to go/.test(p0.t),'perks: one small chip with the next perk',p0);
+  const p5=await pk(5);ok(p5.n===1&&/Cruise speed/.test(p5.t)&&/3 to go/.test(p5.t),'perks: chip moves on to the next perk after 5 kills',p5);
+  const p12=await pk(12);ok(p12.n===1&&/Shield/.test(p12.t),'perks: all perks unlocked shows the shield',p12);
+  /* boost does not stay stuck when the page goes to the background */
+  const bs=await page.evaluate(()=>{const b=document.getElementById('bst');b.dispatchEvent(new PointerEvent('pointerdown',{pointerId:77,bubbles:true}));const on=keys.Boost;window.dispatchEvent(new Event('blur'));return[on,keys.Boost,bps.size]});
+  ok(bs[0]===1&&bs[1]===0&&bs[2]===0,'boost held, app goes to the background: boost resets',bs);
+  const bs2=await page.evaluate(()=>{const b=document.getElementById('bst');b.dispatchEvent(new PointerEvent('pointerdown',{pointerId:78,bubbles:true}));window.dispatchEvent(new PointerEvent('pointerup',{pointerId:78,bubbles:true}));return[keys.Boost,bps.size]});
+  ok(bs2[0]===0&&bs2[1]===0,'a normal press and release still switches boost off',bs2);
+  /* vibration on a kill */
+  await page.evaluate(()=>{window.__v=[];navigator.vibrate=n=>{window.__v.push(n);return true};SET.vib=true;P.streak=0;addKill('x',false)});
+  ok((await page.evaluate(()=>window.__v)).length>=1,'a derez gives a short buzz');
+  ok(!errs.length,'phone portrait: no errors',errs);await ctx.close()}
+ /* ---- phone, landscape with a notch ---- */
+ {const {page,ctx,errs}=await open(browser,{viewport:{width:844,height:390},deviceScaleFactor:2,isMobile:true,hasTouch:true,userAgent:UA});
+  await page.addStyleTag({content:':root{--sal:47px!important;--sar:47px!important}'});await page.tap('#go');await page.waitForTimeout(1200);
+  const W=844,N=47,R={};for(const s of ['#hbt','#mm','#bst','#bst2','#mutb','#pzb','#lcol','#perks','#kills'])R[s]=await rect(page,s);
+  const sh=s=>R[s]&&R[s].disp!=='none';
+  ok(R['#hbt'].l>=N,'notch: Menu button clears the left notch',R['#hbt']);
+  ok(!sh('#mm')||R['#mm'].l>=N,'notch: minimap clears the left notch',R['#mm']);
+  ok(!sh('#bst')||R['#bst'].r<=W-N,'notch: BOOST clears the right edge',R['#bst']);
+  ok(R['#mutb'].r<=W-N&&R['#pzb'].r<=W-N,'notch: pause and sound buttons clear the right edge',[R['#mutb'],R['#pzb']]);
+  ok(!sh('#lcol')||R['#lcol'].l>=N,'notch: kill feed clears the left notch',R['#lcol']);
+  ok(R['#kills'].l>=N,'notch: level and XP line clear the left notch',R['#kills']);
+  if(SHOTS)await page.screenshot({path:SH+'phone-landscape-notch.png'});
+  ok(!errs.length,'phone landscape: no errors',errs);await ctx.close()}
+ /* ---- desktop is unchanged ---- */
+ {const {page,ctx,errs}=await open(browser,{viewport:{width:1280,height:720}});
+  ok(!(await page.evaluate(()=>IS_MOBILE)),'desktop is not mobile');
+  await page.click('#go');await page.waitForTimeout(900);
+  const t=await rect(page,'#hbt'),l=await rect(page,'#lbb');
+  ok(t&&t.disp==='none','desktop: no Menu button',t);ok(l&&l.disp!=='none'&&l.h>0,'desktop: the HUD buttons stay where they were',l);
+  const n=await page.evaluate(()=>{P.streak=0;pkKey='';perksPanel();return document.getElementById('perks').children.length});ok(n===4,'desktop: the full perk list stays',n);
+  ok(!errs.length,'desktop: no errors',errs);await ctx.close()}
+ await browser.close();console.log(fails?'FAILED '+fails:'ALL OK');process.exit(fails?1:0)})();

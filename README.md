@@ -373,6 +373,19 @@ A rider name is now an account. Nobody else can use a name once it has a passwor
 
 - **Tests:** `node test/acct.mjs` (the server: names, passwords, lockouts, reset, leaderboard protection; 52 checks) and `node test/accounts.cjs` (the screens in a browser: new rider, URGENT, log in on a second device, name clashes, forgot password, change password, log out, switching names, phone size, accounts off; 58 checks). Both need a dev server with short limits and the account limits raised: `npx wrangler dev --port 8798 --var LB_MIN_MS:300 --var LB_CACHE_MS:0 --var ACCT_RPM:5000 --var ACCT_NEW_DAY:5000`. The other browser tests run against a server with `--var ACCT_OFF:1`, so the account screens do not cover them. `LIMITS=1 BASE=http://localhost:8797 node test/acct.mjs` checks the real limits against a server started without those variables.
 
+## Phone pass (version 2.17)
+
+Changes for phones and tablets (a touch screen as the main pointer), made after playing the game at phone sizes in portrait and landscape.
+
+- **One Menu button.** On a touch device the six buttons over the game (Leaderboard, Global leaderboard, Settings, Tournament, Chat, Quick chat) sit behind one Menu button at top left. Opened, they are a 2-column sheet of buttons 48px tall. Choosing one, or tapping the game, closes the sheet; a tap on the game still turns the rider. The closed Menu is only as wide as its button, so it does not swallow turn taps. PC is unchanged. The code is `hbOpen()` next to the touch handlers, and the CSS is the `@media (pointer:coarse)` block at the end of the style sheet.
+- **Notch and rounded corners.** `--sal` and `--sar` hold `env(safe-area-inset-left/right)`; the minimap, kill feed, BOOST buttons, pause and sound buttons, level line, banners and menu padding all use them. The page already used `viewport-fit=cover`, so on a notched phone in landscape these used to sit under the notch.
+- **Killstreak perks** show as one small chip with the next perk on phones (the full four-row list stays on PC).
+- **No ghosts in the menu.** While the main menu is open, `body.inmenu` hides the HUD and BOOST buttons that used to show through the dark background.
+- **Settings** has a Done button that stays at the top while scrolling, and its On/Off buttons are 40px tall. Phones that support it get a Fullscreen switch.
+- **Stuck boost fixed.** If a finger left BOOST while the page was in the background, no release event arrived and boost stayed on. `bpsReset()` clears it when the last finger lifts, the page loses focus, or it is hidden.
+- **Small things:** a short buzz when you derez a rider (Vibration setting), and `overscroll-behavior:none` so pulling down on the menu does not refresh the page on Android.
+- **Test:** `node test/mobile.cjs` (phone portrait, landscape with a simulated notch, desktop unchanged; add `SHOTS=folder` for screenshots).
+
 ## Tournament winners (version 2.16)
 
 **What riders see.** The global leaderboard has a third tab, **Winners**: the winners of past tournaments, newest first, with what they won (the prize the host typed, the credits from the prize pool, how many riders, the date). A rider who has won a tournament gets a small trophy badge under their name on the Kills and Game time boards ("2 tournament wins: 1G Cart", the number and the latest prize). The tab and the badges only exist on the live site (the Claude copy has no Worker).
