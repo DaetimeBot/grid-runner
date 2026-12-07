@@ -87,6 +87,8 @@ Cloudflare dashboard, your Worker, **Settings**, **Variables and Secrets**, **Ad
 | --- | --- | --- |
 | `MAIN_CAP` | 10 | Riders per public arena. |
 | `PRIVATE_CAP` | 8 | Riders per private match. |
+| `ARENA_HINT` | wnam | Where the public arenas run: `wnam` (Western North America), `enam`, `sam`, `weur`, `eeur`, `apac`, `oc`, `afr` or `me`. An empty value turns the hint off (the arena then starts near whoever opens it first). Changing it starts fresh arenas in the new region. Version 2.11 onward, see "Latency" below. |
+| `FLUSH_MS` | 30 | How long the relay batches position updates before sending them on (1 to 100). A turn or a crash skips the wait. |
 | `IP_CAP` | 6 | Connections from one network address into one arena (stops one person filling an arena; households and schools share an address, so do not set this too low). |
 | `TURN_KEY_ID` | (none) | Optional, voice only. See "Voice on strict networks" below. |
 | `TURN_KEY_API_TOKEN` | (none) | Optional, voice only. Add it as a **Secret**, not Text. |
@@ -138,7 +140,7 @@ Nothing else changes. Without these two, the game uses direct connections only a
 
 The free plan is enough for friends and a small crowd. The numbers that matter (Cloudflare's current free plan):
 
-- 100,000 requests per day for the Worker, and 100,000 per day for the room storage. Live riders count in the room storage: each incoming message counts 1/20 of a request, outgoing messages are free. A full arena of 10 riders is about 7 requests a second, so one busy arena can run roughly 3 to 4 hours a day before the free allowance is used. Several arenas share the same allowance.
+- 100,000 requests per day for the Worker, and 100,000 per day for the room storage. Live riders count in the room storage: each incoming message counts 1/20 of a request, outgoing messages are free. From version 2.11 a rider sends position updates 30 times a second in an arena of up to 6 riders and 20 times a second in a bigger one, plus one extra at every turn, so a full arena of 10 riders is about 10 to 11 requests a second (it was about 7), and one busy arena can run roughly 2.5 to 3 hours a day before the free allowance is used. To go back to the old rate, change the `.033` in `sendGap()` in `game/grid-runner.html` to `.05`. Several arenas share the same allowance.
 - 13,000 GB-seconds of room time per day. One arena kept busy all day uses most of that.
 - What happens at the limit: the relay stops accepting new connections until the next day (UTC). The game still opens and everyone can ride solo against the bots. Nothing breaks, nothing is charged on the free plan.
 - If you outgrow it: **Workers Paid** is $5 a month (upgrade from the Workers & Pages page in the Cloudflare dashboard). That raises the allowances a lot.
@@ -173,7 +175,7 @@ Open it from the title screen (**Global leaderboard**) or the top-left button wh
 - **Tier effects:** the higher the level, the cooler the rider looks, for everyone in the match. Copper (10): glow ring. Silver (25): pulse ring and a shockwave when derezzed. Gold (40): orbiting sparks. Platinum (60): more sparks and a bigger burst. Diamond (80): spinning halo and a crystal burst. **God (100): golden halo, a light beam anyone can see, a crown on the name tag and a divine burst.** Settings has a "Rider effects" switch for slower devices.
 - **Each rider name is its own account.** Level, XP, unlocks, friend code, friends and the leaderboard row are saved per name, in the browser (`gr-pro`) and on the server (the XP and friends in the Hub, the kills in the Board, both under a hash of that name's private key). Switching the name box switches accounts. To keep a name safe when the browser's data is cleared or on another device, open **Progress** and copy that name's **recovery code**; **Restore a name** brings it back. Whoever has the code can use that name, so keep it private.
 - **Friends:** every name has a 6 character friend code (and an Add friend button next to riders in the Tab leaderboard and pause menu). Requests have to be accepted. Only accepted friends see whether you are online and which arena or private match you are in (switchable to hidden), and **Join** takes you there. A declined request stays quiet for the sender.
-- **Ping:** the round trip to the relay is measured every 2.5 seconds and shown on screen, on the title screen and next to every rider in the Tab leaderboard and the pause menu (green up to 60 ms, yellow to 110, orange to 180, red above). Each rider's ping travels in presence (`pg`, in steps of 5 ms). The screen display can be switched off in Settings.
+- **Ping:** the round trip to the relay is measured every 1.5 seconds and shown on screen, on the title screen and next to every rider in the Tab leaderboard and the pause menu (green up to 60 ms, yellow to 110, orange to 180, red above). Each rider's ping travels in presence (`pg`, in steps of 5 ms). The screen display can be switched off in Settings.
 - **Honor system:** XP is reported by each browser, like the leaderboard. The Hub accepts at most 40 XP per second of real time (plus a 600 XP burst), never lets XP go down, and caps the first upload at 30,000. It exists for fun and friends, not for prizes.
 - **Limits** (top of `src/hub.js`): 100 friends, 30 requests waiting out, 50 in, 150 calls a minute per address, 20,000 profiles (the least recently seen drop off). `HUB_GAP_MS` and `HUB_ONLINE_MS` can be set as Worker variables (the tests use short ones). The first deploy after this update runs the migration for the `Hub` class by itself.
 - **Version label:** the build id shown next to the version (for example `v2.0.0 - 1a93f5a`) is the same id that names the offline cache, so everyone can see which build they are on.
@@ -305,6 +307,24 @@ How it works (all in `game/grid-runner.html`, search for "tournament"):
 
 On a computer, Settings has three extra rows once the minimap is on: **Minimap size** (Small, Medium, Large, Huge), **Minimap range** (Close, Normal, Wide, Far: how far from your bike it sees, 110 to 400 units) and **Minimap corner** (left or right). The map is drawn sharp at every size, never takes more than 40% of the screen height or 36% of its width, and the kill feed, chat, watch bar, speed readout and item slot move out of its way. Close shows the nearest 110 units, bigger on the map, and Far sees out to 400. Phones keep the one fixed size. The three choices are saved on the device.
 
+## Latency (version 2.11)
+
+What happens between pressing a key and another rider seeing the turn, and what version 2.11 changed:
+
+| Step | Before | Now |
+| --- | --- | --- |
+| The key press is handled | at the start of the next frame, so the corner sat up to one frame of travel behind the bike | at the real moment of the key press (`evT()`, `qTurn()` and the two-part move in the ride loop, which rides up to the turn, turns and rides the rest of the frame), so the corner is exact and does not depend on the frame rate |
+| The browser sends it | at most every 66 ms (`MIN_GAP` in `client/shim.js`) | a position every 33 ms in an arena of up to 6 riders (`sendGap()`), every 50 ms in a bigger one; a turn or a crash goes out at once (`netSend(true)`, `URGENT_GAP` 12 ms in the shim) |
+| The relay passes it on | in batches every 60 ms | in batches every 30 ms (`FLUSH_MS`), and at once when a rider's corner count or alive flag changes (`webSocketMessage` in `src/worker.js`) |
+| Where the relay runs | wherever the first rider opened it | in the region `ARENA_HINT` names (`arenaStub`); the region is part of the arena's Durable Object name, so changing it starts new arenas there |
+| The picture reaches the screen | after the browser's screen sync | Low latency display: the canvas asks for `desynchronized: true` (Chrome and Edge; elsewhere it is ignored). A setting in Settings, off by default (it crashed a software-rendered test browser when two pages were open, so it is opt-in), saved as `ll` in `gr-gfx`, applied the next time the page opens. `LLX.on` says whether the browser honoured it. |
+
+The presence allowance in the relay went from 25 to 55 messages a second (burst 80) so a rider who turns a lot is never cut off. The shim measures ping every 1.5 seconds and also how much it varies (`room.jit`); the FPS counter in Settings shows ping, the variation and the number of updates sent each second.
+
+A rider's own bike is still simulated on their own screen, and kills are still decided by each player's own screen with the lag compensation from version 2.4; a server that decides them would be a larger change.
+
+- **Tests:** `node test/latency.cjs` (needs the site running, `SITE=http://localhost:8799`: where the corner lands for a key press at a random moment, urgent sends for turns and crashes, the send rate by arena size, the real delay between two browsers through the relay, the ping line, and the Low latency setting on and off). The relay delays (a plain update about 33 ms, a turn or a crash about 3 ms) and the larger presence allowance are checked in `test/relay.mjs`.
+
 ## Testing
 
 Run the site on your computer:
@@ -324,7 +344,7 @@ Discord feed tests (`test/discord.mjs`) start their own stand-in for Discord on 
 
 Leaderboard tests need short limits: start the site with `npx wrangler dev --port 8799 --var LB_MIN_MS:300 --var LB_CACHE_MS:0`, then `BASE=http://localhost:8799 node test/board.mjs`.
 
-Lightning and spectating tests (`node test/arcs-spectate.cjs`), glow and burst tests (`node test/glows.cjs`), item box tests (`node test/items.cjs`) tournament tests (`node test/tournament.cjs` and `node test/tournament_queue.cjs`) and minimap tests (`node test/minimap.cjs`) need only Playwright too. The refresh banner test (`node test/update-banner.cjs`) also needs the site running, with `SITE=http://localhost:8787` (or the port you used). Lag compensation tests (`node test/lagcomp.cjs` and `DELAY=100 node test/lagcomp-net.cjs`, both on `game/grid-runner.html` and need only Playwright) are described above.
+Lightning and spectating tests (`node test/arcs-spectate.cjs`), glow and burst tests (`node test/glows.cjs`), item box tests (`node test/items.cjs`) tournament tests (`node test/tournament.cjs` and `node test/tournament_queue.cjs`), latency tests (`node test/latency.cjs`, needs the site running) and minimap tests (`node test/minimap.cjs`) need only Playwright too. The refresh banner test (`node test/update-banner.cjs`) also needs the site running, with `SITE=http://localhost:8787` (or the port you used). Lag compensation tests (`node test/lagcomp.cjs` and `DELAY=100 node test/lagcomp-net.cjs`, both on `game/grid-runner.html` and need only Playwright) are described above.
 
 Browser tests need Playwright (the voice test also needs Chromium's fake microphone, see the header of `test/voice.cjs`): `npm i -D playwright && npx playwright install chromium`, then `SITE=http://localhost:8787 node test/e2e.cjs` (three riders, reconnect, full arena, private match), `node test/pwa.cjs` (offline start, install button), `node test/mute.cjs`, `SITE=http://localhost:8787 node test/voice.cjs` and `node test/voice-group.cjs` (riders talking over fake microphones: volume by distance, left/right, mute, microphone switch, blocked microphone, dropped line).
 

@@ -15,7 +15,10 @@ export { Board, Hub, Status };
 const MAIN_CAP = 10;        /* riders per public arena; a full arena sends newcomers to the next one */
 const PRIVATE_CAP = 8;      /* riders per private match */
 const IP_CAP = 6;           /* connections from one network address into one room */
-const FLUSH_MS = 60;        /* presence batching interval, about 16 updates a second */
+const FLUSH_MS = 30;        /* presence batching interval, about 33 updates a second (a turn or a crash is sent at once, see webSocketMessage) */
+const ARENA_HINT = 'wnam';  /* where the public arenas run. Durable Objects start near whoever opens them first, so without a hint an arena can end up far from the riders.
+                               Set ARENA_HINT in the Worker's variables to wnam, enam, sam, weur, eeur, apac, oc, afr or me; an empty value turns the hint off. */
+const HINTS = ['wnam', 'enam', 'sam', 'weur', 'eeur', 'apac', 'oc', 'afr', 'me'];
 const ALARM_MS = 15000;     /* how often the room checks for connections that went silent */
 const IDLE_MS = 45000;      /* a connection silent this long is dropped (clients ping every 12 seconds) */
 const MAX_MSG = 3000;       /* bytes, for everything except voice connection messages */
@@ -47,7 +50,7 @@ export default {
     if (origin && !originOk(origin, url, env)) return new Response('Forbidden', { status: 403 });
     const room = (url.searchParams.get('r') || 'main-1').toLowerCase();
     if (!ROOM_RE.test(room)) return new Response('Bad room', { status: 400 });
-    const stub = env.ARENA.get(env.ARENA.idFromName(room));
+    const stub = arenaStub(env, room);
     const headers = new Headers(request.headers);
     headers.set('X-Room', room);
     headers.set('X-Client-IP', request.headers.get('CF-Connecting-IP') || 'unknown');
@@ -280,6 +283,14 @@ function cleanRtc(d, s, peers) {
   return { to, d: out };
 }
 
+/* the room's Durable Object. A public arena is created in the hinted region and the region is part of its name, so changing ARENA_HINT starts fresh arenas there
+   (an object cannot move). Private matches start near whoever hosts them, which is where the friends invited are most likely to be too. */
+function arenaStub(env, room) {
+  const raw = env.ARENA_HINT === undefined ? ARENA_HINT : String(env.ARENA_HINT).trim().toLowerCase();
+  const hint = room.startsWith('main') && HINTS.includes(raw) ? raw : '';
+  return hint ? env.ARENA.get(env.ARENA.idFromName(room + '@' + hint), { locationHint: hint }) : env.ARENA.get(env.ARENA.idFromName(room));
+}
+
 /* token bucket */
 function bucket(cap, perSec) {
   return { tok: cap, cap, rate: perSec, t: now() };
@@ -310,7 +321,7 @@ export class Arena extends DurableObject {
     if (!s) {
       const a = ws.deserializeAttachment() || {};
       s = { id: a.id || null, ip: a.ip || '', by: a.by || '', room: a.room || '', pres: a.pres || {}, hello: !!a.hello, seen: now(), born: now(), attT: 0,
-        pb: bucket(40, 25), eb: bucket(14, 6), cb: bucket(4, 0.8), rb: bucket(100, 40), viol: 0, violT: now() };
+        pb: bucket(80, 55), eb: bucket(14, 6), cb: bucket(4, 0.8), rb: bucket(100, 40), viol: 0, violT: now() };
       this.live.set(ws, s);
     }
     return s;
@@ -440,6 +451,7 @@ export class Arena extends DurableObject {
         if (!take(s.pb)) { this.strike(ws, s); return; }
         const patch = cleanPresence(m.d);
         if (!Object.keys(patch).length) return;
+        const mc0 = Array.isArray(s.pres.mc) ? s.pres.mc[0] : undefined, al0 = Array.isArray(s.pres.me) ? s.pres.me[4] : undefined;
         Object.assign(s.pres, patch);
         if (patch.me) { /* sending its position: actually riding, not just sitting on the title screen */
           const was = now() - (s.meT || 0) < RIDING_MS;
@@ -448,7 +460,9 @@ export class Arena extends DurableObject {
         }
         this.dirty.set(s.id, Object.assign(this.dirty.get(s.id) || {}, patch));
         this.save(ws, s, false);
-        this.scheduleFlush();
+        /* a new corner (a turn) or a crash changes what everybody else has to draw, so that batch goes out now instead of waiting for the timer */
+        const urgent = (Array.isArray(patch.mc) && patch.mc[0] !== mc0) || (Array.isArray(patch.me) && al0 !== undefined && patch.me[4] !== al0);
+        if (urgent) this.flush(); else this.scheduleFlush();
         return;
       }
       case 'e': {
@@ -524,10 +538,10 @@ export class Arena extends DurableObject {
 
   scheduleFlush() {
     if (this.flushT) return;
-    this.flushT = setTimeout(() => this.flush(), FLUSH_MS);
+    this.flushT = setTimeout(() => this.flush(), envInt(this.env.FLUSH_MS, FLUSH_MS));
   }
   flush() {
-    this.flushT = null;
+    if (this.flushT) { clearTimeout(this.flushT); this.flushT = null; }
     if (!this.dirty.size) return;
     const frags = [];
     for (const [id, patch] of this.dirty) frags.push([id, JSON.stringify([id, patch])]);

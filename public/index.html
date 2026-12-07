@@ -363,7 +363,7 @@ body.paused #hb{z-index:5}body.paused #hb button:not(#pzb):not(#mutb):not(#micb)
 <div id="how"></div>
 <div id="btns"><button id="go">Start riding</button><button id="duel">1v1 duel vs Claude</button><button id="tnm" style="display:none">Tournament</button><button id="glm">Global leaderboard</button><button id="prgm">Progress</button><button id="msb">Missions</button><button id="frm" class="frb">Friends</button><button id="stgm">Settings</button></div><div id="mst"></div><button id="ver" type="button" aria-label="Game version and what is new"></button><button id="mutm" class="ui mutbtn"></button></div>
 <script src="/vendor/three.min.js"></script>
-<script>window.GR_BUILD='07c345279e';
+<script>window.GR_BUILD='de59335587';
 (function(){/* Name and chat filter, shared by the game page and the relay server.
    It is a baseline, not a guarantee: it normalises look-alike letters and spacing tricks and blocks common slurs and profanity.
    Add or remove entries in the two lists below. After editing, run `npm run build`, then commit and push. */
@@ -429,7 +429,8 @@ window.GR_BAD=isBad;window.GR_MASK=mask;})();
 (function () {
   'use strict';
   var W = window;
-  var MIN_GAP = 66; /* presence is sent at most about 15 times a second */
+  var MIN_GAP = 30; /* presence is sent at most about 33 times a second; the game decides how often it actually sends (every 30 to 50 ms) */
+  var URGENT_GAP = 12; /* a turn or a crash may go out this soon after the last message */
   var SHARDS = 6; /* public arenas main-1 .. main-6; a full one sends newcomers to the next */
   var HELLO_WAIT = 7000;
 
@@ -498,9 +499,10 @@ window.GR_BAD=isBad;window.GR_MASK=mask;})();
     this.lastPing = 0;
     this.conns = 0;
     this.kt = setInterval(this.tick.bind(this), 4000);
-    this.pt = setInterval(this.pingNow.bind(this), 2500);
+    this.pt = setInterval(this.pingNow.bind(this), 1500);
     this.pingAt = 0;
     this.rtt = 0; /* smoothed round trip to the relay, in ms (0 until measured) */
+    this.jit = 0; /* how much the round trip varies, in ms */
     this.waiters = [];
     this.kids = new Set();
   }
@@ -546,7 +548,7 @@ window.GR_BAD=isBad;window.GR_MASK=mask;})();
   };
 
   /* ---- what the game does ---- */
-  R.presence = function (patch) {
+  R.presence = function (patch, opts) {
     if (!patch || typeof patch !== 'object') return Promise.resolve();
     var chg = false;
     for (var k in patch) {
@@ -555,13 +557,25 @@ window.GR_BAD=isBad;window.GR_MASK=mask;})();
       this.pend[k] = 1;
     }
     if (chg && this.myId !== null) this.notify();
-    this.sched();
+    this.sched(!!(opts && opts.urgent));
     return Promise.resolve();
   };
-  R.sched = function () {
+  /* send now when the last message is old enough, otherwise on a timer; an urgent update (a turn, a crash) may overtake a timer that is waiting longer */
+  R.sched = function (urgent) {
     var self = this;
-    if (self.ft || !self.open()) return;
-    self.ft = setTimeout(function () { self.ft = 0; self.flush(); }, Math.max(0, MIN_GAP - (now() - self.lastSend)));
+    if (!self.open()) return;
+    var wait = (urgent ? URGENT_GAP : MIN_GAP) - (now() - self.lastSend);
+    if (wait <= 0) {
+      if (self.ft) { clearTimeout(self.ft); self.ft = 0; }
+      self.flush();
+      return;
+    }
+    if (self.ft) {
+      if (!urgent || self.ftDue <= now() + wait) return;
+      clearTimeout(self.ft);
+    }
+    self.ftDue = now() + wait;
+    self.ft = setTimeout(function () { self.ft = 0; self.flush(); }, wait);
   };
   R.flush = function () {
     if (!this.open()) return;
@@ -718,7 +732,11 @@ window.GR_BAD=isBad;window.GR_MASK=mask;})();
         if (this.pingAt) {
           var d0 = now() - this.pingAt;
           this.pingAt = 0;
-          if (d0 >= 0 && d0 < 5000) this.rtt = this.rtt ? this.rtt * 0.7 + d0 * 0.3 : d0;
+          if (d0 >= 0 && d0 < 5000) {
+            var dev = this.rtt ? Math.abs(d0 - this.rtt) : 0;
+            this.jit = this.jit ? this.jit * 0.7 + dev * 0.3 : dev;
+            this.rtt = this.rtt ? this.rtt * 0.7 + d0 * 0.3 : d0;
+          }
         }
         break;
       case 'x': /* the relay turned this connection away (full, busy, slow down); act now, the close code may not arrive */
@@ -739,6 +757,7 @@ window.GR_BAD=isBad;window.GR_MASK=mask;})();
     var had = self.myId !== null || self.rem.size > 0;
     self.myId = null;
     self.rtt = 0;
+    self.jit = 0;
     self.pingAt = 0;
     self.rem.clear();
     if (had) self.notify();
@@ -1621,8 +1640,8 @@ function pfIcon(p,withName){p=pfOk(p);if(!p)return null;const e=document.createE
  if(withName){e.innerHTML=PFS[p]+'<b>'+PFN[p]+'</b>'}else{e.title=PFN[p];e.setAttribute('role','img');e.setAttribute('aria-label',PFN[p]+' player');e.innerHTML=PFS[p]}return e}
 function pfLegend(){const d=document.createElement('div');d.className='pfl';d.append(pfIcon('d',1),pfIcon('m',1));return d}
 const GFX=(()=>{let o={},has=false;try{const r=localStorage.getItem('gr-gfx');if(r){o=JSON.parse(r)||{};has=true}}catch(e){}
- const d=IS_MOBILE?{cap:60,q:4,fps:false}:{cap:0,q:2,fps:false};
- return{cap:has&&[0,30,60,120,144].includes(o.cap)?o.cap:d.cap,q:has&&[0,1,2,3,4].includes(+o.q)?+o.q:d.q,fps:has?!!o.fps:d.fps}})();
+ const d=IS_MOBILE?{cap:60,q:4,fps:false,ll:false}:{cap:0,q:2,fps:false,ll:false};
+ return{cap:has&&[0,30,60,120,144].includes(o.cap)?o.cap:d.cap,q:has&&[0,1,2,3,4].includes(+o.q)?+o.q:d.q,fps:has?!!o.fps:d.fps,ll:has&&o.ll!==undefined?!!o.ll:d.ll}})();
 const SET=(()=>{let o={};try{o=JSON.parse(localStorage.getItem('gr-set'))||{}}catch(e){}
  return{cam:[0,1,2].includes(o.cam)?o.cam:1,fov:Number.isFinite(o.fov)?Math.max(80,Math.min(120,Math.round(o.fov/5)*5)):100,mm:[0,1,2].includes(o.mm)?o.mm:(o.mm===false?0:1),tips:o.tips!==false,nt:o.nt!==false,vib:o.vib!==false,lb:o.lb!==false,png:o.png!==false,fx:o.fx!==false,mms:[0,1,2,3].includes(o.mms)?o.mms:0,mmz:[0,1,2,3].includes(o.mmz)?o.mmz:1,mmp:o.mmp===1?1:0}})(),CAMM=[[.72,.8],[1,1],[1.4,1.3]];
 /* saved settings: notice when this browser will not keep them, and ask it to keep this site's data instead of clearing it when space runs low */
@@ -1630,7 +1649,11 @@ const STO={ok:true};
 try{const k='gr-probe',v=String(Math.random());localStorage.setItem(k,v);STO.ok=localStorage.getItem(k)===v;localStorage.removeItem(k)}catch(e){STO.ok=false}
 try{if(STO.ok&&navigator.storage&&navigator.storage.persist&&!/Firefox/i.test(navigator.userAgent))navigator.storage.persisted().then(p=>{if(!p)navigator.storage.persist().catch(()=>{})}).catch(()=>{})}catch(e){}
 const fpsEl=document.getElementById('fps');let autoK=IS_MOBILE?.8:1;const QM=[.6,.8,1,1.5],prFor=()=>Math.max(.5,Math.min(3,Math.min(window.devicePixelRatio||1,2)*(GFX.q===4?autoK:QM[GFX.q])));
-const R=new T.WebGLRenderer({canvas:cv,antialias:!IS_MOBILE,stencil:false,powerPreference:'high-performance'});R.setPixelRatio(prFor());
+/* Low latency display: ask the browser to draw the canvas without waiting for the screen sync (Chrome and Edge; others ignore it). The renderer takes this context. */
+const LLX={want:GFX.ll,on:false};
+const GLX=(()=>{if(!GFX.ll)return null;try{const at={alpha:false,depth:true,stencil:false,antialias:!IS_MOBILE,premultipliedAlpha:true,preserveDrawingBuffer:false,powerPreference:'high-performance',desynchronized:true};
+ const g=cv.getContext('webgl2',at)||cv.getContext('webgl',at);if(g){const a=g.getContextAttributes&&g.getContextAttributes();LLX.on=!!(a&&a.desynchronized)}return g}catch(e){return null}})();
+const R=new T.WebGLRenderer(GLX?{canvas:cv,context:GLX,antialias:!IS_MOBILE,stencil:false,powerPreference:'high-performance'}:{canvas:cv,antialias:!IS_MOBILE,stencil:false,powerPreference:'high-performance'});R.setPixelRatio(prFor());
 const S=new T.Scene();S.background=new T.Color(0x02060d);S.fog=new T.Fog(0x02060d,70,430);
 const cam=new T.PerspectiveCamera(70,1,.1,900);
 /* The page (CSS) decides how big the canvas is; this only matches the drawing buffer to it. Sizing from innerWidth/innerHeight once left phones with a stale, shorter canvas when the browser toolbar moved. */
@@ -1928,7 +1951,9 @@ function drawMM(){
  mc.restore();
  mc.fillStyle='#fff';mc.strokeStyle='#19e6ff';mc.lineWidth=2;mc.beginPath();mc.moveTo(150,136);mc.lineTo(158,160);mc.lineTo(150,154);mc.lineTo(142,160);mc.closePath();mc.fill();mc.stroke()}
 /* input */
-const keys={};let tl=0,tr=0;const turnQ=[];function qTurn(t){if(specOn&&!P.alive){specStep(t>0?-1:1);return}if(!menuOpen&&turnQ.length<2)turnQ.push(t)}
+const keys={};let tl=0,tr=0;const turnQ=[];/* each queued turn keeps the moment the key was pressed, so the game can place the corner where the bike really was */
+function evT(e){const x=e&&e.timeStamp,n=performance.now();return x>0&&x<=n+5&&n-x<500?x:n}
+function qTurn(t,ts){if(specOn&&!P.alive){specStep(t>0?-1:1);return}if(!menuOpen&&turnQ.length<2)turnQ.push({d:t,ts:ts>0?ts:performance.now()})}
 /* ---- keyboard bindings: every action has a few key slots, all changeable in Settings ---- */
 const KDEF={L:['KeyA','ArrowLeft'],R:['KeyD','ArrowRight'],B:['Space','Shift','KeyW','ArrowUp'],LB:['Tab'],CH:['Enter','KeyT'],MU:['KeyM'],QC:['KeyQ'],SP:['KeyE'],IT:['KeyF']};
 const KNAME={L:'Turn left',R:'Turn right',B:'Boost',LB:'Leaderboard',CH:'Chat',MU:'Mute',QC:'Quick chat',SP:'Watch a rider',IT:'Use item'};
@@ -1956,14 +1981,14 @@ function kHow(){const h=$('how');if(IS_MOBILE)return;h.textContent='';
 function kLabels(){if(IS_MOBILE)return;const lb=KB.LB.find(Boolean),ch=KB.CH.find(Boolean);
  $('lbb').textContent='Leaderboard'+(lb?' ('+kLabel(lb)+')':'');$('chb').textContent='Chat'+(ch?' ('+kLabel(ch)+')':'');const qc=KB.QC.find(Boolean);$('qcb').textContent='Quick chat'+(qc?' ('+kLabel(qc)+')':'')}
 addEventListener('keydown',e=>{if(kCap||e.metaKey||kTyping(e)||menuOpen)return;const c=nk(e.code);keys[c]=1;const a=KM[c];
- if(!e.repeat&&run){if(a==='L')qTurn(1);else if(a==='R')qTurn(-1);else if(a==='IT')itemUse();else if(!P.alive&&!duel){if(a==='SP')specOn?specStep(1):specStart();else if(a==='B'&&specOn)specStop()}}
+ if(!e.repeat&&run){if(a==='L')qTurn(1,evT(e));else if(a==='R')qTurn(-1,evT(e));else if(a==='IT')itemUse();else if(!P.alive&&!duel){if(a==='SP')specOn?specStep(1):specStart();else if(a==='B'&&specOn)specStop()}}
  if(/^(Space|Arrow)/.test(e.code)||(a&&run&&a!=='LB'&&a!=='CH'&&!kPanel(e)))e.preventDefault()});
 addEventListener('keyup',e=>{if(kCap)return;keys[nk(e.code)]=0});
 addEventListener('keydown',e=>{if(kCap||e.repeat||e.metaKey||e.ctrlKey||e.altKey||KM[nk(e.code)]!=='MU'||kTyping(e))return;e.preventDefault();toggleMute()});
 addEventListener('blur',()=>{for(const k in keys)if(k!=='Boost')keys[k]=0});
 function tch(e){tl=tr=0;for(const t of e.touches){if(/^bst/.test(t.target.id)||(t.target.closest&&t.target.closest('.ui')))continue;t.clientX<innerWidth/2?tl=1:tr=1}}
 ['touchstart','touchmove','touchend','touchcancel'].forEach(n=>addEventListener(n,tch,{passive:true}));
-addEventListener('touchstart',e=>{if(!run)return;for(const t of e.changedTouches){if(/^bst/.test(t.target.id)||(t.target.closest&&t.target.closest('.ui,#itm')))continue;qTurn(t.clientX<innerWidth/2?1:-1)}},{passive:true});
+addEventListener('touchstart',e=>{if(!run)return;for(const t of e.changedTouches){if(/^bst/.test(t.target.id)||(t.target.closest&&t.target.closest('.ui,#itm')))continue;qTurn(t.clientX<innerWidth/2?1:-1,evT(e))}},{passive:true});
 const bps=new Set();/* either boost button holds boost; it stays on until every finger on a boost button has lifted */
 ['bst','bst2'].forEach(i=>$(i).addEventListener('pointerdown',e=>{bps.add(e.pointerId);keys.Boost=1}));
 ['pointerup','pointercancel'].forEach(n=>addEventListener(n,e=>{if(bps.delete(e.pointerId))keys.Boost=bps.size?1:0}));
@@ -1982,7 +2007,7 @@ let room=null,myPeer=null,isHost=true,lastSend=0,lastPs=[],duel=false;
 /* who is on the grid: join banners, and which AI riders are in play (a 4-bit mask the host controls) */
 let hostId=null,aiM=15,aiSeen=false,annGrace=0,pzKey='';const annT=new Map();
 /* ===== levels, XP and rewards (cosmetic only): the tables and state the rest of the game reads ===== */
-const VER='2.10.0',MAXLV=100,MAXXP=2e6;
+const VER='2.11.0',MAXLV=100,MAXXP=2e6;
 function NEEDXP(l){return 120+30*l}/* XP from level l to level l+1 */
 function lvInfo(xp){let l=1,x=Math.max(0,Math.floor(xp));while(l<MAXLV&&x>=NEEDXP(l)){x-=NEEDXP(l);l++}return{lv:l,into:l>=MAXLV?0:x,need:l>=MAXLV?0:NEEDXP(l)}}
 function lvOf(xp){return lvInfo(xp).lv}
@@ -2112,9 +2137,12 @@ function setRd(seen){const el=$('rd');let d=PF==='d'?1:0,m=PF==='m'?1:0;for(cons
  el.append(String(seen.size+1),mkEl('span','rdl',' riders'),' online');
  for(const p of['d','m']){const n=p==='d'?d:m;if(!n)continue;const i=pfIcon(p);i.title=PFN[p]+' riders';i.append(String(n));el.append(i)}}
 function emitDerez(to,n){if(room)room.emit('derez',{to,n}).catch(()=>{})}
-function netSend(){if(!room||duel||now-lastSend<.05)return;lastSend=now;
+let nsN=0,netAl=1;const sendGap=()=>LIVE&&remotes.size<=5?.033:.05;
+/* how often the position goes out: 30 times a second while the arena is small (up to 6 riders, live site only), 20 otherwise. A turn or a crash goes out at once. */
+function netSend(urgent){if(!room||duel)return;const al=P.alive?1:0;if(al!==netAl){netAl=al;urgent=true}if(!LIVE)urgent=false;
+ if(now-lastSend<(urgent?.015:sendGap()))return;lastSend=now;nsN++;
  const pr={me:[rnd(P.p.x,10),rnd(P.p.z,10),rnd(P.a,100),rnd(P.v,10),P.alive?1:0,P.score,P.streak|0],col:myCol,nm:myName,lv:PROG.lv,ts:PROG.sty,gf:PROG.gfx,bf:PROG.bfx,...itemOut(),fc:FR.on?FR.code:'',pg:Math.round(pingMs()/5)*5,hp:IS_MOBILE?0:1,sd:shield&&P.alive?1:0,pf:PF,an:aiM,mc:cornerOut(P,KC),
-  ai:isHost?AIs.flatMap(c=>[rnd(c.p.x,10),rnd(c.p.z,10),rnd(c.a,100),rnd(c.v,10),c.alive?1:0,c.score|0,c.streak|0]):null,ac:isHost?AIs.flatMap(c=>cornerOut(c,KA)):null};if(VC)pr.vc=VC.on()?1:0;room.presence(pr).catch(()=>{})}
+  ai:isHost?AIs.flatMap(c=>[rnd(c.p.x,10),rnd(c.p.z,10),rnd(c.a,100),rnd(c.v,10),c.alive?1:0,c.score|0,c.streak|0]):null,ac:isHost?AIs.flatMap(c=>cornerOut(c,KA)):null};if(VC)pr.vc=VC.on()?1:0;room.presence(pr,urgent?{urgent:1}:undefined).catch(()=>{})}
 let mainRoom=null;
 (async()=>{try{if(!window.claude)return;const r=await claude.use('room');if(!r)return;room=r;mainRoom=r;r.onPeers(ingest);
  r.on('derez',m=>{const d=m.data;if(d&&d.to===myPeer&&!m.isMe){P.score++;$('k').textContent=P.score;addKill(clean(d.n)||'a rider',true)}});r.on('chat',m=>{if(room===r)recvChat(m)})}catch(e){room=null}})();
@@ -2784,6 +2812,11 @@ function applyPing(){document.body.classList.toggle('nopng',!SET.png)}
 /* ===== version box ===== */
 function verText(){const b=window.GR_BUILD?String(window.GR_BUILD).slice(0,7):'';return'v'+VER+(b?' · '+b:(LIVE?'':' · Claude'))}
 const CHANGES=[
+ ['2.11.0','Less lag, more accurate turns',[
+  'Other riders see your turns sooner. A turn or a crash is now sent the moment it happens, and the relay no longer holds updates back for up to 126 ms (it was 66 ms in your browser plus 60 ms on the relay). Position updates also go out 30 times a second in arenas with up to 6 riders.',
+  'Your turns are placed where the bike really was when you pressed the key, not at the start of the frame, so tight gaps and corner trails are more accurate and no longer depend on your frame rate.',
+  'Low latency display: Chrome and Edge can skip the browser screen sync for the game canvas, which saves about a frame of delay. It is off by default; you can turn it on in Settings (the page needs a reload to apply it).',
+  'The public arenas now run in Western North America, close to most of our riders, instead of wherever the first rider happened to be. Turn on the FPS counter in Settings to see your ping, how much it varies, and how many updates you send per second.']],
  ['2.10.0','Tournament queue and brackets',[
   'Queue for a tournament and keep playing the main arena while you wait. Open Tournament (on the menu or in a ride), join with a code, and a Tournament queue button shows who is waiting.',
   'When the host presses Start, queued riders get a 10 second countdown and are then pulled out of the main arena and into the tournament together. Riders the host benched stay where they are.',
@@ -3394,7 +3427,10 @@ function renderSet(){const L=$('stg'),a=document.activeElement,grp=a&&a.parentNo
   mkEl('p','','No page can draw faster than your monitor refreshes, so Max means your display\'s full refresh rate, such as 144 or 240 Hz.'),
   mkEl('div','sg','Render quality'),seg('Render quality',[['Auto',4],['Low',0],['Medium',1],['High',2],['Ultra',3]],GFX.q,v=>set('q',v)),
   mkEl('p','',GFX.q===4?'Auto lowers the sharpness a little whenever your frame rate drops and raises it again when there is room. Now at '+Math.round(autoK*100)+'%.':'Low and Medium take load off a weaker device. Ultra needs a strong graphics card. Auto adjusts for you.'),
-  row('FPS counter',oo,GFX.fps?1:0,v=>set('fps',!!v)));
+  row('FPS counter',oo,GFX.fps?1:0,v=>set('fps',!!v)),
+  mkEl('p','',GFX.fps?'The counter also shows your ping to the relay, how much it varies, and how many position updates you send each second.':'Shows FPS, and on the live site your ping.'),
+  row('Low latency display',oo,GFX.ll?1:0,v=>set('ll',!!v)),
+  mkEl('p','',GFX.ll!==LLX.want?'Takes effect the next time you open the page.':LLX.on?'Active: the game is drawn without waiting for the browser\'s screen sync, which saves about a frame of delay.':GFX.ll?'On, but this browser or graphics setup does not support it, so nothing changes.':'Off by default. In Chrome and Edge, turning it on saves about a frame of delay. A few screens or graphics setups may show slight tearing or glitches; turn it off again if you see any. It takes effect the next time you open the page.'));
  L.append(mkEl('p','','Grid Runner '+verText()+'.'));const sn=mkEl('p','',STO.ok?'Your settings are saved on this device, in this browser.':'This browser is not keeping saved settings (a private window, or site data is blocked or cleared). Your choices will reset next time you open the game.');if(!STO.ok)sn.style.color='#ff7a18';L.append(sn);
  const x=mkEl('button','','Close');x.id='stgx';x.type='button';x.onclick=()=>showSet(false);L.append(x);
  if(grp){const g=L.querySelector('[aria-label="'+grp+'"]');if(g&&g.children[idx])g.children[idx].focus()}}
@@ -3527,10 +3563,12 @@ function autoTick(t){acN++;if(!acT){acT=t;acN=0;return}const el=t-acT;if(el<1e3)
 function loop(t){requestAnimationFrame(loop);
  if(GFX.cap){const iv=1000/GFX.cap,el=t-lastDraw;if(el<iv-1)return;lastDraw=el>iv*2?t:lastDraw+iv}
  const fms=t-last;if(GFX.q===4&&run)autoTick(t);
- if(GFX.fps){fpsN++;if(fms>fpsW&&fms<1e3)fpsW=fms;if(t-fpsT>=500){if(fpsT)fpsEl.textContent=Math.round(fpsN*1e3/(t-fpsT))+' FPS, worst frame '+Math.round(fpsW)+' ms';fpsN=0;fpsW=0;fpsT=t}}
+ if(GFX.fps){fpsN++;if(fms>fpsW&&fms<1e3)fpsW=fms;if(t-fpsT>=500){if(fpsT)fpsEl.textContent=Math.round(fpsN*1e3/(t-fpsT))+' FPS, worst frame '+Math.round(fpsW)+' ms'+(LIVE&&room&&room.rtt>0?', ping '+Math.round(room.rtt)+' ms (varies '+Math.round(room.jit||0)+'), '+Math.round(nsN*1e3/(t-fpsT))+' updates/s sent':'');fpsN=0;fpsW=0;nsN=0;fpsT=t}}
  const dt=Math.max(0,Math.min(.1,fms/1e3));/* never negative: the first frame of a ride can be stamped slightly before the moment it started */last=t;if(!paused)now+=dt;
  if(run&&!paused){
-  let tn=0;if(!P.alive)turnQ.length=0;else if(turnQ.length&&now-(P.lt||0)>.05){tn=turnQ.shift();P.lt=now}
+  let tn=0,tf=0;if(!P.alive)turnQ.length=0;else if(turnQ.length&&now-(P.lt||0)>.05){const q=turnQ.shift(),t0=now-dt;tn=q.d;
+   /* where in this frame the turn happened: when the key was pressed, but not before the lockout after the previous turn ended */
+   const tt=Math.max(now-(t-q.ts)/1000,(P.lt||0)+.05);tf=dt>0?Math.max(0,Math.min(1,(tt-t0)/dt)):0;P.lt=t0+tf*dt}
   const tb=now<turboT,sn=now<(P.stun||0),bk=boostKey(),bo=((bk&&P.e>.02)||tb)&&!sn;if(bo&&P.alive)misAdd('boost',dt);
   if(P.alive){if(tn)SND.play('turn',{p:tn>0?-.5:.5});if(bo&&!boPrev&&now-boSnd>.9){boSnd=now;SND.play('boost')}else if(bk&&!bkPrev&&!bo)SND.play('empty')}
   boPrev=bo;bkPrev=bk;SND.tick(P.alive,P.v,bo,P.slip||0,dt);
@@ -3544,11 +3582,14 @@ function loop(t){requestAnimationFrame(loop);
    if(c.isP){tnn=tn;bz=bo}else{const d=Math.hypot(P.p.x-c.p.x,P.p.z-c.p.z),s=c.streak|0,want=d<60*D.boostR&&d>15&&c.e>.02&&!(now<(c.stun||0));c.e=Math.max(0,Math.min(1,c.e+(want?(s>=3?-.2:-.3):(s>=5?.2:.1))*dt));tnn=aiTurn(c);bz=want}
    /* small sub-steps keep every move under ~1.7 units, so a slow frame can't skip over a light wall */
    c.slipT=slipScan(c);
-   const ns=Math.min(8,Math.max(1,Math.ceil((c.v+8)*dt/1.7)));
-   for(let q=0;q<ns&&c.alive;q++){
-    step(c,dt/ns,q?0:tnn,bz);if(c===P)phPush(now-dt+(q+1)*dt/ns,c.p.x,c.p.z);
-    const h=hit(c.p.x,c.p.z,c,12);
-    if(h&&!(h!=='w'&&(c===P?now<invT:now<(c.inv||0)))){if(h!=='w'&&(c===P?shield:c.sh)){if(c===P){shield=false;invT=now+.8;say('Shield blocked a hit');SND.play('shield');shock(P.p,0x9fe9ff,26)}else{c.sh=false;c.inv=now+.8}}else kill(c,h)}}
+   /* your own turn is placed at the moment of the key press: ride up to it, turn, and ride the rest of the frame */
+   const sgs=c.isP&&tnn&&tf>.04?[[dt*tf,0],[dt*(1-tf),tnn]]:[[dt,tnn]];let off=0;
+   for(const sg of sgs){if(!c.alive)break;const sd=sg[0],ns=Math.min(8,Math.max(1,Math.ceil((c.v+8)*sd/1.7)));
+    for(let q=0;q<ns&&c.alive;q++){
+     step(c,sd/ns,q?0:sg[1],bz);if(c===P)phPush(now-dt+off+(q+1)*sd/ns,c.p.x,c.p.z);
+     const h=hit(c.p.x,c.p.z,c,12);
+     if(h&&!(h!=='w'&&(c===P?now<invT:now<(c.inv||0)))){if(h!=='w'&&(c===P?shield:c.sh)){if(c===P){shield=false;invT=now+.8;say('Shield blocked a hit');SND.play('shield');shock(P.p,0x9fe9ff,26)}else{c.sh=false;c.inv=now+.8}}else kill(c,h)}}
+    off+=sd}
    c.inner.visible=!(now<(c===P?invT:(c.inv||0)))||(c===P&&now<phaseT)||((now*14)|0)%2===0}
   chunks();itemStep(dt);
   if(P.alive&&!duel){lifeT+=dt;if(lifeT>gBest){gBest=lifeT;gDirty=true}xpTick(dt);misAdd('life',lifeT,true)}
@@ -3556,7 +3597,7 @@ function loop(t){requestAnimationFrame(loop);
   const sl2=P.alive?Math.round((P.slip||0)*(bo?SLBB:SLB)*100):0;if(sl2!==hudSl){hudSl=sl2;const e=$('slip');e.textContent=sl2>=3?(innerWidth<420?'SLIP +':'SLIPSTREAM +')+sl2+'%':'';e.style.opacity=sl2>=3?1:0}
   const be2=Math.round(P.e*200)/2;if(be2!==hudBe){hudBe=be2;$('be').style.width=be2+'%'}
   if(SET.mm&&now-mmLast>=mmIv){mmLast=now;drawMM()}
-  netSend();tnTick();tnStep();checkWin();hudStreak()}
+  netSend(!!tn);tnTick();tnStep();checkWin();hudStreak()}
  else if(paused)SND.tick(false,0,false,0,dt);
  const fw={x:Math.sin(P.va),z:Math.cos(P.va)};
  const pa=cam.aspect<1?Math.min(.6,1-cam.aspect):0;

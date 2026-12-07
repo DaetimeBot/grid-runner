@@ -4,7 +4,8 @@
 (function () {
   'use strict';
   var W = window;
-  var MIN_GAP = 66; /* presence is sent at most about 15 times a second */
+  var MIN_GAP = 30; /* presence is sent at most about 33 times a second; the game decides how often it actually sends (every 30 to 50 ms) */
+  var URGENT_GAP = 12; /* a turn or a crash may go out this soon after the last message */
   var SHARDS = 6; /* public arenas main-1 .. main-6; a full one sends newcomers to the next */
   var HELLO_WAIT = 7000;
 
@@ -73,9 +74,10 @@
     this.lastPing = 0;
     this.conns = 0;
     this.kt = setInterval(this.tick.bind(this), 4000);
-    this.pt = setInterval(this.pingNow.bind(this), 2500);
+    this.pt = setInterval(this.pingNow.bind(this), 1500);
     this.pingAt = 0;
     this.rtt = 0; /* smoothed round trip to the relay, in ms (0 until measured) */
+    this.jit = 0; /* how much the round trip varies, in ms */
     this.waiters = [];
     this.kids = new Set();
   }
@@ -121,7 +123,7 @@
   };
 
   /* ---- what the game does ---- */
-  R.presence = function (patch) {
+  R.presence = function (patch, opts) {
     if (!patch || typeof patch !== 'object') return Promise.resolve();
     var chg = false;
     for (var k in patch) {
@@ -130,13 +132,25 @@
       this.pend[k] = 1;
     }
     if (chg && this.myId !== null) this.notify();
-    this.sched();
+    this.sched(!!(opts && opts.urgent));
     return Promise.resolve();
   };
-  R.sched = function () {
+  /* send now when the last message is old enough, otherwise on a timer; an urgent update (a turn, a crash) may overtake a timer that is waiting longer */
+  R.sched = function (urgent) {
     var self = this;
-    if (self.ft || !self.open()) return;
-    self.ft = setTimeout(function () { self.ft = 0; self.flush(); }, Math.max(0, MIN_GAP - (now() - self.lastSend)));
+    if (!self.open()) return;
+    var wait = (urgent ? URGENT_GAP : MIN_GAP) - (now() - self.lastSend);
+    if (wait <= 0) {
+      if (self.ft) { clearTimeout(self.ft); self.ft = 0; }
+      self.flush();
+      return;
+    }
+    if (self.ft) {
+      if (!urgent || self.ftDue <= now() + wait) return;
+      clearTimeout(self.ft);
+    }
+    self.ftDue = now() + wait;
+    self.ft = setTimeout(function () { self.ft = 0; self.flush(); }, wait);
   };
   R.flush = function () {
     if (!this.open()) return;
@@ -293,7 +307,11 @@
         if (this.pingAt) {
           var d0 = now() - this.pingAt;
           this.pingAt = 0;
-          if (d0 >= 0 && d0 < 5000) this.rtt = this.rtt ? this.rtt * 0.7 + d0 * 0.3 : d0;
+          if (d0 >= 0 && d0 < 5000) {
+            var dev = this.rtt ? Math.abs(d0 - this.rtt) : 0;
+            this.jit = this.jit ? this.jit * 0.7 + dev * 0.3 : dev;
+            this.rtt = this.rtt ? this.rtt * 0.7 + d0 * 0.3 : d0;
+          }
         }
         break;
       case 'x': /* the relay turned this connection away (full, busy, slow down); act now, the close code may not arrive */
@@ -314,6 +332,7 @@
     var had = self.myId !== null || self.rem.size > 0;
     self.myId = null;
     self.rtt = 0;
+    self.jit = 0;
     self.pingAt = 0;
     self.rem.clear();
     if (had) self.notify();

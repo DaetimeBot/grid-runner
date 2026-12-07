@@ -338,6 +338,43 @@ console.log('arena', room);
   ok(recv.msgs.filter((m) => m.k === 'chat').length <= 5, 'chat flood is limited to a few messages', recv.msgs.filter((m) => m.k === 'chat').length);
   [b, big, bystander, again, evs, recv, spam].forEach((c) => c.close());
 
+  /* ---- delay: updates are batched every 30 ms, but a turn or a crash is sent at once ---- */
+  {
+    const a = new C('main-9'), b = new C('main-9'); await a.hello(); await b.hello(); /* its own arena: the flood test above banned this machine from the one it used */
+    const arrival = (c, pred, ms = 1000) => new Promise((res) => {
+      const f = (e) => { let m; try { m = JSON.parse(e.data); } catch (x) { return; } if (pred(m)) { c.ws.removeEventListener('message', f); res(performance.now()); } };
+      c.ws.addEventListener('message', f);
+      setTimeout(() => { c.ws.removeEventListener('message', f); res(null); }, ms);
+    });
+    const patchOf = (id, key, chk) => (m) => m.t === 'u' && m.u.some(([i, p]) => i === id && key in p && chk(p[key]));
+    const median = (x) => x.slice().sort((p, q) => p - q)[Math.floor(x.length / 2)];
+    const run = async (n, mk, key, chk) => {
+      const out = [];
+      for (let i = 0; i < n; i++) {
+        await sleep(110); /* let the batch timer go idle */
+        const got = arrival(b, patchOf(a.id, key, (v) => chk(v, i)));
+        const t0 = performance.now();
+        a.send({ t: 'p', d: mk(i) });
+        const t1 = await got;
+        if (t1 !== null) out.push(t1 - t0);
+      }
+      return out;
+    };
+    const plain = await run(8, (i) => ({ me: [10 + i, 0, 0, 70, 1, 0, 0] }), 'me', (v, i) => v[0] === 10 + i);
+    const turn = await run(8, (i) => ({ me: [20 + i, 0, 0, 70, 1, 0, 0], mc: [i + 1, 5, 5, 0, 0, 0, 0] }), 'mc', (v, i) => v[0] === i + 1);
+    const crash = await run(6, (i) => ({ me: [30 + i, 0, 0, 0, i % 2 ? 1 : 0, 0, 0] }), 'me', (v, i) => v[0] === 30 + i);
+    console.log('       delay in ms: plain update', Math.round(median(plain)), ', turn', Math.round(median(turn)), ', crash or respawn', Math.round(median(crash)));
+    ok(plain.length === 8 && turn.length === 8 && crash.length === 6, 'every update arrives', [plain.length, turn.length, crash.length]);
+    ok(median(plain) < 55, 'a plain position update waits for the 30 ms batch, not the old 60 ms one', median(plain));
+    ok(median(turn) < 15 && median(turn) < median(plain) - 8, 'a turn (a new corner) is sent at once', [median(turn), median(plain)]);
+    ok(median(crash) < 20 || median(crash) < median(plain) - 8, 'a crash or a respawn is sent at once too', [median(crash), median(plain)]);
+    /* the presence allowance is 55 a second (burst 80): a rider turning a lot at 30 updates a second is never cut off or dropped */
+    for (let i = 0; i < 100; i++) { a.send({ t: 'p', d: { me: [500 + i, 0, 0, 70, 1, 0, 0] } }); await sleep(10); }
+    const last = await b.wait((m) => m.t === 'u' && m.u.some(([i, p]) => i === a.id && p.me && p.me[0] === 599), 1500);
+    ok(!!last && a.closed === null, 'a burst of 100 updates in a second all get through', a.closed);
+    a.close(); b.close();
+  }
+
   /* ---- private matches ---- */
   const code = 'K7M2Q';
   const p1 = new C('lb-k7m2q'), p2 = new C('lb-k7m2q');
