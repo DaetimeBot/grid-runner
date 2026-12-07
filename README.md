@@ -209,6 +209,21 @@ When a rider reaches a kill streak of 3, 5, 7, 8, 9, 10 and every kill after tha
 - The watch bar sits above the boost buttons and the minimap on every layout we test (desktop, phone portrait and landscape, small iPhone landscape).
 - **Test:** `node test/arcs-spectate.cjs` (bolt counts per tier, colours, the cases where nothing is drawn, the watch chip and bar, friend ordering, switching, auto-switch, key and buttons, respawn rules, layout on six screen sizes, and two real pages where one rider watches the other and sees his lightning).
 
+## Glows and bursts (version 2.7)
+
+Two new kinds of level rewards, picked in the Progress panel and seen by everyone in the match:
+
+- **Bike glow** (8 choices): Standard, **Underglow** (level 6, a pool of light in your colour), **Flame** (14), **Electric** (24, crackling bolts and sparks), **Frost** (34), **Stardust** (46), **Plasma** (60, three orbs that smear into rainbow ribbons) and **Aurora** (76, colour-shifting light that swirls up from the ground). They sit on top of the automatic tier effects (rings, halos) and keep the rider's colour and trail style.
+- **Derez burst** (5 choices): Standard, **Confetti** (11), **Shatter** (28, big shards), **Glitch** (44, flickering cyan and magenta pixels) and **Supernova** (68, a white flash, two rings and a column of light). The Preview happens when you pick one.
+
+How it works (all in `game/grid-runner.html`, search for "glows and derez bursts"):
+
+- One pool of 1100 soft glowing dots is drawn with a single draw call (`fxp()` adds a dot, `fxStep()` moves them), so many glowing riders stay cheap. Dots start with most of the rider's speed so they hang around the bike and then fall back into a tail. On phones the emitters run at 60% and other riders' glows at 70%.
+- Each game draws the glows itself from two small numbers in the rider's normal updates: `gf` (glow) and `bf` (burst). The relay keeps them as whole numbers from 0 to 15 (`src/worker.js`). Nothing else is sent.
+- Glows only show for living riders, close to your camera (230 units), never on the menu and never for bots. Rider effects in Settings turns glows and bursts off (you then get the plain burst).
+- The choice is saved with the rider name (`gf`, `bf` next to the trail style). A saved choice above your level is dropped when it loads, so levels cannot be skipped by editing the save.
+- **Tests:** `node test/glows.cjs` (tables and unlock levels, every glow and burst, switching and cleanup, Rider effects off, dead, menu and far riders, the saved choice, the Progress panel on desktop and two phone sizes, and two real pages where one rider's glow and burst show on the other's screen) and the new presence checks in `test/relay.mjs`.
+
 ## Testing
 
 Run the site on your computer:
@@ -226,7 +241,7 @@ Message tests (`test/dm.mjs`, which uses its own made-up network addresses) need
 
 Leaderboard tests need short limits: start the site with `npx wrangler dev --port 8799 --var LB_MIN_MS:300 --var LB_CACHE_MS:0`, then `BASE=http://localhost:8799 node test/board.mjs`.
 
-Lightning and spectating tests (`node test/arcs-spectate.cjs`) need only Playwright too. Lag compensation tests (`node test/lagcomp.cjs` and `DELAY=100 node test/lagcomp-net.cjs`, both on `game/grid-runner.html` and need only Playwright) are described above.
+Lightning and spectating tests (`node test/arcs-spectate.cjs`) and glow and burst tests (`node test/glows.cjs`) need only Playwright too. Lag compensation tests (`node test/lagcomp.cjs` and `DELAY=100 node test/lagcomp-net.cjs`, both on `game/grid-runner.html` and need only Playwright) are described above.
 
 Browser tests need Playwright (the voice test also needs Chromium's fake microphone, see the header of `test/voice.cjs`): `npm i -D playwright && npx playwright install chromium`, then `SITE=http://localhost:8787 node test/e2e.cjs` (three riders, reconnect, full arena, private match), `node test/pwa.cjs` (offline start, install button), `node test/mute.cjs`, `SITE=http://localhost:8787 node test/voice.cjs` and `node test/voice-group.cjs` (riders talking over fake microphones: volume by distance, left/right, mute, microphone switch, blocked microphone, dropped line).
 

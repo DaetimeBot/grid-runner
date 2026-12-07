@@ -327,7 +327,7 @@ body.paused #hb{z-index:5}body.paused #hb button:not(#pzb):not(#mutb):not(#micb)
 <div id="how"></div>
 <div id="btns"><button id="go">Start riding</button><button id="duel">1v1 duel vs Claude</button><button id="glm">Global leaderboard</button><button id="prgm">Progress</button><button id="msb">Missions</button><button id="frm" class="frb">Friends</button><button id="stgm">Settings</button></div><div id="mst"></div><button id="ver" type="button" aria-label="Game version and what is new"></button><button id="mutm" class="ui mutbtn"></button></div>
 <script src="/vendor/three.min.js"></script>
-<script>window.GR_BUILD='94287a37e5';
+<script>window.GR_BUILD='61427ae075';
 (function(){/* Name and chat filter, shared by the game page and the relay server.
    It is a baseline, not a guarantee: it normalises look-alike letters and spacing tricks and blocks common slurs and profanity.
    Add or remove entries in the two lists below. After editing, run `npm run build`, then commit and push. */
@@ -1708,7 +1708,8 @@ function spawn(c,first){
 /* particles */
 const PR=[];
 const PG=new T.BoxGeometry(.35,.35,.35);
-function burst(p,col,k){k=k===undefined||k===null?-1:k;const fx=SET.fx&&k>=0,n=28+(fx?(k+1)*12:0),sp=fx?1+k*.15:1;
+function burst(p,col,k,bs){k=k===undefined||k===null?-1:k;const fx=SET.fx&&k>=0,st=SET.fx&&bs>0&&bs<DBR.length?bs:0,n=st?0:28+(fx?(k+1)*12:0),sp=fx?1+k*.15:1;
+ if(st)burstFx(st,p,col);/* a chosen burst replaces the plain cubes; tier rings below still play */
  for(let i=0;i<n;i++){let c=col;if(fx&&k>=1&&i%2)c=k===5?[0xffd23f,0xffffff,0xff6bd6,0x7ff0ff][i%4]:AURA_COL[k];
   const m=new T.Mesh(PG,new T.MeshBasicMaterial({color:c,transparent:true}));
   m.position.set(p.x,.8,p.z);m.userData={v:new T.Vector3((Math.random()-.5)*30*sp,Math.random()*18*sp+(fx&&k===5?8:0),(Math.random()-.5)*30*sp),l:1};S.add(m);PR.push(m)}
@@ -1809,7 +1810,7 @@ function showMedal(t){const m=$('md');m.textContent=t;m.className='';void m.offs
 function sndKill(c,by){if(c===P){SND.play('death');mkN=0;return}
  const d=Math.hypot(c.p.x-P.p.x,c.p.z-P.p.z),v=Math.max(0,1-d/300);if(v>.04)SND.play('derez',{v:v*v});
  if(duel&&by===P)SND.play('ding')}
-function kill(c,by){if(c.kind==='me'){P.streak=0;shield=false;lifeT=0}else if(c.kind==='ai'){c.streak=0;c.sh=false}c.alive=false;c.slip=0;c.slipT=0;burst(c.p,c.col,c.fxk);sndKill(c,by);c.g.visible=false;clearPts(c);c.geo.setDrawRange(0,0);c.t=c.isP?2:3;
+function kill(c,by){if(c.kind==='me'){P.streak=0;shield=false;lifeT=0}else if(c.kind==='ai'){c.streak=0;c.sh=false}c.alive=false;c.slip=0;c.slipT=0;burst(c.p,c.col,c.fxk,bfxOf(c));sndKill(c,by);c.g.visible=false;clearPts(c);c.geo.setDrawRange(0,0);c.t=c.isP?2:3;
  if(by&&by!=='w'&&by!==c){if(by.kind==='remote')emitDerez(by.peer,c.kind==='me'?(myName||'a rider'):c.name);else{by.score++;if(by===P){addKill(c.name);if(c.kind==='ai'&&!duel)shock(c.p,STK_COL[Math.max(1,stkK(P.streak|0))],16+Math.min(P.streak|0,12)*2)}else if(by.kind==='ai'&&!duel){by.e=Math.min(1,(by.e||0)+KBOOST);by.streak=(by.streak|0)+1;streakCall(by,by.streak-1,by.streak);if(by.streak>=12&&(by.streak-12)%6===0)by.sh=true}}}
  if(c.isP){say(by==='w'?'You hit a wall':by===c?'You hit your own wall':'Derezzed by '+(by.nm||by.name));try{SET.vib&&navigator.vibrate&&navigator.vibrate(45)}catch(e){}}
  if(by===P)$('k').textContent=P.score;feedPost(c,by);if(duel)duelKill(c)}
@@ -1940,7 +1941,7 @@ let room=null,myPeer=null,isHost=true,lastSend=0,lastPs=[],duel=false;
 /* who is on the grid: join banners, and which AI riders are in play (a 4-bit mask the host controls) */
 let hostId=null,aiM=15,aiSeen=false,annGrace=0,pzKey='';const annT=new Map();
 /* ===== levels, XP and rewards (cosmetic only): the tables and state the rest of the game reads ===== */
-const VER='2.6.0',MAXLV=100,MAXXP=2e6;
+const VER='2.7.0',MAXLV=100,MAXXP=2e6;
 function NEEDXP(l){return 120+30*l}/* XP from level l to level l+1 */
 function lvInfo(xp){let l=1,x=Math.max(0,Math.floor(xp));while(l<MAXLV&&x>=NEEDXP(l)){x-=NEEDXP(l);l++}return{lv:l,into:l>=MAXLV?0:x,need:l>=MAXLV?0:NEEDXP(l)}}
 function lvOf(xp){return lvInfo(xp).lv}
@@ -1949,12 +1950,15 @@ const BASEPAL=[0x19e6ff,0x57ff7a,0xff4d4d];/* the three starter colors; every ot
 const XCOL=[[2,0x5b7bff,'Blue'],[3,0x00ffc8,'Mint'],[4,0xff9ad5,'Pink'],[5,0xd6ff3a,'Lime'],[6,0xff8a65,'Coral'],[8,0xffffff,'White'],[9,0xe040fb,'Orchid'],[12,0x40c4ff,'Sky'],[16,0xffab40,'Amber'],[20,0x7c4dff,'Violet'],[26,0xb3e5fc,'Ice'],[32,0xff1744,'Ruby'],[40,0xaeea00,'Chartreuse'],[50,0xcfd8dc,'Silver'],[65,0xff4081,'Rose'],[80,0xffc107,'Gold']];
 /* trail styles: [name, level]. Solid is the standard wall. */
 const STY=[['Solid',1],['Gradient',15],['Pulse',35],['Rainbow',60],['God',100]];
+/* glows around the bike and derez bursts, unlocked by level (2.7): [name, level, what it looks like] */
+const GLOW=[['Standard',1,'No extra glow'],['Underglow',6,'A pool of light in your color under the rider'],['Flame',14,'Fire licks off the back of the rider'],['Electric',24,'Crackling bolts jump around the rider'],['Frost',34,'Ice crystals drift off the rider'],['Stardust',46,'Twinkling gold and pink stars trail behind'],['Plasma',60,'Glowing orbs spin around the rider and smear into ribbons'],['Aurora',76,'Color-shifting light swirls up from the ground']];
+const DBR=[['Standard',1,'The usual burst, bigger with your tier'],['Confetti',11,'A pop of party colors'],['Shatter',28,'A spray of big shards'],['Glitch',44,'Flickering pixels in cyan and magenta'],['Supernova',68,'A white flash, rings and a column of light']];
 /* name tag tiers: [level, name, color] and titles: [level, title] */
 const TIER=[[10,'Copper','#e0925a'],[25,'Silver','#cfd8dc'],[40,'Gold','#ffd23f'],[60,'Platinum','#7ff0ff'],[80,'Diamond','#c49bff'],[100,'God','#ff6bd6']];
 const RANK=[[1,'Rookie'],[5,'Sprite'],[10,'Courier'],[15,'Drifter'],[20,'Racer'],[30,'Arc'],[40,'Phantom'],[50,'Vector'],[60,'Warden'],[70,'Overlord'],[80,'Sentinel'],[90,'Architect'],[100,'Grid God']];
 const PAL=BASEPAL.concat(XCOL.map(x=>x[1]));
 const XPV={human:50,bot:20,s:5,sMax:30,round:150,duel:80,duelRd:10,sec:1/3,lifeCap:300},SEEDMAX=30000,SEEDK=25;
-let PROG={xp:0,lv:1,sty:0,hide:0,seedAmt:0},PROGL={d:0},progAcc=0,lvT=0,xpFT=0;
+let PROG={xp:0,lv:1,sty:0,gfx:0,bfx:0,hide:0,seedAmt:0},PROGL={d:0},progAcc=0,lvT=0,xpFT=0;
 /* hourly missions: [kind, goal for easy/medium/hard, text, short unit]. Three are picked every hour, the same for every rider. */
 const MIS=[
  {k:'kills',n:[5,9,14],t:n=>'Derez '+n+' riders or bots',u:'derezzes'},
@@ -1983,7 +1987,7 @@ function netCorners(c,tc,arr,off,ks){tc=((Math.round(tc)%1000)+1000)%1000;if(c.t
  if(c.wp.length>16)c.wp.length=0}
 function cornerPt(c,x,z){trailTo(c);const l=c.pts[c.pts.length-1];if(!l||(l.x-x)**2+(l.z-z)**2>.0025)addPt(c,x,z)}
 function netStep(c,dt){const n=c.net;if(!n)return;
- if(!n.al){if(c.alive){c.alive=false;burst(c.p,c.col,c.fxk);sndKill(c,null);c.g.visible=false;clearTrail(c)}c.wp.length=0;return}
+ if(!n.al){if(c.alive){c.alive=false;burst(c.p,c.col,c.fxk,bfxOf(c));sndKill(c,null);c.g.visible=false;clearTrail(c)}c.wp.length=0;return}
  const age=Math.min(n.cr?.12:.25,now-n.t),tx=n.x+Math.sin(n.a)*n.v*age,tz=n.z+Math.cos(n.a)*n.v*age;
  if(!c.alive||Math.hypot(tx-c.p.x,tz-c.p.z)>130){c.alive=true;c.g.visible=true;clearTrail(c);c.p.set(tx,0,tz);c.a=n.a;c.wp.length=0;c.hx=Math.sin(n.a);c.hz=Math.cos(n.a)}
  else{const k=1-Math.exp(-dt*14);let guard=0;
@@ -1996,7 +2000,7 @@ function netStep(c,dt){const n=c.net;if(!n)return;
   if(!c.wp.length){const dx=tx-c.p.x,dz=tz-c.p.z;c.p.x+=dx*k;c.p.z+=dz*k;const m=Math.hypot(dx,dz);if(m>.05){c.hx=dx/m;c.hz=dz/m}}
   const ta=c.wp.length?Math.atan2(c.hx,c.hz):n.a;c.a+=Math.atan2(Math.sin(ta-c.a),Math.cos(ta-c.a))*k}
  c.v=n.v;c.g.position.copy(c.p);c.g.rotation.y=c.a;trailTo(c)}
-function dropRemote(id){const c=remotes.get(id);if(!c)return;if(c.tag){c.g.remove(c.tag);c.tag.userData.tx.dispose();c.tag.material.dispose();c.tag=null}if(c.bub){c.g.remove(c.bub);c.bub.userData.tx.dispose();c.bub.material.dispose();c.bub=null}arcFree(c);S.remove(c.g);S.remove(c.tm);disp(c.g);c.geo.dispose();c.tm.material.dispose();C.splice(C.indexOf(c),1);remotes.delete(id)}
+function dropRemote(id){const c=remotes.get(id);if(!c)return;if(c.tag){c.g.remove(c.tag);c.tag.userData.tx.dispose();c.tag.material.dispose();c.tag=null}if(c.bub){c.g.remove(c.bub);c.bub.userData.tx.dispose();c.bub.material.dispose();c.bub=null}arcFree(c);glFree(c);S.remove(c.g);S.remove(c.tm);disp(c.g);c.geo.dispose();c.tm.material.dispose();C.splice(C.indexOf(c),1);remotes.delete(id)}
 /* name tags: a floating name over every other rider. Real riders also get an arrow in their color, bots get a dim "AI" tag */
 const TGW=256,TGH=96;
 function tagPaint(sp,c,txt,human){const u=sp.userData,g=u.cv.getContext('2d');g.clearRect(0,0,TGW,TGH);g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';
@@ -2032,7 +2036,7 @@ function ingest(ch){if(duel||(room&&ch.peers!==room.peers()))return;
   seen.add(p.peer);let c=remotes.get(p.peer);const fresh=!c,pc=Number(p.presence.col),want=PAL.includes(pc)?pc:0xffffff;
   if(c&&c.col!==want){dropRemote(p.peer);c=null}
   if(!c){c=mk(want,false,'Rider');c.kind='remote';c.peer=p.peer;c.alive=false;c.g.visible=false;remotes.set(p.peer,c)}
-  c.net={x:+d[0]||0,z:+d[1]||0,a:+d[2]||0,v:+d[3]||0,al:d[4]?1:0,t:now,cr:0};{const mc=p.presence.mc;if(Array.isArray(mc)&&mc.length>=1+KC*2){c.net.cr=1;netCorners(c,+mc[0]||0,mc,1,KC)}}{const s0=c.streak|0;c.kills=+d[5]||0;c.streak=+d[6]||0;if(!fresh&&c.alive&&c.streak>s0){rkp(c);streakCall(c,s0,c.streak)}}c.hp=+p.presence.hp?1:0;c.vc=+p.presence.vc?1:0;c.sd=+p.presence.sd?1:0;c.by=p.by||'';c.pf=pfOk(p.presence.pf);c.lv=Math.max(1,Math.min(MAXLV,+p.presence.lv|0||1));c.pg=Math.max(0,Math.min(999,+p.presence.pg|0));auraSet(c,tix(c.lv));c.fc=/^[A-HJ-NP-Z2-9]{6}$/.test(p.presence.fc||'')?p.presence.fc:'';setSty(c,+p.presence.ts|0);c.nm=clean(p.presence.nm)||names.get(p.by)||'Rider';if(fresh)joins.push(p.peer);
+  c.net={x:+d[0]||0,z:+d[1]||0,a:+d[2]||0,v:+d[3]||0,al:d[4]?1:0,t:now,cr:0};{const mc=p.presence.mc;if(Array.isArray(mc)&&mc.length>=1+KC*2){c.net.cr=1;netCorners(c,+mc[0]||0,mc,1,KC)}}{const s0=c.streak|0;c.kills=+d[5]||0;c.streak=+d[6]||0;if(!fresh&&c.alive&&c.streak>s0){rkp(c);streakCall(c,s0,c.streak)}}c.hp=+p.presence.hp?1:0;c.vc=+p.presence.vc?1:0;c.sd=+p.presence.sd?1:0;c.by=p.by||'';c.pf=pfOk(p.presence.pf);c.lv=Math.max(1,Math.min(MAXLV,+p.presence.lv|0||1));c.pg=Math.max(0,Math.min(999,+p.presence.pg|0));auraSet(c,tix(c.lv));c.fc=/^[A-HJ-NP-Z2-9]{6}$/.test(p.presence.fc||'')?p.presence.fc:'';setSty(c,+p.presence.ts|0);c.gfx=Math.max(0,Math.min(GLOW.length-1,+p.presence.gf|0));c.bfx=Math.max(0,Math.min(DBR.length-1,+p.presence.bf|0));c.nm=clean(p.presence.nm)||names.get(p.by)||'Rider';if(fresh)joins.push(p.peer);
   if(p.by&&userCap&&userCap.profiles&&!names.has(p.by)){const id=p.by;names.set(id,'');userCap.profiles([id]).then(m=>{const q=m&&m[id];names.set(id,(q&&q.name)||'Rider')}).catch(()=>names.set(id,'Rider'))}}
  for(const id of[...remotes.keys()])if(!seen.has(id))dropRemote(id);
  const host=elect();
@@ -2065,7 +2069,7 @@ function setRd(seen){const el=$('rd');let d=PF==='d'?1:0,m=PF==='m'?1:0;for(cons
  for(const p of['d','m']){const n=p==='d'?d:m;if(!n)continue;const i=pfIcon(p);i.title=PFN[p]+' riders';i.append(String(n));el.append(i)}}
 function emitDerez(to,n){if(room)room.emit('derez',{to,n}).catch(()=>{})}
 function netSend(){if(!room||duel||now-lastSend<.05)return;lastSend=now;
- const pr={me:[rnd(P.p.x,10),rnd(P.p.z,10),rnd(P.a,100),rnd(P.v,10),P.alive?1:0,P.score,P.streak|0],col:myCol,nm:myName,lv:PROG.lv,ts:PROG.sty,fc:FR.on?FR.code:'',pg:Math.round(pingMs()/5)*5,hp:IS_MOBILE?0:1,sd:shield&&P.alive?1:0,pf:PF,an:aiM,mc:cornerOut(P,KC),
+ const pr={me:[rnd(P.p.x,10),rnd(P.p.z,10),rnd(P.a,100),rnd(P.v,10),P.alive?1:0,P.score,P.streak|0],col:myCol,nm:myName,lv:PROG.lv,ts:PROG.sty,gf:PROG.gfx,bf:PROG.bfx,fc:FR.on?FR.code:'',pg:Math.round(pingMs()/5)*5,hp:IS_MOBILE?0:1,sd:shield&&P.alive?1:0,pf:PF,an:aiM,mc:cornerOut(P,KC),
   ai:isHost?AIs.flatMap(c=>[rnd(c.p.x,10),rnd(c.p.z,10),rnd(c.a,100),rnd(c.v,10),c.alive?1:0,c.score|0,c.streak|0]):null,ac:isHost?AIs.flatMap(c=>cornerOut(c,KA)):null};if(VC)pr.vc=VC.on()?1:0;room.presence(pr).catch(()=>{})}
 let mainRoom=null;
 (async()=>{try{if(!window.claude)return;const r=await claude.use('room');if(!r)return;room=r;mainRoom=r;r.onPeers(ingest);
@@ -2149,7 +2153,7 @@ function duelResolve(){const r=duelRound;duelRound=null;
  if(r.draw)say('Draw, no point');else{const w=r.l==='me'?'bot':'me';dw[w]++;say(w==='me'?'Round to you':'Round to Claude');if(w==='me'){xpAdd(XPV.duelRd,'round');misAdd('duelrd',1)}}
  $('k').textContent=dw.me+' - '+dw.bot;
  if(dw.me>=5||dw.bot>=5){duelOver=true;
-  for(const c of[P,AIs[0]]){if(c.alive){c.alive=false;burst(c.p,c.col,c.fxk);c.g.visible=false;clearTrail(c)}c.t=1e9}
+  for(const c of[P,AIs[0]]){if(c.alive){c.alive=false;burst(c.p,c.col,c.fxk,bfxOf(c));c.g.visible=false;clearTrail(c)}c.t=1e9}
   SND.play(dw.me>=5?'win':'lose');if(dw.me>=5)xpAdd(XPV.duel,'duel win');$('wt').textContent=dw.me>=5?'You win the match':'Claude wins the match';
   fillRows($('wr'),[{n:'You',k:dw.me,me:1},{n:'Claude',k:dw.bot,ai:1}].sort((a,b)=>b.k-a.k),5);$('win').style.display='block';
   if(dw.me>=5)dser.me++;else dser.bot++;
@@ -2186,7 +2190,7 @@ function gFlush(){if(!gDoc||!gDirty||gBusy)return;gBusy=true;gDirty=false;
 const PROK='gr-pro';let PRO={cur:'',p:{}},proLast='';
 const nmKey=n=>clean(n).toLowerCase();
 function proInit(){let o=null;try{o=JSON.parse(ld(PROK)||'null')}catch(e){}
- if(o&&typeof o==='object'&&o.p&&typeof o.p==='object'&&!Array.isArray(o.p)){PRO={cur:'',p:{}};for(const k in o.p){const q=o.p[k];if(q&&typeof q==='object'&&/^[a-z0-9]{24,32}$/.test(q.key||''))PRO.p[k]={n:clean(q.n),k:Math.max(0,Math.floor(+q.k||0)),b:Math.max(0,+q.b||0),key:q.key,x:Math.max(0,Math.min(MAXXP,Math.floor(+q.x||0))),s:q.s|0,h:q.h?1:0,d:q.d?1:0,f:q.f?1:0,c:+q.c||0,m:misClean(q.m)}}}
+ if(o&&typeof o==='object'&&o.p&&typeof o.p==='object'&&!Array.isArray(o.p)){PRO={cur:'',p:{}};for(const k in o.p){const q=o.p[k];if(q&&typeof q==='object'&&/^[a-z0-9]{24,32}$/.test(q.key||''))PRO.p[k]={n:clean(q.n),k:Math.max(0,Math.floor(+q.k||0)),b:Math.max(0,+q.b||0),key:q.key,x:Math.max(0,Math.min(MAXXP,Math.floor(+q.x||0))),s:q.s|0,gf:q.gf|0,bf:q.bf|0,h:q.h?1:0,d:q.d?1:0,f:q.f?1:0,c:+q.c||0,m:misClean(q.m)}}}
  else{/* first run with per-name records: the career saved so far belongs to the name in use now, and keeps its leaderboard row */
   let lg={};try{lg=JSON.parse(ld('gr-career')||'{}')}catch(e){}
   PRO={cur:'',p:{}};PRO.p[nmKey(myName)]={n:clean(myName),k:Math.max(0,Math.floor(+lg.k||0)),b:Math.max(0,+lg.b||0),key:GR_LB.legacy(),x:0,s:0,h:0,d:0,f:0,c:myCol}}
@@ -2194,7 +2198,7 @@ function proInit(){let o=null;try{o=JSON.parse(ld(PROK)||'null')}catch(e){}
 function proUse(name){const kk=nmKey(name);let q=PRO.p[kk];
  if(!q)q=PRO.p[kk]={n:clean(name),k:0,b:0,key:GR_LB.newKey(),x:0,s:0,h:0,d:0,f:0,c:0};
  PRO.cur=kk;q.n=clean(name)||q.n;gKills=q.k;gBest=q.b;gDisp=q.n;lifeT=0;GR_LB.use(q.key);progBind(q)}
-function proSave(){const q=PRO.p[PRO.cur];if(q){q.k=gKills;q.b=Math.round(gBest*10)/10;if(gDisp)q.n=gDisp;q.x=PROG.xp;q.s=PROG.sty;q.h=PROG.hide;q.c=myCol;q.m=misData()}
+function proSave(){const q=PRO.p[PRO.cur];if(q){q.k=gKills;q.b=Math.round(gBest*10)/10;if(gDisp)q.n=gDisp;q.x=PROG.xp;q.s=PROG.sty;q.gf=PROG.gfx;q.bf=PROG.bfx;q.h=PROG.hide;q.c=myCol;q.m=misData()}
  for(const k in PRO.p)if(k!==PRO.cur&&!(PRO.p[k].k>0||PRO.p[k].b>0||PRO.p[k].x>0||PRO.p[k].f))delete PRO.p[k];/* names that were only typed past, never played */
  const ks=Object.keys(PRO.p);if(ks.length>40)ks.filter(k=>k!==PRO.cur).sort((a,b)=>PRO.p[a].k-PRO.p[b].k).slice(0,ks.length-40).forEach(k=>delete PRO.p[k]);
  const j=JSON.stringify(PRO);if(j!==proLast){proLast=j;sv(PROK,j)}}
@@ -2282,6 +2286,90 @@ function auraTick(c,t){const A=c.aura,u=A.userData,k=c.fxk;
  if(u.halo){u.halo.rotation.z=t*1.6;if(k===5){u.halo.material.color.setHSL(.1+.05*Math.sin(t*2),1,.6);u.halo2.rotation.y=-t*1.9}}
  if(u.beam)u.beam.material.opacity=.14+.08*Math.sin(t*4)}
 function fxAll(){for(const c of C){const l=c===P?PROG.lv:(c.kind==='remote'?c.lv|0:0);c.fxk=undefined;auraSet(c,l?tix(l):-1)}}
+/* ===== glows and derez bursts (2.7). Soft glowing dots come from one pool that is drawn in a single call, so a full arena of glowing riders stays cheap.
+   Level rewards pick a glow (GLOW) and a derez burst (DBR); both are sent in the rider's presence (gf, bf) so everyone sees them. All of it follows the Rider effects setting. ===== */
+const FXN=1100,fxPos=new Float32Array(FXN*3),fxCol=new Float32Array(FXN*4),fxSz=new Float32Array(FXN),fxV=new Float32Array(FXN*3),fxL=new Float32Array(FXN),fxM=new Float32Array(FXN).fill(1),
+ fxS0=new Float32Array(FXN),fxS1=new Float32Array(FXN),fxC0=new Float32Array(FXN*3),fxC1=new Float32Array(FXN*3),fxG=new Float32Array(FXN),fxD=new Float32Array(FXN),
+ STARC=[0xffb52e,0xff6fbf,0x6fdcff,0xffe08a],GLG=new T.PlaneGeometry(1,1);
+let fxPts=null,fxI=0,fxAct=0,fxPrev=0,GLT=null;
+function fxInit(){const g=new T.BufferGeometry(),dyn=(a,n)=>new T.BufferAttribute(a,n).setUsage(T.DynamicDrawUsage);
+ g.setAttribute('position',dyn(fxPos,3));g.setAttribute('col',dyn(fxCol,4));g.setAttribute('size',dyn(fxSz,1));
+ const m=new T.ShaderMaterial({uniforms:{sc:{value:300}},transparent:true,depthWrite:false,blending:T.AdditiveBlending,
+  vertexShader:'attribute vec4 col;attribute float size;uniform float sc;varying vec4 vC;void main(){vC=vec4(col.rgb*1.45,col.a);vec4 mv=modelViewMatrix*vec4(position,1.0);gl_PointSize=min(size*sc/max(-mv.z,0.5),80.0);gl_Position=projectionMatrix*mv;}',
+  fragmentShader:'varying vec4 vC;void main(){float d=length(gl_PointCoord-vec2(0.5));gl_FragColor=vec4(vC.rgb,vC.a*smoothstep(0.5,0.0,d));}'});
+ fxPts=new T.Points(g,m);fxPts.frustumCulled=false;fxPts.visible=false;fxPts.renderOrder=3;S.add(fxPts)}
+/* one dot: position, velocity, life, size at start and end, color at start and end, gravity (negative rises), drag */
+function fxp(x,y,z,vx,vy,vz,life,s0,s1,c0,c1,g,dr){if(!fxPts)fxInit();const i=fxI,j=i*3;fxI=(fxI+1)%FXN;
+ fxPos[j]=x;fxPos[j+1]=y;fxPos[j+2]=z;fxV[j]=vx;fxV[j+1]=vy;fxV[j+2]=vz;fxL[i]=fxM[i]=life;fxS0[i]=s0;fxS1[i]=s1;
+ _tc.setHex(c0);fxC0[j]=_tc.r;fxC0[j+1]=_tc.g;fxC0[j+2]=_tc.b;_tc.setHex(c1===undefined?c0:c1);fxC1[j]=_tc.r;fxC1[j+1]=_tc.g;fxC1[j+2]=_tc.b;fxG[i]=g||0;fxD[i]=dr||0;
+ if(life+.05>fxAct)fxAct=life+.05;fxPts.visible=true}
+function fxStep(dt){const A=fxPts.geometry.attributes;
+ for(let i=0;i<FXN;i++){let L=fxL[i];if(L<=0)continue;L-=dt;fxL[i]=L;if(L<=0){fxSz[i]=0;continue}
+  const j=i*3,k=i*4,u=1-L/fxM[i],dr=Math.exp(-fxD[i]*dt);
+  fxV[j]*=dr;fxV[j+1]=fxV[j+1]*dr-fxG[i]*dt;fxV[j+2]*=dr;fxPos[j]+=fxV[j]*dt;fxPos[j+1]+=fxV[j+1]*dt;fxPos[j+2]+=fxV[j+2]*dt;
+  if(fxPos[j+1]<.05){fxPos[j+1]=.05;fxV[j+1]*=-.35}
+  fxCol[k]=fxC0[j]+(fxC1[j]-fxC0[j])*u;fxCol[k+1]=fxC0[j+1]+(fxC1[j+1]-fxC0[j+1])*u;fxCol[k+2]=fxC0[j+2]+(fxC1[j+2]-fxC0[j+2])*u;
+  fxCol[k+3]=Math.min(1,u*12)*Math.min(1,(1-u)*2.2);fxSz[i]=fxS0[i]+(fxS1[i]-fxS0[i])*u}
+ A.position.needsUpdate=A.col.needsUpdate=A.size.needsUpdate=true}
+const hsx=(h,s,l)=>{_tc.setHSL(((h%360)+360)%360/360,s,l);return _tc.getHex()};
+function fxClamp(){if(!GLOW[PROG.gfx]||PROG.lv<GLOW[PROG.gfx][1])PROG.gfx=0;if(!DBR[PROG.bfx]||PROG.lv<DBR[PROG.bfx][1])PROG.bfx=0}
+function bfxOf(c){return c===P?PROG.bfx:(c.bfx|0)}
+function glTex(){if(GLT)return GLT;const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),g=x.createRadialGradient(32,32,0,32,32,32);
+ g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.45,'rgba(255,255,255,.45)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,64,64);return GLT=new T.CanvasTexture(c)}
+/* the pool of light under a glowing rider */
+function glMk(c){const g=new T.Group(),m=new T.Mesh(GLG,new T.MeshBasicMaterial({map:glTex(),color:0xffffff,transparent:true,opacity:.55,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide}));
+ m.rotation.x=-Math.PI/2;m.position.y=.07;m.scale.setScalar(7.4);m.userData.fx=1;m.frustumCulled=false;g.userData.d=m;g.add(m);return g}
+function glFree(c){if(c.gl){c.g.remove(c.gl);c.gl.userData.d.material.dispose();c.gl=null}
+ if(c.glz){S.remove(c.glz);c.glz.traverse(n=>{if(n.geometry)n.geometry.dispose();if(n.material)n.material.dispose()});c.glz=null}c.gid=0}
+/* a short bolt that jumps from the rider's body to a point around it (same camera-facing ribbon as the streak lightning) */
+function zapBolt(b,c){const R_=Math.random,x0=c.p.x+(R_()-.5)*.8,y0=.5+R_()*.9,z0=c.p.z+(R_()-.5)*.8,a=R_()*6.283,r=2+R_()*1.8,
+  ex=c.p.x+Math.cos(a)*r,ey=.1+R_()*1.8,ez=c.p.z+Math.sin(a)*r,amp=.3+R_()*.3,len=Math.hypot(ex-x0,ez-z0)||1,ux=(ex-x0)/len,uz=(ez-z0)/len;
+ for(let k=0;k<ARC_V;k++){const f=k/(ARC_V-1),w=Math.sin(Math.PI*f),j1=(R_()-.5)*2*amp*w,j2=(R_()-.5)*2*amp*w;
+  _ap[k*3]=x0+(ex-x0)*f-uz*j1;_ap[k*3+1]=y0+(ey-y0)*f+j2;_ap[k*3+2]=z0+(ez-z0)*f+ux*j1}
+ const sc=1+Math.hypot(c.p.x-cam.position.x,c.p.z-cam.position.z)/45;
+ arcRibbon(b.core,_ap,.13*sc);arcRibbon(b.halo,_ap,.55*sc);b.halo.material.color.setHex(R_()<.5?0x4fd8ff:0xb4f0ff);b.halo.material.opacity=.3+R_()*.25;b.core.material.opacity=.7+R_()*.3;return true}
+const gOf=c=>c===P?PROG.gfx:(c.gfx|0);
+function glowTick(c,t,dt){const R_=Math.random,want=gOf(c);
+ if(want!==(c.gid|0)){glFree(c);c.gid=want}
+ const on=want>0&&SET.fx&&run&&c.alive&&c.g.visible&&!c.off&&(c===P||Math.hypot(c.p.x-cam.position.x,c.p.z-cam.position.z)<230);
+ if(!on){if(c.gl)c.gl.visible=false;if(c.glz)c.glz.visible=false;return}
+ if(!c.gl){c.gl=glMk(c);c.g.add(c.gl)}c.gl.visible=true;
+ const m=c.gl.userData.d,mat=m.material,px=c.p.x,pz=c.p.z,sx=Math.sin(c.a),sz=Math.cos(c.a),q=(c===P?1:.7)*(IS_MOBILE?.6:1),iv=Math.min(110,c.v||0)*.7,ix=sx*iv,iz=sz*iv;/* dots start with most of the rider's speed, so they hang around the bike and then fall back into a tail */
+ const em=rate=>{c.fxa=(c.fxa||0)+rate*q*dt;let n=0;while(c.fxa>=1&&n<8){c.fxa--;n++}if(c.fxa>8)c.fxa=0;return n};
+ if(want===1){mat.color.setHex(c.col);mat.opacity=.75+.15*Math.sin(t*2+c.k);m.scale.setScalar(7.6+.5*Math.sin(t*2+c.k));
+  for(let n=em(12);n>0;n--)fxp(px+(R_()-.5)*3,.2,pz+(R_()-.5)*3,ix,1.4+R_()*1.6,iz,1.4,.55,.15,c.col,0xffffff,0,.5)}
+ else if(want===2){mat.color.setHex(0xff6a1a);mat.opacity=.65+.2*R_();
+  for(let n=em(62);n>0;n--){const lat=(R_()-.5)*.7,bk=1.2+R_()*.6,sp=1.5+R_()*3;
+   fxp(px-sx*bk+sz*lat,.3+R_()*.5,pz-sz*bk-sx*lat,ix*.9-sx*sp+(R_()-.5)*1.2,3.5+R_()*3.5,iz*.9-sz*sp+(R_()-.5)*1.2,.5+R_()*.4,1.6,.35,0xffe27a,0xff2200,-4,1.4)}
+  if(R_()<dt*7)fxp(px-sx*1.5,.8,pz-sz*1.5,ix*.8+(R_()-.5)*4,6+R_()*4,iz*.8+(R_()-.5)*4,.9,.4,.12,0xffd27a,0xff3300,14,.3)}
+ else if(want===3){mat.color.setHex(0x4fd8ff);mat.opacity=.55+.25*R_();
+  for(let n=em(24);n>0;n--){const a=R_()*6.283,r=1.3+R_()*1.2,s=6+R_()*8;fxp(px+Math.cos(a)*r,.3+R_()*1.4,pz+Math.sin(a)*r,ix*.8+Math.cos(a)*s,4+R_()*7,iz*.8+Math.sin(a)*s,.3+R_()*.25,.7,.12,0xffffff,0x2ab8ff,28,.6)}
+  if(!c.glz){c.glz=arcMk();S.add(c.glz)}const g=c.glz;g.visible=true;
+  if(t-(c.glT||0)>=.07){c.glT=t+R_()*.04;g.userData.b.forEach((b,i)=>{const show=i<3&&R_()<.75&&zapBolt(b,c);b.core.visible=b.halo.visible=!!show})}}
+ else if(want===4){mat.color.setHex(0xbfeaff);mat.opacity=.7+.1*Math.sin(t*1.7+c.k);
+  for(let n=em(34);n>0;n--){const a=R_()*6.283,r=R_()*2.6,bk=R_()*1.5;fxp(px+Math.cos(a)*r-sx*bk,.4+R_()*2.2,pz+Math.sin(a)*r-sz*bk,ix*.85+(R_()-.5)*1.4,-.2-R_()*.6,iz*.85+(R_()-.5)*1.4,1.5+R_()*.8,R_()<.25?1.2:.7,.3,0xffffff,0x6fc8ff,0,.7)}}
+ else if(want===5){mat.color.setHex(0xffd86b);mat.opacity=.65+.12*Math.sin(t*2.3+c.k);
+  for(let n=em(46);n>0;n--){const bk=1+R_()*1.6,lat=(R_()-.5)*1.1;fxp(px-sx*bk+sz*lat,.5+R_()*1.9,pz-sz*bk-sx*lat,ix*.8+(R_()-.5)*.9,.6+R_()*1.4,iz*.8+(R_()-.5)*.9,1.3+R_()*.8,.7,R_()<.2?1.9:1.3,STARC[(R_()*4)|0],0xff7ad9,-.5,.5)}}
+ else if(want===6){mat.color.setHex(hsx(t*70,1,.55));mat.opacity=.7;
+  for(let n=em(60);n>0;n--){const tt=t-n/(60*q);for(let i=0;i<3;i++){const a=tt*3.4+i*2.0944,rr=1.9+.2*Math.sin(tt*2+i),x=px+Math.cos(a)*rr,y=1.1+.35*Math.sin(tt*2.6+i),z=pz+Math.sin(a)*rr,h=tt*80+i*120,col=hsx(h,1,.6);
+   fxp(x,y,z,ix,0,iz,.09,2.2,1.7,col,col,0,0);fxp(x,y,z,ix*.35+(R_()-.5)*.6,(R_()-.5)*.6,iz*.35+(R_()-.5)*.6,.5,1.3,.15,col,hsx(h+60,1,.3),0,.8)}}}
+ else if(want===7){const h0=110+(Math.sin(t*.7)+1)*95;mat.color.setHex(hsx(h0,1,.5));mat.opacity=.8;
+  for(let n=em(44);n>0;n--){const a=R_()*6.283,r=1.1+R_()*1.5,h=110+R_()*190,s=Math.sin(a),co=Math.cos(a);fxp(px+co*r,.15,pz+s*r,ix*.85-s*1.6,2.4+R_()*2.6,iz*.85+co*1.6,1.2+R_()*.6,1.6,2.8,hsx(h,1,.42),hsx(h+40,1,.34),0,.6)}}}
+/* derez bursts */
+function burstFx(st,p,col){const R_=Math.random,x=p.x,z=p.z;
+ if(st===1){const C=[0xff4d4d,0xffd23f,0x57ff7a,0x19e6ff,0xe040fb,0xff9ad5,0xffffff,0xff8a65];
+  for(let i=0;i<80;i++){const a=R_()*6.283,sp=4+R_()*15,cc=C[(R_()*C.length)|0];fxp(x,.8,z,Math.cos(a)*sp,9+R_()*16,Math.sin(a)*sp,1.4+R_()*.8,1,.9,cc,cc,24,.5)}}
+ else if(st===2){for(let i=0;i<36;i++){const m=new T.Mesh(PG,new T.MeshBasicMaterial({color:i%3?col:0xffffff,transparent:true})),a=R_()*6.283,sp=14+R_()*28;
+   m.position.set(x,.8,z);m.scale.set(1.2+R_()*2.4,.3+R_()*.9,1.2+R_()*2.4);m.rotation.set(R_()*3,R_()*3,R_()*3);m.userData={v:new T.Vector3(Math.cos(a)*sp,6+R_()*20,Math.sin(a)*sp),l:1.2};S.add(m);PR.push(m)}
+  for(let i=0;i<24;i++){const a=R_()*6.283,sp=10+R_()*24;fxp(x,.8,z,Math.cos(a)*sp,4+R_()*14,Math.sin(a)*sp,.5+R_()*.4,.9,.2,0xffffff,col,22,.8)}}
+ else if(st===3){const GC=[0x19e6ff,0xff2bd6,0xffffff,0x19e6ff],sn=v=>Math.round(v/.6)*.6;
+  for(let i=0;i<90;i++){const a=R_()*6.283,r=R_()*5,cc=GC[(R_()*4)|0],s=.9+R_()*.9;fxp(sn(x+Math.cos(a)*r),sn(.3+R_()*4.2),sn(z+Math.sin(a)*r),0,0,0,.1+R_()*.6,s,s,cc,cc,0,0)}
+  for(let i=0;i<22;i++){const sg=R_()<.5?-1:1,cc=GC[(R_()*3)|0];fxp(x+(R_()-.5)*3,.4+R_()*3,z+(R_()-.5)*3,sg*(40+R_()*40),0,0,.3,.6,.2,cc,cc,0,0)}
+  shock(p,0xff2bd6,22)}
+ else if(st===4){shock(p,0xffffff,60);shock(p,col,36);
+  const f=new T.Mesh(SPG,new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.5,blending:T.AdditiveBlending,depthWrite:false}));f.position.set(x,1,z);f.userData={v:new T.Vector3(),l:1,sh:11,o:.55};S.add(f);PR.push(f);
+  for(let i=0;i<100;i++){const a=R_()*6.283,sp=22+R_()*28;fxp(x,.9,z,Math.cos(a)*sp,(R_()-.3)*6,Math.sin(a)*sp,.7+R_()*.5,2.2,.4,0xffffff,col,0,1.6)}
+  for(let i=0;i<46;i++)fxp(x+(R_()-.5)*1.4,.5,z+(R_()-.5)*1.4,(R_()-.5)*3,18+R_()*30,(R_()-.5)*3,.8+R_()*.6,1.8,.5,0xfff6d0,col,-2,.8)}}
 /* killstreak effects (your own screen): the screen edge heats up with your streak and pulses on every derez, embers fly off you from a streak of 5,
    every derez sends out a shockwave, and a ready shield shows as a bubble. All of it follows the Rider effects setting. */
 const STK_COL=[0x19e6ff,0x19e6ff,0xfff3c4,0xff7a1a,0x8c6bff],HVO=[0,.28,.36,.46,.56];let hvK=-1,emT=0,shB=null;
@@ -2313,20 +2401,21 @@ function streakFx(t){const on=run&&!paused&&P.alive&&SET.fx,sb=on&&shield;
  const st=P.streak|0;
  if(on&&st>=5&&t-emT>(st>=12?.03:st>=8?.04:.06)){emT=t;ember(P.p,P.a,stkK(st))}
  for(const c of C)if(c.kind==='remote')rstk(c,t)}
-function fxTick(ts){const t=ts/1000;fxT=t;streakFx(t);const upd=t-fxLast>.08;if(upd)fxLast=t;
- for(const c of C){if(c.aura&&c.g.visible)auraTick(c,t);if(upd&&c.sty>=2&&c.pts.length>1)trailFill(c);arcTick(c,t)}}
+function fxTick(ts){const t=ts/1000,dt=Math.min(.1,Math.max(0,t-(fxPrev||t)));fxPrev=t;fxT=t;streakFx(t);const upd=t-fxLast>.08;if(upd)fxLast=t;
+ for(const c of C){if(c.aura&&c.g.visible)auraTick(c,t);if(upd&&c.sty>=2&&c.pts.length>1)trailFill(c);arcTick(c,t);glowTick(c,t,dt)}
+ if(fxPts&&fxAct>0){fxAct-=dt;fxPts.material.uniforms.sc.value=R.domElement.height/(2*Math.tan(cam.fov*Math.PI/360));fxStep(dt);if(fxAct<=0)fxPts.visible=false}}
 /* colors: a rider color you have not unlocked yet cannot be picked */
 function setCol(c,quiet){myCol=c;sv('gr-col',c);recolor(P,c);syncProf();if(!quiet)gDirty=true;if(LIVE){const q=PRO.p[PRO.cur];if(q)q.c=c}try{if(lob.r)lob.r.presence({col:myCol}).catch(()=>{})}catch(e){}}
 function refreshSw(){if($('prg')&&$('prg').style.display==='block')prgRender()}
 /* the progress of the rider name in use: kept in that name's profile on the live site, and in this browser (plus the leaderboard doc) in Claude */
 function progBind(q){if(!q.d){q.d=1;q.x=Math.min(SEEDMAX,Math.floor((q.k|0)*SEEDK));PROG.seedAmt=q.x}else PROG.seedAmt=0;/* career derezzes from before levels existed count as XP, once */
- PROG.xp=Math.max(0,Math.min(MAXXP,q.x|0));PROG.lv=lvOf(PROG.xp);PROG.sty=q.s|0;if(!STY[PROG.sty]||PROG.lv<STY[PROG.sty][1])PROG.sty=0;PROG.hide=q.h?1:0;progAcc=0;q.x=PROG.xp;misBind(q.m);
+ PROG.xp=Math.max(0,Math.min(MAXXP,q.x|0));PROG.lv=lvOf(PROG.xp);PROG.sty=q.s|0;if(!STY[PROG.sty]||PROG.lv<STY[PROG.sty][1])PROG.sty=0;PROG.gfx=q.gf|0;PROG.bfx=q.bf|0;fxClamp();PROG.hide=q.h?1:0;progAcc=0;q.x=PROG.xp;misBind(q.m);
  setSty(P,PROG.sty);const c=+q.c;if(c&&PAL.includes(c)&&colOK(c)){if(c!==myCol)setCol(c,true)}else if(!colOK(myCol))setCol(BASEPAL[0],true);
  refreshSw();FR.snap=null;FR.code='';FR.seen=null;progUI();frBadge();if(FR.on)frSoon(300)}
 function progLocalInit(){let o=null;try{o=JSON.parse(ld('gr-xp')||'null')}catch(e){}o=o&&typeof o==='object'?o:{};
- PROG.xp=Math.max(0,Math.min(MAXXP,Math.floor(+o.x||0)));PROG.lv=lvOf(PROG.xp);PROG.sty=o.s|0;if(!STY[PROG.sty]||PROG.lv<STY[PROG.sty][1])PROG.sty=0;PROGL.d=o.d?1:0;misBind(o.m);
+ PROG.xp=Math.max(0,Math.min(MAXXP,Math.floor(+o.x||0)));PROG.lv=lvOf(PROG.xp);PROG.sty=o.s|0;if(!STY[PROG.sty]||PROG.lv<STY[PROG.sty][1])PROG.sty=0;PROG.gfx=o.g|0;PROG.bfx=o.e|0;fxClamp();PROGL.d=o.d?1:0;misBind(o.m);
  setSty(P,PROG.sty);if(!colOK(myCol))setCol(BASEPAL[0],true);refreshSw();progUI();
- const save=()=>sv('gr-xp',JSON.stringify({x:PROG.xp,s:PROG.sty,d:PROGL.d,m:misData()}));setInterval(save,5000);addEventListener('pagehide',save);addEventListener('visibilitychange',()=>{if(document.hidden)save()})}
+ const save=()=>sv('gr-xp',JSON.stringify({x:PROG.xp,s:PROG.sty,g:PROG.gfx,e:PROG.bfx,d:PROGL.d,m:misData()}));setInterval(save,5000);addEventListener('pagehide',save);addEventListener('visibilitychange',()=>{if(document.hidden)save()})}
 /* Claude version: the leaderboard document carries the XP too, and the career derezzes seed it once */
 function progDoc(v){if(LIVE)return;const dx=Math.max(0,Math.floor(+v.xp||0));
  if(!PROGL.d&&dx===0&&PROG.xp===0){PROG.xp=Math.min(SEEDMAX,Math.floor(gKills*SEEDK));PROG.seedAmt=PROG.xp}
@@ -2336,7 +2425,7 @@ function xpAdd(n,why){n=Math.round(n);if(!(n>0))return;const o=PROG.lv;PROG.xp=M
 function xpTick(dt){if(lifeT>XPV.lifeCap)return;progAcc+=dt*XPV.sec;if(progAcc>=1){const n=Math.floor(progAcc);progAcc-=n;xpAdd(n,'')}}
 function xpFlash(n,why){const e=$('lvl');if(!e)return;e.textContent='+'+n+' XP '+why;e.classList.add('g');clearTimeout(xpFT);xpFT=setTimeout(()=>{e.classList.remove('g');progUI()},1400)}
 function xpbShow(on){const e=$('xpb');if(e)e.style.display=on?'block':'none'}
-function levelUp(o,n){const un=[];for(let l=o+1;l<=n;l++){XCOL.forEach(x=>{if(x[0]===l)un.push(x[2]+' color')});STY.forEach(s=>{if(s[1]===l&&l>1)un.push(s[0]+' trail')});TIER.forEach((t,k)=>{if(t[0]===l)un.push(t[1]+' tier: '+TIERFX[k])});RANK.forEach(r=>{if(r[0]===l&&l>1)un.push('Title: '+r[1])})}
+function levelUp(o,n){const un=[];for(let l=o+1;l<=n;l++){XCOL.forEach(x=>{if(x[0]===l)un.push(x[2]+' color')});STY.forEach(s=>{if(s[1]===l&&l>1)un.push(s[0]+' trail')});GLOW.forEach(s=>{if(s[1]===l&&l>1)un.push(s[0]+' glow')});DBR.forEach(s=>{if(s[1]===l&&l>1)un.push(s[0]+' derez burst')});TIER.forEach((t,k)=>{if(t[0]===l)un.push(t[1]+' tier: '+TIERFX[k])});RANK.forEach(r=>{if(r[0]===l&&l>1)un.push('Title: '+r[1])})}
  refreshSw();if($('prg').style.display==='block')prgRender();frSoon(500);
  if(!run)return;const tn=tix(n),up=tn>tix(o),b=$('lvup');b.textContent='';
  b.append(mkEl('div','',up?TIER[tn][1].toUpperCase()+' TIER':'LEVEL '+n),mkEl('small','',(up?'Level '+n+'   -   ':'')+lvRank(n)+(un.length?'   -   Unlocked: '+un.join(', '):'')));
@@ -2382,7 +2471,7 @@ function misBody(L){misRoll();L.append(mkEl('h2','','Hourly missions'));const cd
  L.append(mkEl('p','','The same three missions for every rider, new ones every hour. Missions count while you ride, and progress is saved for each rider name. Duel round missions count in the 1v1 duel against Claude.'))}
 /* progress panel */
 function rewardMap(){const m=new Map(),add=(l,t)=>{if(!m.has(l))m.set(l,[]);m.get(l).push(t)};
- XCOL.forEach(([l,c,n])=>add(l,n+' color'));STY.slice(1).forEach(([n,l])=>add(l,n+' trail'));TIER.forEach(([l,n],k)=>add(l,n+' tier: name tag, '+TIERFX[k]));RANK.slice(1).forEach(([l,n])=>add(l,'Title: '+n));
+ XCOL.forEach(([l,c,n])=>add(l,n+' color'));STY.slice(1).forEach(([n,l])=>add(l,n+' trail'));GLOW.slice(1).forEach(([n,l])=>add(l,n+' glow'));DBR.slice(1).forEach(([n,l])=>add(l,n+' derez burst'));TIER.forEach(([l,n],k)=>add(l,n+' tier: name tag, '+TIERFX[k]));RANK.slice(1).forEach(([l,n])=>add(l,'Title: '+n));
  return[...m.entries()].sort((a,b)=>a[0]-b[0])}
 function prgShow(on,tab){if(on&&tab)PTAB=tab;$('prg').style.display=on?'block':'none';if(on)prgRender()}
 function b64e(s){return btoa(unescape(encodeURIComponent(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
@@ -2408,6 +2497,10 @@ function prgRender(){const L=$('prg');if(L.style.display!=='block')return;const 
  L.append(mkEl('h2','sub','Earn XP'),mkEl('p','','Derez a rider +'+XPV.human+', a bot +'+XPV.bot+', and a streak adds up to +'+XPV.sMax+' more. Staying alive earns about +20 a minute for the first 5 minutes of a ride. Win a round +'+XPV.round+'. Win a duel against Claude +'+XPV.duel+'.'));
  L.append(mkEl('h2','sub','Trail style'));const ts=mkEl('div','lrow');
  STY.forEach(([n,l],k)=>{const ok=PROG.lv>=l,b=btn(ok?n:n+' (Lv '+l+')',()=>{PROG.sty=k;setSty(P,k);prgRender()},'lbtn sm'+(PROG.sty===k?' go':''));b.disabled=!ok;b.setAttribute('aria-pressed',PROG.sty===k);ts.append(b)});L.append(ts);
+ L.append(mkEl('h2','sub','Bike glow'),mkEl('p','','Glows and sparks around your rider that everyone in the match can see. They unlock as you level up. Rider effects in Settings turns them off.'));
+ const gr=mkEl('div','lrow');GLOW.forEach(([n,l],k)=>{const ok=PROG.lv>=l,b=btn(ok?n:n+' (Lv '+l+')',()=>{PROG.gfx=k;prgRender()},'lbtn sm'+(PROG.gfx===k?' go':''));b.disabled=!ok;b.setAttribute('aria-pressed',PROG.gfx===k);gr.append(b)});L.append(gr,mkEl('p','nx',GLOW[PROG.gfx][2]));
+ L.append(mkEl('h2','sub','Derez burst'),mkEl('p','','How your rider blows up when you derez.'));
+ const br=mkEl('div','lrow');DBR.forEach(([n,l],k)=>{const ok=PROG.lv>=l,b=btn(ok?n:n+' (Lv '+l+')',()=>{PROG.bfx=k;prgRender();burst(P.p,myCol,tix(PROG.lv),k)},'lbtn sm'+(PROG.bfx===k?' go':''));b.disabled=!ok;b.setAttribute('aria-pressed',PROG.bfx===k);br.append(b)});L.append(br,mkEl('p','nx',DBR[PROG.bfx][2]));
  L.append(mkEl('h2','sub','Your rider color'),mkEl('p','','Other riders see this color. Starter colors are free; the rest unlock as you level up. Locked colors show the level they unlock at.'));const sw=mkEl('div','sws');
  BASEPAL.concat(XCOL.map(x=>x[1])).forEach(c=>{const x=XCOL.find(y=>y[1]===c),ok=colOK(c),b=document.createElement('button');b.type='button';b.style.background=hx(c);b.setAttribute('aria-label',(x?x[2]+' ':'Rider color ')+hx(c)+(ok?'':', unlocks at level '+x[0]));b.title=x?x[2]+(ok?'':', level '+x[0]):'Starter color';
   if(!ok){b.classList.add('lk');b.textContent=x[0]}else{b.onclick=()=>{setCol(c);prgRender()};if(c===myCol)b.classList.add('on')}sw.append(b)});L.append(sw);
@@ -2541,6 +2634,8 @@ function applyPing(){document.body.classList.toggle('nopng',!SET.png)}
 /* ===== version box ===== */
 function verText(){const b=window.GR_BUILD?String(window.GR_BUILD).slice(0,7):'';return'v'+VER+(b?' · '+b:(LIVE?'':' · Claude'))}
 const CHANGES=[
+ ['2.7.0','Glows and bursts',[
+  'New rewards as you level up: seven glows for your rider (Underglow at level 6, then Flame, Electric, Frost, Stardust, Plasma and Aurora at 76) and four derez bursts (Confetti, Shatter, Glitch and Supernova). Pick them in Progress. Everyone in the match sees your glow and burst. Rider effects in Settings turns them off.']],
  ['2.6.0','Lightning and spectating',[
   'From a streak of 5, a rider\'s wall crackles with lightning that everyone can see: two bolts at 5, three at 8, five at 12, each tier in its own colour. Bots get it too. Rider effects in Settings turns it off.',
   'After you derez, press E or tap Watch a rider to follow someone else. Friends come first. Left and right (or a tap on either side of the screen) switch rider, and boost or Respawn puts you back in the ride. The key can be changed in Settings.']],

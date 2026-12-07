@@ -90,6 +90,26 @@ console.log('arena', room);
   const pr = lr && lr.u[0][1];
   ok(pr && pr.lv === 0 && pr.ts === 0 && pr.fc === '' && pr.pg === 0, 'non-numbers become zero and a code with a letter that is never used (I) is blanked', pr);
 
+  /* bike glow and derez burst (2.7) travel with presence and are clamped like the rest */
+  await sleep(120);
+  b.msgs.length = 0;
+  a.send({ t: 'p', d: { me: [1, 2, 0, 70, 1, 0, 0], gf: 6, bf: 3 } });
+  const gp = await b.wait((m) => m.t === 'u');
+  const gq = gp && gp.u[0][1];
+  ok(gq && gq.gf === 6 && gq.bf === 3, 'glow and burst reach the other rider', gq);
+  await sleep(120);
+  b.msgs.length = 0;
+  a.send({ t: 'p', d: { me: [1, 2, 0, 70, 1, 0, 0], gf: 999, bf: -4 } });
+  const gr = await b.wait((m) => m.t === 'u');
+  const gs = gr && gr.u[0][1];
+  ok(gs && gs.gf === 15 && gs.bf === 0, 'out-of-range glow and burst are clamped', gs);
+  await sleep(120);
+  b.msgs.length = 0;
+  a.send({ t: 'p', d: { me: [1, 2, 0, 70, 1, 0, 0], gf: 'x', bf: { a: 1 } } });
+  const gt = await b.wait((m) => m.t === 'u');
+  const gu = gt && gt.u[0][1];
+  ok(gu && gu.gf === 0 && gu.bf === 0, 'non-numbers become zero', gu);
+
   /* streak and shield flag: other riders draw the streak effects from these */
   await sleep(120);
   b.msgs.length = 0;
