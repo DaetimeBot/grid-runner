@@ -73,7 +73,7 @@ export async function dlinkRoute(request, env, originOk, url) {
     let d = null; try { d = JSON.parse(text); } catch (e) {}
     if (!d || typeof d.k !== 'string' || !KEY_RE.test(d.k)) return json({ e: 'bad' }, 400);
     const id = await idOf(d.k), st = store(env), L = await links(st);
-    if (d.a === 'state') return json({ linked: !!L[id] });
+    if (d.a === 'state') return json({ linked: !!L[id], name: L[id] ? L[id].n || '' : '' });
     if (d.a === 'slayer') { /* beat Claude on Hard (reported by the game, honor system): the Claude Slayer role, made the first time */
       if (!L[id] || !env.DISCORD_BOT_TOKEN) return json({ e: 'link' });
       const g = env.DEGEN_GUILD || GUILD, api = apiBase(env), H = bot(env);
@@ -147,7 +147,8 @@ export async function interactions(request, env) {
       for (const [id, v] of Object.entries(L)) if (v.d === member && id !== c.id) delete L[id]; /* one rider per Discord member */
       const tier = tierOf(rider.lv | 0);
       const why = await setRole(env, st, member, tier);
-      L[c.id] = { d: member, t: why ? -1 : tier };
+      const dn = String(i.member?.nick || i.member?.user?.global_name || i.member?.user?.username || '').slice(0, 32);
+      L[c.id] = { d: member, t: why ? -1 : tier, n: dn };
       await st.set('dlinks', JSON.stringify(L));
       if (why) return say(`Linked to **${rider.nm}** (level ${rider.lv}), but the bot could not give the role yet (${why}). It will try again within 2 hours.`);
       return say(`Linked to **${rider.nm}**, level ${rider.lv}. You now have **${TIERS[tier][1]}**. Your role moves up by itself as you level (Copper 10, Silver 25, Gold 40, Platinum 60, Diamond 80, God 100).`);
