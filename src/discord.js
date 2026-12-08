@@ -13,6 +13,8 @@
      - a tournament opened (with its prize and join code) and its champion ("won out of N riders")  DISCORD_TOURNAMENTS
        (a scheduled one also posts its sign-up link, a reminder 10 minutes before, a start post, and its join link when the lobby opens)
      - a rider passing 5, 10, 25, 50 or 100 wins against Claude                   DISCORD_CLAUDE
+     - nightly prime time: 15 minutes before, and when it starts (src/rally.js)    DISCORD_PRIME
+     - a rider in a public arena calling others to ride (src/rally.js)             DISCORD_RIDE
 
    Names come from players, so mentions are switched off and Markdown is escaped: nobody can ping @everyone through a rider name. */
 

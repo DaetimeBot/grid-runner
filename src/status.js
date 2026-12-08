@@ -42,6 +42,31 @@ export class Status extends DurableObject {
     this.sql.exec('DELETE FROM cerr WHERE k IN (SELECT k FROM cerr ORDER BY t1 DESC LIMIT -1 OFFSET 400)');
   }
 
+  /* "Call riders on Discord" (src/rally.js): the name must be riding in that public room right now (the arena reported it in the last
+     minute), and the address, the name and everybody have to wait between calls. On success the times are written at once, so two calls
+     at the same moment cannot both pass. */
+  rideOk(room, nm, ip, t, gap, all) {
+    this.sql.exec('CREATE TABLE IF NOT EXISTS ride (k TEXT PRIMARY KEY, t INTEGER NOT NULL)');
+    const r = this.sql.exec('SELECT names, t FROM rooms WHERE room = ?', room).toArray()[0];
+    let list = []; try { list = r ? JSON.parse(r.names) : []; } catch (e) {}
+    if (!r || t - r.t > 60000 || !list.some((n) => String(n).toLowerCase() === nm.toLowerCase())) return { e: 'notin' };
+    const last = (k) => { const x = this.sql.exec('SELECT t FROM ride WHERE k = ?', k).toArray()[0]; return x ? x.t : 0; };
+    const kI = 'ip:' + ip, kN = 'nm:' + nm.toLowerCase();
+    const mine = Math.max(last(kI), last(kN));
+    if (t - mine < gap) return { e: 'wait', s: Math.ceil((gap - (t - mine)) / 1000) };
+    const any = last('all');
+    if (t - any < all) return { e: 'busy', s: Math.ceil((all - (t - any)) / 1000) };
+    for (const k of [kI, kN, 'all']) this.sql.exec('INSERT INTO ride (k, t) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET t = excluded.t', k, t);
+    this.sql.exec('DELETE FROM ride WHERE t < ?', t - 86400000);
+    return { ok: true };
+  }
+
+  /* the Discord post failed: the call does not count */
+  rideUndo(nm, ip) {
+    this.sql.exec('CREATE TABLE IF NOT EXISTS ride (k TEXT PRIMARY KEY, t INTEGER NOT NULL)');
+    for (const k of ['ip:' + ip, 'nm:' + nm.toLowerCase(), 'all']) this.sql.exec('DELETE FROM ride WHERE k = ?', k);
+  }
+
   errList() {
     return this.sql.exec('SELECT v, m, s, b, n, ph, pc, rd, t0, t1 FROM cerr WHERE t1 > ? ORDER BY n DESC, t1 DESC LIMIT 100', Date.now() - 14 * 86400000).toArray();
   }

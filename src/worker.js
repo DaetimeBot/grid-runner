@@ -7,6 +7,7 @@ import { chalRoute } from './chal.js';
 import { tschedRoute, tschedTick } from './tsched.js';
 import { brainRoute } from './brain.js';
 import { errRoute } from './errs.js';
+import { rideRoute, primeTick } from './rally.js';
 import { DurableObject } from 'cloudflare:workers';
 import { isBad, mask } from './filter.js';
 import { boardRoute, Board } from './board.js';
@@ -61,6 +62,7 @@ export default {
     if (url.pathname === '/dlink/setup' && request.method === 'GET') return setupNow(env);
     if (url.pathname === '/discord/interactions' && request.method === 'POST') return interactions(request, env);
     if (url.pathname === '/fr') return hubRoute(request, url, env, originOk, ctx);
+    if (url.pathname === '/ride') { const o = request.headers.get('Origin'); if (o && !originOk(o, url, env)) return new Response('Forbidden', { status: 403 }); return rideRoute(request, env); }
     if (url.pathname === '/err') { const o = request.headers.get('Origin'); if (o && !originOk(o, url, env)) return new Response('Forbidden', { status: 403 }); return errRoute(request, env, url); }
     if (url.pathname !== '/ws') return new Response('Not found', { status: 404 });
     if (request.headers.get('Upgrade') !== 'websocket') return new Response('Expected a WebSocket', { status: 426 });
@@ -78,7 +80,7 @@ export default {
 
   /* scheduled jobs; the schedules are in wrangler.jsonc (triggers, crons): the weekly Discord post, and Live Degen every 2 hours */
   async scheduled(event, env, ctx) {
-    if (event.cron === MINUTE_CRON) { ctx.waitUntil(tschedTick(env)); ctx.waitUntil(casinoInfo(env)); }
+    if (event.cron === MINUTE_CRON) { ctx.waitUntil(tschedTick(env)); ctx.waitUntil(casinoInfo(env)); ctx.waitUntil(primeTick(env)); }
     else if (event.cron === DEGEN_CRON) { ctx.waitUntil(degenTick(env)); ctx.waitUntil(linkTick(env)); }
     else if (on(env, 'DISCORD_WEEKLY')) ctx.waitUntil(weeklyPost(env));
   },
@@ -474,7 +476,7 @@ export class Arena extends DurableObject {
   }
 
   reportStatus(room, except) {
-    if (!room || !this.env.STATUS || (!on(this.env, 'DISCORD_STATUS') && !this.env.DISCORD_BOT_TOKEN)) return;
+    if (!room || !this.env.STATUS || (!on(this.env, 'DISCORD_STATUS') && !on(this.env, 'DISCORD_RIDE') && !this.env.DISCORD_BOT_TOKEN)) return;
     const list = [];
     for (const w of this.sockets()) {
       if (w === except) continue;

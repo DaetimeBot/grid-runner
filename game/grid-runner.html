@@ -411,7 +411,7 @@ body{--kft:138px}
 #ov #mutm{position:static;width:44px;height:44px;margin-left:auto;flex:none;border-radius:50%}
 #ov #ver{position:static;z-index:auto;align-self:flex-start;margin:0;flex:none}#ov #inst{margin:0;align-self:flex-start}
 #ov #dxp{align-self:stretch;flex:none;flex-direction:row;flex-wrap:wrap;justify-content:flex-start;align-items:center;gap:4px 14px;max-width:none;padding:12px 20px;border:1px solid #ffd23f;border-radius:12px;background:rgba(255,210,63,.08);box-shadow:0 0 22px rgba(255,210,63,.18);animation:none}
-#ov #dxp b{font:800 14px/1 Orbitron,sans-serif;letter-spacing:.12em}#ov #dxp small{font-size:14px;text-align:left;font-weight:500;line-height:1.35}
+#ov #dxp b{font:800 14px/1 Orbitron,sans-serif;letter-spacing:.12em}#ov #prm:not([hidden]){align-self:stretch;flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;padding:10px 18px;border:1px solid #c49bff;border-radius:12px;background:rgba(196,155,255,.07)}#ov #prm b{font:800 13px/1 Orbitron,sans-serif;letter-spacing:.12em;color:#c49bff}#ov #prm small{font-size:13px;line-height:1.35;color:#dff6fc}#ov #prm.on{border-color:#ff6bd6;background:rgba(255,107,214,.1);box-shadow:0 0 22px rgba(255,107,214,.25)}#ov #prm.on b{color:#ff6bd6}.pzrn{margin:6px 0 0;font-size:11px;line-height:1.35;color:#9fd6e6}#ov #dxp small{font-size:14px;text-align:left;font-weight:500;line-height:1.35}
 #intro,#mhd{display:none}
 #mhd{margin:0;font:700 14px/1 Orbitron,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#8fc2d3}
 #mtiles{flex:1 0 auto;max-height:560px;display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));grid-auto-rows:1fr;gap:20px}
@@ -578,7 +578,7 @@ body{--kft:138px}
 <button id="ver" type="button" aria-label="Game version and what is new"></button>
 </aside>
 <main id="mmain">
-<div id="dxp" role="status"><b>DOUBLE XP WEEK</b><small>All early beta testers earn 2x XP on everything. <i id="dxpt"></i></small></div><div id="dlk" role="status" hidden></div><div id="nwr" role="status" hidden></div><div id="tsa" role="status" hidden></div>
+<div id="dxp" role="status"><b>DOUBLE XP WEEK</b><small>All early beta testers earn 2x XP on everything. <i id="dxpt"></i></small></div><div id="prm" role="status" hidden></div><div id="dlk" role="status" hidden></div><div id="nwr" role="status" hidden></div><div id="tsa" role="status" hidden></div>
 <p id="intro">Ride the open grid and trap rivals behind your solid light wall. First to 30 derezzes wins the round, and walls and towers end your run too. Ride close beside a rival's wall to slipstream for a speed boost. Anyone who opens this page joins your arena, on PC or phone. Want a quieter fight? Duel Claude one on one, or start a private match with friends.</p>
 <h2 id="mhd">Choose how to ride</h2>
 <div id="mtiles">
@@ -998,7 +998,7 @@ let room=null,myPeer=null,isHost=true,lastSend=0,lastPs=[],duel=false;
 /* who is on the grid: join banners, and which AI riders are in play (a 4-bit mask the host controls) */
 let hostId=null,aiM=15,aiSeen=false,annGrace=0,pzKey='';const annT=new Map();
 /* ===== levels, XP and rewards (cosmetic only): the tables and state the rest of the game reads ===== */
-const VER='2.36.0',MAXLV=100,MAXXP=2e6;
+const VER='2.37.0',MAXLV=100,MAXXP=2e6;
 function NEEDXP(l){return 120+30*l}/* XP from level l to level l+1 */
 function lvInfo(xp){let l=1,x=Math.max(0,Math.floor(xp));while(l<MAXLV&&x>=NEEDXP(l)){x-=NEEDXP(l);l++}return{lv:l,into:l>=MAXLV?0:x,need:l>=MAXLV?0:NEEDXP(l)}}
 function lvOf(xp){return lvInfo(xp).lv}
@@ -1876,11 +1876,27 @@ function progDoc(v){if(LIVE)return;const dx=Math.max(0,Math.floor(+v.xp||0));
  PROGL.d=1;if(dx>PROG.xp)PROG.xp=Math.min(MAXXP,dx);PROG.lv=lvOf(PROG.xp);refreshSw();progUI();gDirty=true}
 /* XP: derezzes, surviving and wins */
 function xpAdd(n,why){if(why==='derez'){chAdd('kill',1);chAdd('human',1)}else if(why==='bot')chAdd('kill',1);else if(why==='round win')chAdd('round',1);else if(why==='duel win')chAdd('duel',1);
- n=Math.round(n*(dxpOn()?2:1));if(!(n>0))return;const o=PROG.lv;PROG.xp=Math.min(MAXXP,PROG.xp+n);PROG.lv=lvOf(PROG.xp);if(!LIVE)gDirty=true;if(why)xpFlash(n,why);progUI();if(PROG.lv>o)levelUp(o,PROG.lv)}
+ n=Math.round(n*xpMul());if(!(n>0))return;const o=PROG.lv;PROG.xp=Math.min(MAXXP,PROG.xp+n);PROG.lv=lvOf(PROG.xp);if(!LIVE)gDirty=true;if(why)xpFlash(n,why);progUI();if(PROG.lv>o)levelUp(o,PROG.lv)}
 /* double XP week (2.14.1): every XP gain is doubled until DXP_END (the end of December 21 in Alaska), and the main menu says so */
 const DXP_END=Date.UTC(2026,11,22,9,0,0),dxpOn=()=>Date.now()<DXP_END&&!window.GR_NODXP;
+/* ===== Nightly prime time (2.37): every day 02:00 to 03:00 UTC (5 PM Alaska, 6 PM Pacific, 9 PM Eastern) all XP is doubled on the live site,
+   and Discord is told 15 minutes before and when it starts, so riders come online together. src/rally.js has the same hours (test/rally.mjs
+   checks they agree). It adds to Double XP week: 3x while both are on. ===== */
+const PRIME_H=2,PRIME_MIN=60;
+function primeWin(t){t=t||Date.now();let s=Math.floor(t/864e5)*864e5+PRIME_H*36e5;if(t>=s+PRIME_MIN*6e4)s+=864e5;return{s,e:s+PRIME_MIN*6e4}}
+const primeOn=()=>LIVE&&!window.GR_NOPRIME&&Date.now()>=primeWin().s;
+/* every XP gain is multiplied by this: 1, 2 with Double XP week or prime time, 3 with both */
+const xpMul=()=>1+(dxpOn()?1:0)+(primeOn()?1:0);
 function dxpUi(){const e=$('dxp');if(!e)return;if(!dxpOn()){e.remove();const o=$('ov');if(o)o.classList.remove('dx');return}const ms=DXP_END-Date.now(),d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5),m=Math.floor(ms%36e5/6e4);$('dxpt').textContent='Ends in '+(d?d+(d===1?' day ':' days '):'')+(d||h?h+' h ':'')+m+' min'}
 setTimeout(dxpUi,0);setInterval(dxpUi,30000);
+let prmWas=null;
+function prmUi(){const e=$('prm');if(!e)return;if(!LIVE){e.hidden=true;return}const t=Date.now(),w=primeWin(t),on=t>=w.s;
+ const left=ms=>{const h=Math.floor(ms/36e5),m=Math.max(1,Math.ceil(ms%36e5/6e4));return(h?h+' h ':'')+m+' min'};
+ const at=new Date(w.s).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+ e.textContent='';e.className=on?'on':'';e.hidden=false;
+ e.append(mkEl('b','',on?'PRIME TIME':'NIGHTLY PRIME TIME'),mkEl('small','',on?'Double XP for everyone'+(dxpOn()?' (3x with Double XP week)':'')+'. Ends in '+left(w.e-t)+'.':'Every day at '+at+' your time: Double XP for an hour, when everyone rides together.'+(w.s-t<3*36e5?' Starts in '+left(w.s-t)+'.':'')));
+ if(prmWas===false&&on&&run)banner('Prime time! Double XP for the next hour.',5000);prmWas=on}
+setTimeout(prmUi,0);setInterval(prmUi,20000);
 function xpTick(dt){if(lifeT>XPV.lifeCap)return;progAcc+=dt*XPV.sec;if(progAcc>=1){const n=Math.floor(progAcc);progAcc-=n;xpAdd(n,'')}}
 /* ===== rivals (2.30): your head-to-head record against every real rider you meet, saved per rider name on this device and keyed by
    their friend code (or their name when they have none). A win is counted when a rider's game says you derezzed them, a loss when you
@@ -1909,7 +1925,7 @@ function rvList(e){const R=rvMine(),L=Object.values(R).filter(r=>r.w+r.l>0).sort
   const t=mkEl('span','rvs'+(r.w>r.l?' up':r.w<r.l?' dn':''),rvTxt(r));t.title='You derezzed '+(r.n||'them')+' '+r.w+(r.w===1?' time':' times')+', they derezzed you '+r.l;l.append(w,t);
   if(FR.on&&r.fc&&!frKnown(r.fc)&&r.fc!==FR.code)l.append(btn('Add friend',async()=>{say(await frAdd(r.fc));frList()},'lbtn sm'));
   d.append(l);e.append(d)})}
-function xpFlash(n,why){const e=$('lvl');if(!e)return;e.textContent='+'+n+' XP'+(dxpOn()?' (2x) ':' ')+why;e.classList.add('g');clearTimeout(xpFT);xpFT=setTimeout(()=>{e.classList.remove('g');progUI()},1400)}
+function xpFlash(n,why){const e=$('lvl');if(!e)return;e.textContent='+'+n+' XP'+(xpMul()>1?' ('+xpMul()+'x) ':' ')+why;e.classList.add('g');clearTimeout(xpFT);xpFT=setTimeout(()=>{e.classList.remove('g');progUI()},1400)}
 function xpbShow(on){const e=$('xpb');if(e)e.style.display=on?'block':'none'}
 function levelUp(o,n){const un=[];for(let l=o+1;l<=n;l++){XCOL.forEach(x=>{if(x[0]===l)un.push(x[2]+' color')});STY.forEach(s=>{if(s[1]===l&&l>1)un.push(s[0]+' trail')});GLOW.forEach(s=>{if(s[1]===l&&l>1)un.push(s[0]+' glow')});DBR.forEach(s=>{if(s[1]===l&&l>1)un.push(s[0]+' derez burst')});TIER.forEach((t,k)=>{if(t[0]===l)un.push(t[1]+' tier: '+TIERFX[k])});RANK.forEach(r=>{if(r[0]===l&&l>1)un.push('Title: '+r[1])})}
  nwAdd(un);refreshSw();if($('prg').style.display==='block')prgRender();frSoon(500);
@@ -1933,7 +1949,7 @@ function sesEnd(){if(run||!SES)return;try{if(CHL.srv)chList().filter(chDone).for
  rwdShow(R);if(claim.length)rwdClaim(claim)}
 function rwdShow(R){const L=$('rwd');if(!L)return;L.style.display=R?'block':'none';if(!R)return;L.textContent='';
  L.append(mkEl('h2','','Rewards earned'));
- const coins=R.claim.reduce((a,c)=>a+c.r,0),x=mkEl('div','rwx',R.xp?'+'+R.xp.toLocaleString()+' XP':'+'+coins.toLocaleString()+' coins');if(dxpOn()&&R.xp)x.append(mkEl('small','','Double XP'));else if(!R.xp)x.append(mkEl('small','','casino coins'));L.append(x);
+ const coins=R.claim.reduce((a,c)=>a+c.r,0),x=mkEl('div','rwx',R.xp?'+'+R.xp.toLocaleString()+' XP':'+'+coins.toLocaleString()+' coins');if(xpMul()>1&&R.xp)x.append(mkEl('small','',xpMul()===2?'Double XP':xpMul()+'x XP'));else if(!R.xp)x.append(mkEl('small','','casino coins'));L.append(x);
  if(R.k)L.append(mkEl('p','rws',R.k+(R.k===1?' derez':' derezzes')+' this ride'));
  if(R.lv>R.lv0)L.append(mkEl('div','rwlv','Level up! '+R.lv0+'  >  '+R.lv+'   '+lvRank(R.lv)));
  const i=lvInfo(PROG.xp),bar=mkEl('div','xpbar'),f=mkEl('i');f.style.width=(i.need?i.into/i.need*100:100)+'%';bar.append(f);L.append(bar);
@@ -2276,14 +2292,14 @@ function chMine(){const k=exKey(),p=chPer();let q=CHS[k];if(!q||typeof q!=='obje
 /* 2.32: every finished challenge also gives XP, for every rider (no Discord needed). q.xp lists the ones already paid this day and week. */
 const CHXP={d:150,w:600};
 function chXpOf(c){return c.id[0]==='d'?CHXP.d:CHXP.w}
-function chPay(c){try{if(!LIVE)return 0;const q=chMine();if(q.xp.includes(c.id))return 0;q.xp.push(c.id);if(c.id[0]==='d')stkHit();CHL.dirty=true;xpAdd(chXpOf(c),'challenge');if(SES)SES.ch.push({txt:c.txt,xp:Math.round(chXpOf(c)*(dxpOn()?2:1))});return 1}catch(e){return 0}}
+function chPay(c){try{if(!LIVE)return 0;const q=chMine();if(q.xp.includes(c.id))return 0;q.xp.push(c.id);if(c.id[0]==='d')stkHit();CHL.dirty=true;xpAdd(chXpOf(c),'challenge');if(SES)SES.ch.push({txt:c.txt,xp:Math.round(chXpOf(c)*xpMul())});return 1}catch(e){return 0}}
 function chVal(ch){const q=chMine(),m=ch.id[0]==='d'?q.dc:q.wc;return+m[ch.t]||0}
 function chDone(ch){return chVal(ch)>=ch.n}
 function chList(){const s=CHL.srv;return s?[...s.daily,...s.weekly]:[]}
 function chReady(){const s=CHL.srv;if(!s||!s.linked||!s.on)return 0;return chList().filter(c=>chDone(c)&&!s.claimed.includes(c.id)).length}
 function chAdd(t,v,max){if(!LIVE)return;try{const q=chMine(),before=chList().filter(c=>c.t===t&&!chDone(c));
  for(const m of[q.dc,q.wc])m[t]=max?Math.max(+m[t]||0,v):(+m[t]||0)+v;CHL.dirty=true;
- for(const c of before)if(chDone(c)){const x=chPay(c)?Math.round(chXpOf(c)*(dxpOn()?2:1)):0;banner('Challenge done: '+c.txt+'  -  '+(x?'+'+x+' XP':'')+(CHL.srv&&CHL.srv.on?(x?', and ':'')+(CHL.srv.linked?'claim +'+c.r+' casino coins in Progress, Challenges':'link Discord in Progress to claim +'+c.r+' casino coins'):''),4200);try{SND.play('perk')}catch(e){}dlBanner()}}catch(e){}}
+ for(const c of before)if(chDone(c)){const x=chPay(c)?Math.round(chXpOf(c)*xpMul()):0;banner('Challenge done: '+c.txt+'  -  '+(x?'+'+x+' XP':'')+(CHL.srv&&CHL.srv.on?(x?', and ':'')+(CHL.srv.linked?'claim +'+c.r+' casino coins in Progress, Challenges':'link Discord in Progress to claim +'+c.r+' casino coins'):''),4200);try{SND.play('perk')}catch(e){}dlBanner()}}catch(e){}}
 setInterval(()=>{if(CHL.dirty){CHL.dirty=false;sv('gr-ch',JSON.stringify(CHS))}},4000);addEventListener('pagehide',()=>{if(CHL.dirty)sv('gr-ch',JSON.stringify(CHS))});
 async function chCall(o){const q=PRO.p[PRO.cur];if(!q||!q.key)return{e:'nokey'};try{const r=await fetch('/chal',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...o,k:q.key})});return await r.json()}catch(e){return{e:'down'}}}
 async function chLoad(){if(!LIVE||CHL.busy||!PRO.p[PRO.cur])return;CHL.busy=true;const j=await chCall({a:'list'});CHL.busy=false;if(j&&Array.isArray(j.daily)){CHL.srv=j;DL.linked=!!j.linked;dlBadge();if(j.linked)exGrant('discord');chList().filter(chDone).forEach(chPay)}dlBanner();if($('prg').style.display==='block')prgRender()}
@@ -2483,6 +2499,9 @@ function applyPing(){document.body.classList.toggle('nopng',!SET.png)}
 /* ===== version box ===== */
 function verText(){const b=window.GR_BUILD?String(window.GR_BUILD).slice(0,7):'';return'v'+VER+(b?' · '+b:(LIVE?'':' · Claude'))}
 const CHANGES=[
+ ['2.37.0','Nightly prime time',[
+  'Every day at 5 PM Alaska time (6 PM Pacific, 9 PM Eastern) it is prime time: Double XP for everyone for an hour. The main menu shows when it starts in your own time, and Discord gets a heads-up 15 minutes before.',
+  'Riding alone in the arena? Open the menu and press Call riders on Discord to let everyone know you are on and want company (once an hour).']],
  ['2.36.0','Crash reports',[
   'Behind the scenes: if the game hits an error on your device, it now quietly tells us (just the error and your device type, never your name), so we can fix problems on phones and browsers we have not tested.']],
  ['2.35.0','Profile badges',[
@@ -3391,7 +3410,7 @@ function pzShow(){const p=$('pz');p.textContent='';const c=mkEl('div','pzc'),liv
  const h=mkEl('h2','',live?'Menu':'Paused');h.id='pzh';
  const note=live?'The game keeps running while this menu is open, and other riders are still riding.':(duel?'The duel is frozen until you resume.':(pzMode==='away'?'Other riders keep riding. You sit out until you resume, then respawn with your streak reset.':'The game is frozen until you resume.'));
  c.append(h,mkEl('p','',note),btn(live?'Back to game':'Resume',closeMenu,'lbtn go pzbt'),btn('Progress',()=>prgShow(true),'lbtn pzbt'),...(FR.on?[btn('Friends'+frCnt(),()=>frShow(true),'lbtn pzbt frb')]:[]),btn('Settings',()=>showSet(true),'lbtn pzbt'),...(rootRoom&&!lob.started?[btn('Tournament',()=>{closeMenu();tqOpen()},'lbtn pzbt')]:[]),btn('Leave to main menu',toMenu,'lbtn pzbt pzlv'));
- pzAI(c);if(LIVE)pzMutes(c);
+ pzAI(c);if(LIVE)pzMutes(c);pzRide(c);
  p.append(c);p.style.display='flex';const t=live?'Close menu':'Resume';$('pzb').setAttribute('aria-label',t);$('pzb').title=t+' (Esc)';
  try{c.querySelector('.go').focus({preventScroll:true})}catch(e){}}
 function pzMutes(c){const seen=new Set(),rs=[];for(const r of remotes.values()){const id=r.by||r.peer;if(!id||seen.has(id))continue;seen.add(id);rs.push([id,r])}
@@ -3424,6 +3443,19 @@ function aiAnn(o,m,cp){if(!run||duel)return;const ad=[],rm=[];
 function aiCtl(){if(!run||duel)return false;if(paused)return !remotes.size;return lob.started&&lob.r&&room===lob.r?lobHost()===myPeer:isHost}
 function toggleAI(i){if(!aiCtl())return;const o=aiM;applyAI(aiM^(1<<i));aiAnn(o,aiM,null)}
 const pzAIKey=()=>(aiCtl()?1:0)+':'+aiM;
+/* 2.37: "Call riders on Discord": posts in the Grid Runner Discord that this rider is in this public arena and wants company (src/rally.js).
+   Once an hour per rider; the server also checks the rider really is in that arena. */
+const rideMins=sec=>{const m=Math.max(1,Math.ceil(sec/60));return m+(m===1?' minute':' minutes')};
+function pzRide(c){if(!LIVE||duel)return;const rm=curRoom();if(!/^main-/.test(rm))return;
+ const w=mkEl('div','pzm');w.id='pzride';const last=+(ld('gr-ride')||0),wait=36e5-(Date.now()-last);
+ const n=mkEl('p','pzrn',wait>0?'You called riders recently. You can call again in '+rideMins(wait/1000)+'.':'Posts in the Grid Runner Discord that you are riding here and want company.'+(primeOn()?' It is prime time, so the post says Double XP is on.':''));
+ const b=btn('Call riders on Discord',async()=>{b.disabled=true;b.textContent='Posting...';let j=null;
+  try{const r=await fetch('/ride',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({nm:myName||'Rider',room:curRoom()})});j=await r.json()}catch(e){}
+  if(j&&j.ok){sv('gr-ride',String(Date.now()));b.textContent='Posted in Discord';n.textContent='Done. Riders on Discord can see you are here.';return}
+  b.disabled=false;b.textContent='Call riders on Discord';
+  if(j&&j.e==='wait')sv('gr-ride',String(Date.now()-36e5+j.s*1000));
+  n.textContent=j&&j.e==='wait'?'You can call again in '+rideMins(j.s)+'.':j&&j.e==='busy'?'Someone else called riders a moment ago. Try again in '+rideMins(j.s)+'.':j&&j.e==='notin'?'Ride for a few seconds first, then call.':j&&j.e==='off'?'Discord posts are switched off right now.':'Could not reach Discord. Try again in a minute.'},'lbtn sm go');
+ if(wait>0)b.disabled=true;w.append(mkEl('h3','','Want company?'),b,n);c.append(w)}
 function pzAI(c){if(duel)return;const w=mkEl('div','pzm');w.id='pzai';c.append(w);pzAIFill(w)}
 function pzAIFill(w){w=w||$('pzai');if(!w)return;pzKey=pzAIKey();w.textContent='';const ctl=aiCtl();
  w.append(mkEl('h3','',ctl?'AI riders (you are the host)':'AI riders'));

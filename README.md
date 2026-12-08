@@ -511,6 +511,13 @@ A rider's own bike is still simulated on their own screen, and kills are still d
 - **Before every push:** `npm run check` builds the game, bundles the Worker without uploading, starts a throwaway dev server on port 8780, opens the game in two browser tabs (both ride in the same arena; the menu, Progress, Friends, Settings and the leaderboard open; back to the main menu), fails on any error in the page, and runs the relay and lag compensation tests. About a minute; `npm run check -- --full` adds the Claude duel, items and minimap tests. It needs Playwright once: `npm i --no-save playwright && npx playwright install chromium` (kept out of `package.json` so Cloudflare's build does not change).
 - Test: `test/crash-report.cjs` (header has the dev-server line).
 
+## Nightly prime time and Call riders (version 2.37)
+
+- **Prime time:** every day from 02:00 to 03:00 UTC (5 PM Alaska, 6 PM Pacific, 9 PM Eastern) all XP is doubled on the live site, so riders have a reason to come online at the same time. It adds to Double XP week (3x while both are on). The main menu shows a **Nightly prime time** box with the start time in the rider's own clock (and "starts in ..." in the last 3 hours); during it the box glows and counts down, and a rider who is mid-ride when it starts gets a banner. Code: `PRIME_H`, `PRIME_MIN`, `primeWin`, `primeOn`, `xpMul` (every XP gain goes through it), `prmUi`.
+- **Discord:** the minute cron (`primeTick` in `src/rally.js`) posts 15 minutes before ("Prime time starts in 15 minutes", with a Discord time that shows in each reader's own clock) and when it starts. Each goes out once per night (the Status object remembers). Off with the text variable `DISCORD_PRIME = 0`. To move prime time, change `PRIME_H` / `PRIME_MIN` in both `src/rally.js` and the game (the test checks they agree).
+- **Call riders on Discord:** in the menu while riding a public arena, a **Want company?** box with a button that posts "**Name** is riding in arena 2 right now and wants company! Jump in: link" (with "It's prime time" added during prime time). `POST /ride { nm, room }`; the server only posts for a name that the arena reported as riding in that room in the last minute, once an hour per address and per name, at most once every 10 minutes for everybody, and the name goes through the name filter. Off with `DISCORD_RIDE = 0`.
+- Test: `test/rally.cjs` (prints the clock shift its dev server needs: `node test/rally.cjs --shift`; header has the full line).
+
 ## Testing
 
 Run the site on your computer:
