@@ -1,6 +1,7 @@
 # The game, in order. scripts/assemble.mjs joins these files into game/grid-runner.html (npm run build does it).
 # They are plain text joined end to end: all the js files are one <script>, so a name defined in one file is seen by all the others.
 # To add a file, put it in the list where its code has to run. One line per file; text after # is ignored.
+# What the short names (P, FR, TN, EXS...) mean: see NAMES.md in this folder.
 
 page-top.html                 # doctype, head, meta tags, and the opening <style>
 css/base.css                  # styles: game screen, HUD, panels, leaderboard, lobby, settings

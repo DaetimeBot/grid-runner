@@ -87,6 +87,7 @@ The game used to be one 3,600-line file. It is now about 30 smaller files in `ga
 - `page-top.html`, `page-body.html`, `page-end.html`: the page around the code (head, menus and panels markup, closing tags).
 - `css/base.css`, `css/menus.css`: the styles.
 - `js/01-setup.js` … `js/28-main-loop.js`: the code, in the order it runs. `parts.txt` says what each file holds. The version (`VER`) is in `js/05-reward-tables.js`, the patch notes (`CHANGES`) in `js/19-version-changes.js`.
+- `NAMES.md`: what the short names in the code mean (`P` is your cycle, `FR` the friends state, `TN` the tournament, and so on).
 - All the js files are still one script on the page, so something defined in one file can be used from any other.
 - `node scripts/assemble.mjs --check` says whether `game/grid-runner.html` is up to date with `game/src/`.
 
