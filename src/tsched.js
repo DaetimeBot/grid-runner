@@ -10,7 +10,7 @@
    leaderboard and challenges (src/board.js idOf), so only the host can cancel and nobody can sign up as someone else.
 
    POST /tsched { a: 'list', k? }                         -> { now, list: [...] }
-   POST /tsched { a: 'make', k, n, t, at, mx }            -> { ok, id }   (n: rider name, t: title, at: start in ms, mx: 2..8 riders)
+   POST /tsched { a: 'make', k, n, t, at, mx }            -> { ok, id }   (n: rider name, t: title, at: start in ms, mx: 2..64 riders, 0 or left out = no limit)
    POST /tsched { a: 'join' | 'leave' | 'cancel' | 'open', k, n, id }
    When the Discord webhook is set, a new tournament is announced there with its start time and a sign-up link (site/?s=ID), again about
    10 minutes before, once more when it starts if the lobby is still closed, and when the host opens the lobby, with a join link
@@ -26,6 +26,7 @@ const MIN_AHEAD = 4 * 60000, MAX_AHEAD = 14 * 86400000;
 const REMIND = 11 * 60000;          /* the reminder goes out when the start is less than this far away */
 const envMs = (v, d) => { const n = parseInt(v, 10); return Number.isFinite(n) && n > 0 ? n : d; }; /* TS_AHEAD_MS and TS_REMIND_MS are for the tests, which cannot wait minutes */
 const MAX_ALL = 24, MAX_HOST = 4;
+const TS_CAP = 64; /* sign-ups per tournament, even with no limit set: the same as a private match's room (PRIVATE_CAP in worker.js) */
 const TAKE_MS = 3 * 60000;          /* after this long past the start, a signed-up rider can host it instead */
 const OPEN_EARLY = 15 * 60000;      /* the host can open the lobby this early */
 const LATE_MS = 60 * 60000;         /* a tournament nobody opened is dropped an hour after its start */
@@ -48,7 +49,7 @@ async function remindDue(env, st, L, t, site) {
     if (x.op) continue;
     if (!x.rm && x.at > t && x.at - t < win) {
       x.rm = 1;
-      posts.push(`⏰ **${esc(x.t)}** starts <t:${unix(x.at)}:R> with **${x.su.length}** signed up (${x.mx} max). Sign up:${link(site, 's', x.id) || ' from the main menu'}`);
+      posts.push(`⏰ **${esc(x.t)}** starts <t:${unix(x.at)}:R> with **${x.su.length}** signed up${x.mx ? ` (${x.mx} max)` : ''}. Sign up:${link(site, 's', x.id) || ' from the main menu'}`);
     }
     if (!x.sn && t >= x.at && t - x.at < 20 * 60000) {
       x.sn = 1; x.rm = 1;
@@ -119,11 +120,12 @@ export async function tschedRoute(request, env, originOk, url, ctx) {
       if (L.length >= MAX_ALL) return json({ e: 'full' }, 409);
       if (L.filter((x) => x.h === me && !x.op).length >= MAX_HOST) return json({ e: 'many' }, 409);
       const title = cleanPrize(d.t) || `${nm}'s tournament`;
-      const mx = Math.max(2, Math.min(8, Number(d.mx) | 0 || 8));
+      /* most riders: 0 = no limit (the default since 2.38), else 2 to TS_CAP */
+      const mx = (Number(d.mx) | 0) > 0 ? Math.max(2, Math.min(TS_CAP, Number(d.mx) | 0)) : 0;
       const x = { id: code(L), t: title, at, h: me, hn: nm, mx, su: [[me, nm]], op: 0, c: t, rm: at - t < envMs(env.TS_REMIND_MS, REMIND) ? 1 : 0 };
       L.push(x); await save();
       if (on(env, 'DISCORD_TOURNAMENTS')) {
-        const p = post(env, `📅 **${esc(nm)}** scheduled a tournament: **${esc(title)}**, <t:${unix(at)}:F> (<t:${unix(at)}:R>), up to ${mx} riders. Sign up:${link(site, 's', x.id) || ' from the main menu'}`, { site });
+        const p = post(env, `📅 **${esc(nm)}** scheduled a tournament: **${esc(title)}**, <t:${unix(at)}:F> (<t:${unix(at)}:R>), ${mx ? `up to ${mx} riders` : 'open to everyone'}. Sign up:${link(site, 's', x.id) || ' from the main menu'}`, { site });
         if (ctx) ctx.waitUntil(p); else await p;
       }
       return json({ ok: 1, id: x.id });
@@ -137,7 +139,7 @@ export async function tschedRoute(request, env, originOk, url, ctx) {
 
     if (d.a === 'join') {
       if (i >= 0) { x.su[i][1] = nm; await save(); return json({ ok: 1 }); }
-      if (x.su.length >= x.mx) return json({ e: 'full' }, 409);
+      if (x.su.length >= (x.mx || TS_CAP)) return json({ e: 'full' }, 409);
       if (x.op && t > x.op + 30 * 60000) return json({ e: 'late' }, 409);
       x.su.push([me, nm]); await save();
       return json({ ok: 1 });

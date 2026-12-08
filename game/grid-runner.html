@@ -584,7 +584,7 @@ body{--kft:138px}
 <div id="mtiles">
 <section id="tgo" class="mtile mgo"><div class="mimg"><svg aria-hidden="true" viewBox="0 0 220 120"><path d="M12 108V64h80V18h116" fill="none" stroke="#19e6ff" stroke-width="4" stroke-linejoin="round"/><path d="M208 108h-60V70h50V40" fill="none" stroke="#ff7a18" stroke-width="4" stroke-linejoin="round"/><circle cx="208" cy="18" r="6" fill="#19e6ff"/><circle cx="198" cy="40" r="6" fill="#ff7a18"/></svg></div><div class="mbody"><span class="mk">Public arena</span><h3>Start riding</h3><p>Jump into the live arena with riders on PC and phone. First to 30 derezzes wins the round.</p><span id="mnow"></span><div id="alive" hidden></div><button id="go" type="button">Play</button></div></section>
 <section id="tdu" class="mtile mdu"><div class="mimg"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4l9 9M13 13l-3 3M5 19l5-5M20 4l-9 9M11 13l3 3M19 19l-5-5"/></svg></div><div class="mbody"><span class="mk">One on one</span><h3>1v1 duel vs Claude</h3><p>Claude learns how humans ride and studies your moves as you play. Beat it on Hard for the Claude Slayer reward.</p><button id="duel" type="button">Duel</button></div></section>
-<section id="tnt" class="mtile mtn" style="display:none"><div class="mimg"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h5v4H4zM4 15h5v4H4zM15 10h5v4h-5z"/><path d="M9 7h3v10H9M12 12h3"/></svg></div><div class="mbody"><span class="mk">Private, with friends</span><h3>Tournament</h3><p>Brackets for 2 to 8 riders. Host one now or schedule it for later, and sign up for upcoming ones.</p><span class="msub">Brackets with friends and a prize pool</span><small id="tsn" hidden></small><button id="tnm" type="button" style="display:none">Host or sign up</button></div></section>
+<section id="tnt" class="mtile mtn" style="display:none"><div class="mimg"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h5v4H4zM4 15h5v4H4zM15 10h5v4h-5z"/><path d="M9 7h3v10H9M12 12h3"/></svg></div><div class="mbody"><span class="mk">Private, with friends</span><h3>Tournament</h3><p>Brackets for 2 riders or more, no limit. Host one now or schedule it for later, and sign up for upcoming ones.</p><span class="msub">Brackets with friends and a prize pool</span><small id="tsn" hidden></small><button id="tnm" type="button" style="display:none">Host or sign up</button></div></section>
 </div>
 <div id="how"></div>
 </main>
@@ -998,7 +998,7 @@ let room=null,myPeer=null,isHost=true,lastSend=0,lastPs=[],duel=false;
 /* who is on the grid: join banners, and which AI riders are in play (a 4-bit mask the host controls) */
 let hostId=null,aiM=15,aiSeen=false,annGrace=0,pzKey='';const annT=new Map();
 /* ===== levels, XP and rewards (cosmetic only): the tables and state the rest of the game reads ===== */
-const VER='2.37.0',MAXLV=100,MAXXP=2e6;
+const VER='2.38.0',MAXLV=100,MAXXP=2e6;
 function NEEDXP(l){return 120+30*l}/* XP from level l to level l+1 */
 function lvInfo(xp){let l=1,x=Math.max(0,Math.floor(xp));while(l<MAXLV&&x>=NEEDXP(l)){x-=NEEDXP(l);l++}return{lv:l,into:l>=MAXLV?0:x,need:l>=MAXLV?0:NEEDXP(l)}}
 function lvOf(xp){return lvInfo(xp).lv}
@@ -2499,6 +2499,9 @@ function applyPing(){document.body.classList.toggle('nopng',!SET.png)}
 /* ===== version box ===== */
 function verText(){const b=window.GR_BUILD?String(window.GR_BUILD).slice(0,7):'';return'v'+VER+(b?' · '+b:(LIVE?'':' · Claude'))}
 const CHANGES=[
+ ['2.38.0','Tournaments with no rider limit',[
+  'Tournaments no longer stop at 8 riders: everyone who joins the lobby can play. Up to 8 riders the bracket works as before. With 9 or more, match 1 halves the field, match 2 leaves 6, and those 6 ride the final.',
+  'Scheduled tournaments start with No limit on sign-ups (you can still pick 8, 16 or 32).']],
  ['2.37.0','Nightly prime time',[
   'Every day at 5 PM Alaska time (6 PM Pacific, 9 PM Eastern) it is prime time: Double XP for everyone for an hour. The main menu shows when it starts in your own time, and Discord gets a heads-up 15 minutes before.',
   'Riding alone in the arena? Open the menu and press Call riders on Discord to let everyone know you are on and want company (once an hour).']],
@@ -2863,13 +2866,17 @@ function friendRows(L,on,inM,canInvite){need(friends);const fl=mkEl('div');
 let TCDV=10;/* seconds between the host pressing Start and the move, so a rider in the main arena gets a warning */
 /* brackets, by the number of riders. Each match is [arena half-size, derezzes to win (0 = the final's target, which the host can change), riders who play the next match (0 = this is the final)].
    2 riders play one match, 3 play two, 4 play three (last place out each time), 5 play three with the bottom two out after match 2, so the final is head to head.
-   6 or more: last place is out after matches 1 and 2, and the rest play the final. */
+   6 to 8: last place is out after matches 1 and 2, and the rest play the final.
+   9 or more (2.38, no rider limit any more): match 1 halves the field (at least 8 go through), match 2 leaves 6, and those 6 play the final,
+   so even a very big tournament is three matches. TN_CAP is only a safety ceiling, the same as the server's PRIVATE_CAP. */
+const TN_CAP=64;
 function tnBr(n){
  if(n<=2)return[[225,0,0]];
  if(n===3)return[[320,15,2],[225,0,0]];
  if(n===4)return[[450,30,3],[320,15,2],[225,0,0]];
  if(n===5)return[[450,30,4],[320,15,2],[225,0,0]];
- return[[450,30,n-1],[320,15,n-2],[225,0,0]]}
+ if(n<=8)return[[450,30,n-1],[320,15,n-2],[225,0,0]];
+ return[[450,30,Math.max(8,Math.ceil(n/2))],[320,15,6],[225,0,0]]}
 const tnOut=(b,left)=>b[2]?Math.max(1,Math.min(left-b[2],left-2)):0;/* riders out at the end of a match that starts with `left` riders (a removed rider can change the numbers) */
 const tnArena=h=>h>=450?'full arena':h>=320?'smaller arena':'smallest arena';
 function tnInfo(n,mi,k3){const br=tnBr(n),M=br.length,i=Math.max(1,Math.min(M,mi)),b=br[i-1];return{M,i,half:b[0],k:b[1]||k3,fin:!b[2],b}}
@@ -2892,9 +2899,9 @@ function tnRead(){
  if(TS)return{st:TS.st,m:TS.m,seq:TS.seq,k3:TS.k3,r:TS.r,e:TS.e,z:TS.z,w:TS.w,p:TS.p,v:TS.v|0,q:TS.q|0,j:TS.j||[]};
  const o=lob.r?lob.members.find(p=>p.peer===lobHost()):null,pr=o&&o.presence;
  if(!pr||!Array.isArray(pr.tn)||pr.tn.length<4)return null;
- const a=pr.tn,ids=x=>Array.isArray(x)?x.filter(s=>typeof s==='string'&&s).slice(0,12):[],z=[],tz=Array.isArray(pr.tz)?pr.tz:[];
- for(let i=0;i+2<tz.length&&z.length<12;i+=3)z.push([String(tz[i]),Math.max(0,tz[i+1]|0),clean(tz[i+2])||'Rider']);
- const tj=Array.isArray(pr.tj)?pr.tj:[],j=[];for(let i=0;i+1<tj.length&&j.length<12;i+=2)if(typeof tj[i]==='string'&&tj[i]&&(tj[i+1]|0)>0)j.push([tj[i],Math.min(1e6,tj[i+1]|0)]);
+ const a=pr.tn,ids=x=>Array.isArray(x)?x.filter(s=>typeof s==='string'&&s).slice(0,TN_CAP):[],z=[],tz=Array.isArray(pr.tz)?pr.tz:[];
+ for(let i=0;i+2<tz.length&&z.length<TN_CAP;i+=3)z.push([String(tz[i]),Math.max(0,tz[i+1]|0),clean(tz[i+2])||'Rider']);
+ const tj=Array.isArray(pr.tj)?pr.tj:[],j=[];for(let i=0;i+1<tj.length&&j.length<TN_CAP;i+=2)if(typeof tj[i]==='string'&&tj[i]&&(tj[i+1]|0)>0)j.push([tj[i],Math.min(1e6,tj[i+1]|0)]);
  return{st:Math.max(0,Math.min(3,a[0]|0)),m:Math.max(0,Math.min(3,a[1]|0)),seq:a[2]|0,k3:Math.max(1,Math.min(30,a[3]|0||10)),r:ids(pr.tr),e:ids(pr.te),z,w:typeof pr.tw==='string'?pr.tw:'',p:tnTxt(pr.tp),v:Math.max(0,Math.min(1000,pr.tv|0)),q:Math.max(0,Math.min(12e6,pr.tq|0)),j}}
 function tnPush(){if(!TS||!lob.r)return;const z=[];for(const x of TS.z)z.push(x[0],x[1],x[2]);
  const tj=[];for(const x of TS.j||[])tj.push(x[0],x[1]);lob.r.presence({tn:[TS.st,TS.m,TS.seq,TS.k3],tr:TS.r,te:TS.e,tz:z,tw:TS.w,tp:TS.p,tv:TS.v|0,tq:TS.q|0,tj,ta:TS.ta|0,cfg:[0,1]}).catch(()=>{})}
@@ -2926,7 +2933,7 @@ function tnTick(){tqUi();if(!tnOn()||TN.st<1||!run)return;const sp=tnSpec();
  if(sp&&TN.st===1&&!specOn&&!tnHold&&!menuOpen&&specList().length)specStart()}
 /* the state the host published reaches this screen */
 /* while the host waits in the lobby, the roster it publishes is the queue without the benched riders, so every screen can show who is in */
-function tnPlan(){if(!TS||TS.st!==0)return;const r=[...new Set(lob.members.map(p=>p.by||p.peer).filter(u=>u&&!TS.bench.has(u)))].slice(0,12);if(r.join()!==TS.r.join()){TS.r=r;tnPush()}}
+function tnPlan(){if(!TS||TS.st!==0)return;const r=[...new Set(lob.members.map(p=>p.by||p.peer).filter(u=>u&&!TS.bench.has(u)))].slice(0,TN_CAP);if(r.join()!==TS.r.join()){TS.r=r;tnPush()}}
 function tourSync(){tnPlan();tqUi();const t=tnRead(),had=TN;
  if(!t){if(had&&had.st>=1&&run&&lob.started){if(had.st===3)return;if(!tnMiss)tnMiss=performance.now();else if(performance.now()-tnMiss>6000){tnMiss=0;tnAbort('The host left, so the tournament is over.')}}else{tnMiss=0;TN=null}return}
  tnMiss=0;TN=t;if(t.st>=1)crSeen(t);
@@ -3013,7 +3020,7 @@ setInterval(()=>{if(TS&&lob.r&&!lob.started)tnPush()},4000);/* while the host wa
 function tqOpen(){lobTour=true;showSet(false);$('lobby').style.display='block';renderLobby();if(typeof tsLoad==='function')tsLoad()}
 $('tnm').onclick=$('tqb').onclick=tqOpen;
 /* ===== scheduled tournaments (2.26): plan a tournament for later, sign up for as many as you like, get pulled in when one starts. Server: src/tsched.js ===== */
-var TSC={L:[],off:0,busy:false,t:0,f:{t:'',w:10,dt:'',mx:8},msg:'',done:{},told:{}};
+var TSC={L:[],off:0,busy:false,t:0,f:{t:'',w:10,dt:'',mx:0},msg:'',done:{},told:{}};
 async function tsCall(o){const q=LIVE&&PRO.p[PRO.cur];try{const r=await fetch('/tsched',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...o,k:q&&q.key||undefined,n:clean(myName)||undefined})});return await r.json()}catch(e){return{e:'down'}}}
 async function tsLoad(){if(!LIVE||TSC.busy)return;TSC.busy=true;const j=await tsCall({a:'list'});TSC.busy=false;TSC.t=Date.now();if(j&&Array.isArray(j.list)){TSC.L=j.list;TSC.off=Date.now()-j.now;if(TSC.focus&&!TSC.L.some(x=>x.id===TSC.focus)){TSC.focus=0;TSC.msg=TSERR.gone;setTimeout(()=>{TSC.msg='';renderLobby()},5000)}}tsUi()}
 const tsNow=()=>Date.now()-TSC.off;
@@ -3039,20 +3046,20 @@ function tsSection(L){
   const pad=n=>String(n).padStart(2,'0'),tl=t=>{const d=new Date(t);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'T'+pad(d.getHours())+':'+pad(d.getMinutes())};
   di.min=tl(Date.now()+5*60000);di.max=tl(Date.now()+14*86400000);di.onchange=di.oninput=()=>{f.dt=di.value};di.addEventListener('keydown',e=>e.stopPropagation());di.addEventListener('keyup',e=>e.stopPropagation());
   const r2=mkEl('div','lrow');r2.append(di);L.append(r2)}
- L.append(mkEl('p','','Riders'),seg('Most riders',[['4',4],['6',6],['8',8]],f.mx,v=>{f.mx=v;renderLobby()}));
+ L.append(mkEl('p','','Riders'),seg('Most riders',[['No limit',0],['8',8],['16',16],['32',32]],f.mx,v=>{f.mx=v;renderLobby()}));
  const r3=mkEl('div','lrow');r3.append(btn('Schedule it',tsMake,'lbtn go'));L.append(r3);
  L.append(mkEl('h2','sub','Upcoming tournaments'));
  if(!TSC.L.length){L.append(mkEl('p','',TSC.t?'Nothing scheduled yet. Schedule the first one above.':'Loading...'));return}
  const now=tsNow();
  TSC.L.forEach(x=>{const d=mkEl('div','tsr'+(x.in?' in':'')+(TSC.focus===x.id?' foc':'')),h=mkEl('div','tsh');
   h.append(mkEl('b','',x.t),mkEl('span','tscd',x.op?'Live now':tsLeft(x.at-now)));h.lastChild.dataset.at=x.op?0:x.at;d.append(h);
-  d.append(mkEl('small','',tsWhen(x.at)+'  -  hosted by '+x.hn+'  -  '+x.n+'/'+x.mx+' signed up'+(x.who.length?': '+x.who.join(', '):'')));
+  d.append(mkEl('small','',tsWhen(x.at)+'  -  hosted by '+x.hn+'  -  '+(x.mx?x.n+'/'+x.mx:x.n)+' signed up'+(x.who.length?': '+x.who.join(', '):'')));
   const a=mkEl('div','lrow');
   if(x.host){if(!x.op&&x.at-now<=15*60000)a.append(btn('Open lobby',()=>tsOpen(x),'lbtn sm go'));else if(x.op)a.append(btn('Back to lobby',()=>tsOpen(x),'lbtn sm go'));
    a.append(mkEl('span','tsy','You are hosting'));if(!x.op)a.append(btn('Cancel',()=>{if(confirmTs(x))tsDo({a:'cancel',id:x.id},'Tournament cancelled')},'lbtn sm'))}
   else if(x.in){if(x.op)a.append(btn('Join now',()=>tsJoin(x),'lbtn sm go'));else if(x.take)a.append(btn('Host it',()=>tsOpen(x),'lbtn sm go'));
    a.append(mkEl('span','tsy','✓ Signed up'));a.append(btn('Leave',()=>tsDo({a:'leave',id:x.id},'Left the sign-up list'),'lbtn sm'))}
-  else{if(x.n>=x.mx)a.append(mkEl('span','','Full'));else a.append(btn('Sign up',()=>tsDo({a:'join',id:x.id},'Signed up for '+x.t),'lbtn sm go'));if(x.op)a.append(btn('Watch',()=>tsJoin(x),'lbtn sm'))}
+  else{if(x.mx&&x.n>=x.mx)a.append(mkEl('span','','Full'));else a.append(btn('Sign up',()=>tsDo({a:'join',id:x.id},'Signed up for '+x.t),'lbtn sm go'));if(x.op)a.append(btn('Watch',()=>tsJoin(x),'lbtn sm'))}
   d.append(a);L.append(d)});
  const fe=TSC.focus?L.querySelector('.tsr.foc'):null;if(fe&&TSC.sc!==TSC.focus){TSC.sc=TSC.focus;setTimeout(()=>{try{fe.scrollIntoView({block:'center'})}catch(e){}},60)}}
 let tsCx=null;function confirmTs(x){if(tsCx===x.id){tsCx=null;return true}tsCx=x.id;TSC.msg='Press Cancel again to cancel '+x.t+'.';renderLobby();setTimeout(()=>{if(tsCx===x.id){tsCx=null;TSC.msg='';renderLobby()}},4000);return false}
@@ -3062,7 +3069,7 @@ function tsUi(){const e=$('tsa');if(!e)return;const now=tsNow(),mine=TSC.L.filte
  const tm=$('tsn');if(tm){const up=TSC.L.filter(x=>!x.op);tm.textContent=up.length?up.length+' scheduled  -  next: '+up[0].t+' '+tsWhen(up[0].at).replace(/^Today /,'at '):'';tm.hidden=!up.length}
  if(!mine.length||lob.r){e.hidden=true;return}const x=mine[0];e.hidden=false;e.textContent='';
  const live=!!x.op||x.at<=now;
- e.append(mkEl('b','',live?'TOURNAMENT STARTING':'TOURNAMENT IN '),mkEl('small','',x.t+(live?(x.host&&!x.op?'  -  open the lobby to start it':x.op?'  -  the lobby is open':'  -  waiting for '+x.hn+' to open the lobby'):'  -  '+tsWhen(x.at)+', '+x.n+'/'+x.mx+' signed up')+(mine.length>1?'  (+'+(mine.length-1)+' more)':'')));
+ e.append(mkEl('b','',live?'TOURNAMENT STARTING':'TOURNAMENT IN '),mkEl('small','',x.t+(live?(x.host&&!x.op?'  -  open the lobby to start it':x.op?'  -  the lobby is open':'  -  waiting for '+x.hn+' to open the lobby'):'  -  '+tsWhen(x.at)+', '+(x.mx?x.n+'/'+x.mx:x.n)+' signed up')+(mine.length>1?'  (+'+(mine.length-1)+' more)':'')));
  if(!live){const c=mkEl('span','tscd',tsLeft(x.at-now));c.dataset.at=x.at;e.firstChild.append(c)}
  e.append(x.host&&!x.op&&x.at-now<=15*60000?btn('Open lobby',()=>tsOpen(x),'lbtn sm go'):x.op&&!x.host?btn('Join now',()=>tsJoin(x),'lbtn sm go'):x.take?btn('Host it',()=>tsOpen(x),'lbtn sm go'):btn('View',tqOpen,'lbtn sm go'))}
 let tsPT=0;

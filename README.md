@@ -518,6 +518,14 @@ A rider's own bike is still simulated on their own screen, and kills are still d
 - **Call riders on Discord:** in the menu while riding a public arena, a **Want company?** box with a button that posts "**Name** is riding in arena 2 right now and wants company! Jump in: link" (with "It's prime time" added during prime time). `POST /ride { nm, room }`; the server only posts for a name that the arena reported as riding in that room in the last minute, once an hour per address and per name, at most once every 10 minutes for everybody, and the name goes through the name filter. Off with `DISCORD_RIDE = 0`.
 - Test: `test/rally.cjs` (prints the clock shift its dev server needs: `node test/rally.cjs --shift`; header has the full line).
 
+## Tournaments with no rider limit (version 2.38)
+
+- **Hosting:** everyone who joins the lobby can play; there is no 8-rider limit any more. Up to 8 riders the bracket is the same as before. With 9 or more (`tnBr`), match 1 (full arena, first to 30) halves the field, with at least 8 going on; match 2 (smaller arena, first to 15) leaves 6; those 6 ride the final. So even a big tournament is three matches.
+- **Scheduled tournaments:** **Most riders** now offers No limit (the default), 8, 16 or 32. With no limit the Discord post says "open to everyone".
+- **Safety ceilings (not meant to be reached):** a private match holds 64 riders (`PRIVATE_CAP` in `src/worker.js`, a Cloudflare text variable can change it), the game's `TN_CAP` and the scheduler's `TS_CAP` match it, and one message can be 12 KB (`MAX_MSG`, raised from 3 KB because a tournament host's update grows about 100 bytes per rider). Still in place: at most 6 connections from one network address into one room (`IP_CAP`), so a big group on one home or school network can hit that.
+- Bandwidth: every rider receives every other rider's position about 30 times a second, so a very big match (30 or more) is heavy on phones on mobile data.
+- Tests: `test/tournament.cjs` (brackets up to 64 riders, no server), `test/bigroom.mjs` (30 riders in one private match and a 64-rider host update; `BASE=ws://localhost:8787 node test/bigroom.mjs`).
+
 ## Testing
 
 Run the site on your computer:

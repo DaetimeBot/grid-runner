@@ -23,7 +23,7 @@ export { Board, Hub, Status };
 /* ---- limits. The three caps can also be set without touching code: Cloudflare dashboard, your Worker, Settings,
    Variables and Secrets, add MAIN_CAP / PRIVATE_CAP / IP_CAP as text variables. ---- */
 const MAIN_CAP = 10;        /* riders per public arena; a full arena sends newcomers to the next one */
-const PRIVATE_CAP = 8;      /* riders per private match */
+const PRIVATE_CAP = 64;     /* riders per private match (tournaments have no limit of their own since 2.38; this only keeps one room from overloading) */
 const IP_CAP = 6;           /* connections from one network address into one room */
 const FLUSH_MS = 30;        /* presence batching interval, about 33 updates a second (a turn or a crash is sent at once, see webSocketMessage) */
 const ARENA_HINT = 'wnam';  /* where the public arenas run. Durable Objects start near whoever opens them first, so without a hint an arena can end up far from the riders.
@@ -31,7 +31,7 @@ const ARENA_HINT = 'wnam';  /* where the public arenas run. Durable Objects star
 const HINTS = ['wnam', 'enam', 'sam', 'weur', 'eeur', 'apac', 'oc', 'afr', 'me'];
 const ALARM_MS = 15000;     /* how often the room checks for connections that went silent */
 const IDLE_MS = 45000;      /* a connection silent this long is dropped (clients ping every 12 seconds) */
-const MAX_MSG = 3000;       /* bytes, for everything except voice connection messages */
+const MAX_MSG = 12000;      /* bytes, for everything except voice connection messages (a tournament host's update grows with the riders: about 100 bytes each) */
 const MAX_RTC = 6000;       /* bytes, a voice connection message (an offer or answer is about 1 to 2 KB) */
 
 const ROOM_RE = /^(main-[1-9]|lb-[a-z0-9]{4,8})$/;

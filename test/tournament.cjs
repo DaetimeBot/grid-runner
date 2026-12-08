@@ -1,4 +1,4 @@
-/* Tournaments (2.9, brackets for 2 to 12 riders 2.10): five riders through the lobby, bench, three matches, eliminations, spectating, results, champion, and the tie rule. Run: node test/tournament.cjs [path to grid-runner.html].  Needs Playwright (npm i -D playwright && npx playwright install chromium). Set SHOTS=folder to also save screenshots. */
+/* Tournaments (2.9, brackets for 2 to 12 riders 2.10, any number 2.38): five riders through the lobby, bench, three matches, eliminations, spectating, results, champion, and the tie rule. Run: node test/tournament.cjs [path to grid-runner.html].  Needs Playwright (npm i -D playwright && npx playwright install chromium). Set SHOTS=folder to also save screenshots. */
 const {chromium,devices}=require('playwright');const fs=require('fs');const path=require('path');
 const THREE=fs.readFileSync(path.join(__dirname,'..','public','vendor','three.min.js'),'utf8');
 const FILE=process.argv[2]||path.join(__dirname,'..','game','grid-runner.html');
@@ -206,14 +206,16 @@ const wf=async(page,fn,arg,ms=15000)=>{try{await page.waitForFunction(fn,arg,{ti
  const back=await B.page.evaluate(()=>({tn:TN,ts:TS,win:WIN,half:HALF,hud:document.querySelector('#kills small').firstChild.textContent,panel:$('tnp').style.display,run}));
  ok(back.tn===null&&back.ts===null&&back.win===30&&back.half===450&&!back.run&&back.panel==='none'&&/first to 30/.test(back.hud),'Back to menu resets everything for normal play',back);
  /* ---------- brackets for 2 to 12 riders ---------- */
- const BR=await C.page.evaluate(()=>{const o={};for(let n=2;n<=12;n++){let left=n,mi=1;const path=[];for(;;){const f=tnInfo(n,mi,10),out=tnOut(f.b,left);path.push([left,f.half,f.k,out]);if(f.fin)break;left-=out;mi++}o[n]=path}return o});
+ const BR=await C.page.evaluate(()=>{const o={};for(const n of [2,3,4,5,6,7,8,9,10,11,12,16,20,40,64]){let left=n,mi=1;const path=[];for(;;){const f=tnInfo(n,mi,10),out=tnOut(f.b,left);path.push([left,f.half,f.k,out]);if(f.fin)break;left-=out;mi++}o[n]=path}return o});
  const J=x=>JSON.stringify(x);
  ok(J(BR[2])===J([[2,225,10,0]]),'2 riders: one match, the smallest arena',BR[2]);
  ok(J(BR[3])===J([[3,320,15,1],[2,225,10,0]]),'3 riders: a smaller arena match, then a head to head final',BR[3]);
  ok(J(BR[4])===J([[4,450,30,1],[3,320,15,1],[2,225,10,0]]),'4 riders: three matches, last place out each time',BR[4]);
  ok(J(BR[5])===J([[5,450,30,1],[4,320,15,2],[2,225,10,0]]),'5 riders: the bottom two go after match 2, so the final is head to head',BR[5]);
- ok(J(BR[6])===J([[6,450,30,1],[5,320,15,1],[4,225,10,0]])&&J(BR[12])===J([[12,450,30,1],[11,320,15,1],[10,225,10,0]]),'6 and more: the usual three matches, last place out after matches 1 and 2',[BR[6],BR[12]]);
- ok([2,3,4,5,6,7,8,9,10,11,12].every(n=>BR[n][BR[n].length-1][0]>=2&&BR[n].every(x=>x[0]>=2)),'every bracket always ends with at least two riders in the final');
+ ok(J(BR[6])===J([[6,450,30,1],[5,320,15,1],[4,225,10,0]])&&J(BR[8])===J([[8,450,30,1],[7,320,15,1],[6,225,10,0]]),'6 to 8: the usual three matches, last place out after matches 1 and 2',[BR[6],BR[8]]);
+ ok(J(BR[9])===J([[9,450,30,1],[8,320,15,2],[6,225,10,0]])&&J(BR[12])===J([[12,450,30,4],[8,320,15,2],[6,225,10,0]])&&J(BR[40])===J([[40,450,30,20],[20,320,15,14],[6,225,10,0]]),'9 or more (no limit, 2.38): match 1 halves the field (at least 8 go on), match 2 leaves 6 for the final',[BR[9],BR[12],BR[40]]);
+ ok([16,20,40,64].every(n=>BR[n].length===3&&BR[n][2][0]===6),'even 64 riders is three matches with a final of 6',[BR[16],BR[64]]);
+ ok([2,3,4,5,6,7,8,9,10,11,12,16,20,40,64].every(n=>BR[n][BR[n].length-1][0]>=2&&BR[n].every(x=>x[0]>=2)),'every bracket always ends with at least two riders in the final');
  const LN=await C.page.evaluate(()=>[2,3,5,6].map(n=>tnLines(n,10)));
  ok(J(LN[0])===J(['1. 2 riders, smallest arena, first to 10. Head to head, winner takes all.'])&&J(LN[1])===J(['1. 3 riders, smaller arena, first to 15. Last place is out.','2. 2 riders, smallest arena, first to 10. Head to head, winner takes all.']),'the lobby lists the right matches for 2 and 3 riders',LN.slice(0,2));
  ok(J(LN[2])===J(['1. 5 riders, full arena, first to 30. Last place is out.','2. 4 riders, smaller arena, first to 15. The bottom 2 are out.','3. 2 riders, smallest arena, first to 10. Head to head, winner takes all.'])&&LN[3][2]==='3. 4 riders, smallest arena, first to 10. Winner takes all.','and for 5 and 6 riders',[LN[2],LN[3][2]]);
