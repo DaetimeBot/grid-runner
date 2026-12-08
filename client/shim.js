@@ -426,6 +426,7 @@
           LB.mine = j && j.mine ? lbDoc(uid, j.mine) : null;
           /* previous tournament winners, and prizes the host has given this rider that they have not collected yet */
           LB.wins = (j && Array.isArray(j.wins) ? j.wins : []).slice(0, 40).map(function (w) { var o = {}; for (var k in w) o[k] = w[k]; if (o.id === me) o.id = uid; return o; });
+          LB.rws = (j && Array.isArray(j.rws) ? j.rws : []).slice(0, 50).map(function (w) { var o = {}; for (var k in w) o[k] = w[k]; if (o.id === me) o.id = uid; return o; });
           LB.champs = (j && Array.isArray(j.champs) ? j.champs : []).slice(0, 50).map(function (w) { var o = {}; for (var k in w) o[k] = w[k]; if (o.id === me) o.id = uid; return o; });
           LB.gifts = j && Array.isArray(j.gifts) ? j.gifts.slice(0, 5) : [];
           LB.last = now();
@@ -453,7 +454,7 @@
       var again = function () { if (!LB.pend[key]) LB.pend[key] = v; lbSched(30000); };
       try {
         fetch('/lb', { method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: !!keep,
-          body: JSON.stringify({ k: key, kills: v.kills, life: v.life, nm: v.nm, c: v.c, pf: v.pf }) })
+          body: JSON.stringify({ k: key, kills: v.kills, life: v.life, nm: v.nm, c: v.c, pf: v.pf, rw: v.rw || 0 }) })
           .then(function (r) {
             if (r.status === 429 || r.status >= 500) again();
             else { LB.last = 0; /* my row changed: the next look must not reuse an older list */ if (r.status === 409) { try { W.dispatchEvent(new Event('gr-taken')); } catch (e) {} /* the name now belongs to somebody else's account */ } }
@@ -540,7 +541,7 @@
     if (Object.keys(LB.pend).length) { if (LB.timer) { clearTimeout(LB.timer); LB.timer = 0; } lbSend(); } /* the name left behind gets its latest score sent now */
   }
   W.GR_LB = { refresh: lbRefresh, use: lbUse, legacy: function () { return lbKey; }, newKey: function () { return rand(32); },
-    win: lbWin, claim: lbClaim, wins: function () { return LB.wins.slice(); }, champs: function () { return (LB.champs || []).slice(); }, gifts: function () { return LB.gifts.slice(); } };
+    win: lbWin, claim: lbClaim, wins: function () { return LB.wins.slice(); }, champs: function () { return (LB.champs || []).slice(); }, rws: function () { return (LB.rws || []).slice(); }, gifts: function () { return LB.gifts.slice(); } };
   /* accounts: the game's sign-in screens talk to /acct through this. Resolves { s: HTTP status, j: the JSON answer }; rejects when the site cannot be reached. */
   W.GR_ACCT = {
     call: function (body, keep) {

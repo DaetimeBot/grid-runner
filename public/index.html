@@ -266,7 +266,7 @@ body.paused #hb{z-index:5}body.paused #hb button:not(#pzb):not(#mutb):not(#micb)
 @media (max-width:380px){#ov{padding-top:56px}}
 
 /* v2.0: levels, rewards, friends, ping and the version label */
-#kills small b{display:block}#ov #dlk{align-self:stretch;flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:12px 20px;border:1px solid #5865f2;border-radius:12px;background:rgba(88,101,242,.14);box-shadow:0 0 22px rgba(88,101,242,.3)}#ov #dlk[hidden]{display:none}#ov #dlk b{font:800 14px/1 Orbitron,sans-serif;letter-spacing:.12em;color:#aab4ff}#ov #dlk small{flex:1 1 260px;font-size:14px;line-height:1.35}#ov #dlk.ok{border-color:#ffd23f;background:rgba(255,210,63,.08)}#ov #dlk.ok b{color:#ffd23f}.chc{border:1px solid var(--dim);border-radius:10px;padding:10px 12px;margin:8px 0}.chc.dn{border-color:#ffd23f}.chc.cl{opacity:.6}.cht{display:flex;justify-content:space-between;gap:10px;margin-bottom:6px}.chr{color:#ffd23f;font-weight:700;white-space:nowrap}.chb{display:flex;justify-content:space-between;align-items:center;margin-top:6px;gap:10px}.chok{color:#57ff7a;font-weight:700}.chlk{display:flex;flex-direction:column;gap:6px;border:1px solid #5865f2;border-radius:10px;padding:10px 12px;background:rgba(88,101,242,.12);margin:8px 0}.chlk b{color:#aab4ff}.rtk{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:6px 0 4px}.rtc{border:1px solid rgba(255,210,63,.35);border-radius:10px;padding:8px 10px;background:linear-gradient(160deg,rgba(255,210,63,.12),rgba(25,230,255,.06))}.rtc b{display:block;color:#ffd23f;font:800 13px Orbitron,sans-serif}.rtc span{display:block;font-size:12px;margin:3px 0}.rtc small{opacity:.7;font-size:11px}.rw.ex b{color:#c9b6ff;white-space:nowrap;min-width:118px}.rw.ex.on b{color:#ffd23f;text-shadow:0 0 8px rgba(255,210,63,.6)}#stk:empty{display:none}#lvl{margin-top:2px;font:700 11px Orbitron,sans-serif;letter-spacing:.04em;color:#ffd23f;text-shadow:none}#lvl.g{color:#fff;text-shadow:0 0 10px #ffd23f}
+#kills small b{display:block}#alive{display:flex;flex-direction:column;gap:6px;margin:6px 0 10px;padding:10px 12px;border:1px solid var(--dim);border-radius:10px;background:rgba(25,230,255,.05);font-size:13px}#alive[hidden]{display:none}.alh{display:flex;align-items:center;gap:6px;color:#bfeaf5}.alh b{color:#ff4d6d;letter-spacing:.12em;font:800 11px Orbitron,sans-serif}.als{color:#8fc2d3}.als.nx{color:#ffd23f;font-weight:700}.all{display:flex;flex-direction:column;gap:3px}.alr{display:flex;justify-content:space-between;align-items:center}.alr span{display:flex;align-items:center;gap:6px;min-width:0}.alr em{font-style:normal;opacity:.6;width:18px}.alr b{color:#19e6ff;font-family:Orbitron,sans-serif}.alc{width:10px;height:10px;border-radius:3px;flex:none}#alive .lbtn{align-self:flex-start}#ov #dlk{align-self:stretch;flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:12px 20px;border:1px solid #5865f2;border-radius:12px;background:rgba(88,101,242,.14);box-shadow:0 0 22px rgba(88,101,242,.3)}#ov #dlk[hidden]{display:none}#ov #dlk b{font:800 14px/1 Orbitron,sans-serif;letter-spacing:.12em;color:#aab4ff}#ov #dlk small{flex:1 1 260px;font-size:14px;line-height:1.35}#ov #dlk.ok{border-color:#ffd23f;background:rgba(255,210,63,.08)}#ov #dlk.ok b{color:#ffd23f}.chc{border:1px solid var(--dim);border-radius:10px;padding:10px 12px;margin:8px 0}.chc.dn{border-color:#ffd23f}.chc.cl{opacity:.6}.cht{display:flex;justify-content:space-between;gap:10px;margin-bottom:6px}.chr{color:#ffd23f;font-weight:700;white-space:nowrap}.chb{display:flex;justify-content:space-between;align-items:center;margin-top:6px;gap:10px}.chok{color:#57ff7a;font-weight:700}.chlk{display:flex;flex-direction:column;gap:6px;border:1px solid #5865f2;border-radius:10px;padding:10px 12px;background:rgba(88,101,242,.12);margin:8px 0}.chlk b{color:#aab4ff}.rtk{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:6px 0 4px}.rtc{border:1px solid rgba(255,210,63,.35);border-radius:10px;padding:8px 10px;background:linear-gradient(160deg,rgba(255,210,63,.12),rgba(25,230,255,.06))}.rtc b{display:block;color:#ffd23f;font:800 13px Orbitron,sans-serif}.rtc span{display:block;font-size:12px;margin:3px 0}.rtc small{opacity:.7;font-size:11px}.rw.ex b{color:#c9b6ff;white-space:nowrap;min-width:118px}.rw.ex.on b{color:#ffd23f;text-shadow:0 0 8px rgba(255,210,63,.6)}#stk:empty{display:none}#lvl{margin-top:2px;font:700 11px Orbitron,sans-serif;letter-spacing:.04em;color:#ffd23f;text-shadow:none}#lvl.g{color:#fff;text-shadow:0 0 10px #ffd23f}
 #xpb{position:fixed;left:0;right:0;bottom:0;height:4px;z-index:2;display:none;pointer-events:none;background:rgba(15,111,138,.25)}#xpb i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--or),#ffd23f);box-shadow:0 0 8px rgba(255,210,63,.6);transition:width .3s}
 #lvup{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 104px);transform:translateX(-50%);z-index:4;text-align:center;pointer-events:none;opacity:0;font-family:Orbitron,sans-serif}
 #lvup div{font-size:clamp(22px,5vw,34px);font-weight:800;letter-spacing:.14em;color:#ffd23f;text-shadow:0 0 22px rgba(255,210,63,.8),0 0 4px #000}
@@ -572,7 +572,7 @@ body{--kft:138px}
 <div id="vox" aria-hidden="true"></div><div id="pz" class="ui"></div><div id="stg" class="ui"></div><div id="fps"></div>
 <div id="acg" class="ui" role="dialog" aria-modal="true" aria-label="Account"></div><div id="lobby" class="ui"></div><div id="prg" class="ui" role="dialog" aria-label="Progress and rewards"></div><div id="frd" class="ui" role="dialog" aria-label="Friends"></div><div id="wn" class="ui" role="dialog" aria-label="What is new"></div><div id="wnp" class="ui" role="dialog" aria-label="Update info"></div><div id="dmn" class="ui" role="dialog" aria-label="New messages"></div><div id="inv" class="ui"></div><div id="lcol"><div id="chl" role="log" aria-live="polite" aria-label="Chat"></div><div id="kf"></div></div><div id="perks"></div><div id="pk"></div><div id="sc" aria-live="polite"></div><div id="spb" class="ui"></div><div id="ann" role="status" aria-live="polite"></div><div id="hint"></div>
 <div id="qc" class="ui" role="dialog" aria-label="Quick chat phrases"></div><form id="chf" class="ui" autocomplete="off"><input id="chi" maxlength="100" placeholder="Message the other riders" aria-label="Chat message" enterkeyhint="send"><button type="submit" class="chs">Send</button><button type="button" id="cht"></button><div id="chq"></div></form>
-<div id="glb" class="ui"><h2>Global leaderboard</h2><p>Human riders only. Kills are career derezzes. Game time is your longest single life. Wins are tournaments won.</p><div class="tabs" role="group" aria-label="Leaderboard type"><button type="button" data-t="kills" class="on" aria-pressed="true">Kills</button><button type="button" data-t="life" aria-pressed="false">Game time</button><button type="button" data-t="tw" aria-pressed="false">Wins</button><button type="button" data-t="win" id="glw" aria-pressed="false">Winners</button></div><div id="glr"></div><button id="glx">Close</button></div>
+<div id="glb" class="ui"><h2>Global leaderboard</h2><p>Human riders only. Kills are career derezzes. Game time is your longest single life. Wins are tournaments won.</p><div class="tabs" role="group" aria-label="Leaderboard type"><button type="button" data-t="kills" class="on" aria-pressed="true">Kills</button><button type="button" data-t="life" aria-pressed="false">Game time</button><button type="button" data-t="rw" aria-pressed="false">Wins</button><button type="button" data-t="tw" aria-pressed="false">Tourney wins</button><button type="button" data-t="win" id="glw" aria-pressed="false">Winners</button></div><div id="glr"></div><button id="glx">Close</button></div>
 <button id="itm" type="button" aria-label="Use item"><span id="itmi"></span><b id="itmn"></b><small id="itmk"></small></button><button id="bst">BOOST</button><button id="bst2" aria-label="Boost">BOOST</button>
 <div id="ov" class="dx">
 <aside id="mside">
@@ -587,15 +587,15 @@ body{--kft:138px}
 <p id="intro">Ride the open grid and trap rivals behind your solid light wall. First to 30 derezzes wins the round, and walls and towers end your run too. Ride close beside a rival's wall to slipstream for a speed boost. Anyone who opens this page joins your arena, on PC or phone. Want a quieter fight? Duel Claude one on one, or start a private match with friends.</p>
 <h2 id="mhd">Choose how to ride</h2>
 <div id="mtiles">
-<section id="tgo" class="mtile mgo"><div class="mimg"><svg aria-hidden="true" viewBox="0 0 220 120"><path d="M12 108V64h80V18h116" fill="none" stroke="#19e6ff" stroke-width="4" stroke-linejoin="round"/><path d="M208 108h-60V70h50V40" fill="none" stroke="#ff7a18" stroke-width="4" stroke-linejoin="round"/><circle cx="208" cy="18" r="6" fill="#19e6ff"/><circle cx="198" cy="40" r="6" fill="#ff7a18"/></svg></div><div class="mbody"><span class="mk">Public arena</span><h3>Start riding</h3><p>Jump into the live arena with riders on PC and phone. First to 30 derezzes wins the round.</p><span id="mnow"></span><button id="go" type="button">Play</button></div></section>
-<section id="tdu" class="mtile mdu"><div class="mimg"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4l9 9M13 13l-3 3M5 19l5-5M20 4l-9 9M11 13l3 3M19 19l-5-5"/></svg></div><div class="mbody"><span class="mk">One on one</span><h3>1v1 duel vs Claude</h3><p>A quiet fight against the AI. Choose how hard it plays.</p><button id="duel" type="button">Duel</button></div></section>
+<section id="tgo" class="mtile mgo"><div class="mimg"><svg aria-hidden="true" viewBox="0 0 220 120"><path d="M12 108V64h80V18h116" fill="none" stroke="#19e6ff" stroke-width="4" stroke-linejoin="round"/><path d="M208 108h-60V70h50V40" fill="none" stroke="#ff7a18" stroke-width="4" stroke-linejoin="round"/><circle cx="208" cy="18" r="6" fill="#19e6ff"/><circle cx="198" cy="40" r="6" fill="#ff7a18"/></svg></div><div class="mbody"><span class="mk">Public arena</span><h3>Start riding</h3><p>Jump into the live arena with riders on PC and phone. First to 30 derezzes wins the round.</p><span id="mnow"></span><div id="alive" hidden></div><button id="go" type="button">Play</button></div></section>
+<section id="tdu" class="mtile mdu"><div class="mimg"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4l9 9M13 13l-3 3M5 19l5-5M20 4l-9 9M11 13l3 3M19 19l-5-5"/></svg></div><div class="mbody"><span class="mk">One on one</span><h3>1v1 duel vs Claude</h3><p>Claude learns how humans ride and studies your moves as you play. Beat it on Hard for the Claude Slayer reward.</p><button id="duel" type="button">Duel</button></div></section>
 <section id="tnt" class="mtile mtn" style="display:none"><div class="mimg"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h5v4H4zM4 15h5v4H4zM15 10h5v4h-5z"/><path d="M9 7h3v10H9M12 12h3"/></svg></div><div class="mbody"><span class="mk">Private, with friends</span><h3>Tournament</h3><p>Brackets for 2 to 8 riders. Put credits in the prize pool and the winner takes it.</p><span class="msub">Brackets with friends and a prize pool</span><button id="tnm" type="button" style="display:none">Open lobby</button></div></section>
 </div>
 <div id="how"></div>
 </main>
 </div>
 <script src="/vendor/three.min.js"></script>
-<script>window.GR_BUILD='1321b41d3b';
+<script>window.GR_BUILD='e7785e996f';
 (function(){/* Name and chat filter, shared by the game page and the relay server.
    It is a baseline, not a guarantee: it normalises look-alike letters and spacing tricks and blocks common slurs and profanity.
    Add or remove entries in the two lists below. After editing, run `npm run build`, then commit and push. */
@@ -1083,6 +1083,7 @@ window.GR_BAD=isBad;window.GR_MASK=mask;})();
           LB.mine = j && j.mine ? lbDoc(uid, j.mine) : null;
           /* previous tournament winners, and prizes the host has given this rider that they have not collected yet */
           LB.wins = (j && Array.isArray(j.wins) ? j.wins : []).slice(0, 40).map(function (w) { var o = {}; for (var k in w) o[k] = w[k]; if (o.id === me) o.id = uid; return o; });
+          LB.rws = (j && Array.isArray(j.rws) ? j.rws : []).slice(0, 50).map(function (w) { var o = {}; for (var k in w) o[k] = w[k]; if (o.id === me) o.id = uid; return o; });
           LB.champs = (j && Array.isArray(j.champs) ? j.champs : []).slice(0, 50).map(function (w) { var o = {}; for (var k in w) o[k] = w[k]; if (o.id === me) o.id = uid; return o; });
           LB.gifts = j && Array.isArray(j.gifts) ? j.gifts.slice(0, 5) : [];
           LB.last = now();
@@ -1110,7 +1111,7 @@ window.GR_BAD=isBad;window.GR_MASK=mask;})();
       var again = function () { if (!LB.pend[key]) LB.pend[key] = v; lbSched(30000); };
       try {
         fetch('/lb', { method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: !!keep,
-          body: JSON.stringify({ k: key, kills: v.kills, life: v.life, nm: v.nm, c: v.c, pf: v.pf }) })
+          body: JSON.stringify({ k: key, kills: v.kills, life: v.life, nm: v.nm, c: v.c, pf: v.pf, rw: v.rw || 0 }) })
           .then(function (r) {
             if (r.status === 429 || r.status >= 500) again();
             else { LB.last = 0; /* my row changed: the next look must not reuse an older list */ if (r.status === 409) { try { W.dispatchEvent(new Event('gr-taken')); } catch (e) {} /* the name now belongs to somebody else's account */ } }
@@ -1197,7 +1198,7 @@ window.GR_BAD=isBad;window.GR_MASK=mask;})();
     if (Object.keys(LB.pend).length) { if (LB.timer) { clearTimeout(LB.timer); LB.timer = 0; } lbSend(); } /* the name left behind gets its latest score sent now */
   }
   W.GR_LB = { refresh: lbRefresh, use: lbUse, legacy: function () { return lbKey; }, newKey: function () { return rand(32); },
-    win: lbWin, claim: lbClaim, wins: function () { return LB.wins.slice(); }, champs: function () { return (LB.champs || []).slice(); }, gifts: function () { return LB.gifts.slice(); } };
+    win: lbWin, claim: lbClaim, wins: function () { return LB.wins.slice(); }, champs: function () { return (LB.champs || []).slice(); }, rws: function () { return (LB.rws || []).slice(); }, gifts: function () { return LB.gifts.slice(); } };
   /* accounts: the game's sign-in screens talk to /acct through this. Resolves { s: HTTP status, j: the JSON answer }; rejects when the site cannot be reached. */
   W.GR_ACCT = {
     call: function (body, keep) {
@@ -2318,7 +2319,7 @@ let room=null,myPeer=null,isHost=true,lastSend=0,lastPs=[],duel=false;
 /* who is on the grid: join banners, and which AI riders are in play (a 4-bit mask the host controls) */
 let hostId=null,aiM=15,aiSeen=false,annGrace=0,pzKey='';const annT=new Map();
 /* ===== levels, XP and rewards (cosmetic only): the tables and state the rest of the game reads ===== */
-const VER='2.23.0',MAXLV=100,MAXXP=2e6;
+const VER='2.24.0',MAXLV=100,MAXXP=2e6;
 function NEEDXP(l){return 120+30*l}/* XP from level l to level l+1 */
 function lvInfo(xp){let l=1,x=Math.max(0,Math.floor(xp));while(l<MAXLV&&x>=NEEDXP(l)){x-=NEEDXP(l);l++}return{lv:l,into:l>=MAXLV?0:x,need:l>=MAXLV?0:NEEDXP(l)}}
 function lvOf(xp){return lvInfo(xp).lv}
@@ -2330,14 +2331,14 @@ const XCOL=[[2,0x5b7bff,'Blue'],[3,0x00ffc8,'Mint'],[4,0xff9ad5,'Pink'],[5,0xd6f
 /* trail styles: [name, level]. Solid is the standard wall. */
 const STY=[['Solid',1],['Gradient',15],['Pulse',35],['Rainbow',60],['God',100],['Scanline',45],['Circuit',85],['Holo',999,'founder']];/* 2.20: Scanline, Circuit, and the Founder-only Holo */
 /* glows around the bike and derez bursts, unlocked by level (2.7): [name, level, what it looks like] */
-const GLOW=[['Standard',1,'No extra glow'],['Underglow',6,'A pool of light in your color under the rider'],['Flame',14,'Fire licks off the back of the rider'],['Electric',24,'Crackling bolts jump around the rider'],['Frost',34,'Ice crystals drift off the rider'],['Stardust',46,'Twinkling gold and pink stars trail behind'],['Plasma',60,'Glowing orbs spin around the rider and smear into ribbons'],['Aurora',76,'Color-shifting light swirls up from the ground'],['Vortex',88,'A funnel of light spins up around the rider'],['Crown',999,'A crown of golden light spins above your head','champ']];
+const GLOW=[['Standard',1,'No extra glow'],['Underglow',6,'A pool of light in your color under the rider'],['Flame',14,'Fire licks off the back of the rider'],['Electric',24,'Crackling bolts jump around the rider'],['Frost',34,'Ice crystals drift off the rider'],['Stardust',46,'Twinkling gold and pink stars trail behind'],['Plasma',60,'Glowing orbs spin around the rider and smear into ribbons'],['Aurora',76,'Color-shifting light swirls up from the ground'],['Vortex',88,'A funnel of light spins up around the rider'],['Crown',999,'A crown of golden light spins above your head','champ'],['Neural',999,'Claude\'s own glow: orange synapses fire between nodes that circle you','slayer']];
 /* item boxes (2.8): [name, color, what it does] */
 const SHIELD_S=8;/* the Shield item only lasts this long, so nobody can hide behind it */
 const PULR=75,PULK=30,LZL=130,LZW=2.6,SZR=26,SZT=8,DCT=5;
 const ITM=[null,['Turbo',0xffb347,'A full boost bar and 2.5 seconds of top speed'],['Shield',0x7ff0ff,'Blocks the next light-wall hit, but only for '+SHIELD_S+' seconds'],['Phase',0xb18cff,'Ride through light walls for 3 seconds (not towers or the edge)'],['Mine',0xff4d6d,'Lobs a mine ahead of you that derezzes the first rider to touch it'],['Pulse',0x5cf2ff,'Slows every rider and bot near you for 2 seconds, and derezzes anyone within '+PULK+' units'],['Laser',0xff3df2,'A beam straight ahead that derezzes the first rider it touches within '+LZL+' units'],['Trail Wipe',0x9dff7a,'Erases your own light wall behind you, so you can get out of a box-in'],['Slow Zone',0x4da3ff,'Drops a patch that slows every other rider crossing it for '+SZT+' seconds'],['Decoy',0xffe86b,'Sends a fake copy of your bike riding off, leaving a harmless glowing trail']];
 const DBR=[['Standard',1,'The usual burst, bigger with your tier'],['Confetti',11,'A pop of party colors'],['Shatter',28,'A spray of big shards'],['Glitch',44,'Flickering pixels in cyan and magenta'],['Supernova',68,'A white flash, rings and a column of light'],['Prism',56,'Rays of every color fan out, then fall'],['Black Hole',92,'Everything is sucked into a dark core, then a blinding flash'],['Inferno',999,'A pillar of fire and a ring of flames','streak15']];
 /* exclusive rewards (2.20): earned by doing something, not by level. [key, name, how to earn it] */
-const EXR=[['founder','Founder','Play during the beta, before the end of December 21, 2026'],['champ','Champion','Win a tournament'],['discord','Linked','Link your rider to Discord (Progress, Discord level role)'],['streak15','Unstoppable','Get a 15-derez streak'],['duelist','Duelist','Beat Claude in a duel']];
+const EXR=[['founder','Founder','Play during the beta, before the end of December 21, 2026'],['champ','Champion','Win a tournament'],['discord','Linked','Link your rider to Discord (Progress, Discord level role)'],['streak15','Unstoppable','Get a 15-derez streak'],['duelist','Duelist','Beat Claude in a duel'],['slayer','Claude Slayer','Beat Claude on Hard (it learns your moves)']];
 /* name tag tiers: [level, name, color] and titles: [level, title] */
 const TIER=[[10,'Copper','#e0925a'],[25,'Silver','#cfd8dc'],[40,'Gold','#ffd23f'],[60,'Platinum','#7ff0ff'],[80,'Diamond','#c49bff'],[100,'God','#ff6bd6']];
 const RANK=[[1,'Rookie'],[5,'Sprite'],[10,'Courier'],[15,'Drifter'],[20,'Racer'],[30,'Arc'],[40,'Phantom'],[50,'Vector'],[60,'Warden'],[70,'Overlord'],[80,'Sentinel'],[90,'Architect'],[100,'Grid God']];
@@ -2485,7 +2486,7 @@ $('lbr').before(pfLegend());$('glr').before(pfLegend());$('lbb').onclick=toggleL
 addEventListener('keydown',e=>{if(kCap||KM[nk(e.code)]!=='LB'||e.metaKey||kTyping(e)||kPanel(e)||menuOpen)return;e.preventDefault();if(run&&!duel&&!e.repeat)showLB(true)});
 addEventListener('keyup',e=>{if(kCap||KM[nk(e.code)]!=='LB'||kTyping(e))return;e.preventDefault();showLB(false)});
 function checkWin(){if(duel||over||tnOn()||now<grace)return;const rs=rows(),w=rs[0];if(!w||w.k<WIN)return;
- over=true;showLB(false);SND.play(w.me?'win':'lose');if(w.me){xpAdd(XPV.round,'round win')}$('wb').textContent='';$('wt').textContent=w.me?'You win the round':w.n+' wins the round';fillRows($('wr'),rs);$('win').style.display='block';
+ over=true;showLB(false);SND.play(w.me?'win':'lose');if(w.me){xpAdd(XPV.round,'round win');if(room===mainRoom&&!lob.started){gRW++;gDirty=true}}$('wb').textContent='';$('wt').textContent=w.me?'You win the round':w.n+' wins the round';fillRows($('wr'),rs);$('win').style.display='block';
  winT=setTimeout(()=>{over=false;P.score=0;P.streak=0;shield=false;AIs.forEach(c=>{c.score=0;c.streak=0;c.sh=false;c.stun=0});itemReset();$('k').textContent=0;grace=now+3;$('win').style.display='none';spawn(P,false);say('New round')},7000)}
 /* rider profile: name and color, saved in this browser and shown to other riders */
 function sv(k,v){try{localStorage.setItem(k,v)}catch(e){}}
@@ -2523,6 +2524,33 @@ function addKill(name,human){if(duel)return;P.streak++;try{SET.vib&&navigator.vi
  say(pk?'Streak '+s+': '+pk:'Derezzed '+name+' - streak '+s+', boost +'+Math.round(KBOOST*100)+'%');if(pk)perkBanner(pk);$('k').textContent=P.score;hudStreak();hvPulse();
  if(md){SND.play('medal',{n:Math.min(mkN,6)});showMedal(md)}else SND.play('ding');
   if(human){const v=[...remotes.values()].find(r=>(r.nm||'Rider')===name);if(v&&v.p)shock(v.p,STK_COL[Math.max(1,stkK(s))],16+Math.min(s,12)*2)}}
+/* ===== Claude's duel brain (2.24): Claude learns how humans ride. It starts from turns pooled from every rider's games (src/brain.js) and,
+   as the duel goes on, from yours: which way you turn and how close to a wall you wait. It uses that to guess where you will be and cut you off.
+   The higher the difficulty, the more it trusts what it learned and the sooner it reacts. ===== */
+var BR={g:{L:0,R:0,ns:0,nn:0},s:{L:0,R:0,ns:0,nn:0},up:{L:0,R:0,ns:0,nn:0},rounds:0,upT:0};
+function brainRec(tn){if(!P.alive)return;const f=clearDist(P,0,140);for(const o of[BR.s,BR.up]){if(tn>0)o.L++;else o.R++;if(f<60){o.nn++;o.ns+=f}}}
+function brainPL(){const g=BR.g,s=BR.s;return(g.L+s.L*4+2)/(g.L+g.R+(s.L+s.R)*4+4)}
+function brainTD(){const g=BR.g,s=BR.s;return(g.ns+s.ns*4+150)/(g.nn+s.nn*4+5)}
+function brainLoad(){if(!LIVE)return;fetch('/ai',{cache:'no-store'}).then(r=>r.json()).then(j=>{if(j&&typeof j.L==='number')BR.g=j}).catch(()=>{})}
+function brainSend(){const u=BR.up;if(!LIVE||u.L+u.R<4||Date.now()-BR.upT<25000)return;BR.upT=Date.now();const b=JSON.stringify(u);BR.up={L:0,R:0,ns:0,nn:0};try{fetch('/ai',{method:'POST',headers:{'Content-Type':'application/json'},body:b,keepalive:true}).catch(()=>{})}catch(e){}}
+setInterval(brainSend,300000);addEventListener('pagehide',brainSend);
+function brainSay(){const s=BR.s,n=s.L+s.R;if(n<4)return;const pl=Math.round(100*s.L/n),td=s.nn?Math.round(s.ns/s.nn):0,R_=Math.random();
+ const lines=[];if(Math.abs(pl-50)>=12)lines.push('Claude: you turn '+(pl>50?'left '+pl:'right '+(100-pl))+'% of the time. Adjusting.');if(td)lines.push('Claude: you wait until about '+td+' m from a wall to turn. Noted.');
+ lines.push('Claude has studied '+(n+BR.g.L+BR.g.R).toLocaleString()+' turns, '+n+' of them yours.');say(lines[Math.floor(R_*lines.length)])}
+function duelTurn(c){
+ if(now-(c.dT||0)<Math.max(.02,D.react))return 0;c.dT=now+Math.random()*.01;
+ const k=D.look*1.2,mx=110*k,H2=Math.PI/2,f=clearDist(c,0,mx),l=clearDist(c,H2,mx),r=clearDist(c,-H2,mx),danger=8+c.v*.33*k;
+ if(f<danger){let t=l>=r?1:-1;if(Math.random()<D.err&&f>10)t=0;return t}
+ if(!P.alive)return 0;
+ const learn=D.learn*Math.min(1,.4+BR.rounds*.2),lead=P.v*D.lead,fP=clearDist(P,0,140),td=brainTD();let tx,tz;
+ if(fP<td*1.5&&Math.random()<.35+learn*.65){const lP=clearDist(P,H2,100),rP=clearDist(P,-H2,100);let sd;
+  if(lP<20&&rP>=20)sd=-1;else if(rP<20&&lP>=20)sd=1;else sd=Math.random()<learn?(brainPL()>=.5?1:-1):(lP>=rP?1:-1);
+  const ap=P.a+sd*H2,ah=Math.min(fP,td);tx=P.p.x+Math.sin(P.a)*ah+Math.sin(ap)*lead;tz=P.p.z+Math.cos(P.a)*ah+Math.cos(ap)*lead}
+ else{tx=P.p.x+Math.sin(P.a)*lead;tz=P.p.z+Math.cos(P.a)*lead}
+ if(now<(c.pt||0))return 0;
+ const px=tx-c.p.x,pz=tz-c.p.z,fv=px*Math.sin(c.a)+pz*Math.cos(c.a),lt=px*Math.cos(c.a)-pz*Math.sin(c.a);
+ if(Math.abs(lt)>12&&fv>-15){const w=lt>0?1:-1;if((w>0?l:r)>30+20*k){c.pt=now+(.25+Math.random()*.4)/D.chase;return w}}
+ return 0}
 /* 1v1 duel vs Claude: smaller arena, one smarter bot, first to 5 round wins */
 let dw={me:0,bot:0},dser={me:0,bot:0},duelT=0,duelRound=null,duelOver=false;
 function setArena(h){HALF=h;const f=h/450;arenaG.scale.set(f,f,f);floor.scale.set(f,f,1);tex.repeat.set(90*f,90*f);for(const m of TM.values()){S.remove(m);disp(m)}TM.clear();TWC.clear();ckey=''}
@@ -2537,26 +2565,26 @@ function duelReset(){const b=AIs[0],s=HALF*.6,z=(Math.random()-.5)*60;
 function duelKill(c){if(duelOver)return;c.t=1e9;const l=c===P?'me':'bot';
  if(!duelRound){duelRound={l};duelT=now+2.2}else if(duelRound.l!==l)duelRound.draw=true}
 function duelResolve(){const r=duelRound;duelRound=null;
- if(r.draw)say('Draw, no point');else{const w=r.l==='me'?'bot':'me';dw[w]++;say(w==='me'?'Round to you':'Round to Claude');if(w==='me'){xpAdd(XPV.duelRd,'round')}}
+ BR.rounds++;if(r.draw)say('Draw, no point');else{const w=r.l==='me'?'bot':'me';dw[w]++;say(w==='me'?'Round to you':'Round to Claude');if(w==='me'){xpAdd(XPV.duelRd,'round')}setTimeout(brainSay,1300)}
  $('k').textContent=dw.me+' - '+dw.bot;
  if(dw.me>=5||dw.bot>=5){duelOver=true;
   for(const c of[P,AIs[0]]){if(c.alive){c.alive=false;burst(c.p,c.col,c.fxk,bfxOf(c));c.g.visible=false;clearTrail(c)}c.t=1e9}
-  SND.play(dw.me>=5?'win':'lose');if(dw.me>=5){xpAdd(XPV.duel,'duel win');exGrant('duelist')}$('wt').textContent=dw.me>=5?'You win the match':'Claude wins the match';
+  SND.play(dw.me>=5?'win':'lose');if(dw.me>=5){xpAdd(XPV.duel,'duel win');exGrant('duelist');if(dname==='hard')slayerWin()}brainSend();$('wt').textContent=dw.me>=5?'You win the match':'Claude wins the match';
   fillRows($('wr'),[{n:'You',k:dw.me,me:1},{n:'Claude',k:dw.bot,ai:1}].sort((a,b)=>b.k-a.k),5);$('win').style.display='block';
   if(dw.me>=5)dser.me++;else dser.bot++;
   $('win').querySelector('p').textContent='Series: you '+dser.me+' - '+dser.bot+' Claude. Press Rematch for the next match, or it starts by itself in a few seconds.';
   const wb=$('wb');wb.textContent='';wb.append(btn('Rematch'+(IS_MOBILE?'':' (R)'),duelNew,'lbtn go'));
   duelWT=setTimeout(duelNew,9000);return}
  duelReset()}
-function duelNew(){if(!duel||!duelOver)return;clearTimeout(duelWT);duelOver=false;dw.me=dw.bot=0;$('k').textContent='0 - 0';$('win').style.display='none';$('wb').textContent='';duelReset();say('Rematch. First to 5')}
+function duelNew(){if(!duel||!duelOver)return;BR.rounds=0;clearTimeout(duelWT);duelOver=false;dw.me=dw.bot=0;$('k').textContent='0 - 0';$('win').style.display='none';$('wb').textContent='';duelReset();say('Rematch. First to 5')}
 addEventListener('keydown',e=>{if(e.code!=='KeyR'||e.repeat||!duel||!duelOver||e.ctrlKey||e.metaKey||e.altKey||kCap||kTyping(e)||KM[nk(e.code)])return;e.preventDefault();duelNew()});
-function startDuel(){duel=true;dser.me=dser.bot=0;setArena(225);
+function startDuel(){duel=true;dser.me=dser.bot=0;BR.s={L:0,R:0,ns:0,nn:0};BR.rounds=0;brainLoad();setArena(225);
  AIs.forEach((c,i)=>{if(i){c.off=true;c.alive=false;c.g.visible=false;clearTrail(c)}else c.name='Claude'});
  $('lbb').style.display='none';$('k').textContent='0 - 0';$('stk').textContent='';
  document.querySelector('#kills small').firstChild.textContent='You vs Claude, first to 5';
  $('win').querySelector('p').textContent='Final score. A new match starts in a few seconds.'}
 /* AI difficulty: speed, look-ahead, chasing, boost use, reaction time */
-const DIFFS={easy:{sp:.85,look:.6,chase:.5,boostR:.6,react:.2,err:.1},normal:{sp:1,look:1,chase:1,boostR:1,react:.05,err:.02},hard:{sp:1,look:1.4,chase:1.5,boostR:1.5,react:.03,err:0}};
+const DIFFS={easy:{sp:.85,look:.6,chase:.5,boostR:.6,react:.2,err:.1,lead:.45,learn:.3},normal:{sp:1,look:1,chase:1,boostR:1,react:.05,err:.02,lead:.75,learn:.7},hard:{sp:1.04,look:1.5,chase:1.7,boostR:1.6,react:.025,err:0,lead:1.05,learn:1}};
 let dname=ld('gr-diff');if(!DIFFS[dname])dname='normal';let D=DIFFS[dname];
 function syncDiff(){document.querySelectorAll('.diff button').forEach(b=>{const on=b.dataset.k===dname;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)})}
 function diffUI(){const w=document.createElement('div');w.className='diff ui';w.setAttribute('role','group');w.setAttribute('aria-label','AI difficulty');
@@ -2567,9 +2595,9 @@ function diffUI(){const w=document.createElement('div');w.className='diff ui';w.
 $('duel').before(diffUI());syncDiff();
 $('duel').onclick=()=>{startDuel();$('go').onclick();duelReset()};
 /* global leaderboard (humans only): one db doc per rider, saved when it changes */
-let gKills=0,gBest=0,lifeT=0,gDirty=false,gDoc=null,gRows=[],gTab='kills',gState='loading',gMe=null,gBusy=false,gDisp='',gNT=0;
+let gRW=0,gKills=0,gBest=0,lifeT=0,gDirty=false,gDoc=null,gRows=[],gTab='kills',gState='loading',gMe=null,gBusy=false,gDisp='',gNT=0;
 function fmtT(s){s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
-function gSet(){const o={kills:gKills,life:Math.round(gBest*10)/10,nm:gDisp||myName,c:myCol,pf:PF};if(!LIVE)o.xp=PROG.xp;return o}
+function gSet(){const o={rw:gRW,kills:gKills,life:Math.round(gBest*10)/10,nm:gDisp||myName,c:myCol,pf:PF};if(!LIVE)o.xp=PROG.xp;return o}
 function gFlush(){if(!gDoc||!gDirty||gBusy)return;gBusy=true;gDirty=false;
  gDoc.set(gSet()).catch(e=>{if(e&&e.code==='invalid_argument')gDoc=null;else gDirty=true}).finally(()=>{gBusy=false})}
 /* Career records on the live site: one record per rider name on this device. Switching to another name switches to that name's
@@ -2578,15 +2606,15 @@ const AC={on:0,off:0,open:0,hold:0,busy:0,swb:0,pass:'',pend:null,t:null,cancel:
 const PROK='gr-pro';let PRO={cur:'',p:{}},proLast='';
 const nmKey=n=>clean(n).toLowerCase();
 function proInit(){let o=null;try{o=JSON.parse(ld(PROK)||'null')}catch(e){}
- if(o&&typeof o==='object'&&o.p&&typeof o.p==='object'&&!Array.isArray(o.p)){PRO={cur:'',p:{}};for(const k in o.p){const q=o.p[k];if(q&&typeof q==='object'&&/^[a-z0-9]{24,32}$/.test(q.key||''))PRO.p[k]={n:clean(q.n),k:Math.max(0,Math.floor(+q.k||0)),b:Math.max(0,+q.b||0),key:q.key,x:Math.max(0,Math.min(MAXXP,Math.floor(+q.x||0))),s:q.s|0,gf:q.gf|0,bf:q.bf|0,h:q.h?1:0,d:q.d?1:0,f:q.f?1:0,a:q.a?1:0,c:+q.c||0}}}
+ if(o&&typeof o==='object'&&o.p&&typeof o.p==='object'&&!Array.isArray(o.p)){PRO={cur:'',p:{}};for(const k in o.p){const q=o.p[k];if(q&&typeof q==='object'&&/^[a-z0-9]{24,32}$/.test(q.key||''))PRO.p[k]={n:clean(q.n),k:Math.max(0,Math.floor(+q.k||0)),b:Math.max(0,+q.b||0),key:q.key,x:Math.max(0,Math.min(MAXXP,Math.floor(+q.x||0))),s:q.s|0,w:Math.max(0,q.w|0),gf:q.gf|0,bf:q.bf|0,h:q.h?1:0,d:q.d?1:0,f:q.f?1:0,a:q.a?1:0,c:+q.c||0}}}
  else{/* first run with per-name records: the career saved so far belongs to the name in use now, and keeps its leaderboard row */
   let lg={};try{lg=JSON.parse(ld('gr-career')||'{}')}catch(e){}
   PRO={cur:'',p:{}};PRO.p[nmKey(myName)]={n:clean(myName),k:Math.max(0,Math.floor(+lg.k||0)),b:Math.max(0,+lg.b||0),key:GR_LB.legacy(),x:0,s:0,h:0,d:0,f:0,c:myCol}}
  proUse(myName);proSave()}
 function proUse(name){const kk=nmKey(name);let q=PRO.p[kk];
  if(!q)q=PRO.p[kk]={n:clean(name),k:0,b:0,key:GR_LB.newKey(),x:0,s:0,h:0,d:0,f:0,c:0};
- PRO.cur=kk;q.n=clean(name)||q.n;gKills=q.k;gBest=q.b;gDisp=q.n;lifeT=0;GR_LB.use(q.key);progBind(q)}
-function proSave(){const q=PRO.p[PRO.cur];if(q){q.k=gKills;q.b=Math.round(gBest*10)/10;if(gDisp)q.n=gDisp;q.x=PROG.xp;q.s=PROG.sty;q.gf=PROG.gfx;q.bf=PROG.bfx;q.h=PROG.hide;q.c=myCol}
+ PRO.cur=kk;q.n=clean(name)||q.n;gKills=q.k;gBest=q.b;gRW=q.w|0;gDisp=q.n;lifeT=0;GR_LB.use(q.key);progBind(q)}
+function proSave(){const q=PRO.p[PRO.cur];if(q){q.k=gKills;q.w=gRW;q.b=Math.round(gBest*10)/10;if(gDisp)q.n=gDisp;q.x=PROG.xp;q.s=PROG.sty;q.gf=PROG.gfx;q.bf=PROG.bfx;q.h=PROG.hide;q.c=myCol}
  for(const k in PRO.p)if(k!==PRO.cur&&!(PRO.p[k].k>0||PRO.p[k].b>0||PRO.p[k].x>0||PRO.p[k].f))delete PRO.p[k];/* names that were only typed past, never played */
  const ks=Object.keys(PRO.p);if(ks.length>40)ks.filter(k=>k!==PRO.cur).sort((a,b)=>PRO.p[a].k-PRO.p[b].k).slice(0,ks.length-40).forEach(k=>delete PRO.p[k]);
  const j=JSON.stringify(PRO);if(j!==proLast){proLast=j;sv(PROK,j)}}
@@ -2600,7 +2628,7 @@ function gSync(force){if(!LIVE||!window.GR_LB||!PRO.cur&&!Object.keys(PRO.p).len
  proSave();proUse(myName);proSave();gDirty=true;if(window.GR_LB)GR_LB.refresh();gLoad();mstUpdate()}
 if(LIVE&&window.GR_LB){proInit();setInterval(()=>{gSync();proSave()},5000);setTimeout(acCheck,400);addEventListener('gr-taken',()=>{const q=PRO.p[PRO.cur];if(q&&q.a){q.a=0;proSave()}acCheck()})}
 async function gLoad(){if(!gDoc)return;const cur=PRO.cur;try{const s=await gDoc.get();if(cur!==PRO.cur)return;
- if(s.exists){const v=s.data()||{};gKills=Math.max(gKills,+v.kills||0);gBest=Math.max(gBest,+v.life||0);if(v.pf!==PF||gKills>(+v.kills||0)||gBest>(+v.life||0))gDirty=true;mstUpdate();progDoc(v)}else progDoc({})}catch(e){}}
+ if(s.exists){const v=s.data()||{};gKills=Math.max(gKills,+v.kills||0);gBest=Math.max(gBest,+v.life||0);gRW=Math.max(gRW,+v.rw||0);if(v.pf!==PF||gRW>(+v.rw||0)||gKills>(+v.kills||0)||gBest>(+v.life||0))gDirty=true;mstUpdate();progDoc(v)}else progDoc({})}catch(e){}}
 setInterval(gFlush,5000);
 addEventListener('visibilitychange',()=>{if(document.hidden){gSync(true);gFlush();if(LIVE)proSave()}});
 addEventListener('pagehide',()=>{if(LIVE){gSync(true);proSave()}});
@@ -2617,7 +2645,15 @@ function gWinRender(el){const L=window.GR_LB&&GR_LB.wins?GR_LB.wins():[];
   a.append(mkEl('small','wsub',bits.join(', ')));
   b.textContent=w.p?w.p:(w.q>0?w.q+' credits':'Tournament win');
   d.append(a,b);el.append(d)}}
-/* Wins board (2.22): riders ranked by tournaments won */
+/* Wins board (2.24): Public Arena rounds won by human riders (counted from 2.24 on) */
+function gRwRender(el){const L=window.GR_LB&&GR_LB.rws?GR_LB.rws():[];
+ el.append(mkEl('p','wnote','Public Arena rounds won. Every round you win in the public arena counts (first to 30 derezzes). Bots do not count.'));
+ if(!L.length){el.append(mkEl('p','',gState==='ok'?'No round wins yet. Win a round in the Public Arena to be first.':'Loading...'));return}
+ const show=L.slice(0,25),mi=L.findIndex(r=>r.id===gMe);if(mi>=25)show.push(L[mi]);
+ show.forEach(r=>{const d=mkEl('div','row gr'+(r.id===gMe?' me':'')+' na'),a=mkEl('span','gn'),b=mkEl('span','gv');
+  a.append(mkEl('span','gk',(L.indexOf(r)+1)+'. '));const ic=pfIcon(r.pf);if(ic)a.append(ic);a.append(clean(r.nm)||'Rider');
+  b.textContent=(r.n|0)+((r.n|0)===1?' win':' wins');d.append(a,b);el.append(d)})}
+/* Tourney wins board (2.22): riders ranked by tournaments won */
 function gChampRender(el){const L=window.GR_LB&&GR_LB.champs?GR_LB.champs():[];
  el.append(mkEl('p','wnote','Most tournaments won. Win a tournament to get on this board.'));
  if(!L.length){el.append(mkEl('p','',gState==='ok'?'No tournament wins yet. Host one from the main menu.':'Loading...'));return}
@@ -2631,10 +2667,11 @@ function gGifts(){if(!LIVE||!window.GR_LB||!GR_LB.gifts)return;
   if(added||WNG.l.some(e=>e.i===id&&e.k==='w'))GR_LB.claim(g.w)}}
 let gMsg='',gMsgT=0;
 function gMsgSet(t){gMsg=t;clearTimeout(gMsgT);if(t&&t!=='Sending...')gMsgT=setTimeout(()=>{gMsg='';gRender()},5000);gRender()}
-function gRender(){const el=$('glr');if(!el||$('glb').style.display!=='block')return;el.textContent='';const lg=el.previousElementSibling;if(lg&&lg.classList.contains('pfl'))lg.style.display=gTab==='win'||gTab==='tw'?'none':'';if(gMsg){const m=mkEl('p','gmsg',gMsg);m.setAttribute('role','status');el.append(m)}
+function gRender(){const el=$('glr');if(!el||$('glb').style.display!=='block')return;el.textContent='';const lg=el.previousElementSibling;if(lg&&lg.classList.contains('pfl'))lg.style.display=gTab==='win'||gTab==='tw'||gTab==='rw'?'none':'';if(gMsg){const m=mkEl('p','gmsg',gMsg);m.setAttribute('role','status');el.append(m)}
  if(gState==='off'){el.textContent=LIVE?'Cannot reach the global leaderboard right now. Try again in a moment.':'The global leaderboard is not available here.';return}
  if(gTab==='win'){gWinRender(el);return}
  if(gTab==='tw'){gChampRender(el);return}
+ if(gTab==='rw'){gRwRender(el);return}
  if(!gRows.length){el.textContent=gState==='ok'?'No scores yet. Derez a rider or bot to get on the board.':(gState==='slow'?'Cannot reach the leaderboard yet.':'Loading...');return}
  const key=gTab,rs=gRows.filter(r=>(+r[key]||0)>0).sort((a,b)=>(+b[key]||0)-(+a[key]||0));
  if(!rs.length){el.textContent='No scores yet.';return}
@@ -2655,7 +2692,7 @@ $('glbb').onclick=()=>showG($('glb').style.display!=='block');$('glx').onclick=(
 document.querySelectorAll('#glb .tabs button').forEach(b=>b.onclick=()=>{gTab=b.dataset.t;
  document.querySelectorAll('#glb .tabs button').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b)});gRender()});
 $('glw').hidden=!LIVE;
-addEventListener('gr-wins',()=>{gGifts();if($('glb').style.display==='block'&&(gTab==='win'||gTab==='tw'||gRows.some(r=>r.tw>0)))gRender()});
+addEventListener('gr-wins',()=>{gGifts();if($('glb').style.display==='block'&&(gTab==='win'||gTab==='tw'||gTab==='rw'||gRows.some(r=>r.tw>0)))gRender()});
 if(LIVE)$('glb').querySelector('p').textContent='Human riders only. Kills are career derezzes; game time is your longest single life. Each rider name is an account with its own record. Scores and tournament wins are reported by each rider\'s game, so this board runs on the honor system.';
 (async()=>{try{if(!window.claude){gState='off';return}
  const u=await claude.use('user'),d=await claude.use('db');if(!u||!d){gState='off';return}
@@ -2681,6 +2718,9 @@ function okL(l,ex){return ex?exHas(ex):PROG.lv>=l}
 function exRewards(k){const r=[];XCOL.forEach(x=>{if(x[3]===k)r.push(x[2]+' color')});STY.forEach(x=>{if(x[2]===k)r.push(x[0]+' trail')});GLOW.forEach(x=>{if(x[3]===k)r.push(x[0]+' glow')});DBR.forEach(x=>{if(x[3]===k)r.push(x[0]+' derez burst')});return r}
 function exGrant(k){const i=EXR.findIndex(e=>e[0]===k);if(i<0||EXS&1<<i)return;EXS|=1<<i;exSave();
  try{banner('Exclusive unlocked: '+EXR[i][1]+'  -  '+exRewards(k).join(', '));SND.play('perk');if(run&&P.alive)lvCelebrate(P,0xffd23f,true)}catch(e){}refreshSw()}
+/* beating Claude on Hard: the Neural glow, and the Claude Slayer role in Discord when the rider is linked */
+async function slayerWin(){exGrant('slayer');banner('CLAUDE SLAYER. You beat Claude on Hard. Neural glow unlocked'+(DL.linked?' and the Claude Slayer role is yours in Discord':'; link Discord for the Claude Slayer role'),6000);
+ const q=PRO.p[PRO.cur];if(!LIVE||!q||!q.key)return;try{await fetch('/dlink',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({a:'slayer',k:q.key})})}catch(e){}}
 function exCheck(){try{if(Date.now()<DXP_END)exGrant('founder');if(WNG.l.some(e=>e.k==='w'))exGrant('champ');if(DL.linked)exGrant('discord')}catch(e){}}
 setTimeout(exCheck,1500);setInterval(exCheck,15000);
 function lvBadge(l){const b=mkEl('span','lvb'+(tix(l)>=0?' t'+tix(l):''),String(l)),t=tierOf(l);b.style.color=t?t[2]:'#bfeaf5';b.title='Level '+l+', '+lvRank(l)+(t?', '+t[1]+' tier':'');return b}
@@ -2795,7 +2835,10 @@ function glowTick(c,t,dt){const R_=Math.random,want=gOf(c);
   for(let n=em(72);n>0;n--){const a=t*6+R_()*6.283,r=.7+R_()*.6,h=190+R_()*110,ca=Math.cos(a),sa=Math.sin(a);fxp(px+ca*r,.2+R_()*.3,pz+sa*r,ix*.92-sa*6+ca*2.4,5+R_()*3.5,iz*.92+ca*6+sa*2.4,.9,1,.25,hsx(h,1,.68),hsx(h+70,1,.45),0,.35)}}
  else if(want===9){mat.color.setHex(0xffc94a);mat.opacity=.7;
   for(let n=em(56);n>0;n--){const k=(R_()*10)|0,a=t*2.2+k*.6283,r=1.2,y=3.15+(k%2?.6:0)+R_()*.08;fxp(px+Math.cos(a)*r,y,pz+Math.sin(a)*r,ix,0,iz,.12,1.2,1,0xfff0b0,0xffb300,0,0);
-   if(R_()<.35)fxp(px+Math.cos(a)*r,y,pz+Math.sin(a)*r,ix*.9+(R_()-.5),-.4-R_(),iz*.9+(R_()-.5),.9,.55,.1,0xfff3c4,0xff9d00,3,.5)}}}
+   if(R_()<.35)fxp(px+Math.cos(a)*r,y,pz+Math.sin(a)*r,ix*.9+(R_()-.5),-.4-R_(),iz*.9+(R_()-.5),.9,.55,.1,0xfff3c4,0xff9d00,3,.5)}}
+ else if(want===10){mat.color.setHex(0xd97757);mat.opacity=.6+.15*Math.sin(t*3+c.k);const N=6,nd=i=>{const a=t*1.3+i*6.283/N,y=.9+.6*Math.sin(t*2+i*1.7);return[px+Math.cos(a)*2.1,y,pz+Math.sin(a)*2.1]};
+  for(let n=em(70);n>0;n--){const i=(R_()*N)|0,A=nd(i),B=nd((i+1+((R_()*2)|0))%N),f=R_();fxp(A[0]+(B[0]-A[0])*f,A[1]+(B[1]-A[1])*f,A[2]+(B[2]-A[2])*f,ix,0,iz,.12,.55,.3,f<.5?0xffd9c4:0xd97757,0xd97757,0,0)}
+  for(let i=0;i<N;i++){if(R_()<dt*8){const A=nd(i);fxp(A[0],A[1],A[2],ix,0,iz,.35,1.5,.3,0xffffff,0xff9466,0,0)}}}}
 /* level up and exclusive unlock (2.20): a pillar of light and two rings at the rider */
 function lvCelebrate(c,col,big){if(!SET.fx||!c||!c.p)return;const R_=Math.random,x=c.p.x,z=c.p.z,iv=Math.min(110,c.v||0)*.85,ix=Math.sin(c.a)*iv,iz=Math.cos(c.a)*iv;
  shock(c.p,col,big?42:30);shock(c.p,0xffffff,18);
@@ -3337,6 +3380,21 @@ function dlBanner(){const e=$('dlk');if(!e)return;if(!LIVE||!PRO.p[PRO.cur]||!CH
  else{const r=chReady(),dd=s.daily.filter(c=>s.claimed.includes(c.id)||chDone(c)).length;e.className='ok';
   e.append(mkEl('b','','CHALLENGES'),mkEl('small','',r?r+' finished '+(r===1?'challenge is':'challenges are')+' ready to claim for casino coins.':dd+' of 3 daily challenges done. Each one pays casino coins in Discord.'),btn(r?'Claim':'Open',()=>prgShow(true,'ch'),'lbtn sm go'))}}
 setTimeout(chLoad,2500);setInterval(()=>{if(!document.hidden&&$('ov')&&getComputedStyle($('ov')).display!=='none')chLoad()},120000);
+/* ===== the Public Arena live card on the main menu (2.24): who is riding, the round scores, a countdown to the next round, and a queue for it ===== */
+var AL={d:null,q:false,re0:0,t:0,busy:false};
+const ovOn=()=>{const o=$('ov');return!!o&&getComputedStyle(o).display!=='none'&&!run};
+async function alPoll(){if(!LIVE||AL.busy||document.hidden||!ovOn())return;AL.busy=true;try{const r=await fetch('/arena',{cache:'no-store'});const j=await r.json();j.off=Date.now()-j.now;AL.d=j}catch(e){}AL.busy=false;alRender()}
+function alRoom(){const d=AL.d;if(!d||!d.rooms||!d.rooms.length)return null;return d.rooms.slice().sort((a,b)=>b.riders.length-a.riders.length)[0]}
+function alNext(r){if(!r||!r.re)return 0;const t=r.re+AL.d.gap-(Date.now()-AL.d.off);return t>0&&t<AL.d.gap+3000?t:0}
+function alRender(){const e=$('alive');if(!e)return;const r=alRoom();if(!LIVE||!r||!r.riders.length){e.hidden=true;if(AL.q){AL.q=false}return}e.hidden=false;e.textContent='';
+ const nx=alNext(r),lead=r.riders[0];
+ const h=mkEl('div','alh');h.append(mkEl('i','mdot'),mkEl('b','','LIVE'),' '+r.riders.length+(r.riders.length===1?' riding':' riding')+(r.watch?', '+r.watch+' on the menu':'')+' · plus bots');e.append(h);
+ const st=mkEl('div','als');st.textContent=nx?'Round over. Next round starts in '+Math.ceil(nx/1000)+'s':'Round in progress · first to '+AL.d.win+' · leader '+lead.k+'/'+AL.d.win;if(nx)st.classList.add('nx');e.append(st);
+ const L=mkEl('div','all');r.riders.slice(0,6).forEach((p,i)=>{const d=mkEl('div','alr'),n=mkEl('span','');const sw=mkEl('i','alc');sw.style.background=hx(p.c||0x19e6ff);n.append(mkEl('em','',(i+1)+'.'),sw,p.nm);if(p.lv)n.append(lvBadge(p.lv));d.append(n,mkEl('b','',String(p.k)));L.append(d)});
+ if(r.riders.length>6)L.append(mkEl('small','','and '+(r.riders.length-6)+' more'));e.append(L);
+ const b=btn(AL.q?'Queued for the next round · Cancel':'Queue for the next round',()=>{AL.q=!AL.q;AL.re0=r.re||0;if(AL.q)say('Queued: you will drop in when the next round starts');alRender()},'lbtn sm'+(AL.q?' go':''));e.append(b);
+ if(AL.q&&(nx&&nx<1200||!nx&&r.re&&r.re!==AL.re0&&!alNext(r))){AL.q=false;banner('The new round is starting. Good luck!',2600);try{SND.play('perk')}catch(x){}$('go').click()}}
+setInterval(()=>{if(!LIVE)return;const r=alRoom();if(AL.q||alNext(r)){if(Date.now()-AL.t>1000){AL.t=Date.now();alPoll()}else alRender()}else if(Date.now()-AL.t>4000){AL.t=Date.now();alPoll()}},500);
 /* ===== friends (live site): every rider name has a friend code; requests are accepted by the other side ===== */
 const FRERR={bad:'That message was not sent: the language filter blocked it.',empty:'Write something first.',nofriend:'You can only message friends.',notfound:'No rider has that friend code.',self:'That is your own code.',already:'You are already friends.',many:'You have too many requests waiting.',busy:'That rider has too many requests waiting.',full:'A friend list is full, or this friend has too many unread messages from you. Wait until they read them.',slow:'Slow down a moment, then try again.',nohb:'Not connected yet. Try again in a moment.'};
 function frKnown(code){const s=FR.snap;return code===FR.code||FR.sent.has(code)||!!s&&(s.friends.some(f=>f.code===code)||s.reqs.some(f=>f.code===code)||s.out.some(f=>f.code===code))}
@@ -3476,6 +3534,11 @@ function applyPing(){document.body.classList.toggle('nopng',!SET.png)}
 /* ===== version box ===== */
 function verText(){const b=window.GR_BUILD?String(window.GR_BUILD).slice(0,7):'';return'v'+VER+(b?' · '+b:(LIVE?'':' · Claude'))}
 const CHANGES=[
+ ['2.24.0','Live arena on the menu, arena Wins board, and a Claude that learns',[
+  'The main menu shows the Public Arena live: how many are riding, who, and their round scores. When a round ends it counts down to the next one, and Queue for the next round drops you in right as it starts.',
+  'Every Public Arena round you win now counts on the Global leaderboard: the Wins tab ranks human riders by rounds won (bots do not count). Tournament wins moved to their own Tourney wins tab.',
+  'Claude rides differently now. It learns how humans ride from everyone\'s games, then studies you during the duel (which way you turn, how close to a wall you wait) to predict your next move and cut you off. It tells you what it noticed between rounds. Easy, Normal and Hard set how much it trusts what it learned and how fast it reacts. Hard is a real challenge.',
+  'Beat Claude on Hard for a reward nobody can level into: the Neural glow (orange synapses firing around your rider) and, if you are linked, the Claude Slayer role in Discord.']],
  ['2.23.0','Daily and weekly challenges that pay casino coins',[
   'Challenges: 3 new daily challenges every day and 3 weekly ones every Monday (Alaska time), like derezzing riders, winning rounds, grabbing item boxes or getting a streak. Open them from Progress, Challenges.',
   'Each finished challenge pays casino coins in Daetimeboy\'s Club on Discord: 200 to 300 for a daily, 1,500 to 2,500 for a weekly. Press Claim and the coins land in your casino balance for /blackjack, /roulette and the shop.',
@@ -4365,7 +4428,7 @@ function loop(t){requestAnimationFrame(loop);
    /* where in this frame the turn happened: when the key was pressed, but not before the lockout after the previous turn ended */
    const tt=Math.max(now-(t-q.ts)/1000,(P.lt||0)+.05);tf=dt>0?Math.max(0,Math.min(1,(tt-t0)/dt)):0;P.lt=t0+tf*dt}
   const tb=now<turboT,sn=now<(P.stun||0),bk=boostKey(),bo=((bk&&P.e>.02)||tb)&&!sn;
-  if(P.alive){if(tn)SND.play('turn',{p:tn>0?-.5:.5});if(bo&&!boPrev&&now-boSnd>.9){boSnd=now;SND.play('boost')}else if(bk&&!bkPrev&&!bo)SND.play('empty')}
+  if(P.alive){if(tn){SND.play('turn',{p:tn>0?-.5:.5});brainRec(tn)}if(bo&&!boPrev&&now-boSnd>.9){boSnd=now;SND.play('boost')}else if(bk&&!bkPrev&&!bo)SND.play('empty')}
   boPrev=bo;bkPrev=bk;SND.tick(P.alive,P.v,bo,P.slip||0,dt);
   P.e=Math.max(0,Math.min(1,P.e+(bo&&!tb?(P.streak>=3?-.2:-.3):(P.streak>=5?.2:.1))*dt));
   if(duel&&duelRound&&now>=duelT)duelResolve();
@@ -4374,7 +4437,7 @@ function loop(t){requestAnimationFrame(loop);
    if(c.kind==='remote'||(c.kind==='ai'&&!isHost)){netStep(c,dt);continue}
    if(!c.alive){c.t-=dt;if(c.t<=0)spawn(c,false);continue}
    let tnn=0,bz=false;
-   if(c.isP){tnn=tn;bz=bo}else{const d=Math.hypot(P.p.x-c.p.x,P.p.z-c.p.z),s=c.streak|0,want=d<60*D.boostR&&d>15&&c.e>.02&&!(now<(c.stun||0));c.e=Math.max(0,Math.min(1,c.e+(want?(s>=3?-.2:-.3):(s>=5?.2:.1))*dt));tnn=aiTurn(c);bz=want}
+   if(c.isP){tnn=tn;bz=bo}else{const d=Math.hypot(P.p.x-c.p.x,P.p.z-c.p.z),s=c.streak|0,want=d<60*D.boostR&&d>15&&c.e>.02&&!(now<(c.stun||0));c.e=Math.max(0,Math.min(1,c.e+(want?(s>=3?-.2:-.3):(s>=5?.2:.1))*dt));tnn=duel?duelTurn(c):aiTurn(c);bz=want}
    /* small sub-steps keep every move under ~1.7 units, so a slow frame can't skip over a light wall */
    c.slipT=slipScan(c);
    /* your own turn is placed at the moment of the key press: ride up to it, turn, and ride the rest of the frame */

@@ -42,7 +42,7 @@ const SH=SHOTS?SHOTS.replace(/\/?$/,'/'):'';if(SHOTS)fs.mkdirSync(SHOTS,{recursi
   /* level-up toast names the new rewards */
   const t=document.createElement('div');return o});
  console.log(JSON.stringify(T1));
- ok(T1.inc&&T1.glow.split(',').length===10&&T1.dbr.split(',').length===8,'10 glows and 8 bursts (2.20), the original unlock levels rise',T1);
+ ok(T1.inc&&T1.glow.split(',').length===11&&T1.dbr.split(',').length===8,'11 glows and 8 bursts, the original unlock levels rise',T1);
  ok(T1.rw,'rewards list names every glow and burst');
  ok(T1.low.join()==='0,0','a rider below the unlock level falls back to Standard',T1.low);
  ok(T1.mid.join()==='3,0'&&T1.mid3.join()==='3,2'&&T1.mid2===0&&T1.mid4===0,'unlocking happens exactly at the level (Electric 24, Shatter 28)',[T1.mid,T1.mid2,T1.mid3,T1.mid4]);
@@ -136,7 +136,7 @@ const SH=SHOTS?SHOTS.replace(/\/?$/,'/'):'';if(SHOTS)fs.mkdirSync(SHOTS,{recursi
   const sec=t=>{const h=[...document.querySelectorAll('#prg h2.sub')].find(x=>x.textContent===t);if(!h)return null;const row=h.nextElementSibling.nextElementSibling;return row&&row.classList.contains('lrow')?[...row.querySelectorAll('button')]:null};
   const g=sec('Bike glow'),b=sec('Derez burst');o.g=g&&g.map(x=>x.textContent+(x.disabled?'!':''));o.b=b&&b.map(x=>x.textContent+(x.disabled?'!':''));return o});
  console.log(JSON.stringify(UI));
- ok(UI.g&&UI.g.length===10&&UI.b&&UI.b.length===8,'Progress panel lists 10 glows and 8 bursts',UI);
+ ok(UI.g&&UI.g.length===11&&UI.b&&UI.b.length===8,'Progress panel lists 11 glows and 8 bursts',UI);
  ok(UI.g[0]==='Standard'&&UI.g[1]==='Underglow (Lv 6)!'&&UI.g[7]==='Aurora (Lv 76)!','locked glows show the level and cannot be picked',UI.g);
  ok(UI.b[1]==='Confetti (Lv 11)!'&&UI.b[4]==='Supernova (Lv 68)!','locked bursts show the level',UI.b);
  const UI2=await S.page.evaluate(()=>{PROG.xp=500000;PROG.lv=lvOf(PROG.xp);prgRender();const btn=t=>[...document.querySelectorAll('#prg .lrow button')].find(x=>x.textContent===t);

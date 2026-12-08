@@ -4,6 +4,7 @@
 import { degenTick } from './degen.js';
 import { dlinkRoute, interactions, linkTick, setupNow } from './link.js';
 import { chalRoute } from './chal.js';
+import { brainRoute } from './brain.js';
 import { DurableObject } from 'cloudflare:workers';
 import { isBad, mask } from './filter.js';
 import { boardRoute, Board } from './board.js';
@@ -51,6 +52,8 @@ export default {
     if (url.pathname === '/acct') return acctRoute(request, url, env, originOk);
     if (url.pathname === '/dlink') return dlinkRoute(request, env, originOk, url);
     if (url.pathname === '/chal') return chalRoute(request, env, originOk, url);
+    if (url.pathname === '/ai') return brainRoute(request, env);
+    if (url.pathname === '/arena' && request.method === 'GET') return arenaLive(env);
     if (url.pathname === '/dlink/setup' && request.method === 'GET') return setupNow(env);
     if (url.pathname === '/discord/interactions' && request.method === 'POST') return interactions(request, env);
     if (url.pathname === '/fr') return hubRoute(request, url, env, originOk);
@@ -74,6 +77,15 @@ export default {
     else if (on(env, 'DISCORD_WEEKLY')) ctx.waitUntil(weeklyPost(env));
   },
 };
+
+/* GET /arena: the public arena right now, for the main menu's live card (the menu asks every few seconds) */
+async function arenaLive(env) {
+  const rooms = [];
+  for (const room of ['main-1', 'main-2', 'main-3']) {
+    try { const v = await arenaStub(env, room).summary(); if (v.riders.length || v.watch) rooms.push({ room, ...v }); } catch (e) { console.log('arena summary failed', room, String(e && e.message || e)); }
+  }
+  return new Response(JSON.stringify({ now: Date.now(), win: 30, gap: 7000, rooms }), { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
+}
 
 async function announceRelease(env, site) {
   try {
@@ -435,6 +447,20 @@ export class Arena extends DurableObject {
   }
 
   /* tell the live "riders online" board (src/status.js) who is in this room now */
+  /* the main menu's live card (GET /arena): who is on the grid in this public room, their round score, and when the last round ended */
+  summary() {
+    const t = now(), riders = [];
+    let watch = 0;
+    for (const w of this.sockets()) {
+      const x = this.st(w);
+      if (!x.id || !x.hello || x.rej) continue;
+      if (t - (x.meT || 0) < RIDING_MS) { const me = Array.isArray(x.pres.me) ? x.pres.me : []; riders.push({ nm: String(x.pres.nm || 'Rider').slice(0, 16), k: +me[5] || 0, s: +me[6] || 0, lv: x.pres.lv | 0, c: x.pres.col | 0, pf: x.pres.pf === 'm' || x.pres.pf === 'd' ? x.pres.pf : '' }); }
+      else watch++;
+    }
+    riders.sort((a, b) => b.k - a.k);
+    return { riders, watch, re: this.roundEnd || 0 };
+  }
+
   reportStatus(room, except) {
     if (!room || !this.env.STATUS || (!on(this.env, 'DISCORD_STATUS') && !this.env.DISCORD_BOT_TOKEN)) return;
     const list = [];
@@ -480,6 +506,7 @@ export class Arena extends DurableObject {
         if (!Object.keys(patch).length) return;
         const mc0 = Array.isArray(s.pres.mc) ? s.pres.mc[0] : undefined, al0 = Array.isArray(s.pres.me) ? s.pres.me[4] : undefined;
         Object.assign(s.pres, patch);
+        if (Array.isArray(patch.me) && +patch.me[5] >= 30 && s.room.startsWith('main') && (!this.roundEnd || now() - this.roundEnd > 20000)) this.roundEnd = now(); /* someone reached 30: the round is over and the next starts about 7 s later (the main menu shows it) */
         if ((Array.isArray(patch.tn) || patch.ta === 1) && s.room.startsWith('lb-') && on(this.env, 'DISCORD_TOURNAMENTS')) this.feedTourney(s);
         if (patch.me) { /* sending its position: actually riding, not just sitting on the title screen */
           const was = now() - (s.meT || 0) < RIDING_MS;

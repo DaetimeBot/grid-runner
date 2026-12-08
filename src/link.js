@@ -74,6 +74,21 @@ export async function dlinkRoute(request, env, originOk, url) {
     if (!d || typeof d.k !== 'string' || !KEY_RE.test(d.k)) return json({ e: 'bad' }, 400);
     const id = await idOf(d.k), st = store(env), L = await links(st);
     if (d.a === 'state') return json({ linked: !!L[id] });
+    if (d.a === 'slayer') { /* beat Claude on Hard (reported by the game, honor system): the Claude Slayer role, made the first time */
+      if (!L[id] || !env.DISCORD_BOT_TOKEN) return json({ e: 'link' });
+      const g = env.DEGEN_GUILD || GUILD, api = apiBase(env), H = bot(env);
+      let rid = await st.get('dlslayer');
+      if (!rid) {
+        const rs = await (await fetch(`${api}/guilds/${g}/roles`, { headers: H })).json();
+        const x = Array.isArray(rs) ? rs.find((q) => /claude slayer/i.test(q.name || '')) : null;
+        if (x) rid = x.id;
+        else { const m = await fetch(`${api}/guilds/${g}/roles`, { method: 'POST', headers: { ...H, 'X-Audit-Log-Reason': 'Grid Runner: beat Claude on Hard' }, body: JSON.stringify({ name: '🧠 Claude Slayer', color: 0xd97757, hoist: true, permissions: '0' }) }); if (m.ok) rid = (await m.json()).id; }
+        if (rid) await st.set('dlslayer', rid);
+      }
+      if (!rid) return json({ e: 'role' });
+      const r = await fetch(`${api}/guilds/${g}/members/${L[id].d}/roles/${rid}`, { method: 'PUT', headers: { ...H, 'X-Audit-Log-Reason': 'Grid Runner: beat Claude on Hard' } });
+      return json(r.ok ? { ok: 1 } : { e: 'add', s: r.status });
+    }
     if (d.a !== 'code') return json({ e: 'bad' }, 400);
     const rider = await riderOf(env, id);
     if (!rider) return json({ e: 'norider' }, 404); /* the hub has not seen this rider yet: play a round first */

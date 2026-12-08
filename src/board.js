@@ -76,7 +76,7 @@ async function top(stub, env) {
   const t = Date.now();
   if (cache && cache.until > t) return cache;
   const v = await stub.view();
-  cache = { rows: v.rows, wins: v.wins, champs: v.champs || [], until: t + envInt(env.LB_CACHE_MS, CACHE_MS) };
+  cache = { rows: v.rows, wins: v.wins, champs: v.champs || [], rws: v.rws || [], until: t + envInt(env.LB_CACHE_MS, CACHE_MS) };
   return cache;
 }
 
@@ -89,10 +89,10 @@ export async function boardRoute(request, url, env, originOk) {
   try {
     if (request.method === 'GET') {
       const me = url.searchParams.get('me') || '';
-      const { rows, wins, champs } = await top(stub, env);
+      const { rows, wins, champs, rws } = await top(stub, env);
       const mine = ID_RE.test(me) ? await stub.one(me) : null; /* always fresh, so a rider sees their own latest score even while the list is cached */
       const gifts = ID_RE.test(me) ? await stub.gifts(me) : []; /* prizes waiting for this rider to collect (private: only their key can claim them) */
-      return new Response(JSON.stringify({ rows, mine, wins, champs, gifts }), { headers: HDR });
+      return new Response(JSON.stringify({ rows, mine, wins, champs, rws, gifts }), { headers: HDR });
     }
     if (request.method === 'POST') {
       const len = parseInt(request.headers.get('Content-Length') || '0', 10);
@@ -121,6 +121,7 @@ export async function boardRoute(request, url, env, originOk) {
         nm: cleanName(d.nm) || 'Rider',
         c: int(d.c, 0, 0xffffff),
         pf: d.pf === 'm' || d.pf === 'd' ? d.pf : '',
+        rw: int(d.rw, 0, 100000),
       };
       return reply(await stub.put(await idOf(d.k), v, ip));
     }
@@ -131,8 +132,8 @@ export async function boardRoute(request, url, env, originOk) {
 }
 
 /* a board row, with how many tournaments the rider has won (tw) and the latest prize they were given (tp) */
-const COLS = "id, kills, life, nm, c, pf, (SELECT COUNT(*) FROM win WHERE win.id = lb.id) AS tw, (SELECT p FROM win WHERE win.id = lb.id AND win.p <> '' ORDER BY win.t DESC LIMIT 1) AS tp";
-const tidy = (r) => { if (!r.tw) delete r.tw; if (!r.tp) delete r.tp; return r; };
+const COLS = "id, kills, life, nm, c, pf, (SELECT n FROM rwn WHERE rwn.id = lb.id) AS rw, (SELECT COUNT(*) FROM win WHERE win.id = lb.id) AS tw, (SELECT p FROM win WHERE win.id = lb.id AND win.p <> '' ORDER BY win.t DESC LIMIT 1) AS tp";
+const tidy = (r) => { if (!r.rw) delete r.rw; if (!r.tw) delete r.tw; if (!r.tp) delete r.tp; return r; };
 
 export class Board extends DurableObject {
   constructor(ctx, env) {
@@ -157,6 +158,8 @@ export class Board extends DurableObject {
       this.sql.exec('CREATE TABLE wct (id TEXT PRIMARY KEY, n INTEGER NOT NULL, t INTEGER NOT NULL)');
       this.sql.exec('INSERT INTO wct (id, n, t) SELECT id, COUNT(*), MAX(t) FROM win WHERE s = 0 GROUP BY id');
     }
+    /* Public Arena round wins (2.24): one row per rider, counted from when this shipped */
+    this.sql.exec('CREATE TABLE IF NOT EXISTS rwn (id TEXT PRIMARY KEY, n INTEGER NOT NULL, t INTEGER NOT NULL)');
     this.n = this.sql.exec('SELECT COUNT(*) AS n FROM lb').toArray()[0].n;
     this.ips = new Map();
     this.winGap = envInt(env.WIN_MIN_MS, WIN_GAP_MS);
@@ -192,7 +195,10 @@ export class Board extends DurableObject {
         (SELECT p FROM win WHERE win.id = wct.id AND win.s = 0 AND win.p <> '' ORDER BY win.t DESC LIMIT 1) AS p
        FROM wct LEFT JOIN lb ON lb.id = wct.id ORDER BY wct.n DESC, wct.t ASC LIMIT 50`).toArray()
       .map((r) => { const o = { id: r.id, nm: r.nm, c: r.c, n: r.n }; if (r.p) o.p = r.p; return o; });
-    return { rows: this.top(), wins, champs };
+    const rws = this.sql.exec(
+      `SELECT rwn.id AS id, COALESCE(lb.nm, 'Rider') AS nm, COALESCE(lb.pf, '') AS pf, rwn.n AS n FROM rwn LEFT JOIN lb ON lb.id = rwn.id
+       WHERE rwn.n > 0 ORDER BY rwn.n DESC, rwn.t ASC LIMIT 50`).toArray();
+    return { rows: this.top(), wins, champs, rws };
   }
 
   /* gifts this rider has not collected yet */
@@ -228,6 +234,11 @@ export class Board extends DurableObject {
     if (taken && taken.id !== id) return { ok: false, code: 409 }; /* the name belongs to somebody else's account */
     const old = this.sql.exec('SELECT kills, life, t FROM lb WHERE id = ?', id).toArray()[0];
     if (old && t - old.t < this.gap) return { ok: false, code: 429 };
+    if (v.rw > 0) { /* Public Arena round wins: at most one a minute since the last count, plus one */
+      const o = this.sql.exec('SELECT n, t FROM rwn WHERE id = ?', id).toArray()[0];
+      const n = o ? Math.max(o.n, Math.min(v.rw, o.n + 1 + Math.floor((t - o.t) / 60000))) : Math.min(v.rw, 3);
+      if (!o || n > o.n) this.sql.exec('INSERT INTO rwn (id, n, t) VALUES (?, ?, ?) ON CONFLICT(id) DO UPDATE SET n = excluded.n, t = excluded.t', id, n, t);
+    }
     let { kills, life } = v;
     if (old) {
       const dt = Math.max(1, (t - old.t) / 1000);
