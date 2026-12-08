@@ -281,9 +281,10 @@ body.paused #hb{z-index:5}body.paused #hb button:not(#pzb):not(#mutb):not(#micb)
 #plv .p1{font-size:12px;font-weight:800;letter-spacing:.06em}#plv .p1 b{color:#ffd23f;font-size:16px}#plv small{font-size:10px;color:#7fb6c8;font-weight:500}
 .xpbar{height:6px;background:rgba(15,111,138,.35);border-radius:3px;overflow:hidden}.xpbar i{display:block;height:100%;background:linear-gradient(90deg,var(--or),#ffd23f)}
 #prgm,#frm{font:800 15px Orbitron,sans-serif;color:var(--cy);background:transparent;border:2px solid var(--cy);padding:12px 26px;border-radius:4px;cursor:pointer}#prgm:focus-visible,#frm:focus-visible{outline:3px solid var(--or);outline-offset:3px}
-#prg,#frd,#wn,#wnp{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(400px,88vw);max-height:82vh;overflow:auto;background:rgba(2,6,13,.95);border:1px solid var(--cy);border-radius:6px;padding:18px;box-shadow:0 0 30px rgba(25,230,255,.3);display:none;z-index:4;text-align:left;touch-action:pan-y;-webkit-overflow-scrolling:touch}
+#prg,#frd,#wn,#wnp,#rwd{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(400px,88vw);max-height:82vh;overflow:auto;background:rgba(2,6,13,.95);border:1px solid var(--cy);border-radius:6px;padding:18px;box-shadow:0 0 30px rgba(25,230,255,.3);display:none;z-index:4;text-align:left;touch-action:pan-y;-webkit-overflow-scrolling:touch}
 #prg h2,#frd h2,#wn h2,#wnp h2{margin:0 0 4px;font-size:18px;font-weight:800}#prg h2.sub,#frd h2.sub,#wn h2.sub{margin-top:16px;font-size:14px}
 #prg p,#frd p,#wn p,#wnp p{margin:0 0 10px;font-size:12px;line-height:1.45;color:#8fdcf0;font-weight:500}#prg p.nx,#wn p.nx,#wnp p.nx{color:#ffd23f}#wnp{width:min(360px,88vw)}
+#rwd{width:min(380px,90vw);z-index:6;border-color:#ffd23f;box-shadow:0 0 34px rgba(255,210,63,.3)}#rwd h2{margin:0 0 6px;font-size:18px;font-weight:800;color:#ffd23f}#rwd h3{margin:14px 0 6px;font-size:12px;color:#bfeaf5;letter-spacing:.06em;text-transform:uppercase}.rwx{font:800 30px Orbitron,sans-serif;color:#ffd23f;line-height:1.1}.rwx small{font-size:12px;color:#ffe9a6;margin-left:6px}.rws{margin:4px 0 0;font-size:12px;color:#9fd6e6}.rwlv{margin:10px 0 0;padding:8px 10px;border:1px solid #ffd23f;border-radius:5px;font-weight:800;color:#ffd23f}.rwr{display:flex;align-items:baseline;gap:8px;padding:5px 0;border-top:1px solid rgba(127,182,200,.18);font-size:12px}.rwr b{flex:1;font-weight:500;color:#dff6fc}.rwr span{white-space:nowrap;color:#ffd23f}.rwr i{font-style:normal;white-space:nowrap;font-size:11px;color:#9fd6e6}.rwr i.ok{color:#57ff7a}.rwr i.bad{color:#ff8a8a}#rwd .xpbar{margin-top:10px}
 #dmn{box-sizing:border-box;position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(430px,92vw);max-height:84vh;overflow:auto;background:rgba(2,6,13,.97);border:2px solid #ffd23f;border-radius:8px;padding:20px;box-shadow:0 0 50px rgba(255,210,63,.35);display:none;z-index:5;text-align:left;touch-action:pan-y}
 #dmn h2{margin:0 0 6px;font-size:24px;font-weight:800;color:#ffd23f;text-shadow:0 0 14px rgba(255,210,63,.5)}
 #dmn p{margin:0 0 12px;font-size:12px;line-height:1.45;color:#cfeefa;font-weight:500}
@@ -575,7 +576,7 @@ body{--kft:138px}
 <div id="upd" class="ui" role="alert"></div><div id="eta" class="ui" role="status"></div><div id="tcd" class="ui" role="alert"></div><div id="tnp" class="ui" role="dialog" aria-label="Tournament"></div><div id="win"><h2 id="wt"></h2><p>Final standings. The next round starts in a few seconds.</p><div id="wr"></div><div id="wb"></div><div id="rpz" hidden></div></div>
 <div id="hb" class="ui"><button id="hbt" class="ui" type="button" aria-haspopup="true" aria-expanded="false">Menu</button><button id="lbb" class="ui">Leaderboard (Tab)</button><button id="glbb" class="ui">Global leaderboard</button><button id="stgb" class="ui">Settings</button><button id="tqb" class="ui" style="display:none">Tournament</button><button id="chb" class="ui">Chat</button><button id="qcb" class="ui" aria-expanded="false" aria-controls="qc">Quick chat</button><button id="micb" class="ui" type="button" style="display:none"></button><button id="pzb" class="ui" type="button" title="Pause (Esc)" aria-label="Pause"></button><button id="mutb" class="ui mutbtn"></button></div>
 <div id="vox" aria-hidden="true"></div><div id="pz" class="ui"></div><div id="stg" class="ui"></div><div id="fps"></div>
-<div id="acg" class="ui" role="dialog" aria-modal="true" aria-label="Account"></div><div id="lobby" class="ui"></div><div id="prg" class="ui" role="dialog" aria-label="Progress and rewards"></div><div id="frd" class="ui" role="dialog" aria-label="Friends"></div><div id="wn" class="ui" role="dialog" aria-label="What is new"></div><div id="wnp" class="ui" role="dialog" aria-label="Update info"></div><div id="dmn" class="ui" role="dialog" aria-label="New messages"></div><div id="inv" class="ui"></div><div id="lcol"><div id="chl" role="log" aria-live="polite" aria-label="Chat"></div><div id="kf"></div></div><div id="perks"></div><div id="pk"></div><div id="sc" aria-live="polite"></div><div id="spb" class="ui"></div><div id="ann" role="status" aria-live="polite"></div><div id="hint"></div>
+<div id="acg" class="ui" role="dialog" aria-modal="true" aria-label="Account"></div><div id="lobby" class="ui"></div><div id="prg" class="ui" role="dialog" aria-label="Progress and rewards"></div><div id="frd" class="ui" role="dialog" aria-label="Friends"></div><div id="wn" class="ui" role="dialog" aria-label="What is new"></div><div id="wnp" class="ui" role="dialog" aria-label="Update info"></div><div id="rwd" class="ui" role="dialog" aria-label="Rewards earned"></div><div id="dmn" class="ui" role="dialog" aria-label="New messages"></div><div id="inv" class="ui"></div><div id="lcol"><div id="chl" role="log" aria-live="polite" aria-label="Chat"></div><div id="kf"></div></div><div id="perks"></div><div id="pk"></div><div id="sc" aria-live="polite"></div><div id="spb" class="ui"></div><div id="ann" role="status" aria-live="polite"></div><div id="hint"></div>
 <div id="qc" class="ui" role="dialog" aria-label="Quick chat phrases"></div><form id="chf" class="ui" autocomplete="off"><input id="chi" maxlength="100" placeholder="Message the other riders" aria-label="Chat message" enterkeyhint="send"><button type="submit" class="chs">Send</button><button type="button" id="cht"></button><div id="chq"></div></form>
 <div id="glb" class="ui"><h2>Global leaderboard</h2><p>Human riders only. Kills are career derezzes. Season is derezzes this month; the top 3 earn rewards. Game time is your longest single life. Wins are Public Arena rounds won. Tourney wins are tournaments won, with what each winner took home.</p><div class="tabs" role="group" aria-label="Leaderboard type"><button type="button" data-t="kills" class="on" aria-pressed="true">Kills</button><button type="button" data-t="ssn" aria-pressed="false">Season</button><button type="button" data-t="life" aria-pressed="false">Game time</button><button type="button" data-t="rw" aria-pressed="false">Wins</button><button type="button" data-t="tw" aria-pressed="false">Tourney wins</button></div><div id="glr"></div><button id="glx">Close</button></div>
 <button id="itm" type="button" aria-label="Use item"><span id="itmi"></span><b id="itmn"></b><small id="itmk"></small></button><button id="bst">BOOST</button><button id="bst2" aria-label="Boost">BOOST</button>
@@ -600,7 +601,7 @@ body{--kft:138px}
 </main>
 </div>
 <script src="/vendor/three.min.js"></script>
-<script>window.GR_BUILD='c54d5db9cc';
+<script>window.GR_BUILD='bc53b4c03c';
 (function(){/* Name and chat filter, shared by the game page and the relay server.
    It is a baseline, not a guarantee: it normalises look-alike letters and spacing tricks and blocks common slurs and profanity.
    Add or remove entries in the two lists below. After editing, run `npm run build`, then commit and push. */
@@ -2326,13 +2327,13 @@ if(IS_MOBILE){$('lbb').textContent='Leaderboard'}
 /* loop */
 let specOn=false,specId='',specKey='',specNone=0;/* spectating, see specStart() */
 let run=false,paused=false,menuOpen=false,pzMode='',winT=0,duelWT=0,last=performance.now(),boPrev=false,bkPrev=false,boSnd=-9;
-$('go').onclick=()=>{lockScreen();$('ov').style.display='none';if(!lob.started)$('lobby').style.display='none';run=true;applyMm();$('hb').style.display='flex';xpbShow(true);prgShow(false);frShow(false);wnShow(false);frSoon(1500);showHint();chatBtn();C.forEach(c=>{if(c.kind!=='remote'&&!c.off)spawn(c,c.isP)});last=performance.now();elect()};
+$('go').onclick=()=>{sesBegin();rwdShow(null);lockScreen();$('ov').style.display='none';if(!lob.started)$('lobby').style.display='none';run=true;applyMm();$('hb').style.display='flex';xpbShow(true);prgShow(false);frShow(false);wnShow(false);frSoon(1500);showHint();chatBtn();C.forEach(c=>{if(c.kind!=='remote'&&!c.off)spawn(c,c.isP)});last=performance.now();elect()};
 /* multiplayer: room presence carries each rider; the lowest rider id also drives the AI bikes */
 let room=null,myPeer=null,isHost=true,lastSend=0,lastPs=[],duel=false;
 /* who is on the grid: join banners, and which AI riders are in play (a 4-bit mask the host controls) */
 let hostId=null,aiM=15,aiSeen=false,annGrace=0,pzKey='';const annT=new Map();
 /* ===== levels, XP and rewards (cosmetic only): the tables and state the rest of the game reads ===== */
-const VER='2.32.1',MAXLV=100,MAXXP=2e6;
+const VER='2.33.0',MAXLV=100,MAXXP=2e6;
 function NEEDXP(l){return 120+30*l}/* XP from level l to level l+1 */
 function lvInfo(xp){let l=1,x=Math.max(0,Math.floor(xp));while(l<MAXLV&&x>=NEEDXP(l)){x-=NEEDXP(l);l++}return{lv:l,into:l>=MAXLV?0:x,need:l>=MAXLV?0:NEEDXP(l)}}
 function lvOf(xp){return lvInfo(xp).lv}
@@ -3252,6 +3253,43 @@ function levelUp(o,n){const un=[];for(let l=o+1;l<=n;l++){XCOL.forEach(x=>{if(x[
  b.style.setProperty('--tc',tn>=0?TIER[tn][2]:'#ffd23f');b.className=up&&tn===5?'god':'';void b.offsetWidth;b.classList.add('show');clearTimeout(lvT);lvT=setTimeout(()=>b.classList.remove('show'),up&&tn===5?6000:3800);
  if(up&&SET.fx){const f=$('flash');f.style.setProperty('--fc',TIER[tn][2]);f.className='';void f.offsetWidth;f.className='show'+(tn===5?' god':'')}
  try{SND.play('perk')}catch(e){}}
+/* ===== Rewards earned (2.33): what a ride paid, shown when the rider is back in the main menu. A ride starts a session (the Play button,
+   a duel, a tournament match); going back to the menu ends it, unless another ride starts right away (from a lobby, for example).
+   Challenges finished during the ride (or earlier, and not paid yet) pay their XP now, and for a rider linked to Discord the casino coins of
+   every finished challenge not yet claimed are claimed one after another (the server allows one claim every 3 seconds). ===== */
+var SES=null;
+function sesBegin(){if(SES)return;try{nwLoad()}catch(e){}SES={xp:PROG.xp,lv:PROG.lv,k:gKills,nw:nwList().slice(),ch:[]}}
+function sesEnd(){if(run||!SES)return;try{if(CHL.srv)chList().filter(chDone).forEach(chPay)}catch(e){}
+ const S=SES;SES=null;try{nwLoad()}catch(e){}
+ const s=CHL.srv,claim=LIVE&&s&&s.linked&&s.on?chList().filter(c=>chDone(c)&&!s.claimed.includes(c.id)):[];
+ const R={xp:Math.max(0,PROG.xp-S.xp),lv0:S.lv,lv:PROG.lv,k:Math.max(0,gKills-S.k),nw:nwList().filter(x=>!S.nw.includes(x)),ch:S.ch,claim,
+  hint:!!(LIVE&&s&&s.on&&!s.linked&&chList().some(chDone))};
+ if(!R.xp&&!R.nw.length&&!R.ch.length&&!R.claim.length)return;
+ rwdShow(R);if(claim.length)rwdClaim(claim)}
+function rwdShow(R){const L=$('rwd');if(!L)return;L.style.display=R?'block':'none';if(!R)return;L.textContent='';
+ L.append(mkEl('h2','','Rewards earned'));
+ const coins=R.claim.reduce((a,c)=>a+c.r,0),x=mkEl('div','rwx',R.xp?'+'+R.xp.toLocaleString()+' XP':'+'+coins.toLocaleString()+' coins');if(dxpOn()&&R.xp)x.append(mkEl('small','','Double XP'));else if(!R.xp)x.append(mkEl('small','','casino coins'));L.append(x);
+ if(R.k)L.append(mkEl('p','rws',R.k+(R.k===1?' derez':' derezzes')+' this ride'));
+ if(R.lv>R.lv0)L.append(mkEl('div','rwlv','Level up! '+R.lv0+'  >  '+R.lv+'   '+lvRank(R.lv)));
+ const i=lvInfo(PROG.xp),bar=mkEl('div','xpbar'),f=mkEl('i');f.style.width=(i.need?i.into/i.need*100:100)+'%';bar.append(f);L.append(bar);
+ const nr=nextRew(PROG.lv);L.append(mkEl('p','rws',(i.need?i.into+' / '+i.need+' XP to level '+(i.lv+1):'Max level')+(nr?'. Next at level '+nr[0]+': '+nr[1]:'')));
+ if(R.ch.length||R.claim.length){L.append(mkEl('h3','','Challenges'));
+  R.ch.forEach(c=>{const r=mkEl('div','rwr');r.append(mkEl('b','',c.txt),mkEl('span','','+'+c.xp+' XP'));L.append(r)});
+  R.claim.forEach(c=>{const r=mkEl('div','rwr'),st=mkEl('i','','Waiting...');st.id='rwc-'+c.id;r.append(mkEl('b','',c.txt),mkEl('span','','+'+c.r.toLocaleString()+' coins'),st);L.append(r)})}
+ if(R.hint)L.append(mkEl('p','rws','Link Discord in Progress to also get casino coins for your challenges.'));
+ if(R.nw.length){L.append(mkEl('h3','','Unlocked'));L.append(mkEl('p','rws',R.nw.join(', ')))}
+ const row=mkEl('div','lrow'),ok=btn('Nice',()=>rwdShow(null),'lbtn go');row.append(ok);
+ if(R.nw.length)row.append(btn('See them in Progress',()=>{rwdShow(null);prgShow(true,'prog')},'lbtn'));
+ L.append(row);try{SND.play('perk')}catch(e){}setTimeout(()=>{try{ok.focus({preventScroll:true})}catch(e){}},60)}
+async function rwdClaim(list){const s=CHL.srv;let first=true;
+ for(const c of list){if(!first)await new Promise(r=>setTimeout(r,3300));first=false;
+  const set=(t,k)=>{const e=document.getElementById('rwc-'+c.id);if(e){e.textContent=t;e.className=k||''}};set('Claiming...');
+  let j=await chCall({a:'claim',id:c.id,v:chVal(c)});
+  if(j&&j.e==='slow'){await new Promise(r=>setTimeout(r,3300));j=await chCall({a:'claim',id:c.id,v:chVal(c)})}
+  if(j&&j.ok){if(s&&!s.claimed.includes(c.id))s.claimed.push(c.id);set('Sent to Discord','ok')}
+  else if(j&&j.e==='done'){if(s&&!s.claimed.includes(c.id))s.claimed.push(c.id);set('Already claimed','ok')}
+  else set(j&&j.e==='old'?'That one has reset':'Not sent. Claim it in Progress','bad')}
+ try{dlBanner();prgRender()}catch(e){}}
 /* 2.32: the next thing a level unlocks: colors, trails, glows, bursts, tiers and titles. [level, what] or null at the top */
 function nextRew(lv){const c=[];XCOL.forEach(x=>{if(x[0]<=MAXLV)c.push([x[0],x[2]+' color'])});STY.forEach(x=>{if(x[1]<=MAXLV)c.push([x[1],x[0]+' trail'])});GLOW.forEach(x=>{if(x[1]<=MAXLV)c.push([x[1],x[0]+' glow'])});
  DBR.forEach(x=>{if(x[1]<=MAXLV)c.push([x[1],x[0]+' derez burst'])});TIER.forEach(x=>c.push([x[0],x[1]+' tier']));RANK.forEach(x=>c.push([x[0],'the '+x[1]+' title']));
@@ -3546,7 +3584,7 @@ function chMine(){const k=exKey(),p=chPer();let q=CHS[k];if(!q||typeof q!=='obje
 /* 2.32: every finished challenge also gives XP, for every rider (no Discord needed). q.xp lists the ones already paid this day and week. */
 const CHXP={d:150,w:600};
 function chXpOf(c){return c.id[0]==='d'?CHXP.d:CHXP.w}
-function chPay(c){try{if(!LIVE)return 0;const q=chMine();if(q.xp.includes(c.id))return 0;q.xp.push(c.id);CHL.dirty=true;xpAdd(chXpOf(c),'challenge');return 1}catch(e){return 0}}
+function chPay(c){try{if(!LIVE)return 0;const q=chMine();if(q.xp.includes(c.id))return 0;q.xp.push(c.id);CHL.dirty=true;xpAdd(chXpOf(c),'challenge');if(SES)SES.ch.push({txt:c.txt,xp:Math.round(chXpOf(c)*(dxpOn()?2:1))});return 1}catch(e){return 0}}
 function chVal(ch){const q=chMine(),m=ch.id[0]==='d'?q.dc:q.wc;return+m[ch.t]||0}
 function chDone(ch){return chVal(ch)>=ch.n}
 function chList(){const s=CHL.srv;return s?[...s.daily,...s.weekly]:[]}
@@ -3753,6 +3791,10 @@ function applyPing(){document.body.classList.toggle('nopng',!SET.png)}
 /* ===== version box ===== */
 function verText(){const b=window.GR_BUILD?String(window.GR_BUILD).slice(0,7):'';return'v'+VER+(b?' · '+b:(LIVE?'':' · Claude'))}
 const CHANGES=[
+ ['2.33.0','Rewards earned',[
+  'Rewards earned: when you go back to the main menu after riding, a box shows what the ride paid: XP, derezzes, level ups, the challenges you finished and anything new you unlocked.',
+  'Challenge coins are paid right away: when you get back to the menu, every challenge you have finished today or this week and not claimed yet is claimed for you, and the box shows each one as it is sent to your Discord balance. No more trips to Progress, Challenges.',
+  'Challenge XP you had not been paid yet is paid at the same moment.']],
  ['2.32.1','Bot derezzes count as bots',[
   'Fix: derezzing a bot in a Public Arena where another rider is the host counted as derezzing a real rider. It now gives bot XP (25, not 60) and no longer counts toward the challenges for real riders.']],
  ['2.32.0','Challenges give XP to everyone',[
@@ -4706,7 +4748,7 @@ function resumeGame(){if(!paused)return;
  if(live){P.streak=0;shield=false;lifeT=0;mkN=0;spawn(P,false);hudStreak();say('Back in the arena')}
  if(live)for(const c of AIs)if(c.net&&!c.off)netStep(c,.5);/* catch the bots up with where the host has them now */
  last=performance.now();elect();pzIcon()}
-function toMenu(keep){if(!run)return;
+function toMenu(keep){if(!run)return;setTimeout(sesEnd,80);/* 2.33: the Rewards earned box, unless another ride starts at once */
  if(typeof rpAuto==='function')rpAuto();clearTimeout(winT);clearTimeout(duelWT);const lr=lob.r&&lob.started&&keep!==true?lob.r:null;if(!lob.r)tnReset();/* a rider who is only queued for a tournament stays queued */
  if(room&&!duel&&!lr){try{room.presence(VC?{me:0,ai:0,vc:0}:{me:0,ai:0}).catch(()=>{})}catch(e){}}
  run=false;paused=false;menuOpen=false;pzMode='';document.body.classList.remove('paused');

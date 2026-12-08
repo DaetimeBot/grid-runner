@@ -491,6 +491,12 @@ A rider's own bike is still simulated on their own screen, and kills are still d
 - **Paid once:** the ids already paid are kept per rider name, day and week (`q.xp` in `gr-ch`), and a challenge finished before the list arrived is paid when it loads.
 - **Next reward:** the profile card on the main menu shows what the next level unlocks (colors, trails, glows, bursts, tiers and titles), from the same lists Progress uses (`nextRew`).
 
+## Rewards earned (version 2.33)
+
+- **The box:** a ride (Play, a duel, a tournament match) starts a session; going back to the main menu ends it and shows **Rewards earned**: XP (with Double XP noted), derezzes, a level up, the bar to the next level and what it unlocks, the challenges finished during the ride, and anything newly unlocked. Nothing earned, no box. Moving straight from one ride to another (a tournament lobby, Back to the main arena) keeps the session going.
+- **Challenge coins without a trip to Progress:** for a rider linked to Discord, every challenge finished today or this week and not yet claimed is claimed when the rider reaches the menu, one every 3.3 seconds (the server allows one claim every 3), and the box shows each as it is sent. Anything that fails says so and can still be claimed in Progress, Challenges. Challenge XP not yet paid is paid at the same moment.
+- Code: `sesBegin` (on Play), `sesEnd` (from `toMenu`), `rwdShow`, `rwdClaim`.
+
 ## Testing
 
 Run the site on your computer:
