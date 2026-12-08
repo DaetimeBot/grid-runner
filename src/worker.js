@@ -202,7 +202,9 @@ const envInt = (v, d) => { const n = parseInt(v, 10); return Number.isFinite(n) 
 const tag = (s) => (typeof s === 'string' && ID_RE.test(s) ? s : null);
 const pf = (v) => (v === 'm' || v === 'd' ? v : '');
 const uid = (s) => (typeof s === 'string' && /^[A-Za-z0-9_-]{1,40}$/.test(s) ? s : '');
-const uids = (a) => (Array.isArray(a) ? a.slice(0, 12).map(uid).filter(Boolean) : []);
+/* tournament rider lists: up to 64 (the same as PRIVATE_CAP and the game's TN_CAP). Until 2.41.2 this was 12, which cut bigger tournaments short */
+const TN_MAX = 64;
+const uids = (a) => (Array.isArray(a) ? a.slice(0, TN_MAX).map(uid).filter(Boolean) : []);
 
 /* presence: only known keys, only sane values */
 function cleanPresence(d) {
@@ -259,7 +261,7 @@ function cleanPresence(d) {
   if ('te' in d) o.te = uids(d.te);
   if ('tz' in d) {
     const a = d.tz;
-    o.tz = Array.isArray(a) && a.length <= 36 && a.length % 3 === 0 ? a.map((v, i) => (i % 3 === 0 ? uid(v) : i % 3 === 1 ? int(v, 0, 99) : cleanName(v))) : [];
+    o.tz = Array.isArray(a) && a.length <= TN_MAX * 3 && a.length % 3 === 0 ? a.map((v, i) => (i % 3 === 0 ? uid(v) : i % 3 === 1 ? int(v, 0, 99) : cleanName(v))) : [];
   }
   if ('tw' in d) o.tw = uid(d.tw);
   if ('tp' in d) o.tp = cleanChat(d.tp).slice(0, 40);
@@ -271,7 +273,7 @@ function cleanPresence(d) {
   if ('tv' in d) o.tv = int(d.tv, 0, 1000);
   if ('tj' in d) {
     const a = d.tj;
-    o.tj = Array.isArray(a) && a.length <= 24 && a.length % 2 === 0 ? a.map((v, i) => (i % 2 === 0 ? uid(v) : int(v, 0, 1000000))) : [];
+    o.tj = Array.isArray(a) && a.length <= TN_MAX * 2 && a.length % 2 === 0 ? a.map((v, i) => (i % 2 === 0 ? uid(v) : int(v, 0, 1000000))) : [];
   }
   if ('sd' in d) o.sd = flag(d.sd);          /* streak shield ready, so other riders can show the bubble */
   if ('fc' in d) o.fc = typeof d.fc === 'string' && /^[A-HJ-NP-Z2-9]{6}$/.test(d.fc) ? d.fc : ''; /* friend code, so others can press Add friend */

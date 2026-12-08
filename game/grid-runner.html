@@ -8245,7 +8245,7 @@ let hostId = null,
   pzKey = '';
 const annT = new Map();
 /* ===== levels, XP and rewards (cosmetic only): the tables and state the rest of the game reads ===== */
-const VER = '2.41.1',
+const VER = '2.41.2',
   MAXLV = 100,
   MAXXP = 2e6;
 function NEEDXP(l) {
@@ -16602,6 +16602,13 @@ function verText() {
 }
 const CHANGES = [
   [
+    '2.41.2',
+    'Bigger tournaments',
+    [
+      'Tournaments really have no rider limit now: before, only the first 12 riders in the lobby got to play, and the rest could only watch. Up to 64 riders can ride in one tournament.'
+    ]
+  ],
+  [
     '2.41.1',
     'Earlier tournament wins count',
     [
@@ -18087,7 +18094,7 @@ function tnStart() {
     lobMsg('You need at least 2 riders to start.');
     return;
   }
-  TS.r = ids.slice(0, 12);
+  TS.r = ids.slice(0, TN_CAP); /* 2.41.2: was 12, so a 13th rider in the lobby only got to watch */
   const cs = crSnap(TS.r);
   TS.j = cs.j;
   TS.q = cs.q;

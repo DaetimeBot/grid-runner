@@ -37,14 +37,16 @@ class C {
   ok(last && last.peers.length === N - 1, 'the last one is told about everybody else', last && last.peers.length);
 
   console.log('== a tournament host with ' + N + ' riders sends its whole bracket at once');
-  const host = cs[0], tr = cs.map((c, i) => 'user' + i + 'abcdefgh'), tz = [];
-  for (let i = 0; i < 64; i++) tz.push('user' + i + 'abcdefgh', i, 'Rider number ' + i);
-  const big = { tn: [1, 1, 3, 10], tr: [...tr, ...tr], te: tr.slice(0, 10), tz, tw: '', tp: 'A very nice prize', tv: 100, tq: 0, tj: [], ta: 0, cfg: [0, 1] };
+  const host = cs[0], tr = [], tz = [], tj = [];
+  for (let i = 0; i < 64; i++) { tr.push('user' + i + 'abcdefgh'); tz.push('user' + i + 'abcdefgh', i, 'Rider number ' + i); tj.push('user' + i + 'abcdefgh', 10); }
+  const big = { tn: [1, 1, 3, 10], tr, te: tr.slice(0, 40), tz, tw: '', tp: 'A very nice prize', tv: 100, tq: 640, tj, ta: 0, cfg: [0, 1] };
   const bytes = JSON.stringify({ t: 'p', d: big }).length;
   cs[5].msgs.length = 0;
   host.send({ t: 'p', d: big });
   const got = await cs[5].wait((m) => m.t === 'u' && m.u.some((x) => x[0] === host.id && x[1].tz));
   ok(got && host.closed === null, `an update of ${bytes} bytes (64 riders' worth) reaches the others and the host stays connected`, { got: !!got, closed: host.closed });
+  const gp = got && got.u.find((x) => x[0] === host.id)[1];
+  ok(gp && gp.tr.length === 64 && gp.te.length === 40 && gp.tz.length === 192 && gp.tz[190] === 63 && gp.tj.length === 128, 'all 64 riders arrive: the roster, who is out, the results and the pledges are not cut short (they were cut to 12 before 2.41.2)', gp && { tr: gp.tr.length, te: gp.te.length, tz: gp.tz.length, tj: gp.tj.length });
   const huge = { tp: 'x'.repeat(20000) };
   const v = new C(room, '10.9.9.9'); await v.hello('Flood', 'flood' + rnd());
   v.send({ t: 'p', d: huge });

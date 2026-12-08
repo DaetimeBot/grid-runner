@@ -229,7 +229,7 @@ function tnStart() {
     lobMsg('You need at least 2 riders to start.');
     return;
   }
-  TS.r = ids.slice(0, 12);
+  TS.r = ids.slice(0, TN_CAP); /* 2.41.2: was 12, so a 13th rider in the lobby only got to watch */
   const cs = crSnap(TS.r);
   TS.j = cs.j;
   TS.q = cs.q;

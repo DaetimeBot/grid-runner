@@ -30,6 +30,13 @@ function verText() {
 }
 const CHANGES = [
   [
+    '2.41.2',
+    'Bigger tournaments',
+    [
+      'Tournaments really have no rider limit now: before, only the first 12 riders in the lobby got to play, and the rest could only watch. Up to 64 riders can ride in one tournament.'
+    ]
+  ],
+  [
     '2.41.1',
     'Earlier tournament wins count',
     [

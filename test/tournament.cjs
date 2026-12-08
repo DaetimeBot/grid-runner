@@ -217,6 +217,11 @@ const wf=async(page,fn,arg,ms=15000)=>{try{await page.waitForFunction(fn,arg,{ti
  ok(J(BR[9])===J([[9,450,30,1],[8,320,15,2],[6,225,10,0]])&&J(BR[12])===J([[12,450,30,4],[8,320,15,2],[6,225,10,0]])&&J(BR[40])===J([[40,450,30,20],[20,320,15,14],[6,225,10,0]]),'9 or more (no limit, 2.38): match 1 halves the field (at least 8 go on), match 2 leaves 6 for the final',[BR[9],BR[12],BR[40]]);
  ok([16,20,40,64].every(n=>BR[n].length===3&&BR[n][2][0]===6),'even 64 riders is three matches with a final of 6',[BR[16],BR[64]]);
  ok([2,3,4,5,6,7,8,9,10,11,12,16,20,40,64].every(n=>BR[n][BR[n].length-1][0]>=2&&BR[n].every(x=>x[0]>=2)),'every bracket always ends with at least two riders in the final');
+ /* 2.41.2: Start used to keep only the first 12 riders in the lobby, so a 13th only got to watch. Start a 20-rider lobby on a copy of the state, with the move stubbed */
+ const R20=await C.page.evaluate(()=>{const keep={TS,TN,lob:{r:lob.r,members:lob.members,started:lob.started},sm:window.startMatch};let n=-1;
+  try{TS=null;tnNew();TS.bench=new Set();lob.r={presence:()=>Promise.resolve()};lob.started=false;lob.members=Array.from({length:20},(_,i)=>({peer:'p'+i,by:'big'+i}));window.startMatch=()=>{};tnStart();n=TS.r.length}catch(e){n='err '+e.message}
+  TS=keep.TS;TN=keep.TN;lob.r=keep.lob.r;lob.members=keep.lob.members;lob.started=keep.lob.started;window.startMatch=keep.sm;return n});
+ ok(R20===20,'a lobby of 20 riders starts with all 20 in the bracket (it was cut to 12)',R20);
  const LN=await C.page.evaluate(()=>[2,3,5,6].map(n=>tnLines(n,10)));
  ok(J(LN[0])===J(['1. 2 riders, smallest arena, first to 10. Head to head, winner takes all.'])&&J(LN[1])===J(['1. 3 riders, smaller arena, first to 15. Last place is out.','2. 2 riders, smallest arena, first to 10. Head to head, winner takes all.']),'the lobby lists the right matches for 2 and 3 riders',LN.slice(0,2));
  ok(J(LN[2])===J(['1. 5 riders, full arena, first to 30. Last place is out.','2. 4 riders, smaller arena, first to 15. The bottom 2 are out.','3. 2 riders, smallest arena, first to 10. Head to head, winner takes all.'])&&LN[3][2]==='3. 4 riders, smallest arena, first to 10. Winner takes all.','and for 5 and 6 riders',[LN[2],LN[3][2]]);
