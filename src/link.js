@@ -164,10 +164,39 @@ export async function linkTick(env) {
   } catch (e) { console.log('link tick failed', String(e)); }
 }
 
-/* GET /dlink/setup: registers the slash commands right away (so nobody waits for the 2-hour tick). Harmless to call again. */
+/* GET /dlink/setup: registers the slash commands, and makes any missing level roles (in tier colors) and places them right under the
+   bot's own role, above Member, so a rider's name shows their tier color. Harmless to call again. */
+const TCOL = [0x19e6ff, 0xe0925a, 0xcfd8dc, 0xffd23f, 0x7ff0ff, 0xc49bff, 0xff6bd6];
 export async function setupNow(env) {
   if (off(env) || !env.DISCORD_BOT_TOKEN) return json({ off: 1 });
-  const r = await fetch(`${apiBase(env)}/applications/${env.DISCORD_APP_ID || APP}/guilds/${env.DEGEN_GUILD || GUILD}/commands`, { method: 'PUT', headers: bot(env), body: JSON.stringify(COMMANDS) });
-  if (r.ok) await store(env).set('dlcmds', JSON.stringify(COMMANDS));
-  return json({ ok: r.ok, status: r.status });
+  const st = store(env), api = apiBase(env), g = env.DEGEN_GUILD || GUILD, H = bot(env), res = {};
+  const r = await fetch(`${api}/applications/${env.DISCORD_APP_ID || APP}/guilds/${g}/commands`, { method: 'PUT', headers: H, body: JSON.stringify(COMMANDS) });
+  res.commands = r.status;
+  if (r.ok) await st.set('dlcmds', JSON.stringify(COMMANDS));
+  try {
+    let rs = await (await fetch(`${api}/guilds/${g}/roles`, { headers: H })).json();
+    if (!Array.isArray(rs)) return json({ ...res, roles: 'list failed' });
+    const find = (n) => rs.find((q) => String(q.name || '').toLowerCase().includes(n.toLowerCase()));
+    res.made = [];
+    for (let i = 0; i < TIERS.length; i++) {
+      if (find(TIERS[i][1])) continue;
+      const m = await fetch(`${api}/guilds/${g}/roles`, { method: 'POST', headers: { ...H, 'X-Audit-Log-Reason': 'Grid Runner level roles' }, body: JSON.stringify({ name: TIERS[i][1], color: TCOL[i], permissions: '0', hoist: false, mentionable: false }) });
+      if (m.ok) res.made.push(TIERS[i][1]);
+    }
+    rs = await (await fetch(`${api}/guilds/${g}/roles`, { headers: H })).json();
+    const me = rs.find((q) => q.tags && q.tags.bot_id === (env.DISCORD_APP_ID || APP)) || rs.find((q) => /grid runner bot/i.test(q.name || ''));
+    const botTop = me ? me.position : 0;
+    if (botTop > 1) {
+      const tiers = TIERS.map(([, n]) => find(n)).filter(Boolean).reverse(); /* God first */
+      const below = rs.filter((q) => q.position < botTop && q.position > 0).sort((a, b) => b.position - a.position);
+      const live = below.filter((q) => /live degen/i.test(q.name || ''));
+      const rest = below.filter((q) => !tiers.includes(q) && !live.includes(q));
+      const order = [...live, ...tiers, ...rest];
+      const body = order.map((q, i) => ({ id: q.id, position: botTop - 1 - i })).filter((x) => x.position > 0);
+      const p = await fetch(`${api}/guilds/${g}/roles`, { method: 'PATCH', headers: { ...H, 'X-Audit-Log-Reason': 'Grid Runner level roles order' }, body: JSON.stringify(body) });
+      res.order = p.status;
+    }
+    await roleIds(env, st, true);
+  } catch (e) { res.err = String(e); }
+  return json(res);
 }
