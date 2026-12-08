@@ -7,6 +7,8 @@ function applyPing(){document.body.classList.toggle('nopng',!SET.png)}
 /* ===== version box ===== */
 function verText(){const b=window.GR_BUILD?String(window.GR_BUILD).slice(0,7):'';return'v'+VER+(b?' · '+b:(LIVE?'':' · Claude'))}
 const CHANGES=[
+ ['2.38.3','Signing in on a new device',[
+  'Fixed: signing in on a second device could mark the Founder rewards (Holo trail) as NEW again. Your progress now arrives first.']],
  ['2.38.2','Lonely tournaments are called off',[
   'A scheduled tournament that nobody else signs up for is called off at its start time: it does not start and nothing more is posted. The host is told.']],
  ['2.38.1','Big groups on one network',[

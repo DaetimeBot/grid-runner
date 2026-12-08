@@ -121,7 +121,8 @@ const wf=async(page,fn,arg,ms=15000)=>{try{await page.waitForFunction(fn,arg,{ti
  await sleep(900);
  ok(await A.page.evaluate(()=>TS.st===1),'nobody at 30 yet: the match goes on');
  /* the live leaderboard */
- ok(await A.page.evaluate(()=>{const r=rows();return r.length===5&&r[0].k===12&&r[4].k===2}),'the leaderboard ranks the five by derezzes');
+ /* the other four scores reach Alice through the (delayed) relay: wait for them rather than reading once (was flaky on a busy machine) */
+ ok(await wf(A.page,()=>{const r=rows();return r.length===5&&r[0].k===12&&r[4].k===2},null,8000),'the leaderboard ranks the five by derezzes',await A.page.evaluate(()=>rows().map(r=>r.k)));
  const xpA=await all(()=>PROG.xp);
  await B.page.evaluate(()=>{P.score=30});
  ok((await Promise.all(pg.map(p=>wf(p,()=>tnHold&&TN.st===2,null,12000)))).every(Boolean),'Bob reaching 30 ends match 1 on every screen');

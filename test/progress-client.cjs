@@ -32,7 +32,7 @@ async function open(b,url,store){const ctx=await b.newContext({viewport:{width:1
  ok(await B.p.evaluate(()=>PRO.p[PRO.cur].key)===key,'B signed in as the same rider');
  ok(await until(()=>B.p.evaluate(()=>exHas('cl5')&&exHas('duelist')&&CWN===6),9000),'B gets the exclusives and the win count back',await B.p.evaluate(()=>({EXS,CWN})));
  ok(await B.p.evaluate(()=>!exHas('slayer')&&!exHas('cl100')),'and only those');
- ok(await B.p.evaluate(()=>nwList().length===0),'quietly: nothing is marked NEW');
+ ok(await B.p.evaluate(()=>nwList().length===0),'quietly: nothing is marked NEW',await B.p.evaluate(()=>({nw:nwList(),lv:PROG.lv,xp:PROG.xp})));
  ok(await B.p.evaluate(()=>!document.querySelector('.bnr, #bnr')||!/Exclusive unlocked/.test(document.body.innerText)),'and no unlock banner');
  ok(await B.p.evaluate(()=>{const o=JSON.parse(localStorage.getItem('gr-cw')||'{}');return o[PRO.cur]===6}),'saved on B for the next visit');
  await B.p.evaluate(()=>{CWN=3;cwSave()}); /* a device with fewer wins can never lower the account */

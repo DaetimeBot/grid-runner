@@ -998,7 +998,7 @@ let room=null,myPeer=null,isHost=true,lastSend=0,lastPs=[],duel=false;
 /* who is on the grid: join banners, and which AI riders are in play (a 4-bit mask the host controls) */
 let hostId=null,aiM=15,aiSeen=false,annGrace=0,pzKey='';const annT=new Map();
 /* ===== levels, XP and rewards (cosmetic only): the tables and state the rest of the game reads ===== */
-const VER='2.38.2',MAXLV=100,MAXXP=2e6;
+const VER='2.38.3',MAXLV=100,MAXXP=2e6;
 function NEEDXP(l){return 120+30*l}/* XP from level l to level l+1 */
 function lvInfo(xp){let l=1,x=Math.max(0,Math.floor(xp));while(l<MAXLV&&x>=NEEDXP(l)){x-=NEEDXP(l);l++}return{lv:l,into:l>=MAXLV?0:x,need:l>=MAXLV?0:NEEDXP(l)}}
 function lvOf(xp){return lvInfo(xp).lv}
@@ -1517,7 +1517,10 @@ function exGrant(k,quiet){const i=EXR.findIndex(e=>e[0]===k);try{const o=JSON.pa
 async function slayerWin(quiet){exGrant('slayer',quiet);if(!quiet)banner('CLAUDE SLAYER. You beat Claude on Hard. Neural glow unlocked'+(DL.linked?' and the Claude Slayer role is yours in Discord':'; link Discord for the Claude Slayer role'),6000);
  const q=PRO.p[PRO.cur];if(!LIVE||!q||!q.key)return;try{await fetch('/dlink',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({a:'slayer',k:q.key})})}catch(e){}}
 function exCheck(){try{if(Date.now()<DXP_END)exGrant('founder');if(WNG.l.some(e=>e.k==='w'))exGrant('champ');if(DL.linked)exGrant('discord')}catch(e){}}
-setTimeout(exCheck,1500);setInterval(exCheck,15000);
+/* 2.38.3: the first check waits for the hub's answer (at most 10 s), so a rider signing in on a new device gets their exclusives back
+   quietly instead of being handed Founder again as if it were new */
+let exWait=0;function exFirst(){if(FR.on&&!FR.snap&&(exWait+=500)<10000)return setTimeout(exFirst,500);exCheck()}
+setTimeout(exFirst,1500);setInterval(exCheck,15000);
 function lvBadge(l){const b=mkEl('span','lvb'+(tix(l)>=0?' t'+tix(l):''),String(l)),t=tierOf(l);b.style.color=t?t[2]:'#bfeaf5';b.title='Level '+l+', '+lvRank(l)+(t?', '+t[1]+' tier':'');return b}
 /* trail styles: every wall point gets its own bottom and top color, so the wall can fade, pulse, cycle or shimmer along its length.
    Pulse, Rainbow and God move with time; fxTick refreshes those walls a few times a second. */
@@ -2499,6 +2502,8 @@ function applyPing(){document.body.classList.toggle('nopng',!SET.png)}
 /* ===== version box ===== */
 function verText(){const b=window.GR_BUILD?String(window.GR_BUILD).slice(0,7):'';return'v'+VER+(b?' · '+b:(LIVE?'':' · Claude'))}
 const CHANGES=[
+ ['2.38.3','Signing in on a new device',[
+  'Fixed: signing in on a second device could mark the Founder rewards (Holo trail) as NEW again. Your progress now arrives first.']],
  ['2.38.2','Lonely tournaments are called off',[
   'A scheduled tournament that nobody else signs up for is called off at its start time: it does not start and nothing more is posted. The host is told.']],
  ['2.38.1','Big groups on one network',[

@@ -30,7 +30,10 @@ function exGrant(k,quiet){const i=EXR.findIndex(e=>e[0]===k);try{const o=JSON.pa
 async function slayerWin(quiet){exGrant('slayer',quiet);if(!quiet)banner('CLAUDE SLAYER. You beat Claude on Hard. Neural glow unlocked'+(DL.linked?' and the Claude Slayer role is yours in Discord':'; link Discord for the Claude Slayer role'),6000);
  const q=PRO.p[PRO.cur];if(!LIVE||!q||!q.key)return;try{await fetch('/dlink',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({a:'slayer',k:q.key})})}catch(e){}}
 function exCheck(){try{if(Date.now()<DXP_END)exGrant('founder');if(WNG.l.some(e=>e.k==='w'))exGrant('champ');if(DL.linked)exGrant('discord')}catch(e){}}
-setTimeout(exCheck,1500);setInterval(exCheck,15000);
+/* 2.38.3: the first check waits for the hub's answer (at most 10 s), so a rider signing in on a new device gets their exclusives back
+   quietly instead of being handed Founder again as if it were new */
+let exWait=0;function exFirst(){if(FR.on&&!FR.snap&&(exWait+=500)<10000)return setTimeout(exFirst,500);exCheck()}
+setTimeout(exFirst,1500);setInterval(exCheck,15000);
 function lvBadge(l){const b=mkEl('span','lvb'+(tix(l)>=0?' t'+tix(l):''),String(l)),t=tierOf(l);b.style.color=t?t[2]:'#bfeaf5';b.title='Level '+l+', '+lvRank(l)+(t?', '+t[1]+' tier':'');return b}
 /* trail styles: every wall point gets its own bottom and top color, so the wall can fade, pulse, cycle or shimmer along its length.
    Pulse, Rainbow and God move with time; fxTick refreshes those walls a few times a second. */
