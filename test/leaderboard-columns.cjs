@@ -20,7 +20,7 @@ const errs=[];
     gRows=nm.map((n,i)=>({id:'a'+(i+1),nm:n,kills:[12345,3081,96,45,44,21,9,3,2,1][i],life:[7544,311,186,99,75,64,22,9,8,5][i],tw:i===0?3:0,tp:i===0?'a free month':''}));
     showG(true);gRender()});
    await p.evaluate(t=>{document.querySelector('#glb .tabs button[data-t='+t+']').click()},tab);await sleep(250);
-   const m=await p.evaluate(()=>{const r=[...document.querySelectorAll('#glr .row.gr')].map(row=>{const n=row.querySelector('.gn'),v=row.querySelector('.gv'),a=row.querySelector('.ga'),k=row.querySelector('.gk'),rb=row.getBoundingClientRect();
+   const m=await p.evaluate(()=>{const r=[...document.querySelectorAll('#glr .row.gr:not(.gempty)')].map(row=>{const n=row.querySelector('.gn'),v=row.querySelector('.gv'),a=row.querySelector('.ga'),k=row.querySelector('.gk'),rb=row.getBoundingClientRect();
      const nm=[...n.childNodes].find(c=>c.nodeType===3);const rg=document.createRange();rg.selectNodeContents(n);
      return{kr:Math.round(k.getBoundingClientRect().right*10)/10,vr:Math.round(v.getBoundingClientRect().right*10)/10,al:a?Math.round(a.getBoundingClientRect().left*10)/10:null,ar:a?Math.round(a.getBoundingClientRect().right*10)/10:null,nl:Math.round(k.getBoundingClientRect().right*10)/10,rr:Math.round(rb.right*10)/10,nr:Math.round(n.getBoundingClientRect().right*10)/10,vl:Math.round(v.getBoundingClientRect().left*10)/10,h:Math.round(rb.height),clip:n.scrollWidth>n.clientWidth+1,txt:row.textContent.replace(/\s+/g,' ')}});
      return{r,panel:(()=>{const q=document.getElementById('glb');return{sw:q.scrollWidth,cw:q.clientWidth}})()}});
@@ -34,6 +34,9 @@ const errs=[];
    ok(new Set(r.map(x=>x.h)).size<=2,tag+' '+tab+': the rows are the same height',r.map(x=>x.h));
    ok(m.panel.sw<=m.panel.cw+1,tag+' '+tab+': the panel does not scroll sideways',m.panel);
   }
+  const hs=[];for(const tab of ['kills','life','rw','tw']){await p.evaluate(t=>document.querySelector('#glb .tabs button[data-t='+t+']').click(),tab);await sleep(250);
+   hs.push(await p.evaluate(()=>({h:Math.round(document.getElementById('glr').getBoundingClientRect().height),n:document.querySelectorAll('#glr > .row').length,x:Math.round(document.querySelector('#glr .grec').getBoundingClientRect().top-document.getElementById('glr').getBoundingClientRect().top)})))}
+  ok(new Set(hs.map(x=>x.h)).size===1&&new Set(hs.map(x=>x.x)).size===1&&hs.every(x=>x.n===17),tag+': all four tabs have the same shape (a header and 16 rows, same height, so nothing jumps when switching)',hs);
   await p.screenshot({path:require('os').tmpdir()+'/gr-leaderboard-columns_'+tag.replace(' ','_')+'.png'});
   await ctx.close()}
  ok(!errs.length,'no page errors',errs.slice(0,5));

@@ -39,21 +39,21 @@ const until=async(p,fn,arg,t)=>{try{await p.waitForFunction(fn,arg,{timeout:t||1
  ok(again.n===1&&again.cv===1&&again.cr===300&&again.g===0,'after a reload it is still one entry, still cashed in, and not given twice',again);
 
  console.log('== the Tourney wins tab (recent wins, 2.26)');
- await p.evaluate(()=>{showG(true);document.querySelector('#glb .tabs [data-t=tw]').click()});
+ await p.evaluate(()=>{showG(true);document.querySelector('#glb .tabs [data-t=tw]').click();if(!gRecent)document.querySelector('#glr .grec').click()});
  ok(await until(p,()=>/Est x 99/.test($('glr').innerText)),'it lists the earlier winners');
- const wt=await p.evaluate(()=>({t:$('glr').innerText.replace(/\s+/g,' '),on:document.querySelector('#glb .tabs [data-t=tw]').getAttribute('aria-pressed'),kills:document.querySelector('#glb .tabs [data-t=kills]').getAttribute('aria-pressed'),rows:[...document.querySelectorAll('#glr .row:not(.gr)')].map(r=>r.innerText.replace(/\s+/g,' ').trim())}));
+ const wt=await p.evaluate(()=>({t:$('glr').innerText.replace(/\s+/g,' '),on:document.querySelector('#glb .tabs [data-t=tw]').getAttribute('aria-pressed'),kills:document.querySelector('#glb .tabs [data-t=kills]').getAttribute('aria-pressed'),rows:[...document.querySelectorAll('#glr .grecl .row')].map(r=>r.innerText.replace(/\s+/g,' ').trim())}));
  ok(/Est x 99/.test(wt.t)&&/XIM/.test(wt.t)&&['Est x 99','XIM','Browny'].every(n=>wt.rows.some(r=>r.startsWith(n)&&/1G Cart/.test(r))),'with the 1G Cart next to Est x 99, XIM and Browny',wt.rows);
  ok(wt.rows.some(r=>/^Cleo.*Second Cup/.test(r)&&/5 riders/.test(r)&&/10 credits from the prize pool/.test(r))&&wt.rows.some(r=>/^Cleo.*First Cup/.test(r)&&/3 riders/.test(r)),'a recorded win shows the prize, the riders and the pool credits',wt.rows);
  ok(wt.rows.filter(r=>/earlier tournament/.test(r)).length>=3&&wt.rows.some(r=>/Cleo/.test(r)&&/\d{1,2}[\/.-]\d{1,2}[\/.-]\d{2,4}/.test(r)),'gifts say "earlier tournament" and real wins carry a date',wt.rows);
  const order=wt.rows.map(r=>r.split(' ')[0]);
  ok(order.indexOf('Cleo')<order.indexOf('XIM')&&wt.on==='true'&&wt.kills==='false','newest first, and the tab button shows it is on',order);
- const me=await p.evaluate(()=>[...document.querySelectorAll('#glr .row.me:not(.gr)')].map(r=>r.innerText.split('\n')[0]));
+ const me=await p.evaluate(()=>[...document.querySelectorAll('#glr .grecl .row.me')].map(r=>r.innerText.split('\n')[0]));
  ok(me.length===1&&me[0]==='Browny','the rider\'s own entry is highlighted',me);
 
  console.log('== the badge');
  await p.evaluate(()=>document.querySelector('#glb .tabs [data-t=kills]').click());await sleep(300);
- const bd=await p.evaluate(()=>[...document.querySelectorAll('#glr .wbd')].map(b=>{const prev=b.previousElementSibling;return{t:b.innerText.trim(),row:prev?prev.innerText.replace(/\s+/g,' ').trim():'',svg:!!b.querySelector('svg')}}));
- ok(bd.some(b=>/Cleo/.test(b.row)&&b.t==='2 tournament wins'&&b.svg)&&!bd.some(b=>/Browny/.test(b.row)),'riders who won get a trophy badge with just the number of wins; a gifted prize is not a win',bd);
+ const bd=await p.evaluate(()=>[...document.querySelectorAll('#glr .wbd')].map(b=>{const prev=b.closest('.row');return{t:b.getAttribute('aria-label'),n:b.innerText.trim(),row:prev?prev.innerText.replace(/\s+/g,' ').trim():'',svg:!!b.querySelector('svg')}}));
+ ok(bd.some(b=>/Cleo/.test(b.row)&&b.t==='2 tournament wins'&&b.n==='2'&&b.svg)&&!bd.some(b=>/Browny/.test(b.row)),'riders who won get a trophy badge with just the number of wins; a gifted prize is not a win',bd);
  const withWins=(await get()).rows.filter(r=>r.tw>0).length;
  ok(bd.length===withWins&&withWins===1,'and nobody else does (one badge for each rider who has a win)',[bd.length,withWins]);
 ok(!(await p.evaluate(()=>!!document.querySelector('#plv .bdc.tw'))),'a rider with only a gifted prize has no badge on their profile card either');
@@ -74,7 +74,7 @@ ok(!(await p.evaluate(()=>!!document.querySelector('#plv .bdc.tw'))),'a rider wi
  ok(sv&&sv.id===BID&&sv.nm==='Browny'&&sv.q===25&&sv.n===3,'the site has it under the rider\'s name, with the pool and the riders',sv);
  await p.evaluate(()=>{GR_LB.refresh()});
  ok(await until(p,()=>/Trophy Pie/.test($('glr').innerText),null,12000),'the open Winners tab picks it up');
- const bt=await p.evaluate(()=>{document.querySelector('#glb .tabs [data-t=kills]').click();return new Promise(r=>setTimeout(()=>r([...document.querySelectorAll('#glr .wbd')].map(b=>b.innerText.trim())),400))});
+ const bt=await p.evaluate(()=>{document.querySelector('#glb .tabs [data-t=kills]').click();return new Promise(r=>setTimeout(()=>r([...document.querySelectorAll('#glr .wbd')].map(b=>b.getAttribute('aria-label'))),400))});
  ok(bt.includes('1 tournament win')&&!bt.some(t=>/Trophy Pie|1G Cart/.test(t)),'and the rider now has a badge for their 1 win, with no prize text',bt);
 await p.evaluate(()=>{showG(false)});await sleep(200); ok(await until(p,()=>{const b=document.querySelector('#plv .bdc.tw');return b&&b.innerText.trim()==='1 tournament win'&&!!b.querySelector('svg')},null,8000),'their own profile card in the menu shows the trophy badge with 1 tournament win (2.34)',await p.evaluate(()=>$('plv').innerText));
 

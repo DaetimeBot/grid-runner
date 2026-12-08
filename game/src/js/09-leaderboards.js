@@ -258,10 +258,11 @@ function trophy() {
 function gBadge(r) {
   const n = r.tw | 0,
     t = n === 1 ? '1 tournament win' : n + ' tournament wins',
-    b = mkEl('div', 'wbd'),
-    sp = mkEl('span', '', t);
-  b.append(trophy(), sp);
+    b = mkEl('span', 'wbd'),
+    sp = mkEl('span', '', String(n));
+  b.append(trophy(), sp); /* 2.41: a small chip beside the name (the trophy and the number), so the row keeps its height */
   b.title = t;
+  b.setAttribute('aria-label', t);
   return b;
 }
 function gWinRender(el) {
@@ -286,49 +287,133 @@ function gWinRender(el) {
     el.append(d);
   }
 }
-/* Wins board (2.24): Public Arena rounds won by human riders (counted from 2.24 on) */
-function gRwRender(el) {
-  const L = window.GR_LB && GR_LB.rws ? GR_LB.rws() : [];
-  el.append(
-    mkEl('p', 'wnote', 'Public Arena rounds won. Every round you win in the public arena counts (first to 30 derezzes). Bots do not count.')
-  );
-  if (!L.length) {
-    el.append(mkEl('p', '', gState === 'ok' ? 'No round wins yet. Win a round in the Public Arena to be first.' : 'Loading...'));
-    return;
+/* 2.41: one layout for every tab (Kills, Game time, Wins, Tourney wins): the same note line, legend, header and 16 row slots (the top 15,
+   then your own row if you are further down), so switching tabs only changes the names and numbers, never the shape of the panel. */
+const GTAB = {
+  kills: {
+    col: 'Kills',
+    note: 'Career derezzes, riders and bots, since the grid opened.',
+    empty: 'No scores yet. Derez a rider or bot to get on the board.'
+  },
+  life: { col: 'Game time', note: 'Your longest single life.', empty: 'No times yet. Ride to get on the board.' },
+  rw: {
+    col: 'Wins',
+    note: 'Public Arena rounds won (first to 30 derezzes). Bots do not count.',
+    empty: 'No round wins yet. Win a round in the Public Arena to be first.'
+  },
+  tw: {
+    col: 'Tourney wins',
+    note: 'Tournaments won. Host or join one from the main menu.',
+    empty: 'No tournament wins yet. Host one from the main menu.'
   }
-  const show = L.slice(0, 25),
-    mi = L.findIndex(r => r.id === gMe);
-  if (mi >= 25) show.push(L[mi]);
-  show.forEach(r => {
-    const d = mkEl('div', 'row gr' + (r.id === gMe ? ' me' : '') + ' na'),
-      a = mkEl('span', 'gn'),
-      b = mkEl('span', 'gv');
-    a.append(mkEl('span', 'gk', L.indexOf(r) + 1 + '. '));
-    const ic = pfIcon(r.pf);
-    if (ic) a.append(ic);
-    a.append(clean(r.nm) || 'Rider');
-    b.textContent = (r.n | 0) + ((r.n | 0) === 1 ? ' win' : ' wins');
-    d.append(a, b);
-    el.append(d);
-  });
+};
+const G_ROWS = 15;
+let gRecent = false;
+/* the rows of a tab, best first: { id, nm, pf, txt, tw (tournament wins, for the trophy), p (last prize) } */
+function gList(tab) {
+  const byId = id => gRows.find(r => r.id === id);
+  const twOf = id => {
+    const r = byId(id);
+    return r ? r.tw | 0 : 0;
+  };
+  if (tab === 'rw') {
+    const L = window.GR_LB && GR_LB.rws ? GR_LB.rws() : [];
+    return L.map(r => ({ id: r.id, nm: r.nm, pf: r.pf, txt: String(r.n | 0), tw: twOf(r.id) }));
+  }
+  if (tab === 'tw') {
+    const L = window.GR_LB && GR_LB.champs ? GR_LB.champs() : [];
+    return L.map(r => ({ id: r.id, nm: r.nm, pf: (byId(r.id) || {}).pf || r.pf || '', txt: String(r.n | 0), tw: 0, p: r.p || '' }));
+  }
+  const key = tab === 'life' ? 'life' : 'kills';
+  return gRows
+    .filter(r => (+r[key] || 0) > 0)
+    .sort((a, b) => (+b[key] || 0) - (+a[key] || 0))
+    .map(r => ({ id: r.id, nm: r.nm, pf: r.pf, txt: key === 'life' ? fmtT(r.life) : String(r.kills | 0), tw: r.tw | 0 }));
 }
-/* Tourney wins board (2.22): riders ranked by tournaments won */
-function gChampRender(el) {
-  const L = window.GR_LB && GR_LB.champs ? GR_LB.champs() : [];
-  el.append(mkEl('p', 'wnote', 'Most tournaments won. Win a tournament to get on this board.'));
-  if (!L.length) el.append(mkEl('p', '', gState === 'ok' ? 'No tournament wins yet. Host one from the main menu.' : 'Loading...'));
-  L.slice(0, 25).forEach((r, i) => {
-    const d = mkEl('div', 'row gr' + (r.id === gMe ? ' me' : '') + ' na'),
-      a = mkEl('span', 'gn'),
-      b = mkEl('span', 'gv');
-    a.append(mkEl('span', 'gk', i + 1 + '. '), clean(r.nm) || 'Rider');
-    if (r.p) a.append(mkEl('small', 'wsub', 'Last prize: ' + r.p));
-    b.textContent = (r.n | 0) + ((r.n | 0) === 1 ? ' win' : ' wins');
-    d.append(a, b);
-    el.append(d);
-  });
-  el.append(mkEl('h2', 'sub', 'Recent tournament wins'));
-  gWinRender(el);
+function gRowEl(r, i) {
+  const d = mkEl('div', 'row gr' + (r.id === gMe ? ' me' : '') + (FR.on ? '' : ' na')),
+    a = mkEl('span', 'gn'),
+    b = mkEl('span', 'gv', r.txt);
+  a.append(mkEl('span', 'gk', i + 1 + '. '));
+  a.append(pfIcon(r.pf) || mkEl('span', 'pf pfx')); /* an empty slot keeps the names lined up */
+  a.append(mkEl('span', 'gnm', clean(r.nm) || names.get(r.id) || 'Rider'));
+  if (r.tw > 0) a.append(gBadge(r));
+  if (r.p) d.title = 'Last prize: ' + r.p;
+  d.append(a, b);
+  if (FR.on) {
+    const c = mkEl('span', 'ga');
+    d.append(c);
+    if (r.id && r.id !== gMe) {
+      const rel = frRel(r.id),
+        nm = clean(r.nm) || 'that rider';
+      c.append(
+        rel === 'friend'
+          ? mkEl('span', 'frs', 'Friends')
+          : rel === 'out'
+            ? mkEl('span', 'frs', 'Requested')
+            : rel === 'in'
+              ? btn('Accept', () => frAct('acc', r.id), 'lbtn sm go')
+              : btn('Add friend', () => frAddId(r.id, nm), 'lbtn sm')
+      );
+    }
+  }
+  if (!clean(r.nm) && r.id && !names.has(r.id) && userCap && userCap.profiles) {
+    names.set(r.id, '');
+    userCap
+      .profiles([r.id])
+      .then(m => {
+        const q = m && m[r.id];
+        names.set(r.id, (q && q.name) || 'Rider');
+        gRender();
+      })
+      .catch(() => names.set(r.id, 'Rider'));
+  }
+  return d;
+}
+/* an empty slot, the height of a row, so every tab has the same 16 */
+function gGap(t) {
+  const d = mkEl('div', 'row gr gempty' + (t ? ' gmsgrow' : '')),
+    a = mkEl('span', 'gn', t || ' ');
+  d.append(a, mkEl('span', 'gv', ' '));
+  if (!t) d.setAttribute('aria-hidden', 'true');
+  return d;
+}
+function gBoard(el) {
+  const T = GTAB[gTab] || GTAB.kills,
+    L = gList(gTab);
+  const nt = mkEl(
+    'p',
+    'wnote gnote' + (gMsg ? ' gmsg' : ''),
+    gMsg || T.note
+  ); /* a message (Sending..., Saved) takes the note line for a moment */
+  nt.setAttribute('role', 'status');
+  el.append(nt);
+  const hd = mkEl('div', 'row ghd' + (FR.on ? '' : ' na'));
+  hd.append(mkEl('span', 'gn', 'Rider'), mkEl('span', 'gv', T.col));
+  if (FR.on) hd.append(mkEl('span', 'ga'));
+  hd.setAttribute('aria-hidden', 'true');
+  el.append(hd);
+  const show = L.slice(0, G_ROWS);
+  show.forEach((r, i) => el.append(gRowEl(r, i)));
+  for (let i = show.length; i < G_ROWS; i++)
+    el.append(gGap(i === 0 ? (gState === 'ok' ? T.empty : gState === 'slow' ? 'Cannot reach the leaderboard yet.' : 'Loading...') : ''));
+  const mi = L.findIndex(r => r.id === gMe);
+  el.append(mi >= G_ROWS ? gRowEl(L[mi], mi) : gGap(''));
+  el.append(
+    btn(
+      gRecent ? 'Hide recent tournament wins' : 'Recent tournament wins and prizes',
+      () => {
+        gRecent = !gRecent;
+        gRender();
+      },
+      'lbtn sm grec'
+    )
+  );
+  if (gRecent) {
+    const w = mkEl('div', 'grecl');
+    gWinRender(w);
+    el.append(w);
+  }
 }
 /* a prize the host gave a rider by hand arrives with the next look at the board: it goes into Winnings, and the site is told so it is not offered twice */
 function gGifts() {
@@ -358,88 +443,14 @@ function gRender() {
   if (!el || $('glb').style.display !== 'block') return;
   el.textContent = '';
   const lg = el.previousElementSibling;
-  if (lg && lg.classList.contains('pfl')) lg.style.display = gTab === 'win' || gTab === 'tw' || gTab === 'rw' ? 'none' : '';
-  if (gMsg) {
-    const m = mkEl('p', 'gmsg', gMsg);
-    m.setAttribute('role', 'status');
-    el.append(m);
-  }
+  if (lg && lg.classList.contains('pfl')) lg.style.display = '';
   if (gState === 'off') {
     el.textContent = LIVE
       ? 'Cannot reach the global leaderboard right now. Try again in a moment.'
       : 'The global leaderboard is not available here.';
     return;
   }
-  if (gTab === 'tw') {
-    gChampRender(el);
-    return;
-  }
-  if (gTab === 'rw') {
-    gRwRender(el);
-    return;
-  }
-  if (!gRows.length) {
-    el.textContent =
-      gState === 'ok'
-        ? 'No scores yet. Derez a rider or bot to get on the board.'
-        : gState === 'slow'
-          ? 'Cannot reach the leaderboard yet.'
-          : 'Loading...';
-    return;
-  }
-  const key = gTab,
-    rs = gRows.filter(r => (+r[key] || 0) > 0).sort((a, b) => (+b[key] || 0) - (+a[key] || 0));
-  if (!rs.length) {
-    el.textContent = 'No scores yet.';
-    return;
-  }
-  const show = rs.slice(0, 15),
-    mi = rs.findIndex(r => r.id === gMe);
-  if (mi >= 15) show.push(rs[mi]);
-  show.forEach(r => {
-    const d = document.createElement('div');
-    d.className = 'row gr' + (r.id === gMe ? ' me' : '') + (FR.on ? '' : ' na');
-    const a = document.createElement('span'),
-      b = document.createElement('span');
-    a.className = 'gn';
-    b.className = 'gv';
-    a.append(mkEl('span', 'gk', rs.indexOf(r) + 1 + '. '));
-    const ic = pfIcon(r.pf);
-    if (ic) a.append(ic);
-    a.append(clean(r.nm) || names.get(r.id) || 'Rider');
-    b.textContent = key === 'life' ? fmtT(r.life) : String(r.kills | 0);
-    d.append(a, b);
-    if (FR.on) {
-      const c = mkEl('span', 'ga');
-      d.append(c);
-      if (r.id && r.id !== gMe) {
-        const rel = frRel(r.id),
-          nm = clean(r.nm) || 'that rider';
-        c.append(
-          rel === 'friend'
-            ? mkEl('span', 'frs', 'Friends')
-            : rel === 'out'
-              ? mkEl('span', 'frs', 'Requested')
-              : rel === 'in'
-                ? btn('Accept', () => frAct('acc', r.id), 'lbtn sm go')
-                : btn('Add friend', () => frAddId(r.id, nm), 'lbtn sm')
-        );
-      }
-    }
-    el.append(d);
-    if (r.tw > 0) el.append(gBadge(r));
-    if (!clean(r.nm) && !names.has(r.id) && userCap && userCap.profiles) {
-      names.set(r.id, '');
-      userCap
-        .profiles([r.id])
-        .then(m => {
-          const q = m && m[r.id];
-          names.set(r.id, (q && q.name) || 'Rider');
-          gRender();
-        })
-        .catch(() => names.set(r.id, 'Rider'));
-    }
-  });
+  gBoard(el);
 }
 let gPoll = 0;
 function showG(on) {
@@ -479,7 +490,7 @@ addEventListener('gr-wins', () => {
 });
 if (LIVE)
   $('glb').querySelector('p').textContent =
-    "Human riders only. Kills are career derezzes; game time is your longest single life. Each rider name is an account with its own record. Scores and tournament wins are reported by each rider's game, so this board runs on the honor system.";
+    "Human riders only, the top 15 on each board. Each rider name is an account with its own record; scores are reported by each rider's game (the honor system).";
 (async () => {
   try {
     if (!window.claude) {

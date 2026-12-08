@@ -87,7 +87,7 @@ export async function perfRoute(request, env, url) {
   const pingCols = [['Samples', (r) => r.n], ['Typical ping', (r) => r.ping + ' ms'], ['Worst 10% ping', (r) => r.p90 + ' ms'], ['Varies by', (r) => r.jit + ' ms']];
   const body = !S.n ? '<p>No reports yet. They arrive after a rider has ridden for 2 minutes (or at least 30 seconds before closing the page).</p>'
     : table('Frames by device', 'How smoothly the game draws. 60 FPS is smooth; "slow frames" are ones over 33 ms, which riders feel as a hitch.', [['Device', (r) => r.k], ...fpsCols], S.devices)
-    + table('Frames by graphics setting', 'Phones start on Auto, computers on High.', [['Device and setting', (r) => r.k], ...fpsCols], S.gfx)
+    + table('Frames by graphics setting', 'Since 2.41 everyone starts on Ultra; riders can pick another setting in Settings.', [['Device and setting', (r) => r.k], ...fpsCols], S.gfx)
     + table('Ping by country', 'Round trip to the arena server (western North America) in public arenas, private matches and tournaments.', [['Country', (r) => r.k], ...pingCols], S.countries)
     + table('Ping by place', 'The country and the Cloudflare data center the rider came through (an airport code: IAD Washington, LAX Los Angeles, LHR London, FRA Frankfurt, SIN Singapore...).', [['Place', (r) => r.k], ...pingCols], S.places)
     + table('By room', 'Where the riding happened, with the typical number of riders.', [['Room', (r) => r.k], ...fpsCols, ['Typical ping', (r) => r.ping + ' ms'], ['Riders', (r) => r.riders]], S.kinds)

@@ -71,6 +71,7 @@ function pzShow() {
           )
         ]
       : []),
+    ...(LIVE ? [btn('Report a bug', () => fbForm('game'), 'lbtn pzbt')] : []),
     btn('Leave to main menu', toMenu, 'lbtn pzbt pzlv')
   );
   pzAI(c);

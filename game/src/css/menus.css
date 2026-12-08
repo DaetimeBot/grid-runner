@@ -803,6 +803,12 @@
   }
   #ov #ver {
     order: 9;
+  }
+  /* 2.41: on phones the Report a bug link goes at the very end, under the version, not on top of the banners */
+  #fbmb {
+    order: 10;
+    grid-column: 1/-1;
+    margin: 0;
     justify-self: start;
   }
   #mcard,
@@ -1668,8 +1674,64 @@
   text-align: center;
   font-size: 10px;
 }
-#glr .row.gr + .wbd {
-  margin-left: 48px;
+/* 2.41: one layout for every tab: a column header, then 16 slots of the same height (empty ones stay blank) */
+#glr .row.gr {
+  height: 42px;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+#glr .row.ghd {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 70px 92px;
+  column-gap: 8px;
+  min-height: 0;
+  padding: 0 10px 4px;
+  margin: 0;
+  background: none;
+  border: 0;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #9f8bd0;
+}
+#glr .row.ghd.na {
+  grid-template-columns: minmax(0, 1fr) 70px;
+}
+#glr .row.ghd .gn {
+  padding-left: 38px;
+}
+#glr .row.gempty {
+  background: rgba(125, 84, 214, 0.05);
+  border-color: rgba(125, 84, 214, 0.18);
+}
+#glr .row.gmsgrow {
+  padding-top: 2px;
+  padding-bottom: 2px;
+}
+#glr .row.gmsgrow .gn {
+  white-space: normal;
+  font-size: 11px;
+  line-height: 1.25;
+  color: #c8b3f2;
+}
+#glr .pfx {
+  display: inline-block;
+  width: 16px;
+}
+#glr .gnm {
+  margin-left: 4px;
+}
+#glr .gnote {
+  min-height: 2.9em;
+}
+#glr .grec {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+}
+#glr .grecl {
+  margin-top: 8px;
 }
 @media (max-width: 480px) {
   #glb {
@@ -1696,7 +1758,112 @@
   #glr .ga .frs {
     font-size: 9px;
   }
-  #glr .row.gr + .wbd {
-    margin-left: 40px;
+  #glr .row.ghd {
+    grid-template-columns: minmax(0, 1fr) 56px 80px;
+    column-gap: 6px;
+    padding: 0 8px 4px;
   }
+  #glr .row.ghd.na {
+    grid-template-columns: minmax(0, 1fr) 56px;
+  }
+  #glr .row.ghd .gn {
+    padding-left: 32px;
+  }
+}
+/* feedback (2.40): the after-round question and the Report a bug form */
+.fbq {
+  margin-top: 12px;
+  padding: 10px;
+  border: 1px solid var(--dim);
+  border-radius: 6px;
+  text-align: center;
+}
+.fbq .fbqt {
+  margin: 0 0 8px;
+  font-size: 13px;
+  color: #dff6fc;
+}
+.fbq .fbqb {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.fbq .fbno,
+#fbmb {
+  background: none;
+  border: 0;
+  color: #8fdcf0;
+  font: inherit;
+  font-size: 11px;
+  text-decoration: underline;
+  cursor: pointer;
+  margin-top: 6px;
+  padding: 6px;
+}
+#fbmb {
+  align-self: flex-start;
+  margin: 6px 0 0;
+}
+#fbk {
+  position: fixed;
+  inset: 0;
+  z-index: 8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(2, 6, 13, 0.62);
+  padding: 16px;
+}
+#fbk .fbc {
+  width: min(380px, 90vw);
+  max-height: 90vh;
+  overflow: auto;
+  background: rgba(2, 6, 13, 0.96);
+  border: 1px solid var(--cy);
+  border-radius: 6px;
+  padding: 18px;
+  box-shadow: 0 0 30px rgba(25, 230, 255, 0.3);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+#fbk h2 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 800;
+}
+#fbk p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: #8fdcf0;
+}
+#fbk .fbm:empty {
+  display: none;
+}
+#fbk .fbm {
+  color: #ffb347;
+}
+#fbk select,
+#fbk textarea {
+  font: inherit;
+  font-size: 14px;
+  color: #dff6fc;
+  background: #06121c;
+  border: 1px solid var(--dim);
+  border-radius: 4px;
+  padding: 8px;
+}
+#fbk textarea {
+  resize: vertical;
+  min-height: 90px;
+}
+#fbk .fbr {
+  display: flex;
+  gap: 8px;
+}
+#fbk .fbr .lbtn {
+  flex: 1;
+  min-height: 44px;
 }

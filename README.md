@@ -21,7 +21,7 @@ Grid Runner as its own website: anyone with the link can play. A rider picks a n
 
 | Path | What it is |
 | --- | --- |
-| `game/src/` | The game itself, split into small files by feature (since 2.38.2): `css/` for the look, `js/01-setup.js` to `js/29-main-loop.js` for the code, and `parts.txt`, the order they are joined in. See "The game's source files" below. |
+| `game/src/` | The game itself, split into small files by feature (since 2.38.2): `css/` for the look, `js/01-setup.js` to `js/30-main-loop.js` for the code, and `parts.txt`, the order they are joined in. See "The game's source files" below. |
 | `game/grid-runner.html` | The whole game as one page, stitched together from `game/src/` by `npm run build`. Generated: don't edit it by hand (the build refuses if you do). Tests read it. |
 | `client/shim.js` | Lets the game talk to the relay over a WebSocket: reconnecting, status dot, private-match rooms. |
 | `client/voice.js` | Proximity voice chat: microphone, direct rider-to-rider audio connections, volume and left/right by distance. |
@@ -86,7 +86,7 @@ The game used to be one 3,600-line file. It is now about 30 smaller files in `ga
 
 - `page-top.html`, `page-body.html`, `page-end.html`: the page around the code (head, menus and panels markup, closing tags).
 - `css/base.css`, `css/menus.css`: the styles.
-- `js/01-setup.js` … `js/29-main-loop.js`: the code, in the order it runs. `parts.txt` says what each file holds. The version (`VER`) is in `js/05-reward-tables.js`, the patch notes (`CHANGES`) in `js/19-version-changes.js`.
+- `js/01-setup.js` … `js/30-main-loop.js`: the code, in the order it runs. `parts.txt` says what each file holds. The version (`VER`) is in `js/05-reward-tables.js`, the patch notes (`CHANGES`) in `js/19-version-changes.js`.
 - `NAMES.md`: what the short names in the code mean (`P` is your cycle, `FR` the friends state, `TN` the tournament, and so on).
 - All the js files are still one script on the page, so something defined in one file can be used from any other.
 - The code is laid out by Prettier (one statement per line, settings in `.prettierrc.json`). After editing, run `npm run format`; `npm run check` fails if a file is not formatted. Formatting only changes spacing and line breaks, never what the code does.
@@ -553,6 +553,28 @@ A rider's own bike is still simulated on their own screen, and kills are still d
 Open `https://<your site>/perf` to see the totals for the last day, 7 days or 14 days: frame rate by device and by graphics setting, ping by country and by place, and the same by room kind and by version (to compare before and after an update). `?f=json` gives the numbers as JSON. Reports are kept 14 days, at most 30,000 (`src/perf.js`, table `perf` in the Status Durable Object); one address can send 6 a minute.
 
 Test: `npx wrangler dev --port 8784 --var ACCT_OFF:1 --var PERF_MIN_SEC:2 --persist-to <new folder>`, then `SITE=http://localhost:8784 node test/perf-report.cjs` (it also checks the quicker double turn).
+
+
+## What riders tell us: the after-round question and Report a bug (version 2.40)
+
+**The after-round question.** Now and then, the end-of-round screen (Public Arena, private match, or a duel against Claude) asks "How did that ride feel?" with **Smooth**, **Laggy** and **Buggy**. One tap sends the answer. Laggy or Buggy then offers "Tell us what happened", which opens the bug form already set to the right type (optional). It asks at most once a day, only after 3 minutes of riding on that page, never in a tournament, and "Don't ask again" turns it off for good (`gr-fbno` in the browser).
+
+**Report a bug.** A button in the pause menu, and a link under the menu on the main menu. The rider picks a type (Gameplay, Lag or slow, Looks wrong, Account or progress, Other) and writes up to 500 characters. Typing in the form never steers the bike. A page can send at most 6 reports.
+
+**Sent automatically with both:** the game version, phone or computer, browser and system, graphics setting, what was being played and how many riders were in it, how that ride ran (frames per second, slow frames, ping and how much it varies, minutes ridden), and up to 3 recent errors on the page. Never the rider's name, friend code or account. The address is only used for the rate limit (8 per 10 minutes) and is not stored; the Worker adds the country and the Cloudflare data center, like `/perf`. Words the chat filter blocks are masked.
+
+**Reading them:** open `https://<your site>/bugs` (last 7, 30 or 90 days; `?f=json` for JSON). It shows the Smooth / Laggy / Buggy answers by version and by device, with the typical frame rate and ping of smooth and laggy rides side by side, then every bug report and Laggy or Buggy answer, newest first, with its details. Kept 90 days, 5,000 at most (`src/bugs.js`, table `bugs` in the Status Durable Object). Code: `game/src/js/29-feedback.js`; the per-ride numbers come from `28-perf.js`, the browser and recent errors from `client/errs.js` (`window.GR_ENV`).
+
+Test: `npx wrangler dev --port 8785 --var ACCT_OFF:1 --persist-to <new folder>`, then `SITE=http://localhost:8785 node test/feedback.cjs`.
+
+
+## Ultra for everyone and a one-layout leaderboard (version 2.41)
+
+**Graphics start on Ultra.** Every rider starts on the top graphics setting (Ultra quality, no frame cap, full bloom). Settings still lets anyone pick something lighter, and that choice is kept. The saved settings (`gr-gfx` in the browser) carry `v: 2`: a page that finds older settings without it moves the rider to Ultra once, then saves `v: 2`, so later choices stick (`GFX` in `game/src/js/01-setup.js`). "Show FPS" and the low-latency switch keep what the rider had. On phones the drawing sharpness never goes past the screen's own (`prFor` caps it at `devicePixelRatio`): on a 2x phone screen Ultra's 1.5x would mean 2.25 times the pixels, which a phone cannot show but has to pay for.
+
+**The Global leaderboard keeps one shape.** Kills, Game time, Wins and Tourney wins all show the same thing: a line saying what the board counts, a column header, then 16 rows of the same height (the top 15, then your own place if you are 16th or lower; empty places stay as blank rows). Switching tabs only changes the names and numbers. Tournament wins are a small trophy with the number next to the name, on every tab. "Recent tournament wins and prizes" under the board opens the list of recent winners and what they took home (`gBoard` in `game/src/js/09-leaderboards.js`). On phones the main menu's "Report a bug" link now sits at the bottom, under the version.
+
+Test: `SITE=http://localhost:8799 node test/leaderboard-columns.cjs` (on a `--var ACCT_OFF:1` dev server) checks the columns line up and every tab has the same height; `test/winners.cjs` covers the trophies and recent wins.
 
 
 ## Testing

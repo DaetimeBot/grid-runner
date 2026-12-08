@@ -166,6 +166,7 @@ function checkWin() {
   $('wt').textContent = w.me ? 'You win the round' : w.n + ' wins the round';
   fillRows($('wr'), rs);
   $('win').style.display = 'block';
+  fbAsk(); /* 2.40: now and then, how did that ride feel? */
   winT = setTimeout(() => {
     rpAuto();
     over = false;

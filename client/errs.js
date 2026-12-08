@@ -5,7 +5,7 @@
    This script runs before the game's own script, so it also catches an error that stops the game from starting at all. */
 (function () {
   if (!/^https?:$/.test(location.protocol) || !navigator.sendBeacon) return;
-  var sent = {}, count = 0;
+  var sent = {}, count = 0, recent = []; /* recent: the last few error messages on this page, for a bug report (2.40) */
   function ver() {
     try { if (typeof VER === 'string') return VER; } catch (e) {}
     /* the pattern is put together from pieces, so the build (which reads the version from the page) does not find it here first */
@@ -37,6 +37,7 @@
       var s = where(file, line, col, stack), k = msg + '|' + s;
       if (sent[k] || count >= 5) return;
       sent[k] = 1; count++;
+      recent.push(msg.slice(0, 120)); if (recent.length > 3) recent.shift();
       navigator.sendBeacon('/err', new Blob([JSON.stringify({ v: ver(), m: msg, s: s, d: phone() ? 'phone' : 'computer', b: browser(), r: riding() ? 1 : 0 })], { type: 'application/json' }));
     } catch (e) {}
   }
@@ -50,4 +51,6 @@
     send('Unhandled: ' + r.message, '', 0, 0, r.stack);
   });
   window.GR_ERR = send; /* for tests */
+  /* for the bug report and the after-round question (game/src/js/29-feedback.js): the browser, and this page's recent errors */
+  window.GR_ENV = function () { return { b: browser(), errs: recent.slice() }; };
 })();

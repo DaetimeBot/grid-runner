@@ -54,14 +54,23 @@ const GFX = (() => {
       has = true;
     }
   } catch (e) {}
-  const d = IS_MOBILE ? { cap: 60, q: 4, fps: false, ll: false, bl: 0 } : { cap: 0, q: 2, fps: false, ll: false, bl: 2 };
-  return {
-    bl: has && [0, 1, 2].includes(+o.bl) ? +o.bl : d.bl,
-    cap: has && [0, 30, 60, 120, 144].includes(o.cap) ? o.cap : d.cap,
-    q: has && [0, 1, 2, 3, 4].includes(+o.q) ? +o.q : d.q,
+  /* 2.41: everyone rides on the top settings, on phones too: Ultra graphics, full glow, no frame-rate limit. A rider who had other
+     settings saved is switched to these once (v: 2 marks it done); after that, what they pick in Settings is kept. */
+  const d = { cap: 0, q: 3, fps: false, ll: false, bl: 2 },
+    top = !(has && +o.v >= 2);
+  const g = {
+    v: 2,
+    bl: !top && [0, 1, 2].includes(+o.bl) ? +o.bl : d.bl,
+    cap: !top && [0, 30, 60, 120, 144].includes(o.cap) ? o.cap : d.cap,
+    q: !top && [0, 1, 2, 3, 4].includes(+o.q) ? +o.q : d.q,
     fps: has ? !!o.fps : d.fps,
     ll: has && o.ll !== undefined ? !!o.ll : d.ll
   };
+  if (top)
+    try {
+      localStorage.setItem('gr-gfx', JSON.stringify(g));
+    } catch (e) {}
+  return g;
 })();
 const SET = (() => {
     let o = {};
@@ -111,7 +120,12 @@ try {
 const fpsEl = document.getElementById('fps');
 let autoK = IS_MOBILE ? 0.8 : 1;
 const QM = [0.6, 0.8, 1, 1.5],
-  prFor = () => Math.max(0.5, Math.min(3, Math.min(window.devicePixelRatio || 1, 2) * (GFX.q === 4 ? autoK : QM[GFX.q])));
+  /* 2.41: on phones never draw sharper than the screen itself (Ultra's 1.5x would be 2.25 times the pixels for no visible gain) */
+  prFor = () => {
+    const d = window.devicePixelRatio || 1,
+      v = Math.min(d, 2) * (GFX.q === 4 ? autoK : QM[GFX.q]);
+    return Math.max(0.5, Math.min(3, IS_MOBILE ? Math.min(v, d) : v));
+  };
 /* Low latency display: ask the browser to draw the canvas without waiting for the screen sync (Chrome and Edge; others ignore it). The renderer takes this context. */
 const LLX = { want: GFX.ll, on: false };
 const GLX = (() => {

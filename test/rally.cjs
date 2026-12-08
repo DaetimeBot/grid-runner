@@ -1,7 +1,7 @@
 /* Nightly prime time and "Call riders on Discord" (2.37). Starts a stand-in for Discord on port 8791, then talks to a dev server started with
    the clock moved to 13 minutes before the next prime time (RALLY_SHIFT_MS, see the line printed by:  node test/rally.cjs --shift):
      npx wrangler dev --port 8782 --test-scheduled --var ACCT_OFF:1 --var DISCORD_TEST_URL:http://localhost:8791/hook \
-       --var RIDE_GAP_MS:4000 --var RIDE_ALL_MS:2000 --var RALLY_SHIFT_MS:<shift>
+       --var RIDE_GAP_MS:30000 --var RIDE_ALL_MS:2000 --var RALLY_SHIFT_MS:<shift>
      SITE=http://localhost:8782 node test/rally.cjs
    Needs Playwright with Chromium. */
 const http = require('http');
@@ -90,7 +90,7 @@ const srv = http.createServer((req, res) => { let b = ''; req.on('data', (c) => 
   let rb = null;
   for (let i = 0; i < 12; i++) { rb = await B.evaluate(async () => (await fetch('/ride', { method: 'POST', body: JSON.stringify({ nm: myName, room: curRoom() }) })).json()); if (rb.e !== 'notin') break; await sleep(2000); }
   ok(rb && rb.e === 'wait', 'another rider from the same address waits too (one call an hour per address)', rb);
-  await sleep(4500); /* the test server's wait is 4 seconds instead of an hour */
+  await sleep(((rb && rb.s) || 30) * 1000 + 800); /* the test server waits 30 seconds instead of an hour: wait out what it says is left */
   rb = await B.evaluate(async () => (await fetch('/ride', { method: 'POST', body: JSON.stringify({ nm: myName, room: curRoom() }) })).json());
   ok(rb && rb.ok && posts.some((p) => /Yan\*\* is riding/.test(p.content)), 'once the wait is over they can call', rb);
   ok(A.errs.length === 0 && B.errs.length === 0, 'no page errors', [...A.errs, ...B.errs]);

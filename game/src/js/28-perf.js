@@ -6,7 +6,18 @@
 const PERF_MS = +window.GR_PERF_MS || 120000 /* tests set it short */,
   PERF_MIN = +window.GR_PERF_MIN || 30000,
   PERF_MAX = 15;
-const PERF = { h: new Uint16Array(251), n: 0, ms: 0, slow: 0, pg: [], jit: 0, pgT: 0, sent: 0, k: {} };
+const PERF = {
+  h: new Uint16Array(251),
+  n: 0,
+  ms: 0,
+  slow: 0,
+  pg: [],
+  jit: 0,
+  pgT: 0,
+  sent: 0,
+  k: {},
+  total: 0
+}; /* total: ms ridden on this page */
 function perfReset() {
   PERF.h.fill(0);
   PERF.n = 0;
@@ -31,17 +42,40 @@ function perfFrame(fms, t) {
   PERF.h[Math.round(fms)]++;
   PERF.n++;
   PERF.ms += fms;
+  PERF.total += fms;
   if (fms > 33.4) PERF.slow++; /* slower than 30 frames a second: a visible hitch */
   const k = perfKind();
   PERF.k[k] = (PERF.k[k] || 0) + fms;
+  /* 2.40: the same counts for this ride alone, for the after-round question and bug reports (a gap of 3 s starts a new ride) */
+  if (t - RIDE.lastT > 3000) Object.assign(RIDE, { n: 0, ms: 0, slow: 0, pg: [], jit: 0 });
+  RIDE.lastT = t;
+  RIDE.n++;
+  RIDE.ms += fms;
+  if (fms > 33.4) RIDE.slow++;
   if (t - PERF.pgT >= 1000) {
     PERF.pgT = t;
     if (room && room.rtt > 0 && PERF.pg.length < 600) {
       PERF.pg.push(Math.round(room.rtt));
       PERF.jit += room.jit || 0;
     }
+    if (room && room.rtt > 0 && RIDE.pg.length < 600) {
+      RIDE.pg.push(Math.round(room.rtt));
+      RIDE.jit += room.jit || 0;
+    }
   }
   if (PERF.ms >= PERF_MS) perfSend();
+}
+const RIDE = { n: 0, ms: 0, slow: 0, pg: [], jit: 0, lastT: -1e9 };
+/* how this ride (or the last one) ran: frames per second, slow-frame share (%), ping and how much it varies, seconds */
+function perfRide() {
+  const pg = RIDE.pg.slice().sort((x, y) => x - y);
+  return {
+    f: RIDE.ms ? Math.round((RIDE.n * 1000) / RIDE.ms) : 0,
+    s: RIDE.n ? Math.round((RIDE.slow * 1000) / RIDE.n) / 10 : 0,
+    p: pg.length ? pg[Math.floor(pg.length / 2)] : 0,
+    j: pg.length ? Math.round(RIDE.jit / pg.length) : 0,
+    sec: Math.round(RIDE.ms / 1000)
+  };
 }
 function perfSend() {
   if (!LIVE || PERF.ms < PERF_MIN || PERF.sent >= PERF_MAX) return perfReset();

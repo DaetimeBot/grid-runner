@@ -13,6 +13,7 @@
 import { DurableObject } from 'cloudflare:workers';
 import { upsert, on, names } from './discord.js';
 import { perfSummary } from './perf.js';
+import { bugSummary } from './bugs.js';
 
 const EDIT_MS = 30000;     /* least time between two edits of the Discord message */
 const STALE_MS = 90000;    /* an arena silent this long counts as empty */
@@ -87,6 +88,26 @@ export class Status extends DurableObject {
     this.perfTable();
     const rows = this.sql.exec('SELECT v, d, q, pr, f, s, w, p, j, n, k, sec, cc, co FROM perf WHERE t > ? ORDER BY t DESC LIMIT 30000', Date.now() - days * 86400000).toArray();
     return perfSummary(rows);
+  }
+
+  /* what riders tell us (src/bugs.js): the after-round answers and bug reports, kept 90 days, at most 5,000 rows */
+  bugTable() {
+    this.sql.exec('CREATE TABLE IF NOT EXISTS bugs (ts INTEGER NOT NULL, t TEXT NOT NULL, r TEXT NOT NULL, c TEXT NOT NULL, m TEXT NOT NULL, v TEXT NOT NULL, d TEXT NOT NULL, b TEXT NOT NULL, q INTEGER NOT NULL, k TEXT NOT NULL, n INTEGER NOT NULL, f INTEGER NOT NULL, s REAL NOT NULL, p INTEGER NOT NULL, j INTEGER NOT NULL, sec INTEGER NOT NULL, e TEXT NOT NULL, cc TEXT NOT NULL, co TEXT NOT NULL)');
+    this.sql.exec('CREATE INDEX IF NOT EXISTS bugs_ts ON bugs (ts)');
+  }
+  bugAdd(x) {
+    this.bugTable();
+    const ts = Date.now();
+    this.sql.exec('INSERT INTO bugs (ts, t, r, c, m, v, d, b, q, k, n, f, s, p, j, sec, e, cc, co) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+      ts, x.t, x.r, x.c, x.m, x.v, x.d, x.b, x.q, x.k, x.n, x.f, x.s, x.p, x.j, x.sec, x.e, x.cc, x.co);
+    if (Math.random() < 0.1) {
+      this.sql.exec('DELETE FROM bugs WHERE ts < ?', ts - 90 * 86400000);
+      this.sql.exec('DELETE FROM bugs WHERE rowid IN (SELECT rowid FROM bugs ORDER BY ts DESC LIMIT -1 OFFSET 5000)');
+    }
+  }
+  bugReport(days) {
+    this.bugTable();
+    return bugSummary(this.sql.exec('SELECT * FROM bugs WHERE ts > ? ORDER BY ts DESC LIMIT 5000', Date.now() - days * 86400000).toArray());
   }
 
   errList() {

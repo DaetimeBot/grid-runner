@@ -30,6 +30,23 @@ function verText() {
 }
 const CHANGES = [
   [
+    '2.41.0',
+    'Top graphics and a steadier leaderboard',
+    [
+      'Everyone now starts on the best graphics (Ultra). You can still pick a lighter setting in Settings, and the game keeps your choice. On phones, Ultra draws only as sharp as the screen itself and no finer, so phones stay smooth.',
+      'The Global leaderboard keeps one layout on every tab: the same header and 15 places on Kills, Game time, Wins and Tourney wins, so nothing jumps when you switch. Your own place shows at the bottom if you are further down.',
+      'Tournament wins show as a small trophy next to the name, and Recent tournament wins and prizes open with one tap.'
+    ]
+  ],
+  [
+    '2.40.0',
+    'Tell us how it rides',
+    [
+      'Now and then, after a round, the game asks how that ride felt: Smooth, Laggy or Buggy. One tap helps us find what to fix (no names are sent).',
+      'Report a bug: a new button in the pause menu and on the main menu. Say what happened, and the game adds its version, your device and how smoothly it ran.'
+    ]
+  ],
+  [
     '2.39.1',
     'Season tab removed',
     ['The Season tab is gone from the Global leaderboard: the Kills tab already counts every derez since the start.']

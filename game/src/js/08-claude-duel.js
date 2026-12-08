@@ -482,6 +482,7 @@ function duelResolve() {
     const wb = $('wb');
     wb.textContent = '';
     wb.append(btn('Rematch' + (IS_MOBILE ? '' : ' (R)'), duelNew, 'lbtn go'));
+    fbAsk(); /* 2.40 */
     duelWT = setTimeout(duelNew, 9000);
     return;
   }
