@@ -56,7 +56,7 @@ const until=async(p,fn,arg,t)=>{try{await p.waitForFunction(fn,arg,{timeout:t||1
  ok(bd.some(b=>/Cleo/.test(b.row)&&b.t==='2 tournament wins'&&b.svg)&&!bd.some(b=>/Browny/.test(b.row)),'riders who won get a trophy badge with just the number of wins; a gifted prize is not a win',bd);
  const withWins=(await get()).rows.filter(r=>r.tw>0).length;
  ok(bd.length===withWins&&withWins===1,'and nobody else does (one badge for each rider who has a win)',[bd.length,withWins]);
-ok(!(await p.evaluate(()=>!!document.querySelector('#plv .pbd'))),'a rider with only a gifted prize has no badge on their profile card either');
+ok(!(await p.evaluate(()=>!!document.querySelector('#plv .bdc.tw'))),'a rider with only a gifted prize has no badge on their profile card either');
  await p.evaluate(()=>document.querySelector('#glb .tabs [data-t=life]').click());await sleep(300);
  ok((await p.evaluate(()=>document.querySelectorAll('#glr .wbd').length))===withWins,'the badge is on the Game time board as well');
  await p.setViewportSize({width:360,height:700});await p.evaluate(()=>document.querySelector('#glb .tabs [data-t=tw]').click());await sleep(300);
@@ -76,7 +76,7 @@ ok(!(await p.evaluate(()=>!!document.querySelector('#plv .pbd'))),'a rider with 
  ok(await until(p,()=>/Trophy Pie/.test($('glr').innerText),null,12000),'the open Winners tab picks it up');
  const bt=await p.evaluate(()=>{document.querySelector('#glb .tabs [data-t=kills]').click();return new Promise(r=>setTimeout(()=>r([...document.querySelectorAll('#glr .wbd')].map(b=>b.innerText.trim())),400))});
  ok(bt.includes('1 tournament win')&&!bt.some(t=>/Trophy Pie|1G Cart/.test(t)),'and the rider now has a badge for their 1 win, with no prize text',bt);
-await p.evaluate(()=>{showG(false)});await sleep(200); ok(await until(p,()=>{const b=document.querySelector('#plv .pbd');return b&&b.innerText.trim()==='1 tournament win'&&!!b.querySelector('svg')},null,8000),'their own profile card in the menu shows the trophy badge with 1 tournament win (2.34)',await p.evaluate(()=>$('plv').innerText));
+await p.evaluate(()=>{showG(false)});await sleep(200); ok(await until(p,()=>{const b=document.querySelector('#plv .bdc.tw');return b&&b.innerText.trim()==='1 tournament win'&&!!b.querySelector('svg')},null,8000),'their own profile card in the menu shows the trophy badge with 1 tournament win (2.34)',await p.evaluate(()=>$('plv').innerText));
 
  console.log('== a report waits for the site');
  const sw=await p.evaluate(()=>{window.myUid=()=>'uWin';const o=[];lob.code='TST124';const keep=localStorage.getItem('gr-wq');GR_LB.win({i:'TST124:1:uWin',p:'Later',q:0,n:2});o.push(JSON.parse(localStorage.getItem('gr-wq')).length);

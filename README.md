@@ -497,6 +497,13 @@ A rider's own bike is still simulated on their own screen, and kills are still d
 - **Challenge coins without a trip to Progress:** for a rider linked to Discord, every challenge finished today or this week and not yet claimed is claimed when the rider reaches the menu, one every 3.3 seconds (the server allows one claim every 3), and the box shows each as it is sent. Anything that fails says so and can still be claimed in Progress, Challenges. Challenge XP not yet paid is paid at the same moment.
 - Code: `sesBegin` (on Play), `sesEnd` (from `toMenu`), `rwdShow`, `rwdClaim`.
 
+## Profile badges (version 2.35)
+
+- **What riders see:** a row of small badges on their own profile card in the main menu, and under each friend in Friends. There are four: **tournament wins** (gold trophy, "3 tournament wins"; gifted prizes do not count), **Season Champion** (or **Season Podium**), the **daily streak** (days in a row with at least one daily challenge finished; it turns hotter at 7, 30 and 100 days), and **Claude Slayer** (duels won against Claude on Normal or Hard; it changes color at 5, 25 and 100). A badge only shows once it is earned, and a streak only from 2 days.
+- **The streak:** challenge days start at 09:00 UTC, like the challenges. The game remembers the last day it finished a daily challenge (`gr-stk`, per rider) and sends that day (`dd`) with every check-in. The server counts the streak itself (`ds`): the next day adds one, a gap starts again at 1, and a streak whose last day is older than yesterday shows as 0.
+- **Server:** `src/hub.js` keeps `tw`, `twt`, `ds` and `dd` with the profile (new columns, added on start). Tournament wins are honor system like XP: they only go up, at most one more every 5 minutes (plus one), and a first report is taken up to 50. Friends get `ex`, `cw`, `tw` and `ds` in the friends list.
+- Code: `bdList`, `bdRow`, `myBd`, `myTw`, `stkHit` (called from `chPay` for a daily challenge), `stkMerge`. Test: `node test/badges.mjs` (header has the dev-server line).
+
 ## Testing
 
 Run the site on your computer:
