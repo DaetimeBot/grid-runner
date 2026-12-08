@@ -1,7 +1,7 @@
 /* Discord level roles: a rider links their game account to Discord, and the bot keeps a level role on them.
 
    How a rider links: in the game, Progress, "Link Discord" asks POST /dlink { a: 'code', k } for a 6-letter code (good for 15 minutes).
-   In the Discord server they type /link CODE. Discord sends that to POST /discord/interactions (signed; the signature is checked with
+   In the Discord server they type /gridlink CODE (named so it does not clash with Birthday Bot's /link). Discord sends that to POST /discord/interactions (signed; the signature is checked with
    the app's public key), the code is matched to the rider, and the bot gives the role for the rider's level. /unlink undoes it.
    Levels come from the friends hub (src/hub.js), which already keeps every rider's level with the same sanity limits as the game.
    Every 2 hours (the Live Degen cron) the bot checks each linked rider's level and moves their role when they reach a new tier.
@@ -21,8 +21,8 @@ const ALPH = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const KEY_RE = /^[a-z0-9]{24,32}$/;
 const HDR = { 'Cache-Control': 'no-store', 'Content-Type': 'application/json' };
 const COMMANDS = [
-  { name: 'link', description: 'Link your Grid Runner rider to get your level role', options: [{ type: 3, name: 'code', description: 'The 6-letter code from Progress, Link Discord, in the game', required: true, min_length: 6, max_length: 6 }] },
-  { name: 'unlink', description: 'Unlink your Grid Runner rider and remove the level role' },
+  { name: 'gridlink', description: 'Link your Grid Runner rider to get your level role', options: [{ type: 3, name: 'code', description: 'The 6-letter code from Progress, Link Discord, in the game', required: true, min_length: 6, max_length: 6 }] },
+  { name: 'gridunlink', description: 'Unlink your Grid Runner rider and remove the level role' },
 ];
 
 const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: HDR });
@@ -128,19 +128,19 @@ export async function interactions(request, env) {
   if (!member || (i.guild_id && i.guild_id !== (env.DEGEN_GUILD || GUILD))) return say('Use this in Daetimeboy\'s Club.');
   const st = store(env), L = await links(st), name = i.data?.name;
   try {
-    if (name === 'unlink') {
+    if (name === 'unlink' || name === 'gridunlink') {
       let n = 0;
       for (const [id, v] of Object.entries(L)) if (v.d === member) { delete L[id]; n++; }
       if (!n) return say('You have no Grid Runner rider linked.');
       await st.set('dlinks', JSON.stringify(L));
       await clearRoles(env, st, member);
-      return say('Unlinked. Your Grid Runner level role is gone. Link again any time with /link.');
+      return say('Unlinked. Your Grid Runner level role is gone. Link again any time with /gridlink.');
     }
-    if (name === 'link') {
+    if (name === 'link' || name === 'gridlink') {
       const code = String(i.data?.options?.find((o) => o.name === 'code')?.value || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
       const raw = /^[A-Z0-9]{6}$/.test(code) ? await st.get('dlc:' + code) : '';
       let c = null; try { c = JSON.parse(raw || 'null'); } catch (e) {}
-      if (!c || Date.now() - c.t > CODE_TTL) return say('That code is wrong or expired. In Grid Runner open Progress, press Link Discord, and use the new code within 15 minutes.');
+      if (!c || Date.now() - c.t > CODE_TTL) return say('That code is wrong or expired. In Grid Runner open Progress, press Link Discord, and type /gridlink with the new code within 15 minutes.');
       await st.set('dlc:' + code, '');
       const rider = await riderOf(env, c.id);
       if (!rider) return say('That rider was not found. Play a round in Grid Runner, then get a new code.');

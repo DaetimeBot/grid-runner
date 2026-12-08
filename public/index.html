@@ -595,7 +595,7 @@ body{--kft:138px}
 </main>
 </div>
 <script src="/vendor/three.min.js"></script>
-<script>window.GR_BUILD='e7785e996f';
+<script>window.GR_BUILD='f17d85b42f';
 (function(){/* Name and chat filter, shared by the game page and the relay server.
    It is a baseline, not a guarantee: it normalises look-alike letters and spacing tricks and blocks common slurs and profanity.
    Add or remove entries in the two lists below. After editing, run `npm run build`, then commit and push. */
@@ -3333,10 +3333,10 @@ async function dlCall(a){const q=PRO.p[PRO.cur];if(!q||!q.key)return{e:'nokey'};
 function dlSection(L){if(!PRO.p[PRO.cur])return;
  L.append(mkEl('h2','sub','Discord level role'),mkEl('p','','Link this rider to Discord and the bot gives you a role for your level in Daetimeboy\'s Club: Grid Rider, then Copper at 10, Silver 25, Gold 40, Platinum 60, Diamond 80 and God at 100. It moves up by itself as you level.'));
  if(DL.linked===null&&!DL.busy){DL.busy=true;dlCall('state').then(j=>{DL.busy=false;DL.linked=!!(j&&j.linked);prgRender()})}
- if(DL.linked)L.append(mkEl('p','nx','This rider is linked. Type /unlink in Discord to undo it.'));
+ if(DL.linked)L.append(mkEl('p','nx','This rider is linked. Type /gridunlink in Discord to undo it.'));
  const live=DL.code&&Date.now()<DL.exp;
- if(live){const r=mkEl('div','lrow'),c=mkEl('input');c.readOnly=true;c.value='/link '+DL.code;c.setAttribute('aria-label','Command to type in Discord');c.onfocus=()=>c.select();c.addEventListener('keydown',e=>e.stopPropagation());
-  const cb=btn('Copy',()=>{try{navigator.clipboard.writeText('/link '+DL.code)}catch(e){}cb.textContent='Copied';setTimeout(()=>{cb.textContent='Copy'},1500)},'lbtn sm');r.append(c,cb);L.append(r,mkEl('p','','In the Discord server, type that command in any channel and send it. The code works for 15 minutes.'))}
+ if(live){const r=mkEl('div','lrow'),c=mkEl('input');c.readOnly=true;c.value='/gridlink '+DL.code;c.setAttribute('aria-label','Command to type in Discord');c.onfocus=()=>c.select();c.addEventListener('keydown',e=>e.stopPropagation());
+  const cb=btn('Copy',()=>{try{navigator.clipboard.writeText('/gridlink '+DL.code)}catch(e){}cb.textContent='Copied';setTimeout(()=>{cb.textContent='Copy'},1500)},'lbtn sm');r.append(c,cb);L.append(r,mkEl('p','','In the Discord server, paste that command in any channel and send it. Pick the one from Grid Runner, not Birthday Bot's /link. The code works for 15 minutes.'))}
  if(DL.err)L.append(mkEl('p','nx',DL.err));
  const b=btn(live?'New code':(DL.linked?'Link again':'Link Discord'),async()=>{b.disabled=true;DL.err='';const j=await dlCall('code');
   if(j&&j.code){DL.code=j.code;DL.exp=Date.now()+(j.ttl||900)*1000}else DL.err=j&&j.e==='norider'?'Play a round first so the server knows this rider, then try again.':j&&j.e==='slow'?'Wait a few seconds, then try again.':j&&j.off?'Discord linking is switched off right now.':'Could not get a code. Try again in a moment.';prgRender()},'lbtn sm go');
