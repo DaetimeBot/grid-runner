@@ -4,6 +4,7 @@
 import { degenTick } from './degen.js';
 import { dlinkRoute, interactions, linkTick, setupNow } from './link.js';
 import { chalRoute } from './chal.js';
+import { tschedRoute } from './tsched.js';
 import { brainRoute } from './brain.js';
 import { DurableObject } from 'cloudflare:workers';
 import { isBad, mask } from './filter.js';
@@ -52,6 +53,7 @@ export default {
     if (url.pathname === '/acct') return acctRoute(request, url, env, originOk);
     if (url.pathname === '/dlink') return dlinkRoute(request, env, originOk, url);
     if (url.pathname === '/chal') return chalRoute(request, env, originOk, url);
+    if (url.pathname === '/tsched') return tschedRoute(request, env, originOk, url, ctx);
     if (url.pathname === '/ai') return brainRoute(request, env);
     if (url.pathname === '/arena' && request.method === 'GET') return arenaLive(env);
     if (url.pathname === '/dlink/setup' && request.method === 'GET') return setupNow(env);
@@ -222,7 +224,7 @@ function cleanPresence(d) {
   if ('vc' in d) o.vc = flag(d.vc);
   if ('lv' in d) o.lv = int(d.lv, 0, 100);   /* rider level, shown on the name tag */
   if ('pg' in d) o.pg = int(d.pg, 0, 999);   /* round-trip time to the relay in ms, shown beside the rider in the leaderboard */
-  if ('ts' in d) o.ts = int(d.ts, 0, 15);    /* trail style: unlocked by level or earned (2.25 raised the cap from 4, which showed Scanline, Circuit and Holo as God) */
+  if ('ts' in d) o.ts = int(d.ts, 0, 15);    /* trail style: unlocked by level or earned (2.27 raised the cap from 4, which showed Scanline, Circuit and Holo as God) */
   if ('gf' in d) o.gf = int(d.gf, 0, 15);    /* bike glow unlocked by level */
   if ('bf' in d) o.bf = int(d.bf, 0, 15);    /* derez burst unlocked by level */
   /* item boxes: ib = [pickup counter, box number] so every screen hides the box that was taken; mn = [counter, x, z, ...] the rider's mines (up to 3);

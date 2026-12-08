@@ -1,5 +1,5 @@
 /* Offline cache for the installed app. The version below changes on every build, so a new release replaces the old cache. */
-const V = 'cb6f846ccd';
+const V = '5d2ce15ec0';
 const CACHE = 'gr-' + V;
 const CORE = ['/', '/vendor/three.min.js', '/fonts/orbitron-500.woff2', '/fonts/orbitron-800.woff2', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png', '/icons/apple-touch-icon.png'];
 
@@ -17,7 +17,7 @@ self.addEventListener('fetch', (e) => {
   const r = e.request;
   if (r.method !== 'GET') return;
   const u = new URL(r.url);
-  if (u.origin !== location.origin || u.pathname === '/ws' || u.pathname === '/turn' || u.pathname === '/lb' || u.pathname === '/build.json' || u.pathname === '/eta.json' || u.pathname === '/arena' || u.pathname === '/ai' || u.pathname.startsWith('/dlink') || u.pathname.startsWith('/discord')) return; /* live answers: never from the cache */
+  if (u.origin !== location.origin || u.pathname === '/ws' || u.pathname === '/turn' || u.pathname === '/lb' || u.pathname === '/build.json' || u.pathname === '/eta.json' || u.pathname === '/arena' || u.pathname === '/ai' || u.pathname === '/tsched' || u.pathname.startsWith('/dlink') || u.pathname.startsWith('/discord')) return; /* live answers: never from the cache */
   if (r.mode === 'navigate') {
     /* online: always the newest page. offline: the saved copy, so the game still opens and you can ride solo */
     e.respondWith(

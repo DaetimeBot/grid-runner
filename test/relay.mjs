@@ -81,7 +81,7 @@ console.log('arena', room);
   b.msgs.length = 0;
   a.send({ t: 'p', d: { me: [1, 2, 0, 70, 1, 0, 0], ts: 8 } });
   const lt8 = await b.wait((m) => m.t === 'u');
-  ok(lt8 && lt8.u[0][1].ts === 8, 'the Scanline, Circuit, Holo and Synapse trail styles (5 to 8) reach the other rider as they are, not as God (2.25)', lt8 && lt8.u[0][1]);
+  ok(lt8 && lt8.u[0][1].ts === 8, 'the Scanline, Circuit, Holo and Synapse trail styles (5 to 8) reach the other rider as they are, not as God (2.27)', lt8 && lt8.u[0][1]);
   await sleep(120);
   b.msgs.length = 0;
   a.send({ t: 'p', d: { me: [1, 2, 0, 70, 1, 0, 0], lv: 9999, ts: 99, fc: '<script>', pg: -7 } });

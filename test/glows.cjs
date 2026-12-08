@@ -42,7 +42,7 @@ const SH=SHOTS?SHOTS.replace(/\/?$/,'/'):'';if(SHOTS)fs.mkdirSync(SHOTS,{recursi
   /* level-up toast names the new rewards */
   const t=document.createElement('div');return o});
  console.log(JSON.stringify(T1));
- ok(T1.inc&&T1.glow.split(',').length===12&&T1.dbr.split(',').length===10,'12 glows and 10 bursts (2.25 added Token Stream, Segfault and Singularity as exclusives), the original unlock levels rise',T1);
+ ok(T1.inc&&T1.glow.split(',').length===12&&T1.dbr.split(',').length===10,'12 glows and 10 bursts (2.27 added Token Stream, Segfault and Singularity as exclusives), the original unlock levels rise',T1);
  ok(T1.rw,'rewards list names every glow and burst');
  ok(T1.low.join()==='0,0','a rider below the unlock level falls back to Standard',T1.low);
  ok(T1.mid.join()==='3,0'&&T1.mid3.join()==='3,2'&&T1.mid2===0&&T1.mid4===0,'unlocking happens exactly at the level (Electric 24, Shatter 28)',[T1.mid,T1.mid2,T1.mid3,T1.mid4]);

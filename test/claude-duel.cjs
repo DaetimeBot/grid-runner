@@ -1,7 +1,7 @@
-/* Claude in the 1v1 duel (2.25): the space-reading brain, its moods and look, and the exclusive ladder for beating it.
+/* Claude in the 1v1 duel (2.27): the space-reading brain, its moods and look, and the exclusive ladder for beating it.
    Needs Playwright. Run: node test/claude-duel.cjs [path to grid-runner.html]
    The strength check plays Claude against a scripted rider with the page's own game loop stepped by hand (no drawing), so it runs in seconds.
-   Easy, Normal and Hard are measured in round wins against that rider: the 2.24 brain (vor 0) scored 55 to 57% on Normal and Hard; 2.25 scores about 71% on Normal and 79% on Hard. */
+   Easy, Normal and Hard are measured in round wins against that rider: the 2.24 brain (vor 0) scored 55 to 57% on Normal and Hard; 2.27 scores about 70% on Normal and 80 to 85% on Hard. */
 const {chromium}=require('playwright');const fs=require('fs');const path=require('path');
 const THREE=fs.readFileSync(path.join(__dirname,'..','public','vendor','three.min.js'),'utf8');
 const FILE=process.argv[2]||path.join(__dirname,'..','game','grid-runner.html');
@@ -21,8 +21,8 @@ async function open(browser,ctx){const page=await ctx.newPage();const errs=[];
   ok(E.n===0&&E.duelist&&!E.slayer&&/Easy/.test(E.t),'a win on Easy gives Duelist but does not count toward the ladder',E);
   const N4=await page.evaluate(()=>{dname='normal';let t='';for(let i=0;i<4;i++)t=duelWinRewards();return{n:CWN,t,cl5:exHas('cl5'),slayer:exHas('slayer')}});
   ok(N4.n===4&&!N4.cl5&&!N4.slayer&&/Claude defeats: 4 \(next reward at 5\)/.test(N4.t),'4 wins on Normal: counted, no reward yet, next reward at 5',N4);
-  const N5=await page.evaluate(()=>{const t=duelWinRewards();return{n:CWN,t,cl5:exHas('cl5'),clay:colOK(0xcc785c),kraft:colOK(0xe3b58a),ivory:colOK(0xf0eee6),syn:okL(STY[8][1],STY[8][2]),banner:document.getElementById('pk').textContent}});
-  ok(N5.n===5&&N5.cl5&&N5.clay&&N5.kraft&&!N5.ivory&&!N5.syn&&/Sparring Partner/.test(N5.banner)&&/Clay color/.test(N5.banner),'the 5th win unlocks Sparring Partner (Clay and Kraft) and says so',N5);
+  const N5=await page.evaluate(()=>{const t=duelWinRewards();return{n:CWN,t,cl5:exHas('cl5'),clay:colOK(0xb85c3a),kraft:colOK(0xd2b48c),parchment:colOK(0xfff0c2),syn:okL(STY[8][1],STY[8][2]),banner:document.getElementById('pk').textContent}});
+  ok(N5.n===5&&N5.cl5&&N5.clay&&N5.kraft&&!N5.parchment&&!N5.syn&&/Sparring Partner/.test(N5.banner)&&/Clay color/.test(N5.banner),'the 5th win unlocks Sparring Partner (Clay and Kraft) and says so',N5);
   const N10=await page.evaluate(()=>{for(let i=0;i<5;i++)duelWinRewards();return{n:CWN,cl10:exHas('cl10'),syn:okL(STY[8][1],STY[8][2]),name:STY[8][0],cl25:exHas('cl25')}});
   ok(N10.n===10&&N10.cl10&&N10.syn&&N10.name==='Synapse'&&!N10.cl25,'the 10th win unlocks Debugger: the Synapse trail',N10);
   const N25=await page.evaluate(()=>{for(let i=0;i<15;i++)duelWinRewards();return{n:CWN,cl25:exHas('cl25'),burst:okL(DBR[8][1],DBR[8][3]),name:DBR[8][0],cl50:exHas('cl50')}});
@@ -40,8 +40,8 @@ async function open(browser,ctx){const page=await ctx.newPage();const errs=[];
   await page.reload();await page.waitForTimeout(800);
   const R=await page.evaluate(()=>({n:CWN,cl50:exHas('cl50'),cl100:exHas('cl100')}));
   ok(R.n===50&&R.cl50&&!R.cl100,'the count and the unlocks survive a reload',R);
-  const C100=await page.evaluate(()=>{dname='normal';for(let i=0;i<50;i++)duelWinRewards();return{n:CWN,cl100:exHas('cl100'),ivory:colOK(0xf0eee6),sing:okL(DBR[9][1],DBR[9][3]),next:cwNext(),t:duelWinRewards()}});
-  ok(C100.n===100&&C100.cl100&&C100.ivory&&C100.sing&&C100.next===0&&/Every Claude reward is yours/.test(C100.t.replace(/Claude defeats: \d+/,'')+' '),'the 100th win unlocks Singularity (burst and Ivory color) and the ladder is complete',C100);
+  const C100=await page.evaluate(()=>{dname='normal';for(let i=0;i<50;i++)duelWinRewards();return{n:CWN,cl100:exHas('cl100'),parchment:colOK(0xfff0c2),sing:okL(DBR[9][1],DBR[9][3]),next:cwNext(),t:duelWinRewards()}});
+  ok(C100.n===100&&C100.cl100&&C100.parchment&&C100.sing&&C100.next===0&&/Every Claude reward is yours/.test(C100.t.replace(/Claude defeats: \d+/,'')+' '),'the 100th win unlocks Singularity (burst and Parchment color) and the ladder is complete',C100);
   const P2=await page.evaluate(()=>{const s=JSON.parse(localStorage.getItem('gr-ex')||'{}'),w=JSON.parse(localStorage.getItem('gr-cw')||'{}');return{ex:Object.keys(s).length,w:Object.keys(w).length}});
   ok(P2.ex===1&&P2.w===1,'one record per rider name, kept on this device',P2);
 

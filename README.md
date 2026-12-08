@@ -411,7 +411,7 @@ The Leaderboard, Global leaderboard, Settings, Friends and Progress panels (and 
 
 **Tournaments post to Discord only when the host says so.** Hosting a lobby posts nothing (the old 15 second automatic post is gone, so `TN_POST_MS` no longer exists). In the lobby the host sets the prize, then presses **Announce in Discord**: one post with who opened it, the prize and the join code and link. If the host presses **Start tournament** without announcing, the post says the tournament is underway. The final still posts the champion automatically. The game sends the relay only what changed, so the worker reads the host's whole presence (`s.pres`) to decide, and the new presence key `ta` (0 or 1) is the Announce button.
 
-## Claude in the 1v1 duel (version 2.25)
+## Claude in the 1v1 duel (version 2.27)
 
 **Claude reads space.** The 2.24 brain (learned turns, predicted cut-offs) is still there, and now sits under a second one. `vgInit`/`vgEval` lay a 6-unit grid over the duel arena (walls, towers and both light walls blocked), flood outward from both bikes and count the cells each rider would reach first. Every `D.think` seconds Claude asks which of straight, left and right leaves it the most floor and you the least, and only leaves its line when a turn is `D.mg` cells better. That is what makes it cut across in front of you, shut you into a corner and stay out of dead ends. When a wall is close it chooses the side with more floor instead of the side with more clearance, and it turns later than before. It boosts when it would win the race to the point where the two rides cross.
 
@@ -419,7 +419,7 @@ The Leaderboard, Global leaderboard, Settings, Friends and Progress panels (and 
 
 **Feel.** Each round Claude picks a mood: Hunter (chases your predicted line), Architect (builds boxes) or Balanced; it hunts more when it is behind and builds when it is ahead, and the scoreboard shows it. It talks between rounds (`claudeSay`) and at match point. In a duel it is orange with the Neural glow, the Synapse trail and the Segfault burst (if you ride Claude Orange yourself it uses Ember orange so the bikes differ).
 
-**Exclusive rewards for beating Claude.** Wins on Normal or Hard are counted per rider name on this device (`gr-cw`, shown in Progress). Easy wins give Duelist (Claude Orange, any difficulty, as before) but are not counted. 5 wins Sparring Partner (Clay and Kraft colors), 10 Debugger (Synapse trail), 25 Red Teamer (Segfault derez burst), 50 Grandmaster (Token Stream glow), 100 Singularity (Singularity derez burst and the Ivory color). Hard also still gives Claude Slayer. The rewards go through the same `EXR`, `exGrant` and NEW tag code as the other exclusives.
+**Exclusive rewards for beating Claude.** Wins on Normal or Hard are counted per rider name on this device (`gr-cw`, shown in Progress). Easy wins give Duelist (Claude Orange, any difficulty, as before) but are not counted. 5 wins Sparring Partner (Clay and Kraft colors), 10 Debugger (Synapse trail), 25 Red Teamer (Segfault derez burst), 50 Grandmaster (Token Stream glow), 100 Singularity (Singularity derez burst and the Parchment color). Hard also still gives Claude Slayer. The rewards go through the same `EXR`, `exGrant` and NEW tag code as the other exclusives.
 
 **Fix.** The relay capped the trail style at 4, so other riders saw the Scanline, Circuit and Holo trails as the God trail. The cap is 15 now.
 

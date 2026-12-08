@@ -38,16 +38,16 @@ const until=async(p,fn,arg,t)=>{try{await p.waitForFunction(fn,arg,{timeout:t||1
  const again=await p.evaluate(()=>({n:WNG.l.filter(e=>e.i==='srv:gift-1g-cart').length,cv:WNG.l.find(e=>e.i==='srv:gift-1g-cart').cv,cr:CR.b,g:GR_LB.gifts().length}));
  ok(again.n===1&&again.cv===1&&again.cr===300&&again.g===0,'after a reload it is still one entry, still cashed in, and not given twice',again);
 
- console.log('== the Winners tab');
- await p.evaluate(()=>{showG(true);document.querySelector('#glb .tabs [data-t=win]').click()});
+ console.log('== the Tourney wins tab (recent wins, 2.26)');
+ await p.evaluate(()=>{showG(true);document.querySelector('#glb .tabs [data-t=tw]').click()});
  ok(await until(p,()=>/Est x 99/.test($('glr').innerText)),'it lists the earlier winners');
- const wt=await p.evaluate(()=>({t:$('glr').innerText.replace(/\s+/g,' '),on:document.querySelector('#glb .tabs [data-t=win]').getAttribute('aria-pressed'),kills:document.querySelector('#glb .tabs [data-t=kills]').getAttribute('aria-pressed'),rows:[...document.querySelectorAll('#glr .row')].map(r=>r.innerText.replace(/\s+/g,' ').trim())}));
+ const wt=await p.evaluate(()=>({t:$('glr').innerText.replace(/\s+/g,' '),on:document.querySelector('#glb .tabs [data-t=tw]').getAttribute('aria-pressed'),kills:document.querySelector('#glb .tabs [data-t=kills]').getAttribute('aria-pressed'),rows:[...document.querySelectorAll('#glr .row:not(.gr)')].map(r=>r.innerText.replace(/\s+/g,' ').trim())}));
  ok(/Est x 99/.test(wt.t)&&/XIM/.test(wt.t)&&['Est x 99','XIM','Browny'].every(n=>wt.rows.some(r=>r.startsWith(n)&&/1G Cart/.test(r))),'with the 1G Cart next to Est x 99, XIM and Browny',wt.rows);
  ok(wt.rows.some(r=>/^Cleo.*Second Cup/.test(r)&&/5 riders/.test(r)&&/10 credits from the prize pool/.test(r))&&wt.rows.some(r=>/^Cleo.*First Cup/.test(r)&&/3 riders/.test(r)),'a recorded win shows the prize, the riders and the pool credits',wt.rows);
  ok(wt.rows.filter(r=>/earlier tournament/.test(r)).length>=3&&wt.rows.some(r=>/Cleo/.test(r)&&/\d{1,2}[\/.-]\d{1,2}[\/.-]\d{2,4}/.test(r)),'gifts say "earlier tournament" and real wins carry a date',wt.rows);
  const order=wt.rows.map(r=>r.split(' ')[0]);
  ok(order.indexOf('Cleo')<order.indexOf('XIM')&&wt.on==='true'&&wt.kills==='false','newest first, and the tab button shows it is on',order);
- const me=await p.evaluate(()=>[...document.querySelectorAll('#glr .row.me')].map(r=>r.innerText.split('\n')[0]));
+ const me=await p.evaluate(()=>[...document.querySelectorAll('#glr .row.me:not(.gr)')].map(r=>r.innerText.split('\n')[0]));
  ok(me.length===1&&me[0]==='Browny','the rider\'s own entry is highlighted',me);
 
  console.log('== the badge');
@@ -58,7 +58,7 @@ const until=async(p,fn,arg,t)=>{try{await p.waitForFunction(fn,arg,{timeout:t||1
  ok(bd.length===withWins&&withWins>=2,'and nobody else does (one badge for each rider who has a win)',[bd.length,withWins]);
  await p.evaluate(()=>document.querySelector('#glb .tabs [data-t=life]').click());await sleep(300);
  ok((await p.evaluate(()=>document.querySelectorAll('#glr .wbd').length))===withWins,'the badge is on the Game time board as well');
- await p.setViewportSize({width:360,height:700});await p.evaluate(()=>document.querySelector('#glb .tabs [data-t=win]').click());await sleep(300);
+ await p.setViewportSize({width:360,height:700});await p.evaluate(()=>document.querySelector('#glb .tabs [data-t=tw]').click());await sleep(300);
  const ov=await p.evaluate(()=>{const g=$('glb');return{sw:g.scrollWidth,cw:g.clientWidth,bw:document.documentElement.scrollWidth,vw:innerWidth}});
  ok(ov.sw<=ov.cw+1&&ov.bw<=ov.vw+1,'nothing runs off the side on a phone',ov);
  await p.setViewportSize({width:1100,height:760});
@@ -87,8 +87,8 @@ const until=async(p,fn,arg,t)=>{try{await p.waitForFunction(fn,arg,{timeout:t||1
  const c2=await br.newContext({viewport:{width:1000,height:700}});const q=await c2.newPage();
  await q.route('**/three.min.js',r=>r.fulfill({contentType:'application/javascript',body:THREE}));await q.route('**/fonts.*/**',r=>r.abort());
  await q.goto('file://'+path.join(__dirname,'..','game','grid-runner.html'));await q.waitForTimeout(600);
- const off=await q.evaluate(()=>({hid:$('glw').hidden,vis:getComputedStyle($('glw')).display,live:LIVE,g:(()=>{try{gGifts();return 'ok'}catch(e){return e.message}})()}));
- ok(off.hid&&off.vis==='none'&&!off.live&&off.g==='ok','the Winners tab is hidden where there is no Worker, and nothing breaks',off);
+ const off=await q.evaluate(()=>({hid:!document.querySelector('#glb .tabs [data-t=win]'),vis:'none',live:LIVE,g:(()=>{try{gGifts();return 'ok'}catch(e){return e.message}})()}));
+ ok(off.hid&&off.vis==='none'&&!off.live&&off.g==='ok','there is no separate Winners tab any more (2.26), and nothing breaks without a Worker',off);
  const ch=await p.evaluate(()=>{const c=CHANGES.find(x=>x[0]==='2.16.0');return{v:VER,c:c?c[1]:''}});
- ok(ch.v==='2.16.0'&&/Tournament winners/.test(ch.c),'the what is new list has the 2.16.0 entry',ch);
+ ok(/Tournament winners/.test(ch.c),'the what is new list has the 2.16.0 entry (VER is always the newest version, so it is not compared)',ch);
  ok(!errs.length,'no page errors',errs);await br.close();console.log(fails?'FAILED '+fails:'ALL OK');process.exit(fails?1:0)})();

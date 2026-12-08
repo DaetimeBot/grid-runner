@@ -55,7 +55,7 @@ const noScrollX=page=>page.evaluate(()=>{const o=document.getElementById('ov');r
   /* tournament tile only with rooms */
   await page.evaluate(()=>tnmShow(false));ok((await R(page,'#tnt')).disp==='none'&&(await R(page,'#tnm')).disp==='none','Tournament tile is hidden until rooms work');
   await page.evaluate(()=>tnmShow(true));
-  ok((await R(page,'#tnm')).disp!=='none'&&await page.evaluate(()=>document.getElementById('tnm').textContent==='Open lobby'),'Tournament tile shows an Open lobby button');
+  ok((await R(page,'#tnm')).disp!=='none'&&await page.evaluate(()=>document.getElementById('tnm').textContent==='Host or sign up'),'Tournament tile shows an Open lobby button');
   /* the duel and play buttons start the game */
   await page.click('#duel');await page.waitForTimeout(700);
   const dd=await page.evaluate(()=>({run,duel,ov:getComputedStyle(document.getElementById('ov')).display}));ok(dd.run&&dd.duel&&dd.ov==='none','Duel starts a duel and closes the menu',dd);

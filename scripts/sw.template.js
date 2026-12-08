@@ -17,7 +17,7 @@ self.addEventListener('fetch', (e) => {
   const r = e.request;
   if (r.method !== 'GET') return;
   const u = new URL(r.url);
-  if (u.origin !== location.origin || u.pathname === '/ws' || u.pathname === '/turn' || u.pathname === '/lb' || u.pathname === '/build.json' || u.pathname === '/eta.json' || u.pathname === '/arena' || u.pathname === '/ai' || u.pathname.startsWith('/dlink') || u.pathname.startsWith('/discord')) return; /* live answers: never from the cache */
+  if (u.origin !== location.origin || u.pathname === '/ws' || u.pathname === '/turn' || u.pathname === '/lb' || u.pathname === '/build.json' || u.pathname === '/eta.json' || u.pathname === '/arena' || u.pathname === '/ai' || u.pathname === '/tsched' || u.pathname.startsWith('/dlink') || u.pathname.startsWith('/discord')) return; /* live answers: never from the cache */
   if (r.mode === 'navigate') {
     /* online: always the newest page. offline: the saved copy, so the game still opens and you can ride solo */
     e.respondWith(
