@@ -483,6 +483,14 @@ body{--kft:138px}
  #ov #how{font-size:11px;gap:6px 12px;justify-content:flex-start}
 }
 @media (max-width:860px) and (min-height:521px) and (max-height:700px){.mgo .mimg,#mcar,#plv .tp{display:none}#ov #go{margin-top:6px}}
+/* 2.19.1 panels: a corner x that stays in view while the panel scrolls, and the Done button of Settings on every device */
+.pnxw{position:sticky;top:0;height:0;z-index:6;display:flex;justify-content:flex-end;overflow:visible;pointer-events:none}
+.pnx{pointer-events:auto;flex:none;width:36px;height:36px;margin:-6px -6px 0 0;padding:0;display:flex;align-items:center;justify-content:center;border-radius:50%;border:1px solid var(--cy);background:rgba(2,6,13,.94);color:var(--cy);cursor:pointer}
+.pnx svg{width:16px;height:16px;display:block}.pnx:hover{background:var(--cy);color:var(--void)}.pnx:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+#lb .pnx,#glb .pnx{border-color:var(--lv,#7d54d6);color:#eadcff}
+.pnxw+h2{display:flex;align-items:center;min-height:34px;padding-right:40px}
+.stgxt{display:inline-flex}
+@media (pointer:coarse){.pnx{width:44px;height:44px}.pnxw+h2{min-height:44px;padding-right:48px}}
 </style></head><body>
 <canvas id="c"></canvas>
 <div id="hv"></div><div id="hud"><div class="t" id="kills"><span id="k">0</span><small>Derezzes, first to 30<br><b id="stk"></b><b id="lvl"></b></small></div>
@@ -917,7 +925,7 @@ let room=null,myPeer=null,isHost=true,lastSend=0,lastPs=[],duel=false;
 /* who is on the grid: join banners, and which AI riders are in play (a 4-bit mask the host controls) */
 let hostId=null,aiM=15,aiSeen=false,annGrace=0,pzKey='';const annT=new Map();
 /* ===== levels, XP and rewards (cosmetic only): the tables and state the rest of the game reads ===== */
-const VER='2.19.0',MAXLV=100,MAXXP=2e6;
+const VER='2.19.1',MAXLV=100,MAXXP=2e6;
 function NEEDXP(l){return 120+30*l}/* XP from level l to level l+1 */
 function lvInfo(xp){let l=1,x=Math.max(0,Math.floor(xp));while(l<MAXLV&&x>=NEEDXP(l)){x-=NEEDXP(l);l++}return{lv:l,into:l>=MAXLV?0:x,need:l>=MAXLV?0:NEEDXP(l)}}
 function lvOf(xp){return lvInfo(xp).lv}
@@ -1950,6 +1958,9 @@ function applyPing(){document.body.classList.toggle('nopng',!SET.png)}
 /* ===== version box ===== */
 function verText(){const b=window.GR_BUILD?String(window.GR_BUILD).slice(0,7):'';return'v'+VER+(b?' · '+b:(LIVE?'':' · Claude'))}
 const CHANGES=[
+ ['2.19.1','Easier to close panels',[
+  'Leaderboard, Global leaderboard, Settings, Friends and Progress now close when you click or tap outside them. The click only closes the panel, it does not press whatever was under it.',
+  'Each panel has an x in its top corner that stays in view while you scroll (Settings has Done at the top on every device), and Esc closes the leaderboards too. The Close button at the bottom is still there.']],
  ['2.19.0','Voice chat on for everyone, tournament news in Discord',[
   'Voice chat is on by default. You hear riders near you as soon as you ride, louder the closer they are. The browser asks for your microphone the first time. If you block it or have none, you still hear everybody.',
   'Your mic starts open. The Mic button shows "Mic open" or "Mic muted" and mutes or opens it with one tap or click (V on a keyboard). On phones it is a round button at the top of the screen that is always there, no need to open the Menu.',
@@ -2083,7 +2094,21 @@ $('prgm').onclick=()=>prgShow(true,'prog');
 if(FR.on)$('frm').onclick=()=>frShow(true);else $('frm').style.display='none';
 $('ver').textContent=verText();$('ver').onclick=()=>wnShow(true);
 {const pc=mkEl('button','');pc.id='plv';pc.type='button';pc.setAttribute('aria-label','Open progress and rewards');pc.onclick=()=>prgShow(true,'prog');$('mrow').after(pc)}
-addEventListener('keydown',e=>{if(e.code!=='Escape')return;const cl={dmn:()=>dmnShow(false),wnp:()=>wnAsk(false),wn:()=>wnShow(false),prg:()=>prgShow(false),frd:()=>frShow(false)};for(const id in cl){if($(id).style.display==='block'){e.preventDefault();e.stopImmediatePropagation();cl[id]();return}}},true);
+addEventListener('keydown',e=>{if(e.code!=='Escape')return;const cl={dmn:()=>dmnShow(false),wnp:()=>wnAsk(false),wn:()=>wnShow(false),prg:()=>prgShow(false),frd:()=>frShow(false),glb:()=>showG(false),lb:()=>showLB(false)};for(const id in cl){if($(id).style.display==='block'){e.preventDefault();e.stopImmediatePropagation();cl[id]();return}}},true);
+/* panels: tap or click outside to close, and a corner x (2.19.1). Settings has its own Done button in its header. */
+const PNL={lb:()=>showLB(false),glb:()=>showG(false),stg:()=>showSet(false),prg:()=>prgShow(false),frd:()=>frShow(false),wn:()=>wnShow(false),wnp:()=>wnAsk(false)},
+ PNL_KEEP='#acg,#lobby,#upd,#tnp,#win,#chf,#qc,#dmn';let pnlDn=null;
+const pnlOpen=()=>Object.keys(PNL).filter(id=>{const e=$(id);return e&&getComputedStyle(e).display!=='none'});
+const pnlIn=(ids,t)=>ids.filter(id=>$(id).contains(t));
+addEventListener('pointerdown',e=>{const o=pnlOpen();pnlDn=o.length&&e.target instanceof Element?{o,inn:pnlIn(o,e.target).length>0||!!e.target.closest(PNL_KEEP),t:e.timeStamp}:null},true);
+addEventListener('click',e=>{const d=pnlDn;pnlDn=null;if(!d||d.inn||e.timeStamp-d.t>2500)return;const t=e.target;if(!(t instanceof Element)||!t.isConnected||t.closest(PNL_KEEP))return;
+ const o=pnlOpen().filter(id=>d.o.includes(id));if(!o.length||pnlIn(o,t).length)return;
+ e.preventDefault();e.stopPropagation();PNL[o[o.length-1]]()},true);
+function pnlX(id){const el=$(id);if(!el||id==='stg')return;const add=()=>{if(el.firstElementChild&&el.firstElementChild.classList.contains('pnxw'))return;
+  const w=mkEl('div','pnxw'),b=mkEl('button','pnx');b.type='button';b.setAttribute('aria-label','Close');b.title='Close';b.innerHTML='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg>';
+  b.onclick=e=>{e.stopPropagation();PNL[id]()};w.append(b);el.prepend(w)};
+ add();new MutationObserver(add).observe(el,{childList:true})}
+['lb','glb','prg','frd','wn','wnp'].forEach(pnlX);
 /* tap or click outside an open panel (patch notes, update box, progress, friends) closes it; that click is swallowed so it cannot also press a menu button underneath */
 addEventListener('pointerdown',e=>{const t=e.target;if(!t||!t.closest||t.closest('#ver,#prgm,#frm,#plv'))return;
  const open=[['dmn',()=>dmnShow(false)],['wnp',()=>wnAsk(false)],['wn',()=>wnShow(false)],['prg',()=>prgShow(false)],['frd',()=>frShow(false)]].filter(o=>$(o[0]).style.display==='block');
