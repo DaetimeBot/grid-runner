@@ -222,7 +222,7 @@ function cleanPresence(d) {
   if ('vc' in d) o.vc = flag(d.vc);
   if ('lv' in d) o.lv = int(d.lv, 0, 100);   /* rider level, shown on the name tag */
   if ('pg' in d) o.pg = int(d.pg, 0, 999);   /* round-trip time to the relay in ms, shown beside the rider in the leaderboard */
-  if ('ts' in d) o.ts = int(d.ts, 0, 4);     /* trail style unlocked by level */
+  if ('ts' in d) o.ts = int(d.ts, 0, 15);    /* trail style: unlocked by level or earned (2.25 raised the cap from 4, which showed Scanline, Circuit and Holo as God) */
   if ('gf' in d) o.gf = int(d.gf, 0, 15);    /* bike glow unlocked by level */
   if ('bf' in d) o.bf = int(d.bf, 0, 15);    /* derez burst unlocked by level */
   /* item boxes: ib = [pickup counter, box number] so every screen hides the box that was taken; mn = [counter, x, z, ...] the rider's mines (up to 3);

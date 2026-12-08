@@ -595,7 +595,7 @@ body{--kft:138px}
 </main>
 </div>
 <script src="/vendor/three.min.js"></script>
-<script>window.GR_BUILD='a8015fecfc';
+<script>window.GR_BUILD='4b1795b7db';
 (function(){/* Name and chat filter, shared by the game page and the relay server.
    It is a baseline, not a guarantee: it normalises look-alike letters and spacing tricks and blocks common slurs and profanity.
    Add or remove entries in the two lists below. After editing, run `npm run build`, then commit and push. */
@@ -2319,7 +2319,7 @@ let room=null,myPeer=null,isHost=true,lastSend=0,lastPs=[],duel=false;
 /* who is on the grid: join banners, and which AI riders are in play (a 4-bit mask the host controls) */
 let hostId=null,aiM=15,aiSeen=false,annGrace=0,pzKey='';const annT=new Map();
 /* ===== levels, XP and rewards (cosmetic only): the tables and state the rest of the game reads ===== */
-const VER='2.24.1',MAXLV=100,MAXXP=2e6;
+const VER='2.25.0',MAXLV=100,MAXXP=2e6;
 function NEEDXP(l){return 120+30*l}/* XP from level l to level l+1 */
 function lvInfo(xp){let l=1,x=Math.max(0,Math.floor(xp));while(l<MAXLV&&x>=NEEDXP(l)){x-=NEEDXP(l);l++}return{lv:l,into:l>=MAXLV?0:x,need:l>=MAXLV?0:NEEDXP(l)}}
 function lvOf(xp){return lvInfo(xp).lv}
@@ -2327,18 +2327,20 @@ const BASEPAL=[0x19e6ff,0x57ff7a,0xff4d4d];/* the three starter colors; every ot
 /* rider colors unlocked by level: [level, color, name] */
 const XCOL=[[2,0x5b7bff,'Blue'],[3,0x00ffc8,'Mint'],[4,0xff9ad5,'Pink'],[5,0xd6ff3a,'Lime'],[6,0xff8a65,'Coral'],[8,0xffffff,'White'],[9,0xe040fb,'Orchid'],[12,0x40c4ff,'Sky'],[16,0xffab40,'Amber'],[20,0x7c4dff,'Violet'],[26,0xb3e5fc,'Ice'],[32,0xff1744,'Ruby'],[40,0xaeea00,'Chartreuse'],[50,0xcfd8dc,'Silver'],[65,0xff4081,'Rose'],[80,0xffc107,'Gold'],
  [7,0x26c6da,'Cyan'],[22,0xffd180,'Peach'],[30,0x76ff03,'Neon'],[36,0x536dfe,'Indigo'],[44,0xff6e40,'Sunset'],[55,0x1de9b6,'Aqua'],[72,0xd500f9,'Magenta'],[90,0xf48fb1,'Blossom'],
- [999,0x5865f2,'Blurple','discord'],[999,0xffb300,'Champion','champ'],[999,0xd97757,'Claude Orange','duelist']];/* 2.20: more colors, and exclusives ([999, color, name, how it is earned]) */
+ [999,0x5865f2,'Blurple','discord'],[999,0xffb300,'Champion','champ'],[999,0xd97757,'Claude Orange','duelist'],[999,0xcc785c,'Clay','cl5'],[999,0xe3b58a,'Kraft','cl5'],[999,0xf0eee6,'Ivory','cl100']];/* 2.20: more colors, and exclusives ([999, color, name, how it is earned]) */
 /* trail styles: [name, level]. Solid is the standard wall. */
-const STY=[['Solid',1],['Gradient',15],['Pulse',35],['Rainbow',60],['God',100],['Scanline',45],['Circuit',85],['Holo',999,'founder']];/* 2.20: Scanline, Circuit, and the Founder-only Holo */
+const STY=[['Solid',1],['Gradient',15],['Pulse',35],['Rainbow',60],['God',100],['Scanline',45],['Circuit',85],['Holo',999,'founder'],['Synapse',999,'cl10']];/* 2.20: Scanline, Circuit, and the Founder-only Holo */
 /* glows around the bike and derez bursts, unlocked by level (2.7): [name, level, what it looks like] */
-const GLOW=[['Standard',1,'No extra glow'],['Underglow',6,'A pool of light in your color under the rider'],['Flame',14,'Fire licks off the back of the rider'],['Electric',24,'Crackling bolts jump around the rider'],['Frost',34,'Ice crystals drift off the rider'],['Stardust',46,'Twinkling gold and pink stars trail behind'],['Plasma',60,'Glowing orbs spin around the rider and smear into ribbons'],['Aurora',76,'Color-shifting light swirls up from the ground'],['Vortex',88,'A funnel of light spins up around the rider'],['Crown',999,'A crown of golden light spins above your head','champ'],['Neural',999,'Claude\'s own glow: orange synapses fire between nodes that circle you','slayer']];
+const GLOW=[['Standard',1,'No extra glow'],['Underglow',6,'A pool of light in your color under the rider'],['Flame',14,'Fire licks off the back of the rider'],['Electric',24,'Crackling bolts jump around the rider'],['Frost',34,'Ice crystals drift off the rider'],['Stardust',46,'Twinkling gold and pink stars trail behind'],['Plasma',60,'Glowing orbs spin around the rider and smear into ribbons'],['Aurora',76,'Color-shifting light swirls up from the ground'],['Vortex',88,'A funnel of light spins up around the rider'],['Crown',999,'A crown of golden light spins above your head','champ'],['Neural',999,'Claude\'s own glow: orange synapses fire between nodes that circle you','slayer'],['Token Stream',999,'A stream of orange and white tokens pours up off the rider','cl50']];
 /* item boxes (2.8): [name, color, what it does] */
 const SHIELD_S=8;/* the Shield item only lasts this long, so nobody can hide behind it */
 const PULR=75,PULK=30,LZL=130,LZW=2.6,SZR=26,SZT=8,DCT=5;
 const ITM=[null,['Turbo',0xffb347,'A full boost bar and 2.5 seconds of top speed'],['Shield',0x7ff0ff,'Blocks the next light-wall hit, but only for '+SHIELD_S+' seconds'],['Phase',0xb18cff,'Ride through light walls for 3 seconds (not towers or the edge)'],['Mine',0xff4d6d,'Lobs a mine ahead of you that derezzes the first rider to touch it'],['Pulse',0x5cf2ff,'Slows every rider and bot near you for 2 seconds, and derezzes anyone within '+PULK+' units'],['Laser',0xff3df2,'A beam straight ahead that derezzes the first rider it touches within '+LZL+' units'],['Trail Wipe',0x9dff7a,'Erases your own light wall behind you, so you can get out of a box-in'],['Slow Zone',0x4da3ff,'Drops a patch that slows every other rider crossing it for '+SZT+' seconds'],['Decoy',0xffe86b,'Sends a fake copy of your bike riding off, leaving a harmless glowing trail']];
-const DBR=[['Standard',1,'The usual burst, bigger with your tier'],['Confetti',11,'A pop of party colors'],['Shatter',28,'A spray of big shards'],['Glitch',44,'Flickering pixels in cyan and magenta'],['Supernova',68,'A white flash, rings and a column of light'],['Prism',56,'Rays of every color fan out, then fall'],['Black Hole',92,'Everything is sucked into a dark core, then a blinding flash'],['Inferno',999,'A pillar of fire and a ring of flames','streak15']];
+const DBR=[['Standard',1,'The usual burst, bigger with your tier'],['Confetti',11,'A pop of party colors'],['Shatter',28,'A spray of big shards'],['Glitch',44,'Flickering pixels in cyan and magenta'],['Supernova',68,'A white flash, rings and a column of light'],['Prism',56,'Rays of every color fan out, then fall'],['Black Hole',92,'Everything is sucked into a dark core, then a blinding flash'],['Inferno',999,'A pillar of fire and a ring of flames','streak15'],['Segfault',999,'The rider freezes into glitching blocks, then crashes apart','cl25'],['Singularity',999,'Everything collapses into one orange point, then it detonates','cl100']];
 /* exclusive rewards (2.20): earned by doing something, not by level. [key, name, how to earn it] */
-const EXR=[['founder','Founder','Play during the beta, before the end of December 21, 2026'],['champ','Champion','Win a tournament'],['discord','Linked','Link your rider to Discord (Progress, Discord level role)'],['streak15','Unstoppable','Get a 15-derez streak'],['duelist','Duelist','Beat Claude in a duel'],['slayer','Claude Slayer','Beat Claude on Hard (it learns your moves)']];
+const EXR=[['founder','Founder','Play during the beta, before the end of December 21, 2026'],['champ','Champion','Win a tournament'],['discord','Linked','Link your rider to Discord (Progress, Discord level role)'],['streak15','Unstoppable','Get a 15-derez streak'],['duelist','Duelist','Beat Claude in a duel'],['slayer','Claude Slayer','Beat Claude on Hard (it learns your moves)'],['cl5','Sparring Partner','Beat Claude 5 times on Normal or Hard'],['cl10','Debugger','Beat Claude 10 times on Normal or Hard'],['cl25','Red Teamer','Beat Claude 25 times on Normal or Hard'],['cl50','Grandmaster','Beat Claude 50 times on Normal or Hard'],['cl100','Singularity','Beat Claude 100 times on Normal or Hard']];
+/* the Claude ladder (2.25): wins against Claude on Normal or Hard, counted per rider name on this device */
+const CLD=[[5,'cl5'],[10,'cl10'],[25,'cl25'],[50,'cl50'],[100,'cl100']],CLN={};CLD.forEach(([n,k])=>{CLN[k]=n});
 /* name tag tiers: [level, name, color] and titles: [level, title] */
 const TIER=[[10,'Copper','#e0925a'],[25,'Silver','#cfd8dc'],[40,'Gold','#ffd23f'],[60,'Platinum','#7ff0ff'],[80,'Diamond','#c49bff'],[100,'God','#ff6bd6']];
 const RANK=[[1,'Rookie'],[5,'Sprite'],[10,'Courier'],[15,'Drifter'],[20,'Racer'],[30,'Arc'],[40,'Phantom'],[50,'Vector'],[60,'Warden'],[70,'Overlord'],[80,'Sentinel'],[90,'Architect'],[100,'Grid God']];
@@ -2537,20 +2539,80 @@ setInterval(brainSend,300000);addEventListener('pagehide',brainSend);
 function brainSay(){const s=BR.s,n=s.L+s.R;if(n<4)return;const pl=Math.round(100*s.L/n),td=s.nn?Math.round(s.ns/s.nn):0,R_=Math.random();
  const lines=[];if(Math.abs(pl-50)>=12)lines.push('Claude: you turn '+(pl>50?'left '+pl:'right '+(100-pl))+'% of the time. Adjusting.');if(td)lines.push('Claude: you wait until about '+td+' m from a wall to turn. Noted.');
  lines.push('Claude has studied '+(n+BR.g.L+BR.g.R).toLocaleString()+' turns, '+n+' of them yours.');say(lines[Math.floor(R_*lines.length)])}
-function duelTurn(c){
- if(now-(c.dT||0)<Math.max(.02,D.react))return 0;c.dT=now+Math.random()*.01;
- const k=D.look*1.2,mx=110*k,H2=Math.PI/2,f=clearDist(c,0,mx),l=clearDist(c,H2,mx),r=clearDist(c,-H2,mx),danger=8+c.v*.33*k;
- if(f<danger){let t=l>=r?1:-1;if(Math.random()<D.err&&f>10)t=0;return t}
- if(!P.alive)return 0;
- const learn=D.learn*Math.min(1,.4+BR.rounds*.2),lead=P.v*D.lead,fP=clearDist(P,0,140),td=brainTD();let tx,tz;
- if(fP<td*1.5&&Math.random()<.35+learn*.65){const lP=clearDist(P,H2,100),rP=clearDist(P,-H2,100);let sd;
+/* ===== Claude's duel brain, part two (2.25): it reads space. It lays a coarse grid over the arena (walls and towers blocked), floods outward from both bikes,
+   and counts the cells each rider would reach first. Every few hundredths of a second it asks: straight, left or right, which leaves me the most floor and you the least?
+   That makes it cut across in front of you, shut you into a corner and keep out of dead ends. D.vor says how much it trusts the grid (Easy: not at all, it rides the 2.24 brain),
+   D.think how often it re-checks and D.mg how much better a turn has to be (in cells) before it leaves its line. The learned cut-off from 2.24 still adds a nudge toward your predicted path. ===== */
+const VG={cs:6,n:0,hf:0,st:null,blk:null,dA:null,dB:null,q:null,inf:30000};
+function vgInit(){const cs=VG.cs,n=Math.ceil(2*HALF/cs),N=n*n;VG.n=n;VG.hf=HALF;VG.st=new Uint8Array(N);VG.blk=new Uint8Array(N);VG.dA=new Int16Array(N);VG.dB=new Int16Array(N);VG.q=new Int32Array(N);
+ for(let i=0;i<n;i++){VG.st[i]=VG.st[N-1-i]=VG.st[i*n]=VG.st[i*n+n-1]=1}
+ const m=Math.ceil(HALF/CH)+1;
+ for(let cx=-m;cx<=m;cx++)for(let cz=-m;cz<=m;cz++){const t=tw(cx,cz);if(!t)continue;const h=t.s/2+1,i0=Math.max(0,Math.floor((t.x-h+HALF)/cs)),i1=Math.min(n-1,Math.floor((t.x+h+HALF)/cs)),j0=Math.max(0,Math.floor((t.z-h+HALF)/cs)),j1=Math.min(n-1,Math.floor((t.z+h+HALF)/cs));
+  for(let i=i0;i<=i1;i++)for(let j=j0;j<=j1;j++)VG.st[i*n+j]=1}}
+function vgCell(x,z){const n=VG.n,i=Math.floor((x+VG.hf)/VG.cs),j=Math.floor((z+VG.hf)/VG.cs);return i<0||j<0||i>=n||j>=n?-1:i*n+j}
+function vgBuild(){if(VG.hf!==HALF)vgInit();const n=VG.n,b=VG.blk,cs=VG.cs,hf=VG.hf;b.set(VG.st);
+ for(const c of C){if(c.off)continue;const p=c.pts;for(let k=0;k<p.length;k++){const q=p[k],i=Math.floor((q.x+hf)/cs),j=Math.floor((q.z+hf)/cs);if(i>=0&&j>=0&&i<n&&j<n)b[i*n+j]=1}}}
+function vgFlood(d,s){/* distance in cells from the cells in s (each counts 1), walking around blocked cells */
+ const n=VG.n,q=VG.q,b=VG.blk,inf=VG.inf;d.fill(inf);let h=0,t=0;
+ for(let k=0;k<s.length;k++){const u=s[k];if(u>=0&&!b[u]&&d[u]===inf){d[u]=1;q[t++]=u}}
+ while(h<t){const u=q[h++],du=d[u]+1,i=(u/n)|0,j=u-i*n;let v;
+  if(i>0){v=u-n;if(!b[v]&&d[v]===inf){d[v]=du;q[t++]=v}}
+  if(i<n-1){v=u+n;if(!b[v]&&d[v]===inf){d[v]=du;q[t++]=v}}
+  if(j>0){v=u-1;if(!b[v]&&d[v]===inf){d[v]=du;q[t++]=v}}
+  if(j<n-1){v=u+1;if(!b[v]&&d[v]===inf){d[v]=du;q[t++]=v}}}
+ return t}
+/* S[0], S[1], S[2] = right, straight, left: cells c reaches first minus cells o reaches first (-1e9: blocked). sep: the two riders can no longer reach the same floor. */
+function vgEval(c,o){vgBuild();const cs=VG.cs,H2=Math.PI/2,S=[-1e9,-1e9,-1e9],inf=VG.inf,N=VG.n*VG.n,dA=VG.dA,dB=VG.dB;let sep=1;
+ const os=[];for(const t of[0,1,-1]){const a=o.a+t*H2;os.push(vgCell(o.p.x+Math.sin(a)*cs,o.p.z+Math.cos(a)*cs))}
+ vgFlood(dB,os);
+ for(let t=-1;t<=1;t++){const a=c.a+t*H2,s=vgCell(c.p.x+Math.sin(a)*cs,c.p.z+Math.cos(a)*cs);if(s<0||VG.blk[s])continue;
+  vgFlood(dA,[s]);let mine=0,theirs=0,both=0;
+  for(let u=0;u<N;u++){const x=dA[u],y=dB[u];if(x===inf){if(y!==inf)theirs++;continue}if(y===inf){mine++;continue}both++;if(x<y)mine++;else theirs++}
+  S[t+1]=mine-theirs-(mine<30?2000:0);if(both)sep=0}
+ return{S,sep}}
+/* moods: Claude picks a style each round. Behind, it hunts; ahead, it builds boxes. */
+const CM=[{n:'Balanced',hunt:1,line:'Claude: Balanced. I will play what the board gives me.'},{n:'Hunter',hunt:2.4,line:'Claude: Hunter. I am going for your line.'},{n:'Architect',hunt:.4,line:'Claude: Architect. I am building you a box.'}];
+function duelMood(){if(!D.vor)return 0;const R_=Math.random();
+ if(dw.bot<dw.me)return R_<.55?1:R_<.8?0:2;if(dw.bot>dw.me)return R_<.5?2:R_<.8?0:1;return R_<.4?0:R_<.7?1:2}
+/* which way the learned cut-off (2.24) wants to turn: 1 left, -1 right, 0 none */
+function duelAim(c,o,l,r,k){
+ const H2=Math.PI/2,learn=D.learn*Math.min(1,.4+BR.rounds*.2),lead=o.v*D.lead,fP=clearDist(o,0,140),td=brainTD();let tx,tz;
+ if(fP<td*1.5&&Math.random()<.35+learn*.65){const lP=clearDist(o,H2,100),rP=clearDist(o,-H2,100);let sd;
   if(lP<20&&rP>=20)sd=-1;else if(rP<20&&lP>=20)sd=1;else sd=Math.random()<learn?(brainPL()>=.5?1:-1):(lP>=rP?1:-1);
-  const ap=P.a+sd*H2,ah=Math.min(fP,td);tx=P.p.x+Math.sin(P.a)*ah+Math.sin(ap)*lead;tz=P.p.z+Math.cos(P.a)*ah+Math.cos(ap)*lead}
- else{tx=P.p.x+Math.sin(P.a)*lead;tz=P.p.z+Math.cos(P.a)*lead}
- if(now<(c.pt||0))return 0;
+  const ap=o.a+sd*H2,ah=Math.min(fP,td);tx=o.p.x+Math.sin(o.a)*ah+Math.sin(ap)*lead;tz=o.p.z+Math.cos(o.a)*ah+Math.cos(ap)*lead}
+ else{tx=o.p.x+Math.sin(o.a)*lead;tz=o.p.z+Math.cos(o.a)*lead}
  const px=tx-c.p.x,pz=tz-c.p.z,fv=px*Math.sin(c.a)+pz*Math.cos(c.a),lt=px*Math.cos(c.a)-pz*Math.sin(c.a);
- if(Math.abs(lt)>12&&fv>-15){const w=lt>0?1:-1;if((w>0?l:r)>30+20*k){c.pt=now+(.25+Math.random()*.4)/D.chase;return w}}
+ if(Math.abs(lt)>12&&fv>-15){const w=lt>0?1:-1;if((w>0?l:r)>30+20*k)return w}
  return 0}
+/* boost when it would win the race to the spot where the two rides cross: it gets there first and lays a wall across your path */
+function duelBoost(c,o){if(c.e<.15||now<(c.stun||0))return false;
+ const dx=o.p.x-c.p.x,dz=o.p.z-c.p.z,d=Math.hypot(dx,dz);if(d>120*D.boostR||d<10)return false;
+ const sa=Math.sin(c.a),ca=Math.cos(c.a),so=Math.sin(o.a),co=Math.cos(o.a),det=ca*so-sa*co;if(Math.abs(det)<.3)return false;
+ const s=(so*dz-co*dx)/det,u=(sa*dz-ca*dx)/det;if(s<=0||u<=0||s>130)return false;
+ return s/Math.max(40,c.v)<u/Math.max(40,o.v)-.12}
+function duelBrain(c,o){
+ if(now-(c.dT||0)<Math.max(.02,D.react))return 0;c.dT=now+Math.random()*.01;
+ const vor=D.vor||0,k=D.look*1.2,mx=110*k,H2=Math.PI/2,f=clearDist(c,0,mx),l=clearDist(c,H2,mx),r=clearDist(c,-H2,mx),danger=8+c.v*.33*k*(1-.6*vor);
+ if(f<danger){let t=l>=r?1:-1;
+  if(vor&&Math.random()<vor&&l>=12&&r>=12){const S=vgEval(c,o).S;t=S[2]>=S[0]?1:-1}
+  if(Math.random()<D.err&&f>10)t=0;return t}
+ if(!o.alive)return 0;
+ if(!vor){/* Easy: the 2.24 brain as it was */
+  if(now<(c.pt||0))return 0;const w=duelAim(c,o,l,r,k);if(w){c.pt=now+(.25+Math.random()*.4)/D.chase;return w}return 0}
+ if(now<(c.pt||0)||now<(c.vt||0))return 0;
+ c.vt=now+D.think*(.8+Math.random()*.4);
+ const aim=duelAim(c,o,l,r,k);
+ if(Math.random()>vor){/* not every look reads the grid: lower difficulties often fall back on the 2.24 chase */
+  if(aim){c.pt=now+(.25+Math.random()*.4)/D.chase;return aim}return 0}
+ const e=vgEval(c,o),S=e.S,mo=CM[c.mood|0]||CM[0];
+ if(aim)S[aim+1]+=14*D.chase*mo.hunt;
+ let best=0,bs=S[1]+D.mg*(e.sep?.5:1);
+ if(l>=22&&S[2]>bs){best=1;bs=S[2]}
+ if(r>=22&&S[0]>bs){best=-1;bs=S[0]}
+ c.bw=duelBoost(c,o);
+ if(best)c.pt=now+.14+Math.random()*.1;
+ return best}
+function duelTurn(c){return duelBrain(c,P)}
 /* 1v1 duel vs Claude: smaller arena, one smarter bot, first to 5 round wins */
 let dw={me:0,bot:0},dser={me:0,bot:0},duelT=0,duelRound=null,duelOver=false;
 function setArena(h){HALF=h;const f=h/450;arenaG.scale.set(f,f,f);floor.scale.set(f,f,1);tex.repeat.set(90*f,90*f);for(const m of TM.values()){S.remove(m);disp(m)}TM.clear();TWC.clear();ckey=''}
@@ -2560,31 +2622,52 @@ function duelAI(c){if(now-(c.dT||0)<D.react)return c.dv||0;c.dT=now;let best=0,b
   if(P.alive){const tx=P.p.x+Math.sin(P.a)*P.v,tz=P.p.z+Math.cos(P.a)*P.v;let df=Math.atan2(tx-c.p.x,tz-c.p.z)-(c.a+o);df=Math.atan2(Math.sin(df),Math.cos(df));sc-=Math.abs(df)*12*D.chase}
   if(cd<24)sc-=100;if(sc>bs){bs=sc;best=o}}
  return c.dv=Math.max(-1,Math.min(1,best*2.2))}
-function duelReset(){const b=AIs[0],s=HALF*.6,z=(Math.random()-.5)*60;
+function duelReset(){const b=AIs[0],s=HALF*.6,z=(Math.random()-.5)*60;b.bw=false;b.vt=0;b.pt=0;b.dT=0;b.mood=duelMood();if(D.vor)document.querySelector('#kills small').firstChild.textContent='You vs Claude ('+CM[b.mood].n+'), first to 5';
  [[P,-s,z,Math.PI/2],[b,s,-z,-Math.PI/2]].forEach(([c,x,zz,a])=>{clearTrail(c);c.p.set(x,0,zz);c.a=a;c.v=52;c.slip=0;c.slipT=0;c.alive=true;c.g.visible=true;c.g.position.copy(c.p);c.g.rotation.y=a;c.va=a;c.e=1;c.dv=0})}
 function duelKill(c){if(duelOver)return;c.t=1e9;const l=c===P?'me':'bot';
  if(!duelRound){duelRound={l};duelT=now+2.2}else if(duelRound.l!==l)duelRound.draw=true}
 function duelResolve(){const r=duelRound;duelRound=null;
- BR.rounds++;if(r.draw)say('Draw, no point');else{const w=r.l==='me'?'bot':'me';dw[w]++;say(w==='me'?'Round to you':'Round to Claude');if(w==='me'){xpAdd(XPV.duelRd,'round')}setTimeout(brainSay,1300)}
+ BR.rounds++;if(r.draw)say('Draw, no point');else{const w=r.l==='me'?'bot':'me';dw[w]++;say(w==='me'?'Round to you':'Round to Claude');if(w==='me'){xpAdd(XPV.duelRd,'round')}setTimeout(()=>claudeSay(w),1300)}
  $('k').textContent=dw.me+' - '+dw.bot;
  if(dw.me>=5||dw.bot>=5){duelOver=true;
   for(const c of[P,AIs[0]]){if(c.alive){c.alive=false;burst(c.p,c.col,c.fxk,bfxOf(c));c.g.visible=false;clearTrail(c)}c.t=1e9}
-  SND.play(dw.me>=5?'win':'lose');if(dw.me>=5){xpAdd(XPV.duel,'duel win');exGrant('duelist');if(dname==='hard')slayerWin()}brainSend();$('wt').textContent=dw.me>=5?'You win the match':'Claude wins the match';
+  SND.play(dw.me>=5?'win':'lose');let cwT='';if(dw.me>=5){xpAdd(XPV.duel,'duel win');cwT=duelWinRewards()}brainSend();$('wt').textContent=dw.me>=5?'You win the match':'Claude wins the match';
   fillRows($('wr'),[{n:'You',k:dw.me,me:1},{n:'Claude',k:dw.bot,ai:1}].sort((a,b)=>b.k-a.k),5);$('win').style.display='block';
   if(dw.me>=5)dser.me++;else dser.bot++;
-  $('win').querySelector('p').textContent='Series: you '+dser.me+' - '+dser.bot+' Claude. Press Rematch for the next match, or it starts by itself in a few seconds.';
+  $('win').querySelector('p').textContent='Series: you '+dser.me+' - '+dser.bot+' Claude. '+cwT+(cwT?' ':'')+'Press Rematch for the next match, or it starts by itself in a few seconds.';
   const wb=$('wb');wb.textContent='';wb.append(btn('Rematch'+(IS_MOBILE?'':' (R)'),duelNew,'lbtn go'));
   duelWT=setTimeout(duelNew,9000);return}
  duelReset()}
+/* Claude's voice (2.25) and look: in a duel it is orange, with the Neural glow, the Synapse trail and the Segfault burst */
+const CL_WIN=['Claude: Noted. Your wall was a gift.','Claude: Recalculating you.','Claude: That was close. For me.','Claude: Your habits are showing.'],CL_LOSE=['Claude: Good cut. Updating my model.','Claude: I did not predict that. Interesting.','Claude: Fine. Round over. I am still learning.','Claude: Nicely done. I will remember that.'];
+function claudeSay(w){if(!duel||duelOver||!run)return;const mo=CM[AIs[0].mood|0]||CM[0],R_=Math.random(),pick=a=>a[Math.floor(Math.random()*a.length)];
+ if(dw.bot===4)return say('Claude: Match point.',2800);
+ if(dw.me===4&&R_<.6)return say('Claude: One round from losing. Recalculating.',2800);
+ if(D.vor&&R_<.4)return say(mo.line,2800);
+ if(R_<.7)return say(pick(w==='me'?CL_LOSE:CL_WIN),2800);
+ brainSay()}
+function claudeIntro(){say(dname==='easy'?'Claude: Warming up. Take your time.':dname==='hard'?'Claude: Hard mode. I learn as we go. So do you.':'Claude: I read space now. Show me how you ride.',3600)}
+function duelLook(on){const b=AIs[0];
+ if(on){if(!b.col0)b.col0=b.col;recolor(b,myCol===0xd97757?0xff7a18:0xd97757);setSty(b,8);b.gfx=10;b.bfx=8}
+ else for(const c of AIs)if(c.col0){recolor(c,c.col0);c.col0=0;setSty(c,0);c.gfx=0;c.bfx=0}}
+/* a match won: the exclusives it unlocks. Duelist at any difficulty, Claude Slayer on Hard, and the Claude ladder (5, 10, 25, 50, 100 wins) on Normal and Hard. */
+function duelWinRewards(){const got=[],g=k=>{if(exGrant(k,true))got.push(k)};g('duelist');if(dname==='hard')g('slayer');
+ if(dname!=='easy')cwWin(g);
+ if(dname==='hard')slayerWin(true);
+ if(got.length){const nm=k=>{const e=EXR.find(x=>x[0]===k);return e[1]+' ('+exRewards(k).join(', ')+')'};
+  banner('Exclusive'+(got.length>1?'s':'')+' unlocked: '+got.map(nm).join('  -  ')+(got.includes('slayer')?(DL.linked?'. The Claude Slayer role is yours in Discord':'. Link Discord for the Claude Slayer role'):''),7000);
+  try{SND.play('perk');lvCelebrate(P,0xffd23f,true)}catch(e){}refreshSw()}
+ if(dname==='easy')return'Wins on Easy do not count toward the Claude rewards. Try Normal or Hard.';
+ const nx=cwNext();return'Claude defeats: '+CWN+(nx?' (next reward at '+nx+').':'. Every Claude reward is yours.')}
 function duelNew(){if(!duel||!duelOver)return;BR.rounds=0;clearTimeout(duelWT);duelOver=false;dw.me=dw.bot=0;$('k').textContent='0 - 0';$('win').style.display='none';$('wb').textContent='';duelReset();say('Rematch. First to 5')}
 addEventListener('keydown',e=>{if(e.code!=='KeyR'||e.repeat||!duel||!duelOver||e.ctrlKey||e.metaKey||e.altKey||kCap||kTyping(e)||KM[nk(e.code)])return;e.preventDefault();duelNew()});
-function startDuel(){duel=true;dser.me=dser.bot=0;BR.s={L:0,R:0,ns:0,nn:0};BR.rounds=0;brainLoad();setArena(225);
+function startDuel(){duel=true;dser.me=dser.bot=0;BR.s={L:0,R:0,ns:0,nn:0};BR.rounds=0;brainLoad();setArena(225);vgInit();
  AIs.forEach((c,i)=>{if(i){c.off=true;c.alive=false;c.g.visible=false;clearTrail(c)}else c.name='Claude'});
  $('lbb').style.display='none';$('k').textContent='0 - 0';$('stk').textContent='';
  document.querySelector('#kills small').firstChild.textContent='You vs Claude, first to 5';
- $('win').querySelector('p').textContent='Final score. A new match starts in a few seconds.'}
+ $('win').querySelector('p').textContent='Final score. A new match starts in a few seconds.';duelLook(true);claudeIntro()}
 /* AI difficulty: speed, look-ahead, chasing, boost use, reaction time */
-const DIFFS={easy:{sp:.85,look:.6,chase:.5,boostR:.6,react:.2,err:.1,lead:.45,learn:.3},normal:{sp:1,look:1,chase:1,boostR:1,react:.05,err:.02,lead:.75,learn:.7},hard:{sp:1.04,look:1.5,chase:1.7,boostR:1.6,react:.025,err:0,lead:1.05,learn:1}};
+const DIFFS={easy:{sp:.85,look:.6,chase:.5,boostR:.6,react:.2,err:.1,lead:.45,learn:.3,vor:0,think:.3,mg:30},normal:{sp:1,look:1,chase:1,boostR:1,react:.05,err:.02,lead:.75,learn:.7,vor:.25,think:.5,mg:60},hard:{sp:1.04,look:1.5,chase:1.7,boostR:1.6,react:.025,err:0,lead:1.05,learn:1,vor:.6,think:.08,mg:10}};
 let dname=ld('gr-diff');if(!DIFFS[dname])dname='normal';let D=DIFFS[dname];
 function syncDiff(){document.querySelectorAll('.diff button').forEach(b=>{const on=b.dataset.k===dname;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)})}
 function diffUI(){const w=document.createElement('div');w.className='diff ui';w.setAttribute('role','group');w.setAttribute('aria-label','AI difficulty');
@@ -2709,17 +2792,22 @@ function tierOf(l){let t=null;for(const x of TIER)if(l>=x[0])t=x;return t}
 function colOK(c){return BASEPAL.includes(c)||XCOL.some(x=>x[1]===c&&okL(x[0],x[3]))}
 function colList(){return BASEPAL.concat(XCOL.filter(x=>okL(x[0],x[3])).map(x=>x[1]))}
 /* exclusive rewards (2.20): a bit per EXR entry, saved per rider name on this device */
-var EXS=0;/* var: colors are checked during start-up, before this line runs */
+var EXS=0,CWN=0;/* var: colors are checked during start-up, before this line runs */
 const exKey=()=>LIVE&&PRO.cur?PRO.cur:'_';
-function exLoad(){try{const o=JSON.parse(ld('gr-ex')||'{}');EXS=(o&&o[exKey()])|0}catch(e){EXS=0}}
+function exLoad(){try{const o=JSON.parse(ld('gr-ex')||'{}');EXS=(o&&o[exKey()])|0}catch(e){EXS=0}cwLoad()}
+/* wins against Claude on Normal or Hard (2.25), per rider name on this device */
+function cwLoad(){try{const o=JSON.parse(ld('gr-cw')||'{}');CWN=(o&&o[exKey()])|0}catch(e){CWN=0}}
+function cwSave(){let o={};try{o=JSON.parse(ld('gr-cw')||'{}')||{}}catch(e){}o[exKey()]=CWN;sv('gr-cw',JSON.stringify(o))}
+function cwWin(g){CWN++;cwSave();for(const[n,k]of CLD)if(CWN>=n)g(k);return CWN}
+function cwNext(){for(const[n]of CLD)if(CWN<n)return n;return 0}
 function exSave(){let o={};try{o=JSON.parse(ld('gr-ex')||'{}')||{}}catch(e){}o[exKey()]=EXS;sv('gr-ex',JSON.stringify(o))}
 function exHas(k){try{const i=EXR.findIndex(e=>e[0]===k);return i>=0&&!!(EXS&1<<i)}catch(e){return false}}
 function okL(l,ex){return ex?exHas(ex):PROG.lv>=l}
 function exRewards(k){const r=[];XCOL.forEach(x=>{if(x[3]===k)r.push(x[2]+' color')});STY.forEach(x=>{if(x[2]===k)r.push(x[0]+' trail')});GLOW.forEach(x=>{if(x[3]===k)r.push(x[0]+' glow')});DBR.forEach(x=>{if(x[3]===k)r.push(x[0]+' derez burst')});return r}
-function exGrant(k){const i=EXR.findIndex(e=>e[0]===k);if(i<0||EXS&1<<i)return;EXS|=1<<i;exSave();
- try{banner('Exclusive unlocked: '+EXR[i][1]+'  -  '+exRewards(k).join(', '));SND.play('perk');if(run&&P.alive)lvCelebrate(P,0xffd23f,true)}catch(e){}refreshSw()}
+function exGrant(k,quiet){const i=EXR.findIndex(e=>e[0]===k);if(i<0||EXS&1<<i)return false;EXS|=1<<i;exSave();
+ if(!quiet)try{banner('Exclusive unlocked: '+EXR[i][1]+'  -  '+exRewards(k).join(', '));SND.play('perk');if(run&&P.alive)lvCelebrate(P,0xffd23f,true)}catch(e){}refreshSw();return true}
 /* beating Claude on Hard: the Neural glow, and the Claude Slayer role in Discord when the rider is linked */
-async function slayerWin(){exGrant('slayer');banner('CLAUDE SLAYER. You beat Claude on Hard. Neural glow unlocked'+(DL.linked?' and the Claude Slayer role is yours in Discord':'; link Discord for the Claude Slayer role'),6000);
+async function slayerWin(quiet){exGrant('slayer',quiet);if(!quiet)banner('CLAUDE SLAYER. You beat Claude on Hard. Neural glow unlocked'+(DL.linked?' and the Claude Slayer role is yours in Discord':'; link Discord for the Claude Slayer role'),6000);
  const q=PRO.p[PRO.cur];if(!LIVE||!q||!q.key)return;try{await fetch('/dlink',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({a:'slayer',k:q.key})})}catch(e){}}
 function exCheck(){try{if(Date.now()<DXP_END)exGrant('founder');if(WNG.l.some(e=>e.k==='w'))exGrant('champ');if(DL.linked)exGrant('discord')}catch(e){}}
 setTimeout(exCheck,1500);setInterval(exCheck,15000);
@@ -2735,6 +2823,7 @@ function styFill(c,i,cl,o){_tc.setHex(c.col);const r=_tc.r,g=_tc.g,b=_tc.b;let R
   case 5:{const ph=((i-fxT*45)%28+28)%28;if(ph<2.5){R=G=B=r2=g2=b2=1}else{R=r*.42;G=g*.42;B=b*.42;r2=r+(1-r)*.25;g2=g+(1-g)*.25;b2=b+(1-b)*.25}break}
   case 6:{const q=(i+Math.floor(fxT*14))%16;if(q<1){R=G=B=r2=g2=b2=1}else if((i>>2)%2){R=r*.22;G=g*.22;B=b*.22;r2=r*.75;g2=g*.75;b2=b*.75}else{r2=r+(1-r)*.45;g2=g+(1-g)*.45;b2=b+(1-b)*.45}break}
   case 7:{const h=i*7+fxT*110,f=.6+.4*Math.sin(i*.8+fxT*8);hsl2(h,_a);hsl2(h+140,_z);R=(_a[0]+.6)/1.6*f;G=(_a[1]+.6)/1.6*f;B=(_a[2]+.6)/1.6*f;r2=(_z[0]+1.4)/2.4;g2=(_z[1]+1.4)/2.4;b2=(_z[2]+1.4)/2.4;break}
+  case 8:{const q=((i-Math.floor(fxT*34))%16+16)%16,h=q<5?1-q/5:0,k=((i>>3)&1)?.5:.32;R=r*k+(1-r*k)*h*.9;G=g*k+(1-g*k)*h*.9;B=b*k+(1-b*k)*h*.9;r2=r+(1-r)*(.2+.7*h);g2=g+(1-g)*(.2+.7*h);b2=b+(1-b)*(.2+.7*h);break}
   case 4:{if((i+Math.floor(fxT*34))%26<3){R=G=B=r2=g2=b2=1}else{R=1;G=.74+.12*Math.sin(i*.2+fxT*3);B=.12;hsl2(fxT*80+i*3,_z);r2=(1+_z[0])/2;g2=(.95+_z[1])/2;b2=(.62+_z[2])/2}break}}
  cl[o]=R;cl[o+1]=G;cl[o+2]=B;cl[o+3]=r2;cl[o+4]=g2;cl[o+5]=b2}
 function setSty(c,s){s=s|0;if(s<0||s>=STY.length)s=0;if(c.sty===s)return;c.sty=s;const m=c.tm.material;m.vertexColors=!!s;m.color.setHex(s?0xffffff:c.col);m.needsUpdate=true;trailFill(c)}
@@ -2838,7 +2927,9 @@ function glowTick(c,t,dt){const R_=Math.random,want=gOf(c);
    if(R_()<.35)fxp(px+Math.cos(a)*r,y,pz+Math.sin(a)*r,ix*.9+(R_()-.5),-.4-R_(),iz*.9+(R_()-.5),.9,.55,.1,0xfff3c4,0xff9d00,3,.5)}}
  else if(want===10){mat.color.setHex(0xd97757);mat.opacity=.6+.15*Math.sin(t*3+c.k);const N=6,nd=i=>{const a=t*1.3+i*6.283/N,y=.9+.6*Math.sin(t*2+i*1.7);return[px+Math.cos(a)*2.1,y,pz+Math.sin(a)*2.1]};
   for(let n=em(70);n>0;n--){const i=(R_()*N)|0,A=nd(i),B=nd((i+1+((R_()*2)|0))%N),f=R_();fxp(A[0]+(B[0]-A[0])*f,A[1]+(B[1]-A[1])*f,A[2]+(B[2]-A[2])*f,ix,0,iz,.12,.55,.3,f<.5?0xffd9c4:0xd97757,0xd97757,0,0)}
-  for(let i=0;i<N;i++){if(R_()<dt*8){const A=nd(i);fxp(A[0],A[1],A[2],ix,0,iz,.35,1.5,.3,0xffffff,0xff9466,0,0)}}}}
+  for(let i=0;i<N;i++){if(R_()<dt*8){const A=nd(i);fxp(A[0],A[1],A[2],ix,0,iz,.35,1.5,.3,0xffffff,0xff9466,0,0)}}}
+ else if(want===11){mat.color.setHex(0xffb084);mat.opacity=.55+.1*Math.sin(t*2+c.k);
+  for(let n=em(64);n>0;n--){const a=R_()*6.283,r=1.2+R_()*1.3,g=R_(),col=g<.3?0xffffff:g<.65?0xd97757:0xffd9c4,sq=R_()<.25;fxp(px+Math.cos(a)*r,.2,pz+Math.sin(a)*r,ix*.9,7+R_()*7,iz*.9,.9+R_()*.5,sq?1.5:.9,sq?.3:.15,col,0xd97757,0,0)}}}
 /* level up and exclusive unlock (2.20): a pillar of light and two rings at the rider */
 function lvCelebrate(c,col,big){if(!SET.fx||!c||!c.p)return;const R_=Math.random,x=c.p.x,z=c.p.z,iv=Math.min(110,c.v||0)*.85,ix=Math.sin(c.a)*iv,iz=Math.cos(c.a)*iv;
  shock(c.p,col,big?42:30);shock(c.p,0xffffff,18);
@@ -2863,7 +2954,14 @@ function burstFx(st,p,col){const R_=Math.random,x=p.x,z=p.z;
  else if(st===6){for(let i=0;i<110;i++){const a=R_()*6.283,r=10+R_()*7,y=.4+R_()*4;fxp(x+Math.cos(a)*r,y,z+Math.sin(a)*r,-Math.cos(a)*r*1.9,(1.1-y)*1.9,-Math.sin(a)*r*1.9,.5,1.2,.2,0xb18cff,0x2a0b5c,0,0)}
   shock(p,0x7c4dff,14);setTimeout(()=>{if(!SET.fx)return;shock(p,0xffffff,58);shock(p,0x9b5cff,34);for(let i=0;i<90;i++){const a=R_()*6.283,sp=20+R_()*30;fxp(x,1,z,Math.cos(a)*sp,(R_()-.2)*10,Math.sin(a)*sp,.6+R_()*.5,2,.3,0xffffff,0x9b5cff,0,1.5)}},480)}
  else if(st===7){shock(p,0xff5a1a,40);for(let i=0;i<130;i++){const a=R_()*6.283,r=R_()*1.8;fxp(x+Math.cos(a)*r,.3,z+Math.sin(a)*r,Math.cos(a)*2,12+R_()*20,Math.sin(a)*2,.9+R_()*.7,2.2,.4,0xffe27a,0xff2200,-5,1.1)}
-  for(let i=0;i<70;i++){const a=i/70*6.283;fxp(x,.3,z,Math.cos(a)*26,1.5,Math.sin(a)*26,.6,1.5,.3,0xffb347,0xff3300,0,1.4)}}}
+  for(let i=0;i<70;i++){const a=i/70*6.283;fxp(x,.3,z,Math.cos(a)*26,1.5,Math.sin(a)*26,.6,1.5,.3,0xffb347,0xff3300,0,1.4)}}
+ else if(st===8){const GC=[0xd97757,0xffffff,0xffb084],sn=v=>Math.round(v/.8)*.8;
+  for(let i=0;i<64;i++){const a=R_()*6.283,r=R_()*5,cc=GC[(R_()*3)|0],q=1+R_()*1.3;fxp(sn(x+Math.cos(a)*r),sn(.3+R_()*4),sn(z+Math.sin(a)*r),0,0,0,.5+R_()*.2,q,q,cc,cc,0,0)}
+  shock(p,0xd97757,18);setTimeout(()=>{if(!SET.fx)return;shock(p,0xffffff,40);for(let i=0;i<70;i++){const a=R_()*6.283,sp=14+R_()*26;fxp(x,.9,z,Math.cos(a)*sp,2+R_()*12,Math.sin(a)*sp,.6+R_()*.5,1.6,.3,0xffffff,0xd97757,16,.5)}},420)}
+ else if(st===9){for(let i=0;i<120;i++){const a=R_()*6.283,r=12+R_()*10,y=.4+R_()*5;fxp(x+Math.cos(a)*r,y,z+Math.sin(a)*r,-Math.cos(a)*r*2.2,(1.2-y)*2.2,-Math.sin(a)*r*2.2,.45,1.3,.2,0xffb084,0xd97757,0,0)}
+  shock(p,0xd97757,16);setTimeout(()=>{if(!SET.fx)return;shock(p,0xffffff,70);shock(p,0xd97757,46);shock(p,0xffb084,28);
+   for(let i=0;i<130;i++){const a=R_()*6.283,sp=24+R_()*38;fxp(x,1,z,Math.cos(a)*sp,(R_()-.2)*12,Math.sin(a)*sp,.7+R_()*.6,2.2,.3,0xffffff,0xd97757,0,1.5)}
+   for(let i=0;i<50;i++)fxp(x+(R_()-.5)*1.2,.4,z+(R_()-.5)*1.2,(R_()-.5)*3,22+R_()*34,(R_()-.5)*3,.9+R_()*.6,1.8,.4,0xfff0e0,0xd97757,-3,.8)},460)}}
 /* ===== item boxes (2.8). 24 boxes sit at fixed spots, the same on every screen (the spots come from a small integer hash of the arena size, nothing is random).
    Drive through one and an item rolls; riders who are behind get the better ones. A box someone takes is gone for everybody for 10 seconds: the taker's presence carries
    ib=[counter, box] and every screen hides it. Mines (mn) and the Pulse (pu) travel the same way. Like walls, every hit is decided on the screen of the rider it hits. ===== */
@@ -3298,7 +3396,8 @@ function prgRender(){const L=$('prg');if(L.style.display!=='block')return;const 
  const bar=mkEl('div','xpbar'),f=mkEl('i');f.id='prgf';bar.append(f);L.append(bar);const xt=mkEl('p','');xt.id='prgx';xt.style.marginTop='6px';L.append(xt);
  {const up=rewardMap().filter(r=>r[0]>PROG.lv).slice(0,3);if(up.length){const w=mkEl('div','rtk');up.forEach(([l,r])=>{const d=mkEl('div','rtc');d.append(mkEl('b','','Lv '+l),mkEl('span','',r.join(', ')),mkEl('small','',(l-PROG.lv)+(l-PROG.lv===1?' level away':' levels away')));w.append(d)});L.append(mkEl('h2','sub','Coming up'),w)}}
  {L.append(mkEl('h2','sub','Exclusive rewards'),mkEl('p','','You cannot level into these. Earn them by doing something, and show them off: everyone in the match sees them.'));
-  EXR.forEach(([k,n,how])=>{const on=exHas(k),d=mkEl('div','rw ex'+(on?' on':''));d.append(mkEl('b','',(on?'\u2605 ':'\u2606 ')+n),mkEl('span','',exRewards(k).join(', ')+(on?'  -  earned':'  -  '+how)));L.append(d)})}
+  {const cl=mkEl('p','','Claude duels won on Normal or Hard: '+CWN+(cwNext()?'. Next reward at '+cwNext()+' wins.':'. Every Claude reward is yours.'));cl.id='cld';cl.style.color='#ffb084';L.append(cl)}
+  EXR.forEach(([k,n,how])=>{const on=exHas(k),d=mkEl('div','rw ex'+(on?' on':''));d.append(mkEl('b','',(on?'\u2605 ':'\u2606 ')+n),mkEl('span','',exRewards(k).join(', ')+(on?'  -  earned':'  -  '+how+(CLN[k]?' ('+Math.min(CWN,CLN[k])+'/'+CLN[k]+')':''))));L.append(d)})}
  const tk=tix(PROG.lv);L.append(mkEl('p','',tk>=0?TIER[tk][1]+' tier: '+TIERFX[tk]+'. Rider effects can be switched off in Settings.':'Tier effects start at level '+TIER[0][0]+': a glow around your rider that gets stronger with every tier, up to God Tier at level 100.'));
  L.append(mkEl('h2','sub','Earn XP'),mkEl('p','','Derez a rider +'+XPV.human+', a bot +'+XPV.bot+', and a streak adds up to +'+XPV.sMax+' more. Staying alive earns about +20 a minute for the first 5 minutes of a ride. Win a round +'+XPV.round+'. Win a duel against Claude +'+XPV.duel+'. Win a tournament for 3x to 5x a round win (more riders, more XP), and every rider who moves on to the next match gets 2x to 3x.'+(dxpOn()?' Double XP week doubles all of it until the end of December 21.':'')));
  L.append(mkEl('h2','sub','Trail style'));const ts=mkEl('div','lrow');
@@ -3534,6 +3633,12 @@ function applyPing(){document.body.classList.toggle('nopng',!SET.png)}
 /* ===== version box ===== */
 function verText(){const b=window.GR_BUILD?String(window.GR_BUILD).slice(0,7):'';return'v'+VER+(b?' · '+b:(LIVE?'':' · Claude'))}
 const CHANGES=[
+ ['2.25.0','Claude, rebuilt: it reads space, has moods, and pays out',[
+  'Claude now maps the arena. It works out how much floor it can reach before you can, and rides to take that floor from you: cutting across in front of you, shutting you into corners, staying out of dead ends. Hard does this all the time and boosts to win the race to a crossing; Normal does it most of the time; Easy rides as before.',
+  'Claude has moods. Each round it picks Hunter (chasing your predicted line), Architect (building boxes) or Balanced, hunting more when it is behind and building when it is ahead, and says so. The scoreboard shows the current mood.',
+  'In a duel Claude looks like Claude: an orange rider with the Neural glow, the new Synapse trail and the new Segfault burst.',
+  'New exclusive rewards for beating Claude on Normal or Hard: 5 wins, Sparring Partner (Clay and Kraft colors); 10, Debugger (Synapse trail); 25, Red Teamer (Segfault derez burst); 50, Grandmaster (Token Stream glow); 100, Singularity (Singularity derez burst and the Ivory color). Your first win at any difficulty still gives Claude Orange. Your count is on the Progress panel.',
+  'Fixed: other riders saw the Scanline, Circuit and Holo trails as the God trail. They now see what you picked.']],
  ['2.24.1','Discord linking fixed',[
   'Linking a rider to Discord now uses /gridlink (and /gridunlink), because Birthday Bot also has a /link command and Discord picked that one first. In Progress, press Link Discord, then in Discord type /gridlink, pick the Grid Runner command and paste your code.']],
  ['2.24.0','Live arena on the menu, arena Wins board, and a Claude that learns',[
@@ -4387,7 +4492,7 @@ function toMenu(keep){if(!run)return;
  if(lr){leaveLobby();room=mainRoom}
  duel=false;if(HALF!==450)setArena(450);
  aiM=15;aiSeen=false;$('ann').textContent='';
- AIs.forEach((c,i)=>{c.off=false;c.name=AIN[i];c.score=0;c.streak=0;c.sh=false;c.inv=0;c.alive=false;c.g.visible=false;c.t=0;c.net=null;clearTrail(c)});
+ duelLook(false);AIs.forEach((c,i)=>{c.off=false;c.name=AIN[i];c.score=0;c.streak=0;c.sh=false;c.inv=0;c.alive=false;c.g.visible=false;c.t=0;c.net=null;clearTrail(c)});
  clearTrail(P);P.alive=false;P.g.visible=false;P.score=0;P.streak=0;P.e=1;P.slip=0;P.slipT=0;P.v=52;P.t=0;
  over=false;grace=0;shield=false;invT=0;lifeT=0;mkN=0;mkT=-1e9;duelRound=null;duelOver=false;dw.me=dw.bot=0;duelT=0;
  turnQ.length=0;for(const k in keys)keys[k]=0;bps.clear();boPrev=bkPrev=false;
@@ -4439,7 +4544,7 @@ function loop(t){requestAnimationFrame(loop);
    if(c.kind==='remote'||(c.kind==='ai'&&!isHost)){netStep(c,dt);continue}
    if(!c.alive){c.t-=dt;if(c.t<=0)spawn(c,false);continue}
    let tnn=0,bz=false;
-   if(c.isP){tnn=tn;bz=bo}else{const d=Math.hypot(P.p.x-c.p.x,P.p.z-c.p.z),s=c.streak|0,want=d<60*D.boostR&&d>15&&c.e>.02&&!(now<(c.stun||0));c.e=Math.max(0,Math.min(1,c.e+(want?(s>=3?-.2:-.3):(s>=5?.2:.1))*dt));tnn=duel?duelTurn(c):aiTurn(c);bz=want}
+   if(c.isP){tnn=tn;bz=bo}else{const d=Math.hypot(P.p.x-c.p.x,P.p.z-c.p.z),s=c.streak|0,want=(duel&&D.vor?!!c.bw&&d>10:d<60*D.boostR&&d>15)&&c.e>.02&&!(now<(c.stun||0));c.e=Math.max(0,Math.min(1,c.e+(want?(s>=3?-.2:-.3):(s>=5?.2:.1))*dt));tnn=duel?duelTurn(c):aiTurn(c);bz=want}
    /* small sub-steps keep every move under ~1.7 units, so a slow frame can't skip over a light wall */
    c.slipT=slipScan(c);
    /* your own turn is placed at the moment of the key press: ride up to it, turn, and ride the rest of the frame */
