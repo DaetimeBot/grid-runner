@@ -1,0 +1,3 @@
+# Keep LF line endings on every machine. On Windows, CRLF in game/grid-runner.html changes the build id
+# (scripts/build.mjs hashes the file), which would show every open page a false "new update" banner.
+* text=auto eol=lf
