@@ -15,7 +15,7 @@ async function open(browser,ctx){const page=await ctx.newPage();const errs=[];
  {const {page,errs}=await open(browser,ctx);
 
   /* ---- the ladder ---- */
-  const L0=await page.evaluate(()=>({n:CWN,d:cwNext(),ex:EXR.length,bits:EXR.length<=31,names:EXR.slice(-5).map(e=>e[0]),rungs:CLD.map(c=>c[0])}));
+  const L0=await page.evaluate(()=>({n:CWN,d:cwNext(),ex:EXR.length,bits:EXR.length<=31,names:EXR.filter(e=>/^cl\d/.test(e[0])).map(e=>e[0]),rungs:CLD.map(c=>c[0])}));
   ok(L0.n===0&&L0.d===5&&L0.bits&&L0.names.join()==='cl5,cl10,cl25,cl50,cl100'&&L0.rungs.join()==='5,10,25,50,100','the ladder starts at 0 wins with rungs 5, 10, 25, 50, 100',L0);
   const E=await page.evaluate(()=>{dname='easy';const t=duelWinRewards();return{n:CWN,t,duelist:exHas('duelist'),slayer:exHas('slayer')}});
   ok(E.n===0&&E.duelist&&!E.slayer&&/Easy/.test(E.t),'a win on Easy gives Duelist but does not count toward the ladder',E);

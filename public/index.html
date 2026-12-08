@@ -522,6 +522,7 @@ body{--kft:138px}
 #frd .frnm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700;color:#e6fbff}
 #frd .frwho .lvb{flex:none;margin:0;vertical-align:baseline}#frd .frwho .dmb{flex:none;margin:0}
 #frd .frs1{flex:none;font-size:10px;color:#7fb6c8;white-space:nowrap}#frd .frs1.on{color:#57ff7a}
+#glr .row.ssp .gk{color:#ffd23f}.row.ssw{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;font-size:12px}.row.ssw b{flex-basis:100%;font-size:12px;color:#bfeaf5}.sswn{color:#9fd6e6}.sswn.me{color:#ffd23f}
 .rvs{flex:none;margin-left:6px;padding:0 5px;border:1px solid #2a5566;border-radius:4px;font-size:10px;color:#9fd6e6;white-space:nowrap;font-variant-numeric:tabular-nums}.rvs.up{color:#57ff7a;border-color:#1f6b3a}.rvs.dn{color:#ff8a8a;border-color:#6b2a2a}
 #frd .frj{flex:none;padding:4px 10px;font-size:10px}
 #frd .frmo,#frd .frcp,#frd .frbk,#frd .frcx{flex:none;display:inline-flex;align-items:center;justify-content:center;padding:0;border:0;background:transparent;color:#7fb6c8;cursor:pointer;border-radius:4px}
@@ -575,7 +576,7 @@ body{--kft:138px}
 <div id="vox" aria-hidden="true"></div><div id="pz" class="ui"></div><div id="stg" class="ui"></div><div id="fps"></div>
 <div id="acg" class="ui" role="dialog" aria-modal="true" aria-label="Account"></div><div id="lobby" class="ui"></div><div id="prg" class="ui" role="dialog" aria-label="Progress and rewards"></div><div id="frd" class="ui" role="dialog" aria-label="Friends"></div><div id="wn" class="ui" role="dialog" aria-label="What is new"></div><div id="wnp" class="ui" role="dialog" aria-label="Update info"></div><div id="dmn" class="ui" role="dialog" aria-label="New messages"></div><div id="inv" class="ui"></div><div id="lcol"><div id="chl" role="log" aria-live="polite" aria-label="Chat"></div><div id="kf"></div></div><div id="perks"></div><div id="pk"></div><div id="sc" aria-live="polite"></div><div id="spb" class="ui"></div><div id="ann" role="status" aria-live="polite"></div><div id="hint"></div>
 <div id="qc" class="ui" role="dialog" aria-label="Quick chat phrases"></div><form id="chf" class="ui" autocomplete="off"><input id="chi" maxlength="100" placeholder="Message the other riders" aria-label="Chat message" enterkeyhint="send"><button type="submit" class="chs">Send</button><button type="button" id="cht"></button><div id="chq"></div></form>
-<div id="glb" class="ui"><h2>Global leaderboard</h2><p>Human riders only. Kills are career derezzes. Game time is your longest single life. Wins are Public Arena rounds won. Tourney wins are tournaments won, with what each winner took home.</p><div class="tabs" role="group" aria-label="Leaderboard type"><button type="button" data-t="kills" class="on" aria-pressed="true">Kills</button><button type="button" data-t="life" aria-pressed="false">Game time</button><button type="button" data-t="rw" aria-pressed="false">Wins</button><button type="button" data-t="tw" aria-pressed="false">Tourney wins</button></div><div id="glr"></div><button id="glx">Close</button></div>
+<div id="glb" class="ui"><h2>Global leaderboard</h2><p>Human riders only. Kills are career derezzes. Season is derezzes this month; the top 3 earn rewards. Game time is your longest single life. Wins are Public Arena rounds won. Tourney wins are tournaments won, with what each winner took home.</p><div class="tabs" role="group" aria-label="Leaderboard type"><button type="button" data-t="kills" class="on" aria-pressed="true">Kills</button><button type="button" data-t="ssn" aria-pressed="false">Season</button><button type="button" data-t="life" aria-pressed="false">Game time</button><button type="button" data-t="rw" aria-pressed="false">Wins</button><button type="button" data-t="tw" aria-pressed="false">Tourney wins</button></div><div id="glr"></div><button id="glx">Close</button></div>
 <button id="itm" type="button" aria-label="Use item"><span id="itmi"></span><b id="itmn"></b><small id="itmk"></small></button><button id="bst">BOOST</button><button id="bst2" aria-label="Boost">BOOST</button>
 <div id="ov" class="dx">
 <aside id="mside">
@@ -598,7 +599,7 @@ body{--kft:138px}
 </main>
 </div>
 <script src="/vendor/three.min.js"></script>
-<script>window.GR_BUILD='97233a80c3';
+<script>window.GR_BUILD='cdb4e8bf1d';
 (function(){/* Name and chat filter, shared by the game page and the relay server.
    It is a baseline, not a guarantee: it normalises look-alike letters and spacing tricks and blocks common slurs and profanity.
    Add or remove entries in the two lists below. After editing, run `npm run build`, then commit and push. */
@@ -1092,6 +1093,11 @@ window.GR_BAD=isBad;window.GR_MASK=mask;})();
           LB.rws = (j && Array.isArray(j.rws) ? j.rws : []).slice(0, 50).map(function (w) { var o = {}; for (var k in w) o[k] = w[k]; if (o.id === me) o.id = uid; return o; });
           LB.champs = (j && Array.isArray(j.champs) ? j.champs : []).slice(0, 50).map(function (w) { var o = {}; for (var k in w) o[k] = w[k]; if (o.id === me) o.id = uid; return o; });
           LB.gifts = j && Array.isArray(j.gifts) ? j.gifts.slice(0, 5) : [];
+          /* monthly seasons (2.31): this month's board and the top 3 of past months, my own row id swapped for the game's id like above */
+          var sw = function (w) { var o = {}; for (var k in w) o[k] = w[k]; if (o.id === me) o.id = uid; return o; };
+          var se = j && j.season && typeof j.season === 'object' ? j.season : null;
+          LB.season = se && typeof se.s === 'string' ? { s: se.s, end: +se.end || 0, rows: (Array.isArray(se.rows) ? se.rows : []).slice(0, 50).map(sw) } : null;
+          LB.past = (j && Array.isArray(j.past) ? j.past : []).slice(0, 30).map(sw);
           LB.last = now();
           try { W.dispatchEvent(new Event('gr-wins')); } catch (e) {}
         });
@@ -1204,7 +1210,7 @@ window.GR_BAD=isBad;window.GR_MASK=mask;})();
     if (Object.keys(LB.pend).length) { if (LB.timer) { clearTimeout(LB.timer); LB.timer = 0; } lbSend(); } /* the name left behind gets its latest score sent now */
   }
   W.GR_LB = { refresh: lbRefresh, use: lbUse, legacy: function () { return lbKey; }, newKey: function () { return rand(32); },
-    win: lbWin, claim: lbClaim, wins: function () { return LB.wins.slice(); }, champs: function () { return (LB.champs || []).slice(); }, rws: function () { return (LB.rws || []).slice(); }, gifts: function () { return LB.gifts.slice(); } };
+    win: lbWin, claim: lbClaim, wins: function () { return LB.wins.slice(); }, champs: function () { return (LB.champs || []).slice(); }, rws: function () { return (LB.rws || []).slice(); }, season: function () { return LB.season || null; }, past: function () { return (LB.past || []).slice(); }, gifts: function () { return LB.gifts.slice(); } };
   /* accounts: the game's sign-in screens talk to /acct through this. Resolves { s: HTTP status, j: the JSON answer }; rejects when the site cannot be reached. */
   W.GR_ACCT = {
     call: function (body, keep) {
@@ -2325,7 +2331,7 @@ let room=null,myPeer=null,isHost=true,lastSend=0,lastPs=[],duel=false;
 /* who is on the grid: join banners, and which AI riders are in play (a 4-bit mask the host controls) */
 let hostId=null,aiM=15,aiSeen=false,annGrace=0,pzKey='';const annT=new Map();
 /* ===== levels, XP and rewards (cosmetic only): the tables and state the rest of the game reads ===== */
-const VER='2.30.0',MAXLV=100,MAXXP=2e6;
+const VER='2.31.0',MAXLV=100,MAXXP=2e6;
 function NEEDXP(l){return 120+30*l}/* XP from level l to level l+1 */
 function lvInfo(xp){let l=1,x=Math.max(0,Math.floor(xp));while(l<MAXLV&&x>=NEEDXP(l)){x-=NEEDXP(l);l++}return{lv:l,into:l>=MAXLV?0:x,need:l>=MAXLV?0:NEEDXP(l)}}
 function lvOf(xp){return lvInfo(xp).lv}
@@ -2333,7 +2339,7 @@ const BASEPAL=[0x19e6ff,0x39ff7a,0xff3b4e],BASEN=['Tron Cyan','Volt Green','Lase
 /* rider colors unlocked by level: [level, color, name]. 2.25: a new neon palette, every color easy to tell apart on the grid */
 const XCOL=[[2,0x1478ff,'Electric Blue'],[3,0x5effd2,'Seafoam'],[4,0xff8fe0,'Bubblegum'],[5,0xc8ff1e,'Toxic Lime'],[6,0xff6a1a,'Tangerine'],[8,0xf6fbff,'Ghost White'],[9,0xff2bd6,'Synthwave'],[12,0x9b4dff,'Plasma Violet'],[16,0xff9500,'Solar Flare'],[20,0x6a3bff,'Ultraviolet'],[26,0x00a8a0,'Deep Lagoon'],[32,0xe0103a,'Blood Moon'],[40,0xeaff70,'Acid Rain'],[50,0xb8c7e0,'Moonstone'],[65,0xff3d8f,'Hot Rose'],[80,0xffe25c,'Molten Gold'],
  [7,0xa8ecff,'Glacier'],[22,0xffb08a,'Peach Fizz'],[30,0x8dff00,'Radioactive'],[36,0xc9a6ff,'Lavender Haze'],[44,0xff6f7d,'Neon Coral'],[55,0x00d68f,'Emerald'],[72,0xb000e8,'Royal Amethyst'],[90,0xffc2dc,'Sakura'],
- [999,0x5865f2,'Blurple','discord'],[999,0xffb300,'Champion','champ'],[999,0xd97757,'Claude Orange','duelist'],[999,0xb85c3a,'Clay','cl5'],[999,0xd2b48c,'Kraft','cl5'],[999,0xfff0c2,'Parchment','cl100']];/* 2.20: more colors, and exclusives ([999, color, name, how it is earned]) */
+ [999,0x5865f2,'Blurple','discord'],[999,0xffb300,'Champion','champ'],[999,0xd97757,'Claude Orange','duelist'],[999,0xb85c3a,'Clay','cl5'],[999,0xd2b48c,'Kraft','cl5'],[999,0xfff0c2,'Parchment','cl100'],[999,0xffd700,'Season Gold','sw1'],[999,0xcd7f32,'Podium Bronze','sw3']];/* 2.20: more colors, and exclusives ([999, color, name, how it is earned]) */
 /* trail styles: [name, level]. Solid is the standard wall. */
 const STY=[['Solid',1],['Gradient',15],['Pulse',35],['Rainbow',60],['God',100],['Scanline',45],['Circuit',85],['Holo',999,'founder'],['Synapse',999,'cl10']];/* 2.20: Scanline, Circuit, and the Founder-only Holo */
 /* glows around the bike and derez bursts, unlocked by level (2.7): [name, level, what it looks like] */
@@ -2344,7 +2350,7 @@ const PULR=75,PULK=30,LZL=130,LZW=2.6,SZR=26,SZT=8,DCT=5;
 const ITM=[null,['Turbo',0xffb347,'A full boost bar and 2.5 seconds of top speed'],['Shield',0x7ff0ff,'Blocks the next light-wall hit, but only for '+SHIELD_S+' seconds'],['Phase',0xb18cff,'Ride through light walls for 3 seconds (not towers or the edge)'],['Mine',0xff4d6d,'Lobs a mine ahead of you that derezzes the first rider to touch it'],['Pulse',0x5cf2ff,'Slows every rider and bot near you for 2 seconds, and derezzes anyone within '+PULK+' units'],['Laser',0xff3df2,'A beam straight ahead that derezzes the first rider it touches within '+LZL+' units'],['Trail Wipe',0x9dff7a,'Erases your own light wall behind you, so you can get out of a box-in'],['Slow Zone',0x4da3ff,'Drops a patch that slows every other rider crossing it for '+SZT+' seconds'],['Decoy',0xffe86b,'Sends a fake copy of your bike riding off, leaving a harmless glowing trail']];
 const DBR=[['Standard',1,'The usual burst, bigger with your tier'],['Confetti',11,'A pop of party colors'],['Shatter',28,'A spray of big shards'],['Glitch',44,'Flickering pixels in cyan and magenta'],['Supernova',68,'A white flash, rings and a column of light'],['Prism',56,'Rays of every color fan out, then fall'],['Black Hole',92,'Everything is sucked into a dark core, then a blinding flash'],['Inferno',999,'A pillar of fire and a ring of flames','streak15'],['Segfault',999,'The rider freezes into glitching blocks, then crashes apart','cl25'],['Singularity',999,'Everything collapses into one orange point, then it detonates','cl100']];
 /* exclusive rewards (2.20): earned by doing something, not by level. [key, name, how to earn it] */
-const EXR=[['founder','Founder','Play during the beta, before the end of December 21, 2026'],['champ','Champion','Win a tournament'],['discord','Linked','Link your rider to Discord (Progress, Discord level role)'],['streak15','Unstoppable','Get a 15-derez streak'],['duelist','Duelist','Beat Claude in a duel'],['slayer','Claude Slayer','Beat Claude on Hard (it learns your moves)'],['cl5','Sparring Partner','Beat Claude 5 times on Normal or Hard'],['cl10','Debugger','Beat Claude 10 times on Normal or Hard'],['cl25','Red Teamer','Beat Claude 25 times on Normal or Hard'],['cl50','Grandmaster','Beat Claude 50 times on Normal or Hard'],['cl100','Singularity','Beat Claude 100 times on Normal or Hard']];
+const EXR=[['founder','Founder','Play during the beta, before the end of December 21, 2026'],['champ','Champion','Win a tournament'],['discord','Linked','Link your rider to Discord (Progress, Discord level role)'],['streak15','Unstoppable','Get a 15-derez streak'],['duelist','Duelist','Beat Claude in a duel'],['slayer','Claude Slayer','Beat Claude on Hard (it learns your moves)'],['cl5','Sparring Partner','Beat Claude 5 times on Normal or Hard'],['cl10','Debugger','Beat Claude 10 times on Normal or Hard'],['cl25','Red Teamer','Beat Claude 25 times on Normal or Hard'],['cl50','Grandmaster','Beat Claude 50 times on Normal or Hard'],['cl100','Singularity','Beat Claude 100 times on Normal or Hard'],['sw1','Season Champion','Finish 1st on a monthly season leaderboard'],['sw3','Season Podium','Finish in the top 3 of a monthly season leaderboard']];
 /* the Claude ladder (2.27): wins against Claude on Normal or Hard, counted per rider name on this device */
 const CLD=[[5,'cl5'],[10,'cl10'],[25,'cl25'],[50,'cl50'],[100,'cl100']],CLN={};CLD.forEach(([n,k])=>{CLN[k]=n});
 /* name tag tiers: [level, name, color] and titles: [level, title] */
@@ -2758,12 +2764,30 @@ function gGifts(){if(!LIVE||!window.GR_LB||!GR_LB.gifts)return;
  for(const g of GR_LB.gifts()){if(!g||typeof g.w!=='string'||typeof g.p!=='string')continue;const id='srv:'+g.w;
   const added=wngAdd(id,'w',g.p,'Grid Runner',g.v|0);if(added)say('Added to your winnings: '+g.p+((g.v|0)>0?' (worth '+(g.v|0)+' credits)':''));
   if(added||WNG.l.some(e=>e.i===id&&e.k==='w'))GR_LB.claim(g.w)}}
+/* Monthly seasons (2.31): derezzes this month (Alaska time), counted by the board from each rider's career derezzes. The top 3 when the month
+   ends are kept for good; this screen gives Season Champion (1st) and Season Podium (top 3) to a rider it finds among them. */
+function ssnName(s){const[y,m]=String(s).split('-').map(Number);return y&&m?new Date(Date.UTC(y,m-1,15)).toLocaleDateString([],{month:'long',year:'numeric',timeZone:'UTC'}):String(s)}
+function gSsnRender(el){const S=window.GR_LB&&GR_LB.season?GR_LB.season():null,past=window.GR_LB&&GR_LB.past?GR_LB.past():[];
+ if(!S){el.append(mkEl('p','',gState==='ok'?'Seasons are not available right now.':'Loading...'));return}
+ el.append(mkEl('p','wnote',ssnName(S.s)+' season, ends in '+chLeft(S.end)+'. Every derez this month counts, riders and bots. When the month ends, 1st place earns Season Champion and the Season Gold color, and the top 3 earn Season Podium and the Podium Bronze color.'));
+ const L=S.rows||[],mi=L.findIndex(r=>r.id===gMe),me=gRows.find(r=>r.id===gMe),mk=me?(me.sk|0):0;
+ if(!L.length)el.append(mkEl('p','',gState==='ok'?'No derezzes yet this month. Ride now to take the lead.':'Loading...'));
+ const show=L.slice(0,15);if(mi>=15)show.push(L[mi]);
+ show.forEach(r=>{const i=L.indexOf(r),d=mkEl('div','row gr'+(r.id===gMe?' me':'')+' na'+(i<3?' ssp':'')),a=mkEl('span','gn'),b=mkEl('span','gv');
+  a.append(mkEl('span','gk',(i+1)+'. '));const ic=pfIcon(r.pf);if(ic)a.append(ic);a.append(clean(r.nm)||'Rider');
+  b.textContent=String(r.k|0);d.append(a,b);el.append(d)});
+ if(mi<0&&mk>0)el.append(mkEl('p','wnote','You have '+mk+' this month. The top 25 are listed.'));
+ if(past.length){el.append(mkEl('h2','sub','Past seasons'));const by={};past.forEach(w=>{(by[w.s]=by[w.s]||[]).push(w)});
+  Object.keys(by).sort().reverse().forEach(k=>{const d=mkEl('div','row ssw');d.append(mkEl('b','',ssnName(k)));
+   by[k].sort((a,b)=>a.rk-b.rk).forEach(w=>{const t=mkEl('span','sswn'+(w.id===gMe?' me':''),w.rk+'. '+(clean(w.nm)||'Rider')+' ('+(w.k|0)+')');d.append(t)});el.append(d)})}}
+function ssnCheck(){try{if(!LIVE||!window.GR_LB||!GR_LB.past||!gMe)return;for(const w of GR_LB.past())if(w&&w.id===gMe){exGrant('sw3');if(w.rk===1)exGrant('sw1')}}catch(e){}}
 let gMsg='',gMsgT=0;
 function gMsgSet(t){gMsg=t;clearTimeout(gMsgT);if(t&&t!=='Sending...')gMsgT=setTimeout(()=>{gMsg='';gRender()},5000);gRender()}
 function gRender(){const el=$('glr');if(!el||$('glb').style.display!=='block')return;el.textContent='';const lg=el.previousElementSibling;if(lg&&lg.classList.contains('pfl'))lg.style.display=gTab==='win'||gTab==='tw'||gTab==='rw'?'none':'';if(gMsg){const m=mkEl('p','gmsg',gMsg);m.setAttribute('role','status');el.append(m)}
  if(gState==='off'){el.textContent=LIVE?'Cannot reach the global leaderboard right now. Try again in a moment.':'The global leaderboard is not available here.';return}
  if(gTab==='tw'){gChampRender(el);return}
  if(gTab==='rw'){gRwRender(el);return}
+ if(gTab==='ssn'){gSsnRender(el);return}
  if(!gRows.length){el.textContent=gState==='ok'?'No scores yet. Derez a rider or bot to get on the board.':(gState==='slow'?'Cannot reach the leaderboard yet.':'Loading...');return}
  const key=gTab,rs=gRows.filter(r=>(+r[key]||0)>0).sort((a,b)=>(+b[key]||0)-(+a[key]||0));
  if(!rs.length){el.textContent='No scores yet.';return}
@@ -2784,8 +2808,8 @@ $('glbb').onclick=()=>showG($('glb').style.display!=='block');$('glx').onclick=(
 document.querySelectorAll('#glb .tabs button').forEach(b=>b.onclick=()=>{gTab=b.dataset.t;
  document.querySelectorAll('#glb .tabs button').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b)});gRender()});
 
-addEventListener('gr-wins',()=>{gGifts();if($('glb').style.display==='block'&&(gTab==='win'||gTab==='tw'||gTab==='rw'||gRows.some(r=>r.tw>0)))gRender()});
-if(LIVE)$('glb').querySelector('p').textContent='Human riders only. Kills are career derezzes; game time is your longest single life. Each rider name is an account with its own record. Scores and tournament wins are reported by each rider\'s game, so this board runs on the honor system.';
+addEventListener('gr-wins',()=>{gGifts();ssnCheck();if($('glb').style.display==='block'&&(gTab==='win'||gTab==='tw'||gTab==='rw'||gTab==='ssn'||gRows.some(r=>r.tw>0)))gRender()});
+if(LIVE)$('glb').querySelector('p').textContent='Human riders only. Kills are career derezzes; Season is derezzes this month, and the top 3 earn rewards; game time is your longest single life. Each rider name is an account with its own record. Scores and tournament wins are reported by each rider\'s game, so this board runs on the honor system.';
 (async()=>{try{if(!window.claude){gState='off';return}
  const u=await claude.use('user'),d=await claude.use('db');if(!u||!d){gState='off';return}
  gMe=await u.id();if(!gMe){gState='off';return}
@@ -3716,6 +3740,10 @@ function applyPing(){document.body.classList.toggle('nopng',!SET.png)}
 /* ===== version box ===== */
 function verText(){const b=window.GR_BUILD?String(window.GR_BUILD).slice(0,7):'';return'v'+VER+(b?' · '+b:(LIVE?'':' · Claude'))}
 const CHANGES=[
+ ['2.31.0','Monthly seasons',[
+  'Seasons: the Global leaderboard has a new Season tab. It ranks everyone by derezzes this month, so a new rider can win too. It resets on the 1st of every month (Alaska time).',
+  'When a month ends, 1st place earns Season Champion and the Season Gold color, and the top 3 earn Season Podium and the Podium Bronze color. Past winners stay listed on the Season tab.',
+  'Your score this month starts from your next derez after you open this version.']],
  ['2.30.0','Rivals: your record against every rider',[
   'Rivals: the game now keeps your head-to-head record against every real rider you meet, like 5-3 (how often you derezzed them, then how often they derezzed you). It shows next to each rider in the Tab leaderboard and next to each friend in Friends.',
   'Friends has a new Rivals list: the riders you have met most, with your record and an Add friend button.',

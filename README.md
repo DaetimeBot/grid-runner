@@ -478,6 +478,13 @@ A rider's own bike is still simulated on their own screen, and kills are still d
 - **Nemesis and revenge:** since the page opened, a rider who has derezzed you 3 times and is 2 or more ahead becomes your nemesis (a banner says so). Derezzing them then gives a Revenge banner and +40 XP (`XPV.rev`).
 - **Storage:** on the device only, per rider name (`gr-rv`, keyed by the rider's friend code, or their name when they have none), at most 60 riders. Nothing changed on the server or the relay.
 
+## Monthly seasons (version 2.31)
+
+- **Season tab** on the Global leaderboard: everyone ranked by derezzes this month (riders and bots, the same count as Kills), so a new rider can win too. A season is a calendar month in Alaska time, like the challenges.
+- **Rewards:** when a month ends, 1st place gets **Season Champion** and the Season Gold color, the top 3 get **Season Podium** and the Podium Bronze color (exclusives `sw1` and `sw3`, so they follow the account like the others). The Season tab lists the top 3 of the last six seasons.
+- **How it counts** (`src/board.js`): table `ssn` keeps each rider's season score, the career kills they had when first seen this season (`base`) subtracted from their current kills. The first write or look in a new month saves the top 3 of the month that ended into `ssw` for good, then the new month starts. Scores come from the same honor-system writes as Kills, with the same limits. A rider's first season write starts from the kills they arrive with, so old device kills never count.
+- **Testing:** `SEASON_NOW=YYYY-MM` (a Worker variable) pins the month. `test/season.mjs` runs in two steps, a November server and then a normal one; the lines are in its header.
+
 ## Testing
 
 Run the site on your computer:

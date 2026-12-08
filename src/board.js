@@ -35,6 +35,22 @@ const GIFT_P = '1G Cart';
 const GIFT_V = 300;
 const GIFTS = [{ id: '07ad96a9a1db2757', nm: 'Est x 99' }, { id: 'eaaf4d0f1f489ed9', nm: 'XIM' }];
 
+/* Monthly seasons (2.31). A season is a calendar month in Alaska time (like the challenges). Each rider's season score is the derezzes
+   they added to their board row since the season started (ssn: base = the career kills when the rider was first seen this season).
+   When the first write or look of a new month arrives, the top SEASON_TOP of the month that ended are kept for good (ssw), and the game
+   gives them the Season Champion (1st) and Season Podium (top 3) rewards. SEASON_NOW=YYYY-MM (a Worker variable) pins the month, for tests. */
+const SEASON_TOP = 3;
+const SEASON_LIST = 25;     /* rows sent for the current season */
+const SEASON_PAST = 6;      /* past seasons sent with their top 3 */
+const AK = 9 * 3600000;
+export function seasonOf(now = Date.now(), env) {
+  const pin = env && String(env.SEASON_NOW || '');
+  if (/^\d{4}-(0[1-9]|1[0-2])$/.test(pin)) return pin;
+  return new Date(now - AK).toISOString().slice(0, 7);
+}
+/* when a season ends: the first moment of the next month, Alaska time */
+export function seasonEnd(s) { const [y, m] = s.split('-').map(Number); return Date.UTC(y, m, 1) + AK; }
+
 const ID_RE = /^[a-f0-9]{16}$/;
 const WID_RE = /^[\w:.-]{3,90}$/; /* a tournament win id: lobby code, match number and the winner's id */
 const KEY_RE = /^[a-z0-9]{24,32}$/;
@@ -76,7 +92,7 @@ async function top(stub, env) {
   const t = Date.now();
   if (cache && cache.until > t) return cache;
   const v = await stub.view();
-  cache = { rows: v.rows, wins: v.wins, champs: v.champs || [], rws: v.rws || [], until: t + envInt(env.LB_CACHE_MS, CACHE_MS) };
+  cache = { rows: v.rows, wins: v.wins, champs: v.champs || [], rws: v.rws || [], season: v.season || null, past: v.past || [], until: t + envInt(env.LB_CACHE_MS, CACHE_MS) };
   return cache;
 }
 
@@ -89,10 +105,10 @@ export async function boardRoute(request, url, env, originOk) {
   try {
     if (request.method === 'GET') {
       const me = url.searchParams.get('me') || '';
-      const { rows, wins, champs, rws } = await top(stub, env);
+      const { rows, wins, champs, rws, season, past } = await top(stub, env);
       const mine = ID_RE.test(me) ? await stub.one(me) : null; /* always fresh, so a rider sees their own latest score even while the list is cached */
       const gifts = ID_RE.test(me) ? await stub.gifts(me) : []; /* prizes waiting for this rider to collect (private: only their key can claim them) */
-      return new Response(JSON.stringify({ rows, mine, wins, champs, rws, gifts }), { headers: HDR });
+      return new Response(JSON.stringify({ rows, mine, wins, champs, rws, gifts, season, past }), { headers: HDR });
     }
     if (request.method === 'POST') {
       const len = parseInt(request.headers.get('Content-Length') || '0', 10);
@@ -160,6 +176,10 @@ export class Board extends DurableObject {
     }
     /* Public Arena round wins (2.24): one row per rider, counted from when this shipped */
     this.sql.exec('CREATE TABLE IF NOT EXISTS rwn (id TEXT PRIMARY KEY, n INTEGER NOT NULL, t INTEGER NOT NULL)');
+    /* monthly seasons (2.31): ssn = each rider's score this season, ssw = the top 3 of every season that has ended */
+    this.sql.exec('CREATE TABLE IF NOT EXISTS ssn (id TEXT PRIMARY KEY, s TEXT NOT NULL, base INTEGER NOT NULL, k INTEGER NOT NULL, t INTEGER NOT NULL)');
+    this.sql.exec('CREATE TABLE IF NOT EXISTS ssw (s TEXT NOT NULL, rk INTEGER NOT NULL, id TEXT NOT NULL, nm TEXT NOT NULL, c INTEGER NOT NULL, k INTEGER NOT NULL, PRIMARY KEY (s, rk))');
+    this.env = env;
     this.n = this.sql.exec('SELECT COUNT(*) AS n FROM lb').toArray()[0].n;
     this.ips = new Map();
     this.winGap = envInt(env.WIN_MIN_MS, WIN_GAP_MS);
@@ -181,7 +201,36 @@ export class Board extends DurableObject {
 
   one(id) {
     const r = this.sql.exec(`SELECT ${COLS} FROM lb WHERE id = ?`, id).toArray()[0];
-    return r ? tidy(r) : null;
+    if (!r) return null;
+    const cur = this.roll(), q = this.sql.exec('SELECT k FROM ssn WHERE id = ? AND s = ?', id, cur).toArray()[0];
+    if (q && q.k > 0) r.sk = q.k;
+    return tidy(r);
+  }
+
+  /* the season now; when the month has turned since the last call, the top 3 of the month that ended are kept first */
+  roll() {
+    const cur = seasonOf(Date.now(), this.env);
+    const old = (this.sql.exec("SELECT v FROM meta WHERE k = 'season'").toArray()[0] || {}).v;
+    if (old === cur) return cur;
+    if (old) {
+      const top = this.sql.exec(
+        `SELECT ssn.id AS id, COALESCE(lb.nm, 'Rider') AS nm, COALESCE(lb.c, 0) AS c, ssn.k AS k FROM ssn LEFT JOIN lb ON lb.id = ssn.id
+         WHERE ssn.s = ? AND ssn.k > 0 ORDER BY ssn.k DESC, ssn.t ASC LIMIT ?`, old, SEASON_TOP).toArray();
+      top.forEach((r, i) => this.sql.exec('INSERT OR IGNORE INTO ssw (s, rk, id, nm, c, k) VALUES (?, ?, ?, ?, ?, ?)', old, i + 1, r.id, r.nm, r.c, r.k));
+    }
+    this.sql.exec("INSERT INTO meta (k, v) VALUES ('season', ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v", cur);
+    return cur;
+  }
+
+  /* the current season's board and the winners of the last few seasons */
+  seasonView() {
+    const cur = this.roll();
+    const rows = this.sql.exec(
+      `SELECT ssn.id AS id, COALESCE(lb.nm, 'Rider') AS nm, COALESCE(lb.c, 0) AS c, COALESCE(lb.pf, '') AS pf, ssn.k AS k FROM ssn LEFT JOIN lb ON lb.id = ssn.id
+       WHERE ssn.s = ? AND ssn.k > 0 ORDER BY ssn.k DESC, ssn.t ASC LIMIT ?`, cur, SEASON_LIST).toArray();
+    const ss = this.sql.exec('SELECT DISTINCT s FROM ssw ORDER BY s DESC LIMIT ?', SEASON_PAST).toArray().map((r) => r.s);
+    const past = ss.length ? this.sql.exec(`SELECT s, rk, id, nm, c, k FROM ssw WHERE s IN (${ss.map(() => '?').join(',')}) ORDER BY s DESC, rk ASC`, ...ss).toArray() : [];
+    return { season: { s: cur, end: seasonEnd(cur), rows }, past };
   }
 
   /* the rows, and the list of previous tournament winners (newest first) */
@@ -198,7 +247,7 @@ export class Board extends DurableObject {
     const rws = this.sql.exec(
       `SELECT rwn.id AS id, COALESCE(lb.nm, 'Rider') AS nm, COALESCE(lb.pf, '') AS pf, rwn.n AS n FROM rwn LEFT JOIN lb ON lb.id = rwn.id
        WHERE rwn.n > 0 ORDER BY rwn.n DESC, rwn.t ASC LIMIT 50`).toArray();
-    return { rows: this.top(), wins, champs, rws };
+    return { rows: this.top(), wins, champs, rws, ...this.seasonView() };
   }
 
   /* gifts this rider has not collected yet */
@@ -253,10 +302,18 @@ export class Board extends DurableObject {
       'INSERT INTO lb (id, kills, life, nm, c, pf, t) VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET kills = excluded.kills, life = excluded.life, nm = excluded.nm, c = excluded.c, pf = excluded.pf, t = excluded.t',
       id, kills, life, v.nm, v.c, v.pf, t
     );
+    /* the season score: derezzes added since the rider was first seen this season. A rider seen for the first time this season starts from
+       the kills they had before this write (a brand-new row: the kills it arrives with, which may be old ones from the device), so only
+       what they add from now on counts. */
+    const cur = this.roll(), q = this.sql.exec('SELECT s, base, k FROM ssn WHERE id = ?', id).toArray()[0];
+    const base = q && q.s === cur ? q.base : (old ? old.kills : kills);
+    const sk = Math.max(0, kills - base);
+    if (!q || q.s !== cur || sk !== q.k) this.sql.exec('INSERT INTO ssn (id, s, base, k, t) VALUES (?, ?, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET s = excluded.s, base = excluded.base, k = excluded.k, t = excluded.t', id, cur, base, sk, t);
     if (!old) {
       this.n++;
       if (this.n > MAX_ROWS) {
         this.sql.exec('DELETE FROM lb WHERE id IN (SELECT id FROM lb ORDER BY kills ASC, life ASC, t ASC LIMIT ?)', this.n - MAX_ROWS);
+        this.sql.exec('DELETE FROM ssn WHERE id NOT IN (SELECT id FROM lb)');
         this.n = MAX_ROWS;
       }
     }
