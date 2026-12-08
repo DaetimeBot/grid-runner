@@ -147,9 +147,9 @@ export async function boardRoute(request, url, env, originOk) {
   }
 }
 
-/* a board row, with how many tournaments the rider has won (tw) and the latest prize they were given (tp) */
-const COLS = "id, kills, life, nm, c, pf, (SELECT n FROM rwn WHERE rwn.id = lb.id) AS rw, (SELECT COUNT(*) FROM win WHERE win.id = lb.id) AS tw, (SELECT p FROM win WHERE win.id = lb.id AND win.p <> '' ORDER BY win.t DESC LIMIT 1) AS tp";
-const tidy = (r) => { if (!r.rw) delete r.rw; if (!r.tw) delete r.tw; if (!r.tp) delete r.tp; return r; };
+/* a board row, with how many tournaments the rider has won (tw). Gifted prizes are not wins and do not count (2.33.1) */
+const COLS = "id, kills, life, nm, c, pf, (SELECT n FROM rwn WHERE rwn.id = lb.id) AS rw, (SELECT n FROM wct WHERE wct.id = lb.id) AS tw";
+const tidy = (r) => { if (!r.rw) delete r.rw; if (!r.tw) delete r.tw; return r; };
 
 export class Board extends DurableObject {
   constructor(ctx, env) {

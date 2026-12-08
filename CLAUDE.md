@@ -7,7 +7,7 @@ Live at https://grid-runner.daelan-morris.workers.dev. Owner: Daelan, not necess
 
 ## ⚠️ Pushing goes live
 
-**Cloudflare builds and deploys every push to `main` straight to players.** Work happens on `main`, but never `git push` without Daelan's explicit OK, and only after testing locally. Rollback: Cloudflare dashboard → Workers & Pages → grid-runner → Deployments.
+**Cloudflare builds and deploys every push to `main` straight to players.** Work happens on `main`. Daelan has OK'd pushing updates without asking first (2026-12-07), but only after building and testing locally, and say so when you push. Rollback: Cloudflare dashboard → Workers & Pages → grid-runner → Deployments.
 
 To warn open pages before a deploy: `node scripts/eta.mjs 10 "Note" 2.x.y` and commit `public/eta.json` (`node scripts/eta.mjs off` clears it).
 
@@ -44,7 +44,7 @@ No single test command; each test needs a particular dev server (port, `--var` l
 2. Bump `VER` and add a `CHANGES` entry at the top for player-visible changes; mention it in README.
 3. `npm run build`, run the relevant tests, playtest in two tabs.
 4. Commit (including the regenerated `public/` and `src/release.js`).
-5. Ask Daelan before pushing.
+5. Push to `main`, then check `/build.json` on the live site shows the new version.
 
 ## Not yet decided
 

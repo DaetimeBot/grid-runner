@@ -32,7 +32,7 @@ ok((await get('0123456789abcdef')).gifts.length === 0, 'someone else sees nothin
 console.log('== collecting a gift');
 await score(GIFT_KEY, 'Gifty');
 j = await get(GIFT_ID);
-ok(j.gifts.length === 1 && j.mine.tw === 1 && j.mine.tp === '1G Cart', 'the gift rider has one win and the prize shows on their board row', { g: j.gifts, m: j.mine });
+ok(j.gifts.length === 1 && !j.mine.tw && !('tp' in j.mine), 'a gift is not a tournament win: the gift rider\'s board row has no badge', { g: j.gifts, m: j.mine });
 let r = await post({ k: rnd(32), claim: 'gift-1g-cart' });
 ok(r.status === 204 && (await get(GIFT_ID)).gifts.length === 1, 'a claim from another key changes nothing');
 r = await post({ k: GIFT_KEY, claim: 'x' });
@@ -40,7 +40,7 @@ ok(r.status === 400, 'a claim with a made-up id is refused', r.status);
 r = await post({ k: GIFT_KEY, claim: 'gift-1g-cart' });
 j = await get(GIFT_ID);
 ok(r.status === 204 && j.gifts.length === 0, 'the rider\'s own key collects it, and it is not offered again');
-ok(j.mine.tw === 1 && j.wins.some((w) => w.id === GIFT_ID && w.g === 1), 'but it stays on the winners list and the badge');
+ok(!j.mine.tw && j.wins.some((w) => w.id === GIFT_ID && w.g === 1), 'it stays on the winners list, still without a badge');
 r = await post({ k: GIFT_KEY, claim: 'gift-1g-cart' });
 ok(r.status === 204 && (await get(GIFT_ID)).gifts.length === 0, 'collecting twice is harmless');
 
@@ -57,7 +57,7 @@ r = await win(kA, 'ABCD:1:peer1', 'Pizza', 40, 4);
 ok(r.status === 204, 'a rider on the board reports a win (204)', r.status);
 j = await get(idA);
 ok(j.wins[0].id === idA && j.wins[0].nm === nmA && j.wins[0].p === 'Pizza' && j.wins[0].q === 40 && j.wins[0].n === 4 && j.wins[0].t > 1e12 && !j.wins[0].g, 'the newest win is first, with name, prize, pool and riders', j.wins[0]);
-ok(j.mine.tw === 1 && j.mine.tp === 'Pizza', 'the rider\'s board row carries 1 win and the prize', j.mine);
+ok(j.mine.tw === 1 && !('tp' in j.mine), 'the rider\'s board row carries 1 win and no prize text', j.mine);
 ok(j.rows.find((x) => x.id === idA).tw === 1, 'and so does the list of rows');
 ok(!JSON.stringify(j).includes(kA), 'the private key is never sent back');
 r = await win(kA, 'ABCD:1:peer1', 'Something else', 5, 3);
@@ -68,7 +68,7 @@ ok(r.status === 429, 'a second win straight away is asked to wait (429)', r.stat
 await sleep(1700);
 r = await win(kA, 'ABCD:2:peer1', 'Second', 0, 3);
 j = await get(idA);
-ok(r.status === 204 && j.mine.tw === 2 && j.mine.tp === 'Second', 'after the gap it counts, and the badge shows the latest prize', j.mine);
+ok(r.status === 204 && j.mine.tw === 2, 'after the gap it counts', j.mine);
 ok(j.wins.filter((w) => w.id === idA).length === 2 && j.wins[0].p === 'Second', 'the list has both, newest first');
 
 console.log('== what is accepted');

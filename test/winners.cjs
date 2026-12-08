@@ -53,9 +53,9 @@ const until=async(p,fn,arg,t)=>{try{await p.waitForFunction(fn,arg,{timeout:t||1
  console.log('== the badge');
  await p.evaluate(()=>document.querySelector('#glb .tabs [data-t=kills]').click());await sleep(300);
  const bd=await p.evaluate(()=>[...document.querySelectorAll('#glr .wbd')].map(b=>{const prev=b.previousElementSibling;return{t:b.innerText.trim(),row:prev?prev.innerText.replace(/\s+/g,' ').trim():'',svg:!!b.querySelector('svg')}}));
- ok(bd.some(b=>/Cleo/.test(b.row)&&b.t==='2 tournament wins: Second Cup'&&b.svg)&&bd.some(b=>/Browny/.test(b.row)&&b.t==='1 tournament win: 1G Cart'),'riders who won get a trophy badge under their name with the wins and the latest prize',bd);
+ ok(bd.some(b=>/Cleo/.test(b.row)&&b.t==='2 tournament wins'&&b.svg)&&!bd.some(b=>/Browny/.test(b.row)),'riders who won get a trophy badge with just the number of wins; a gifted prize is not a win',bd);
  const withWins=(await get()).rows.filter(r=>r.tw>0).length;
- ok(bd.length===withWins&&withWins>=2,'and nobody else does (one badge for each rider who has a win)',[bd.length,withWins]);
+ ok(bd.length===withWins&&withWins===1,'and nobody else does (one badge for each rider who has a win)',[bd.length,withWins]);
  await p.evaluate(()=>document.querySelector('#glb .tabs [data-t=life]').click());await sleep(300);
  ok((await p.evaluate(()=>document.querySelectorAll('#glr .wbd').length))===withWins,'the badge is on the Game time board as well');
  await p.setViewportSize({width:360,height:700});await p.evaluate(()=>document.querySelector('#glb .tabs [data-t=tw]').click());await sleep(300);
@@ -74,7 +74,7 @@ const until=async(p,fn,arg,t)=>{try{await p.waitForFunction(fn,arg,{timeout:t||1
  await p.evaluate(()=>{GR_LB.refresh()});
  ok(await until(p,()=>/Trophy Pie/.test($('glr').innerText),null,12000),'the open Winners tab picks it up');
  const bt=await p.evaluate(()=>{document.querySelector('#glb .tabs [data-t=kills]').click();return new Promise(r=>setTimeout(()=>r([...document.querySelectorAll('#glr .wbd')].map(b=>b.innerText.trim())),400))});
- ok(bt.includes('2 tournament wins: Trophy Pie'),'and the rider\'s badge now says 2 wins and the latest prize',bt);
+ ok(bt.includes('1 tournament win')&&!bt.some(t=>/Trophy Pie|1G Cart/.test(t)),'and the rider now has a badge for their 1 win, with no prize text',bt);
 
  console.log('== a report waits for the site');
  const sw=await p.evaluate(()=>{window.myUid=()=>'uWin';const o=[];lob.code='TST124';const keep=localStorage.getItem('gr-wq');GR_LB.win({i:'TST124:1:uWin',p:'Later',q:0,n:2});o.push(JSON.parse(localStorage.getItem('gr-wq')).length);
