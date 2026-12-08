@@ -263,6 +263,14 @@ function bdList(o) {
     tw = o.tw | 0,
     cw = o.cw | 0,
     ds = o.ds | 0;
+  if (o.ch)
+    L.push({
+      k: 'ch',
+      i: bdSvg(BDI.crown),
+      t: 'Reigning champion',
+      s: 'Champion',
+      h: 'Won the latest tournament. The crown moves to the next winner'
+    });
   if (tw > 0)
     L.push({ k: 'tw', i: trophy(), t: tw === 1 ? '1 tournament win' : tw + ' tournament wins', s: tw === 1 ? '1 win' : tw + ' wins' });
   if (bdEx(o.ex, 'sw1'))
@@ -324,7 +332,7 @@ function plvFill(pc, i) {
   const nr = nextRew(PROG.lv);
   if (nr) pc.append(mkEl('div', 'nxr', 'Next at level ' + nr[0] + ': ' + nr[1]));
   {
-    const br = bdRow(bd, true);
+    const br = bdRow(Object.assign({}, bd, { ch: champIs(myName) }), true);
     if (br) pc.append(br);
   }
 }

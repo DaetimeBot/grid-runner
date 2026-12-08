@@ -682,6 +682,10 @@ canvas {
 #lobby .pool input {
   width: 90px;
 }
+#lobby .pool span {
+  font-size: 13px;
+  font-weight: 600;
+}
 #win,
 #tnp {
   border-color: #ffd23f;

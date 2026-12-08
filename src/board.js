@@ -52,7 +52,7 @@ export function cleanName(s) {
 /* a prize is a few typed words: letters, digits and a little punctuation, through the same filter as names */
 export function cleanPrize(s) {
   if (typeof s !== 'string') return '';
-  const t = s.replace(/[^\p{L}\p{N} .,!'&+()\/:-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 40);
+  const t = s.replace(/[^\p{L}\p{N} .,!'&+()\/:$€£¥%#-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 40); /* currency signs since 2.42.1, so a prize can read $300 */
   return isBad(t) ? '' : t;
 }
 

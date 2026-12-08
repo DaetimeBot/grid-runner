@@ -232,10 +232,13 @@ function seg(label, opts, cur, fn) {
   });
   return w;
 }
+/* 2.42: a tournament can change hands (tnTakeover): among riders flagged as host, the highest tournament generation (tn[4]) wins, then the lowest peer id */
+const lobEp = p => (p && p.presence && Array.isArray(p.presence.tn) ? p.presence.tn[4] | 0 : 0);
 function lobHost() {
   const ms = lob.members,
-    h = ms.find(p => p.presence && p.presence.hs);
-  return h ? h.peer : ms.map(p => p.peer).sort()[0] || null;
+    hs = ms.filter(p => p.presence && p.presence.hs);
+  if (hs.length) return hs.sort((a, b) => lobEp(b) - lobEp(a) || (a.peer < b.peer ? -1 : 1))[0].peer;
+  return ms.map(p => p.peer).sort()[0] || null;
 }
 function saveFriends() {
   clearTimeout(ft);

@@ -699,6 +699,10 @@ canvas {
 #lobby .pool input {
   width: 90px;
 }
+#lobby .pool span {
+  font-size: 13px;
+  font-weight: 600;
+}
 #win,
 #tnp {
   border-color: #ffd23f;
@@ -5732,6 +5736,27 @@ body.inmenu #bst2 {
   --bc: #ffd700;
   box-shadow: 0 0 8px rgba(255, 215, 0, 0.35);
 }
+#lobby .tspz {
+  margin: 2px 0 4px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #ffd23f;
+}
+.bdc.ch {
+  --bc: #ffd23f;
+  box-shadow: 0 0 10px rgba(255, 210, 63, 0.45);
+}
+#glr .gch {
+  display: inline-flex;
+  margin-left: 5px;
+  vertical-align: middle;
+}
+#glr .gch svg {
+  width: 13px;
+  height: 13px;
+  fill: #ffd23f;
+  stroke: #ffd23f;
+}
 .bdc.sp {
   --bc: #e0925a;
 }
@@ -6336,7 +6361,7 @@ body.inmenu #bst2 {
 </main>
 </div>
 <script src="/vendor/three.min.js"></script>
-<script>window.GR_BUILD='48064d3c74';
+<script>window.GR_BUILD='671f457719';
 /* Crash reports (2.36): when a JavaScript error happens in a player's browser, tell the site (POST /err, see src/errs.js), so a problem
    on a phone or browser we never tested shows up on the /err page the same day.
    Sent: the game version, the message, the place in the code, phone or computer, browser and system, and whether a ride was on.
@@ -9632,7 +9657,7 @@ let hostId = null,
   pzKey = '';
 const annT = new Map();
 /* ===== levels, XP and rewards (cosmetic only): the tables and state the rest of the game reads ===== */
-const VER = '2.41.2',
+const VER = '2.42.1',
   MAXLV = 100,
   MAXXP = 2e6;
 function NEEDXP(l) {
@@ -10082,8 +10107,9 @@ function tagPaint(sp, c, txt, human) {
       ti = tierOf(lv),
       ls = String(lv);
     g.font = '700 34px "Segoe UI",Arial,sans-serif';
-    const lw = g.measureText(ls).width,
-      cw = ti && ti[0] === 100 ? 34 : 0,
+    const champ = champIs(txt) /* 2.42: the reigning champion wears a gold crown */,
+      lw = g.measureText(ls).width,
+      cw = (ti && ti[0] === 100) || champ ? 34 : 0,
       tot = cw + lw + 11 + g.measureText(txt).width,
       sc = Math.min(1, (TGW - 14) / tot);
     let lf = ti ? ti[2] : '#9fe9f5';
@@ -10110,7 +10136,7 @@ function tagPaint(sp, c, txt, human) {
       g.lineTo(28, 10);
       g.closePath();
       g.stroke();
-      g.fillStyle = lf;
+      g.fillStyle = champ ? '#ffd23f' : lf;
       g.fill();
     }
     g.strokeText(ls, cw, 0);
@@ -10172,7 +10198,7 @@ function tagsUpdate() {
       c.g.add(sp);
     }
     const txt = human ? c.nm || 'Rider' : c.name || 'AI',
-      key = (human ? 'h' + (c.lv | 0) + ':' : 'a') + c.col + txt;
+      key = (human ? 'h' + (c.lv | 0) + (champIs(txt) ? 'C' : '') + ':' : 'a') + c.col + txt;
     if (sp.userData.key !== key) {
       sp.userData.key = key;
       tagPaint(sp, c, txt, human);
@@ -11922,6 +11948,13 @@ function gRowEl(r, i) {
   a.append(mkEl('span', 'gk', i + 1 + '. '));
   a.append(pfIcon(r.pf) || mkEl('span', 'pf pfx')); /* an empty slot keeps the names lined up */
   a.append(mkEl('span', 'gnm', clean(r.nm) || names.get(r.id) || 'Rider'));
+  if (champIs(r.nm)) {
+    const k = mkEl('span', 'gch');
+    k.append(bdSvg(BDI.crown));
+    k.title = 'Reigning champion: won the latest tournament';
+    k.setAttribute('aria-label', 'Reigning champion');
+    a.append(k);
+  }
   if (r.tw > 0) a.append(gBadge(r));
   if (r.p) d.title = 'Last prize: ' + r.p;
   d.append(a, b);
@@ -12066,7 +12099,26 @@ document.querySelectorAll('#glb .tabs button').forEach(
     })
 );
 
+/* 2.42: the reigning champion is whoever won the newest real tournament (a gift is not a win). The crown moves to each new winner: it shows on
+   their name tag in the arena, beside their name on the leaderboard and as a badge on their profile. Matched by rider name (one account per name). */
+let CHAMP = '';
+const champIs = nm => !!CHAMP && !!nm && String(clean(nm)).toLowerCase() === CHAMP;
+function champUp() {
+  let n = '';
+  try {
+    const w = window.GR_LB && GR_LB.wins ? GR_LB.wins().find(x => x && !x.g && x.nm) : null;
+    n = w ? String(clean(w.nm)).toLowerCase() : '';
+  } catch (e) {}
+  if (n === CHAMP) return;
+  CHAMP = n;
+  try {
+    progUI();
+  } catch (e) {}
+}
+const champSoon = () => [8000, 25000, 60000].forEach(ms => setTimeout(() => window.GR_LB && GR_LB.refresh(), ms)); /* after a final */
+if (LIVE) setInterval(() => window.GR_LB && GR_LB.refresh(), 120000);
 addEventListener('gr-wins', () => {
+  champUp();
   gGifts();
   try {
     progUI();
@@ -15046,6 +15098,14 @@ function bdList(o) {
     tw = o.tw | 0,
     cw = o.cw | 0,
     ds = o.ds | 0;
+  if (o.ch)
+    L.push({
+      k: 'ch',
+      i: bdSvg(BDI.crown),
+      t: 'Reigning champion',
+      s: 'Champion',
+      h: 'Won the latest tournament. The crown moves to the next winner'
+    });
   if (tw > 0)
     L.push({ k: 'tw', i: trophy(), t: tw === 1 ? '1 tournament win' : tw + ' tournament wins', s: tw === 1 ? '1 win' : tw + ' wins' });
   if (bdEx(o.ex, 'sw1'))
@@ -15107,7 +15167,7 @@ function plvFill(pc, i) {
   const nr = nextRew(PROG.lv);
   if (nr) pc.append(mkEl('div', 'nxr', 'Next at level ' + nr[0] + ': ' + nr[1]));
   {
-    const br = bdRow(bd, true);
+    const br = bdRow(Object.assign({}, bd, { ch: champIs(myName) }), true);
     if (br) pc.append(br);
   }
 }
@@ -17698,7 +17758,7 @@ function frList() {
       l.append(mo);
       d.append(l);
       {
-        const br = bdRow(f, false);
+        const br = bdRow(Object.assign({}, f, { ch: champIs(f.nm) }), false);
         if (br) d.append(br);
       }
       if (f.un && f.lm) d.append(mkEl('div', 'dmp', '"' + f.lm + '"'));
@@ -17988,6 +18048,24 @@ function verText() {
   return 'v' + VER + (b ? ' · ' + b : LIVE ? '' : ' · Claude');
 }
 const CHANGES = [
+  [
+    '2.42.1',
+    'Prizes when you schedule',
+    [
+      'When you schedule a tournament you can now set the prize and what it is worth in credits. It shows in the list and on Discord, and the lobby starts with it filled in.',
+      'Prize and tournament names can use currency signs, like $300.'
+    ]
+  ],
+  [
+    '2.42.0',
+    'Tournaments that keep going',
+    [
+      'If the host drops out in the middle of a tournament, another rider takes over and it carries on. The rider who set the prize still owes it.',
+      'A rider who leaves a match for more than 30 seconds loses their spot and goes out at the end of that match. If only one rider is left, they win.',
+      'The Discord channel now hears how a tournament is going: who went through and who is out after each match.',
+      'The reigning champion wears a gold crown on their name tag, on the leaderboard and on their profile. The crown moves to each new tournament winner.'
+    ]
+  ],
   [
     '2.41.2',
     'Bigger tournaments',
@@ -18793,10 +18871,13 @@ function seg(label, opts, cur, fn) {
   });
   return w;
 }
+/* 2.42: a tournament can change hands (tnTakeover): among riders flagged as host, the highest tournament generation (tn[4]) wins, then the lowest peer id */
+const lobEp = p => (p && p.presence && Array.isArray(p.presence.tn) ? p.presence.tn[4] | 0 : 0);
 function lobHost() {
   const ms = lob.members,
-    h = ms.find(p => p.presence && p.presence.hs);
-  return h ? h.peer : ms.map(p => p.peer).sort()[0] || null;
+    hs = ms.filter(p => p.presence && p.presence.hs);
+  if (hs.length) return hs.sort((a, b) => lobEp(b) - lobEp(a) || (a.peer < b.peer ? -1 : 1))[0].peer;
+  return ms.map(p => p.peer).sort()[0] || null;
 }
 function saveFriends() {
   clearTimeout(ft);
@@ -19342,11 +19423,12 @@ const tnNm = (t, u) => {
   return z ? z[2] : 'a rider';
 };
 /* the host who typed the prize: me when I run the tournament, otherwise the lobby host */
+let tnLastHost = null;
 function tnHost() {
   if (TS) return { uid: myUid(), nm: clean(myName) || 'the host' };
   const m = lob.members.find(p => p.peer === lobHost());
   if (!m) return null;
-  return { uid: m.by || m.peer || '', nm: clean(m.presence && m.presence.nm) || names.get(m.by) || '' || 'the host' };
+  return (tnLastHost = { uid: m.by || m.peer || '', nm: clean(m.presence && m.presence.nm) || names.get(m.by) || '' || 'the host' });
 }
 const tnWid = t => (lob.code || '') + ':' + t.seq + ':' + t.w;
 function tnRep(t) {
@@ -19357,7 +19439,9 @@ function tnRep(t) {
 function tnWin(t) {
   if (!t.p || !t.w) return;
   const me = myUid(),
-    h = tnHost();
+    h = t.oh
+      ? { uid: t.oh[0], nm: t.oh[1] }
+      : tnHost(); /* 2.42: the rider who set the prize owes it, even if someone else finished hosting */
   if (!h || !h.uid || h.uid === t.w) return;
   const id = tnWid(t);
   if (t.w === me) {
@@ -19381,7 +19465,10 @@ function tnRead() {
       p: TS.p,
       v: TS.v | 0,
       q: TS.q | 0,
-      j: TS.j || []
+      j: TS.j || [],
+      l: TS.gl || [],
+      ep: TS.ep | 0,
+      oh: TS.oh || [myUid(), clean(myName) || 'the host']
     };
   const o = lob.r ? lob.members.find(p => p.peer === lobHost()) : null,
     pr = o && o.presence;
@@ -19408,7 +19495,10 @@ function tnRead() {
     p: tnTxt(pr.tp),
     v: Math.max(0, Math.min(1000, pr.tv | 0)),
     q: Math.max(0, Math.min(12e6, pr.tq | 0)),
-    j
+    j,
+    l: ids(pr.tl),
+    ep: a[4] | 0,
+    oh: Array.isArray(pr.th) && typeof pr.th[0] === 'string' && pr.th[0] ? [pr.th[0], clean(pr.th[1]) || 'the host'] : null
   };
 }
 function tnPush() {
@@ -19419,7 +19509,8 @@ function tnPush() {
   for (const x of TS.j || []) tj.push(x[0], x[1]);
   lob.r
     .presence({
-      tn: [TS.st, TS.m, TS.seq, TS.k3],
+      tn: [TS.st, TS.m, TS.seq, TS.k3, TS.ep | 0],
+      th: TS.oh || [myUid(), clean(myName) || 'the host'],
       tr: TS.r,
       te: TS.e,
       tz: z,
@@ -19428,6 +19519,7 @@ function tnPush() {
       tv: TS.v | 0,
       tq: TS.q | 0,
       tj,
+      tl: TS.gl || [],
       ta: TS.ta | 0,
       cfg: [0, 1]
     })
@@ -19453,6 +19545,8 @@ function tnNew() {
     kills: {},
     reach: {},
     names: {},
+    gl: [] /* 2.42: riders who left during this match (gone longer than tnGoneMs); published as tl */,
+    gt: {} /* when each missing rider was first missed (performance.now), host only */,
     grace: 0
   };
   TN = tnRead();
@@ -19494,6 +19588,8 @@ function tnStart() {
   TS.grace = 0;
   TS.kills = {};
   TS.reach = {};
+  TS.gl = [];
+  TS.gt = {};
   TN = tnRead();
   tnPush();
   startMatch(TCDV);
@@ -19514,6 +19610,8 @@ function tnNext() {
   TS.grace = now + 4;
   TS.kills = {};
   TS.reach = {};
+  TS.gl = [];
+  TS.gt = {};
   tnPush();
   tourSync();
 }
@@ -19549,14 +19647,54 @@ function tnTable() {
   }
   return out;
 }
+/* 2.42: riders who left. A rider in this match who has been missing from the room for tnGoneMs is marked as left (TS.gl): at the end of the
+   match they rank below everyone, so they are the ones who go out. If one rider or none is still there, the tournament ends: a walkover.
+   Returns true when it ended the tournament. Host only, every frame of a match. */
+const tnGoneMs = () => +window.GR_TN_GONE || 30000;
+function tnGone() {
+  const t = performance.now(),
+    me = myUid(),
+    here = new Set(lob.members.map(p => p.by || p.peer));
+  let ch = false;
+  for (const u of TS.r) {
+    if (TS.e.includes(u) || TS.gl.includes(u) || u === me) continue;
+    if (here.has(u)) delete TS.gt[u];
+    else if (!TS.gt[u]) TS.gt[u] = t;
+    else if (t - TS.gt[u] > tnGoneMs()) {
+      TS.gl.push(u);
+      ch = true;
+    }
+  }
+  if (!ch) return false;
+  const still = TS.r.filter(u => !TS.e.includes(u) && !TS.gl.includes(u));
+  if (still.length <= 1) {
+    const T = tnTable();
+    T.sort((a, b) => (still.includes(b.u) ? 1 : 0) - (still.includes(a.u) ? 1 : 0) || b.k - a.k);
+    TS.z = T.map(x => [x.u, x.k, x.n]);
+    TS.w = T.length ? T[0].u : '';
+    TS.st = 3;
+    TS.seq = (TS.seq + 1) % 1000;
+    tnPush();
+    tourSync();
+    return true;
+  }
+  tnPush();
+  return false;
+}
 function tnFinish(T) {
+  const gl = TS.gl || [],
+    lf = u => (gl.includes(u) ? 1 : 0);
   T.sort(
-    (a, b) => b.k - a.k || (TS.reach[a.u] || 0) - (TS.reach[b.u] || 0) || (a.u < b.u ? -1 : 1)
-  ); /* more kills first; on a tie, whoever got there first */
+    (a, b) => lf(a.u) - lf(b.u) || b.k - a.k || (TS.reach[a.u] || 0) - (TS.reach[b.u] || 0) || (a.u < b.u ? -1 : 1)
+  ); /* riders who left last (2.42), then more kills first; on a tie, whoever got there first */
   TS.z = T.map(x => [x.u, x.k, x.n]);
   const inf = tnInfo(TS.r.length, TS.m, TS.k3);
   if (!inf.fin) {
-    for (const x of T.slice(T.length - tnOut(inf.b, T.length))) TS.e.push(x.u);
+    const out = Math.max(
+      tnOut(inf.b, T.length),
+      T.filter(x => lf(x.u)).length
+    ); /* everyone who left goes out, even past the usual number */
+    for (const x of T.slice(T.length - out)) TS.e.push(x.u);
     TS.st = 2;
   } else {
     TS.w = T[0].u;
@@ -19572,7 +19710,9 @@ function tnStep() {
     tnHb = performance.now();
     tnPush();
   }
-  if (TS.st !== 1 || now < TS.grace) return;
+  if (TS.st !== 1) return;
+  if (tnGone()) return;
+  if (now < TS.grace) return;
   const T = tnTable();
   for (const x of T)
     if (TS.kills[x.u] !== x.k) {
@@ -19614,9 +19754,15 @@ function tourSync() {
     if (had && had.st >= 1 && run && lob.started) {
       if (had.st === 3) return;
       if (!tnMiss) tnMiss = performance.now();
-      else if (performance.now() - tnMiss > 6000) {
-        tnMiss = 0;
-        tnAbort('The host left, so the tournament is over.');
+      else {
+        const gone = performance.now() - tnMiss;
+        if (gone > tnTakeMs() && tnHeir(had) === myUid()) {
+          tnMiss = 0;
+          tnTakeover(had);
+        } else if (gone > tnTakeMs() + 20000) {
+          tnMiss = 0;
+          tnAbort('The host left, so the tournament is over.');
+        }
       }
     } else {
       tnMiss = 0;
@@ -19625,6 +19771,7 @@ function tourSync() {
     return;
   }
   tnMiss = 0;
+  if (TS && tnYield()) return tourSync();
   TN = t;
   if (t.st >= 1) crSeen(t);
   if (!run || !lob.started) return;
@@ -19633,6 +19780,63 @@ function tourSync() {
     if (t.st === 1) tnMatchStart(t);
     else if (t.st === 2 || t.st === 3) tnEnd(t);
   } else if (tnHold && t.st >= 2) tnPanel(false);
+}
+/* 2.42: the host left in the middle of a tournament. Every screen holds the last state the host published (TN), so after tnTakeMs one rider takes
+   over from it: the first rider of the roster still in the room (every screen picks the same one). The generation (tn[4]) goes up, so if the
+   old host comes back it sees a newer host and steps down (tnYield). The rider who set the prize is still the one who owes it (oh). */
+const tnTakeMs = () => +window.GR_TN_TAKE || 6000;
+function tnHeir(had) {
+  const here = new Set(lob.members.map(p => p.by || p.peer));
+  return had.r.filter(u => here.has(u) && !(had.l || []).includes(u)).sort()[0] || '';
+}
+function tnTakeover(had) {
+  const names = {};
+  for (const x of had.z) names[x[0]] = x[2];
+  TS = {
+    st: had.st,
+    ta: 1,
+    m: had.m,
+    seq: had.seq,
+    k3: had.k3,
+    r: had.r.slice(),
+    e: had.e.slice(),
+    z: had.z.map(x => x.slice()),
+    w: had.w,
+    p: had.p,
+    v: had.v | 0,
+    q: had.q | 0,
+    j: (had.j || []).map(x => x.slice()),
+    bench: new Set(),
+    kills: {},
+    reach: {},
+    names,
+    gl: (had.l || []).slice(),
+    gt: {},
+    grace: 0,
+    ep: (had.ep | 0) + 1,
+    oh: had.oh || (tnLastHost ? [tnLastHost.uid, tnLastHost.nm] : null)
+  };
+  if (lob.r) lob.r.presence({ hs: 1 }).catch(() => {});
+  tnPush();
+  TN = tnRead();
+  say('The host left. You are running the tournament now.');
+  if (TN.st === 2) tnPanel(true);
+}
+/* a host that sees a newer host (a higher generation, or the same one and a lower peer id) steps down and rides on as a normal rider */
+function tnYield() {
+  if (!TS || !lob.r || TS.st < 1) return false;
+  const mine = (lob.members.find(p => p.isMe) || {}).peer || myPeer;
+  for (const p of lob.members) {
+    if (p.peer === mine || !p.presence || !p.presence.hs) continue;
+    const e = lobEp(p);
+    if (e > (TS.ep | 0) || (e === (TS.ep | 0) && p.peer < mine)) {
+      TS = null;
+      lob.r.presence({ hs: 0 }).catch(() => {});
+      say('Another rider is running the tournament now.');
+      return true;
+    }
+  }
+  return false;
 }
 function tnAbort(msg) {
   crRefund();
@@ -19730,6 +19934,7 @@ function tnEnd(t) {
     tnWin(t);
     crFinal(t);
     tnRep(t);
+    champSoon(); /* the crown moves to this winner once the site has the win */
   }
   if (fin) {
     const f = $('flash');
@@ -19782,7 +19987,7 @@ function tnPanel(force) {
   }
   E.append(mkEl('p', '', fin ? 'Final match standings' : 'Standings'));
   const rs = t.z.map(x => ({
-      n: x[2] + (x[0] === me ? ' (you)' : '') + (t.e.includes(x[0]) ? ' - out' : ''),
+      n: x[2] + (x[0] === me ? ' (you)' : '') + ((t.l || []).includes(x[0]) ? ' - left' : t.e.includes(x[0]) ? ' - out' : ''),
       k: x[1],
       me: x[0] === me ? 1 : 0,
       s: 0
@@ -20003,7 +20208,7 @@ function tqOpen() {
 }
 $('tnm').onclick = $('tqb').onclick = tqOpen;
 /* ===== scheduled tournaments (2.26): plan a tournament for later, sign up for as many as you like, get pulled in when one starts. Server: src/tsched.js ===== */
-var TSC = { L: [], off: 0, busy: false, t: 0, f: { t: '', w: 10, dt: '', mx: 0 }, msg: '', done: {}, told: {} };
+var TSC = { L: [], off: 0, busy: false, t: 0, f: { t: '', w: 10, dt: '', mx: 0, p: '', v: '' }, msg: '', done: {}, told: {} };
 async function tsCall(o) {
   const q = LIVE && PRO.p[PRO.cur];
   try {
@@ -20097,6 +20302,11 @@ async function tsDo(o, ok) {
 async function tsOpen(x) {
   const j = await tsDo({ a: 'open', id: x.id });
   if (!j) return;
+  if (x.p) {
+    /* the lobby (tnNew) starts with the prize set when it was scheduled */
+    sv('gr-tprize', tnTxt(x.p));
+    sv('gr-tval', String(Math.max(0, Math.min(1000, x.v | 0))));
+  }
   TSC.done[x.id] = 1;
   lobTour = true;
   $('lobby').style.display = 'block';
@@ -20119,10 +20329,13 @@ function tsMake() {
       return;
     }
   } else at = tsNow() + f.w * 60000;
-  tsDo({ a: 'make', t: f.t, at, mx: f.mx }, 'Tournament scheduled').then(j => {
+  const v = Math.max(0, Math.min(1000, Math.floor(+f.v || 0)));
+  tsDo({ a: 'make', t: f.t, at, mx: f.mx, p: f.p, v }, 'Tournament scheduled').then(j => {
     if (j) {
       f.t = '';
       f.dt = '';
+      f.p = '';
+      f.v = '';
       renderLobby();
     }
   });
@@ -20207,6 +20420,40 @@ function tsSection(L) {
       }
     )
   );
+  /* 2.42.1: the prize and what it is worth, set when scheduling (the lobby starts with them filled in) */
+  const pi = mkEl('input'),
+    vi = mkEl('input');
+  pi.placeholder = 'Prize (optional), like $300';
+  pi.maxLength = 40;
+  pi.value = f.p;
+  pi.setAttribute('aria-label', 'Prize for the scheduled tournament');
+  pi.oninput = () => {
+    f.p = pi.value;
+  };
+  vi.type = 'number';
+  vi.min = '0';
+  vi.max = '1000';
+  vi.step = '1';
+  vi.placeholder = '0';
+  vi.value = f.v;
+  vi.setAttribute('aria-label', 'What the scheduled prize is worth in credits');
+  vi.oninput = () => {
+    f.v = vi.value;
+  };
+  for (const e of [pi, vi]) {
+    e.addEventListener('keydown', x => x.stopPropagation());
+    e.addEventListener('keyup', x => x.stopPropagation());
+  }
+  const rp = mkEl('div', 'lrow'),
+    rv = mkEl('div', 'pool');
+  rp.append(pi);
+  rv.append(mkEl('span', '', 'Prize is worth'), vi, mkEl('span', '', 'credits'));
+  L.append(
+    mkEl('p', '', 'Prize'),
+    rp,
+    rv,
+    mkEl('p', 'nx', 'The winner gets the prize in their Winnings, and can cash it in for this many credits (0 to 1000).')
+  );
   const r3 = mkEl('div', 'lrow');
   r3.append(btn('Schedule it', tsMake, 'lbtn go'));
   L.append(r3);
@@ -20222,6 +20469,7 @@ function tsSection(L) {
     h.append(mkEl('b', '', x.t), mkEl('span', 'tscd', x.op ? 'Live now' : tsLeft(x.at - now)));
     h.lastChild.dataset.at = x.op ? 0 : x.at;
     d.append(h);
+    if (x.p) d.append(mkEl('div', 'tspz', 'Prize: ' + x.p + (x.v > 0 ? ' (worth ' + x.v + ' credits)' : '')));
     d.append(
       mkEl(
         'small',

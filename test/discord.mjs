@@ -161,16 +161,43 @@ for (let i = 0; i < 3; i++) { announce(t1.h); await sleep(120); }
 await sleep(600);
 ok(posts.filter(mine(t1.code)).length === 1, 'the host updating the lobby does not post it again', posts.filter(mine(t1.code)).map((p) => p.content));
 
+/* 2.42: after match 1, who went through and who is out (six riders: three matches, last place out) */
+const m1 = (h) => h.send({ t: 'p', d: { tn: [2, 1, 3, 10], tr: ['uidA', 'uidB', 'uidC', 'uidD', 'uidE', 'uidF'], te: ['uidF'], tz: ['uidB', 30, 'Nova', 'uidA', 22, 'Rocket', 'uidC', 9, 'Cy', 'uidD', 7, 'Dee', 'uidE', 5, 'Eve', 'uidF', 1, 'Fox'], tw: '' } });
+m1(t1.h);
+const mp = await waitPost((p) => /Match 1 of 3 done/.test(p.content || ''));
+ok(mp && /\*\*Nova\*\* 30 · \*\*Rocket\*\* 22/.test(mp.content) && /and 1 more/.test(mp.content), 'after match 1 it posts the top scores', mp && mp.content);
+ok(mp && /Through: \*\*Nova\*\*, \*\*Rocket\*\*, \*\*Cy\*\*, \*\*Dee\*\* and \*\*Eve\*\*/.test(mp.content) && /Out: \*\*Fox\*\*/.test(mp.content), 'who went through and who is out', mp && mp.content);
+ok(mp && mp.allowed_mentions && mp.allowed_mentions.parse.length === 0, 'with mentions off');
+for (let i = 0; i < 4; i++) { m1(t1.h); await sleep(100); }
+await sleep(500);
+ok(posts.filter((p) => /Match 1 of 3 done/.test(p.content || '')).length === 1, 'the host re-sending the results posts them only once');
+t1.h.send({ t: 'p', d: { tn: [2, 2, 4, 10], te: ['uidF', 'uidE'], tz: ['uidB', 15, 'Nova', 'uidA', 11, 'Rocket', 'uidC', 9, 'Cy', 'uidD', 4, 'Dee', 'uidE', 2, 'Eve'] } });
+const mp2 = await waitPost((p) => /Match 2 of 3 done/.test(p.content || ''));
+ok(mp2 && /Out: \*\*Eve\*\*/.test(mp2.content) && !/Fox/.test(mp2.content) && /Next: the final/.test(mp2.content), 'after match 2: only that match\'s riders, and the final is next', mp2 && mp2.content);
+
+/* 2.42: another rider takes over (generation 1): one post, and the first host's name stays */
+const t1b = new C(t1.room);
+await t1b.hello('Nova');
+const take = (h, ep, extra = {}) => h.send({ t: 'p', d: { tn: [2, 2, 4, 10, ep], th: ['uidA', 'Rocket'], tr: ['uidA', 'uidB', 'uidC', 'uidD', 'uidE', 'uidF'], te: ['uidF', 'uidE'], tz: ['uidB', 15, 'Nova', 'uidA', 11, 'Rocket', 'uidC', 9, 'Cy', 'uidD', 4, 'Dee', 'uidE', 2, 'Eve'], tp: 'Pizza party', tv: 50, ...extra } });
+take(t1b, 1);
+const hp = await waitPost((p) => /The host dropped/.test(p.content || ''));
+ok(hp && /\*\*Nova\*\* is running \*\*Rocket\*\*'s tournament now/.test(hp.content), 'a takeover is posted, naming the new host and the first host', hp && hp.content);
+for (let i = 0; i < 3; i++) { take(t1b, 1); await sleep(100); }
+t1.h.send({ t: 'p', d: { tn: [2, 2, 4, 10] } }); /* the old host's last update arrives late */
+await sleep(500);
+ok(posts.filter((p) => /The host dropped/.test(p.content || '')).length === 1, 'only once, and a late update from the old host changes nothing');
+
 /* the final: the champion and how many riders they beat */
-const fin = (h, extra = {}) => h.send({ t: 'p', d: { tn: [3, 3, 5, 10], tr: ['uidA', 'uidB', 'uidC', 'uidD', 'uidE', 'uidF'], te: [], tz: ['uidB', 31, 'Nova', 'uidA', 12, 'Rocket'], tw: 'uidB', tp: 'Pizza party', tv: 50, tq: 300, ...extra } });
-fin(t1.h);
+const fin = (h, extra = {}) => h.send({ t: 'p', d: { tn: [3, 3, 5, 10, 1], tr: ['uidA', 'uidB', 'uidC', 'uidD', 'uidE', 'uidF'], te: [], tz: ['uidB', 31, 'Nova', 'uidA', 12, 'Rocket'], tw: 'uidB', tp: 'Pizza party', tv: 50, tq: 300, ...extra } });
+fin(t1b);
 const w1t = await waitPost((p) => /won the tournament/.test(p.content || '') && /Nova/.test(p.content || ''));
 ok(w1t && /🏆 \*\*Nova\*\* won the tournament out of \*\*6 riders\*\*!/.test(w1t.content), 'the champion is announced with how many riders they won out of', w1t && w1t.content);
 ok(w1t && /Prize: \*\*Pizza party\*\* \(worth 50 credits\)/.test(w1t.content) && /Prize pool: 300 credits/.test(w1t.content), 'with the prize and the credit pool', w1t && w1t.content);
 ok(w1t && /Hosted by \*\*Rocket\*\*/.test(w1t.content), 'and who hosted it', w1t && w1t.content);
-for (let i = 0; i < 4; i++) { fin(t1.h); await sleep(100); }
+for (let i = 0; i < 4; i++) { fin(t1b); await sleep(100); }
 await sleep(500);
 ok(posts.filter((p) => /won the tournament/.test(p.content || '') && /Nova/.test(p.content || '')).length === 1, 'the host re-sending the final every few seconds posts the winner only once');
+t1b.close();
 
 /* the same lobby runs another tournament */
 open(t1.h, { tp: 'A trophy' });

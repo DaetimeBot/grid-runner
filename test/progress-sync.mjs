@@ -145,11 +145,13 @@ const tcall = async (o) => (await (await fetch(BASE + '/tsched', { method: 'POST
 const tick = () => fetch(BASE + '/__scheduled?cron=*+*+*+*+*');
 const J2 = rnd(32), signUp = async (id) => (await (await fetch(BASE + '/tsched', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ k: J2, n: 'Joiny', a: 'join', id }) })).json());
 mark = posts.length;
-let mk = await tcall({ a: 'make', t: 'Test Finals', at: Date.now() + 4500, mx: 4 });
+let mk = await tcall({ a: 'make', t: '$300 Test Finals', at: Date.now() + 4500, mx: 4, p: '$300', v: 300 });
 ok(mk.ok && /^[A-HJ-NP-Z2-9]{5}$/.test(mk.id || ''), 'scheduled one 4.5 s ahead', mk);
 ok((await signUp(mk.id)).ok, 'a second rider signs up');
 p = await waitPost(/scheduled a tournament/, mark);
 ok(p && p.content.includes(`${SITE}/?s=${mk.id}`), 'the schedule post carries the sign-up link', p && p.content);
+ok(p && p.content.includes('**$300 Test Finals**') && p.content.includes('Prize: **$300** (worth 300 credits)'), 'it keeps the $ in the name and shows the prize set when scheduling (2.42.1)', p && p.content);
+{ const v = (await tcall({ a: 'list' })).list.find((x) => x.id === mk.id); ok(v && v.p === '$300' && v.v === 300, 'the list carries the prize and its worth', v); }
 await sleep(2200); /* now inside the 2.5 s reminder window */
 await tick();
 p = await waitPost(/starts <t:/, mark);

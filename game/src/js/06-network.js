@@ -159,8 +159,9 @@ function tagPaint(sp, c, txt, human) {
       ti = tierOf(lv),
       ls = String(lv);
     g.font = '700 34px "Segoe UI",Arial,sans-serif';
-    const lw = g.measureText(ls).width,
-      cw = ti && ti[0] === 100 ? 34 : 0,
+    const champ = champIs(txt) /* 2.42: the reigning champion wears a gold crown */,
+      lw = g.measureText(ls).width,
+      cw = (ti && ti[0] === 100) || champ ? 34 : 0,
       tot = cw + lw + 11 + g.measureText(txt).width,
       sc = Math.min(1, (TGW - 14) / tot);
     let lf = ti ? ti[2] : '#9fe9f5';
@@ -187,7 +188,7 @@ function tagPaint(sp, c, txt, human) {
       g.lineTo(28, 10);
       g.closePath();
       g.stroke();
-      g.fillStyle = lf;
+      g.fillStyle = champ ? '#ffd23f' : lf;
       g.fill();
     }
     g.strokeText(ls, cw, 0);
@@ -249,7 +250,7 @@ function tagsUpdate() {
       c.g.add(sp);
     }
     const txt = human ? c.nm || 'Rider' : c.name || 'AI',
-      key = (human ? 'h' + (c.lv | 0) + ':' : 'a') + c.col + txt;
+      key = (human ? 'h' + (c.lv | 0) + (champIs(txt) ? 'C' : '') + ':' : 'a') + c.col + txt;
     if (sp.userData.key !== key) {
       sp.userData.key = key;
       tagPaint(sp, c, txt, human);

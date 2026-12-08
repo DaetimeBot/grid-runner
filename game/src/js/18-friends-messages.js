@@ -577,7 +577,7 @@ function frList() {
       l.append(mo);
       d.append(l);
       {
-        const br = bdRow(f, false);
+        const br = bdRow(Object.assign({}, f, { ch: champIs(f.nm) }), false);
         if (br) d.append(br);
       }
       if (f.un && f.lm) d.append(mkEl('div', 'dmp', '"' + f.lm + '"'));

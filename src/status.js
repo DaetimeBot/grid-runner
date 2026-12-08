@@ -134,14 +134,16 @@ export class Status extends DurableObject {
 
   /* may this tournament post go out? Each key (one tournament opening, one champion) is allowed once, and one address or the whole site can only
      make so many a hour, so a forged lobby cannot flood the channel. Returns true and remembers the key, or false. */
-  tgate(key, ip) {
+  /* free: a match post of a tournament that is already posted (2.42): only once per key, and it does not count toward the caps */
+  tgate(key, ip, free = false) {
     if (typeof key !== 'string' || !/^[\w:.-]{3,90}$/.test(key)) return false;
     const t = Date.now(), who = String(ip || '').slice(0, 64);
     const cap = (v, d) => { const n = parseInt(v, 10); return Number.isFinite(n) && n > 0 ? Math.min(n, 1000) : d; };
     this.sql.exec('DELETE FROM tfeed WHERE t < ?', t - TF_MS);
     if (this.sql.exec('SELECT 1 FROM tfeed WHERE k = ?', key).toArray().length) return false;
+    if (free) { this.sql.exec('INSERT INTO tfeed (k, ip, t) VALUES (?, ?, ?)', key, '-', t); return true; }
     if (this.sql.exec('SELECT COUNT(*) AS n FROM tfeed WHERE ip = ?', who).toArray()[0].n >= cap(this.env.TFEED_IP, TF_IP)) return false;
-    if (this.sql.exec('SELECT COUNT(*) AS n FROM tfeed').toArray()[0].n >= cap(this.env.TFEED_ALL, TF_ALL)) return false;
+    if (this.sql.exec("SELECT COUNT(*) AS n FROM tfeed WHERE ip <> '-'").toArray()[0].n >= cap(this.env.TFEED_ALL, TF_ALL)) return false;
     this.sql.exec('INSERT INTO tfeed (k, ip, t) VALUES (?, ?, ?)', key, who, t);
     return true;
   }

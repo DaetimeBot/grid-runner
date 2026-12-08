@@ -578,6 +578,20 @@ Test: `npx wrangler dev --port 8785 --var ACCT_OFF:1 --persist-to <new folder>`,
 Test: `SITE=http://localhost:8799 node test/leaderboard-columns.cjs` (on a `--var ACCT_OFF:1` dev server) checks the columns line up and every tab has the same height; `test/winners.cjs` covers the trophies and recent wins.
 
 
+## Tournaments that keep going, and the champion's crown (version 2.42)
+
+**The host drops out.** Every rider's game holds the last tournament state the host published (`TN`). If the host is missing for 6 seconds (`tnTakeMs`, `GR_TN_TAKE` in tests), the first rider of the roster still in the room, by sort order, takes over from that copy (`tnTakeover`): every screen picks the same rider. The host generation (`tn[4]`) goes up, and `lobHost()` follows the highest generation, so if the old host's connection comes back its game sees the newer host and steps down to a normal rider (`tnYield`). The rider who set up the tournament (`th`, the first host) is still the one who owes the prize in Winnings. If nobody can take over within 20 more seconds, the tournament ends as before. Kill counts carry on from each rider's own report; the tie order (who got there first) restarts at the takeover. Test: `node test/tournament-host.cjs` (no server).
+
+**Riders who leave.** On the host's screen, a rider in the match who has been missing from the room for 30 seconds (`tnGoneMs`, `GR_TN_GONE` in tests) is marked as left (`TS.gl`, published as `tl`). At the end of that match they rank below everyone, so they go out whatever their score, and the results say "left". If only one rider (or none) is still there, the tournament ends at once and that rider wins by walkover. Test: `node test/tournament-leave.cjs` (no server).
+
+**Discord.** After match 1 and match 2 the bot posts the top scores, who went through and who is out (`tourMatch` in `src/worker.js`), and a takeover is posted once ("The host dropped, so Bob is running Alice's tournament now"). These only follow a tournament whose first post went out, at most once per match (and at most 3 takeovers), and they do not count toward the per-address cap (`tgate(key, ip, free)` in `src/status.js`). Updates from a replaced host are ignored. Covered in `test/discord.mjs`.
+
+**The champion's crown.** The reigning champion is the rider of the newest real tournament win (a gift is not a win), taken from the winners list the game already loads (`champUp`/`champIs` in `game/src/js/09-leaderboards.js`). They get a gold crown on their name tag in the arena (in the level-100 crown spot; a level-100 crown is rainbow, the champion's is solid gold), a crown beside their name on the Global leaderboard and a **Reigning champion** badge on their profile and in friends lists. The crown moves to each new winner: the game checks the list every 2 minutes and shortly after a final. Matched by rider name (one account per name). Covered in `test/winners.cjs`.
+
+## Prizes when scheduling (version 2.42.1)
+
+The schedule form (`tsSection` in `game/src/js/22-scheduled.js`) has **Prize** (up to 40 characters) and **Prize is worth ... credits** (0 to 1000, like the lobby). They are kept with the scheduled tournament (`p`, `v` in `src/tsched.js`), shown in the Upcoming list and in the Discord schedule and reminder posts, and when the host opens the lobby (`tsOpen`) it starts with them filled in; the host can still change them there. `cleanPrize` (`src/board.js`) now keeps currency signs ($ € £ ¥ % #), so names and prizes like "$300" survive. Covered in `test/progress-sync.mjs`.
+
 ## Testing
 
 Run the site on your computer:

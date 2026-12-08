@@ -337,6 +337,13 @@ function gRowEl(r, i) {
   a.append(mkEl('span', 'gk', i + 1 + '. '));
   a.append(pfIcon(r.pf) || mkEl('span', 'pf pfx')); /* an empty slot keeps the names lined up */
   a.append(mkEl('span', 'gnm', clean(r.nm) || names.get(r.id) || 'Rider'));
+  if (champIs(r.nm)) {
+    const k = mkEl('span', 'gch');
+    k.append(bdSvg(BDI.crown));
+    k.title = 'Reigning champion: won the latest tournament';
+    k.setAttribute('aria-label', 'Reigning champion');
+    a.append(k);
+  }
   if (r.tw > 0) a.append(gBadge(r));
   if (r.p) d.title = 'Last prize: ' + r.p;
   d.append(a, b);
@@ -481,7 +488,26 @@ document.querySelectorAll('#glb .tabs button').forEach(
     })
 );
 
+/* 2.42: the reigning champion is whoever won the newest real tournament (a gift is not a win). The crown moves to each new winner: it shows on
+   their name tag in the arena, beside their name on the leaderboard and as a badge on their profile. Matched by rider name (one account per name). */
+let CHAMP = '';
+const champIs = nm => !!CHAMP && !!nm && String(clean(nm)).toLowerCase() === CHAMP;
+function champUp() {
+  let n = '';
+  try {
+    const w = window.GR_LB && GR_LB.wins ? GR_LB.wins().find(x => x && !x.g && x.nm) : null;
+    n = w ? String(clean(w.nm)).toLowerCase() : '';
+  } catch (e) {}
+  if (n === CHAMP) return;
+  CHAMP = n;
+  try {
+    progUI();
+  } catch (e) {}
+}
+const champSoon = () => [8000, 25000, 60000].forEach(ms => setTimeout(() => window.GR_LB && GR_LB.refresh(), ms)); /* after a final */
+if (LIVE) setInterval(() => window.GR_LB && GR_LB.refresh(), 120000);
 addEventListener('gr-wins', () => {
+  champUp();
   gGifts();
   try {
     progUI();

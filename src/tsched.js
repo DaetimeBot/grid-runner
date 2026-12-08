@@ -54,7 +54,7 @@ async function remindDue(env, st, L, t, site) {
     if (x.op) continue;
     if (!x.rm && x.at > t && x.at - t < win) {
       x.rm = 1;
-      posts.push(`⏰ **${esc(x.t)}** starts <t:${unix(x.at)}:R> with **${x.su.length}** signed up${x.mx ? ` (${x.mx} max)` : ''}. Sign up:${link(site, 's', x.id) || ' from the main menu'}`);
+      posts.push(`⏰ **${esc(x.t)}** starts <t:${unix(x.at)}:R> with **${x.su.length}** signed up${x.mx ? ` (${x.mx} max)` : ''}.${prizeTxt(x)} Sign up:${link(site, 's', x.id) || ' from the main menu'}`);
     }
     if (!x.sn && t >= x.at && t - x.at < 20 * 60000) {
       x.sn = 1; x.rm = 1;
@@ -79,9 +79,10 @@ export async function tschedTick(env) {
   } catch (e) { console.log('tsched tick failed', String(e && e.message || e).slice(0, 200)); }
 }
 
+const prizeTxt = (x) => (x.p ? ` Prize: **${esc(x.p)}**${x.v > 0 ? ` (worth ${x.v} credits)` : ''}.` : '');
 function view(x, me, t) {
   return {
-    id: x.id, t: x.t, at: x.at, hn: x.hn, mx: x.mx, n: x.su.length, op: x.op || 0,
+    id: x.id, t: x.t, at: x.at, hn: x.hn, mx: x.mx, n: x.su.length, op: x.op || 0, p: x.p || '', v: x.v | 0,
     host: x.h === me, in: !!me && x.su.some((s) => s[0] === me),
     take: !x.op && t > x.at + TAKE_MS && !!me && x.su.some((s) => s[0] === me) && x.h !== me,
     who: x.su.slice(0, 8).map((s) => s[1]),
@@ -127,10 +128,12 @@ export async function tschedRoute(request, env, originOk, url, ctx) {
       const title = cleanPrize(d.t) || `${nm}'s tournament`;
       /* most riders: 0 = no limit (the default since 2.38), else 2 to TS_CAP */
       const mx = (Number(d.mx) | 0) > 0 ? Math.max(2, Math.min(TS_CAP, Number(d.mx) | 0)) : 0;
-      const x = { id: code(L), t: title, at, h: me, hn: nm, mx, su: [[me, nm]], op: 0, c: t, rm: at - t < envMs(env.TS_REMIND_MS, REMIND) ? 1 : 0 };
+      /* 2.42.1: the prize and what it is worth in credits (0 to 1000, like the lobby), set when scheduling; the lobby starts with them */
+      const pz = cleanPrize(d.p), pv = pz ? Math.max(0, Math.min(1000, Math.floor(Number(d.v) || 0))) : 0;
+      const x = { id: code(L), t: title, at, h: me, hn: nm, mx, su: [[me, nm]], op: 0, c: t, rm: at - t < envMs(env.TS_REMIND_MS, REMIND) ? 1 : 0, p: pz, v: pv };
       L.push(x); await save();
       if (on(env, 'DISCORD_TOURNAMENTS')) {
-        const p = post(env, `📅 **${esc(nm)}** scheduled a tournament: **${esc(title)}**, <t:${unix(at)}:F> (<t:${unix(at)}:R>), ${mx ? `up to ${mx} riders` : 'open to everyone'}. Sign up:${link(site, 's', x.id) || ' from the main menu'}`, { site });
+        const p = post(env, `📅 **${esc(nm)}** scheduled a tournament: **${esc(title)}**, <t:${unix(at)}:F> (<t:${unix(at)}:R>), ${mx ? `up to ${mx} riders` : 'open to everyone'}.${prizeTxt(x)} Sign up:${link(site, 's', x.id) || ' from the main menu'}`, { site });
         if (ctx) ctx.waitUntil(p); else await p;
       }
       return json({ ok: 1, id: x.id });

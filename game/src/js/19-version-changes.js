@@ -30,6 +30,24 @@ function verText() {
 }
 const CHANGES = [
   [
+    '2.42.1',
+    'Prizes when you schedule',
+    [
+      'When you schedule a tournament you can now set the prize and what it is worth in credits. It shows in the list and on Discord, and the lobby starts with it filled in.',
+      'Prize and tournament names can use currency signs, like $300.'
+    ]
+  ],
+  [
+    '2.42.0',
+    'Tournaments that keep going',
+    [
+      'If the host drops out in the middle of a tournament, another rider takes over and it carries on. The rider who set the prize still owes it.',
+      'A rider who leaves a match for more than 30 seconds loses their spot and goes out at the end of that match. If only one rider is left, they win.',
+      'The Discord channel now hears how a tournament is going: who went through and who is out after each match.',
+      'The reigning champion wears a gold crown on their name tag, on the leaderboard and on their profile. The crown moves to each new tournament winner.'
+    ]
+  ],
+  [
     '2.41.2',
     'Bigger tournaments',
     [

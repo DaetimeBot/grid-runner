@@ -90,11 +90,12 @@ const tnNm = (t, u) => {
   return z ? z[2] : 'a rider';
 };
 /* the host who typed the prize: me when I run the tournament, otherwise the lobby host */
+let tnLastHost = null;
 function tnHost() {
   if (TS) return { uid: myUid(), nm: clean(myName) || 'the host' };
   const m = lob.members.find(p => p.peer === lobHost());
   if (!m) return null;
-  return { uid: m.by || m.peer || '', nm: clean(m.presence && m.presence.nm) || names.get(m.by) || '' || 'the host' };
+  return (tnLastHost = { uid: m.by || m.peer || '', nm: clean(m.presence && m.presence.nm) || names.get(m.by) || '' || 'the host' });
 }
 const tnWid = t => (lob.code || '') + ':' + t.seq + ':' + t.w;
 function tnRep(t) {
@@ -105,7 +106,9 @@ function tnRep(t) {
 function tnWin(t) {
   if (!t.p || !t.w) return;
   const me = myUid(),
-    h = tnHost();
+    h = t.oh
+      ? { uid: t.oh[0], nm: t.oh[1] }
+      : tnHost(); /* 2.42: the rider who set the prize owes it, even if someone else finished hosting */
   if (!h || !h.uid || h.uid === t.w) return;
   const id = tnWid(t);
   if (t.w === me) {
@@ -129,7 +132,10 @@ function tnRead() {
       p: TS.p,
       v: TS.v | 0,
       q: TS.q | 0,
-      j: TS.j || []
+      j: TS.j || [],
+      l: TS.gl || [],
+      ep: TS.ep | 0,
+      oh: TS.oh || [myUid(), clean(myName) || 'the host']
     };
   const o = lob.r ? lob.members.find(p => p.peer === lobHost()) : null,
     pr = o && o.presence;
@@ -156,7 +162,10 @@ function tnRead() {
     p: tnTxt(pr.tp),
     v: Math.max(0, Math.min(1000, pr.tv | 0)),
     q: Math.max(0, Math.min(12e6, pr.tq | 0)),
-    j
+    j,
+    l: ids(pr.tl),
+    ep: a[4] | 0,
+    oh: Array.isArray(pr.th) && typeof pr.th[0] === 'string' && pr.th[0] ? [pr.th[0], clean(pr.th[1]) || 'the host'] : null
   };
 }
 function tnPush() {
@@ -167,7 +176,8 @@ function tnPush() {
   for (const x of TS.j || []) tj.push(x[0], x[1]);
   lob.r
     .presence({
-      tn: [TS.st, TS.m, TS.seq, TS.k3],
+      tn: [TS.st, TS.m, TS.seq, TS.k3, TS.ep | 0],
+      th: TS.oh || [myUid(), clean(myName) || 'the host'],
       tr: TS.r,
       te: TS.e,
       tz: z,
@@ -176,6 +186,7 @@ function tnPush() {
       tv: TS.v | 0,
       tq: TS.q | 0,
       tj,
+      tl: TS.gl || [],
       ta: TS.ta | 0,
       cfg: [0, 1]
     })
@@ -201,6 +212,8 @@ function tnNew() {
     kills: {},
     reach: {},
     names: {},
+    gl: [] /* 2.42: riders who left during this match (gone longer than tnGoneMs); published as tl */,
+    gt: {} /* when each missing rider was first missed (performance.now), host only */,
     grace: 0
   };
   TN = tnRead();
@@ -242,6 +255,8 @@ function tnStart() {
   TS.grace = 0;
   TS.kills = {};
   TS.reach = {};
+  TS.gl = [];
+  TS.gt = {};
   TN = tnRead();
   tnPush();
   startMatch(TCDV);
@@ -262,6 +277,8 @@ function tnNext() {
   TS.grace = now + 4;
   TS.kills = {};
   TS.reach = {};
+  TS.gl = [];
+  TS.gt = {};
   tnPush();
   tourSync();
 }
@@ -297,14 +314,54 @@ function tnTable() {
   }
   return out;
 }
+/* 2.42: riders who left. A rider in this match who has been missing from the room for tnGoneMs is marked as left (TS.gl): at the end of the
+   match they rank below everyone, so they are the ones who go out. If one rider or none is still there, the tournament ends: a walkover.
+   Returns true when it ended the tournament. Host only, every frame of a match. */
+const tnGoneMs = () => +window.GR_TN_GONE || 30000;
+function tnGone() {
+  const t = performance.now(),
+    me = myUid(),
+    here = new Set(lob.members.map(p => p.by || p.peer));
+  let ch = false;
+  for (const u of TS.r) {
+    if (TS.e.includes(u) || TS.gl.includes(u) || u === me) continue;
+    if (here.has(u)) delete TS.gt[u];
+    else if (!TS.gt[u]) TS.gt[u] = t;
+    else if (t - TS.gt[u] > tnGoneMs()) {
+      TS.gl.push(u);
+      ch = true;
+    }
+  }
+  if (!ch) return false;
+  const still = TS.r.filter(u => !TS.e.includes(u) && !TS.gl.includes(u));
+  if (still.length <= 1) {
+    const T = tnTable();
+    T.sort((a, b) => (still.includes(b.u) ? 1 : 0) - (still.includes(a.u) ? 1 : 0) || b.k - a.k);
+    TS.z = T.map(x => [x.u, x.k, x.n]);
+    TS.w = T.length ? T[0].u : '';
+    TS.st = 3;
+    TS.seq = (TS.seq + 1) % 1000;
+    tnPush();
+    tourSync();
+    return true;
+  }
+  tnPush();
+  return false;
+}
 function tnFinish(T) {
+  const gl = TS.gl || [],
+    lf = u => (gl.includes(u) ? 1 : 0);
   T.sort(
-    (a, b) => b.k - a.k || (TS.reach[a.u] || 0) - (TS.reach[b.u] || 0) || (a.u < b.u ? -1 : 1)
-  ); /* more kills first; on a tie, whoever got there first */
+    (a, b) => lf(a.u) - lf(b.u) || b.k - a.k || (TS.reach[a.u] || 0) - (TS.reach[b.u] || 0) || (a.u < b.u ? -1 : 1)
+  ); /* riders who left last (2.42), then more kills first; on a tie, whoever got there first */
   TS.z = T.map(x => [x.u, x.k, x.n]);
   const inf = tnInfo(TS.r.length, TS.m, TS.k3);
   if (!inf.fin) {
-    for (const x of T.slice(T.length - tnOut(inf.b, T.length))) TS.e.push(x.u);
+    const out = Math.max(
+      tnOut(inf.b, T.length),
+      T.filter(x => lf(x.u)).length
+    ); /* everyone who left goes out, even past the usual number */
+    for (const x of T.slice(T.length - out)) TS.e.push(x.u);
     TS.st = 2;
   } else {
     TS.w = T[0].u;
@@ -320,7 +377,9 @@ function tnStep() {
     tnHb = performance.now();
     tnPush();
   }
-  if (TS.st !== 1 || now < TS.grace) return;
+  if (TS.st !== 1) return;
+  if (tnGone()) return;
+  if (now < TS.grace) return;
   const T = tnTable();
   for (const x of T)
     if (TS.kills[x.u] !== x.k) {
@@ -362,9 +421,15 @@ function tourSync() {
     if (had && had.st >= 1 && run && lob.started) {
       if (had.st === 3) return;
       if (!tnMiss) tnMiss = performance.now();
-      else if (performance.now() - tnMiss > 6000) {
-        tnMiss = 0;
-        tnAbort('The host left, so the tournament is over.');
+      else {
+        const gone = performance.now() - tnMiss;
+        if (gone > tnTakeMs() && tnHeir(had) === myUid()) {
+          tnMiss = 0;
+          tnTakeover(had);
+        } else if (gone > tnTakeMs() + 20000) {
+          tnMiss = 0;
+          tnAbort('The host left, so the tournament is over.');
+        }
       }
     } else {
       tnMiss = 0;
@@ -373,6 +438,7 @@ function tourSync() {
     return;
   }
   tnMiss = 0;
+  if (TS && tnYield()) return tourSync();
   TN = t;
   if (t.st >= 1) crSeen(t);
   if (!run || !lob.started) return;
@@ -381,6 +447,63 @@ function tourSync() {
     if (t.st === 1) tnMatchStart(t);
     else if (t.st === 2 || t.st === 3) tnEnd(t);
   } else if (tnHold && t.st >= 2) tnPanel(false);
+}
+/* 2.42: the host left in the middle of a tournament. Every screen holds the last state the host published (TN), so after tnTakeMs one rider takes
+   over from it: the first rider of the roster still in the room (every screen picks the same one). The generation (tn[4]) goes up, so if the
+   old host comes back it sees a newer host and steps down (tnYield). The rider who set the prize is still the one who owes it (oh). */
+const tnTakeMs = () => +window.GR_TN_TAKE || 6000;
+function tnHeir(had) {
+  const here = new Set(lob.members.map(p => p.by || p.peer));
+  return had.r.filter(u => here.has(u) && !(had.l || []).includes(u)).sort()[0] || '';
+}
+function tnTakeover(had) {
+  const names = {};
+  for (const x of had.z) names[x[0]] = x[2];
+  TS = {
+    st: had.st,
+    ta: 1,
+    m: had.m,
+    seq: had.seq,
+    k3: had.k3,
+    r: had.r.slice(),
+    e: had.e.slice(),
+    z: had.z.map(x => x.slice()),
+    w: had.w,
+    p: had.p,
+    v: had.v | 0,
+    q: had.q | 0,
+    j: (had.j || []).map(x => x.slice()),
+    bench: new Set(),
+    kills: {},
+    reach: {},
+    names,
+    gl: (had.l || []).slice(),
+    gt: {},
+    grace: 0,
+    ep: (had.ep | 0) + 1,
+    oh: had.oh || (tnLastHost ? [tnLastHost.uid, tnLastHost.nm] : null)
+  };
+  if (lob.r) lob.r.presence({ hs: 1 }).catch(() => {});
+  tnPush();
+  TN = tnRead();
+  say('The host left. You are running the tournament now.');
+  if (TN.st === 2) tnPanel(true);
+}
+/* a host that sees a newer host (a higher generation, or the same one and a lower peer id) steps down and rides on as a normal rider */
+function tnYield() {
+  if (!TS || !lob.r || TS.st < 1) return false;
+  const mine = (lob.members.find(p => p.isMe) || {}).peer || myPeer;
+  for (const p of lob.members) {
+    if (p.peer === mine || !p.presence || !p.presence.hs) continue;
+    const e = lobEp(p);
+    if (e > (TS.ep | 0) || (e === (TS.ep | 0) && p.peer < mine)) {
+      TS = null;
+      lob.r.presence({ hs: 0 }).catch(() => {});
+      say('Another rider is running the tournament now.');
+      return true;
+    }
+  }
+  return false;
 }
 function tnAbort(msg) {
   crRefund();
@@ -478,6 +601,7 @@ function tnEnd(t) {
     tnWin(t);
     crFinal(t);
     tnRep(t);
+    champSoon(); /* the crown moves to this winner once the site has the win */
   }
   if (fin) {
     const f = $('flash');
@@ -530,7 +654,7 @@ function tnPanel(force) {
   }
   E.append(mkEl('p', '', fin ? 'Final match standings' : 'Standings'));
   const rs = t.z.map(x => ({
-      n: x[2] + (x[0] === me ? ' (you)' : '') + (t.e.includes(x[0]) ? ' - out' : ''),
+      n: x[2] + (x[0] === me ? ' (you)' : '') + ((t.l || []).includes(x[0]) ? ' - left' : t.e.includes(x[0]) ? ' - out' : ''),
       k: x[1],
       me: x[0] === me ? 1 : 0,
       s: 0

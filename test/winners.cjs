@@ -68,6 +68,9 @@ ok(!(await p.evaluate(()=>!!document.querySelector('#plv .bdc.tw'))),'a rider wi
  ok(ov.sw<=ov.cw+1&&ov.bw<=ov.vw+1,'nothing runs off the side on a phone',ov);
  await p.setViewportSize({width:1100,height:760});
 
+ console.log('== the reigning champion (2.42)');
+ ok(await p.evaluate(()=>champIs('Cleo')&&!champIs('Browny')&&!champIs('Est x 99')),'the crown goes to Cleo, who has the newest real win (a gift like the one for Est x 99 does not count)');
+ ok(await p.evaluate(()=>{const r=[...document.querySelectorAll('#glr .row.gr')].find(x=>/Cleo/.test(x.textContent));return !!(r&&r.querySelector('.gch'))&&document.querySelectorAll('#glr .gch').length===1}),'the leaderboard shows one crown, next to Cleo');
  console.log('== a win from a finished tournament');
  const rp=await p.evaluate(()=>{lob.code='TST123';window.myUid=()=>'uWin';const t={st:3,seq:4,w:'uWin',p:'Trophy Pie',q:25,r:['uWin','uB','uC']};
   const q0=JSON.parse(localStorage.getItem('gr-wq')||'[]').length;tnRep(t);tnRep(t);const q1=JSON.parse(localStorage.getItem('gr-wq')||'[]').length;
@@ -78,9 +81,13 @@ ok(!(await p.evaluate(()=>!!document.querySelector('#plv .bdc.tw'))),'a rider wi
  ok(sv&&sv.id===BID&&sv.nm==='Browny'&&sv.q===25&&sv.n===3,'the site has it under the rider\'s name, with the pool and the riders',sv);
  await p.evaluate(()=>{GR_LB.refresh()});
  ok(await until(p,()=>/Trophy Pie/.test($('glr').innerText),null,12000),'the open Winners tab picks it up');
+ ok(await until(p,()=>champIs('Browny')&&!champIs('Cleo'),null,15000),'Browny wins a tournament: the crown moves from Cleo to Browny');
+ ok(await p.evaluate(()=>{document.querySelector('#glb .tabs [data-t=kills]').click();const c=[...document.querySelectorAll('#glr .gch')];return c.length===1&&/Browny/.test(c[0].closest('.row').textContent)}),'the leaderboard crown moves with it');
+ ok(await p.evaluate(()=>{const c=document.createElement('canvas').getContext('2d');const fake={col:0x19e6ff,lv:5};const sp={userData:{cv:document.createElement('canvas'),tx:{}}};sp.userData.cv.width=TGW;sp.userData.cv.height=TGH;tagPaint(sp,fake,'Browny',true);const d=sp.userData.cv.getContext('2d').getImageData(0,0,TGW,40).data;let gold=0;for(let i=0;i<d.length;i+=4)if(d[i]>240&&d[i+1]>190&&d[i+1]<225&&d[i+2]<90)gold++;return gold>40}),'the name tag of Browny in the arena has the gold crown');
  const bt=await p.evaluate(()=>{document.querySelector('#glb .tabs [data-t=kills]').click();return new Promise(r=>setTimeout(()=>r([...document.querySelectorAll('#glr .wbd')].map(b=>b.getAttribute('aria-label'))),400))});
  ok(bt.includes('1 tournament win')&&!bt.some(t=>/Trophy Pie|1G Cart/.test(t)),'and the rider now has a badge for their 1 win, with no prize text',bt);
 await p.evaluate(()=>{showG(false)});await sleep(200); ok(await until(p,()=>{const b=document.querySelector('#plv .bdc.tw');return b&&b.innerText.trim()==='1 tournament win'&&!!b.querySelector('svg')},null,8000),'their own profile card in the menu shows the trophy badge with 1 tournament win (2.34)',await p.evaluate(()=>$('plv').innerText));
+ ok(await until(p,()=>{const b=document.querySelector('#plv .bdc.ch');return !!b&&/champion/i.test(b.innerText)},null,8000),'and, as the reigning champion, the Champion badge (2.42)',await p.evaluate(()=>$('plv').innerText));
 
  console.log('== a report waits for the site');
  const sw=await p.evaluate(()=>{window.myUid=()=>'uWin';const o=[];lob.code='TST124';const keep=localStorage.getItem('gr-wq');GR_LB.win({i:'TST124:1:uWin',p:'Later',q:0,n:2});o.push(JSON.parse(localStorage.getItem('gr-wq')).length);

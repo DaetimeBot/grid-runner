@@ -256,9 +256,12 @@ function cleanPresence(d) {
   if ('dc' in d) o.dc = Array.isArray(d.dc) && d.dc.length === 5 ? [int(d.dc[0], 0, 999), num(d.dc[1], -1500, 1500), num(d.dc[2], -1500, 1500), num(d.dc[3], -10, 10), num(d.dc[4], 0, 200)] : 0;
   /* tournament, published by the private match's host: tn = [stage, match, counter, kills to win the last match], tr = the riders in it, te = the riders who are out,
      tz = the last match's results as [rider, kills, name] triples, tw = the champion, tp = the prize text */
-  if ('tn' in d) o.tn = Array.isArray(d.tn) && d.tn.length === 4 ? [int(d.tn[0], 0, 3), int(d.tn[1], 0, 3), int(d.tn[2], 0, 999), int(d.tn[3], 1, 30)] : 0;
+  /* tn[4] (2.42) is the host generation: it goes up each time a rider takes over a tournament whose host left */
+  if ('tn' in d) o.tn = Array.isArray(d.tn) && (d.tn.length === 4 || d.tn.length === 5) ? [int(d.tn[0], 0, 3), int(d.tn[1], 0, 3), int(d.tn[2], 0, 999), int(d.tn[3], 1, 30), ...(d.tn.length === 5 ? [int(d.tn[4], 0, 99)] : [])] : 0;
+  if ('th' in d) o.th = Array.isArray(d.th) && d.th.length === 2 ? [uid(d.th[0]), cleanName(d.th[1])] : 0; /* who set the prize (the first host) */
   if ('tr' in d) o.tr = uids(d.tr);
   if ('te' in d) o.te = uids(d.te);
+  if ('tl' in d) o.tl = uids(d.tl);          /* 2.42: riders who left during the match (they go out at its end) */
   if ('tz' in d) {
     const a = d.tz;
     o.tz = Array.isArray(a) && a.length <= TN_MAX * 3 && a.length % 3 === 0 ? a.map((v, i) => (i % 3 === 0 ? uid(v) : i % 3 === 1 ? int(v, 0, 99) : cleanName(v))) : [];
@@ -384,7 +387,7 @@ export class Arena extends DurableObject {
     const t = now();
     if (!force && t - s.attT < 1000) return;
     s.attT = t;
-    const { me, ai, mc, ac, tn, tr, te, tz, tw, tp, tq, tv, tj, ta, ...keep } = s.pres; /* the tournament keys are large, and the host sends them again every few seconds */
+    const { me, ai, mc, ac, tn, tr, te, tl, tz, tw, tp, tq, tv, tj, ta, th, ...keep } = s.pres; /* the tournament keys are large, and the host sends them again every few seconds */
     try { ws.serializeAttachment({ id: s.id, ip: s.ip, by: s.by, tok: s.tok, room: s.room, pres: keep, hello: s.hello }); } catch (e) {}
   }
   sockets() {
@@ -646,7 +649,15 @@ export class Arena extends DurableObject {
     const st = tn[0], code = s.room.slice(3).toUpperCase();
     let T = this.tour;
     if (!T || (st === 0 && T.won)) T = this.tour = { gen: T ? T.gen + 1 : 0, open: false, won: '' };
-    T.host = s.id; T.ip = s.ip; T.nm = d.nm || '';
+    /* 2.42: a rider can take over a tournament whose host left (the generation tn[4] goes up). Updates from an older host are ignored,
+       and a takeover is posted once. The name kept is the first host's (th), who set the prize. */
+    const ep = tn[4] | 0;
+    if (st >= 1 && ep < (T.ep | 0)) return;
+    if (st >= 1 && st < 3 && ep > (T.ep | 0) && T.gok && (T.hp = (T.hp | 0) + 1) <= 3) {
+      this.ctx.waitUntil(this.tourPost(`${s.room}:h:${T.gen}:${ep}`, T, `🔁 The host dropped, so **${esc(d.nm || 'a rider')}** is running ${T.nm ? `**${esc(T.nm)}**'s` : 'the'} tournament now. It goes on.`, true));
+    }
+    if (ep > (T.ep | 0)) T.ep = ep;
+    T.host = s.id; T.ip = s.ip; T.nm = (Array.isArray(d.th) && d.th[1]) || d.nm || '';
     if (d.tp !== undefined) T.p = d.tp;
     if (d.tv !== undefined) T.v = d.tv;
     if (d.tq !== undefined) T.q = d.tq;
@@ -666,9 +677,27 @@ export class Arena extends DurableObject {
       const msg = `🏆 **${esc(nm || 'A rider')}** won the tournament out of **${r.length} riders**! Prize: ${this.prize(T)}${T.q > 0 ? ` · Prize pool: ${T.q} credits` : ''}` +
         (T.nm && T.nm !== nm ? `\n-# Hosted by **${esc(T.nm)}**` : '');
       this.ctx.waitUntil(this.tourPost(`${s.room}:w:${tn[2]}:${w}`, T, msg));
-    } else if (!T.open) { /* the host pressed Start without announcing the lobby first */
-      this.tourOpen(code, T, true);
+    } else {
+      if (!T.open) this.tourOpen(code, T, true); /* the host pressed Start without announcing the lobby first */
+      if (st === 2) this.tourMatch(s.room, T, d, tn);
     }
+  }
+  /* 2.42: after match 1 and match 2, who went through and who is out. Only for a tournament whose first post went out (T.gok), at most once per
+     match, and these do not count toward the per-address cap (a whole tournament is then the opening post, two match posts and the champion) */
+  tourMatch(room, T, d, tn) {
+    const m = tn[1];
+    T.mt = T.mt || {};
+    if (!T.gok || !(m === 1 || m === 2) || T.mt[m]) return;
+    const tz = Array.isArray(d.tz) ? d.tz : [], te = new Set(Array.isArray(d.te) ? d.te : []), res = [];
+    for (let i = 0; i + 2 < tz.length; i += 3) res.push({ u: tz[i], k: tz[i + 1] | 0, n: tz[i + 2] || 'Rider' });
+    const through = res.filter((x) => !te.has(x.u)), out = res.filter((x) => te.has(x.u));
+    if (!through.length || !out.length) return; /* the results and who is out arrive together; wait until both are there */
+    T.mt[m] = 1;
+    const n = Array.isArray(T.r) ? T.r.length : 0, M = n <= 2 ? 1 : n === 3 ? 2 : 3;
+    const top = res.slice(0, 5).map((x) => `**${esc(x.n)}** ${x.k}`).join(' · ') + (res.length > 5 ? ` · and ${res.length - 5} more` : '');
+    const msg = `🏁 Match ${m} of ${M} done${T.nm ? ` in **${esc(T.nm)}**'s tournament` : ''}: ${top}\n✅ Through: ${names(through.map((x) => x.n), 8)}\n❌ Out: ${names(out.map((x) => x.n), 8)}` +
+      (m + 1 === M ? '\nNext: the final.' : '');
+    this.ctx.waitUntil(this.tourPost(`${room}:m:${T.gen}:${m}`, T, msg, true));
   }
   prize(T) { return T.p ? `**${esc(T.p)}**${T.v > 0 ? ` (worth ${T.v} credits)` : ''}` : 'bragging rights'; }
   tourOpen(code, T, started) {
@@ -680,15 +709,16 @@ export class Arena extends DurableObject {
     const msg = started
       ? `🏆 **${esc(T.nm || 'A rider')}**'s tournament is underway${n >= 2 ? ` with **${n} riders**` : ''}. Prize: ${this.prize(T)}`
       : `🏆 **${esc(T.nm || 'A rider')}** opened a tournament. Prize: ${this.prize(T)}\nJoin with code **${code}**${this.site ? ` or ${this.site}/?m=${code}` : ''}`;
-    this.ctx.waitUntil(this.tourPost(`lb-${code.toLowerCase()}:o:${T.gen}`, T, msg));
+    this.ctx.waitUntil(this.tourPost(`lb-${code.toLowerCase()}:o:${T.gen}`, T, msg).then((went) => { if (went) T.gok = true; }));
   }
-  async tourPost(key, T, msg) {
+  async tourPost(key, T, msg, free = false) {
     try {
       if (this.env.STATUS) {
         const stub = this.env.STATUS.get(this.env.STATUS.idFromName('global'));
-        if (!(await stub.tgate(key, T.ip || ''))) return;
+        if (!(await stub.tgate(key, T.ip || '', free))) return false;
       }
       await post(this.env, msg, this.site ? { site: this.site } : {});
+      return true;
     } catch (e) { console.log('discord: tournament post failed', String(e && e.message || e).slice(0, 200)); }
   }
 

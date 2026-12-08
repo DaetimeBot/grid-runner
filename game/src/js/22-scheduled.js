@@ -1,5 +1,5 @@
 /* ===== scheduled tournaments (2.26): plan a tournament for later, sign up for as many as you like, get pulled in when one starts. Server: src/tsched.js ===== */
-var TSC = { L: [], off: 0, busy: false, t: 0, f: { t: '', w: 10, dt: '', mx: 0 }, msg: '', done: {}, told: {} };
+var TSC = { L: [], off: 0, busy: false, t: 0, f: { t: '', w: 10, dt: '', mx: 0, p: '', v: '' }, msg: '', done: {}, told: {} };
 async function tsCall(o) {
   const q = LIVE && PRO.p[PRO.cur];
   try {
@@ -93,6 +93,11 @@ async function tsDo(o, ok) {
 async function tsOpen(x) {
   const j = await tsDo({ a: 'open', id: x.id });
   if (!j) return;
+  if (x.p) {
+    /* the lobby (tnNew) starts with the prize set when it was scheduled */
+    sv('gr-tprize', tnTxt(x.p));
+    sv('gr-tval', String(Math.max(0, Math.min(1000, x.v | 0))));
+  }
   TSC.done[x.id] = 1;
   lobTour = true;
   $('lobby').style.display = 'block';
@@ -115,10 +120,13 @@ function tsMake() {
       return;
     }
   } else at = tsNow() + f.w * 60000;
-  tsDo({ a: 'make', t: f.t, at, mx: f.mx }, 'Tournament scheduled').then(j => {
+  const v = Math.max(0, Math.min(1000, Math.floor(+f.v || 0)));
+  tsDo({ a: 'make', t: f.t, at, mx: f.mx, p: f.p, v }, 'Tournament scheduled').then(j => {
     if (j) {
       f.t = '';
       f.dt = '';
+      f.p = '';
+      f.v = '';
       renderLobby();
     }
   });
@@ -203,6 +211,40 @@ function tsSection(L) {
       }
     )
   );
+  /* 2.42.1: the prize and what it is worth, set when scheduling (the lobby starts with them filled in) */
+  const pi = mkEl('input'),
+    vi = mkEl('input');
+  pi.placeholder = 'Prize (optional), like $300';
+  pi.maxLength = 40;
+  pi.value = f.p;
+  pi.setAttribute('aria-label', 'Prize for the scheduled tournament');
+  pi.oninput = () => {
+    f.p = pi.value;
+  };
+  vi.type = 'number';
+  vi.min = '0';
+  vi.max = '1000';
+  vi.step = '1';
+  vi.placeholder = '0';
+  vi.value = f.v;
+  vi.setAttribute('aria-label', 'What the scheduled prize is worth in credits');
+  vi.oninput = () => {
+    f.v = vi.value;
+  };
+  for (const e of [pi, vi]) {
+    e.addEventListener('keydown', x => x.stopPropagation());
+    e.addEventListener('keyup', x => x.stopPropagation());
+  }
+  const rp = mkEl('div', 'lrow'),
+    rv = mkEl('div', 'pool');
+  rp.append(pi);
+  rv.append(mkEl('span', '', 'Prize is worth'), vi, mkEl('span', '', 'credits'));
+  L.append(
+    mkEl('p', '', 'Prize'),
+    rp,
+    rv,
+    mkEl('p', 'nx', 'The winner gets the prize in their Winnings, and can cash it in for this many credits (0 to 1000).')
+  );
   const r3 = mkEl('div', 'lrow');
   r3.append(btn('Schedule it', tsMake, 'lbtn go'));
   L.append(r3);
@@ -218,6 +260,7 @@ function tsSection(L) {
     h.append(mkEl('b', '', x.t), mkEl('span', 'tscd', x.op ? 'Live now' : tsLeft(x.at - now)));
     h.lastChild.dataset.at = x.op ? 0 : x.at;
     d.append(h);
+    if (x.p) d.append(mkEl('div', 'tspz', 'Prize: ' + x.p + (x.v > 0 ? ' (worth ' + x.v + ' credits)' : '')));
     d.append(
       mkEl(
         'small',

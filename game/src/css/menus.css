@@ -1298,6 +1298,27 @@
   --bc: #ffd700;
   box-shadow: 0 0 8px rgba(255, 215, 0, 0.35);
 }
+#lobby .tspz {
+  margin: 2px 0 4px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #ffd23f;
+}
+.bdc.ch {
+  --bc: #ffd23f;
+  box-shadow: 0 0 10px rgba(255, 210, 63, 0.45);
+}
+#glr .gch {
+  display: inline-flex;
+  margin-left: 5px;
+  vertical-align: middle;
+}
+#glr .gch svg {
+  width: 13px;
+  height: 13px;
+  fill: #ffd23f;
+  stroke: #ffd23f;
+}
 .bdc.sp {
   --bc: #e0925a;
 }
