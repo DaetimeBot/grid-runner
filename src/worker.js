@@ -3,6 +3,7 @@
    kinds of events (derez credit, killfeed, chat, match start). It checks and limits everything it receives. */
 import { degenTick } from './degen.js';
 import { dlinkRoute, interactions, linkTick, setupNow } from './link.js';
+import { chalRoute } from './chal.js';
 import { DurableObject } from 'cloudflare:workers';
 import { isBad, mask } from './filter.js';
 import { boardRoute, Board } from './board.js';
@@ -49,6 +50,7 @@ export default {
     if (url.pathname === '/lb') return boardRoute(request, url, env, originOk);
     if (url.pathname === '/acct') return acctRoute(request, url, env, originOk);
     if (url.pathname === '/dlink') return dlinkRoute(request, env, originOk, url);
+    if (url.pathname === '/chal') return chalRoute(request, env, originOk, url);
     if (url.pathname === '/dlink/setup' && request.method === 'GET') return setupNow(env);
     if (url.pathname === '/discord/interactions' && request.method === 'POST') return interactions(request, env);
     if (url.pathname === '/fr') return hubRoute(request, url, env, originOk);

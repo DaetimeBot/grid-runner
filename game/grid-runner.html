@@ -255,7 +255,7 @@ body.paused #hb{z-index:5}body.paused #hb button:not(#pzb):not(#mutb):not(#micb)
 @media (max-width:380px){#ov{padding-top:56px}}
 
 /* v2.0: levels, rewards, friends, ping and the version label */
-#kills small b{display:block}.rtk{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:6px 0 4px}.rtc{border:1px solid rgba(255,210,63,.35);border-radius:10px;padding:8px 10px;background:linear-gradient(160deg,rgba(255,210,63,.12),rgba(25,230,255,.06))}.rtc b{display:block;color:#ffd23f;font:800 13px Orbitron,sans-serif}.rtc span{display:block;font-size:12px;margin:3px 0}.rtc small{opacity:.7;font-size:11px}.rw.ex b{color:#c9b6ff;white-space:nowrap;min-width:118px}.rw.ex.on b{color:#ffd23f;text-shadow:0 0 8px rgba(255,210,63,.6)}#stk:empty{display:none}#lvl{margin-top:2px;font:700 11px Orbitron,sans-serif;letter-spacing:.04em;color:#ffd23f;text-shadow:none}#lvl.g{color:#fff;text-shadow:0 0 10px #ffd23f}
+#kills small b{display:block}#ov #dlk{align-self:stretch;flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:12px 20px;border:1px solid #5865f2;border-radius:12px;background:rgba(88,101,242,.14);box-shadow:0 0 22px rgba(88,101,242,.3)}#ov #dlk[hidden]{display:none}#ov #dlk b{font:800 14px/1 Orbitron,sans-serif;letter-spacing:.12em;color:#aab4ff}#ov #dlk small{flex:1 1 260px;font-size:14px;line-height:1.35}#ov #dlk.ok{border-color:#ffd23f;background:rgba(255,210,63,.08)}#ov #dlk.ok b{color:#ffd23f}.chc{border:1px solid var(--dim);border-radius:10px;padding:10px 12px;margin:8px 0}.chc.dn{border-color:#ffd23f}.chc.cl{opacity:.6}.cht{display:flex;justify-content:space-between;gap:10px;margin-bottom:6px}.chr{color:#ffd23f;font-weight:700;white-space:nowrap}.chb{display:flex;justify-content:space-between;align-items:center;margin-top:6px;gap:10px}.chok{color:#57ff7a;font-weight:700}.chlk{display:flex;flex-direction:column;gap:6px;border:1px solid #5865f2;border-radius:10px;padding:10px 12px;background:rgba(88,101,242,.12);margin:8px 0}.chlk b{color:#aab4ff}.rtk{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:6px 0 4px}.rtc{border:1px solid rgba(255,210,63,.35);border-radius:10px;padding:8px 10px;background:linear-gradient(160deg,rgba(255,210,63,.12),rgba(25,230,255,.06))}.rtc b{display:block;color:#ffd23f;font:800 13px Orbitron,sans-serif}.rtc span{display:block;font-size:12px;margin:3px 0}.rtc small{opacity:.7;font-size:11px}.rw.ex b{color:#c9b6ff;white-space:nowrap;min-width:118px}.rw.ex.on b{color:#ffd23f;text-shadow:0 0 8px rgba(255,210,63,.6)}#stk:empty{display:none}#lvl{margin-top:2px;font:700 11px Orbitron,sans-serif;letter-spacing:.04em;color:#ffd23f;text-shadow:none}#lvl.g{color:#fff;text-shadow:0 0 10px #ffd23f}
 #xpb{position:fixed;left:0;right:0;bottom:0;height:4px;z-index:2;display:none;pointer-events:none;background:rgba(15,111,138,.25)}#xpb i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--or),#ffd23f);box-shadow:0 0 8px rgba(255,210,63,.6);transition:width .3s}
 #lvup{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 104px);transform:translateX(-50%);z-index:4;text-align:center;pointer-events:none;opacity:0;font-family:Orbitron,sans-serif}
 #lvup div{font-size:clamp(22px,5vw,34px);font-weight:800;letter-spacing:.14em;color:#ffd23f;text-shadow:0 0 22px rgba(255,210,63,.8),0 0 4px #000}
@@ -457,7 +457,7 @@ body{--kft:138px}
 @media (max-width:860px) and (min-height:521px){
  #ov,#ov.dx{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-auto-rows:max-content;align-content:start;column-gap:10px;row-gap:12px;overflow-x:hidden;overflow-y:auto;padding:calc(env(safe-area-inset-top,0px) + 14px) max(16px,var(--sar),calc((100vw - 560px)/2)) calc(env(safe-area-inset-bottom,0px) + 84px) max(16px,var(--sal),calc((100vw - 560px)/2))}
  #mside,#mmain,#mtiles{display:contents}
- #mbrand{order:1;grid-column:1;align-self:center}#mfoot{order:2;grid-column:2;margin:0;gap:10px;min-height:0}#mcard{order:3}#ov #dxp{order:4}#tgo{order:5}#tdu{order:6}#tnt{order:7}#ov #how{order:8}#ov #ver{order:9;justify-self:start}
+ #mbrand{order:1;grid-column:1;align-self:center}#mfoot{order:2;grid-column:2;margin:0;gap:10px;min-height:0}#mcard{order:3}#ov #dxp{order:4}#ov #dlk{order:4;grid-column:1/-1;padding:8px 14px;gap:4px 10px}#ov #dlk small{font-size:12px;flex-basis:100%}#tgo{order:5}#tdu{order:6}#tnt{order:7}#ov #how{order:8}#ov #ver{order:9;justify-self:start}
  #mcard,#ov #dxp,.mtile,#ov #how,#ov #ver{grid-column:1/-1}
  #ov #inst{order:8;grid-column:1/-1;justify-self:start}
  #ov #mhd,#intro{display:none}
@@ -572,7 +572,7 @@ body{--kft:138px}
 <button id="ver" type="button" aria-label="Game version and what is new"></button>
 </aside>
 <main id="mmain">
-<div id="dxp" role="status"><b>DOUBLE XP WEEK</b><small>All early beta testers earn 2x XP on everything. <i id="dxpt"></i></small></div>
+<div id="dxp" role="status"><b>DOUBLE XP WEEK</b><small>All early beta testers earn 2x XP on everything. <i id="dxpt"></i></small></div><div id="dlk" role="status" hidden></div>
 <p id="intro">Ride the open grid and trap rivals behind your solid light wall. First to 30 derezzes wins the round, and walls and towers end your run too. Ride close beside a rival's wall to slipstream for a speed boost. Anyone who opens this page joins your arena, on PC or phone. Want a quieter fight? Duel Claude one on one, or start a private match with friends.</p>
 <h2 id="mhd">Choose how to ride</h2>
 <div id="mtiles">
@@ -992,7 +992,7 @@ let room=null,myPeer=null,isHost=true,lastSend=0,lastPs=[],duel=false;
 /* who is on the grid: join banners, and which AI riders are in play (a 4-bit mask the host controls) */
 let hostId=null,aiM=15,aiSeen=false,annGrace=0,pzKey='';const annT=new Map();
 /* ===== levels, XP and rewards (cosmetic only): the tables and state the rest of the game reads ===== */
-const VER='2.22.0',MAXLV=100,MAXXP=2e6;
+const VER='2.23.0',MAXLV=100,MAXXP=2e6;
 function NEEDXP(l){return 120+30*l}/* XP from level l to level l+1 */
 function lvInfo(xp){let l=1,x=Math.max(0,Math.floor(xp));while(l<MAXLV&&x>=NEEDXP(l)){x-=NEEDXP(l);l++}return{lv:l,into:l>=MAXLV?0:x,need:l>=MAXLV?0:NEEDXP(l)}}
 function lvOf(xp){return lvInfo(xp).lv}
@@ -1191,7 +1191,7 @@ function perksPanel(){const el=$('perks');if(!run||duel){if(el.style.display!=='
  PKL.forEach(([n,t])=>{const on=s>=n,d=mkEl('div','pkc'+(on?' on':'')),b=mkEl('small','',on?(n===12?(shield?'ready':'used'):'active'):n+' kills');d.append(mkEl('span','',t),b);el.append(d)})}
 function hudStreak(){hvSet();perksPanel();if(shield&&shieldT&&now>=shieldT){shield=false;shieldT=0;say('Your shield ran out');SND.play('tick')}
  const s=P.streak|0,n=[3,5,8,12].filter(v=>s>=v).length,sl=shield&&shieldT?Math.max(1,Math.ceil(shieldT-now)):0,t=s?'Streak '+s+(n?' - '+n+(n===1?' perk':' perks'):'')+(shield?(sl?', shield '+sl+'s':', shield ready'):''):(sl?'Shield '+sl+'s':'');if(t!==hudS){hudS=t;$('stk').textContent=t}}
-function addKill(name,human){if(duel)return;P.streak++;try{SET.vib&&navigator.vibrate&&navigator.vibrate(18)}catch(e){}gKills++;gDirty=true;const s=P.streak;streakCall(P,s-1,s);if(s>=15)exGrant('streak15');xpAdd((human?XPV.human:XPV.bot)+Math.min(XPV.sMax,(s-1)*XPV.s),human?'derez':'bot');P.e=Math.min(1,P.e+KBOOST);boostFlash();if(s>=12&&(s-12)%6===0){shield=true;shieldT=0}
+function addKill(name,human){if(duel)return;P.streak++;try{SET.vib&&navigator.vibrate&&navigator.vibrate(18)}catch(e){}gKills++;gDirty=true;const s=P.streak;streakCall(P,s-1,s);chAdd('streak',s,true);if(s>=15)exGrant('streak15');xpAdd((human?XPV.human:XPV.bot)+Math.min(XPV.sMax,(s-1)*XPV.s),human?'derez':'bot');P.e=Math.min(1,P.e+KBOOST);boostFlash();if(s>=12&&(s-12)%6===0){shield=true;shieldT=0}
  const pk=PERKS[s]||(s>12&&(s-12)%6===0?'Shield ready':null);
  mkN=now-mkT<=4.5?mkN+1:1;mkT=now;const md=mkN>=2?MEDAL[Math.min(mkN,6)]:'';
  say(pk?'Streak '+s+': '+pk:'Derezzed '+name+' - streak '+s+', boost +'+Math.round(KBOOST*100)+'%');if(pk)perkBanner(pk);$('k').textContent=P.score;hudStreak();hvPulse();
@@ -1530,7 +1530,7 @@ function bxMk(b){const G=new T.Group(),CG=new T.Group(),am=(o,map)=>new T.MeshBa
 function bxPop(b){const R_=Math.random;if(!SET.fx)return;for(let i=0;i<26;i++){const a=R_()*6.283,s=4+R_()*10,h=R_()*360;fxp(b.x,2.6,b.z,Math.cos(a)*s,4+R_()*9,Math.sin(a)*s,.8,1,.2,hsx(h,1,.6),hsx(h+60,1,.4),14,1)}
  shock({x:b.x,z:b.z},0xffffff,11)}
 function bxRemote(id){const b=BX[id];if(!b||b.gone)return;b.gone=true;b.until=now+BXR-.15;bxPop(b)}
-function bxTake(b){b.gone=true;b.until=now+BXR;bxPop(b);bxSeq=(bxSeq+1)%1000;bxId=b.id;itmPend=itemPick();itmRoll=now+.9;SND.play('box')}
+function bxTake(b){chAdd('box',1);b.gone=true;b.until=now+BXR;bxPop(b);bxSeq=(bxSeq+1)%1000;bxId=b.id;itmPend=itemPick();itmRoll=now+.9;SND.play('box')}
 function bxTick(t){const on=run&&!duel&&!tnOn();if(bxHalf!==HALF)bxLayout();
  for(const b of BX){if(b.gone&&now>=b.until){b.gone=false;b.t0=now}
   const vis=on&&!b.gone&&Math.hypot(b.x-cam.position.x,b.z-cam.position.z)<340;
@@ -1701,7 +1701,8 @@ function progDoc(v){if(LIVE)return;const dx=Math.max(0,Math.floor(+v.xp||0));
  if(!PROGL.d&&dx===0&&PROG.xp===0){PROG.xp=Math.min(SEEDMAX,Math.floor(gKills*SEEDK));PROG.seedAmt=PROG.xp}
  PROGL.d=1;if(dx>PROG.xp)PROG.xp=Math.min(MAXXP,dx);PROG.lv=lvOf(PROG.xp);refreshSw();progUI();gDirty=true}
 /* XP: derezzes, surviving and wins */
-function xpAdd(n,why){n=Math.round(n*(dxpOn()?2:1));if(!(n>0))return;const o=PROG.lv;PROG.xp=Math.min(MAXXP,PROG.xp+n);PROG.lv=lvOf(PROG.xp);if(!LIVE)gDirty=true;if(why)xpFlash(n,why);progUI();if(PROG.lv>o)levelUp(o,PROG.lv)}
+function xpAdd(n,why){if(why==='derez'){chAdd('kill',1);chAdd('human',1)}else if(why==='bot')chAdd('kill',1);else if(why==='round win')chAdd('round',1);else if(why==='duel win')chAdd('duel',1);
+ n=Math.round(n*(dxpOn()?2:1));if(!(n>0))return;const o=PROG.lv;PROG.xp=Math.min(MAXXP,PROG.xp+n);PROG.lv=lvOf(PROG.xp);if(!LIVE)gDirty=true;if(why)xpFlash(n,why);progUI();if(PROG.lv>o)levelUp(o,PROG.lv)}
 /* double XP week (2.14.1): every XP gain is doubled until DXP_END (the end of December 21 in Alaska), and the main menu says so */
 const DXP_END=Date.UTC(2026,11,22,9,0,0),dxpOn=()=>Date.now()<DXP_END&&!window.GR_NODXP;
 function dxpUi(){const e=$('dxp');if(!e)return;if(!dxpOn()){e.remove();const o=$('ov');if(o)o.classList.remove('dx');return}const ms=DXP_END-Date.now(),d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5),m=Math.floor(ms%36e5/6e4);$('dxpt').textContent='Ends in '+(d?d+(d===1?' day ':' days '):'')+(d||h?h+' h ':'')+m+' min'}
@@ -1920,7 +1921,8 @@ function progRestore(raw,force){let d=null;const bad='That code is not valid. Pa
  if(ex&&(ex.k>0||ex.b>0||ex.x>0)&&!force)return'confirm:'+n;
  proSave();PRO.p[kk]={n,k:0,b:0,key,x:0,s:0,h:0,d:1,f:1,c:0};PRO.cur='';useName(n);return'ok'}
 function prgRender(){const L=$('prg');if(L.style.display!=='block')return;const top=L.scrollTop;L.textContent='';const i=lvInfo(PROG.xp);
- const tb=mkEl('div','lrow tl');[['prog','Progress'],['win','Winnings'+(wngOpen()?' '+wngOpen():'')]].forEach(([k,n])=>{const b=btn(n,()=>{PTAB=k;prgRender()},'lbtn sm'+(PTAB===k?' go':''));b.setAttribute('aria-pressed',PTAB===k);tb.append(b)});L.append(tb);
+ const tb=mkEl('div','lrow tl');[['prog','Progress'],['ch','Challenges'+(chReady()?' '+chReady():'')],['win','Winnings'+(wngOpen()?' '+wngOpen():'')]].forEach(([k,n])=>{const b=btn(n,()=>{PTAB=k;prgRender()},'lbtn sm'+(PTAB===k?' go':''));b.setAttribute('aria-pressed',PTAB===k);tb.append(b)});L.append(tb);
+ if(PTAB==='ch'){chRender(L);const x=mkEl('button','lbtn go','Close');x.type='button';x.style.marginTop='14px';x.onclick=()=>prgShow(false);L.append(x);L.scrollTop=top;return}
  if(PTAB==='win'){wngBody(L);const x=mkEl('button','lbtn go','Close');x.type='button';x.style.marginTop='14px';x.onclick=()=>prgShow(false);L.append(x);L.scrollTop=top;return}
  L.append(mkEl('h2','','Progress'+(LIVE&&(gDisp||myName)?' - '+(gDisp||myName):'')));
  const t=mkEl('div','prgt');t.append(mkEl('b','','Level '+PROG.lv),mkEl('span','',lvRank(PROG.lv)));L.append(t);
@@ -1970,6 +1972,45 @@ function dlSection(L){if(!PRO.p[PRO.cur])return;
  const b=btn(live?'New code':(DL.linked?'Link again':'Link Discord'),async()=>{b.disabled=true;DL.err='';const j=await dlCall('code');
   if(j&&j.code){DL.code=j.code;DL.exp=Date.now()+(j.ttl||900)*1000}else DL.err=j&&j.e==='norider'?'Play a round first so the server knows this rider, then try again.':j&&j.e==='slow'?'Wait a few seconds, then try again.':j&&j.off?'Discord linking is switched off right now.':'Could not get a code. Try again in a moment.';prgRender()},'lbtn sm go');
  L.append(b)}
+/* ===== daily and weekly challenges (2.23): they pay casino coins in the Discord server once the rider is linked (src/chal.js picks them and pays).
+   Progress is counted here, per rider name, on the honor system like XP. ===== */
+var CHL={srv:null,busy:false,msg:'',t:0,dirty:false},CHS={};
+try{CHS=JSON.parse(ld('gr-ch')||'{}')||{}}catch(e){CHS={}}
+function chPer(){const ak=new Date(Date.now()-9*36e5),day=ak.toISOString().slice(0,10),dow=(ak.getUTCDay()+6)%7,mon=new Date(Date.UTC(ak.getUTCFullYear(),ak.getUTCMonth(),ak.getUTCDate()-dow));return{day,week:mon.toISOString().slice(0,10)}}
+function chMine(){const k=exKey(),p=chPer();let q=CHS[k];if(!q||typeof q!=='object')q=CHS[k]={day:p.day,week:p.week,dc:{},wc:{}};
+ if(q.day!==p.day){q.day=p.day;q.dc={}}if(q.week!==p.week){q.week=p.week;q.wc={}}return q}
+function chVal(ch){const q=chMine(),m=ch.id[0]==='d'?q.dc:q.wc;return+m[ch.t]||0}
+function chDone(ch){return chVal(ch)>=ch.n}
+function chList(){const s=CHL.srv;return s?[...s.daily,...s.weekly]:[]}
+function chReady(){const s=CHL.srv;if(!s||!s.linked||!s.on)return 0;return chList().filter(c=>chDone(c)&&!s.claimed.includes(c.id)).length}
+function chAdd(t,v,max){if(!LIVE)return;try{const q=chMine(),before=chList().filter(c=>c.t===t&&!chDone(c));
+ for(const m of[q.dc,q.wc])m[t]=max?Math.max(+m[t]||0,v):(+m[t]||0)+v;CHL.dirty=true;
+ for(const c of before)if(chDone(c)){banner('Challenge done: '+c.txt+'  -  '+(CHL.srv&&CHL.srv.linked?'claim +'+c.r+' casino coins in Progress, Challenges':'link Discord in Progress to claim +'+c.r+' casino coins'),4200);try{SND.play('perk')}catch(e){}dlBanner()}}catch(e){}}
+setInterval(()=>{if(CHL.dirty){CHL.dirty=false;sv('gr-ch',JSON.stringify(CHS))}},4000);addEventListener('pagehide',()=>{if(CHL.dirty)sv('gr-ch',JSON.stringify(CHS))});
+async function chCall(o){const q=PRO.p[PRO.cur];if(!q||!q.key)return{e:'nokey'};try{const r=await fetch('/chal',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...o,k:q.key})});return await r.json()}catch(e){return{e:'down'}}}
+async function chLoad(){if(!LIVE||CHL.busy||!PRO.p[PRO.cur])return;CHL.busy=true;const j=await chCall({a:'list'});CHL.busy=false;if(j&&Array.isArray(j.daily)){CHL.srv=j;DL.linked=!!j.linked;if(j.linked)exGrant('discord')}dlBanner();if($('prg').style.display==='block')prgRender()}
+function chLeft(t){const ms=Math.max(0,t-Date.now()),d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5),m=Math.floor(ms%36e5/6e4);return d?d+'d '+h+'h':h?h+'h '+m+'m':m+'m'}
+function chRender(L){L.append(mkEl('h2','','Challenges'));const s=CHL.srv;
+ if(!s){L.append(mkEl('p','',CHL.busy?'Loading...':'Could not load the challenges. Try again in a moment.'));if(!CHL.busy)chLoad();return}
+ L.append(mkEl('p','','Finish a challenge and claim casino coins in Daetimeboy\'s Club on Discord (spend them on /blackjack, /roulette, the shop and VIP roles). New daily challenges every day and weekly ones every Monday, Alaska time.'));
+ if(!s.linked){const w=mkEl('div','chlk');w.append(mkEl('b','','Link Discord to get paid'),mkEl('span','','Your progress still counts. Link this rider to Discord and you can claim the coins.'),btn('Link Discord',()=>{PTAB='prog';prgRender();setTimeout(dlScroll,60)},'lbtn sm go'));L.append(w)}
+ if(CHL.msg)L.append(mkEl('p','nx',CHL.msg));
+ const sec=(title,arr,end)=>{L.append(mkEl('h2','sub',title+'  -  resets in '+chLeft(end)));arr.forEach(c=>{const v=chVal(c),dn=v>=c.n,cl=s.claimed.includes(c.id),d=mkEl('div','chc'+(cl?' cl':dn?' dn':''));
+  const sh=c.t==='time'?Math.floor(Math.min(v,c.n)/60)+' / '+Math.round(c.n/60)+' min':Math.min(Math.floor(v),c.n)+' / '+c.n,bar=mkEl('div','xpbar'),f=mkEl('i');f.style.width=Math.min(100,v/c.n*100)+'%';bar.append(f);
+  const top=mkEl('div','cht');top.append(mkEl('b','',c.txt),mkEl('span','chr','+'+c.r.toLocaleString()+' coins'));d.append(top,bar);const row=mkEl('div','chb');row.append(mkEl('small','',sh));
+  if(cl)row.append(mkEl('span','chok','Claimed'));else if(dn&&s.linked&&s.on){const b=btn('Claim',async()=>{b.disabled=true;CHL.msg='';const j=await chCall({a:'claim',id:c.id,v});
+   if(j&&j.ok){s.claimed.push(c.id);CHL.msg='+'+j.coins.toLocaleString()+' casino coins sent to your Discord balance.';try{SND.play('perk');lvCelebrate(P,0xffd23f,false)}catch(e){}}
+   else CHL.msg=j&&j.e==='done'?'Already claimed.':j&&j.e==='link'?'Link Discord first.':j&&j.e==='old'?'That one has reset. Here are the new ones.':j&&j.e==='pay'?'The casino bot did not answer. Try again in a minute.':'Could not claim right now. Try again in a moment.';
+   if(j&&j.e==='old')CHL.srv=null;dlBanner();prgRender();if(!CHL.srv)chLoad()},'lbtn sm go');row.append(b)}
+  else if(dn)row.append(mkEl('span','chok',s.linked?'Done':'Link Discord to claim'));d.append(row);L.append(d)})};
+ sec('Daily',s.daily,s.ends.d);sec('Weekly',s.weekly,s.ends.w)}
+/* the main menu alert: link Discord (and what it gives), or, once linked, how many challenges are ready to claim */
+function dlScroll(){const h=[...document.querySelectorAll('#prg h2')].find(x=>/Discord level role/.test(x.textContent));if(h)h.scrollIntoView({block:'start'})}
+function dlBanner(){const e=$('dlk');if(!e)return;if(!LIVE||!PRO.p[PRO.cur]||!CHL.srv){e.hidden=true;return}e.hidden=false;e.textContent='';const s=CHL.srv;
+ if(!s.linked){e.className='lk';e.append(mkEl('b','','LINK YOUR DISCORD'),mkEl('small','','Get a level role in Daetimeboy\'s Club that climbs with you (Copper to God), the exclusive Blurple color, and casino coins for daily and weekly challenges.'),btn('Link now',()=>{prgShow(true,'prog');setTimeout(dlScroll,60)},'lbtn sm go'))}
+ else{const r=chReady(),dd=s.daily.filter(c=>s.claimed.includes(c.id)||chDone(c)).length;e.className='ok';
+  e.append(mkEl('b','','CHALLENGES'),mkEl('small','',r?r+' finished '+(r===1?'challenge is':'challenges are')+' ready to claim for casino coins.':dd+' of 3 daily challenges done. Each one pays casino coins in Discord.'),btn(r?'Claim':'Open',()=>prgShow(true,'ch'),'lbtn sm go'))}}
+setTimeout(chLoad,2500);setInterval(()=>{if(!document.hidden&&$('ov')&&getComputedStyle($('ov')).display!=='none')chLoad()},120000);
 /* ===== friends (live site): every rider name has a friend code; requests are accepted by the other side ===== */
 const FRERR={bad:'That message was not sent: the language filter blocked it.',empty:'Write something first.',nofriend:'You can only message friends.',notfound:'No rider has that friend code.',self:'That is your own code.',already:'You are already friends.',many:'You have too many requests waiting.',busy:'That rider has too many requests waiting.',full:'A friend list is full, or this friend has too many unread messages from you. Wait until they read them.',slow:'Slow down a moment, then try again.',nohb:'Not connected yet. Try again in a moment.'};
 function frKnown(code){const s=FR.snap;return code===FR.code||FR.sent.has(code)||!!s&&(s.friends.some(f=>f.code===code)||s.reqs.some(f=>f.code===code)||s.out.some(f=>f.code===code))}
@@ -2109,6 +2150,10 @@ function applyPing(){document.body.classList.toggle('nopng',!SET.png)}
 /* ===== version box ===== */
 function verText(){const b=window.GR_BUILD?String(window.GR_BUILD).slice(0,7):'';return'v'+VER+(b?' · '+b:(LIVE?'':' · Claude'))}
 const CHANGES=[
+ ['2.23.0','Daily and weekly challenges that pay casino coins',[
+  'Challenges: 3 new daily challenges every day and 3 weekly ones every Monday (Alaska time), like derezzing riders, winning rounds, grabbing item boxes or getting a streak. Open them from Progress, Challenges.',
+  'Each finished challenge pays casino coins in Daetimeboy\'s Club on Discord: 200 to 300 for a daily, 1,500 to 2,500 for a weekly. Press Claim and the coins land in your casino balance for /blackjack, /roulette and the shop.',
+  'Link your Discord to get paid: the main menu now shows what linking gives you (your level role, the Blurple color and the coins). Once you are linked it shows how many challenges are ready to claim.']],
  ['2.22.0','Tournament Wins leaderboard',[
   'The Global leaderboard has a new Wins tab: riders ranked by how many tournaments they have won, with the last prize each one took. Winners (the list of every past win) is still there.']],
  ['2.21.0','Glow, new rewards and Discord level roles',[
@@ -2420,7 +2465,7 @@ const tnNm=(t,u)=>{const z=t.z.find(x=>x[0]===u);return z?z[2]:'a rider'};
 /* the host who typed the prize: me when I run the tournament, otherwise the lobby host */
 function tnHost(){if(TS)return{uid:myUid(),nm:clean(myName)||'the host'};const m=lob.members.find(p=>p.peer===lobHost());if(!m)return null;return{uid:m.by||m.peer||'',nm:clean(m.presence&&m.presence.nm)||(names.get(m.by)||'')||'the host'}}
 const tnWid=t=>(lob.code||'')+':'+t.seq+':'+t.w;
-function tnRep(t){if(!LIVE||!window.GR_LB||!GR_LB.win||!t||t.st!==3||!t.w||t.w!==myUid())return;GR_LB.win({i:tnWid(t),p:t.p||'',q:t.q|0,n:t.r.length})}
+function tnRep(t){if(!LIVE||!window.GR_LB||!GR_LB.win||!t||t.st!==3||!t.w||t.w!==myUid())return;chAdd('tour',1);GR_LB.win({i:tnWid(t),p:t.p||'',q:t.q|0,n:t.r.length})}
 function tnWin(t){if(!t.p||!t.w)return;const me=myUid(),h=tnHost();if(!h||!h.uid||h.uid===t.w)return;const id=tnWid(t);
  if(t.w===me){if(wngAdd(id,'w',t.p,h.nm,t.v))say('Added to your winnings: '+t.p+(t.v>0?' (worth '+t.v+' credits)':''))}
  else if(h.uid===me){const n=tnNm(t,t.w);if(wngAdd(id,'o',t.p,n,t.v))say('You owe '+n+': '+t.p)}}
@@ -3016,7 +3061,7 @@ function loop(t){requestAnimationFrame(loop);
     off+=sd}
    c.inner.visible=!(now<(c===P?invT:(c.inv||0)))||(c===P&&now<phaseT)||((now*14)|0)%2===0}
   chunks();itemStep(dt);
-  if(P.alive&&!duel){lifeT+=dt;if(lifeT>gBest){gBest=lifeT;gDirty=true}xpTick(dt)}
+  if(P.alive&&!duel){chAdd('time',dt);lifeT+=dt;if(lifeT>gBest){gBest=lifeT;gDirty=true}xpTick(dt)}
   const sp2=Math.round(P.alive?P.v*2.23694:0);if(sp2!==hudSp){hudSp=sp2;$('s').textContent=sp2}
   const sl2=P.alive?Math.round((P.slip||0)*(bo?SLBB:SLB)*100):0;if(sl2!==hudSl){hudSl=sl2;const e=$('slip');e.textContent=sl2>=3?(innerWidth<420?'SLIP +':'SLIPSTREAM +')+sl2+'%':'';e.style.opacity=sl2>=3?1:0}
   const be2=Math.round(P.e*200)/2;if(be2!==hudBe){hudBe=be2;$('be').style.width=be2+'%'}
