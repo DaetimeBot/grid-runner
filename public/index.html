@@ -523,7 +523,7 @@ body{--kft:138px}
 #frd .frnm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700;color:#e6fbff}
 #frd .frwho .lvb{flex:none;margin:0;vertical-align:baseline}#frd .frwho .dmb{flex:none;margin:0}
 #frd .frs1{flex:none;font-size:10px;color:#7fb6c8;white-space:nowrap}#frd .frs1.on{color:#57ff7a}
-.nxr{margin-top:3px;font-size:10px;line-height:1.3;color:#ffd23f}.chr.chx{color:#ffd23f}
+.nxr{margin-top:3px;font-size:10px;line-height:1.3;color:#ffd23f}#plv .pbd{display:flex;align-items:center;gap:6px;margin-top:2px;padding:3px 8px;align-self:flex-start;border:1px solid #ffd23f;border-radius:10px;font-size:10px;font-weight:800;letter-spacing:.04em;color:#ffd23f;background:rgba(255,210,63,.08)}#plv .pbd svg{flex:none;width:12px;height:12px;fill:#ffd23f;stroke:#ffd23f}.chr.chx{color:#ffd23f}
 #glr .row.ssp .gk{color:#ffd23f}.row.ssw{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;font-size:12px}.row.ssw b{flex-basis:100%;font-size:12px;color:#bfeaf5}.sswn{color:#9fd6e6}.sswn.me{color:#ffd23f}
 .rvs{flex:none;margin-left:6px;padding:0 5px;border:1px solid #2a5566;border-radius:4px;font-size:10px;color:#9fd6e6;white-space:nowrap;font-variant-numeric:tabular-nums}.rvs.up{color:#57ff7a;border-color:#1f6b3a}.rvs.dn{color:#ff8a8a;border-color:#6b2a2a}
 #frd .frj{flex:none;padding:4px 10px;font-size:10px}
@@ -601,7 +601,7 @@ body{--kft:138px}
 </main>
 </div>
 <script src="/vendor/three.min.js"></script>
-<script>window.GR_BUILD='b808b2a0c8';
+<script>window.GR_BUILD='b391af75f6';
 (function(){/* Name and chat filter, shared by the game page and the relay server.
    It is a baseline, not a guarantee: it normalises look-alike letters and spacing tricks and blocks common slurs and profanity.
    Add or remove entries in the two lists below. After editing, run `npm run build`, then commit and push. */
@@ -2333,7 +2333,7 @@ let room=null,myPeer=null,isHost=true,lastSend=0,lastPs=[],duel=false;
 /* who is on the grid: join banners, and which AI riders are in play (a 4-bit mask the host controls) */
 let hostId=null,aiM=15,aiSeen=false,annGrace=0,pzKey='';const annT=new Map();
 /* ===== levels, XP and rewards (cosmetic only): the tables and state the rest of the game reads ===== */
-const VER='2.33.1',MAXLV=100,MAXXP=2e6;
+const VER='2.34.0',MAXLV=100,MAXXP=2e6;
 function NEEDXP(l){return 120+30*l}/* XP from level l to level l+1 */
 function lvInfo(xp){let l=1,x=Math.max(0,Math.floor(xp));while(l<MAXLV&&x>=NEEDXP(l)){x-=NEEDXP(l);l++}return{lv:l,into:l>=MAXLV?0:x,need:l>=MAXLV?0:NEEDXP(l)}}
 function lvOf(xp){return lvInfo(xp).lv}
@@ -2810,7 +2810,7 @@ $('glbb').onclick=()=>showG($('glb').style.display!=='block');$('glx').onclick=(
 document.querySelectorAll('#glb .tabs button').forEach(b=>b.onclick=()=>{gTab=b.dataset.t;
  document.querySelectorAll('#glb .tabs button').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b)});gRender()});
 
-addEventListener('gr-wins',()=>{gGifts();ssnCheck();if($('glb').style.display==='block'&&(gTab==='win'||gTab==='tw'||gTab==='rw'||gTab==='ssn'||gRows.some(r=>r.tw>0)))gRender()});
+addEventListener('gr-wins',()=>{gGifts();ssnCheck();try{progUI()}catch(e){}if($('glb').style.display==='block'&&(gTab==='win'||gTab==='tw'||gTab==='rw'||gTab==='ssn'||gRows.some(r=>r.tw>0)))gRender()});
 if(LIVE)$('glb').querySelector('p').textContent='Human riders only. Kills are career derezzes; Season is derezzes this month, and the top 3 earn rewards; game time is your longest single life. Each rider name is an account with its own record. Scores and tournament wins are reported by each rider\'s game, so this board runs on the honor system.';
 (async()=>{try{if(!window.claude){gState='off';return}
  const u=await claude.use('user'),d=await claude.use('db');if(!u||!d){gState='off';return}
@@ -2818,7 +2818,7 @@ if(LIVE)$('glb').querySelector('p').textContent='Human riders only. Kills are ca
  gDoc=d.doc('lb/'+gMe);
  await gLoad();
  const t=setTimeout(()=>{if(gState==='loading'){gState='slow';gRender()}},10000);
- d.collection('lb').limit(300).onSnapshot(sn=>{clearTimeout(t);gState='ok';gRows=sn.docs.map(x=>Object.assign({id:x.id},x.data()));gRender()},()=>{clearTimeout(t);gState='off';gRender()})
+ d.collection('lb').limit(300).onSnapshot(sn=>{clearTimeout(t);gState='ok';gRows=sn.docs.map(x=>Object.assign({id:x.id},x.data()));gRender();try{progUI()}catch(e){}},()=>{clearTimeout(t);gState='off';gRender()})
 }catch(e){gState='off'}})();
 /* ===== progress: levels, XP, rewards, friends, version box and ping =====
    On the live site every rider name is its own account: its level, XP, unlocks, friends and leaderboard row are saved per name. */
@@ -3294,10 +3294,12 @@ async function rwdClaim(list){const s=CHL.srv;let first=true;
 function nextRew(lv){const c=[];XCOL.forEach(x=>{if(x[0]<=MAXLV)c.push([x[0],x[2]+' color'])});STY.forEach(x=>{if(x[1]<=MAXLV)c.push([x[1],x[0]+' trail'])});GLOW.forEach(x=>{if(x[1]<=MAXLV)c.push([x[1],x[0]+' glow'])});
  DBR.forEach(x=>{if(x[1]<=MAXLV)c.push([x[1],x[0]+' derez burst'])});TIER.forEach(x=>c.push([x[0],x[1]+' tier']));RANK.forEach(x=>c.push([x[0],'the '+x[1]+' title']));
  const up=c.filter(x=>x[0]>lv);if(!up.length)return null;const l=Math.min(...up.map(x=>x[0]));return[l,up.filter(x=>x[0]===l).map(x=>x[1]).join(', ')]}
-function plvFill(pc,i){const k=PROG.lv+':'+i.into+':'+(gDisp||myName||'');if(pc.dataset.k===k)return;pc.dataset.k=k;pc.textContent='';pc.className=tix(PROG.lv)>=0?'t'+tix(PROG.lv):'';
+/* 2.34: how many tournaments this rider has won, from their own board row (or the winners list, whichever is higher). Gifts do not count */
+function myTw(){if(!LIVE||!gMe)return 0;let n=0;try{const r=gRows.find(x=>x.id===gMe);if(r)n=r.tw|0;if(window.GR_LB&&GR_LB.wins)n=Math.max(n,GR_LB.wins().filter(w=>w&&w.id===gMe&&!w.g).length)}catch(e){}return n}
+function plvFill(pc,i){const tw=myTw(),k=PROG.lv+':'+i.into+':'+(gDisp||myName||'')+':'+tw;if(pc.dataset.k===k)return;pc.dataset.k=k;pc.textContent='';pc.className=tix(PROG.lv)>=0?'t'+tix(PROG.lv):'';
  const a=mkEl('div','p1');a.append('LEVEL ',mkEl('b','',String(PROG.lv)),'   '+lvRank(PROG.lv));
  const bar=mkEl('div','xpbar'),f=mkEl('i');f.style.width=(i.need?i.into/i.need*100:100)+'%';bar.append(f);
- const sm=mkEl('small','',i.need?i.into+' / '+i.need+' XP':'Max level');sm.append(mkEl('span','tp','   -   tap for rewards and colors'));pc.append(a,bar,sm);const nr=nextRew(PROG.lv);if(nr)pc.append(mkEl('div','nxr','Next at level '+nr[0]+': '+nr[1]))}
+ const sm=mkEl('small','',i.need?i.into+' / '+i.need+' XP':'Max level');sm.append(mkEl('span','tp','   -   tap for rewards and colors'));pc.append(a,bar,sm);const nr=nextRew(PROG.lv);if(nr)pc.append(mkEl('div','nxr','Next at level '+nr[0]+': '+nr[1]));if(tw>0){const b=gBadge({tw});b.className='wbd pbd';pc.append(b)}}
 function progUI(){try{nwLoad();nwUI()}catch(e){}auraSet(P,tix(PROG.lv));const i=lvInfo(PROG.xp),e=$('lvl');
  if(e&&!e.classList.contains('g')){const t=i.need?'LV '+i.lv+'   '+i.into+' / '+i.need+' XP':'LV '+i.lv+' MAX';if(e.textContent!==t)e.textContent=t}
  const xb=$('xpb');if(xb&&xb.firstChild)xb.firstChild.style.width=(i.need?i.into/i.need*100:100)+'%';
@@ -3791,6 +3793,9 @@ function applyPing(){document.body.classList.toggle('nopng',!SET.png)}
 /* ===== version box ===== */
 function verText(){const b=window.GR_BUILD?String(window.GR_BUILD).slice(0,7):'';return'v'+VER+(b?' · '+b:(LIVE?'':' · Claude'))}
 const CHANGES=[
+ ['2.34.0','Tournament badge on your profile',[
+  'Win a tournament and a trophy badge appears on your profile card in the main menu: 1 tournament win, then 2, and so on.',
+  'Gifted prizes do not count as wins.']],
  ['2.33.1','Tournament badge shows wins only',[
   'The trophy badge under a name on the Global leaderboard now shows just how many tournaments the rider has won.',
   'Gifted prizes, like the 1G Cart, no longer count as a tournament win.']],
