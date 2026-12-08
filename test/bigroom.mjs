@@ -20,6 +20,7 @@ class C {
   async wait(pred, ms = 4000) { const t0 = Date.now(); for (;;) { const m = this.msgs.find(pred); if (m) return m; if (Date.now() - t0 > ms || this.closed) return null; await sleep(15); } }
   async hello(nm, u) { await this.opened; this.send({ t: 'h', u, p: { nm, col: 0x19e6ff, me: [0, 0, 0, 74, 1, 0, 0] } }); const w = await this.wait((m) => m.t === 'w'); this.id = w && w.id; return w; }
   close() { try { this.ws.close(); } catch (e) {} }
+  async refused() { const m = await this.wait((m) => m.t === 'x', 2000); return (m && m.c) || this.closed; } /* the reason comes as a message first */
 }
 
 (async () => {
@@ -50,6 +51,22 @@ class C {
   await sleep(800);
   ok(v.closed !== null || !(await cs[5].wait((m) => m.t === 'u' && m.u.some((x) => x[0] === v.id && x[1].tp), 800)), 'a message over the size limit (20 KB) is still not passed on');
   for (const c of [...cs, v]) c.close();
+
+  console.log('== a group on one network (one address)');
+  const room2 = 'lb-' + rnd().replace(/[^a-z0-9]/g, 'x').slice(0, 5).padEnd(5, 'q');
+  const same = []; for (let i = 0; i < 21; i++) same.push(new C(room2, '10.8.8.8'));
+  const sw = []; for (let i = 0; i < 21; i++) sw.push(await same[i].hello('Home' + i, 'home' + i + rnd()));
+  /* they all connect at once, so which one arrives last is up to the network: count them */
+  const sCodes = await Promise.all(same.map((c, i) => (sw[i] ? 0 : c.refused())));
+  ok(sw.filter(Boolean).length === 20, '20 riders from one address all get into a private match (it was 6)', sw.filter(Boolean).length);
+  ok(sCodes.filter((c) => c === 4002).length === 1, 'and a 21st from that address is refused (code 4002)', sCodes);
+  for (const c of same) c.close();
+  const pub = 'main-' + (2 + Math.floor(Math.random() * 7)), pc = [];
+  for (let i = 0; i < 7; i++) pc.push(new C(pub, '10.7.7.7'));
+  const pw = []; for (let i = 0; i < 7; i++) pw.push(await pc[i].hello('Pub' + i, 'pub' + i + rnd()));
+  const pCodes = await Promise.all(pc.map((c, i) => (pw[i] ? 0 : c.refused())));
+  ok(pw.filter(Boolean).length === 6 && pCodes.filter((c) => c === 4002).length === 1, 'a public arena still takes 6 from one address', pCodes);
+  for (const c of pc) c.close();
   console.log(fails ? `\n${fails} FAILED` : '\nall passed');
   process.exit(fails ? 1 : 0);
 })();

@@ -21,10 +21,11 @@ import { Status } from './status.js';
 export { Board, Hub, Status };
 
 /* ---- limits. The three caps can also be set without touching code: Cloudflare dashboard, your Worker, Settings,
-   Variables and Secrets, add MAIN_CAP / PRIVATE_CAP / IP_CAP as text variables. ---- */
+   Variables and Secrets, add MAIN_CAP / PRIVATE_CAP / IP_CAP / PRIVATE_IP_CAP as text variables. ---- */
 const MAIN_CAP = 10;        /* riders per public arena; a full arena sends newcomers to the next one */
 const PRIVATE_CAP = 64;     /* riders per private match (tournaments have no limit of their own since 2.38; this only keeps one room from overloading) */
-const IP_CAP = 6;           /* connections from one network address into one room */
+const IP_CAP = 6;           /* connections from one network address into one public arena */
+const PRIVATE_IP_CAP = 20;  /* and into one private match (2.38.1): a group on one home, school or LAN network can play a tournament together */
 const FLUSH_MS = 30;        /* presence batching interval, about 33 updates a second (a turn or a crash is sent at once, see webSocketMessage) */
 const ARENA_HINT = 'wnam';  /* where the public arenas run. Durable Objects start near whoever opens them first, so without a hint an arena can end up far from the riders.
                                Set ARENA_HINT in the Worker's variables to wnam, enam, sam, weur, eeur, apac, oc, afr or me; an empty value turns the hint off. */
@@ -405,7 +406,7 @@ export class Arena extends DurableObject {
     const ip = request.headers.get('X-Client-IP') || 'unknown';
     this.site = request.headers.get('X-Site') || this.site;
     const cap = room.startsWith('main') ? envInt(this.env.MAIN_CAP, MAIN_CAP) : envInt(this.env.PRIVATE_CAP, PRIVATE_CAP);
-    const ipCap = envInt(this.env.IP_CAP, IP_CAP);
+    const ipCap = room.startsWith('main') ? envInt(this.env.IP_CAP, IP_CAP) : envInt(this.env.PRIVATE_IP_CAP, PRIVATE_IP_CAP);
     const pair = new WebSocketPair();
     const [client, server] = Object.values(pair);
     this.ctx.acceptWebSocket(server);

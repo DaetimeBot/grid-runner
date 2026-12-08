@@ -998,7 +998,7 @@ let room=null,myPeer=null,isHost=true,lastSend=0,lastPs=[],duel=false;
 /* who is on the grid: join banners, and which AI riders are in play (a 4-bit mask the host controls) */
 let hostId=null,aiM=15,aiSeen=false,annGrace=0,pzKey='';const annT=new Map();
 /* ===== levels, XP and rewards (cosmetic only): the tables and state the rest of the game reads ===== */
-const VER='2.38.0',MAXLV=100,MAXXP=2e6;
+const VER='2.38.1',MAXLV=100,MAXXP=2e6;
 function NEEDXP(l){return 120+30*l}/* XP from level l to level l+1 */
 function lvInfo(xp){let l=1,x=Math.max(0,Math.floor(xp));while(l<MAXLV&&x>=NEEDXP(l)){x-=NEEDXP(l);l++}return{lv:l,into:l>=MAXLV?0:x,need:l>=MAXLV?0:NEEDXP(l)}}
 function lvOf(xp){return lvInfo(xp).lv}
@@ -2499,6 +2499,8 @@ function applyPing(){document.body.classList.toggle('nopng',!SET.png)}
 /* ===== version box ===== */
 function verText(){const b=window.GR_BUILD?String(window.GR_BUILD).slice(0,7):'';return'v'+VER+(b?' · '+b:(LIVE?'':' · Claude'))}
 const CHANGES=[
+ ['2.38.1','Big groups on one network',[
+  'Up to 20 riders on the same Wi-Fi (a home, school or LAN party) can now join the same private match or tournament. It was 6.']],
  ['2.38.0','Tournaments with no rider limit',[
   'Tournaments no longer stop at 8 riders: everyone who joins the lobby can play. Up to 8 riders the bracket works as before. With 9 or more, match 1 halves the field, match 2 leaves 6, and those 6 ride the final.',
   'Scheduled tournaments start with No limit on sign-ups (you can still pick 8, 16 or 32).']],
