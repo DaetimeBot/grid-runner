@@ -1,0 +1,37 @@
+# The game, in order. scripts/assemble.mjs joins these files into game/grid-runner.html (npm run build does it).
+# They are plain text joined end to end: all the js files are one <script>, so a name defined in one file is seen by all the others.
+# To add a file, put it in the list where its code has to run. One line per file; text after # is ignored.
+
+page-top.html                 # doctype, head, meta tags, and the opening <style>
+css/base.css                  # styles: game screen, HUD, panels, leaderboard, lobby, settings
+css/menus.css                 # styles: main menu (2.18) and everything added after it
+page-body.html                # the page markup (menus, panels, HUD), the three.js tag, and the opening <script>
+js/01-setup.js                # graphics settings, renderer, glow, the arena (floor, walls, towers), cycles and light walls
+js/02-lagcomp.js              # lag compensation, particles
+js/03-sound-effects.js        # sound, multi-kill medals, slipstream, corner logging
+js/04-ai-minimap-input.js     # AI turning, minimap, keyboard bindings and input, phone HUD menu
+js/05-reward-tables.js        # levels and reward tables: colors, trails, glows, items, exclusives (EXR), tiers, titles
+js/06-network.js              # remote riders: corners, smoothing, name tags, connection status, presence sending (netSend)
+js/07-rounds-profile.js       # rounds and the leaderboard overlay, mute buttons, rider profile, killstreak perks
+js/08-claude-duel.js          # Claude's duel brain, moods, the 1v1 duel, AI difficulty
+js/09-leaderboards.js         # global leaderboard, career records, winners, wins boards, gifts, monthly seasons
+js/10-progress.js             # progress, exclusives, Claude wins, trail styles, tier effects
+js/11-glows-bursts.js         # glows, the light pool, bolts, level-up pillars, derez bursts
+js/12-items.js                # item boxes, item rolls, Laser, Trail Wipe, Slow Zone, Decoy, the item slot
+js/13-streak-fx-xp.js         # killstreak effects, colors, rider progress, XP and Double XP week
+js/14-prime-rivals.js         # nightly prime time and the XP multiplier, derez messages, rivals
+js/15-rewards-badges.js       # Rewards earned box, next reward, profile badges and streak, profile card, progress UI
+js/16-accounts.js             # accounts (rider names with passwords)
+js/17-discord-challenges.js   # Discord level roles, daily and weekly challenges, Public Arena round prizes
+js/18-friends-messages.js     # the arena live card, friends, the friends list, direct messages
+js/19-version-changes.js      # ping, the version box and the CHANGES list (patch notes)
+js/20-wire-up-lobbies.js      # wiring up buttons and panels, friends and private lobbies
+js/21-tournament.js           # tournaments: brackets, matches, results, the tournament lobby
+js/22-scheduled.js            # scheduled tournaments, the Tournament button, the start countdown
+js/23-updates-killfeed.js     # new-version banner, update coming, killfeed, streak calls
+js/24-arcs-spectate.js        # lightning arcs, spectating
+js/25-chat.js                 # text chat, quick chat, chat bubbles
+js/26-settings-voice.js       # the settings panel, proximity voice chat
+js/27-pause-menu.js           # pause menu, join banners, AI riders, Call riders on Discord
+js/28-main-loop.js            # the main loop (loop) and start-up
+page-end.html                 # closing </script></body></html>

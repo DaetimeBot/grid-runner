@@ -1,0 +1,113 @@
+/* AI: decides one 90-degree turn at a time (1 = left, -1 = right, 0 = straight) */
+function aiTurn(c){
+ if(now-(c.dT||0)<Math.max(.05,D.react))return 0;c.dT=now+Math.random()*.015;
+ const k=D.look*(duel?1.2:1),mx=100*k,H2=Math.PI/2,f=clearDist(c,0,mx),l=clearDist(c,H2,mx),r=clearDist(c,-H2,mx),danger=8+c.v*.33*k;
+ let t=0;
+ if(f<danger){t=l>=r?1:-1;if(Math.random()<D.err&&f>10)t=0;return t}
+ const tg=target(c);
+ if(tg.alive&&now>(c.pt||0)){const dx=tg.p.x-c.p.x,dz=tg.p.z-c.p.z;
+  if(Math.hypot(dx,dz)<140*D.chase){const px=tg.p.x+Math.sin(tg.a)*tg.v*.7-c.p.x,pz=tg.p.z+Math.cos(tg.a)*tg.v*.7-c.p.z,
+    fv=px*Math.sin(c.a)+pz*Math.cos(c.a),lt=px*Math.cos(c.a)-pz*Math.sin(c.a);
+   if(Math.abs(lt)>20&&fv>-10){const w=lt>0?1:-1;if((w>0?l:r)>40+30*k)t=w;c.pt=now+(.5+Math.random()*.8)/D.chase}}}
+ if(!t&&now>(c.wn||0)){c.wn=now+1.5+Math.random()*3;if(Math.random()<.5){const w=Math.random()<.5?1:-1;if((w>0?l:r)>60)t=w}}
+ return t}
+let now=0;
+function target(c){let b=P,bd=1e9;for(const o of C){if(o.kind==='ai'||!o.alive)continue;const d=Math.hypot(o.p.x-c.p.x,o.p.z-c.p.z);if(d<bd){bd=d;b=o}}return b}
+function ai(c){
+ const f=(o,d)=>hit(c.p.x+Math.sin(c.a+o)*d,c.p.z+Math.cos(c.a+o)*d,c,14);
+ const k=D.look,fw=f(0,18*k)||f(0,38*k),L=f(.7,18*k)||f(.7,34*k),Rr=f(-.7,18*k)||f(-.7,34*k);
+ if(fw){if(!L&&Rr)return 1;if(!Rr&&L)return-1;return c.dir||(c.dir=Math.random()<.5?1:-1)}
+ c.dir=0;if(L&&!Rr)return-.7;if(Rr&&!L)return.7;
+ const tg=target(c),dx=tg.p.x-c.p.x,dz=tg.p.z-c.p.z,d=Math.hypot(dx,dz);
+ if(tg.alive&&d<140*D.chase){const tx=tg.p.x+Math.sin(tg.a)*d*.5,tz=tg.p.z+Math.cos(tg.a)*d*.5;
+  let df=Math.atan2(tx-c.p.x,tz-c.p.z)-c.a;df=Math.atan2(Math.sin(df),Math.cos(df));return Math.max(-1,Math.min(1,df*2))*.7}
+ return Math.sin(now*.5+c.k*7)*.5}
+/* minimap: heading-up, 170-unit radius */
+const mc=$('mm').getContext('2d'),hx=c=>'#'+c.toString(16).padStart(6,'0');
+let RNG=170,MK=150/RNG,mmK=1;/* RNG: how far the map sees (Settings, PC only); mmK: canvas pixels per drawing unit, so a bigger map stays sharp */
+function drawMM(){
+ const ca=Math.cos(P.va),sa=Math.sin(P.va);mc.setTransform(mmK,0,0,mmK,0,0);
+ const w2m=(wx,wz)=>{const dx=wx-P.p.x,dz=wz-P.p.z;return[150+(-dx*ca+dz*sa)*MK,150-(dx*sa+dz*ca)*MK]};
+ mc.clearRect(0,0,300,300);mc.save();mc.beginPath();mc.rect(0,0,300,300);mc.clip();
+ if(SET.mm!==2){mc.fillStyle='rgba(2,6,13,.78)';mc.fillRect(0,0,300,300)}
+ mc.strokeStyle='rgba(15,111,138,.5)';mc.lineWidth=1;mc.strokeRect(75,75,150,150);
+ mc.strokeStyle='#ff7a18';mc.lineWidth=3;mc.beginPath();[[-HALF,-HALF],[HALF,-HALF],[HALF,HALF],[-HALF,HALF]].forEach((q,n)=>{const s=w2m(q[0],q[1]);n?mc.lineTo(s[0],s[1]):mc.moveTo(s[0],s[1])});mc.closePath();mc.stroke();
+ const px=Math.round(P.p.x/CH),pz=Math.round(P.p.z/CH);
+ const RM=Math.min(9,Math.ceil(RNG*1.42/CH));
+ for(let i=-RM;i<=RM;i++)for(let j=-RM;j<=RM;j++){const t=tw(px+i,pz+j);if(!t)continue;
+  const h=t.s/2,q=[[-h,-h],[h,-h],[h,h],[-h,h]].map(o=>w2m(t.x+o[0],t.z+o[1]));
+  mc.fillStyle=t.o?'rgba(255,122,24,.8)':'rgba(25,230,255,.65)';mc.beginPath();q.forEach((s,n)=>n?mc.lineTo(s[0],s[1]):mc.moveTo(s[0],s[1]));mc.fill()}
+ mc.lineWidth=2.5;
+ for(const c of C){mc.strokeStyle=hx(c.col);mc.beginPath();let pen=0;
+  for(const q of c.pts){if(Math.abs(q.x-P.p.x)>RNG*1.5||Math.abs(q.z-P.p.z)>RNG*1.5){pen=0;continue}const s=w2m(q.x,q.z);pen?mc.lineTo(s[0],s[1]):mc.moveTo(s[0],s[1]);pen=1}mc.stroke()}
+ for(const c of C){if(c===P||!c.alive)continue;const s=w2m(c.p.x,c.p.z);let sx=s[0]-150,sy=s[1]-150;const d=Math.max(Math.abs(sx),Math.abs(sy)),far=d>140;if(far){sx*=140/d;sy*=140/d}
+  mc.fillStyle=hx(c.col);mc.globalAlpha=far?.55:1;mc.beginPath();mc.arc(150+sx,150+sy,far?5:7,0,6.283);mc.fill();mc.globalAlpha=1;
+  if(c===streakLeader()){mc.strokeStyle='#ffd23f';mc.lineWidth=2.5;mc.beginPath();mc.arc(150+sx,150+sy,far?9:12,0,6.283);mc.stroke()}}
+ mc.restore();
+ mc.fillStyle='#fff';mc.strokeStyle='#19e6ff';mc.lineWidth=2;mc.beginPath();mc.moveTo(150,136);mc.lineTo(158,160);mc.lineTo(150,154);mc.lineTo(142,160);mc.closePath();mc.fill();mc.stroke()}
+/* input */
+const keys={};let tl=0,tr=0;const turnQ=[];/* each queued turn keeps the moment the key was pressed, so the game can place the corner where the bike really was */
+function evT(e){const x=e&&e.timeStamp,n=performance.now();return x>0&&x<=n+5&&n-x<500?x:n}
+function qTurn(t,ts){if(specOn&&!P.alive){specStep(t>0?-1:1);return}if(!menuOpen&&turnQ.length<2)turnQ.push({d:t,ts:ts>0?ts:performance.now()})}
+/* ---- keyboard bindings: every action has a few key slots, all changeable in Settings ---- */
+const KDEF={L:['KeyA','ArrowLeft'],R:['KeyD','ArrowRight'],B:['Space','Shift','KeyW','ArrowUp'],LB:['Tab'],CH:['Enter','KeyT'],MU:['KeyM'],QC:['KeyQ'],SP:['KeyE'],IT:['KeyF']};
+const KNAME={L:'Turn left',R:'Turn right',B:'Boost',LB:'Leaderboard',CH:'Chat',MU:'Mute',QC:'Quick chat',SP:'Watch a rider',IT:'Use item'};
+if(VC){KDEF.MC=['KeyV'];KNAME.MC='Mic'}
+const nk=c=>c==='ShiftLeft'||c==='ShiftRight'?'Shift':c==='ControlLeft'||c==='ControlRight'?'Ctrl':c==='AltLeft'||c==='AltRight'?'Alt':c==='NumpadEnter'?'Enter':c;
+const KOK=c=>typeof c==='string'&&/^[A-Za-z0-9]{1,16}$/.test(c)&&!/^(Escape|F\d+|Meta.*|OS.*|ContextMenu|Unidentified|CapsLock|NumLock|ScrollLock|PrintScreen|Pause|Insert|Dead|Audio.*|Media.*|Launch.*|Browser.*|Lang.*|Convert|NonConvert|KanaMode)$/.test(c);
+const KSYM={ArrowLeft:'\u2190',ArrowRight:'\u2192',ArrowUp:'\u2191',ArrowDown:'\u2193',Backquote:'`',Minus:'-',Equal:'=',BracketLeft:'[',BracketRight:']',Backslash:'\\',Semicolon:';',Quote:"'",Comma:',',Period:'.',Slash:'/',Backspace:'Bksp',Delete:'Del',PageUp:'PgUp',PageDown:'PgDn'};
+const kLabel=c=>!c?'\u2014':KSYM[c]||c.replace(/^Key/,'').replace(/^Digit/,'').replace(/^Numpad/,'Num ');
+let KB={},KM={};
+function mapKeys(){KM={};for(const a in KB)for(const c of KB[a])if(c&&!KM[c])KM[c]=a}
+function loadKeys(){let o=null;try{o=JSON.parse(ld('gr-keys'))}catch(e){}
+ const r={};for(const a in KDEF){const v=o&&Array.isArray(o[a])&&o[a].length===KDEF[a].length&&o[a].every(c=>c===''||KOK(c))?o[a].slice():KDEF[a].slice();r[a]=v}
+ const seen=new Set();for(const a in r)r[a]=r[a].map(c=>{if(!c)return'';if(seen.has(c))return'';seen.add(c);return c});KB=r;mapKeys()}
+loadKeys();
+const boostKey=()=>{if(keys.Boost)return true;for(const c of KB.B)if(c&&keys[c])return true;return false};
+const kTyping=e=>{const t=e.target,g=t&&t.tagName;return g==='INPUT'||g==='TEXTAREA'||g==='SELECT'||!!(t&&t.isContentEditable)};
+const kPanel=e=>!!(e.target&&e.target.closest&&e.target.closest('#stg,#lobby,#glb,#lb,#win,#tnp,#inv,#pz,#prg,#frd,#wn,#wnp,#dmn'));
+let kCap=null,kMsg='';
+function kHow(){const h=$('how');if(IS_MOBILE)return;h.textContent='';
+ const cap=c=>mkEl('kbd','',kLabel(c)),f=a=>KB[a].filter(Boolean),l=f('L'),r=f('R'),b=f('B');
+ const g1=mkEl('span','kg');if(l[0])g1.append(cap(l[0]));if(r[0])g1.append(cap(r[0]));
+ const alt=[l[1],r[1]].filter(Boolean).map(kLabel).join(' ');g1.append(mkEl('i','',(alt?'or '+alt+', ':'')+'turn 90\u00b0'));
+ const g2=mkEl('span','kg');if(b[0])g2.append(cap(b[0]));g2.append(mkEl('i','',(b[1]?'or '+kLabel(b[1])+', ':'')+'boost'));
+ h.append(g1,g2)}
+function kLabels(){if(IS_MOBILE)return;const lb=KB.LB.find(Boolean),ch=KB.CH.find(Boolean);
+ $('lbb').textContent='Leaderboard'+(lb?' ('+kLabel(lb)+')':'');$('chb').textContent='Chat'+(ch?' ('+kLabel(ch)+')':'');const qc=KB.QC.find(Boolean);$('qcb').textContent='Quick chat'+(qc?' ('+kLabel(qc)+')':'')}
+addEventListener('keydown',e=>{if(kCap||e.metaKey||kTyping(e)||menuOpen)return;const c=nk(e.code);keys[c]=1;const a=KM[c];
+ if(!e.repeat&&run){if(a==='L')qTurn(1,evT(e));else if(a==='R')qTurn(-1,evT(e));else if(a==='IT')itemUse();else if(!P.alive&&!duel){if(a==='SP')specOn?specStep(1):specStart();else if(a==='B'&&specOn)specStop()}}
+ if(/^(Space|Arrow)/.test(e.code)||(a&&run&&a!=='LB'&&a!=='CH'&&!kPanel(e)))e.preventDefault()});
+addEventListener('keyup',e=>{if(kCap)return;keys[nk(e.code)]=0});
+addEventListener('keydown',e=>{if(kCap||e.repeat||e.metaKey||e.ctrlKey||e.altKey||KM[nk(e.code)]!=='MU'||kTyping(e))return;e.preventDefault();toggleMute()});
+addEventListener('blur',()=>{for(const k in keys)if(k!=='Boost')keys[k]=0});
+function tch(e){tl=tr=0;for(const t of e.touches){if(/^bst/.test(t.target.id)||(t.target.closest&&t.target.closest('.ui')))continue;t.clientX<innerWidth/2?tl=1:tr=1}}
+['touchstart','touchmove','touchend','touchcancel'].forEach(n=>addEventListener(n,tch,{passive:true}));
+/* phones: the six HUD buttons live behind one Menu button, so they stop covering the view and every target is big enough to hit */
+function hbOpen(o){const h=$('hb'),t=$('hbt');h.classList.toggle('open',!!o);t.setAttribute('aria-expanded',o?'true':'false');t.textContent=o?'Close':'Menu'}
+$('hbt').onclick=()=>hbOpen(!$('hb').classList.contains('open'));
+$('hb').addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button');if(b&&b.id!=='hbt'&&b.id!=='mutb')hbOpen(false)});
+addEventListener('touchstart',e=>{if($('hb').classList.contains('open')&&!(e.target.closest&&e.target.closest('#hb')))hbOpen(false)},{passive:true});
+{const ov=$('ov'),mo=()=>document.body.classList.toggle('inmenu',ov.style.display!=='none');mo();new MutationObserver(mo).observe(ov,{attributes:true,attributeFilter:['style']})}
+addEventListener('touchstart',e=>{if(!run)return;for(const t of e.changedTouches){if(/^bst/.test(t.target.id)||(t.target.closest&&t.target.closest('.ui,#itm')))continue;qTurn(t.clientX<innerWidth/2?1:-1,evT(e))}},{passive:true});
+const bps=new Set();/* either boost button holds boost; it stays on until every finger on a boost button has lifted */
+['bst','bst2'].forEach(i=>$(i).addEventListener('pointerdown',e=>{bps.add(e.pointerId);keys.Boost=1}));
+['pointerup','pointercancel'].forEach(n=>addEventListener(n,e=>{if(bps.delete(e.pointerId))keys.Boost=bps.size?1:0}));
+/* a finger lifted while the page was in the background never reports; without this the boost would stay on for good */
+function bpsReset(){if(bps.size){bps.clear();keys.Boost=0}}
+['touchend','touchcancel'].forEach(n=>addEventListener(n,e=>{if(!e.touches.length)bpsReset()},{passive:true}));
+addEventListener('blur',bpsReset);document.addEventListener('visibilitychange',()=>{if(document.hidden)bpsReset()});
+addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('button');if(b&&!/^bst/.test(b.id)&&!b.classList.contains('kcap'))SND.play('tick')},true);
+addEventListener('contextmenu',e=>{if(!(e.target&&e.target.tagName==='INPUT'))e.preventDefault()});
+function lockScreen(){try{if(navigator.wakeLock)navigator.wakeLock.request('screen').catch(()=>{})}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&run)lockScreen()});
+if(IS_MOBILE)$('how').innerHTML='<span class="kg"><kbd>Tap left / right</kbd><i>turn 90&deg;</i></span><span class="kg"><kbd>Hold BOOST</kbd><i>go faster</i></span><span class="kg"><i>Landscape = widest view</i></span>';else kHow();
+if(IS_MOBILE){$('lbb').textContent='Leaderboard'}
+/* loop */
+let specOn=false,specId='',specKey='',specNone=0;/* spectating, see specStart() */
+let run=false,paused=false,menuOpen=false,pzMode='',winT=0,duelWT=0,last=performance.now(),boPrev=false,bkPrev=false,boSnd=-9;
+$('go').onclick=()=>{sesBegin();rwdShow(null);lockScreen();$('ov').style.display='none';if(!lob.started)$('lobby').style.display='none';run=true;applyMm();$('hb').style.display='flex';xpbShow(true);prgShow(false);frShow(false);wnShow(false);frSoon(1500);showHint();chatBtn();C.forEach(c=>{if(c.kind!=='remote'&&!c.off)spawn(c,c.isP)});last=performance.now();elect()};
+/* multiplayer: room presence carries each rider; the lowest rider id also drives the AI bikes */
+let room=null,myPeer=null,isHost=true,lastSend=0,lastPs=[],duel=false;
+/* who is on the grid: join banners, and which AI riders are in play (a 4-bit mask the host controls) */
+let hostId=null,aiM=15,aiSeen=false,annGrace=0,pzKey='';const annT=new Map();

@@ -21,7 +21,8 @@ Grid Runner as its own website: anyone with the link can play. A rider picks a n
 
 | Path | What it is |
 | --- | --- |
-| `game/grid-runner.html` | The game itself. The same file I keep updating. Replace it to update the game. |
+| `game/src/` | The game itself, split into small files by feature (since 2.38.2): `css/` for the look, `js/01-setup.js` to `js/28-main-loop.js` for the code, and `parts.txt`, the order they are joined in. See "The game's source files" below. |
+| `game/grid-runner.html` | The whole game as one page, stitched together from `game/src/` by `npm run build`. Generated: don't edit it by hand (the build refuses if you do). Tests read it. |
 | `client/shim.js` | Lets the game talk to the relay over a WebSocket: reconnecting, status dot, private-match rooms. |
 | `client/voice.js` | Proximity voice chat: microphone, direct rider-to-rider audio connections, volume and left/right by distance. |
 | `client/pwa.js` | "Install app" button and offline cache registration. |
@@ -68,8 +69,8 @@ If you own a domain: Worker, **Settings**, **Domains & Routes**, **Add**, **Cust
 
 When I send a new version of the game:
 
-1. Replace `game/grid-runner.html` in the repository with the new file.
-2. Commit. Cloudflare rebuilds and deploys by itself (the build command regenerates `public/index.html`).
+1. Change the files in `game/src/` and run `npm run build` (it stitches them into `game/grid-runner.html` and regenerates `public/`).
+2. Commit (including the generated files) and push. Cloudflare deploys by itself.
 
 Players get the new version the next time they open the site (installed phone apps update the next time they are opened with a connection).
 
@@ -78,6 +79,16 @@ Anyone who already has the page open sees a large "New update is live" banner (v
 **Announcing an update ahead of time (version 2.9 onward).** To warn everyone before you push, run `node scripts/eta.mjs 10 "Tournament fixes" 2.9.1` (minutes until it is live, an optional short note, and the version it brings), then commit and push `public/eta.json`. Within 30 seconds every open page shows a large "New update in 9:41" countdown at the top of the screen. It turns orange in the last minute and starts checking for the new build every 10 seconds, so the refresh banner appears right after the deploy. The countdown uses the server's clock, so a wrong clock on a player's device does not matter. It stops by itself when a page runs the version you named (or two minutes after the time if you gave none), and `node scripts/eta.mjs off` clears it. Pages running a version before 2.9 cannot show it.
 
 I can also push updates for you once you connect GitHub to Claude (claude.ai, Settings, Connectors, GitHub), and I can run the tests below before I push.
+
+### The game's source files (since 2.38.2)
+
+The game used to be one 3,600-line file. It is now about 30 smaller files in `game/src/`, one per feature, so a change only means opening the part it is about. Nothing about the game changed: the build joins the files end to end, in the order `game/src/parts.txt` lists them, and the result is byte for byte the old single file (the build fingerprint stayed the same).
+
+- `page-top.html`, `page-body.html`, `page-end.html`: the page around the code (head, menus and panels markup, closing tags).
+- `css/base.css`, `css/menus.css`: the styles.
+- `js/01-setup.js` … `js/28-main-loop.js`: the code, in the order it runs. `parts.txt` says what each file holds. The version (`VER`) is in `js/05-reward-tables.js`, the patch notes (`CHANGES`) in `js/19-version-changes.js`.
+- All the js files are still one script on the page, so something defined in one file can be used from any other.
+- `node scripts/assemble.mjs --check` says whether `game/grid-runner.html` is up to date with `game/src/`.
 
 ## Settings you can change without code
 
@@ -246,7 +257,7 @@ Two new kinds of level rewards, picked in the Progress panel and seen by everyon
 - **Bike glow** (8 choices): Standard, **Underglow** (level 6, a pool of light in your colour), **Flame** (14), **Electric** (24, crackling bolts and sparks), **Frost** (34), **Stardust** (46), **Plasma** (60, three orbs that smear into rainbow ribbons) and **Aurora** (76, colour-shifting light that swirls up from the ground). They sit on top of the automatic tier effects (rings, halos) and keep the rider's colour and trail style.
 - **Derez burst** (5 choices): Standard, **Confetti** (11), **Shatter** (28, big shards), **Glitch** (44, flickering cyan and magenta pixels) and **Supernova** (68, a white flash, two rings and a column of light). The Preview happens when you pick one.
 
-How it works (all in `game/grid-runner.html`, search for "glows and derez bursts"):
+How it works (in `game/src/js/11-glows-bursts.js`, search for "glows and derez bursts"):
 
 - One pool of 1100 soft glowing dots is drawn with a single draw call (`fxp()` adds a dot, `fxStep()` moves them), so many glowing riders stay cheap. Dots start with most of the rider's speed so they hang around the bike and then fall back into a tail. On phones the emitters run at 60% and other riders' glows at 70%.
 - Each game draws the glows itself from two small numbers in the rider's normal updates: `gf` (glow) and `bf` (burst). The relay keeps them as whole numbers from 0 to 15 (`src/worker.js`). Nothing else is sent.
@@ -268,7 +279,7 @@ Mario Kart style pick-ups. 24 rainbow boxes (eight clusters of three, around the
 
 Use the item with **F** (changeable in Settings) or tap the item button on a phone. A taken box is gone for everybody for 10 seconds.
 
-How it works (all in `game/grid-runner.html`, search for "item boxes"):
+How it works (in `game/src/js/12-items.js`, search for "item boxes"):
 
 - Nothing is decided by a server. Box spots come from an integer hash of the arena size, so every screen computes the same ones. A pick-up is announced in the rider's normal updates as a counter plus the box number (`ib`); every other screen hides that box. Mines (`mn`, a counter and up to three x,z pairs), the last Pulse (`pu`, a counter and its centre) and the Phase bubble (`ph`) travel the same way. The relay only checks and clamps them (`src/worker.js`).
 - Like walls, every hit is decided on the screen of the rider it hits: you derez yourself on someone else's mine (the kill goes to the owner through the normal derez message), and you slow yourself when a Pulse goes off near you. A mine hit is swept along your last step, so a low frame rate cannot skip over one. The owner removes a mine when a rider reaches it or is derezzed on it.
@@ -296,7 +307,7 @@ The final is always the smallest arena (half size 225), first to 10 (the host ca
 
 The host presses **Start match 2** and **Start match 3** when everyone is ready, so there is no timer between matches. Riders who are out (and riders who joined late, or were benched in the lobby) watch the match with the spectate camera and cannot respawn, and get a **Back to the main arena** button on the results screen (the champion screen has it too). Item boxes and bots are off. The host types a prize (up to 40 characters, kept in the browser) that shows in the lobby and on the champion screen, and the champion gets bonus XP. Last place is decided by derezzes; when riders are tied the one who reached that number first ranks higher. The host can remove a rider between matches (for example one who left), as long as enough riders remain for the next match (3 before a match that cuts riders, 2 before the final).
 
-How it works (all in `game/grid-runner.html`, search for "tournament"):
+How it works (mostly in `game/src/js/21-tournament.js` and `22-scheduled.js`, search for "tournament"):
 
 - The host's screen runs it and publishes the state in its presence: `tn` = [stage, match, counter, final target], `tr` = the riders, `te` = the riders who are out, `tz` = the last match's results as rider, kills, name triples, `tw` = the champion, `tp` = the prize. Stages: 0 lobby, 1 match running, 2 results, 3 finished. Every other screen reads the host's presence, so there are no new relay events, and a rider who reloads and rejoins from the lobby picks the state up again. The relay clamps and cleans these keys (`src/worker.js`, `cleanPresence`), keeps them out of the 2 KiB socket attachment, and the host sends them again every 2 to 4 seconds.
 - Riders are identified by their stable user id (the `by` of their connection), so a rider who reconnects is still in the roster.
@@ -345,7 +356,7 @@ Credits are play money with **no cash value**. A rider can only get them two way
 
 **Cashing in.** The host can say what the prize is worth (0 to 1000 credits) under **Prize pool** in the lobby. The winner then sees **Cash in for N credits** on that entry in the Winnings tab. Cashing in gives up the prize, so the winner should tell the host. The host's "I owe" entry is not cleared automatically; the host ticks Paid.
 
-How it works (all in `game/grid-runner.html`, search for "credits (2.14)"):
+How it works (in `game/src/js/15-rewards-badges.js`, search for "credits (2.14)"):
 
 - Each screen keeps its own balance in `localStorage` (`gr-crd`), so there is no server to cheat or to pay. A rider's pledge is held aside (`CR.x`) from the moment it is added. A pledge that was never counted goes back to the balance when the page loads, and a counted one is kept for 3 hours so a rider who reloads can rejoin.
 - New presence keys, cleaned in `src/worker.js`: `cp` = a rider's pledge, and from the host `tv` = what the prize is worth, `tq` = the pool, `tj` = who put in what, as rider and credits pairs. The host works out `tq` and `tj` once, at Start (`crSnap`). Every other screen checks that its own pledge was counted (`crSeen`) and gets back anything that was not.

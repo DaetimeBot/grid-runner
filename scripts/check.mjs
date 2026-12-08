@@ -14,6 +14,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
+import { assemble } from './assemble.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const FULL = process.argv.includes('--full');
@@ -38,7 +39,7 @@ console.log('== build');
 let r = run(['scripts/build.mjs']);
 step('the game builds', r.ok, r.out);
 if (!r.ok) finish();
-const ver = (fs.readFileSync(path.join(ROOT, 'game/grid-runner.html'), 'utf8').match(/const VER='([\d.]+)'/) || [])[1];
+const ver = (assemble().match(/const VER='([\d.]+)'/) || [])[1];
 const outDir = fs.mkdtempSync(path.join(os.tmpdir(), 'gr-check-'));
 r = run([WR, 'deploy', '--dry-run', '--outdir', path.join(outDir, 'bundle')], {}, 180000);
 step('the Worker bundles (dry run, nothing uploaded)', r.ok, tail(r.out));
