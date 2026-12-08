@@ -12,6 +12,7 @@
    View Channel, Manage Channel and Connect on that channel (Discord refuses to rename a voice channel the bot cannot connect to). It finds the channel by its name. DISCORD_COUNTER = 0 turns it off. */
 import { DurableObject } from 'cloudflare:workers';
 import { upsert, on, names } from './discord.js';
+import { perfSummary } from './perf.js';
 
 const EDIT_MS = 30000;     /* least time between two edits of the Discord message */
 const STALE_MS = 90000;    /* an arena silent this long counts as empty */
@@ -65,6 +66,27 @@ export class Status extends DurableObject {
   rideUndo(nm, ip) {
     this.sql.exec('CREATE TABLE IF NOT EXISTS ride (k TEXT PRIMARY KEY, t INTEGER NOT NULL)');
     for (const k of ['ip:' + ip, 'nm:' + nm.toLowerCase(), 'all']) this.sql.exec('DELETE FROM ride WHERE k = ?', k);
+  }
+
+  /* how the game runs for players (src/perf.js): one row per 2-minute summary, kept 14 days, at most 30,000 rows */
+  perfTable() {
+    this.sql.exec('CREATE TABLE IF NOT EXISTS perf (t INTEGER NOT NULL, v TEXT NOT NULL, d TEXT NOT NULL, q INTEGER NOT NULL, pr REAL NOT NULL, cap INTEGER NOT NULL, f INTEGER NOT NULL, s REAL NOT NULL, w INTEGER NOT NULL, p INTEGER NOT NULL, j INTEGER NOT NULL, n INTEGER NOT NULL, k TEXT NOT NULL, sec INTEGER NOT NULL, cc TEXT NOT NULL, co TEXT NOT NULL)');
+    this.sql.exec('CREATE INDEX IF NOT EXISTS perf_t ON perf (t)');
+  }
+  perfAdd(r) {
+    this.perfTable();
+    const t = Date.now();
+    this.sql.exec('INSERT INTO perf (t, v, d, q, pr, cap, f, s, w, p, j, n, k, sec, cc, co) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+      t, r.v, r.d, r.q, r.pr, r.cap, r.f, r.s, r.w, r.p, r.j, r.n, r.k, r.sec, r.cc, r.co);
+    if (Math.random() < 0.05) { /* tidy now and then, not on every report */
+      this.sql.exec('DELETE FROM perf WHERE t < ?', t - 14 * 86400000);
+      this.sql.exec('DELETE FROM perf WHERE rowid IN (SELECT rowid FROM perf ORDER BY t DESC LIMIT -1 OFFSET 30000)');
+    }
+  }
+  perfReport(days) {
+    this.perfTable();
+    const rows = this.sql.exec('SELECT v, d, q, pr, f, s, w, p, j, n, k, sec, cc, co FROM perf WHERE t > ? ORDER BY t DESC LIMIT 30000', Date.now() - days * 86400000).toArray();
+    return perfSummary(rows);
   }
 
   errList() {

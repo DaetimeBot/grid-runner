@@ -199,6 +199,9 @@ function drawMM() {
 const keys = {};
 let tl = 0,
   tr = 0;
+/* 2.39: the shortest time between two turns (seconds). It was 0.05; 0.035 makes quick double taps (U-turns) snappier. Even at cruise
+   speed that leaves about 2.6 units between the two lines, well clear of your own wall (it hits within about 1.1). */
+const TURN_GAP = 0.035;
 const turnQ = []; /* each queued turn keeps the moment the key was pressed, so the game can place the corner where the bike really was */
 function evT(e) {
   const x = e && e.timeStamp,

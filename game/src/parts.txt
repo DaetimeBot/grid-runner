@@ -34,5 +34,6 @@ js/24-arcs-spectate.js        # lightning arcs, spectating
 js/25-chat.js                 # text chat, quick chat, chat bubbles
 js/26-settings-voice.js       # the settings panel, proximity voice chat
 js/27-pause-menu.js           # pause menu, join banners, AI riders, Call riders on Discord
-js/28-main-loop.js            # the main loop (loop) and start-up
+js/28-perf.js                 # frame times and ping while riding, sent to /perf now and then
+js/29-main-loop.js            # the main loop (loop) and start-up
 page-end.html                 # closing </script></body></html>

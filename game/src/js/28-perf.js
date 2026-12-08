@@ -1,0 +1,87 @@
+/* ===== how the game runs for players (2.39): frame times and ping while riding, sent to /perf now and then =====
+   While a ride is on (and the tab is visible) every frame's length goes into a small histogram, and the ping is sampled once a second.
+   After 2 minutes of riding (or when the page closes with at least 30 s) one short summary is sent: average frames per second, the
+   slow-frame share, the 99th-percentile frame, ping and how much it varies, phone or computer, the graphics setting and the room kind.
+   No name, no id. At most 15 summaries per page load. Live site only. The /perf page (src/perf.js) shows the totals. */
+const PERF_MS = +window.GR_PERF_MS || 120000 /* tests set it short */,
+  PERF_MIN = +window.GR_PERF_MIN || 30000,
+  PERF_MAX = 15;
+const PERF = { h: new Uint16Array(251), n: 0, ms: 0, slow: 0, pg: [], jit: 0, pgT: 0, sent: 0, k: {} };
+function perfReset() {
+  PERF.h.fill(0);
+  PERF.n = 0;
+  PERF.ms = 0;
+  PERF.slow = 0;
+  PERF.pg.length = 0;
+  PERF.jit = 0;
+  PERF.k = {};
+}
+/* the room this frame belongs to: arena, private match, tournament, duel against Claude, or offline practice */
+function perfKind() {
+  if (duel) return 'duel';
+  try {
+    if (tnOn()) return 'tour';
+  } catch (e) {}
+  const r = curRoom();
+  return r.startsWith('main') ? 'arena' : r.startsWith('lb-') ? 'private' : 'solo';
+}
+/* one frame of a ride: fms is the time since the last drawn frame, in ms */
+function perfFrame(fms, t) {
+  if (!LIVE || document.hidden || !(fms > 0) || fms > 250) return; /* a frame over 250 ms is a hidden tab or a pause, not play */
+  PERF.h[Math.round(fms)]++;
+  PERF.n++;
+  PERF.ms += fms;
+  if (fms > 33.4) PERF.slow++; /* slower than 30 frames a second: a visible hitch */
+  const k = perfKind();
+  PERF.k[k] = (PERF.k[k] || 0) + fms;
+  if (t - PERF.pgT >= 1000) {
+    PERF.pgT = t;
+    if (room && room.rtt > 0 && PERF.pg.length < 600) {
+      PERF.pg.push(Math.round(room.rtt));
+      PERF.jit += room.jit || 0;
+    }
+  }
+  if (PERF.ms >= PERF_MS) perfSend();
+}
+function perfSend() {
+  if (!LIVE || PERF.ms < PERF_MIN || PERF.sent >= PERF_MAX) return perfReset();
+  let a = 0,
+    p99 = 250;
+  const cut = PERF.n * 0.99;
+  for (let i = 0; i <= 250; i++) {
+    a += PERF.h[i];
+    if (a >= cut) {
+      p99 = i;
+      break;
+    }
+  }
+  const pg = PERF.pg.slice().sort((x, y) => x - y),
+    kinds = Object.entries(PERF.k).sort((x, y) => y[1] - x[1]);
+  const rec = {
+    v: VER,
+    d: IS_MOBILE ? 'phone' : 'computer',
+    q: GFX.q,
+    pr: Math.round(prFor() * 10) / 10,
+    cap: GFX.cap | 0,
+    f: Math.round((PERF.n * 1000) / PERF.ms),
+    s: Math.round((PERF.slow * 1000) / PERF.n) / 10,
+    w: p99,
+    p: pg.length ? pg[Math.floor(pg.length / 2)] : 0,
+    j: pg.length ? Math.round(PERF.jit / pg.length) : 0,
+    n: remotes.size + 1,
+    k: kinds.length ? kinds[0][0] : 'solo',
+    sec: Math.round(PERF.ms / 1000)
+  };
+  perfReset();
+  PERF.sent++;
+  try {
+    const body = JSON.stringify(rec);
+    if (!(navigator.sendBeacon && navigator.sendBeacon('/perf', body)))
+      fetch('/perf', { method: 'POST', body, keepalive: true, headers: { 'Content-Type': 'text/plain' } }).catch(() => {});
+  } catch (e) {}
+}
+/* closing or leaving the page: send what there is, if it is at least 30 s of riding */
+addEventListener('pagehide', () => perfSend());
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) perfSend();
+});

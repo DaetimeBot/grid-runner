@@ -6173,7 +6173,7 @@ body.inmenu #bst2 {
 </main>
 </div>
 <script src="/vendor/three.min.js"></script>
-<script>window.GR_BUILD='ce197ec7a3';
+<script>window.GR_BUILD='b8b5a06879';
 /* Crash reports (2.36): when a JavaScript error happens in a player's browser, tell the site (POST /err, see src/errs.js), so a problem
    on a phone or browser we never tested shows up on the /err page the same day.
    Sent: the game version, the message, the place in the code, phone or computer, browser and system, and whether a ride was on.
@@ -9116,6 +9116,9 @@ function drawMM() {
 const keys = {};
 let tl = 0,
   tr = 0;
+/* 2.39: the shortest time between two turns (seconds). It was 0.05; 0.035 makes quick double taps (U-turns) snappier. Even at cruise
+   speed that leaves about 2.6 units between the two lines, well clear of your own wall (it hits within about 1.1). */
+const TURN_GAP = 0.035;
 const turnQ = []; /* each queued turn keeps the moment the key was pressed, so the game can place the corner where the bike really was */
 function evT(e) {
   const x = e && e.timeStamp,
@@ -9454,7 +9457,7 @@ let hostId = null,
   pzKey = '';
 const annT = new Map();
 /* ===== levels, XP and rewards (cosmetic only): the tables and state the rest of the game reads ===== */
-const VER = '2.38.3',
+const VER = '2.39.0',
   MAXLV = 100,
   MAXXP = 2e6;
 function NEEDXP(l) {
@@ -17879,6 +17882,14 @@ function verText() {
 }
 const CHANGES = [
   [
+    '2.39.0',
+    'Snappier turns',
+    [
+      'Quick double taps turn faster: the shortest time between two turns is now 35 ms (it was 50), so tight U-turns feel snappier.',
+      'The game now notes how smoothly it runs (frame rate and ping, no names) so we can see what to make faster.'
+    ]
+  ],
+  [
     '2.38.3',
     'Signing in on a new device',
     ['Fixed: signing in on a second device could mark the Founder rewards (Holo trail) as NEW again. Your progress now arrives first.']
@@ -22578,6 +22589,93 @@ function autoTick(t) {
     acLow = acHigh = 0;
   }
 }
+/* ===== how the game runs for players (2.39): frame times and ping while riding, sent to /perf now and then =====
+   While a ride is on (and the tab is visible) every frame's length goes into a small histogram, and the ping is sampled once a second.
+   After 2 minutes of riding (or when the page closes with at least 30 s) one short summary is sent: average frames per second, the
+   slow-frame share, the 99th-percentile frame, ping and how much it varies, phone or computer, the graphics setting and the room kind.
+   No name, no id. At most 15 summaries per page load. Live site only. The /perf page (src/perf.js) shows the totals. */
+const PERF_MS = +window.GR_PERF_MS || 120000 /* tests set it short */,
+  PERF_MIN = +window.GR_PERF_MIN || 30000,
+  PERF_MAX = 15;
+const PERF = { h: new Uint16Array(251), n: 0, ms: 0, slow: 0, pg: [], jit: 0, pgT: 0, sent: 0, k: {} };
+function perfReset() {
+  PERF.h.fill(0);
+  PERF.n = 0;
+  PERF.ms = 0;
+  PERF.slow = 0;
+  PERF.pg.length = 0;
+  PERF.jit = 0;
+  PERF.k = {};
+}
+/* the room this frame belongs to: arena, private match, tournament, duel against Claude, or offline practice */
+function perfKind() {
+  if (duel) return 'duel';
+  try {
+    if (tnOn()) return 'tour';
+  } catch (e) {}
+  const r = curRoom();
+  return r.startsWith('main') ? 'arena' : r.startsWith('lb-') ? 'private' : 'solo';
+}
+/* one frame of a ride: fms is the time since the last drawn frame, in ms */
+function perfFrame(fms, t) {
+  if (!LIVE || document.hidden || !(fms > 0) || fms > 250) return; /* a frame over 250 ms is a hidden tab or a pause, not play */
+  PERF.h[Math.round(fms)]++;
+  PERF.n++;
+  PERF.ms += fms;
+  if (fms > 33.4) PERF.slow++; /* slower than 30 frames a second: a visible hitch */
+  const k = perfKind();
+  PERF.k[k] = (PERF.k[k] || 0) + fms;
+  if (t - PERF.pgT >= 1000) {
+    PERF.pgT = t;
+    if (room && room.rtt > 0 && PERF.pg.length < 600) {
+      PERF.pg.push(Math.round(room.rtt));
+      PERF.jit += room.jit || 0;
+    }
+  }
+  if (PERF.ms >= PERF_MS) perfSend();
+}
+function perfSend() {
+  if (!LIVE || PERF.ms < PERF_MIN || PERF.sent >= PERF_MAX) return perfReset();
+  let a = 0,
+    p99 = 250;
+  const cut = PERF.n * 0.99;
+  for (let i = 0; i <= 250; i++) {
+    a += PERF.h[i];
+    if (a >= cut) {
+      p99 = i;
+      break;
+    }
+  }
+  const pg = PERF.pg.slice().sort((x, y) => x - y),
+    kinds = Object.entries(PERF.k).sort((x, y) => y[1] - x[1]);
+  const rec = {
+    v: VER,
+    d: IS_MOBILE ? 'phone' : 'computer',
+    q: GFX.q,
+    pr: Math.round(prFor() * 10) / 10,
+    cap: GFX.cap | 0,
+    f: Math.round((PERF.n * 1000) / PERF.ms),
+    s: Math.round((PERF.slow * 1000) / PERF.n) / 10,
+    w: p99,
+    p: pg.length ? pg[Math.floor(pg.length / 2)] : 0,
+    j: pg.length ? Math.round(PERF.jit / pg.length) : 0,
+    n: remotes.size + 1,
+    k: kinds.length ? kinds[0][0] : 'solo',
+    sec: Math.round(PERF.ms / 1000)
+  };
+  perfReset();
+  PERF.sent++;
+  try {
+    const body = JSON.stringify(rec);
+    if (!(navigator.sendBeacon && navigator.sendBeacon('/perf', body)))
+      fetch('/perf', { method: 'POST', body, keepalive: true, headers: { 'Content-Type': 'text/plain' } }).catch(() => {});
+  } catch (e) {}
+}
+/* closing or leaving the page: send what there is, if it is at least 30 s of riding */
+addEventListener('pagehide', () => perfSend());
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) perfSend();
+});
 function loop(t) {
   requestAnimationFrame(loop);
   if (GFX.cap) {
@@ -22617,15 +22715,16 @@ function loop(t) {
   /* never negative: the first frame of a ride can be stamped slightly before the moment it started */ last = t;
   if (!paused) now += dt;
   if (run && !paused) {
+    perfFrame(fms, t); /* 2.39: frame times and ping for /perf (28-perf.js) */
     let tn = 0,
       tf = 0;
     if (!P.alive) turnQ.length = 0;
-    else if (turnQ.length && now - (P.lt || 0) > 0.05) {
+    else if (turnQ.length && now - (P.lt || 0) > TURN_GAP) {
       const q = turnQ.shift(),
         t0 = now - dt;
       tn = q.d;
       /* where in this frame the turn happened: when the key was pressed, but not before the lockout after the previous turn ended */
-      const tt = Math.max(now - (t - q.ts) / 1000, (P.lt || 0) + 0.05);
+      const tt = Math.max(now - (t - q.ts) / 1000, (P.lt || 0) + TURN_GAP);
       tf = dt > 0 ? Math.max(0, Math.min(1, (tt - t0) / dt)) : 0;
       P.lt = t0 + tf * dt;
     }

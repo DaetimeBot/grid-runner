@@ -7,6 +7,7 @@ import { chalRoute } from './chal.js';
 import { tschedRoute, tschedTick } from './tsched.js';
 import { brainRoute } from './brain.js';
 import { errRoute } from './errs.js';
+import { perfRoute } from './perf.js';
 import { rideRoute, primeTick } from './rally.js';
 import { DurableObject } from 'cloudflare:workers';
 import { isBad, mask } from './filter.js';
@@ -64,6 +65,7 @@ export default {
     if (url.pathname === '/discord/interactions' && request.method === 'POST') return interactions(request, env);
     if (url.pathname === '/fr') return hubRoute(request, url, env, originOk, ctx);
     if (url.pathname === '/ride') { const o = request.headers.get('Origin'); if (o && !originOk(o, url, env)) return new Response('Forbidden', { status: 403 }); return rideRoute(request, env); }
+    if (url.pathname === '/perf') { const o = request.headers.get('Origin'); if (o && !originOk(o, url, env)) return new Response('Forbidden', { status: 403 }); return perfRoute(request, env, url); }
     if (url.pathname === '/err') { const o = request.headers.get('Origin'); if (o && !originOk(o, url, env)) return new Response('Forbidden', { status: 403 }); return errRoute(request, env, url); }
     if (url.pathname !== '/ws') return new Response('Not found', { status: 404 });
     if (request.headers.get('Upgrade') !== 'websocket') return new Response('Expected a WebSocket', { status: 426 });

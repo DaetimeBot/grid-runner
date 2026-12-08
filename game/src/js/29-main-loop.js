@@ -37,15 +37,16 @@ function loop(t) {
   /* never negative: the first frame of a ride can be stamped slightly before the moment it started */ last = t;
   if (!paused) now += dt;
   if (run && !paused) {
+    perfFrame(fms, t); /* 2.39: frame times and ping for /perf (28-perf.js) */
     let tn = 0,
       tf = 0;
     if (!P.alive) turnQ.length = 0;
-    else if (turnQ.length && now - (P.lt || 0) > 0.05) {
+    else if (turnQ.length && now - (P.lt || 0) > TURN_GAP) {
       const q = turnQ.shift(),
         t0 = now - dt;
       tn = q.d;
       /* where in this frame the turn happened: when the key was pressed, but not before the lockout after the previous turn ended */
-      const tt = Math.max(now - (t - q.ts) / 1000, (P.lt || 0) + 0.05);
+      const tt = Math.max(now - (t - q.ts) / 1000, (P.lt || 0) + TURN_GAP);
       tf = dt > 0 ? Math.max(0, Math.min(1, (tt - t0) / dt)) : 0;
       P.lt = t0 + tf * dt;
     }

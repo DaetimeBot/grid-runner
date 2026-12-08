@@ -21,7 +21,7 @@ Grid Runner as its own website: anyone with the link can play. A rider picks a n
 
 | Path | What it is |
 | --- | --- |
-| `game/src/` | The game itself, split into small files by feature (since 2.38.2): `css/` for the look, `js/01-setup.js` to `js/28-main-loop.js` for the code, and `parts.txt`, the order they are joined in. See "The game's source files" below. |
+| `game/src/` | The game itself, split into small files by feature (since 2.38.2): `css/` for the look, `js/01-setup.js` to `js/29-main-loop.js` for the code, and `parts.txt`, the order they are joined in. See "The game's source files" below. |
 | `game/grid-runner.html` | The whole game as one page, stitched together from `game/src/` by `npm run build`. Generated: don't edit it by hand (the build refuses if you do). Tests read it. |
 | `client/shim.js` | Lets the game talk to the relay over a WebSocket: reconnecting, status dot, private-match rooms. |
 | `client/voice.js` | Proximity voice chat: microphone, direct rider-to-rider audio connections, volume and left/right by distance. |
@@ -86,7 +86,7 @@ The game used to be one 3,600-line file. It is now about 30 smaller files in `ga
 
 - `page-top.html`, `page-body.html`, `page-end.html`: the page around the code (head, menus and panels markup, closing tags).
 - `css/base.css`, `css/menus.css`: the styles.
-- `js/01-setup.js` … `js/28-main-loop.js`: the code, in the order it runs. `parts.txt` says what each file holds. The version (`VER`) is in `js/05-reward-tables.js`, the patch notes (`CHANGES`) in `js/19-version-changes.js`.
+- `js/01-setup.js` … `js/29-main-loop.js`: the code, in the order it runs. `parts.txt` says what each file holds. The version (`VER`) is in `js/05-reward-tables.js`, the patch notes (`CHANGES`) in `js/19-version-changes.js`.
 - `NAMES.md`: what the short names in the code mean (`P` is your cycle, `FR` the friends state, `TN` the tournament, and so on).
 - All the js files are still one script on the page, so something defined in one file can be used from any other.
 - The code is laid out by Prettier (one statement per line, settings in `.prettierrc.json`). After editing, run `npm run format`; `npm run check` fails if a file is not formatted. Formatting only changes spacing and line breaks, never what the code does.
@@ -541,6 +541,17 @@ A rider's own bike is still simulated on their own screen, and kills are still d
 - Bandwidth: every rider receives every other rider's position about 30 times a second, so a very big match (30 or more) is heavy on phones on mobile data.
 - **Nobody else signed up (2.38.2):** a scheduled tournament with only its host signed up cannot have its lobby opened, and at its start time it is called off: it leaves the list, it does not start, and no start or lobby post goes to Discord. The host's game says it was called off. (`alone` and `prune` in `src/tsched.js`; tested in `test/progress-sync.mjs`.)
 - Tests: `test/tournament.cjs` (brackets up to 64 riders, no server), `test/bigroom.mjs` (30 riders in one private match and a 64-rider host update; `BASE=ws://localhost:8787 node test/bigroom.mjs`).
+
+## Snappier turns and how the game runs (version 2.39)
+
+**Snappier turns.** The shortest time between two turns is now 35 ms (it was 50 ms), so a quick double tap makes a tighter, faster U-turn. Even at cruise speed the two lines stay about 2.6 units apart, well clear of your own wall (it only hits within about 1.1). The setting is `TURN_GAP` in `game/src/js/04-ai-minimap-input.js`.
+
+**How the game runs for players (`/perf`).** While someone rides, the page keeps a tally of how long each frame takes and samples the ping once a second (`game/src/js/28-perf.js`). Every 2 minutes of riding, or when the page closes after at least 30 seconds, it sends one short summary: frames per second, the share of slow frames (over 33 ms, which feels like a hitch), the 99th-percentile frame, ping and how much it varies, phone or computer, the graphics setting, the room kind and how many riders were in it. No name and no id are sent, and the address is not stored. The Worker adds the country and the Cloudflare data center the rider came through, so ping can be split by region. At most 15 summaries per page load.
+
+Open `https://<your site>/perf` to see the totals for the last day, 7 days or 14 days: frame rate by device and by graphics setting, ping by country and by place, and the same by room kind and by version (to compare before and after an update). `?f=json` gives the numbers as JSON. Reports are kept 14 days, at most 30,000 (`src/perf.js`, table `perf` in the Status Durable Object); one address can send 6 a minute.
+
+Test: `npx wrangler dev --port 8784 --var ACCT_OFF:1 --var PERF_MIN_SEC:2 --persist-to <new folder>`, then `SITE=http://localhost:8784 node test/perf-report.cjs` (it also checks the quicker double turn).
+
 
 ## Testing
 

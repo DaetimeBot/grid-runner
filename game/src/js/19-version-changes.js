@@ -30,6 +30,14 @@ function verText() {
 }
 const CHANGES = [
   [
+    '2.39.0',
+    'Snappier turns',
+    [
+      'Quick double taps turn faster: the shortest time between two turns is now 35 ms (it was 50), so tight U-turns feel snappier.',
+      'The game now notes how smoothly it runs (frame rate and ping, no names) so we can see what to make faster.'
+    ]
+  ],
+  [
     '2.38.3',
     'Signing in on a new device',
     ['Fixed: signing in on a second device could mark the Founder rewards (Holo trail) as NEW again. Your progress now arrives first.']
