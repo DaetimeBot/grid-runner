@@ -595,7 +595,7 @@ body{--kft:138px}
 </main>
 </div>
 <script src="/vendor/three.min.js"></script>
-<script>window.GR_BUILD='35dc75134c';
+<script>window.GR_BUILD='81a608310e';
 (function(){/* Name and chat filter, shared by the game page and the relay server.
    It is a baseline, not a guarantee: it normalises look-alike letters and spacing tricks and blocks common slurs and profanity.
    Add or remove entries in the two lists below. After editing, run `npm run build`, then commit and push. */
@@ -1955,7 +1955,7 @@ function blLoad(){if(BL.c||BL.busy||BL.fail||!GFX.bl)return;BL.busy=true;const s
  sc.onerror=()=>{BL.busy=false;BL.fail=true};document.head.append(sc)}
 function blSize(){if(!BL.c)return;BL.c.setPixelRatio(Math.min(R.getPixelRatio(),1.5));BL.c.setSize(rsW,rsH)}
 function blApply(){if(GFX.bl)blLoad();if(BL.p)BL.p.strength=BL.str[GFX.bl]||0}
-function frame(){if(BL.c&&GFX.bl&&!BL.fail){try{BL.c.render();return}catch(e){BL.fail=true}}R.render(S,cam)}
+function frame(){if(BL.c&&GFX.bl&&!BL.fail&&!(GFX.q===4&&autoK<.7)){/* Auto quality that has had to drop far also drops the glow */try{BL.c.render();return}catch(e){BL.fail=true}}R.render(S,cam)}
 addEventListener('resize',rs);addEventListener('orientationchange',()=>{rs();setTimeout(rs,250);setTimeout(rs,700)});
 try{if(window.visualViewport){visualViewport.addEventListener('resize',rs);visualViewport.addEventListener('scroll',rs)}}catch(e){}
 rs();
