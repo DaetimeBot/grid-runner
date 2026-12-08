@@ -433,7 +433,7 @@ The Leaderboard, Global leaderboard, Settings, Friends and Progress panels (and 
 
 ## Tournament winners (version 2.16)
 
-**What riders see.** The global leaderboard has a third tab, **Winners**: the winners of past tournaments, newest first, with what they won (the prize the host typed, the credits from the prize pool, how many riders, the date). A rider who has won a tournament gets a small trophy badge under their name on the Kills and Game time boards ("2 tournament wins": just the number of real wins; since 2.33.1 it no longer shows a prize, and gifts do not count). The tab and the badges only exist on the live site (the Claude copy has no Worker).
+**What riders see.** The global leaderboard has a third tab, **Winners**: the winners of past tournaments, newest first, with what they won (the prize the host typed, the credits from the prize pool, how many riders, the date). A rider who has won a tournament gets a small trophy badge under their name on the Kills and Game time boards ("2 tournament wins": just the number of real wins; since 2.33.1 it no longer shows a prize, and gifts do not count). Since 2.34 the same badge is on the rider's own profile card in the main menu (`myTw`, `plvFill`), and it counts up with each win. The tab and the badges only exist on the live site (the Claude copy has no Worker).
 
 **Where it lives.** A `win` table in the same Durable Object as the leaderboard (`src/board.js`: `winAdd`, `claim`, `gifts`, `view`). `GET /lb` now answers `{ rows, mine, wins, gifts }`, and each row carries `tw` (wins) and `tp` (latest prize) when it has any. On the game side: `gWinRender`, `gBadge`, `gGifts` and `tnRep` in `game/grid-runner.html`, and `GR_LB.win` and `GR_LB.claim` in `client/shim.js`.
 
