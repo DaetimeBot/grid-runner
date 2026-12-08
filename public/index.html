@@ -522,6 +522,7 @@ body{--kft:138px}
 #frd .frnm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700;color:#e6fbff}
 #frd .frwho .lvb{flex:none;margin:0;vertical-align:baseline}#frd .frwho .dmb{flex:none;margin:0}
 #frd .frs1{flex:none;font-size:10px;color:#7fb6c8;white-space:nowrap}#frd .frs1.on{color:#57ff7a}
+.rvs{flex:none;margin-left:6px;padding:0 5px;border:1px solid #2a5566;border-radius:4px;font-size:10px;color:#9fd6e6;white-space:nowrap;font-variant-numeric:tabular-nums}.rvs.up{color:#57ff7a;border-color:#1f6b3a}.rvs.dn{color:#ff8a8a;border-color:#6b2a2a}
 #frd .frj{flex:none;padding:4px 10px;font-size:10px}
 #frd .frmo,#frd .frcp,#frd .frbk,#frd .frcx{flex:none;display:inline-flex;align-items:center;justify-content:center;padding:0;border:0;background:transparent;color:#7fb6c8;cursor:pointer;border-radius:4px}
 #frd .frmo{width:28px;height:28px}#frd .frmo svg,#frd .frcp svg,#frd .frbk svg{width:15px;height:15px;display:block}
@@ -597,7 +598,7 @@ body{--kft:138px}
 </main>
 </div>
 <script src="/vendor/three.min.js"></script>
-<script>window.GR_BUILD='c162829132';
+<script>window.GR_BUILD='97233a80c3';
 (function(){/* Name and chat filter, shared by the game page and the relay server.
    It is a baseline, not a guarantee: it normalises look-alike letters and spacing tricks and blocks common slurs and profanity.
    Add or remove entries in the two lists below. After editing, run `npm run build`, then commit and push. */
@@ -2180,7 +2181,7 @@ function sndKill(c,by){if(c===P){SND.play('death');mkN=0;return}
  const d=Math.hypot(c.p.x-P.p.x,c.p.z-P.p.z),v=Math.max(0,1-d/300);if(v>.04)SND.play('derez',{v:v*v});
  if(duel&&by===P)SND.play('ding')}
 function kill(c,by){if(c.kind==='me'){P.streak=0;shield=false;lifeT=0;itm=0;itmPend=0;itmRoll=0;turboT=0;phaseT=0;P.stun=0;hudI=''}else if(c.kind==='ai'){c.streak=0;c.sh=false}c.alive=false;c.slip=0;c.slipT=0;burst(c.p,c.col,c.fxk,bfxOf(c));sndKill(c,by);c.g.visible=false;clearPts(c);c.geo.setDrawRange(0,0);c.t=c.isP?2:3;
- if(by&&by!=='w'&&by!==c){if(by.kind==='remote')emitDerez(by.peer,c.kind==='me'?(myName||'a rider'):c.name);else{by.score++;if(by===P){addKill(c.name);if(c.kind==='ai'&&!duel)shock(c.p,STK_COL[Math.max(1,stkK(P.streak|0))],16+Math.min(P.streak|0,12)*2)}else if(by.kind==='ai'&&!duel){by.e=Math.min(1,(by.e||0)+KBOOST);by.streak=(by.streak|0)+1;streakCall(by,by.streak-1,by.streak);if(by.streak>=12&&(by.streak-12)%6===0)by.sh=true}}}
+ if(by&&by!=='w'&&by!==c){if(by.kind==='remote'){if(c===P)rvHit(by,false);emitDerez(by.peer,c.kind==='me'?(myName||'a rider'):c.name)}else{by.score++;if(by===P){addKill(c.name);if(c.kind==='ai'&&!duel)shock(c.p,STK_COL[Math.max(1,stkK(P.streak|0))],16+Math.min(P.streak|0,12)*2)}else if(by.kind==='ai'&&!duel){by.e=Math.min(1,(by.e||0)+KBOOST);by.streak=(by.streak|0)+1;streakCall(by,by.streak-1,by.streak);if(by.streak>=12&&(by.streak-12)%6===0)by.sh=true}}}
  if(c.isP){say(by==='w'?'You hit a wall':by===c?'You hit your own wall':'Derezzed by '+(by.nm||by.name));try{SET.vib&&navigator.vibrate&&navigator.vibrate(45)}catch(e){}}
  if(by===P)$('k').textContent=P.score;feedPost(c,by);if(duel)duelKill(c)}
 const SPD=74,BST=124;/* cruise / boost speed in units per second */
@@ -2324,7 +2325,7 @@ let room=null,myPeer=null,isHost=true,lastSend=0,lastPs=[],duel=false;
 /* who is on the grid: join banners, and which AI riders are in play (a 4-bit mask the host controls) */
 let hostId=null,aiM=15,aiSeen=false,annGrace=0,pzKey='';const annT=new Map();
 /* ===== levels, XP and rewards (cosmetic only): the tables and state the rest of the game reads ===== */
-const VER='2.29.0',MAXLV=100,MAXXP=2e6;
+const VER='2.30.0',MAXLV=100,MAXXP=2e6;
 function NEEDXP(l){return 120+30*l}/* XP from level l to level l+1 */
 function lvInfo(xp){let l=1,x=Math.max(0,Math.floor(xp));while(l<MAXLV&&x>=NEEDXP(l)){x-=NEEDXP(l);l++}return{lv:l,into:l>=MAXLV?0:x,need:l>=MAXLV?0:NEEDXP(l)}}
 function lvOf(xp){return lvInfo(xp).lv}
@@ -2353,7 +2354,7 @@ const RANK=[[1,'Rookie'],[5,'Sprite'],[10,'Courier'],[15,'Drifter'],[20,'Racer']
 var COLMIG=new Map([[0x57ff7a,0x39ff7a],[0xff4d4d,0xff3b4e],[0x5b7bff,0x1478ff],[0x00ffc8,0x5effd2],[0xff9ad5,0xff8fe0],[0xd6ff3a,0xc8ff1e],[0xff8a65,0xff6a1a],[0xffffff,0xf6fbff],[0xe040fb,0xff2bd6],[0x40c4ff,0x9b4dff],[0xffab40,0xff9500],[0x7c4dff,0x6a3bff],[0xb3e5fc,0x00a8a0],[0xff1744,0xe0103a],[0xaeea00,0xeaff70],[0xcfd8dc,0xb8c7e0],[0xff4081,0xff3d8f],[0xffc107,0xffe25c],[0x26c6da,0xa8ecff],[0xffd180,0xffb08a],[0x76ff03,0x8dff00],[0x536dfe,0xc9a6ff],[0xff6e40,0xff6f7d],[0x1de9b6,0x00d68f],[0xd500f9,0xb000e8],[0xf48fb1,0xffc2dc]]);
 function colMig(c){c=+c;return COLMIG.has(c)?COLMIG.get(c):c}
 const PAL=BASEPAL.concat(XCOL.map(x=>x[1]));
-const XPV={human:60,bot:25,s:5,sMax:30,round:150,duel:80,duelRd:10,sec:1/3,lifeCap:300},SEEDMAX=30000,SEEDK=25;
+const XPV={human:60,bot:25,rev:40,s:5,sMax:30,round:150,duel:80,duelRd:10,sec:1/3,lifeCap:300},SEEDMAX=30000,SEEDK=25;
 let PROG={xp:0,lv:1,sty:0,gfx:0,bfx:0,hide:0,seedAmt:0},PROGL={d:0},progAcc=0,lvT=0,xpFT=0;
 let PTAB='prog';
 const FR={on:LIVE&&!!window.GR_FR,snap:null,code:'',busy:false,err:'',t:0,poll:0,seen:null,sent:new Set(),sentId:new Set(),view:'list',th:null,thPoll:0,thBusy:false,noted:0,annMax:null,dmnT:0,last:0,menu:'',addOpen:0};
@@ -2466,19 +2467,19 @@ function netSend(urgent){if(!room||duel)return;const al=P.alive?1:0;if(al!==netA
   ai:isHost?AIs.flatMap(c=>[rnd(c.p.x,10),rnd(c.p.z,10),rnd(c.a,100),rnd(c.v,10),c.alive?1:0,c.score|0,c.streak|0]):null,ac:isHost?AIs.flatMap(c=>cornerOut(c,KA)):null};if(VC)pr.vc=VC.on()?1:0;room.presence(pr,urgent?{urgent:1}:undefined).catch(()=>{})}
 let mainRoom=null;
 (async()=>{try{if(!window.claude)return;const r=await claude.use('room');if(!r)return;room=r;mainRoom=r;r.onPeers(ingest);
- r.on('derez',m=>{const d=m.data;if(d&&d.to===myPeer&&!m.isMe){P.score++;$('k').textContent=P.score;addKill(clean(d.n)||'a rider',true)}});r.on('chat',m=>{if(room===r)recvChat(m)})}catch(e){room=null}})();
+ r.on('derez',m=>{const d=m.data;if(d&&d.to===myPeer&&!m.isMe){P.score++;$('k').textContent=P.score;addKill(clean(d.n)||'a rider',true);rvWon(m.peer,d.n)}});r.on('chat',m=>{if(room===r)recvChat(m)})}catch(e){room=null}})();
 /* leaderboard + free-for-all rounds (first to 30) */
 /* TN is the tournament state a queued rider reads from the host, even while riding the main arena. tnOn() is true only while this screen is inside a tournament match room. */
 let WIN=30;let TN=null,TS=null,tnSeq=-1,tnHold=false,tnMiss=0,tnHb=0,tnPT=0,lobTour=false,LB0=null;/* tournament state, see tnRead() */
 const tnOn=()=>!!TN&&lob.started;
 let userCap=null,over=false,grace=0;const names=new Map();
 (async()=>{try{if(window.claude)userCap=await claude.use('user')}catch(e){}})();
-function rows(){const r=[{n:myName?myName+' (you)':'You',k:P.score,me:1,s:P.streak|0,pf:PF,lv:PROG.lv,ms:LIVE?pingMs():0}];for(const c of remotes.values())r.push({n:c.nm||'Rider',k:c.kills|0,s:c.streak|0,pf:c.pf,by:c.by||c.peer,lv:c.lv||1,ms:c.pg|0,fc:c.fc||''});for(const c of AIs)if(!c.off)r.push({n:c.name,k:c.score|0,ai:1,s:c.streak|0});if(tnOn()&&TN.st>=1)return r.filter(x=>!x.ai&&tnIn(x.me?myUid():x.by)).sort((a,b)=>b.k-a.k);return r.sort((a,b)=>b.k-a.k)}
+function rows(){const r=[{n:myName?myName+' (you)':'You',k:P.score,me:1,s:P.streak|0,pf:PF,lv:PROG.lv,ms:LIVE?pingMs():0}];for(const c of remotes.values())r.push({n:c.nm||'Rider',k:c.kills|0,s:c.streak|0,pf:c.pf,by:c.by||c.peer,lv:c.lv||1,ms:c.pg|0,fc:c.fc||'',rv:rvFor(c)});for(const c of AIs)if(!c.off)r.push({n:c.name,k:c.score|0,ai:1,s:c.streak|0});if(tnOn()&&TN.st>=1)return r.filter(x=>!x.ai&&tnIn(x.me?myUid():x.by)).sort((a,b)=>b.k-a.k);return r.sort((a,b)=>b.k-a.k)}
 function fillRows(el,rs,den=WIN){el.textContent='';const mutable=LIVE&&el.id==='lbr';
  if(mutable){const hs=rs.filter(r=>r.by);if(hs.length){const all=hs.every(r=>muted.has(r.by)),h=mkEl('button','lmb lma',all?'Unmute all':'Mute all');h.type='button';h.dataset.all=all?'0':'1';el.append(h)}}
  rs.forEach((r,i)=>{const d=document.createElement('div');d.className='row'+(r.me?' me':'')+(mutable&&r.by&&muted.has(r.by)?' mt':'');
  const a=document.createElement('span'),b=document.createElement('span'),bar=document.createElement('i');
- a.append((i+1)+'. ');const ic=pfIcon(r.pf);if(ic)a.append(ic);if(r.lv)a.append(lvBadge(r.lv));a.append(r.n+(r.ai?' (bot)':''));b.textContent=r.k+' / '+den+(r.s>=3?' - streak '+r.s:'');bar.style.width=Math.min(100,r.k/den*100)+'%';
+ a.append((i+1)+'. ');const ic=pfIcon(r.pf);if(ic)a.append(ic);if(r.lv)a.append(lvBadge(r.lv));a.append(r.n+(r.ai?' (bot)':''));if(r.rv){const t=mkEl('span','rvs'+(r.rv.w>r.rv.l?' up':r.rv.w<r.rv.l?' dn':''),rvTxt(r.rv));t.title='Your record against '+r.n;a.append(t)}b.textContent=r.k+' / '+den+(r.s>=3?' - streak '+r.s:'');bar.style.width=Math.min(100,r.k/den*100)+'%';
   const pe=LIVE&&r.lv&&!r.ai?pingEl(r.ms|0,!!r.me):null;
   if(mutable&&r.by){const m=mkEl('button','lmb',muted.has(r.by)?'Unmute':'Mute');m.type='button';m.dataset.by=r.by;d.append(a);if(pe)d.append(pe);d.append(b);
    if(FR.on&&r.fc&&!frKnown(r.fc)){const f=mkEl('button','lmb','+ Friend');f.type='button';f.dataset.fc=r.fc;f.dataset.nm=r.n;f.title='Add '+r.n+' as a friend';d.append(f)}
@@ -3190,6 +3191,29 @@ const DXP_END=Date.UTC(2026,11,22,9,0,0),dxpOn=()=>Date.now()<DXP_END&&!window.G
 function dxpUi(){const e=$('dxp');if(!e)return;if(!dxpOn()){e.remove();const o=$('ov');if(o)o.classList.remove('dx');return}const ms=DXP_END-Date.now(),d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5),m=Math.floor(ms%36e5/6e4);$('dxpt').textContent='Ends in '+(d?d+(d===1?' day ':' days '):'')+(d||h?h+' h ':'')+m+' min'}
 setTimeout(dxpUi,0);setInterval(dxpUi,30000);
 function xpTick(dt){if(lifeT>XPV.lifeCap)return;progAcc+=dt*XPV.sec;if(progAcc>=1){const n=Math.floor(progAcc);progAcc-=n;xpAdd(n,'')}}
+/* ===== rivals (2.30): your head-to-head record against every real rider you meet, saved per rider name on this device and keyed by
+   their friend code (or their name when they have none). A win is counted when a rider's game says you derezzed them, a loss when you
+   crash into a rider's wall. RVT counts since the page opened ("tonight"), for the nemesis and revenge calls. Bots and duels do not count. ===== */
+var RV={},RVT={},RVA=null,RVN='';
+function rvId(c){return c&&c.fc?c.fc:'n:'+nmKey(c&&c.nm||'')}
+function rvMine(){const k=exKey();if(RVA!==k){RVA=k;RVT={};RVN='';try{const o=JSON.parse(ld('gr-rv')||'{}');RV=o&&o[k]&&typeof o[k]==='object'?o[k]:{}}catch(e){RV={}}}return RV}
+function rvSave(){let o={};try{o=JSON.parse(ld('gr-rv')||'{}')||{}}catch(e){}const ks=Object.keys(RV);if(ks.length>60)ks.sort((a,b)=>(RV[a].t||0)-(RV[b].t||0)).slice(0,ks.length-60).forEach(k=>delete RV[k]);o[RVA]=RV;sv('gr-rv',JSON.stringify(o))}
+function rvOf(code){if(!code)return null;const r=rvMine()[code];return r&&(r.w||r.l)?r:null}
+function rvFor(c){const r=rvMine()[rvId(c)];return r&&(r.w||r.l)?r:null}
+function rvTxt(r){return r.w+'-'+r.l}
+/* the host also reports derezzes of its bots under the bot's name; only the rider's own name counts here */
+function rvWon(peer,n){const c=remotes.get(peer);if(c&&clean(c.nm)&&clean(c.nm)===clean(n))rvHit(c,true)}
+function rvHit(c,win){try{if(duel||!c||c.kind!=='remote')return;const nm=clean(c.nm);if(!nm)return;const R=rvMine(),id=rvId(c),r=R[id]||(R[id]={w:0,l:0});
+ r.n=nm;r.t=Date.now();if(c.fc)r.fc=c.fc;r[win?'w':'l']++;const s=RVT[id]||(RVT[id]={w:0,l:0});s[win?'w':'l']++;rvSave();
+ if(win){if(RVN===id){RVN='';xpAdd(XPV.rev,'revenge');banner('REVENGE on '+nm+'  -  tonight '+s.w+'-'+s.l,3600);try{SND.play('perk')}catch(e){}}}
+ else if(s.l>=3&&s.l>=s.w+2&&RVN!==id){RVN=id;banner(nm+' is your NEMESIS tonight ('+s.w+'-'+s.l+'). Derez them for revenge',4200)}}catch(e){}}
+/* the Rivals list in Friends: the riders you have met most, with your record and an Add friend button */
+function rvList(e){const R=rvMine(),L=Object.values(R).filter(r=>r.w+r.l>0).sort((a,b)=>(b.w+b.l)-(a.w+a.l)||(b.t||0)-(a.t||0)).slice(0,8);if(!L.length)return;
+ e.append(mkEl('h2','sub','Rivals'),mkEl('p','frnote','Your record against the riders you meet most: how often you derezzed them, then how often they derezzed you.'));
+ L.forEach(r=>{const d=mkEl('div','row fr rvr'),l=mkEl('div','frl1'),w=mkEl('span','frwho');w.append(mkEl('span','frnm',r.n||'Rider'));
+  const t=mkEl('span','rvs'+(r.w>r.l?' up':r.w<r.l?' dn':''),rvTxt(r));t.title='You derezzed '+(r.n||'them')+' '+r.w+(r.w===1?' time':' times')+', they derezzed you '+r.l;l.append(w,t);
+  if(FR.on&&r.fc&&!frKnown(r.fc)&&r.fc!==FR.code)l.append(btn('Add friend',async()=>{say(await frAdd(r.fc));frList()},'lbtn sm'));
+  d.append(l);e.append(d)})}
 function xpFlash(n,why){const e=$('lvl');if(!e)return;e.textContent='+'+n+' XP'+(dxpOn()?' (2x) ':' ')+why;e.classList.add('g');clearTimeout(xpFT);xpFT=setTimeout(()=>{e.classList.remove('g');progUI()},1400)}
 function xpbShow(on){const e=$('xpb');if(e)e.style.display=on?'block':'none'}
 function levelUp(o,n){const un=[];for(let l=o+1;l<=n;l++){XCOL.forEach(x=>{if(x[0]===l)un.push(x[2]+' color')});STY.forEach(s=>{if(s[1]===l&&l>1)un.push(s[0]+' trail')});GLOW.forEach(s=>{if(s[1]===l&&l>1)un.push(s[0]+' glow')});DBR.forEach(s=>{if(s[1]===l&&l>1)un.push(s[0]+' derez burst')});TIER.forEach((t,k)=>{if(t[0]===l)un.push(t[1]+' tier: '+TIERFX[k])});RANK.forEach(r=>{if(r[0]===l&&l>1)un.push('Title: '+r[1])})}
@@ -3630,14 +3654,14 @@ function frList(){const e=$('frl');if(!e||$('frd').style.display!=='block')retur
   const off=!f.on&&!f.saved,nm=f.nm||'Rider',d=mkEl('div','row fr'+(f.un?' unr':'')+(off?' off':'')),l=mkEl('div','frl1');
   const m=mkEl('button','frmain');m.type='button';m.setAttribute('aria-label','Message '+nm+(f.un?', '+(f.un|0)+' new':''));m.onclick=ev=>{ev.stopPropagation();frThread(f)};
   const st=frStat(f),ss=mkEl('span','frs1'+(f.on&&!f.saved?' on':''),st);
-  m.append(frSw(f.c,off),frWho(f,f.un?mkEl('span','dmb',String(f.un|0)):null));if(st)m.append(ss);l.append(m);
+  m.append(frSw(f.c,off),frWho(f,f.un?mkEl('span','dmb',String(f.un|0)):null));if(st)m.append(ss);{const rv=rvOf(f.code);if(rv){const t=mkEl('span','rvs'+(rv.w>rv.l?' up':rv.w<rv.l?' dn':''),rvTxt(rv));t.title='Your record against '+nm+': you '+rv.w+', '+nm+' '+rv.l;m.append(t)}}l.append(m);
   if(f.on&&f.room)l.append(btn('Join',()=>frJoin(f),'lbtn sm go frj'));
   const mo=frIc('frmo',FRI.more,'More for '+nm,()=>{FR.menu=FR.menu===f.id?'':f.id;frList()});mo.setAttribute('aria-expanded',FR.menu===f.id?'true':'false');l.append(mo);d.append(l);
   if(f.un&&f.lm)d.append(mkEl('div','dmp','"'+f.lm+'"'));
   if(FR.menu===f.id){const x=mkEl('div','frst');x.append(btn('Remove friend',()=>{FR.menu='';frAct('rm',f.id)},'lbtn sm frrm'));d.append(x)}
   d.onclick=ev=>{if(!ev.target.closest('button'))frThread(f)};e.append(d)});
  if(s.out.length){const w=mkEl('div','frwt');w.append(mkEl('span','','Waiting:'));s.out.forEach(o=>{const c=mkEl('span','frchip');c.append(document.createTextNode(o.nm||'Rider'),frIc('frcx',FRI.x,'Cancel request to '+(o.nm||'Rider'),()=>frAct('rm',o.id)));w.append(c)});e.append(w)}
- frAddVis()}
+ rvList(e);frAddVis()}
 /* ===== direct messages: friends write to each other, online or not; unread ones wait on the server ===== */
 function dmTime(t){const d=new Date(t),n=new Date(),hm=d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});return d.toDateString()===n.toDateString()?hm:d.toLocaleDateString([],{month:'short',day:'numeric'})+' '+hm}
 function frThread(f){clearInterval(FR.thPoll);FR.view='th';FR.th={id:f.id,nm:f.nm||'Rider',lv:f.lv||1,last:0,msgs:[],loaded:false};frThBuild();frThLoad(true);FR.thPoll=setInterval(()=>{if(!document.hidden)frThLoad()},5000)}
@@ -3692,6 +3716,11 @@ function applyPing(){document.body.classList.toggle('nopng',!SET.png)}
 /* ===== version box ===== */
 function verText(){const b=window.GR_BUILD?String(window.GR_BUILD).slice(0,7):'';return'v'+VER+(b?' · '+b:(LIVE?'':' · Claude'))}
 const CHANGES=[
+ ['2.30.0','Rivals: your record against every rider',[
+  'Rivals: the game now keeps your head-to-head record against every real rider you meet, like 5-3 (how often you derezzed them, then how often they derezzed you). It shows next to each rider in the Tab leaderboard and next to each friend in Friends.',
+  'Friends has a new Rivals list: the riders you have met most, with your record and an Add friend button.',
+  'Nemesis: when a rider derezzes you 3 times tonight and is 2 or more ahead, they become your nemesis. Derez them back for a Revenge call and +40 XP.',
+  'Bots and Claude duels do not count. Your record is saved for each rider name on this device.']],
  ['2.29.0','Win a Public Arena round, win casino coins',[
   'Every Public Arena round you win (first to 30 derezzes) now pays 500 casino coins into your balance in Daetimeboy\'s Club. Collect it on the win screen before the next round starts; if you do not, it is collected for you when the round starts. Your rider needs to be linked to Discord (Progress, Link Discord).',
   'Only the rider the server saw reach 30 first gets the prize, once per round, so it cannot be claimed twice or by somebody else.',
@@ -3928,7 +3957,7 @@ function saveFriends(){clearTimeout(ft);ft=setTimeout(()=>{if(fDoc)fDoc.set({ids
 function addFriend(id){if(!id||friends.includes(id))return;friends.push(id);saveFriends();renderLobby()}
 function removeFriend(id){friends=friends.filter(x=>x!==id);saveFriends();renderLobby()}
 function invite(ids){ids=ids.filter(Boolean).slice(0,20);if(!rootRoom||!lob.code||!ids.length)return;rootRoom.emit('invite',{to:ids,c:lob.code}).then(()=>{ids.forEach(i=>lob.inv.add(i));lobMsg('Invite sent to '+(ids.length===1?nmOf(ids[0]):ids.length+' friends'))}).catch(()=>lobMsg('Could not send the invite. Contributor access is needed.'))}
-function derezH(m){const d=m.data;if(d&&d.to===myPeer&&!m.isMe){P.score++;addKill(clean(d.n)||'a rider',true)}}
+function derezH(m){const d=m.data;if(d&&d.to===myPeer&&!m.isMe){P.score++;addKill(clean(d.n)||'a rider',true);rvWon(m.peer,d.n)}}
 function beginLobbyGame(g){if(!lob.r||lob.started)return;tcdStop();if(run)toMenu(true);/* riding the main arena or a duel: leave it first */lob.started=true;room=lob.r;
  const cf=cleanCfg(g)||lobCfg();aiM=(1<<cf[0])-1;aiSeen=false;annGrace=performance.now()+5000;/* everyone starts at once: no join banners for the riders already in this match */
  AIs.forEach((c,i)=>{if(i<cf[0])c.off=false;else{c.off=true;c.alive=false;c.g.visible=false;clearTrail(c)}});

@@ -471,6 +471,13 @@ A rider's own bike is still simulated on their own screen, and kills are still d
 
 - **Tests:** `node test/latency.cjs` (needs the site running, `SITE=http://localhost:8799`: where the corner lands for a key press at a random moment, urgent sends for turns and crashes, the send rate by arena size, the real delay between two browsers through the relay, the ping line, and the Low latency setting on and off). The relay delays (a plain update about 33 ms, a turn or a crash about 3 ms) and the larger presence allowance are checked in `test/relay.mjs`.
 
+## Rivals (version 2.30)
+
+- **Head-to-head records:** every real rider you meet gets a record like `5-3` (how often you derezzed them, then how often they derezzed you). It shows next to the rider in the Tab leaderboard and next to each friend in Friends; Friends also has a **Rivals** list of the 8 riders you have met most, with Add friend.
+- **How it counts:** a loss when your own screen sees you crash into a rider's wall (the same moment it sends that rider the derez), a win when a rider's game tells you that you derezzed them. The host also reports derezzes of its bots, so a win only counts when the name in the message is the rider's own name. Bots and Claude duels never count.
+- **Nemesis and revenge:** since the page opened, a rider who has derezzed you 3 times and is 2 or more ahead becomes your nemesis (a banner says so). Derezzing them then gives a Revenge banner and +40 XP (`XPV.rev`).
+- **Storage:** on the device only, per rider name (`gr-rv`, keyed by the rider's friend code, or their name when they have none), at most 60 riders. Nothing changed on the server or the relay.
+
 ## Testing
 
 Run the site on your computer:
