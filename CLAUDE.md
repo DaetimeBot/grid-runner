@@ -1,0 +1,51 @@
+# Grid Runner — notes for Claude
+
+Tron-style light-wall multiplayer browser game (Three.js) served by one Cloudflare Worker that also relays live multiplayer.
+Live at https://grid-runner.daelan-morris.workers.dev. Owner: Daelan, not necessarily a professional developer — explain choices in plain terms and ask before big architecture decisions. Keep commits small and testable.
+
+`README.md` is the detailed manual (deploy, settings, every feature by version, how to run each test). Read the relevant section before changing a feature.
+
+## ⚠️ Pushing goes live
+
+**Cloudflare builds and deploys every push to `main` straight to players.** Work happens on `main`, but never `git push` without Daelan's explicit OK, and only after testing locally. Rollback: Cloudflare dashboard → Workers & Pages → grid-runner → Deployments.
+
+To warn open pages before a deploy: `node scripts/eta.mjs 10 "Note" 2.x.y` and commit `public/eta.json` (`node scripts/eta.mjs off` clears it).
+
+## Architecture
+
+- `game/grid-runner.html` — **the whole game** in one file (~3,400 lines, minified-style code). Main loop is `loop()` (requestAnimationFrame): input → sub-stepped movement (`step()`) → collisions (`hit`/`kill`) → XP/HUD → `netSend()` → camera → draw. Version and changelog: `const VER=` and the `CHANGES` list (the build reads the first entry for the Discord "new version" post). Levels/XP (1–100), rewards, AI riders, duel vs "Claude", tournaments, items all live here.
+  - It was originally a Claude artifact and talks to the network through `window.claude` room calls; `window.GR_LIVE` / `LIVE` is true only in the web build.
+- `client/shim.js` — provides those `window.claude` calls over a WebSocket to `/ws` (reconnect, status dot, private-match codes, arena sharding main-1..6). `client/voice.js` — proximity voice (WebRTC). `client/pwa.js` — install/offline.
+- `scripts/build.mjs` — inlines filter + shim + voice + pwa into the game and writes `public/index.html`, `public/sw.js`, `public/build.json`, `src/release.js`. **Generated files: never edit them by hand**; they are committed on purpose so Cloudflare needs no build of its own.
+- `src/worker.js` — Worker entry: serves `public/` and routes `/ws` (the `Arena` Durable Object = one room, batches presence ~33/s, enforces caps and flood limits), `/lb` (`board.js`, leaderboard), `/fr` (`hub.js`, profiles/XP/friends/messages), `/acct` (`acct.js`, username+password, PBKDF2), `/tsched` (`tsched.js`, scheduled tournaments), `/chal`, `/ai` (`brain.js`, pooled human turn stats for the Claude duel AI), Discord routes (`discord.js`, `link.js`, `status.js`, `degen.js`). `filter.js` is the name/chat filter shared by page and server.
+- Storage: four SQLite-backed Durable Objects — `Arena`, `Board`, `Hub`, `Status` (see `wrangler.jsonc`; new DO classes need a new migration tag there). Cron triggers in `wrangler.jsonc` must match the constants in `worker.js`.
+- Trust model: each client simulates its own bike and decides its own kills (with lag compensation); XP and scores are self-reported "honor system" with server-side sanity limits. The server is a relay, not an authority.
+- Rules the code relies on: the level curve (`need(l) = 120 + 30*l`, `MAXLV`) is duplicated in the game and `src/hub.js` — change both (`test/hub.mjs` checks they agree). Exclusive-reward bits in `hub.js` follow the game's `EXR` order.
+
+## Run locally
+
+```
+npm install
+npm run dev            # build + wrangler dev on http://localhost:8787
+```
+
+After editing the game or `client/`, rerun `npm run build` (or restart `npm run dev`). Two browser tabs on localhost ride together in the same arena. Add `--var ACCT_OFF:1` to `wrangler dev` to skip account screens.
+
+## Tests
+
+No single test command; each test needs a particular dev server (port, `--var` limits) described in README "Testing" or the test file's header. Quick ones:
+- `BASE=ws://localhost:8787 node test/relay.mjs` (relay, Node 22+)
+- Browser tests need Playwright: `npm i -D playwright && npx playwright install chromium`, then e.g. `SITE=http://localhost:8787 node test/e2e.cjs`.
+- Some (`lagcomp.cjs`, `claude-duel.cjs`, `items.cjs`, `tournament*.cjs`, `minimap.cjs`) run straight on the game file and need no server.
+
+## Releasing a change
+
+1. Edit `game/grid-runner.html` (and/or `src/`, `client/`).
+2. Bump `VER` and add a `CHANGES` entry at the top for player-visible changes; mention it in README.
+3. `npm run build`, run the relevant tests, playtest in two tabs.
+4. Commit (including the regenerated `public/` and `src/release.js`).
+5. Ask Daelan before pushing.
+
+## Not yet decided
+
+Monetization is a possible later goal — don't build it unasked.
