@@ -30,7 +30,6 @@ const ROOM_RE = /^(main-[1-9]|lb-[a-z0-9]{4,8})$/;
 /* ---- Discord feed (src/discord.js). Only used when the DISCORD_WEBHOOK secret is set. ---- */
 const LIVE_GAP_MS = 45 * 60000;    /* at most one "riders online" post per public arena in this time */
 const STREAK_STEP = 5;             /* post derez streaks of 5, 10, 15 ... */
-const TOUR_SETTLE_MS = 15000;      /* a new tournament lobby waits this long before it is announced, so the host can finish typing the prize */
 const RIDING_MS = 20000;           /* a rider counts as online for the Discord board while it sent a position this recently */
 const ID_RE = /^[a-z0-9]{4,16}$/;
 
@@ -165,7 +164,6 @@ function cleanChat(s) {
   const t = s.replace(/[\u0000-\u001f\u007f-\u009f​-‏‪-‮⁦-⁩]/g, '').replace(/\s+/g, ' ').trim().slice(0, 100);
   return mask(t);
 }
-const envMs = (v, d) => { const n = parseInt(v, 10); return Number.isFinite(n) && n >= 0 ? Math.min(n, 120000) : d; }; /* tests set the tournament settle time short */
 const envInt = (v, d) => { const n = parseInt(v, 10); return Number.isFinite(n) && n > 0 ? Math.min(n, 100) : d; };
 const tag = (s) => (typeof s === 'string' && ID_RE.test(s) ? s : null);
 const pf = (v) => (v === 'm' || v === 'd' ? v : '');
@@ -231,6 +229,7 @@ function cleanPresence(d) {
   }
   if ('tw' in d) o.tw = uid(d.tw);
   if ('tp' in d) o.tp = cleanChat(d.tp).slice(0, 40);
+  if ('ta' in d) o.ta = flag(d.ta);          /* the host pressed "Announce in Discord" (2.20): only then does the lobby get posted */
   /* 2.14 credits: cp = what this rider pledged to the prize pool, from the host tq = the pool at the start, tv = what the prize is worth in credits,
      tj = who pledged what at the start as [rider, credits] pairs. Credits are play money with no cash value; every screen keeps its own balance. */
   if ('cp' in d) o.cp = int(d.cp, 0, 1000000);
@@ -349,7 +348,7 @@ export class Arena extends DurableObject {
     const t = now();
     if (!force && t - s.attT < 1000) return;
     s.attT = t;
-    const { me, ai, mc, ac, tn, tr, te, tz, tw, tp, tq, tv, tj, ...keep } = s.pres; /* the tournament keys are large, and the host sends them again every few seconds */
+    const { me, ai, mc, ac, tn, tr, te, tz, tw, tp, tq, tv, tj, ta, ...keep } = s.pres; /* the tournament keys are large, and the host sends them again every few seconds */
     try { ws.serializeAttachment({ id: s.id, ip: s.ip, by: s.by, room: s.room, pres: keep, hello: s.hello }); } catch (e) {}
   }
   sockets() {
@@ -472,7 +471,7 @@ export class Arena extends DurableObject {
         if (!Object.keys(patch).length) return;
         const mc0 = Array.isArray(s.pres.mc) ? s.pres.mc[0] : undefined, al0 = Array.isArray(s.pres.me) ? s.pres.me[4] : undefined;
         Object.assign(s.pres, patch);
-        if (Array.isArray(patch.tn) && s.room.startsWith('lb-') && on(this.env, 'DISCORD_TOURNAMENTS')) this.feedTourney(s, patch);
+        if ((Array.isArray(patch.tn) || patch.ta === 1) && s.room.startsWith('lb-') && on(this.env, 'DISCORD_TOURNAMENTS')) this.feedTourney(s);
         if (patch.me) { /* sending its position: actually riding, not just sitting on the title screen */
           const was = now() - (s.meT || 0) < RIDING_MS;
           s.meT = now();
@@ -557,26 +556,29 @@ export class Arena extends DurableObject {
   }
 
   /* Discord: tournaments. The host of a private match publishes the tournament in its presence (tn = [stage, match, counter, kills], tr riders,
-     tw champion, tp prize ...). Stage 0 is the lobby: after TN_POST_MS (the host may still be typing the prize) one "tournament opened" post goes out
-     with the prize and the join code; if the host presses Start first, the post says it is underway instead. Stage 3 is the final: one post with the
-     champion and how many riders they beat. src/status.js decides whether a post is allowed at all (once per tournament, and a few per hour per address). */
-  feedTourney(s, d) {
-    const st = d.tn[0], code = s.room.slice(3).toUpperCase();
+     tw champion, tp prize, ta = announced ...). Stage 0 is the lobby, and nothing is posted while the host sets it up. The post goes out when the host
+     presses "Announce in Discord" (ta = 1): who opened it, the prize and the join code. If the host presses Start without announcing, the post says the
+     tournament is underway instead. Stage 3 is the final: one post with the champion and how many riders they beat. src/status.js decides whether a
+     post is allowed at all (once per tournament, and a few per hour per address). */
+  feedTourney(s) {
+    /* the game sends only what changed, so this reads the host's whole presence (already merged), not just the patch that arrived */
+    const d = s.pres, tn = d.tn;
+    if (!Array.isArray(tn)) return;
+    const st = tn[0], code = s.room.slice(3).toUpperCase();
     let T = this.tour;
-    if (!T || (st === 0 && T.won)) T = this.tour = { gen: T ? T.gen + 1 : 0, open: false, timer: null, won: '' };
-    T.host = s.id; T.ip = s.ip; T.nm = s.pres.nm || '';
-    if ('tp' in d) T.p = d.tp;
-    if ('tv' in d) T.v = d.tv;
-    if ('tq' in d) T.q = d.tq;
-    if ('tr' in d) T.r = d.tr;
+    if (!T || (st === 0 && T.won)) T = this.tour = { gen: T ? T.gen + 1 : 0, open: false, won: '' };
+    T.host = s.id; T.ip = s.ip; T.nm = d.nm || '';
+    if (d.tp !== undefined) T.p = d.tp;
+    if (d.tv !== undefined) T.v = d.tv;
+    if (d.tq !== undefined) T.q = d.tq;
+    if (d.tr !== undefined) T.r = d.tr;
     if (st === 0) {
-      if (!T.open && !T.timer) T.timer = setTimeout(() => { T.timer = null; this.tourOpen(code, T, false); }, envMs(this.env.TN_POST_MS, TOUR_SETTLE_MS));
+      if (d.ta === 1 && !T.open) this.tourOpen(code, T, false);
     } else if (st === 3) {
       const w = typeof d.tw === 'string' ? d.tw : '';
       const r = Array.isArray(T.r) ? T.r : [];
-      if (!w || !r.includes(w) || r.length < 2 || T.won === w + ':' + d.tn[2]) return;
-      T.won = w + ':' + d.tn[2];
-      if (T.timer) { clearTimeout(T.timer); T.timer = null; }
+      if (!w || !r.includes(w) || r.length < 2 || T.won === w + ':' + tn[2]) return;
+      T.won = w + ':' + tn[2];
       T.open = true;
       let nm = '';
       const tz = Array.isArray(d.tz) ? d.tz : [];
@@ -584,9 +586,8 @@ export class Arena extends DurableObject {
       if (!nm) for (const p of this.peerMap().values()) if (p.by === w) nm = p.pres.nm || '';
       const msg = `🏆 **${esc(nm || 'A rider')}** won the tournament out of **${r.length} riders**! Prize: ${this.prize(T)}${T.q > 0 ? ` · Prize pool: ${T.q} credits` : ''}` +
         (T.nm && T.nm !== nm ? `\n-# Hosted by **${esc(T.nm)}**` : '');
-      this.ctx.waitUntil(this.tourPost(`${s.room}:w:${d.tn[2]}:${w}`, T, msg));
-    } else if (!T.open) { /* the host pressed Start before the lobby post went out */
-      if (T.timer) { clearTimeout(T.timer); T.timer = null; }
+      this.ctx.waitUntil(this.tourPost(`${s.room}:w:${tn[2]}:${w}`, T, msg));
+    } else if (!T.open) { /* the host pressed Start without announcing the lobby first */
       this.tourOpen(code, T, true);
     }
   }

@@ -1,5 +1,5 @@
 /* Discord feed tests. Starts a stand-in for Discord on port 8791, then talks to a dev server started with it:
-     npx wrangler dev --port 8799 --test-scheduled --var DISCORD_TEST_URL:http://localhost:8791/hook --var LB_MIN_MS:300 --var LB_CACHE_MS:0 --var STATUS_EDIT_MS:200 --var DISCORD_BOT_TOKEN:test-token --var TN_POST_MS:400 --var TFEED_IP:7 --var DISCORD_API_TEST:http://localhost:8791
+     npx wrangler dev --port 8799 --test-scheduled --var DISCORD_TEST_URL:http://localhost:8791/hook --var LB_MIN_MS:300 --var LB_CACHE_MS:0 --var STATUS_EDIT_MS:200 --var DISCORD_BOT_TOKEN:test-token --var TFEED_IP:7 --var DISCORD_API_TEST:http://localhost:8791
      BASE=http://localhost:8799 node test/discord.mjs
    Use a fresh local state (delete .wrangler/state) so the arena and the weekly snapshot start empty. Needs Node 22. */
 import http from 'node:http';
@@ -122,18 +122,23 @@ ok(renames.length === 1, 'and renames it only once inside five minutes, however 
 console.log('== tournaments');
 const tourn = async (nm) => { const room = 'lb-' + rnd(6), h = new C(room); await h.hello(nm); return { room, code: room.slice(3).toUpperCase(), h }; };
 const uidA = 'uidAaaa', uidB = 'uidBbbb';
-const open = (h, extra = {}) => h.send({ t: 'p', d: { tn: [0, 0, 0, 10], tr: [uidA, uidB], tp: 'Pizza party', tv: 50, tq: 0, tw: '', tz: [], ...extra } });
+const open = (h, extra = {}) => h.send({ t: 'p', d: { tn: [0, 0, 0, 10], tr: [uidA, uidB], tp: 'Pizza party', tv: 50, tq: 0, tw: '', tz: [], ta: 0, ...extra } });
+const announce = (h, extra = {}) => open(h, { ta: 1, ...extra });  /* the host pressed "Announce in Discord" */
 const mine = (code) => (p) => new RegExp(code).test(p.content || '');
 const t1 = await tourn('Rocket');
 open(t1.h);
 await sleep(150);
-ok(!posts.some(mine(t1.code)), 'a new tournament lobby is not announced at once (the host may still be typing the prize)');
+for (let i = 0; i < 4; i++) { open(t1.h, { tp: 'Pizza party'.slice(0, 5 + i) }); await sleep(250); }
+open(t1.h);
+await sleep(900);
+ok(!posts.some(mine(t1.code)), 'a new tournament lobby is not announced while the host is setting it up (no matter how long it sits there)');
+announce(t1.h);
 const o1 = await waitPost(mine(t1.code));
-ok(o1 && /🏆 \*\*Rocket\*\* opened a tournament/.test(o1.content), 'then it posts that the host opened a tournament', o1 && o1.content);
+ok(o1 && /🏆 \*\*Rocket\*\* opened a tournament/.test(o1.content), 'it posts that the host opened a tournament when the host presses Announce', o1 && o1.content);
 ok(o1 && /Prize: \*\*Pizza party\*\* \(worth 50 credits\)/.test(o1.content), 'with the prize and what it is worth', o1 && o1.content);
 ok(o1 && o1.content.includes(`Join with code **${t1.code}**`) && o1.content.includes(`/?m=${t1.code}`), 'and the join code and link', o1 && o1.content);
 ok(o1 && o1.allowed_mentions && o1.allowed_mentions.parse.length === 0, 'mentions are switched off on tournament posts too');
-for (let i = 0; i < 3; i++) { open(t1.h); await sleep(120); }
+for (let i = 0; i < 3; i++) { announce(t1.h); await sleep(120); }
 await sleep(600);
 ok(posts.filter(mine(t1.code)).length === 1, 'the host updating the lobby does not post it again', posts.filter(mine(t1.code)).map((p) => p.content));
 
@@ -150,41 +155,46 @@ ok(posts.filter((p) => /won the tournament/.test(p.content || '') && /Nova/.test
 
 /* the same lobby runs another tournament */
 open(t1.h, { tp: 'A trophy' });
+await sleep(700);
+ok(!posts.some((p) => /A trophy/.test(p.content || '')), 'the next tournament in the same lobby waits for its own Announce');
+announce(t1.h, { tp: 'A trophy' });
 const o1b = await waitPost((p) => /A trophy/.test(p.content || '') && /opened a tournament/.test(p.content || ''));
 ok(o1b, 'a second tournament in the same lobby is announced too', o1b && o1b.content);
 
 /* started before the lobby post: nobody can join any more, so it says "underway" and gives no join code */
 const t2 = await tourn('Zed');
 open(t2.h, { tp: 'Bragging' });
+await sleep(300);
+ok(!posts.some((p) => /Bragging/.test(p.content || '')), 'a lobby that only opened posts nothing');
 t2.h.send({ t: 'p', d: { tn: [1, 1, 1, 10], tr: [uidA, uidB, 'uidC'], tp: 'Bragging', tv: 0, tq: 0 } });
 const o2 = await waitPost((p) => /Bragging/.test(p.content || ''));
-ok(o2 && /\*\*Zed\*\*'s tournament is underway with \*\*3 riders\*\*\. Prize: \*\*Bragging\*\*/.test(o2.content) && !/Join with code/.test(o2.content), 'a tournament that starts at once is announced as underway, with the rider count', o2 && o2.content);
+ok(o2 && /\*\*Zed\*\*'s tournament is underway with \*\*3 riders\*\*\. Prize: \*\*Bragging\*\*/.test(o2.content) && !/Join with code/.test(o2.content), 'pressing Start without announcing posts that it is underway, with the rider count', o2 && o2.content);
 await sleep(700);
 ok(posts.filter((p) => /Bragging/.test(p.content || '')).length === 1, 'and the lobby post does not follow it');
 
 /* no prize */
 const t2b = await tourn('Dee');
-open(t2b.h, { tp: '', tv: 0 });
+announce(t2b.h, { tp: '', tv: 0 });
 const o2b = await waitPost(mine(t2b.code));
 ok(o2b && /Prize: bragging rights/.test(o2b.content), 'no prize typed: it says bragging rights', o2b && o2b.content);
 
-/* the host leaves before the lobby post goes out */
+/* the host leaves without announcing */
 const t3 = await tourn('Gone');
 open(t3.h, { tp: 'Ghost prize' });
 t3.h.close();
 await sleep(1200);
-ok(!posts.some((p) => /Ghost prize/.test(p.content || '')), 'a lobby whose host left before it was announced is not announced');
+ok(!posts.some((p) => /Ghost prize/.test(p.content || '')), 'a lobby whose host left without announcing it is never announced');
 
 /* names and prizes come from players */
 const t4 = await tourn('Bad *name*');
-open(t4.h, { tp: '@everyone **free**' });
+announce(t4.h, { tp: '@everyone **free**' });
 const o4 = await waitPost(mine(t4.code));
 ok(o4 && !/@everyone/.test(o4.content) && /\\\*\\\*free\\\*\\\*/.test(o4.content), 'mentions and Markdown in the prize are broken up', o4 && o4.content);
 
 /* one address cannot flood the channel: TFEED_IP is 7 an hour, and the tournaments above have used some of them */
 const before = posts.filter((p) => /opened a tournament|underway|won the tournament/.test(p.content || '')).length;
 const flood = [];
-for (let i = 0; i < 6; i++) { const f = await tourn('Spam' + i); open(f.h, { tp: 'Flood ' + i }); flood.push(f); }
+for (let i = 0; i < 6; i++) { const f = await tourn('Spam' + i); announce(f.h, { tp: 'Flood ' + i }); flood.push(f); }
 await sleep(1500);
 const after = posts.filter((p) => /opened a tournament|underway|won the tournament/.test(p.content || '')).length;
 ok(after === 7 && after > before, 'one address gets at most TFEED_IP tournament posts an hour, however many lobbies it opens', { before, after });

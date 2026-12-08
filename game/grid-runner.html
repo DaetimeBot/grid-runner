@@ -491,6 +491,64 @@ body{--kft:138px}
 .pnxw+h2{display:flex;align-items:center;min-height:34px;padding-right:40px}
 .stgxt{display:inline-flex}
 @media (pointer:coarse){.pnx{width:44px;height:44px}.pnxw+h2{min-height:44px;padding-right:48px}}
+/* 2.20.0 friends: a slim list, one tight line per friend */
+#frd{width:min(360px,92vw);padding:12px 12px 10px;background:rgba(2,6,13,.985)}
+#frd h2.frh{display:flex;align-items:center;gap:8px;margin:0 0 6px;font-size:15px;min-height:30px}
+#frd .frn{font:500 10px Orbitron,sans-serif;color:#7fb6c8;letter-spacing:.02em}
+#frd .row.fr{display:block;margin:3px 0;padding:0 6px 0 8px;border-radius:5px;border-color:rgba(25,230,255,.22);background:rgba(25,230,255,.05);font-size:13px;cursor:pointer}
+#frd .row.fr:hover{border-color:rgba(25,230,255,.55);background:rgba(25,230,255,.09)}
+#frd .row.fr.unr{border-color:#ffd23f;background:rgba(255,210,63,.08)}
+#frd .row.fr.rq{border-color:rgba(255,210,63,.5);background:rgba(255,210,63,.06);cursor:default}
+#frd .row.fr.off{opacity:.62}
+#frd .frl1{display:flex;align-items:center;gap:6px;min-height:34px}
+#frd .frmain{flex:1;min-width:0;display:flex;align-items:center;gap:8px;align-self:stretch;min-height:34px;padding:0;margin:0;border:0;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}
+#frd .frmain:focus-visible,#frd .frmo:focus-visible,#frd .frcp:focus-visible,#frd .frbk:focus-visible,#frd .frcx:focus-visible,#frd .frvis:focus-visible,#frd .frab:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+#frd .frsw{flex:none;width:10px;height:10px;border-radius:2px;background:var(--fc);box-shadow:0 0 6px var(--fc)}
+#frd .frsw.off{background:transparent;border:1.5px solid var(--fc);box-shadow:none;box-sizing:border-box}
+#frd .frwho{flex:1;min-width:0;display:flex;align-items:center;gap:6px}
+#frd .frnm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700;color:#e6fbff}
+#frd .frwho .lvb{flex:none;margin:0;vertical-align:baseline}#frd .frwho .dmb{flex:none;margin:0}
+#frd .frs1{flex:none;font-size:10px;color:#7fb6c8;white-space:nowrap}#frd .frs1.on{color:#57ff7a}
+#frd .frj{flex:none;padding:4px 10px;font-size:10px}
+#frd .frmo,#frd .frcp,#frd .frbk,#frd .frcx{flex:none;display:inline-flex;align-items:center;justify-content:center;padding:0;border:0;background:transparent;color:#7fb6c8;cursor:pointer;border-radius:4px}
+#frd .frmo{width:28px;height:28px}#frd .frmo svg,#frd .frcp svg,#frd .frbk svg{width:15px;height:15px;display:block}
+#frd .frmo:hover,#frd .frcp:hover,#frd .frbk:hover,#frd .frmo[aria-expanded=true]{background:rgba(25,230,255,.14);color:#fff}
+#frd .frab{flex:none;width:30px;height:28px;padding:0;display:inline-flex;align-items:center;justify-content:center}#frd .frab svg{width:14px;height:14px;display:block}
+#frd .frst{display:flex;justify-content:flex-end;padding:0 0 7px}#frd .frrm{border-color:#ff6b6b;color:#ff9a9a}
+#frd .dmp{padding:0 0 7px 18px;margin:-2px 0 0;font-size:11px;color:#cfeefa;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#frd .frnote{margin:4px 0 6px;font-size:11px;color:#8fdcf0}
+#frd .frwt{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0 0;font-size:10px;color:#7fb6c8}
+#frd .frchip{display:inline-flex;align-items:center;gap:2px;padding:1px 2px 1px 9px;border:1px dashed rgba(127,182,200,.55);border-radius:12px;color:#cfeefa}
+#frd .frcx{width:20px;height:20px}#frd .frcx svg{width:10px;height:10px;display:block}
+#frd .frft{margin-top:8px;padding-top:8px;border-top:1px solid rgba(25,230,255,.18)}
+#frd .frf1{display:flex;align-items:center;gap:8px}#frd .frf1 .lbtn{white-space:nowrap}
+#frd #fradd[aria-expanded=true]{background:rgba(25,230,255,.18)}
+#frd .frcd{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:10px;color:#7fb6c8;min-width:0}
+#frd .frcd b{font-size:14px;letter-spacing:.14em;color:#fff}
+#frd .frcp{width:26px;height:26px}#frd .frcp.did{color:#57ff7a}
+#frd .fradw{display:none;margin-top:8px}#frd .fradw.on{display:block}
+#frd .fradw .lrow{margin:0;flex-wrap:nowrap}
+#frd .lrow{margin:6px 0 0}#frd .lrow input{padding:8px 9px}
+#frd .frhint{margin:5px 0 0;font-size:10px;line-height:1.4;color:#7fb6c8}
+#frd #frmsg{margin:5px 0 0;font-size:11px;color:#ffd23f}#frd #frmsg:empty{display:none}
+#frd .frvis{display:inline-flex;align-items:center;gap:6px;margin-top:6px;padding:3px 0;border:0;background:transparent;color:#7fb6c8;font:600 10px Orbitron,sans-serif;cursor:pointer}
+#frd .frvis i{width:8px;height:8px;border-radius:50%;background:#57ff7a;box-shadow:0 0 6px #57ff7a;box-sizing:border-box}
+#frd .frvis.off i{background:transparent;border:1.5px solid #7fb6c8;box-shadow:none}
+#frd h2.frhth{gap:6px}#frd .frbk{width:28px;height:28px;margin-left:-6px}
+#frd .frts{margin:0 0 4px;font-size:10px;color:#7fb6c8}#frd #frts:empty{display:none}
+#frd #frtm{margin:4px 0 0;font-size:11px;color:#ffd23f}#frd #frtm:empty{display:none}
+@media (pointer:coarse){#frd .frl1,#frd .frmain{min-height:44px}#frd .frmo{width:40px;height:40px}#frd .frab{width:42px;height:38px}#frd .frcp{width:36px;height:36px}#frd .frcx{width:28px;height:28px}#frd .frbk{width:40px;height:40px}#frd .frvis{padding:8px 0}#frd .frf1 .lbtn{padding:9px 12px}#frd .frj{padding:8px 12px}}
+/* 2.20.0 global leaderboard: rank and rider, the value (kills or game time) and the friend button sit in fixed columns, so every row lines up */
+#glr .row.gr{display:grid;grid-template-columns:minmax(0,1fr) 70px 92px;column-gap:8px;align-items:center;justify-content:normal;padding:8px 10px}
+#glr .row.gr.na{grid-template-columns:minmax(0,1fr) 70px}
+#glr .gn{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#glr .gk{display:inline-block;width:32px;margin-right:6px;text-align:right;font-size:11px;font-variant-numeric:tabular-nums;color:#c8b3f2}
+#glr .gv{text-align:right;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+#glr .ga{display:flex;align-items:center;justify-content:flex-end;min-width:0}
+#glr .ga .lbtn{width:100%;padding:5px 2px;font-size:10px;text-align:center;white-space:nowrap}
+#glr .ga .frs{width:100%;text-align:center;font-size:10px}
+#glr .row.gr+.wbd{margin-left:48px}
+@media (max-width:480px){#glb{width:min(380px,94vw);padding:14px}#glr .row.gr{grid-template-columns:minmax(0,1fr) 56px 80px;column-gap:6px;padding:8px}#glr .row.gr.na{grid-template-columns:minmax(0,1fr) 56px}#glr .gk{width:28px;margin-right:4px;font-size:10px}#glr .gv{font-size:13px}#glr .ga .lbtn,#glr .ga .frs{font-size:9px}#glr .row.gr+.wbd{margin-left:40px}}
 </style></head><body>
 <canvas id="c"></canvas>
 <div id="hv"></div><div id="hud"><div class="t" id="kills"><span id="k">0</span><small>Derezzes, first to 30<br><b id="stk"></b><b id="lvl"></b></small></div>
@@ -925,7 +983,7 @@ let room=null,myPeer=null,isHost=true,lastSend=0,lastPs=[],duel=false;
 /* who is on the grid: join banners, and which AI riders are in play (a 4-bit mask the host controls) */
 let hostId=null,aiM=15,aiSeen=false,annGrace=0,pzKey='';const annT=new Map();
 /* ===== levels, XP and rewards (cosmetic only): the tables and state the rest of the game reads ===== */
-const VER='2.19.1',MAXLV=100,MAXXP=2e6;
+const VER='2.20.0',MAXLV=100,MAXXP=2e6;
 function NEEDXP(l){return 120+30*l}/* XP from level l to level l+1 */
 function lvInfo(xp){let l=1,x=Math.max(0,Math.floor(xp));while(l<MAXLV&&x>=NEEDXP(l)){x-=NEEDXP(l);l++}return{lv:l,into:l>=MAXLV?0:x,need:l>=MAXLV?0:NEEDXP(l)}}
 function lvOf(xp){return lvInfo(xp).lv}
@@ -948,7 +1006,7 @@ const PAL=BASEPAL.concat(XCOL.map(x=>x[1]));
 const XPV={human:60,bot:25,s:5,sMax:30,round:150,duel:80,duelRd:10,sec:1/3,lifeCap:300},SEEDMAX=30000,SEEDK=25;
 let PROG={xp:0,lv:1,sty:0,gfx:0,bfx:0,hide:0,seedAmt:0},PROGL={d:0},progAcc=0,lvT=0,xpFT=0;
 let PTAB='prog';
-const FR={on:LIVE&&!!window.GR_FR,snap:null,code:'',busy:false,err:'',t:0,poll:0,seen:null,sent:new Set(),sentId:new Set(),view:'list',th:null,thPoll:0,thBusy:false,noted:0,annMax:null,dmnT:0,last:0};
+const FR={on:LIVE&&!!window.GR_FR,snap:null,code:'',busy:false,err:'',t:0,poll:0,seen:null,sent:new Set(),sentId:new Set(),view:'list',th:null,thPoll:0,thBusy:false,noted:0,annMax:null,dmnT:0,last:0,menu:'',addOpen:0};
 const _tc=new T.Color(),_a=[0,0,0],_z=[0,0,0];let fxT=0,fxLast=0;
 const AURA_COL=[0xe0925a,0xcfd8dc,0xffd23f,0x7ff0ff,0xc49bff,0xffd23f];
 const TIERFX=['glow ring','pulse ring and shockwave burst','orbiting sparks','more sparks and a bigger burst','spinning halo and crystal burst','golden halo, light beam and a divine burst'];
@@ -1234,12 +1292,13 @@ function gRender(){const el=$('glr');if(!el||$('glb').style.display!=='block')re
  const key=gTab,rs=gRows.filter(r=>(+r[key]||0)>0).sort((a,b)=>(+b[key]||0)-(+a[key]||0));
  if(!rs.length){el.textContent='No scores yet.';return}
  const show=rs.slice(0,15),mi=rs.findIndex(r=>r.id===gMe);if(mi>=15)show.push(rs[mi]);
- show.forEach(r=>{const d=document.createElement('div');d.className='row'+(r.id===gMe?' me':'');
-  const a=document.createElement('span'),b=document.createElement('span');
-  a.append((rs.indexOf(r)+1)+'. ');const ic=pfIcon(r.pf);if(ic)a.append(ic);a.append(clean(r.nm)||names.get(r.id)||'Rider');b.textContent=key==='life'?fmtT(r.life):String(r.kills|0);
+ show.forEach(r=>{const d=document.createElement('div');d.className='row gr'+(r.id===gMe?' me':'')+(FR.on?'':' na');
+  const a=document.createElement('span'),b=document.createElement('span');a.className='gn';b.className='gv';
+  a.append(mkEl('span','gk',(rs.indexOf(r)+1)+'. '));const ic=pfIcon(r.pf);if(ic)a.append(ic);a.append(clean(r.nm)||names.get(r.id)||'Rider');b.textContent=key==='life'?fmtT(r.life):String(r.kills|0);
   d.append(a,b);
-  if(FR.on&&r.id&&r.id!==gMe){const rel=frRel(r.id),nm=clean(r.nm)||'that rider';
-   d.append(rel==='friend'?mkEl('span','frs','Friends'):rel==='out'?mkEl('span','frs','Requested'):rel==='in'?btn('Accept',()=>frAct('acc',r.id),'lbtn sm go'):btn('Add friend',()=>frAddId(r.id,nm),'lbtn sm'))}
+  if(FR.on){const c=mkEl('span','ga');d.append(c);
+   if(r.id&&r.id!==gMe){const rel=frRel(r.id),nm=clean(r.nm)||'that rider';
+    c.append(rel==='friend'?mkEl('span','frs','Friends'):rel==='out'?mkEl('span','frs','Requested'):rel==='in'?btn('Accept',()=>frAct('acc',r.id),'lbtn sm go'):btn('Add friend',()=>frAddId(r.id,nm),'lbtn sm'))}}
   el.append(d);
   if(r.tw>0)el.append(gBadge(r));
   if(!clean(r.nm)&&!names.has(r.id)&&userCap&&userCap.profiles){names.set(r.id,'');userCap.profiles([r.id]).then(m=>{const q=m&&m[r.id];names.set(r.id,(q&&q.name)||'Rider');gRender()}).catch(()=>names.set(r.id,'Rider'))}})}
@@ -1873,49 +1932,72 @@ function frJoin(f){const r=String(f.room||'');if(!r)return;frShow(false);prgShow
  if(run)toMenu();
  if(/^lb-[a-z0-9]{4,8}$/.test(r)){showSet(false);$('lobby').style.display='block';enterLobby(r.slice(3).toUpperCase(),false)}
  else if(/^main-[1-9]$/.test(r)&&window.GR_ROOT&&GR_ROOT.hop){if(lob.r&&lob.started)leaveLobby();GR_ROOT.hop(+r.slice(5));$('go').onclick()}}
-function frShow(on){const L=$('frd');L.style.display=on?'block':'none';clearInterval(FR.poll);clearInterval(FR.thPoll);FR.th=null;FR.view='list';if(on){frBuild();frSync();FR.poll=setInterval(()=>{if(!document.hidden)frSync()},8000)}}
+function frShow(on){const L=$('frd');L.style.display=on?'block':'none';clearInterval(FR.poll);clearInterval(FR.thPoll);FR.th=null;FR.view='list';FR.menu='';FR.addOpen=0;if(on){frBuild();frSync();FR.poll=setInterval(()=>{if(!document.hidden)frSync()},8000)}}
+/* 2.20.0 friends list: one slim line per friend. Icons are fixed markup, never built from names. */
+const FRI={x:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4L4 12"/></svg>',
+ ok:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.5"/></svg>',
+ more:'<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg>',
+ cp:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1H4a1.5 1.5 0 0 0-1.5 1.5v5.5a1 1 0 0 0 1 1h.5"/></svg>',
+ bk:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3L5 8l5 5"/></svg>'};
+function frIc(cls,svg,label,fn){const b=mkEl('button',cls);b.type='button';b.innerHTML=svg;b.setAttribute('aria-label',label);b.title=label;b.onclick=e=>{e.stopPropagation();fn(e)};return b}
+const frHex=c=>{const n=Number(c);return'#'+((Number.isFinite(n)&&c!=null?n>>>0:0x19e6ff)&0xffffff).toString(16).padStart(6,'0')};
+function frAddShown(){const s=FR.snap;return FR.addOpen===1||(FR.addOpen===0&&!!s&&!s.friends.length&&!s.reqs.length&&!s.out.length)}
+function frAddVis(focus){const w=$('fradw'),b=$('fradd');if(!w||!b)return;const on=frAddShown();w.classList.toggle('on',on);b.setAttribute('aria-expanded',on?'true':'false');if(focus&&on){const i=w.querySelector('input');if(i)i.focus()}}
 function frBuild(){const L=$('frd');L.textContent='';
- L.append(mkEl('h2','','Friends'),mkEl('p','','Friends belong to your rider name, '+(gDisp||myName||'Rider')+'. Share your friend code, or press Add friend next to a rider during a match.'));
- const c=mkEl('div','lcode'),code=mkEl('b','',FR.code||'......');code.id='frcode';code.style.userSelect='text';code.style.webkitUserSelect='text';
- const cp=btn('Copy',()=>{try{navigator.clipboard.writeText(FR.code)}catch(e){}cp.textContent='Copied';setTimeout(()=>{cp.textContent='Copy'},1500)},'lbtn sm');c.append(mkEl('span','','Your code'),code,cp);L.append(c);
- const row=mkEl('div','lrow'),inp=mkEl('input'),msg=mkEl('p','');inp.placeholder='Friend code';inp.maxLength=8;inp.autocomplete='off';inp.setAttribute('aria-label','Friend code to add');msg.id='frmsg';msg.setAttribute('aria-live','polite');
+ const h=mkEl('h2','frh'),n=mkEl('small','frn','');n.id='frn';h.append(mkEl('span','','Friends'),n);L.append(h);
+ const list=mkEl('div');list.id='frl';L.append(list);
+ const ft=mkEl('div','frft'),r1=mkEl('div','frf1');
+ const add=btn('+ Add friend',()=>{FR.addOpen=frAddShown()?-1:1;frAddVis(true)},'lbtn sm');add.id='fradd';add.setAttribute('aria-controls','fradw');add.setAttribute('aria-expanded','false');
+ const c=mkEl('span','frcd'),code=mkEl('b','',FR.code||'......');code.id='frcode';code.style.userSelect='text';code.style.webkitUserSelect='text';
+ const cp=frIc('frcp',FRI.cp,'Copy friend code',()=>{try{navigator.clipboard.writeText(FR.code)}catch(e){}cp.innerHTML=FRI.ok;cp.classList.add('did');cp.title='Copied';setTimeout(()=>{cp.innerHTML=FRI.cp;cp.classList.remove('did');cp.title='Copy friend code'},1500)});
+ c.append(mkEl('span','','Your code'),code,cp);r1.append(add,c);ft.append(r1);
+ const aw=mkEl('div','fradw'),row=mkEl('div','lrow'),inp=mkEl('input'),msg=mkEl('p','');aw.id='fradw';inp.placeholder='Friend code';inp.maxLength=8;inp.autocomplete='off';inp.setAttribute('aria-label','Friend code to add');msg.id='frmsg';msg.setAttribute('aria-live','polite');
  const go=async()=>{msg.textContent='Sending...';const r=await frAdd(inp.value);msg.textContent=r;if(r==='Request sent.'||r==='You are now friends.')inp.value=''};
  inp.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')go()});inp.addEventListener('keyup',e=>e.stopPropagation());
- row.append(inp,btn('Add',go,'lbtn go'));L.append(row,msg);
- L.append(mkEl('p','','Show me as online to friends'),seg('Show me as online to friends',[['Show',0],['Hide',1]],PROG.hide,v=>{PROG.hide=v;frSoon(100);frBuild()}));
- const list=mkEl('div');list.id='frl';L.append(list);
- const x=mkEl('button','lbtn go','Close');x.type='button';x.style.marginTop='14px';x.onclick=()=>frShow(false);L.append(x);frList()}
+ row.append(inp,btn('Add',go,'lbtn go'));aw.append(row,mkEl('p','frhint','Friends belong to your rider name, '+(gDisp||myName||'Rider')+'. You can also press Add friend next to a rider on the Global leaderboard.'));
+ ft.append(aw,msg);
+ const vis=mkEl('button','frvis');vis.type='button';vis.setAttribute('role','switch');vis.title='Choose whether friends can see you are online';
+ const vt=()=>{vis.textContent='';vis.append(mkEl('i'),document.createTextNode(PROG.hide?'Hidden from friends':'Visible to friends'));vis.classList.toggle('off',!!PROG.hide);vis.setAttribute('aria-checked',PROG.hide?'false':'true')};
+ vis.onclick=()=>{PROG.hide=PROG.hide?0:1;vt();frSoon(100)};vt();ft.append(vis);L.append(ft);frList()}
 /* the friends list is saved on this device (names and levels only) so it still shows when the service cannot be reached */
 function frCk(){return'gr-frc-'+(PRO.cur||'')}
 function frSave(){try{const s=FR.snap;if(!s||!PRO.cur||!s.friends)return;sv(frCk(),JSON.stringify({f:s.friends.map(f=>({id:f.id,code:f.code,nm:f.nm,lv:f.lv,c:f.c}))}))}catch(e){}}
 function frLoad(){try{const o=JSON.parse(ld(frCk())||'null');if(o&&Array.isArray(o.f))return o.f.filter(f=>f&&/^[a-f0-9]{16}$/.test(f.id)).map(f=>({id:f.id,code:f.code,nm:String(f.nm||'Rider').slice(0,16),lv:Math.max(1,Math.min(MAXLV,+f.lv|0||1)),c:f.c,on:0,room:'',saved:1}))}catch(e){}return null}
-function frList(){const e=$('frl');if(!e||$('frd').style.display!=='block')return;const cd=$('frcode');if(cd&&FR.code)cd.textContent=FR.code;e.textContent='';let s=FR.snap;
- if(!s){const sv0=frLoad();
-  if(!sv0||!sv0.length){e.append(mkEl('p','',FR.err?'Cannot reach the friends service right now. It will keep trying.':'Loading...'));return}
-  s={friends:sv0,reqs:[],out:[],unread:0};e.append(mkEl('p','',FR.err?'Cannot reach the friends service right now, so this is your last saved list. It will keep trying.':'Showing your last saved list while it loads...'))}
- if(s.reqs.length){e.append(mkEl('h2','sub','Requests ('+s.reqs.length+')'));
-  s.reqs.forEach(r=>{const d=mkEl('div','row'),a=mkEl('span','',r.nm||'Rider');a.style.flex='1';a.prepend(lvBadge(r.lv||1));d.append(a,btn('Accept',()=>frAct('acc',r.id),'lbtn sm go'),btn('Decline',()=>frAct('dec',r.id),'lbtn sm'));e.append(d)})}
- e.append(mkEl('h2','sub','Friends ('+s.friends.length+')'));
- if(!s.friends.length)e.append(mkEl('p','','No friends yet. Add someone with their friend code, or from the Global leaderboard.'));
- [...s.friends].sort((a,b)=>(b.un|0)-(a.un|0)||(b.on|0)-(a.on|0)||String(a.nm).localeCompare(String(b.nm))).forEach(f=>{const d=mkEl('div','row'+(f.un?' unr':'')),dot=mkEl('span','sw1'),a=mkEl('span','',f.nm||'Rider');dot.style.background=f.on?'#57ff7a':'#35505c';a.style.flex='1';a.prepend(lvBadge(f.lv||1));
-  const st=mkEl('span','',f.saved?'':!f.on?'offline':!f.room?'online':(f.room.indexOf('lb-')===0?'private match':'arena '+f.room.slice(5)));st.style.fontSize='11px';
-  d.append(dot,a,st);const mb=btn('Message',()=>frThread(f),'lbtn sm'+(f.un?' go':''));if(f.un)mb.append(mkEl('span','dmb',String(f.un)));d.append(mb);
-  if(f.on&&f.room)d.append(btn('Join',()=>frJoin(f),'lbtn sm go'));d.append(btn('Remove',()=>frAct('rm',f.id),'lbtn sm'));
-  if(f.un&&f.lm)d.append(mkEl('div','dmp','"'+f.lm+'"'));e.append(d)});
- if(s.out.length){e.append(mkEl('h2','sub','Waiting for a reply'));s.out.forEach(o=>{const d=mkEl('div','row'),a=mkEl('span','',o.nm||'Rider');a.style.flex='1';d.append(a,btn('Cancel',()=>frAct('rm',o.id),'lbtn sm'));e.append(d)})}}
+function frWho(f,extra){const w=mkEl('span','frwho');w.append(mkEl('span','frnm',f.nm||'Rider'),lvBadge(f.lv||1));if(extra)w.append(extra);return w}
+function frSw(c,off){const s=mkEl('span','frsw'+(off?' off':''));s.style.setProperty('--fc',frHex(c));return s}
+function frStat(f){return f.saved?'':!f.on?'offline':!f.room?'online':(f.room.indexOf('lb-')===0?'private':'arena '+f.room.slice(5))}
+function frList(){const e=$('frl');if(!e||$('frd').style.display!=='block')return;const cd=$('frcode');if(cd&&FR.code)cd.textContent=FR.code;e.textContent='';let s=FR.snap;const hn=$('frn');
+ if(!s){if(hn)hn.textContent='';const sv0=frLoad();
+  if(!sv0||!sv0.length){e.append(mkEl('p','frnote',FR.err?'Cannot reach the friends service right now. It will keep trying.':'Loading...'));frAddVis();return}
+  s={friends:sv0,reqs:[],out:[],unread:0};e.append(mkEl('p','frnote',FR.err?'Cannot reach the friends service, so this is your last saved list.':'Showing your last saved list while it loads...'))}
+ else if(hn){const on=s.friends.filter(f=>f.on).length;hn.textContent=on?'· '+on+' online':''}
+ s.reqs.forEach(r=>{const d=mkEl('div','row fr rq'),l=mkEl('div','frl1'),w=frWho(r),nm=r.nm||'Rider';
+  l.append(frSw(r.c,false),w,mkEl('span','frs1','request'),frIc('lbtn sm go frab',FRI.ok,'Accept '+nm,()=>frAct('acc',r.id)),frIc('lbtn sm frab',FRI.x,'Decline '+nm,()=>frAct('dec',r.id)));d.append(l);e.append(d)});
+ if(!s.friends.length&&!s.reqs.length)e.append(mkEl('p','frnote','No friends yet. Add one with their code, or from the Global leaderboard.'));
+ [...s.friends].sort((a,b)=>(b.un|0)-(a.un|0)||(b.on|0)-(a.on|0)||String(a.nm).localeCompare(String(b.nm))).forEach(f=>{
+  const off=!f.on&&!f.saved,nm=f.nm||'Rider',d=mkEl('div','row fr'+(f.un?' unr':'')+(off?' off':'')),l=mkEl('div','frl1');
+  const m=mkEl('button','frmain');m.type='button';m.setAttribute('aria-label','Message '+nm+(f.un?', '+(f.un|0)+' new':''));m.onclick=ev=>{ev.stopPropagation();frThread(f)};
+  const st=frStat(f),ss=mkEl('span','frs1'+(f.on&&!f.saved?' on':''),st);
+  m.append(frSw(f.c,off),frWho(f,f.un?mkEl('span','dmb',String(f.un|0)):null));if(st)m.append(ss);l.append(m);
+  if(f.on&&f.room)l.append(btn('Join',()=>frJoin(f),'lbtn sm go frj'));
+  const mo=frIc('frmo',FRI.more,'More for '+nm,()=>{FR.menu=FR.menu===f.id?'':f.id;frList()});mo.setAttribute('aria-expanded',FR.menu===f.id?'true':'false');l.append(mo);d.append(l);
+  if(f.un&&f.lm)d.append(mkEl('div','dmp','"'+f.lm+'"'));
+  if(FR.menu===f.id){const x=mkEl('div','frst');x.append(btn('Remove friend',()=>{FR.menu='';frAct('rm',f.id)},'lbtn sm frrm'));d.append(x)}
+  d.onclick=ev=>{if(!ev.target.closest('button'))frThread(f)};e.append(d)});
+ if(s.out.length){const w=mkEl('div','frwt');w.append(mkEl('span','','Waiting:'));s.out.forEach(o=>{const c=mkEl('span','frchip');c.append(document.createTextNode(o.nm||'Rider'),frIc('frcx',FRI.x,'Cancel request to '+(o.nm||'Rider'),()=>frAct('rm',o.id)));w.append(c)});e.append(w)}
+ frAddVis()}
 /* ===== direct messages: friends write to each other, online or not; unread ones wait on the server ===== */
 function dmTime(t){const d=new Date(t),n=new Date(),hm=d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});return d.toDateString()===n.toDateString()?hm:d.toLocaleDateString([],{month:'short',day:'numeric'})+' '+hm}
 function frThread(f){clearInterval(FR.thPoll);FR.view='th';FR.th={id:f.id,nm:f.nm||'Rider',lv:f.lv||1,last:0,msgs:[],loaded:false};frThBuild();frThLoad(true);FR.thPoll=setInterval(()=>{if(!document.hidden)frThLoad()},5000)}
 function frBack(){clearInterval(FR.thPoll);FR.th=null;FR.view='list';frBuild();frSync()}
 function frThBuild(){const L=$('frd'),T=FR.th;L.textContent='';
- const h=mkEl('h2','',T.nm);h.prepend(lvBadge(T.lv||1));L.append(h);
- const st=mkEl('p','');st.id='frts';L.append(st);
+ const h=mkEl('h2','frh frhth');h.append(frIc('frbk',FRI.bk,'Back to friends',frBack),mkEl('span','frnm',T.nm),lvBadge(T.lv||1));L.append(h);
+ const st=mkEl('p','frts');st.id='frts';L.append(st);
  const box=mkEl('div');box.id='frth';box.setAttribute('aria-live','polite');L.append(box);
  const row=mkEl('div','lrow'),inp=mkEl('input');inp.id='frti';inp.placeholder='Write a message';inp.maxLength=200;inp.autocomplete='off';inp.setAttribute('aria-label','Message to '+T.nm);
  const go=()=>frThSend(inp);inp.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')go()});inp.addEventListener('keyup',e=>e.stopPropagation());
  row.append(inp,btn('Send',go,'lbtn go'));L.append(row);
- const m=mkEl('p','');m.id='frtm';m.setAttribute('aria-live','polite');L.append(m);
- const x=mkEl('button','lbtn','Back');x.type='button';x.style.marginTop='8px';x.onclick=frBack;L.append(x);frThStatus();frThDraw()}
+ const m=mkEl('p','frtm');m.id='frtm';m.setAttribute('aria-live','polite');L.append(m);frThStatus();frThDraw()}
 function frThStatus(){const e=$('frts'),T=FR.th;if(!e||!T)return;const f=FR.snap&&FR.snap.friends.find(x=>x.id===T.id);e.textContent=!f?'':!f.on?'Offline right now. They will see your messages when they log in.':'Online now.'}
 function frThDraw(){const b=$('frth'),T=FR.th;if(!b||!T)return;const stick=!b.childElementCount||b.scrollHeight-b.scrollTop-b.clientHeight<40;b.textContent='';
  if(!T.msgs.length)b.append(mkEl('p','',T.loaded?'No messages yet. Say hi.':'Loading...'));
@@ -1958,6 +2040,12 @@ function applyPing(){document.body.classList.toggle('nopng',!SET.png)}
 /* ===== version box ===== */
 function verText(){const b=window.GR_BUILD?String(window.GR_BUILD).slice(0,7):'';return'v'+VER+(b?' · '+b:(LIVE?'':' · Claude'))}
 const CHANGES=[
+ ['2.20.0','A slimmer Friends list, tidier leaderboard, tournament posts on your terms',[
+  'The Friends list is redone and much smaller: one tight line per friend with their colour, name, level and whether they are online or in a match. Tap a friend to message them. A Join button shows up only when they are in a game.',
+  'Friend requests sit at the top with a tick and a cross. Remove friend is behind the three dots on each row. Add friend and your friend code live in a small bar at the bottom, next to a switch for showing yourself as online.',
+  'Messages open with a back arrow at the top instead of a Back button at the bottom, and the corner x closes everything.',
+  'The Global leaderboard lines up in clean columns: the rank, the rider, the kills or game time and the friend button each keep their own place on every row.',
+  'Hosting a tournament no longer posts to Discord by itself. Set the prize, then press Announce in Discord (it posts the prize and the join code), or Start tournament, which posts that it is underway if you have not announced it.']],
  ['2.19.1','Easier to close panels',[
   'Leaderboard, Global leaderboard, Settings, Friends and Progress now close when you click or tap outside them. The click only closes the panel, it does not press whatever was under it.',
   'Each panel has an x in its top corner that stays in view while you scroll (Settings has Done at the top on every device), and Esc closes the leaderboards too. The Close button at the bottom is still there.']],
@@ -2268,14 +2356,16 @@ function tnRead(){
  const tj=Array.isArray(pr.tj)?pr.tj:[],j=[];for(let i=0;i+1<tj.length&&j.length<12;i+=2)if(typeof tj[i]==='string'&&tj[i]&&(tj[i+1]|0)>0)j.push([tj[i],Math.min(1e6,tj[i+1]|0)]);
  return{st:Math.max(0,Math.min(3,a[0]|0)),m:Math.max(0,Math.min(3,a[1]|0)),seq:a[2]|0,k3:Math.max(1,Math.min(30,a[3]|0||10)),r:ids(pr.tr),e:ids(pr.te),z,w:typeof pr.tw==='string'?pr.tw:'',p:tnTxt(pr.tp),v:Math.max(0,Math.min(1000,pr.tv|0)),q:Math.max(0,Math.min(12e6,pr.tq|0)),j}}
 function tnPush(){if(!TS||!lob.r)return;const z=[];for(const x of TS.z)z.push(x[0],x[1],x[2]);
- const tj=[];for(const x of TS.j||[])tj.push(x[0],x[1]);lob.r.presence({tn:[TS.st,TS.m,TS.seq,TS.k3],tr:TS.r,te:TS.e,tz:z,tw:TS.w,tp:TS.p,tv:TS.v|0,tq:TS.q|0,tj,cfg:[0,1]}).catch(()=>{})}
-function tnNew(){const k=+ld('gr-tk3');TS={st:0,m:0,seq:0,k3:[5,10,15,20].includes(k)?k:10,r:[],e:[],z:[],w:'',p:tnTxt(ld('gr-tprize')||''),v:Math.max(0,Math.min(1000,+ld('gr-tval')|0)),q:0,j:[],bench:new Set(),kills:{},reach:{},names:{},grace:0};TN=tnRead();tnPush()}
+ const tj=[];for(const x of TS.j||[])tj.push(x[0],x[1]);lob.r.presence({tn:[TS.st,TS.m,TS.seq,TS.k3],tr:TS.r,te:TS.e,tz:z,tw:TS.w,tp:TS.p,tv:TS.v|0,tq:TS.q|0,tj,ta:TS.ta|0,cfg:[0,1]}).catch(()=>{})}
+function tnNew(){const k=+ld('gr-tk3');TS={st:0,ta:0,m:0,seq:0,k3:[5,10,15,20].includes(k)?k:10,r:[],e:[],z:[],w:'',p:tnTxt(ld('gr-tprize')||''),v:Math.max(0,Math.min(1000,+ld('gr-tval')|0)),q:0,j:[],bench:new Set(),kills:{},reach:{},names:{},grace:0};TN=tnRead();tnPush()}
 function tnReset(){TN=null;TS=null;tnSeq=-1;tnHold=false;tnMiss=0;tnPK='';WIN=30;const p=$('tnp');if(p)p.style.display='none';if(LB0!==null){$('lb').querySelector('p').textContent=LB0;LB0=null}}
 /* the host presses Start: the roster is whoever is in the queue and not benched */
 function tnStart(){if(!TS||TS.st!==0||!lob.r||lob.started)return;
  const ids=[...new Set(lob.members.map(p=>p.by||p.peer).filter(u=>u&&!TS.bench.has(u)))];
  if(ids.length<2){lobMsg('You need at least 2 riders to start.');return}
  TS.r=ids.slice(0,12);const cs=crSnap(TS.r);TS.j=cs.j;TS.q=cs.q;TS.e=[];TS.z=[];TS.w='';TS.m=1;TS.st=1;TS.seq=(TS.seq+1)%1000;TS.grace=0;TS.kills={};TS.reach={};TN=tnRead();tnPush();startMatch(TCDV)}
+/* the host presses Announce in Discord: only now does the relay post the lobby (prize and join code) to the Discord channel */
+function tnAnnounce(){if(!TS||TS.st!==0||TS.ta||!lob.r)return;TS.ta=1;tnPush();renderLobby();say('Announced in Discord')}
 function tnNext(){if(!TS||TS.st!==2)return;TS.m++;TS.st=1;TS.seq=(TS.seq+1)%1000;TS.grace=now+4;TS.kills={};TS.reach={};tnPush();tourSync()}
 function tnDQ(u){if(!TS||TS.st!==2||!TS.r.includes(u)||TS.e.includes(u)||u===myUid())return;
  const left=TS.r.filter(x=>!TS.e.includes(x)).length,nx=tnInfo(TS.r.length,TS.m+1,TS.k3);if(left<=(nx.fin?2:3))return;TS.e.push(u);tnPush();tourSync()}
@@ -2369,9 +2459,11 @@ function tnLobbyBox(L,imHost,riding){const t=TN,n=new Set(lob.members.map(p=>p.b
  const k3=t?t.k3:10;L.append(mkEl('h2','sub','Bracket for '+Math.max(2,n)+' riders'));tnLines(n,k3).forEach(x=>L.append(mkEl('p','',x)));
  if(imHost&&TS&&TS.st===0)L.append(mkEl('p','','Derezzes to win the final'),seg('Derezzes to win the final',[['5',5],['10',10],['15',15],['20',20]],TS.k3,v=>{TS.k3=v;sv('gr-tk3',String(v));tnPush();tourSync();renderLobby()}));
  L.append(mkEl('p','','Item boxes and bots are off. You need at least 2 riders to start, and the bracket changes with the number of riders.'));
+ if(LIVE&&imHost&&TS&&TS.st===0)L.append(mkEl('p','nx',TS.ta?'Announced in Discord with the prize and your join code.':'Nothing is posted to Discord while you set this up. Set the prize, then press Announce in Discord so riders can join, or Start tournament to post that it is underway.'));
  const act=mkEl('div','lrow'),cd=tcdAt>performance.now();
  if(cd)act.append(mkEl('span','','Starting in '+Math.max(1,Math.ceil((tcdAt-performance.now())/1000))+' seconds'));
- else if(TS&&TS.st===0){const go=btn('Start tournament ('+n+(n===1?' rider)':' riders)'),tnStart,'lbtn go');go.disabled=n<2;act.append(go);if(n<2)act.append(mkEl('span','','Needs '+(2-n)+' more'))}
+ else if(TS&&TS.st===0){if(LIVE){const an=btn(TS.ta?'Announced in Discord':'Announce in Discord',tnAnnounce,'lbtn');an.id='tnann';an.disabled=!!TS.ta;act.append(an)}
+  const go=btn('Start tournament ('+n+(n===1?' rider)':' riders)'),tnStart,'lbtn go');go.disabled=n<2;act.append(go);if(n<2)act.append(mkEl('span','','Needs '+(2-n)+' more'))}
  else if(riding||(t&&t.st>=1))act.append(btn(t&&tnIn(myUid())?'Rejoin the tournament':'Watch the tournament',beginLobbyGame,'lbtn go'));
  else act.append(mkEl('span','','Waiting for the host to start the tournament'));
  if(!cd&&!run&&!lob.started&&(!t||t.st===0))act.append(btn('Ride the main arena while you wait',()=>{$('lobby').style.display='none';$('go').onclick()},'lbtn'));
