@@ -600,7 +600,7 @@ body{--kft:138px}
 </main>
 </div>
 <script src="/vendor/three.min.js"></script>
-<script>window.GR_BUILD='29ff938124';
+<script>window.GR_BUILD='c54d5db9cc';
 (function(){/* Name and chat filter, shared by the game page and the relay server.
    It is a baseline, not a guarantee: it normalises look-alike letters and spacing tricks and blocks common slurs and profanity.
    Add or remove entries in the two lists below. After editing, run `npm run build`, then commit and push. */
@@ -2332,7 +2332,7 @@ let room=null,myPeer=null,isHost=true,lastSend=0,lastPs=[],duel=false;
 /* who is on the grid: join banners, and which AI riders are in play (a 4-bit mask the host controls) */
 let hostId=null,aiM=15,aiSeen=false,annGrace=0,pzKey='';const annT=new Map();
 /* ===== levels, XP and rewards (cosmetic only): the tables and state the rest of the game reads ===== */
-const VER='2.32.0',MAXLV=100,MAXXP=2e6;
+const VER='2.32.1',MAXLV=100,MAXXP=2e6;
 function NEEDXP(l){return 120+30*l}/* XP from level l to level l+1 */
 function lvInfo(xp){let l=1,x=Math.max(0,Math.floor(xp));while(l<MAXLV&&x>=NEEDXP(l)){x-=NEEDXP(l);l++}return{lv:l,into:l>=MAXLV?0:x,need:l>=MAXLV?0:NEEDXP(l)}}
 function lvOf(xp){return lvInfo(xp).lv}
@@ -2474,7 +2474,7 @@ function netSend(urgent){if(!room||duel)return;const al=P.alive?1:0;if(al!==netA
   ai:isHost?AIs.flatMap(c=>[rnd(c.p.x,10),rnd(c.p.z,10),rnd(c.a,100),rnd(c.v,10),c.alive?1:0,c.score|0,c.streak|0]):null,ac:isHost?AIs.flatMap(c=>cornerOut(c,KA)):null};if(VC)pr.vc=VC.on()?1:0;room.presence(pr,urgent?{urgent:1}:undefined).catch(()=>{})}
 let mainRoom=null;
 (async()=>{try{if(!window.claude)return;const r=await claude.use('room');if(!r)return;room=r;mainRoom=r;r.onPeers(ingest);
- r.on('derez',m=>{const d=m.data;if(d&&d.to===myPeer&&!m.isMe){P.score++;$('k').textContent=P.score;addKill(clean(d.n)||'a rider',true);rvWon(m.peer,d.n)}});r.on('chat',m=>{if(room===r)recvChat(m)})}catch(e){room=null}})();
+ r.on('derez',m=>{const d=m.data;if(d&&d.to===myPeer&&!m.isMe){P.score++;$('k').textContent=P.score;addKill(clean(d.n)||'a rider',derezHuman(m.peer,d.n));rvWon(m.peer,d.n)}});r.on('chat',m=>{if(room===r)recvChat(m)})}catch(e){room=null}})();
 /* leaderboard + free-for-all rounds (first to 30) */
 /* TN is the tournament state a queued rider reads from the host, even while riding the main arena. tnOn() is true only while this screen is inside a tournament match room. */
 let WIN=30;let TN=null,TS=null,tnSeq=-1,tnHold=false,tnMiss=0,tnHb=0,tnPT=0,lobTour=false,LB0=null;/* tournament state, see tnRead() */
@@ -3226,6 +3226,10 @@ function rvSave(){let o={};try{o=JSON.parse(ld('gr-rv')||'{}')||{}}catch(e){}con
 function rvOf(code){if(!code)return null;const r=rvMine()[code];return r&&(r.w||r.l)?r:null}
 function rvFor(c){const r=rvMine()[rvId(c)];return r&&(r.w||r.l)?r:null}
 function rvTxt(r){return r.w+'-'+r.l}
+/* 2.32.1: a derez message comes from the screen that saw the crash. The host also sends one for each of its bots (under the bot's name),
+   which used to count as derezzing a real rider (60 XP and the "real riders" challenges). It is a rider when the name is the sender's own,
+   a bot when it is one of the bot names, and a rider otherwise (a rider with no name sends "a rider"). */
+function derezHuman(peer,n){const c=remotes.get(peer),nm=clean(n);if(c&&clean(c.nm)&&clean(c.nm)===nm)return true;if(nm&&AIs.some(a=>clean(a.name)===nm))return false;return true}
 /* the host also reports derezzes of its bots under the bot's name; only the rider's own name counts here */
 function rvWon(peer,n){const c=remotes.get(peer);if(c&&clean(c.nm)&&clean(c.nm)===clean(n))rvHit(c,true)}
 function rvHit(c,win){try{if(duel||!c||c.kind!=='remote')return;const nm=clean(c.nm);if(!nm)return;const R=rvMine(),id=rvId(c),r=R[id]||(R[id]={w:0,l:0});
@@ -3749,6 +3753,8 @@ function applyPing(){document.body.classList.toggle('nopng',!SET.png)}
 /* ===== version box ===== */
 function verText(){const b=window.GR_BUILD?String(window.GR_BUILD).slice(0,7):'';return'v'+VER+(b?' · '+b:(LIVE?'':' · Claude'))}
 const CHANGES=[
+ ['2.32.1','Bot derezzes count as bots',[
+  'Fix: derezzing a bot in a Public Arena where another rider is the host counted as derezzing a real rider. It now gives bot XP (25, not 60) and no longer counts toward the challenges for real riders.']],
  ['2.32.0','Challenges give XP to everyone',[
   'Every daily and weekly challenge now gives XP the moment you finish it: 150 for a daily, 600 for a weekly (doubled during Double XP). No Discord link needed; linked riders still claim their casino coins too.',
   'A challenge you already finished today or this week pays its XP the next time you open the game.',
@@ -3998,7 +4004,7 @@ function saveFriends(){clearTimeout(ft);ft=setTimeout(()=>{if(fDoc)fDoc.set({ids
 function addFriend(id){if(!id||friends.includes(id))return;friends.push(id);saveFriends();renderLobby()}
 function removeFriend(id){friends=friends.filter(x=>x!==id);saveFriends();renderLobby()}
 function invite(ids){ids=ids.filter(Boolean).slice(0,20);if(!rootRoom||!lob.code||!ids.length)return;rootRoom.emit('invite',{to:ids,c:lob.code}).then(()=>{ids.forEach(i=>lob.inv.add(i));lobMsg('Invite sent to '+(ids.length===1?nmOf(ids[0]):ids.length+' friends'))}).catch(()=>lobMsg('Could not send the invite. Contributor access is needed.'))}
-function derezH(m){const d=m.data;if(d&&d.to===myPeer&&!m.isMe){P.score++;addKill(clean(d.n)||'a rider',true);rvWon(m.peer,d.n)}}
+function derezH(m){const d=m.data;if(d&&d.to===myPeer&&!m.isMe){P.score++;addKill(clean(d.n)||'a rider',derezHuman(m.peer,d.n));rvWon(m.peer,d.n)}}
 function beginLobbyGame(g){if(!lob.r||lob.started)return;tcdStop();if(run)toMenu(true);/* riding the main arena or a duel: leave it first */lob.started=true;room=lob.r;
  const cf=cleanCfg(g)||lobCfg();aiM=(1<<cf[0])-1;aiSeen=false;annGrace=performance.now()+5000;/* everyone starts at once: no join banners for the riders already in this match */
  AIs.forEach((c,i)=>{if(i<cf[0])c.off=false;else{c.off=true;c.alive=false;c.g.visible=false;clearTrail(c)}});
