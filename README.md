@@ -524,6 +524,7 @@ A rider's own bike is still simulated on their own screen, and kills are still d
 - **Scheduled tournaments:** **Most riders** now offers No limit (the default), 8, 16 or 32. With no limit the Discord post says "open to everyone".
 - **Safety ceilings (not meant to be reached):** a private match holds 64 riders (`PRIVATE_CAP` in `src/worker.js`, a Cloudflare text variable can change it), the game's `TN_CAP` and the scheduler's `TS_CAP` match it, and one message can be 12 KB (`MAX_MSG`, raised from 3 KB because a tournament host's update grows about 100 bytes per rider). From one network address: up to 20 connections into one private match (`PRIVATE_IP_CAP`, since 2.38.1, so a group on one home, school or LAN network can play a tournament together) and still 6 into a public arena (`IP_CAP`).
 - Bandwidth: every rider receives every other rider's position about 30 times a second, so a very big match (30 or more) is heavy on phones on mobile data.
+- **Nobody else signed up (2.38.2):** a scheduled tournament with only its host signed up cannot have its lobby opened, and at its start time it is called off: it leaves the list, it does not start, and no start or lobby post goes to Discord. The host's game says it was called off. (`alone` and `prune` in `src/tsched.js`; tested in `test/progress-sync.mjs`.)
 - Tests: `test/tournament.cjs` (brackets up to 64 riders, no server), `test/bigroom.mjs` (30 riders in one private match and a 64-rider host update; `BASE=ws://localhost:8787 node test/bigroom.mjs`).
 
 ## Testing

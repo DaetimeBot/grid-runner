@@ -14,7 +14,8 @@
    POST /tsched { a: 'join' | 'leave' | 'cancel' | 'open', k, n, id }
    When the Discord webhook is set, a new tournament is announced there with its start time and a sign-up link (site/?s=ID), again about
    10 minutes before, once more when it starts if the lobby is still closed, and when the host opens the lobby, with a join link
-   (site/?m=ID). The reminders are driven by a cron that runs every minute (tschedTick), so they come on time with nobody on the menu. */
+   (site/?m=ID). If nobody but the host has signed up by the start time, it is called off: it leaves the list, the lobby cannot be
+   opened, and nothing more is posted (2.38.2). The reminders are driven by a cron that runs every minute (tschedTick), so they come on time with nobody on the menu. */
 import { idOf, cleanName, cleanPrize } from './board.js';
 import { post, on, esc } from './discord.js';
 
@@ -36,7 +37,11 @@ const json = (o, status = 200) => new Response(JSON.stringify(o), { status, head
 const store = (env) => env.STATUS.get(env.STATUS.idFromName('global'));
 
 async function load(st) { try { const a = JSON.parse((await st.get('tsch')) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
-function prune(L, t) { return L.filter((x) => (x.op ? x.op + KEEP_MS > t : x.at + LATE_MS > t)); }
+/* 2.38.2: nobody but the host signed up by the start time: the tournament is called off, quietly (no start post, no lobby) */
+const alone = (x) => !x.op && x.su.length < 2;
+function prune(L, t) { return L.filter((x) => (x.op ? x.op + KEEP_MS > t : x.at + LATE_MS > t && !(alone(x) && t >= x.at))); }
+/* load, drop what is over or called off, and save if anything went */
+async function loadPruned(st, t) { const L0 = await load(st), L = prune(L0, t); if (L.length !== L0.length) await st.set('tsch', JSON.stringify(L)); return L; }
 function code(L) { for (;;) { let s = ''; for (let i = 0; i < 5; i++) s += ALPH[Math.floor(Math.random() * ALPH.length)]; if (!L.some((x) => x.id === s)) return s; } }
 const unix = (ms) => Math.floor(ms / 1000);
 
@@ -66,7 +71,7 @@ async function remindDue(env, st, L, t, site) {
 export async function tschedTick(env) {
   try {
     if (!env.STATUS || !on(env, 'DISCORD_TOURNAMENTS')) return;
-    const st = store(env), t = Date.now(), L = prune(await load(st), t);
+    const st = store(env), t = Date.now(), L = await loadPruned(st, t);
     if (!L.some((x) => !x.op && (!x.rm || !x.sn))) return;
     let site = '';
     try { site = (await st.get('site')) || (await env.BOARD.get(env.BOARD.idFromName('global')).site()) || ''; } catch (e) { /* no site known yet: the posts go without links */ }
@@ -95,7 +100,7 @@ export async function tschedRoute(request, env, originOk, url, ctx) {
     if (!d || typeof d.a !== 'string') return json({ e: 'bad' }, 400);
     const st = store(env), t = Date.now();
     const me = typeof d.k === 'string' && KEY_RE.test(d.k) ? await idOf(d.k) : '';
-    let L = prune(await load(st), t);
+    let L = await loadPruned(st, t);
     const site = url.origin;
     const save = () => st.set('tsch', JSON.stringify(L));
 
@@ -156,6 +161,7 @@ export async function tschedRoute(request, env, originOk, url, ctx) {
     }
     if (d.a === 'open') {
       if (t < x.at - OPEN_EARLY) return json({ e: 'early' }, 409);
+      if (alone(x)) return json({ e: 'alone' }, 409); /* nobody to play against yet */
       if (x.h !== me) {
         /* the host did not show up: a rider who signed up takes it over */
         if (x.op || i < 0 || t < x.at + TAKE_MS) return json({ e: 'nothost' }, 403);

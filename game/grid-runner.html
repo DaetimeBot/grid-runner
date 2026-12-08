@@ -998,7 +998,7 @@ let room=null,myPeer=null,isHost=true,lastSend=0,lastPs=[],duel=false;
 /* who is on the grid: join banners, and which AI riders are in play (a 4-bit mask the host controls) */
 let hostId=null,aiM=15,aiSeen=false,annGrace=0,pzKey='';const annT=new Map();
 /* ===== levels, XP and rewards (cosmetic only): the tables and state the rest of the game reads ===== */
-const VER='2.38.1',MAXLV=100,MAXXP=2e6;
+const VER='2.38.2',MAXLV=100,MAXXP=2e6;
 function NEEDXP(l){return 120+30*l}/* XP from level l to level l+1 */
 function lvInfo(xp){let l=1,x=Math.max(0,Math.floor(xp));while(l<MAXLV&&x>=NEEDXP(l)){x-=NEEDXP(l);l++}return{lv:l,into:l>=MAXLV?0:x,need:l>=MAXLV?0:NEEDXP(l)}}
 function lvOf(xp){return lvInfo(xp).lv}
@@ -2499,6 +2499,8 @@ function applyPing(){document.body.classList.toggle('nopng',!SET.png)}
 /* ===== version box ===== */
 function verText(){const b=window.GR_BUILD?String(window.GR_BUILD).slice(0,7):'';return'v'+VER+(b?' · '+b:(LIVE?'':' · Claude'))}
 const CHANGES=[
+ ['2.38.2','Lonely tournaments are called off',[
+  'A scheduled tournament that nobody else signs up for is called off at its start time: it does not start and nothing more is posted. The host is told.']],
  ['2.38.1','Big groups on one network',[
   'Up to 20 riders on the same Wi-Fi (a home, school or LAN party) can now join the same private match or tournament. It was 6.']],
  ['2.38.0','Tournaments with no rider limit',[
@@ -3024,13 +3026,16 @@ $('tnm').onclick=$('tqb').onclick=tqOpen;
 /* ===== scheduled tournaments (2.26): plan a tournament for later, sign up for as many as you like, get pulled in when one starts. Server: src/tsched.js ===== */
 var TSC={L:[],off:0,busy:false,t:0,f:{t:'',w:10,dt:'',mx:0},msg:'',done:{},told:{}};
 async function tsCall(o){const q=LIVE&&PRO.p[PRO.cur];try{const r=await fetch('/tsched',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...o,k:q&&q.key||undefined,n:clean(myName)||undefined})});return await r.json()}catch(e){return{e:'down'}}}
-async function tsLoad(){if(!LIVE||TSC.busy)return;TSC.busy=true;const j=await tsCall({a:'list'});TSC.busy=false;TSC.t=Date.now();if(j&&Array.isArray(j.list)){TSC.L=j.list;TSC.off=Date.now()-j.now;if(TSC.focus&&!TSC.L.some(x=>x.id===TSC.focus)){TSC.focus=0;TSC.msg=TSERR.gone;setTimeout(()=>{TSC.msg='';renderLobby()},5000)}}tsUi()}
+async function tsLoad(){if(!LIVE||TSC.busy)return;TSC.busy=true;const j=await tsCall({a:'list'});TSC.busy=false;TSC.t=Date.now();if(j&&Array.isArray(j.list)){
+  /* 2.38.2: my own tournament with nobody else signed up is called off at its start time: say so once */
+  for(const x of TSC.L)if(x.host&&!x.op&&x.n<2&&j.now>=x.at&&!j.list.some(y=>y.id===x.id)&&!TSC.told['off'+x.id]){TSC.told['off'+x.id]=1;banner('"'+x.t+'" was called off: nobody else signed up.',6000)}
+  TSC.L=j.list;TSC.off=Date.now()-j.now;if(TSC.focus&&!TSC.L.some(x=>x.id===TSC.focus)){TSC.focus=0;TSC.msg=TSERR.gone;setTimeout(()=>{TSC.msg='';renderLobby()},5000)}}tsUi()}
 const tsNow=()=>Date.now()-TSC.off;
 function tsWhen(at){const d=new Date(at),n=new Date(),same=d.toDateString()===n.toDateString(),tm=d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
  const tm2=new Date(n.getTime()+86400000).toDateString()===d.toDateString()?'Tomorrow '+tm:same?'Today '+tm:d.toLocaleDateString([],{weekday:'short',month:'short',day:'numeric'})+' '+tm;return tm2}
 function tsLeft(ms){if(ms<=0)return'now';const s=Math.ceil(ms/1000),d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60),x=s%60;
  return d?d+'d '+h+'h':h?h+'h '+m+'m':m+':'+String(x).padStart(2,'0')}
-const TSERR={when:'Pick a start time at least 5 minutes from now and within 14 days.',full:'That one is full.',many:'You already have 4 tournaments scheduled. Cancel one first.',late:'That tournament is too far along to join.',gone:'That tournament is no longer on the list.',nothost:'Only the host can do that.',early:'You can open the lobby up to 15 minutes before the start.',key:'Pick a rider name first.',slow:'One moment, try again.',down:'Could not reach the server. Try again.'};
+const TSERR={alone:'Nobody else has signed up yet. If nobody does by the start time, the tournament is called off.',when:'Pick a start time at least 5 minutes from now and within 14 days.',full:'That one is full.',many:'You already have 4 tournaments scheduled. Cancel one first.',late:'That tournament is too far along to join.',gone:'That tournament is no longer on the list.',nothost:'Only the host can do that.',early:'You can open the lobby up to 15 minutes before the start.',key:'Pick a rider name first.',slow:'One moment, try again.',down:'Could not reach the server. Try again.'};
 async function tsDo(o,ok){const j=await tsCall(o);if(j&&j.ok){if(ok)say(ok);await tsLoad();return j}TSC.msg=TSERR[j&&j.e]||'Something went wrong. Try again.';renderLobby();setTimeout(()=>{TSC.msg='';renderLobby()},5000);return null}
 async function tsOpen(x){const j=await tsDo({a:'open',id:x.id});if(!j)return;TSC.done[x.id]=1;lobTour=true;$('lobby').style.display='block';await enterLobby(x.id,true,true)}
 async function tsJoin(x){TSC.done[x.id]=1;lobTour=true;$('lobby').style.display='block';await enterLobby(x.id,false)}
@@ -3055,7 +3060,7 @@ function tsSection(L){
  const now=tsNow();
  TSC.L.forEach(x=>{const d=mkEl('div','tsr'+(x.in?' in':'')+(TSC.focus===x.id?' foc':'')),h=mkEl('div','tsh');
   h.append(mkEl('b','',x.t),mkEl('span','tscd',x.op?'Live now':tsLeft(x.at-now)));h.lastChild.dataset.at=x.op?0:x.at;d.append(h);
-  d.append(mkEl('small','',tsWhen(x.at)+'  -  hosted by '+x.hn+'  -  '+(x.mx?x.n+'/'+x.mx:x.n)+' signed up'+(x.who.length?': '+x.who.join(', '):'')));
+  d.append(mkEl('small','',tsWhen(x.at)+'  -  hosted by '+x.hn+'  -  '+(x.mx?x.n+'/'+x.mx:x.n)+' signed up'+(x.n<2&&!x.op?'. Needs one more rider by the start, or it is called off':'')+(x.who.length?': '+x.who.join(', '):'')));
   const a=mkEl('div','lrow');
   if(x.host){if(!x.op&&x.at-now<=15*60000)a.append(btn('Open lobby',()=>tsOpen(x),'lbtn sm go'));else if(x.op)a.append(btn('Back to lobby',()=>tsOpen(x),'lbtn sm go'));
    a.append(mkEl('span','tsy','You are hosting'));if(!x.op)a.append(btn('Cancel',()=>{if(confirmTs(x))tsDo({a:'cancel',id:x.id},'Tournament cancelled')},'lbtn sm'))}

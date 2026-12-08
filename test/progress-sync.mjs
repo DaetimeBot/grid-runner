@@ -143,9 +143,11 @@ console.log('== scheduled tournaments: sign-up link, reminder, start, lobby open
 const H = rnd(32), SITE = BASE;
 const tcall = async (o) => (await (await fetch(BASE + '/tsched', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ k: H, n: 'Hosty', ...o }) })).json());
 const tick = () => fetch(BASE + '/__scheduled?cron=*+*+*+*+*');
+const J2 = rnd(32), signUp = async (id) => (await (await fetch(BASE + '/tsched', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ k: J2, n: 'Joiny', a: 'join', id }) })).json());
 mark = posts.length;
 let mk = await tcall({ a: 'make', t: 'Test Finals', at: Date.now() + 4500, mx: 4 });
 ok(mk.ok && /^[A-HJ-NP-Z2-9]{5}$/.test(mk.id || ''), 'scheduled one 4.5 s ahead', mk);
+ok((await signUp(mk.id)).ok, 'a second rider signs up');
 p = await waitPost(/scheduled a tournament/, mark);
 ok(p && p.content.includes(`${SITE}/?s=${mk.id}`), 'the schedule post carries the sign-up link', p && p.content);
 await sleep(2200); /* now inside the 2.5 s reminder window */
@@ -170,11 +172,31 @@ ok(p && p.content.includes(`code **${mk.id}**`) && p.content.includes(`${SITE}/?
 await sleep(1600);
 mark = posts.length;
 const mk2 = await tcall({ a: 'make', t: 'Early Bird', at: Date.now() + 4200, mx: 4 });
+await signUp(mk2.id);
 await sleep(1700);
 await tcall({ a: 'open', id: mk2.id });
 await sleep(2800);
 await tick(); await sleep(300);
 ok(!said(/Early Bird.*starting now/, mark) && !!said(/Early Bird.*is open, hosted by/, mark), 'a lobby opened early gets the open post and no start post', posts.slice(mark).map((x) => x.content));
+
+/* 2.38.2: nobody else signs up by the start: it is called off, quietly */
+console.log('== a scheduled tournament nobody else signed up for');
+await sleep(1600);
+mark = posts.length;
+const mk3 = await tcall({ a: 'make', t: 'Lonely Cup', at: Date.now() + 4200 });
+ok(mk3.ok, 'scheduled one with no limit (nothing sent for most riders)', mk3);
+let lst = await tcall({ a: 'list' });
+const v3 = lst.list.find((x) => x.id === mk3.id);
+ok(v3 && v3.mx === 0 && v3.n === 1, 'it is listed with no limit and only the host', v3);
+await sleep(1700);
+const op3 = await tcall({ a: 'open', id: mk3.id });
+ok(op3.e === 'alone', 'the host cannot open the lobby while nobody else has signed up', op3);
+await sleep(2800); /* past the start */
+await tick(); await sleep(400);
+lst = await tcall({ a: 'list' });
+ok(!lst.list.some((x) => x.id === mk3.id), 'at the start time it is called off and leaves the list');
+ok(!said(/Lonely Cup.*(starting now|is open)/, mark), 'and nothing about it starting is posted', posts.slice(mark).map((x) => x.content));
+ok((await tcall({ a: 'open', id: mk3.id })).e === 'gone', 'opening it afterwards says it is gone');
 
 try { ws.close(); } catch (e) {}
 srv.close();
