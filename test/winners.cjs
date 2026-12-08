@@ -47,6 +47,10 @@ const until=async(p,fn,arg,t)=>{try{await p.waitForFunction(fn,arg,{timeout:t||1
  ok(wt.rows.filter(r=>/earlier tournament/.test(r)).length>=3&&wt.rows.some(r=>/Cleo/.test(r)&&/\d{1,2}[\/.-]\d{1,2}[\/.-]\d{2,4}/.test(r)),'gifts say "earlier tournament" and real wins carry a date',wt.rows);
  const order=wt.rows.map(r=>r.split(' ')[0]);
  ok(order.indexOf('Cleo')<order.indexOf('XIM')&&wt.on==='true'&&wt.kills==='false','newest first, and the tab button shows it is on',order);
+ const chs=(await get()).champs||[];const chOf=n=>chs.filter(c=>c.nm===n);
+ ok(['Est x 99','XIM'].every(n=>chOf(n).length===1&&chOf(n)[0].n===1&&chOf(n)[0].p==='1G Cart')&&!chOf('Browny').length,'Est x 99 and XIM each count 1 tournament win for their earlier win (2.41.1); a gift that is not marked as a win (Browny) does not',chs);
+ const twb=await p.evaluate(()=>[...document.querySelectorAll('#glr .row.gr:not(.gempty)')].map(r=>({n:r.querySelector('.gnm').textContent,v:r.querySelector('.gv').textContent})));
+ ok(['Est x 99','XIM'].every(n=>twb.some(r=>r.n===n&&r.v==='1'))&&!twb.some(r=>r.n==='Browny'),'the Tourney wins board lists Est x 99 and XIM with 1 win each',twb);
  const me=await p.evaluate(()=>[...document.querySelectorAll('#glr .grecl .row.me')].map(r=>r.innerText.split('\n')[0]));
  ok(me.length===1&&me[0]==='Browny','the rider\'s own entry is highlighted',me);
 

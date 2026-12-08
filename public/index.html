@@ -6336,7 +6336,7 @@ body.inmenu #bst2 {
 </main>
 </div>
 <script src="/vendor/three.min.js"></script>
-<script>window.GR_BUILD='dc57d463f7';
+<script>window.GR_BUILD='f94b1adeaa';
 /* Crash reports (2.36): when a JavaScript error happens in a player's browser, tell the site (POST /err, see src/errs.js), so a problem
    on a phone or browser we never tested shows up on the /err page the same day.
    Sent: the game version, the message, the place in the code, phone or computer, browser and system, and whether a ride was on.
@@ -9632,7 +9632,7 @@ let hostId = null,
   pzKey = '';
 const annT = new Map();
 /* ===== levels, XP and rewards (cosmetic only): the tables and state the rest of the game reads ===== */
-const VER = '2.41.0',
+const VER = '2.41.1',
   MAXLV = 100,
   MAXXP = 2e6;
 function NEEDXP(l) {
@@ -17988,6 +17988,13 @@ function verText() {
   return 'v' + VER + (b ? ' · ' + b : LIVE ? '' : ' · Claude');
 }
 const CHANGES = [
+  [
+    '2.41.1',
+    'Earlier tournament wins count',
+    [
+      'Est x 99 and XIM won a tournament before the game kept track of wins. That win now counts: a trophy badge with 1 tournament win on their profile and on the leaderboard, and a place on the Tourney wins board.'
+    ]
+  ],
   [
     '2.41.0',
     'Top graphics and a steadier leaderboard',

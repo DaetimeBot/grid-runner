@@ -33,7 +33,8 @@ const WIN_KEEP = 400;
 const GIFT_W = 'gift-1g-cart';
 const GIFT_P = '1G Cart';
 const GIFT_V = 300;
-const GIFTS = [{ id: '07ad96a9a1db2757', nm: 'Est x 99' }, { id: 'eaaf4d0f1f489ed9', nm: 'XIM' }];
+/* win: 1 = the gift is the prize of a real tournament win from before wins were recorded, so it also counts as 1 tournament win (2.41.1) */
+const GIFTS = [{ id: '07ad96a9a1db2757', nm: 'Est x 99', win: 1 }, { id: 'eaaf4d0f1f489ed9', nm: 'XIM', win: 1 }];
 
 const ID_RE = /^[a-f0-9]{16}$/;
 const WID_RE = /^[\w:.-]{3,90}$/; /* a tournament win id: lobby code, match number and the winner's id */
@@ -131,7 +132,7 @@ export async function boardRoute(request, url, env, originOk) {
   }
 }
 
-/* a board row, with how many tournaments the rider has won (tw). Gifted prizes are not wins and do not count (2.33.1) */
+/* a board row, with how many tournaments the rider has won (tw). Gifted prizes are not wins and do not count (2.33.1), except the earlier wins marked in GIFTS (2.41.1) */
 const COLS = "id, kills, life, nm, c, pf, (SELECT n FROM rwn WHERE rwn.id = lb.id) AS rw, (SELECT n FROM wct WHERE wct.id = lb.id) AS tw";
 const tidy = (r) => { if (!r.rw) delete r.rw; if (!r.tw) delete r.tw; return r; };
 
@@ -157,6 +158,12 @@ export class Board extends DurableObject {
     if (!this.sql.exec("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'wct'").toArray().length) {
       this.sql.exec('CREATE TABLE wct (id TEXT PRIMARY KEY, n INTEGER NOT NULL, t INTEGER NOT NULL)');
       this.sql.exec('INSERT INTO wct (id, n, t) SELECT id, COUNT(*), MAX(t) FROM win WHERE s = 0 GROUP BY id');
+    }
+    /* earlier wins (2.41.1): each gift marked win adds 1 to that rider's tournament wins, once (wgc remembers who was credited) */
+    this.sql.exec('CREATE TABLE IF NOT EXISTS wgc (id TEXT PRIMARY KEY)');
+    for (const g of GIFTS) if (g.win && !this.sql.exec('SELECT 1 FROM wgc WHERE id = ?', g.id).toArray().length) {
+      this.sql.exec('INSERT INTO wgc (id) VALUES (?)', g.id);
+      this.sql.exec('INSERT INTO wct (id, n, t) VALUES (?, 1, 1) ON CONFLICT(id) DO UPDATE SET n = n + 1', g.id);
     }
     /* Public Arena round wins (2.24): one row per rider, counted from when this shipped */
     this.sql.exec('CREATE TABLE IF NOT EXISTS rwn (id TEXT PRIMARY KEY, n INTEGER NOT NULL, t INTEGER NOT NULL)');
@@ -194,8 +201,8 @@ export class Board extends DurableObject {
        FROM win LEFT JOIN lb ON lb.id = win.id ORDER BY win.t DESC LIMIT ?`, WIN_LIST).toArray()
       .map((r) => { const o = { id: r.id, nm: r.nm }; if (r.p) o.p = r.p; if (r.q > 0) o.q = r.q; if (r.n > 1) o.n = r.n; if (r.t > 1e12) o.t = r.t; if (r.s > 0) o.g = 1; return o; });
     const champs = this.sql.exec(
-      `SELECT wct.id AS id, COALESCE(lb.nm, 'Rider') AS nm, COALESCE(lb.c, 0) AS c, wct.n AS n, wct.t AS t,
-        (SELECT p FROM win WHERE win.id = wct.id AND win.s = 0 AND win.p <> '' ORDER BY win.t DESC LIMIT 1) AS p
+      `SELECT wct.id AS id, COALESCE(lb.nm, (SELECT nm FROM win WHERE win.id = wct.id LIMIT 1), 'Rider') AS nm, COALESCE(lb.c, 0) AS c, wct.n AS n, wct.t AS t,
+        (SELECT p FROM win WHERE win.id = wct.id AND win.p <> '' ORDER BY win.t DESC LIMIT 1) AS p
        FROM wct LEFT JOIN lb ON lb.id = wct.id ORDER BY wct.n DESC, wct.t ASC LIMIT 50`).toArray()
       .map((r) => { const o = { id: r.id, nm: r.nm, c: r.c, n: r.n }; if (r.p) o.p = r.p; return o; });
     const rws = this.sql.exec(

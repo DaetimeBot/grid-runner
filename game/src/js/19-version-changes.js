@@ -30,6 +30,13 @@ function verText() {
 }
 const CHANGES = [
   [
+    '2.41.1',
+    'Earlier tournament wins count',
+    [
+      'Est x 99 and XIM won a tournament before the game kept track of wins. That win now counts: a trophy badge with 1 tournament win on their profile and on the leaderboard, and a place on the Tourney wins board.'
+    ]
+  ],
+  [
     '2.41.0',
     'Top graphics and a steadier leaderboard',
     [
