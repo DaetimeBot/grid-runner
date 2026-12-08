@@ -76,7 +76,7 @@ async function top(stub, env) {
   const t = Date.now();
   if (cache && cache.until > t) return cache;
   const v = await stub.view();
-  cache = { rows: v.rows, wins: v.wins, until: t + envInt(env.LB_CACHE_MS, CACHE_MS) };
+  cache = { rows: v.rows, wins: v.wins, champs: v.champs || [], until: t + envInt(env.LB_CACHE_MS, CACHE_MS) };
   return cache;
 }
 
@@ -89,10 +89,10 @@ export async function boardRoute(request, url, env, originOk) {
   try {
     if (request.method === 'GET') {
       const me = url.searchParams.get('me') || '';
-      const { rows, wins } = await top(stub, env);
+      const { rows, wins, champs } = await top(stub, env);
       const mine = ID_RE.test(me) ? await stub.one(me) : null; /* always fresh, so a rider sees their own latest score even while the list is cached */
       const gifts = ID_RE.test(me) ? await stub.gifts(me) : []; /* prizes waiting for this rider to collect (private: only their key can claim them) */
-      return new Response(JSON.stringify({ rows, mine, wins, gifts }), { headers: HDR });
+      return new Response(JSON.stringify({ rows, mine, wins, champs, gifts }), { headers: HDR });
     }
     if (request.method === 'POST') {
       const len = parseInt(request.headers.get('Content-Length') || '0', 10);
@@ -152,6 +152,11 @@ export class Board extends DurableObject {
     /* GIFT_EXTRA="<row id>:<name>,..." (a Worker variable) gives the same prize to more riders without a code change; tests use it */
     const extra = String(env.GIFT_EXTRA || '').split(',').map((x) => x.split(':')).filter((a) => ID_RE.test(a[0] || '') && a[1]).map((a) => ({ id: a[0], nm: cleanName(a[1]) || 'Rider' }));
     for (const g of GIFTS.concat(extra)) this.sql.exec('INSERT OR IGNORE INTO win (id, w, nm, p, q, n, v, t, s) VALUES (?, ?, ?, ?, 0, 0, ?, 1, 1)', g.id, GIFT_W, g.nm, GIFT_P, GIFT_V);
+    /* tournament win counts for the Wins board (2.22): kept apart from win, which drops its oldest entries. Filled from win the first time. */
+    if (!this.sql.exec("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'wct'").toArray().length) {
+      this.sql.exec('CREATE TABLE wct (id TEXT PRIMARY KEY, n INTEGER NOT NULL, t INTEGER NOT NULL)');
+      this.sql.exec('INSERT INTO wct (id, n, t) SELECT id, COUNT(*), MAX(t) FROM win WHERE s = 0 GROUP BY id');
+    }
     this.n = this.sql.exec('SELECT COUNT(*) AS n FROM lb').toArray()[0].n;
     this.ips = new Map();
     this.winGap = envInt(env.WIN_MIN_MS, WIN_GAP_MS);
@@ -182,7 +187,12 @@ export class Board extends DurableObject {
       `SELECT win.id AS id, COALESCE(lb.nm, win.nm) AS nm, win.p AS p, win.q AS q, win.n AS n, win.t AS t, win.s AS s
        FROM win LEFT JOIN lb ON lb.id = win.id ORDER BY win.t DESC LIMIT ?`, WIN_LIST).toArray()
       .map((r) => { const o = { id: r.id, nm: r.nm }; if (r.p) o.p = r.p; if (r.q > 0) o.q = r.q; if (r.n > 1) o.n = r.n; if (r.t > 1e12) o.t = r.t; if (r.s > 0) o.g = 1; return o; });
-    return { rows: this.top(), wins };
+    const champs = this.sql.exec(
+      `SELECT wct.id AS id, COALESCE(lb.nm, 'Rider') AS nm, COALESCE(lb.c, 0) AS c, wct.n AS n, wct.t AS t,
+        (SELECT p FROM win WHERE win.id = wct.id AND win.s = 0 AND win.p <> '' ORDER BY win.t DESC LIMIT 1) AS p
+       FROM wct LEFT JOIN lb ON lb.id = wct.id ORDER BY wct.n DESC, wct.t ASC LIMIT 50`).toArray()
+      .map((r) => { const o = { id: r.id, nm: r.nm, c: r.c, n: r.n }; if (r.p) o.p = r.p; return o; });
+    return { rows: this.top(), wins, champs };
   }
 
   /* gifts this rider has not collected yet */
@@ -199,6 +209,7 @@ export class Board extends DurableObject {
     if (st.t && t - st.t < this.winGap) return { ok: false, code: 429 };
     if (!this.tick('win:' + ip, this.winIp, 86400000)) return { ok: false, code: 429 };
     this.sql.exec('INSERT INTO win (id, w, nm, p, q, n, v, t, s) VALUES (?, ?, ?, ?, ?, ?, 0, ?, 0)', id, w, row.nm, p, q, n, t);
+    this.sql.exec('INSERT INTO wct (id, n, t) VALUES (?, 1, ?) ON CONFLICT(id) DO UPDATE SET n = n + 1, t = excluded.t', id, t);
     const c = this.sql.exec('SELECT COUNT(*) AS n FROM win WHERE s = 0').toArray()[0].n;
     if (c > WIN_KEEP) this.sql.exec('DELETE FROM win WHERE s = 0 AND rowid IN (SELECT rowid FROM win WHERE s = 0 ORDER BY t ASC LIMIT ?)', c - WIN_KEEP);
     return { ok: true };

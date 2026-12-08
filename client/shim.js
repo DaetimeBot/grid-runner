@@ -426,6 +426,7 @@
           LB.mine = j && j.mine ? lbDoc(uid, j.mine) : null;
           /* previous tournament winners, and prizes the host has given this rider that they have not collected yet */
           LB.wins = (j && Array.isArray(j.wins) ? j.wins : []).slice(0, 40).map(function (w) { var o = {}; for (var k in w) o[k] = w[k]; if (o.id === me) o.id = uid; return o; });
+          LB.champs = (j && Array.isArray(j.champs) ? j.champs : []).slice(0, 50).map(function (w) { var o = {}; for (var k in w) o[k] = w[k]; if (o.id === me) o.id = uid; return o; });
           LB.gifts = j && Array.isArray(j.gifts) ? j.gifts.slice(0, 5) : [];
           LB.last = now();
           try { W.dispatchEvent(new Event('gr-wins')); } catch (e) {}
@@ -539,7 +540,7 @@
     if (Object.keys(LB.pend).length) { if (LB.timer) { clearTimeout(LB.timer); LB.timer = 0; } lbSend(); } /* the name left behind gets its latest score sent now */
   }
   W.GR_LB = { refresh: lbRefresh, use: lbUse, legacy: function () { return lbKey; }, newKey: function () { return rand(32); },
-    win: lbWin, claim: lbClaim, wins: function () { return LB.wins.slice(); }, gifts: function () { return LB.gifts.slice(); } };
+    win: lbWin, claim: lbClaim, wins: function () { return LB.wins.slice(); }, champs: function () { return (LB.champs || []).slice(); }, gifts: function () { return LB.gifts.slice(); } };
   /* accounts: the game's sign-in screens talk to /acct through this. Resolves { s: HTTP status, j: the JSON answer }; rejects when the site cannot be reached. */
   W.GR_ACCT = {
     call: function (body, keep) {

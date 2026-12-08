@@ -572,7 +572,7 @@ body{--kft:138px}
 <div id="vox" aria-hidden="true"></div><div id="pz" class="ui"></div><div id="stg" class="ui"></div><div id="fps"></div>
 <div id="acg" class="ui" role="dialog" aria-modal="true" aria-label="Account"></div><div id="lobby" class="ui"></div><div id="prg" class="ui" role="dialog" aria-label="Progress and rewards"></div><div id="frd" class="ui" role="dialog" aria-label="Friends"></div><div id="wn" class="ui" role="dialog" aria-label="What is new"></div><div id="wnp" class="ui" role="dialog" aria-label="Update info"></div><div id="dmn" class="ui" role="dialog" aria-label="New messages"></div><div id="inv" class="ui"></div><div id="lcol"><div id="chl" role="log" aria-live="polite" aria-label="Chat"></div><div id="kf"></div></div><div id="perks"></div><div id="pk"></div><div id="sc" aria-live="polite"></div><div id="spb" class="ui"></div><div id="ann" role="status" aria-live="polite"></div><div id="hint"></div>
 <div id="qc" class="ui" role="dialog" aria-label="Quick chat phrases"></div><form id="chf" class="ui" autocomplete="off"><input id="chi" maxlength="100" placeholder="Message the other riders" aria-label="Chat message" enterkeyhint="send"><button type="submit" class="chs">Send</button><button type="button" id="cht"></button><div id="chq"></div></form>
-<div id="glb" class="ui"><h2>Global leaderboard</h2><p>Human riders only. Kills are career derezzes. Game time is your longest single life.</p><div class="tabs" role="group" aria-label="Leaderboard type"><button type="button" data-t="kills" class="on" aria-pressed="true">Kills</button><button type="button" data-t="life" aria-pressed="false">Game time</button><button type="button" data-t="win" id="glw" aria-pressed="false">Winners</button></div><div id="glr"></div><button id="glx">Close</button></div>
+<div id="glb" class="ui"><h2>Global leaderboard</h2><p>Human riders only. Kills are career derezzes. Game time is your longest single life. Wins are tournaments won.</p><div class="tabs" role="group" aria-label="Leaderboard type"><button type="button" data-t="kills" class="on" aria-pressed="true">Kills</button><button type="button" data-t="life" aria-pressed="false">Game time</button><button type="button" data-t="tw" aria-pressed="false">Wins</button><button type="button" data-t="win" id="glw" aria-pressed="false">Winners</button></div><div id="glr"></div><button id="glx">Close</button></div>
 <button id="itm" type="button" aria-label="Use item"><span id="itmi"></span><b id="itmn"></b><small id="itmk"></small></button><button id="bst">BOOST</button><button id="bst2" aria-label="Boost">BOOST</button>
 <div id="ov" class="dx">
 <aside id="mside">
@@ -595,7 +595,7 @@ body{--kft:138px}
 </main>
 </div>
 <script src="/vendor/three.min.js"></script>
-<script>window.GR_BUILD='b2e435fa27';
+<script>window.GR_BUILD='35dc75134c';
 (function(){/* Name and chat filter, shared by the game page and the relay server.
    It is a baseline, not a guarantee: it normalises look-alike letters and spacing tricks and blocks common slurs and profanity.
    Add or remove entries in the two lists below. After editing, run `npm run build`, then commit and push. */
@@ -1083,6 +1083,7 @@ window.GR_BAD=isBad;window.GR_MASK=mask;})();
           LB.mine = j && j.mine ? lbDoc(uid, j.mine) : null;
           /* previous tournament winners, and prizes the host has given this rider that they have not collected yet */
           LB.wins = (j && Array.isArray(j.wins) ? j.wins : []).slice(0, 40).map(function (w) { var o = {}; for (var k in w) o[k] = w[k]; if (o.id === me) o.id = uid; return o; });
+          LB.champs = (j && Array.isArray(j.champs) ? j.champs : []).slice(0, 50).map(function (w) { var o = {}; for (var k in w) o[k] = w[k]; if (o.id === me) o.id = uid; return o; });
           LB.gifts = j && Array.isArray(j.gifts) ? j.gifts.slice(0, 5) : [];
           LB.last = now();
           try { W.dispatchEvent(new Event('gr-wins')); } catch (e) {}
@@ -1196,7 +1197,7 @@ window.GR_BAD=isBad;window.GR_MASK=mask;})();
     if (Object.keys(LB.pend).length) { if (LB.timer) { clearTimeout(LB.timer); LB.timer = 0; } lbSend(); } /* the name left behind gets its latest score sent now */
   }
   W.GR_LB = { refresh: lbRefresh, use: lbUse, legacy: function () { return lbKey; }, newKey: function () { return rand(32); },
-    win: lbWin, claim: lbClaim, wins: function () { return LB.wins.slice(); }, gifts: function () { return LB.gifts.slice(); } };
+    win: lbWin, claim: lbClaim, wins: function () { return LB.wins.slice(); }, champs: function () { return (LB.champs || []).slice(); }, gifts: function () { return LB.gifts.slice(); } };
   /* accounts: the game's sign-in screens talk to /acct through this. Resolves { s: HTTP status, j: the JSON answer }; rejects when the site cannot be reached. */
   W.GR_ACCT = {
     call: function (body, keep) {
@@ -2317,7 +2318,7 @@ let room=null,myPeer=null,isHost=true,lastSend=0,lastPs=[],duel=false;
 /* who is on the grid: join banners, and which AI riders are in play (a 4-bit mask the host controls) */
 let hostId=null,aiM=15,aiSeen=false,annGrace=0,pzKey='';const annT=new Map();
 /* ===== levels, XP and rewards (cosmetic only): the tables and state the rest of the game reads ===== */
-const VER='2.21.0',MAXLV=100,MAXXP=2e6;
+const VER='2.22.0',MAXLV=100,MAXXP=2e6;
 function NEEDXP(l){return 120+30*l}/* XP from level l to level l+1 */
 function lvInfo(xp){let l=1,x=Math.max(0,Math.floor(xp));while(l<MAXLV&&x>=NEEDXP(l)){x-=NEEDXP(l);l++}return{lv:l,into:l>=MAXLV?0:x,need:l>=MAXLV?0:NEEDXP(l)}}
 function lvOf(xp){return lvInfo(xp).lv}
@@ -2616,6 +2617,13 @@ function gWinRender(el){const L=window.GR_LB&&GR_LB.wins?GR_LB.wins():[];
   a.append(mkEl('small','wsub',bits.join(', ')));
   b.textContent=w.p?w.p:(w.q>0?w.q+' credits':'Tournament win');
   d.append(a,b);el.append(d)}}
+/* Wins board (2.22): riders ranked by tournaments won */
+function gChampRender(el){const L=window.GR_LB&&GR_LB.champs?GR_LB.champs():[];
+ el.append(mkEl('p','wnote','Most tournaments won. Win a tournament to get on this board.'));
+ if(!L.length){el.append(mkEl('p','',gState==='ok'?'No tournament wins yet. Host one from the main menu.':'Loading...'));return}
+ L.slice(0,25).forEach((r,i)=>{const d=mkEl('div','row gr'+(r.id===gMe?' me':'')+' na'),a=mkEl('span','gn'),b=mkEl('span','gv');
+  a.append(mkEl('span','gk',(i+1)+'. '),clean(r.nm)||'Rider');if(r.p)a.append(mkEl('small','wsub','Last prize: '+r.p));
+  b.textContent=(r.n|0)+((r.n|0)===1?' win':' wins');d.append(a,b);el.append(d)})}
 /* a prize the host gave a rider by hand arrives with the next look at the board: it goes into Winnings, and the site is told so it is not offered twice */
 function gGifts(){if(!LIVE||!window.GR_LB||!GR_LB.gifts)return;
  for(const g of GR_LB.gifts()){if(!g||typeof g.w!=='string'||typeof g.p!=='string')continue;const id='srv:'+g.w;
@@ -2623,9 +2631,10 @@ function gGifts(){if(!LIVE||!window.GR_LB||!GR_LB.gifts)return;
   if(added||WNG.l.some(e=>e.i===id&&e.k==='w'))GR_LB.claim(g.w)}}
 let gMsg='',gMsgT=0;
 function gMsgSet(t){gMsg=t;clearTimeout(gMsgT);if(t&&t!=='Sending...')gMsgT=setTimeout(()=>{gMsg='';gRender()},5000);gRender()}
-function gRender(){const el=$('glr');if(!el||$('glb').style.display!=='block')return;el.textContent='';const lg=el.previousElementSibling;if(lg&&lg.classList.contains('pfl'))lg.style.display=gTab==='win'?'none':'';if(gMsg){const m=mkEl('p','gmsg',gMsg);m.setAttribute('role','status');el.append(m)}
+function gRender(){const el=$('glr');if(!el||$('glb').style.display!=='block')return;el.textContent='';const lg=el.previousElementSibling;if(lg&&lg.classList.contains('pfl'))lg.style.display=gTab==='win'||gTab==='tw'?'none':'';if(gMsg){const m=mkEl('p','gmsg',gMsg);m.setAttribute('role','status');el.append(m)}
  if(gState==='off'){el.textContent=LIVE?'Cannot reach the global leaderboard right now. Try again in a moment.':'The global leaderboard is not available here.';return}
  if(gTab==='win'){gWinRender(el);return}
+ if(gTab==='tw'){gChampRender(el);return}
  if(!gRows.length){el.textContent=gState==='ok'?'No scores yet. Derez a rider or bot to get on the board.':(gState==='slow'?'Cannot reach the leaderboard yet.':'Loading...');return}
  const key=gTab,rs=gRows.filter(r=>(+r[key]||0)>0).sort((a,b)=>(+b[key]||0)-(+a[key]||0));
  if(!rs.length){el.textContent='No scores yet.';return}
@@ -2646,7 +2655,7 @@ $('glbb').onclick=()=>showG($('glb').style.display!=='block');$('glx').onclick=(
 document.querySelectorAll('#glb .tabs button').forEach(b=>b.onclick=()=>{gTab=b.dataset.t;
  document.querySelectorAll('#glb .tabs button').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b)});gRender()});
 $('glw').hidden=!LIVE;
-addEventListener('gr-wins',()=>{gGifts();if($('glb').style.display==='block'&&(gTab==='win'||gRows.some(r=>r.tw>0)))gRender()});
+addEventListener('gr-wins',()=>{gGifts();if($('glb').style.display==='block'&&(gTab==='win'||gTab==='tw'||gRows.some(r=>r.tw>0)))gRender()});
 if(LIVE)$('glb').querySelector('p').textContent='Human riders only. Kills are career derezzes; game time is your longest single life. Each rider name is an account with its own record. Scores and tournament wins are reported by each rider\'s game, so this board runs on the honor system.';
 (async()=>{try{if(!window.claude){gState='off';return}
  const u=await claude.use('user'),d=await claude.use('db');if(!u||!d){gState='off';return}
@@ -3426,6 +3435,8 @@ function applyPing(){document.body.classList.toggle('nopng',!SET.png)}
 /* ===== version box ===== */
 function verText(){const b=window.GR_BUILD?String(window.GR_BUILD).slice(0,7):'';return'v'+VER+(b?' · '+b:(LIVE?'':' · Claude'))}
 const CHANGES=[
+ ['2.22.0','Tournament Wins leaderboard',[
+  'The Global leaderboard has a new Wins tab: riders ranked by how many tournaments they have won, with the last prize each one took. Winners (the list of every past win) is still there.']],
  ['2.21.0','Glow, new rewards and Discord level roles',[
   'Glow: walls, riders and effects now give off a soft halo of light, the full light-cycle look. Settings, Graphics, Glow: Off, Soft or Strong (Strong on computers, Off on phones to start; turn it on if your phone keeps up).',
   'Exclusive rewards you cannot level into: Founder (play before the end of December 21) gets the Holo trail, Champion (win a tournament) the Crown glow and Champion color, Linked (link Discord) the Blurple color, Unstoppable (a 15-derez streak) the Inferno derez burst, and Duelist (beat Claude in a duel) the Claude Orange color.',
