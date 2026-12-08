@@ -34,7 +34,7 @@ const SH=SHOTS?SHOTS.replace(/\/?$/,'/'):'';if(SHOTS)fs.mkdirSync(SHOTS,{recursi
  /* ---------- tables, gating, rewards ---------- */
  const T1=await S.page.evaluate(()=>{const o={};
   o.glow=GLOW.map(g=>g[0]+':'+g[1]).join(',');o.dbr=DBR.map(g=>g[0]+':'+g[1]).join(',');
-  const inc=a=>a.every((x,i)=>i===0||x[1]>a[i-1][1]);o.inc=inc(GLOW)&&inc(DBR);
+  const inc=a=>{const b=a.filter(x=>!x[3]);return b.slice(0,a===DBR?5:8).every((x,i)=>i===0||x[1]>b[i-1][1])};o.inc=inc(GLOW)&&inc(DBR);/* 2.20 appends new ones at the end (indices are sent to other riders), and exclusives have no level */
   const rw=rewardMap().map(r=>r[1].join('|')).join('|');o.rw=['Underglow glow','Aurora glow','Confetti derez burst','Supernova derez burst'].every(n=>rw.includes(n));
   PROG.lv=1;PROG.gfx=3;PROG.bfx=2;fxClamp();o.low=[PROG.gfx,PROG.bfx];
   PROG.lv=24;PROG.gfx=3;PROG.bfx=2;fxClamp();o.mid=[PROG.gfx,PROG.bfx];PROG.lv=28;PROG.gfx=3;PROG.bfx=2;fxClamp();o.mid3=[PROG.gfx,PROG.bfx];PROG.lv=23;PROG.gfx=3;fxClamp();o.mid2=PROG.gfx;PROG.lv=27;PROG.bfx=2;fxClamp();o.mid4=PROG.bfx;
@@ -42,7 +42,7 @@ const SH=SHOTS?SHOTS.replace(/\/?$/,'/'):'';if(SHOTS)fs.mkdirSync(SHOTS,{recursi
   /* level-up toast names the new rewards */
   const t=document.createElement('div');return o});
  console.log(JSON.stringify(T1));
- ok(T1.inc&&T1.glow.split(',').length===8&&T1.dbr.split(',').length===5,'8 glows and 5 bursts, unlock levels rise',T1);
+ ok(T1.inc&&T1.glow.split(',').length===10&&T1.dbr.split(',').length===8,'10 glows and 8 bursts (2.20), the original unlock levels rise',T1);
  ok(T1.rw,'rewards list names every glow and burst');
  ok(T1.low.join()==='0,0','a rider below the unlock level falls back to Standard',T1.low);
  ok(T1.mid.join()==='3,0'&&T1.mid3.join()==='3,2'&&T1.mid2===0&&T1.mid4===0,'unlocking happens exactly at the level (Electric 24, Shatter 28)',[T1.mid,T1.mid2,T1.mid3,T1.mid4]);
@@ -136,13 +136,13 @@ const SH=SHOTS?SHOTS.replace(/\/?$/,'/'):'';if(SHOTS)fs.mkdirSync(SHOTS,{recursi
   const sec=t=>{const h=[...document.querySelectorAll('#prg h2.sub')].find(x=>x.textContent===t);if(!h)return null;const row=h.nextElementSibling.nextElementSibling;return row&&row.classList.contains('lrow')?[...row.querySelectorAll('button')]:null};
   const g=sec('Bike glow'),b=sec('Derez burst');o.g=g&&g.map(x=>x.textContent+(x.disabled?'!':''));o.b=b&&b.map(x=>x.textContent+(x.disabled?'!':''));return o});
  console.log(JSON.stringify(UI));
- ok(UI.g&&UI.g.length===8&&UI.b&&UI.b.length===5,'Progress panel lists 8 glows and 5 bursts',UI);
+ ok(UI.g&&UI.g.length===10&&UI.b&&UI.b.length===8,'Progress panel lists 10 glows and 8 bursts',UI);
  ok(UI.g[0]==='Standard'&&UI.g[1]==='Underglow (Lv 6)!'&&UI.g[7]==='Aurora (Lv 76)!','locked glows show the level and cannot be picked',UI.g);
  ok(UI.b[1]==='Confetti (Lv 11)!'&&UI.b[4]==='Supernova (Lv 68)!','locked bursts show the level',UI.b);
  const UI2=await S.page.evaluate(()=>{PROG.xp=500000;PROG.lv=lvOf(PROG.xp);prgRender();const btn=t=>[...document.querySelectorAll('#prg .lrow button')].find(x=>x.textContent===t);
   const o={};btn('Flame').click();o.g=PROG.gfx;o.pressed=btn('Flame').getAttribute('aria-pressed');o.txt=[...document.querySelectorAll('#prg p.nx')].map(x=>x.textContent);
   const pr0=PR.length;btn('Shatter').click();o.b=PROG.bfx;o.prev=PR.length>pr0;[...document.querySelectorAll('#prg .lrow button')].filter(x=>x.textContent==='Standard').forEach(x=>x.click());o.std=PROG.gfx===0&&PROG.bfx===0;
-  const nb=[...document.querySelectorAll('#prg .lrow button')].filter(x=>x.disabled).length;o.locked=nb;PROG.gfx=0;PROG.bfx=0;
+  const nb=[...document.querySelectorAll('#prg .lrow button')].filter(x=>x.disabled&&!/Exclusive/.test(x.textContent)).length;o.locked=nb;PROG.gfx=0;PROG.bfx=0;
   const all=[...document.querySelectorAll('#prg .rw')].map(x=>x.textContent).join('|');o.all=/Underglow glow/.test(all)&&/Supernova derez burst/.test(all);prgShow(false);return o});
  ok(UI2.g===2&&UI2.pressed==='true'&&UI2.txt.some(t=>/Fire licks/.test(t)),'picking Flame equips it and shows its description',UI2);
  ok(UI2.b===2&&UI2.prev,'picking a burst equips it and plays a preview',UI2);ok(UI2.std&&UI2.locked===0&&UI2.all,'at the top level nothing is locked and the rewards list has them',UI2);

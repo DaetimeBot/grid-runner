@@ -266,7 +266,7 @@ body.paused #hb{z-index:5}body.paused #hb button:not(#pzb):not(#mutb):not(#micb)
 @media (max-width:380px){#ov{padding-top:56px}}
 
 /* v2.0: levels, rewards, friends, ping and the version label */
-#kills small b{display:block}#stk:empty{display:none}#lvl{margin-top:2px;font:700 11px Orbitron,sans-serif;letter-spacing:.04em;color:#ffd23f;text-shadow:none}#lvl.g{color:#fff;text-shadow:0 0 10px #ffd23f}
+#kills small b{display:block}.rtk{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:6px 0 4px}.rtc{border:1px solid rgba(255,210,63,.35);border-radius:10px;padding:8px 10px;background:linear-gradient(160deg,rgba(255,210,63,.12),rgba(25,230,255,.06))}.rtc b{display:block;color:#ffd23f;font:800 13px Orbitron,sans-serif}.rtc span{display:block;font-size:12px;margin:3px 0}.rtc small{opacity:.7;font-size:11px}.rw.ex b{color:#c9b6ff;white-space:nowrap;min-width:118px}.rw.ex.on b{color:#ffd23f;text-shadow:0 0 8px rgba(255,210,63,.6)}#stk:empty{display:none}#lvl{margin-top:2px;font:700 11px Orbitron,sans-serif;letter-spacing:.04em;color:#ffd23f;text-shadow:none}#lvl.g{color:#fff;text-shadow:0 0 10px #ffd23f}
 #xpb{position:fixed;left:0;right:0;bottom:0;height:4px;z-index:2;display:none;pointer-events:none;background:rgba(15,111,138,.25)}#xpb i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--or),#ffd23f);box-shadow:0 0 8px rgba(255,210,63,.6);transition:width .3s}
 #lvup{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 104px);transform:translateX(-50%);z-index:4;text-align:center;pointer-events:none;opacity:0;font-family:Orbitron,sans-serif}
 #lvup div{font-size:clamp(22px,5vw,34px);font-weight:800;letter-spacing:.14em;color:#ffd23f;text-shadow:0 0 22px rgba(255,210,63,.8),0 0 4px #000}
@@ -595,7 +595,7 @@ body{--kft:138px}
 </main>
 </div>
 <script src="/vendor/three.min.js"></script>
-<script>window.GR_BUILD='c36d16d6c1';
+<script>window.GR_BUILD='b2e435fa27';
 (function(){/* Name and chat filter, shared by the game page and the relay server.
    It is a baseline, not a guarantee: it normalises look-alike letters and spacing tricks and blocks common slurs and profanity.
    Add or remove entries in the two lists below. After editing, run `npm run build`, then commit and push. */
@@ -1927,8 +1927,8 @@ function pfIcon(p,withName){p=pfOk(p);if(!p)return null;const e=document.createE
  if(withName){e.innerHTML=PFS[p]+'<b>'+PFN[p]+'</b>'}else{e.title=PFN[p];e.setAttribute('role','img');e.setAttribute('aria-label',PFN[p]+' player');e.innerHTML=PFS[p]}return e}
 function pfLegend(){const d=document.createElement('div');d.className='pfl';d.append(pfIcon('d',1),pfIcon('m',1));return d}
 const GFX=(()=>{let o={},has=false;try{const r=localStorage.getItem('gr-gfx');if(r){o=JSON.parse(r)||{};has=true}}catch(e){}
- const d=IS_MOBILE?{cap:60,q:4,fps:false,ll:false}:{cap:0,q:2,fps:false,ll:false};
- return{cap:has&&[0,30,60,120,144].includes(o.cap)?o.cap:d.cap,q:has&&[0,1,2,3,4].includes(+o.q)?+o.q:d.q,fps:has?!!o.fps:d.fps,ll:has&&o.ll!==undefined?!!o.ll:d.ll}})();
+ const d=IS_MOBILE?{cap:60,q:4,fps:false,ll:false,bl:0}:{cap:0,q:2,fps:false,ll:false,bl:2};
+ return{bl:has&&[0,1,2].includes(+o.bl)?+o.bl:d.bl,cap:has&&[0,30,60,120,144].includes(o.cap)?o.cap:d.cap,q:has&&[0,1,2,3,4].includes(+o.q)?+o.q:d.q,fps:has?!!o.fps:d.fps,ll:has&&o.ll!==undefined?!!o.ll:d.ll}})();
 const SET=(()=>{let o={};try{o=JSON.parse(localStorage.getItem('gr-set'))||{}}catch(e){}
  return{cam:[0,1,2].includes(o.cam)?o.cam:1,fov:Number.isFinite(o.fov)?Math.max(80,Math.min(120,Math.round(o.fov/5)*5)):100,mm:[0,1,2].includes(o.mm)?o.mm:(o.mm===false?0:1),tips:o.tips!==false,nt:o.nt!==false,vib:o.vib!==false,lb:o.lb!==false,png:o.png!==false,fx:o.fx!==false,mms:[0,1,2,3].includes(o.mms)?o.mms:0,mmz:[0,1,2,3].includes(o.mmz)?o.mmz:1,mmp:o.mmp===1?1:0}})(),CAMM=[[.72,.8],[1,1],[1.4,1.3]];
 /* saved settings: notice when this browser will not keep them, and ask it to keep this site's data instead of clearing it when space runs low */
@@ -1945,7 +1945,16 @@ const S=new T.Scene();S.background=new T.Color(0x02060d);S.fog=new T.Fog(0x02060
 const cam=new T.PerspectiveCamera(70,1,.1,900);
 /* The page (CSS) decides how big the canvas is; this only matches the drawing buffer to it. Sizing from innerWidth/innerHeight once left phones with a stale, shorter canvas when the browser toolbar moved. */
 let rsW=0,rsH=0,rsPR=0,rsChk=-1;
-function rs(){const el=R.domElement,w=Math.max(1,Math.round(el.clientWidth||innerWidth)),h=Math.max(1,Math.round(el.clientHeight||innerHeight)),pr=R.getPixelRatio();if(w===rsW&&h===rsH&&pr===rsPR)return;rsW=w;rsH=h;rsPR=pr;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+function rs(){const el=R.domElement,w=Math.max(1,Math.round(el.clientWidth||innerWidth)),h=Math.max(1,Math.round(el.clientHeight||innerHeight)),pr=R.getPixelRatio();if(w===rsW&&h===rsH&&pr===rsPR)return;rsW=w;rsH=h;rsPR=pr;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();blSize()}
+/* glow (bloom, 2.20): a soft halo around everything bright, the classic light-cycle look. Settings, Graphics, Glow: Off, Soft or Strong.
+   Loaded only when it is on (public/vendor/bloom.js, three.js r128 examples). If it cannot load, the game simply draws without it. */
+const BL={c:null,p:null,busy:false,fail:false,str:[0,.6,1.05]};
+function blLoad(){if(BL.c||BL.busy||BL.fail||!GFX.bl)return;BL.busy=true;const sc=document.createElement('script');sc.src='/vendor/bloom.js';
+ sc.onload=()=>{BL.busy=false;try{const c=new T.EffectComposer(R);c.addPass(new T.RenderPass(S,cam));const b=new T.UnrealBloomPass(new T.Vector2(256,256),1,.45,.5);c.addPass(b);BL.c=c;BL.p=b;rsW=0;rs();blApply()}catch(e){BL.fail=true}};
+ sc.onerror=()=>{BL.busy=false;BL.fail=true};document.head.append(sc)}
+function blSize(){if(!BL.c)return;BL.c.setPixelRatio(Math.min(R.getPixelRatio(),1.5));BL.c.setSize(rsW,rsH)}
+function blApply(){if(GFX.bl)blLoad();if(BL.p)BL.p.strength=BL.str[GFX.bl]||0}
+function frame(){if(BL.c&&GFX.bl&&!BL.fail){try{BL.c.render();return}catch(e){BL.fail=true}}R.render(S,cam)}
 addEventListener('resize',rs);addEventListener('orientationchange',()=>{rs();setTimeout(rs,250);setTimeout(rs,700)});
 try{if(window.visualViewport){visualViewport.addEventListener('resize',rs);visualViewport.addEventListener('scroll',rs)}}catch(e){}
 rs();
@@ -2308,22 +2317,26 @@ let room=null,myPeer=null,isHost=true,lastSend=0,lastPs=[],duel=false;
 /* who is on the grid: join banners, and which AI riders are in play (a 4-bit mask the host controls) */
 let hostId=null,aiM=15,aiSeen=false,annGrace=0,pzKey='';const annT=new Map();
 /* ===== levels, XP and rewards (cosmetic only): the tables and state the rest of the game reads ===== */
-const VER='2.20.0',MAXLV=100,MAXXP=2e6;
+const VER='2.21.0',MAXLV=100,MAXXP=2e6;
 function NEEDXP(l){return 120+30*l}/* XP from level l to level l+1 */
 function lvInfo(xp){let l=1,x=Math.max(0,Math.floor(xp));while(l<MAXLV&&x>=NEEDXP(l)){x-=NEEDXP(l);l++}return{lv:l,into:l>=MAXLV?0:x,need:l>=MAXLV?0:NEEDXP(l)}}
 function lvOf(xp){return lvInfo(xp).lv}
 const BASEPAL=[0x19e6ff,0x57ff7a,0xff4d4d];/* the three starter colors; every other color is earned */
 /* rider colors unlocked by level: [level, color, name] */
-const XCOL=[[2,0x5b7bff,'Blue'],[3,0x00ffc8,'Mint'],[4,0xff9ad5,'Pink'],[5,0xd6ff3a,'Lime'],[6,0xff8a65,'Coral'],[8,0xffffff,'White'],[9,0xe040fb,'Orchid'],[12,0x40c4ff,'Sky'],[16,0xffab40,'Amber'],[20,0x7c4dff,'Violet'],[26,0xb3e5fc,'Ice'],[32,0xff1744,'Ruby'],[40,0xaeea00,'Chartreuse'],[50,0xcfd8dc,'Silver'],[65,0xff4081,'Rose'],[80,0xffc107,'Gold']];
+const XCOL=[[2,0x5b7bff,'Blue'],[3,0x00ffc8,'Mint'],[4,0xff9ad5,'Pink'],[5,0xd6ff3a,'Lime'],[6,0xff8a65,'Coral'],[8,0xffffff,'White'],[9,0xe040fb,'Orchid'],[12,0x40c4ff,'Sky'],[16,0xffab40,'Amber'],[20,0x7c4dff,'Violet'],[26,0xb3e5fc,'Ice'],[32,0xff1744,'Ruby'],[40,0xaeea00,'Chartreuse'],[50,0xcfd8dc,'Silver'],[65,0xff4081,'Rose'],[80,0xffc107,'Gold'],
+ [7,0x26c6da,'Cyan'],[22,0xffd180,'Peach'],[30,0x76ff03,'Neon'],[36,0x536dfe,'Indigo'],[44,0xff6e40,'Sunset'],[55,0x1de9b6,'Aqua'],[72,0xd500f9,'Magenta'],[90,0xf48fb1,'Blossom'],
+ [999,0x5865f2,'Blurple','discord'],[999,0xffb300,'Champion','champ'],[999,0xd97757,'Claude Orange','duelist']];/* 2.20: more colors, and exclusives ([999, color, name, how it is earned]) */
 /* trail styles: [name, level]. Solid is the standard wall. */
-const STY=[['Solid',1],['Gradient',15],['Pulse',35],['Rainbow',60],['God',100]];
+const STY=[['Solid',1],['Gradient',15],['Pulse',35],['Rainbow',60],['God',100],['Scanline',45],['Circuit',85],['Holo',999,'founder']];/* 2.20: Scanline, Circuit, and the Founder-only Holo */
 /* glows around the bike and derez bursts, unlocked by level (2.7): [name, level, what it looks like] */
-const GLOW=[['Standard',1,'No extra glow'],['Underglow',6,'A pool of light in your color under the rider'],['Flame',14,'Fire licks off the back of the rider'],['Electric',24,'Crackling bolts jump around the rider'],['Frost',34,'Ice crystals drift off the rider'],['Stardust',46,'Twinkling gold and pink stars trail behind'],['Plasma',60,'Glowing orbs spin around the rider and smear into ribbons'],['Aurora',76,'Color-shifting light swirls up from the ground']];
+const GLOW=[['Standard',1,'No extra glow'],['Underglow',6,'A pool of light in your color under the rider'],['Flame',14,'Fire licks off the back of the rider'],['Electric',24,'Crackling bolts jump around the rider'],['Frost',34,'Ice crystals drift off the rider'],['Stardust',46,'Twinkling gold and pink stars trail behind'],['Plasma',60,'Glowing orbs spin around the rider and smear into ribbons'],['Aurora',76,'Color-shifting light swirls up from the ground'],['Vortex',88,'A funnel of light spins up around the rider'],['Crown',999,'A crown of golden light spins above your head','champ']];
 /* item boxes (2.8): [name, color, what it does] */
 const SHIELD_S=8;/* the Shield item only lasts this long, so nobody can hide behind it */
 const PULR=75,PULK=30,LZL=130,LZW=2.6,SZR=26,SZT=8,DCT=5;
 const ITM=[null,['Turbo',0xffb347,'A full boost bar and 2.5 seconds of top speed'],['Shield',0x7ff0ff,'Blocks the next light-wall hit, but only for '+SHIELD_S+' seconds'],['Phase',0xb18cff,'Ride through light walls for 3 seconds (not towers or the edge)'],['Mine',0xff4d6d,'Lobs a mine ahead of you that derezzes the first rider to touch it'],['Pulse',0x5cf2ff,'Slows every rider and bot near you for 2 seconds, and derezzes anyone within '+PULK+' units'],['Laser',0xff3df2,'A beam straight ahead that derezzes the first rider it touches within '+LZL+' units'],['Trail Wipe',0x9dff7a,'Erases your own light wall behind you, so you can get out of a box-in'],['Slow Zone',0x4da3ff,'Drops a patch that slows every other rider crossing it for '+SZT+' seconds'],['Decoy',0xffe86b,'Sends a fake copy of your bike riding off, leaving a harmless glowing trail']];
-const DBR=[['Standard',1,'The usual burst, bigger with your tier'],['Confetti',11,'A pop of party colors'],['Shatter',28,'A spray of big shards'],['Glitch',44,'Flickering pixels in cyan and magenta'],['Supernova',68,'A white flash, rings and a column of light']];
+const DBR=[['Standard',1,'The usual burst, bigger with your tier'],['Confetti',11,'A pop of party colors'],['Shatter',28,'A spray of big shards'],['Glitch',44,'Flickering pixels in cyan and magenta'],['Supernova',68,'A white flash, rings and a column of light'],['Prism',56,'Rays of every color fan out, then fall'],['Black Hole',92,'Everything is sucked into a dark core, then a blinding flash'],['Inferno',999,'A pillar of fire and a ring of flames','streak15']];
+/* exclusive rewards (2.20): earned by doing something, not by level. [key, name, how to earn it] */
+const EXR=[['founder','Founder','Play during the beta, before the end of December 21, 2026'],['champ','Champion','Win a tournament'],['discord','Linked','Link your rider to Discord (Progress, Discord level role)'],['streak15','Unstoppable','Get a 15-derez streak'],['duelist','Duelist','Beat Claude in a duel']];
 /* name tag tiers: [level, name, color] and titles: [level, title] */
 const TIER=[[10,'Copper','#e0925a'],[25,'Silver','#cfd8dc'],[40,'Gold','#ffd23f'],[60,'Platinum','#7ff0ff'],[80,'Diamond','#c49bff'],[100,'God','#ff6bd6']];
 const RANK=[[1,'Rookie'],[5,'Sprite'],[10,'Courier'],[15,'Drifter'],[20,'Racer'],[30,'Arc'],[40,'Phantom'],[50,'Vector'],[60,'Warden'],[70,'Overlord'],[80,'Sentinel'],[90,'Architect'],[100,'Grid God']];
@@ -2503,7 +2516,7 @@ function perksPanel(){const el=$('perks');if(!run||duel){if(el.style.display!=='
  PKL.forEach(([n,t])=>{const on=s>=n,d=mkEl('div','pkc'+(on?' on':'')),b=mkEl('small','',on?(n===12?(shield?'ready':'used'):'active'):n+' kills');d.append(mkEl('span','',t),b);el.append(d)})}
 function hudStreak(){hvSet();perksPanel();if(shield&&shieldT&&now>=shieldT){shield=false;shieldT=0;say('Your shield ran out');SND.play('tick')}
  const s=P.streak|0,n=[3,5,8,12].filter(v=>s>=v).length,sl=shield&&shieldT?Math.max(1,Math.ceil(shieldT-now)):0,t=s?'Streak '+s+(n?' - '+n+(n===1?' perk':' perks'):'')+(shield?(sl?', shield '+sl+'s':', shield ready'):''):(sl?'Shield '+sl+'s':'');if(t!==hudS){hudS=t;$('stk').textContent=t}}
-function addKill(name,human){if(duel)return;P.streak++;try{SET.vib&&navigator.vibrate&&navigator.vibrate(18)}catch(e){}gKills++;gDirty=true;const s=P.streak;streakCall(P,s-1,s);xpAdd((human?XPV.human:XPV.bot)+Math.min(XPV.sMax,(s-1)*XPV.s),human?'derez':'bot');P.e=Math.min(1,P.e+KBOOST);boostFlash();if(s>=12&&(s-12)%6===0){shield=true;shieldT=0}
+function addKill(name,human){if(duel)return;P.streak++;try{SET.vib&&navigator.vibrate&&navigator.vibrate(18)}catch(e){}gKills++;gDirty=true;const s=P.streak;streakCall(P,s-1,s);if(s>=15)exGrant('streak15');xpAdd((human?XPV.human:XPV.bot)+Math.min(XPV.sMax,(s-1)*XPV.s),human?'derez':'bot');P.e=Math.min(1,P.e+KBOOST);boostFlash();if(s>=12&&(s-12)%6===0){shield=true;shieldT=0}
  const pk=PERKS[s]||(s>12&&(s-12)%6===0?'Shield ready':null);
  mkN=now-mkT<=4.5?mkN+1:1;mkT=now;const md=mkN>=2?MEDAL[Math.min(mkN,6)]:'';
  say(pk?'Streak '+s+': '+pk:'Derezzed '+name+' - streak '+s+', boost +'+Math.round(KBOOST*100)+'%');if(pk)perkBanner(pk);$('k').textContent=P.score;hudStreak();hvPulse();
@@ -2527,7 +2540,7 @@ function duelResolve(){const r=duelRound;duelRound=null;
  $('k').textContent=dw.me+' - '+dw.bot;
  if(dw.me>=5||dw.bot>=5){duelOver=true;
   for(const c of[P,AIs[0]]){if(c.alive){c.alive=false;burst(c.p,c.col,c.fxk,bfxOf(c));c.g.visible=false;clearTrail(c)}c.t=1e9}
-  SND.play(dw.me>=5?'win':'lose');if(dw.me>=5)xpAdd(XPV.duel,'duel win');$('wt').textContent=dw.me>=5?'You win the match':'Claude wins the match';
+  SND.play(dw.me>=5?'win':'lose');if(dw.me>=5){xpAdd(XPV.duel,'duel win');exGrant('duelist')}$('wt').textContent=dw.me>=5?'You win the match':'Claude wins the match';
   fillRows($('wr'),[{n:'You',k:dw.me,me:1},{n:'Claude',k:dw.bot,ai:1}].sort((a,b)=>b.k-a.k),5);$('win').style.display='block';
   if(dw.me>=5)dser.me++;else dser.bot++;
   $('win').querySelector('p').textContent='Series: you '+dser.me+' - '+dser.bot+' Claude. Press Rematch for the next match, or it starts by itself in a few seconds.';
@@ -2647,8 +2660,20 @@ if(LIVE)$('glb').querySelector('p').textContent='Human riders only. Kills are ca
    On the live site every rider name is its own account: its level, XP, unlocks, friends and leaderboard row are saved per name. */
 function lvRank(l){let r=RANK[0][1];for(const x of RANK)if(l>=x[0])r=x[1];return r}
 function tierOf(l){let t=null;for(const x of TIER)if(l>=x[0])t=x;return t}
-function colOK(c){return BASEPAL.includes(c)||XCOL.some(x=>x[1]===c&&x[0]<=PROG.lv)}
-function colList(){return BASEPAL.concat(XCOL.filter(x=>x[0]<=PROG.lv).map(x=>x[1]))}
+function colOK(c){return BASEPAL.includes(c)||XCOL.some(x=>x[1]===c&&okL(x[0],x[3]))}
+function colList(){return BASEPAL.concat(XCOL.filter(x=>okL(x[0],x[3])).map(x=>x[1]))}
+/* exclusive rewards (2.20): a bit per EXR entry, saved per rider name on this device */
+var EXS=0;/* var: colors are checked during start-up, before this line runs */
+const exKey=()=>LIVE&&PRO.cur?PRO.cur:'_';
+function exLoad(){try{const o=JSON.parse(ld('gr-ex')||'{}');EXS=(o&&o[exKey()])|0}catch(e){EXS=0}}
+function exSave(){let o={};try{o=JSON.parse(ld('gr-ex')||'{}')||{}}catch(e){}o[exKey()]=EXS;sv('gr-ex',JSON.stringify(o))}
+function exHas(k){try{const i=EXR.findIndex(e=>e[0]===k);return i>=0&&!!(EXS&1<<i)}catch(e){return false}}
+function okL(l,ex){return ex?exHas(ex):PROG.lv>=l}
+function exRewards(k){const r=[];XCOL.forEach(x=>{if(x[3]===k)r.push(x[2]+' color')});STY.forEach(x=>{if(x[2]===k)r.push(x[0]+' trail')});GLOW.forEach(x=>{if(x[3]===k)r.push(x[0]+' glow')});DBR.forEach(x=>{if(x[3]===k)r.push(x[0]+' derez burst')});return r}
+function exGrant(k){const i=EXR.findIndex(e=>e[0]===k);if(i<0||EXS&1<<i)return;EXS|=1<<i;exSave();
+ try{banner('Exclusive unlocked: '+EXR[i][1]+'  -  '+exRewards(k).join(', '));SND.play('perk');if(run&&P.alive)lvCelebrate(P,0xffd23f,true)}catch(e){}refreshSw()}
+function exCheck(){try{if(Date.now()<DXP_END)exGrant('founder');if(WNG.l.some(e=>e.k==='w'))exGrant('champ');if(DL.linked)exGrant('discord')}catch(e){}}
+setTimeout(exCheck,1500);setInterval(exCheck,15000);
 function lvBadge(l){const b=mkEl('span','lvb'+(tix(l)>=0?' t'+tix(l):''),String(l)),t=tierOf(l);b.style.color=t?t[2]:'#bfeaf5';b.title='Level '+l+', '+lvRank(l)+(t?', '+t[1]+' tier':'');return b}
 /* trail styles: every wall point gets its own bottom and top color, so the wall can fade, pulse, cycle or shimmer along its length.
    Pulse, Rainbow and God move with time; fxTick refreshes those walls a few times a second. */
@@ -2658,6 +2683,9 @@ function styFill(c,i,cl,o){_tc.setHex(c.col);const r=_tc.r,g=_tc.g,b=_tc.b;let R
   case 1:r2=r+(1-r)*.85;g2=g+(1-g)*.85;b2=b+(1-b)*.85;break;
   case 2:{const s=(((i+Math.floor(fxT*18))/8)|0)%2?.4:1;R=r*s;G=g*s;B=b*s;r2=(r+(1-r)*.55)*s;g2=(g+(1-g)*.55)*s;b2=(b+(1-b)*.55)*s;break}
   case 3:{const h=i*1.4+fxT*70;hsl2(h,_a);hsl2(h+50,_z);R=_a[0];G=_a[1];B=_a[2];r2=_z[0];g2=_z[1];b2=_z[2];break}
+  case 5:{const ph=((i-fxT*45)%28+28)%28;if(ph<2.5){R=G=B=r2=g2=b2=1}else{R=r*.42;G=g*.42;B=b*.42;r2=r+(1-r)*.25;g2=g+(1-g)*.25;b2=b+(1-b)*.25}break}
+  case 6:{const q=(i+Math.floor(fxT*14))%16;if(q<1){R=G=B=r2=g2=b2=1}else if((i>>2)%2){R=r*.22;G=g*.22;B=b*.22;r2=r*.75;g2=g*.75;b2=b*.75}else{r2=r+(1-r)*.45;g2=g+(1-g)*.45;b2=b+(1-b)*.45}break}
+  case 7:{const h=i*7+fxT*110,f=.6+.4*Math.sin(i*.8+fxT*8);hsl2(h,_a);hsl2(h+140,_z);R=(_a[0]+.6)/1.6*f;G=(_a[1]+.6)/1.6*f;B=(_a[2]+.6)/1.6*f;r2=(_z[0]+1.4)/2.4;g2=(_z[1]+1.4)/2.4;b2=(_z[2]+1.4)/2.4;break}
   case 4:{if((i+Math.floor(fxT*34))%26<3){R=G=B=r2=g2=b2=1}else{R=1;G=.74+.12*Math.sin(i*.2+fxT*3);B=.12;hsl2(fxT*80+i*3,_z);r2=(1+_z[0])/2;g2=(.95+_z[1])/2;b2=(.62+_z[2])/2}break}}
  cl[o]=R;cl[o+1]=G;cl[o+2]=B;cl[o+3]=r2;cl[o+4]=g2;cl[o+5]=b2}
 function setSty(c,s){s=s|0;if(s<0||s>=STY.length)s=0;if(c.sty===s)return;c.sty=s;const m=c.tm.material;m.vertexColors=!!s;m.color.setHex(s?0xffffff:c.col);m.needsUpdate=true;trailFill(c)}
@@ -2711,7 +2739,7 @@ function fxStep(dt){const A=fxPts.geometry.attributes;
   fxCol[k+3]=Math.min(1,u*12)*Math.min(1,(1-u)*2.2);fxSz[i]=fxS0[i]+(fxS1[i]-fxS0[i])*u}
  A.position.needsUpdate=A.col.needsUpdate=A.size.needsUpdate=true}
 const hsx=(h,s,l)=>{_tc.setHSL(((h%360)+360)%360/360,s,l);return _tc.getHex()};
-function fxClamp(){if(!GLOW[PROG.gfx]||PROG.lv<GLOW[PROG.gfx][1])PROG.gfx=0;if(!DBR[PROG.bfx]||PROG.lv<DBR[PROG.bfx][1])PROG.bfx=0}
+function fxClamp(){if(!GLOW[PROG.gfx]||!okL(GLOW[PROG.gfx][1],GLOW[PROG.gfx][3]))PROG.gfx=0;if(!DBR[PROG.bfx]||!okL(DBR[PROG.bfx][1],DBR[PROG.bfx][3]))PROG.bfx=0}
 function bfxOf(c){return c===P?PROG.bfx:(c.bfx|0)}
 function glTex(){if(GLT)return GLT;const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),g=x.createRadialGradient(32,32,0,32,32,32);
  g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.45,'rgba(255,255,255,.45)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,64,64);return GLT=new T.CanvasTexture(c)}
@@ -2753,7 +2781,17 @@ function glowTick(c,t,dt){const R_=Math.random,want=gOf(c);
   for(let n=em(60);n>0;n--){const tt=t-n/(60*q);for(let i=0;i<3;i++){const a=tt*3.4+i*2.0944,rr=1.9+.2*Math.sin(tt*2+i),x=px+Math.cos(a)*rr,y=1.1+.35*Math.sin(tt*2.6+i),z=pz+Math.sin(a)*rr,h=tt*80+i*120,col=hsx(h,1,.6);
    fxp(x,y,z,ix,0,iz,.09,2.2,1.7,col,col,0,0);fxp(x,y,z,ix*.35+(R_()-.5)*.6,(R_()-.5)*.6,iz*.35+(R_()-.5)*.6,.5,1.3,.15,col,hsx(h+60,1,.3),0,.8)}}}
  else if(want===7){const h0=110+(Math.sin(t*.7)+1)*95;mat.color.setHex(hsx(h0,1,.5));mat.opacity=.8;
-  for(let n=em(44);n>0;n--){const a=R_()*6.283,r=1.1+R_()*1.5,h=110+R_()*190,s=Math.sin(a),co=Math.cos(a);fxp(px+co*r,.15,pz+s*r,ix*.85-s*1.6,2.4+R_()*2.6,iz*.85+co*1.6,1.2+R_()*.6,1.6,2.8,hsx(h,1,.42),hsx(h+40,1,.34),0,.6)}}}
+  for(let n=em(44);n>0;n--){const a=R_()*6.283,r=1.1+R_()*1.5,h=110+R_()*190,s=Math.sin(a),co=Math.cos(a);fxp(px+co*r,.15,pz+s*r,ix*.85-s*1.6,2.4+R_()*2.6,iz*.85+co*1.6,1.2+R_()*.6,1.6,2.8,hsx(h,1,.42),hsx(h+40,1,.34),0,.6)}}
+ else if(want===8){mat.color.setHex(hsx(250+40*Math.sin(t),1,.55));mat.opacity=.75;
+  for(let n=em(72);n>0;n--){const a=t*6+R_()*6.283,r=.7+R_()*.6,h=190+R_()*110,ca=Math.cos(a),sa=Math.sin(a);fxp(px+ca*r,.2+R_()*.3,pz+sa*r,ix*.92-sa*6+ca*2.4,5+R_()*3.5,iz*.92+ca*6+sa*2.4,.9,1,.25,hsx(h,1,.68),hsx(h+70,1,.45),0,.35)}}
+ else if(want===9){mat.color.setHex(0xffc94a);mat.opacity=.7;
+  for(let n=em(56);n>0;n--){const k=(R_()*10)|0,a=t*2.2+k*.6283,r=1.2,y=3.15+(k%2?.6:0)+R_()*.08;fxp(px+Math.cos(a)*r,y,pz+Math.sin(a)*r,ix,0,iz,.12,1.2,1,0xfff0b0,0xffb300,0,0);
+   if(R_()<.35)fxp(px+Math.cos(a)*r,y,pz+Math.sin(a)*r,ix*.9+(R_()-.5),-.4-R_(),iz*.9+(R_()-.5),.9,.55,.1,0xfff3c4,0xff9d00,3,.5)}}}
+/* level up and exclusive unlock (2.20): a pillar of light and two rings at the rider */
+function lvCelebrate(c,col,big){if(!SET.fx||!c||!c.p)return;const R_=Math.random,x=c.p.x,z=c.p.z,iv=Math.min(110,c.v||0)*.85,ix=Math.sin(c.a)*iv,iz=Math.cos(c.a)*iv;
+ shock(c.p,col,big?42:30);shock(c.p,0xffffff,18);
+ for(let i=0;i<(big?150:90);i++){const a=R_()*6.283,r=R_()*1.6;fxp(x+Math.cos(a)*r,.3+R_()*.5,z+Math.sin(a)*r,ix+Math.cos(a)*1.5,16+R_()*26,iz+Math.sin(a)*1.5,1+R_()*.7,1.6,.3,0xffffff,col,-1,.6)}
+ for(let i=0;i<64;i++){const a=i/64*6.283;fxp(x,.6,z,ix+Math.cos(a)*22,3,iz+Math.sin(a)*22,.7,1.3,.2,col,0xffffff,0,1.2)}}
 /* derez bursts */
 function burstFx(st,p,col){const R_=Math.random,x=p.x,z=p.z;
  if(st===1){const C=[0xff4d4d,0xffd23f,0x57ff7a,0x19e6ff,0xe040fb,0xff9ad5,0xffffff,0xff8a65];
@@ -2768,7 +2806,12 @@ function burstFx(st,p,col){const R_=Math.random,x=p.x,z=p.z;
  else if(st===4){shock(p,0xffffff,60);shock(p,col,36);
   const f=new T.Mesh(SPG,new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.5,blending:T.AdditiveBlending,depthWrite:false}));f.position.set(x,1,z);f.userData={v:new T.Vector3(),l:1,sh:11,o:.55};S.add(f);PR.push(f);
   for(let i=0;i<100;i++){const a=R_()*6.283,sp=22+R_()*28;fxp(x,.9,z,Math.cos(a)*sp,(R_()-.3)*6,Math.sin(a)*sp,.7+R_()*.5,2.2,.4,0xffffff,col,0,1.6)}
-  for(let i=0;i<46;i++)fxp(x+(R_()-.5)*1.4,.5,z+(R_()-.5)*1.4,(R_()-.5)*3,18+R_()*30,(R_()-.5)*3,.8+R_()*.6,1.8,.5,0xfff6d0,col,-2,.8)}}
+  for(let i=0;i<46;i++)fxp(x+(R_()-.5)*1.4,.5,z+(R_()-.5)*1.4,(R_()-.5)*3,18+R_()*30,(R_()-.5)*3,.8+R_()*.6,1.8,.5,0xfff6d0,col,-2,.8)}
+ else if(st===5){for(let i=0;i<14;i++){const a=i/14*6.283+R_()*.2,hc=hsx(i*26,1,.6);for(let j=0;j<9;j++){const sp=10+j*3.4;fxp(x,1,z,Math.cos(a)*sp,7+j*1.6,Math.sin(a)*sp,1+R_()*.4,1.3,.5,0xffffff,hc,20,.4)}}shock(p,0xffffff,34)}
+ else if(st===6){for(let i=0;i<110;i++){const a=R_()*6.283,r=10+R_()*7,y=.4+R_()*4;fxp(x+Math.cos(a)*r,y,z+Math.sin(a)*r,-Math.cos(a)*r*1.9,(1.1-y)*1.9,-Math.sin(a)*r*1.9,.5,1.2,.2,0xb18cff,0x2a0b5c,0,0)}
+  shock(p,0x7c4dff,14);setTimeout(()=>{if(!SET.fx)return;shock(p,0xffffff,58);shock(p,0x9b5cff,34);for(let i=0;i<90;i++){const a=R_()*6.283,sp=20+R_()*30;fxp(x,1,z,Math.cos(a)*sp,(R_()-.2)*10,Math.sin(a)*sp,.6+R_()*.5,2,.3,0xffffff,0x9b5cff,0,1.5)}},480)}
+ else if(st===7){shock(p,0xff5a1a,40);for(let i=0;i<130;i++){const a=R_()*6.283,r=R_()*1.8;fxp(x+Math.cos(a)*r,.3,z+Math.sin(a)*r,Math.cos(a)*2,12+R_()*20,Math.sin(a)*2,.9+R_()*.7,2.2,.4,0xffe27a,0xff2200,-5,1.1)}
+  for(let i=0;i<70;i++){const a=i/70*6.283;fxp(x,.3,z,Math.cos(a)*26,1.5,Math.sin(a)*26,.6,1.5,.3,0xffb347,0xff3300,0,1.4)}}}
 /* ===== item boxes (2.8). 24 boxes sit at fixed spots, the same on every screen (the spots come from a small integer hash of the arena size, nothing is random).
    Drive through one and an item rolls; riders who are behind get the better ones. A box someone takes is gone for everybody for 10 seconds: the taker's presence carries
    ib=[counter, box] and every screen hides it. Mines (mn) and the Pulse (pu) travel the same way. Like walls, every hit is decided on the screen of the rider it hits. ===== */
@@ -2963,11 +3006,11 @@ function setCol(c,quiet){myCol=c;sv('gr-col',c);recolor(P,c);syncProf();if(!quie
 function refreshSw(){if($('prg')&&$('prg').style.display==='block')prgRender()}
 /* the progress of the rider name in use: kept in that name's profile on the live site, and in this browser (plus the leaderboard doc) in Claude */
 function progBind(q){if(!q.d){q.d=1;q.x=Math.min(SEEDMAX,Math.floor((q.k|0)*SEEDK));PROG.seedAmt=q.x}else PROG.seedAmt=0;/* career derezzes from before levels existed count as XP, once */
- PROG.xp=Math.max(0,Math.min(MAXXP,q.x|0));PROG.lv=lvOf(PROG.xp);PROG.sty=q.s|0;if(!STY[PROG.sty]||PROG.lv<STY[PROG.sty][1])PROG.sty=0;PROG.gfx=q.gf|0;PROG.bfx=q.bf|0;fxClamp();PROG.hide=q.h?1:0;progAcc=0;q.x=PROG.xp;
+ PROG.xp=Math.max(0,Math.min(MAXXP,q.x|0));PROG.lv=lvOf(PROG.xp);exLoad();PROG.sty=q.s|0;if(!STY[PROG.sty]||!okL(STY[PROG.sty][1],STY[PROG.sty][2]))PROG.sty=0;PROG.gfx=q.gf|0;PROG.bfx=q.bf|0;fxClamp();PROG.hide=q.h?1:0;progAcc=0;q.x=PROG.xp;
  setSty(P,PROG.sty);const c=+q.c;if(c&&PAL.includes(c)&&colOK(c)){if(c!==myCol)setCol(c,true)}else if(!colOK(myCol))setCol(BASEPAL[0],true);
  refreshSw();FR.snap=null;FR.code='';FR.seen=null;progUI();frBadge();if(FR.on)frSoon(300)}
 function progLocalInit(){let o=null;try{o=JSON.parse(ld('gr-xp')||'null')}catch(e){}o=o&&typeof o==='object'?o:{};
- PROG.xp=Math.max(0,Math.min(MAXXP,Math.floor(+o.x||0)));PROG.lv=lvOf(PROG.xp);PROG.sty=o.s|0;if(!STY[PROG.sty]||PROG.lv<STY[PROG.sty][1])PROG.sty=0;PROG.gfx=o.g|0;PROG.bfx=o.e|0;fxClamp();PROGL.d=o.d?1:0;
+ PROG.xp=Math.max(0,Math.min(MAXXP,Math.floor(+o.x||0)));PROG.lv=lvOf(PROG.xp);exLoad();PROG.sty=o.s|0;if(!STY[PROG.sty]||!okL(STY[PROG.sty][1],STY[PROG.sty][2]))PROG.sty=0;PROG.gfx=o.g|0;PROG.bfx=o.e|0;fxClamp();PROGL.d=o.d?1:0;
  setSty(P,PROG.sty);if(!colOK(myCol))setCol(BASEPAL[0],true);refreshSw();progUI();
  const save=()=>sv('gr-xp',JSON.stringify({x:PROG.xp,s:PROG.sty,g:PROG.gfx,e:PROG.bfx,d:PROGL.d}));setInterval(save,5000);addEventListener('pagehide',save);addEventListener('visibilitychange',()=>{if(document.hidden)save()})}
 /* Claude version: the leaderboard document carries the XP too, and the career derezzes seed it once */
@@ -2985,7 +3028,7 @@ function xpFlash(n,why){const e=$('lvl');if(!e)return;e.textContent='+'+n+' XP'+
 function xpbShow(on){const e=$('xpb');if(e)e.style.display=on?'block':'none'}
 function levelUp(o,n){const un=[];for(let l=o+1;l<=n;l++){XCOL.forEach(x=>{if(x[0]===l)un.push(x[2]+' color')});STY.forEach(s=>{if(s[1]===l&&l>1)un.push(s[0]+' trail')});GLOW.forEach(s=>{if(s[1]===l&&l>1)un.push(s[0]+' glow')});DBR.forEach(s=>{if(s[1]===l&&l>1)un.push(s[0]+' derez burst')});TIER.forEach((t,k)=>{if(t[0]===l)un.push(t[1]+' tier: '+TIERFX[k])});RANK.forEach(r=>{if(r[0]===l&&l>1)un.push('Title: '+r[1])})}
  refreshSw();if($('prg').style.display==='block')prgRender();frSoon(500);
- if(!run)return;const tn=tix(n),up=tn>tix(o),b=$('lvup');b.textContent='';
+ if(!run)return;const tn=tix(n),up=tn>tix(o),b=$('lvup');b.textContent='';lvCelebrate(P,tn>=0?parseInt(TIER[tn][2].slice(1),16):0xffd23f,up);
  b.append(mkEl('div','',up?TIER[tn][1].toUpperCase()+' TIER':'LEVEL '+n),mkEl('small','',(up?'Level '+n+'   -   ':'')+lvRank(n)+(un.length?'   -   Unlocked: '+un.join(', '):'')));
  b.style.setProperty('--tc',tn>=0?TIER[tn][2]:'#ffd23f');b.className=up&&tn===5?'god':'';void b.offsetWidth;b.classList.add('show');clearTimeout(lvT);lvT=setTimeout(()=>b.classList.remove('show'),up&&tn===5?6000:3800);
  if(up&&SET.fx){const f=$('flash');f.style.setProperty('--fc',TIER[tn][2]);f.className='';void f.offsetWidth;f.className='show'+(tn===5?' god':'')}
@@ -3002,7 +3045,7 @@ function progUI(){auraSet(P,tix(PROG.lv));const i=lvInfo(PROG.xp),e=$('lvl');
 /* progress panel */
 function rewardMap(){const m=new Map(),add=(l,t)=>{if(!m.has(l))m.set(l,[]);m.get(l).push(t)};
  XCOL.forEach(([l,c,n])=>add(l,n+' color'));STY.slice(1).forEach(([n,l])=>add(l,n+' trail'));GLOW.slice(1).forEach(([n,l])=>add(l,n+' glow'));DBR.slice(1).forEach(([n,l])=>add(l,n+' derez burst'));TIER.forEach(([l,n],k)=>add(l,n+' tier: name tag, '+TIERFX[k]));RANK.slice(1).forEach(([l,n])=>add(l,'Title: '+n));
- return[...m.entries()].sort((a,b)=>a[0]-b[0])}
+ return[...m.entries()].filter(e=>e[0]<=MAXLV).sort((a,b)=>a[0]-b[0])}
 function prgShow(on,tab){if(on&&tab)PTAB=tab;$('prg').style.display=on?'block':'none';if(on)prgRender()}
 /* winnings (2.13): the prize a tournament host typed goes on the winner's list, and on the host's list as something owed. Each entry: i = id, t = time, p = prize, k = w (won) or o (owe), n = the other rider, c = collected or paid. Kept on this device. */
 const WNG={l:[]};try{const j=JSON.parse(ld('gr-win')||'[]');if(Array.isArray(j))WNG.l=j.filter(e=>e&&typeof e.p==='string'&&(e.k==='w'||e.k==='o')).slice(0,100).map(e=>({i:String(e.i||'').slice(0,60),t:+e.t||0,p:String(e.p).slice(0,40),k:e.k,n:String(e.n||'a rider').slice(0,30),c:e.c?1:0,v:Math.max(0,Math.min(1000,e.v|0)),cv:e.cv?1:0}))}catch(e){}
@@ -3199,18 +3242,20 @@ function prgRender(){const L=$('prg');if(L.style.display!=='block')return;const 
  L.append(mkEl('h2','','Progress'+(LIVE&&(gDisp||myName)?' - '+(gDisp||myName):'')));
  const t=mkEl('div','prgt');t.append(mkEl('b','','Level '+PROG.lv),mkEl('span','',lvRank(PROG.lv)));L.append(t);
  const bar=mkEl('div','xpbar'),f=mkEl('i');f.id='prgf';bar.append(f);L.append(bar);const xt=mkEl('p','');xt.id='prgx';xt.style.marginTop='6px';L.append(xt);
- const nx=rewardMap().find(r=>r[0]>PROG.lv);if(nx)L.append(mkEl('p','nx','Next reward, level '+nx[0]+': '+nx[1].join(', ')));
+ {const up=rewardMap().filter(r=>r[0]>PROG.lv).slice(0,3);if(up.length){const w=mkEl('div','rtk');up.forEach(([l,r])=>{const d=mkEl('div','rtc');d.append(mkEl('b','','Lv '+l),mkEl('span','',r.join(', ')),mkEl('small','',(l-PROG.lv)+(l-PROG.lv===1?' level away':' levels away')));w.append(d)});L.append(mkEl('h2','sub','Coming up'),w)}}
+ {L.append(mkEl('h2','sub','Exclusive rewards'),mkEl('p','','You cannot level into these. Earn them by doing something, and show them off: everyone in the match sees them.'));
+  EXR.forEach(([k,n,how])=>{const on=exHas(k),d=mkEl('div','rw ex'+(on?' on':''));d.append(mkEl('b','',(on?'\u2605 ':'\u2606 ')+n),mkEl('span','',exRewards(k).join(', ')+(on?'  -  earned':'  -  '+how)));L.append(d)})}
  const tk=tix(PROG.lv);L.append(mkEl('p','',tk>=0?TIER[tk][1]+' tier: '+TIERFX[tk]+'. Rider effects can be switched off in Settings.':'Tier effects start at level '+TIER[0][0]+': a glow around your rider that gets stronger with every tier, up to God Tier at level 100.'));
  L.append(mkEl('h2','sub','Earn XP'),mkEl('p','','Derez a rider +'+XPV.human+', a bot +'+XPV.bot+', and a streak adds up to +'+XPV.sMax+' more. Staying alive earns about +20 a minute for the first 5 minutes of a ride. Win a round +'+XPV.round+'. Win a duel against Claude +'+XPV.duel+'. Win a tournament for 3x to 5x a round win (more riders, more XP), and every rider who moves on to the next match gets 2x to 3x.'+(dxpOn()?' Double XP week doubles all of it until the end of December 21.':'')));
  L.append(mkEl('h2','sub','Trail style'));const ts=mkEl('div','lrow');
- STY.forEach(([n,l],k)=>{const ok=PROG.lv>=l,b=btn(ok?n:n+' (Lv '+l+')',()=>{PROG.sty=k;setSty(P,k);prgRender()},'lbtn sm'+(PROG.sty===k?' go':''));b.disabled=!ok;b.setAttribute('aria-pressed',PROG.sty===k);ts.append(b)});L.append(ts);
+ STY.forEach(([n,l,ex],k)=>{const ok=okL(l,ex),b=btn(ok?n:n+(ex?' (Exclusive)':' (Lv '+l+')'),()=>{PROG.sty=k;setSty(P,k);prgRender()},'lbtn sm'+(PROG.sty===k?' go':''));b.disabled=!ok;b.setAttribute('aria-pressed',PROG.sty===k);ts.append(b)});L.append(ts);
  L.append(mkEl('h2','sub','Bike glow'),mkEl('p','','Glows and sparks around your rider that everyone in the match can see. They unlock as you level up. Rider effects in Settings turns them off.'));
- const gr=mkEl('div','lrow');GLOW.forEach(([n,l],k)=>{const ok=PROG.lv>=l,b=btn(ok?n:n+' (Lv '+l+')',()=>{PROG.gfx=k;prgRender()},'lbtn sm'+(PROG.gfx===k?' go':''));b.disabled=!ok;b.setAttribute('aria-pressed',PROG.gfx===k);gr.append(b)});L.append(gr,mkEl('p','nx',GLOW[PROG.gfx][2]));
+ const gr=mkEl('div','lrow');GLOW.forEach(([n,l,,ex],k)=>{const ok=okL(l,ex),b=btn(ok?n:n+(ex?' (Exclusive)':' (Lv '+l+')'),()=>{PROG.gfx=k;prgRender()},'lbtn sm'+(PROG.gfx===k?' go':''));b.disabled=!ok;b.setAttribute('aria-pressed',PROG.gfx===k);gr.append(b)});L.append(gr,mkEl('p','nx',GLOW[PROG.gfx][2]));
  L.append(mkEl('h2','sub','Derez burst'),mkEl('p','','How your rider blows up when you derez.'));
- const br=mkEl('div','lrow');DBR.forEach(([n,l],k)=>{const ok=PROG.lv>=l,b=btn(ok?n:n+' (Lv '+l+')',()=>{PROG.bfx=k;prgRender();burst(P.p,myCol,tix(PROG.lv),k)},'lbtn sm'+(PROG.bfx===k?' go':''));b.disabled=!ok;b.setAttribute('aria-pressed',PROG.bfx===k);br.append(b)});L.append(br,mkEl('p','nx',DBR[PROG.bfx][2]));
+ const br=mkEl('div','lrow');DBR.forEach(([n,l,,ex],k)=>{const ok=okL(l,ex),b=btn(ok?n:n+(ex?' (Exclusive)':' (Lv '+l+')'),()=>{PROG.bfx=k;prgRender();burst(P.p,myCol,tix(PROG.lv),k)},'lbtn sm'+(PROG.bfx===k?' go':''));b.disabled=!ok;b.setAttribute('aria-pressed',PROG.bfx===k);br.append(b)});L.append(br,mkEl('p','nx',DBR[PROG.bfx][2]));
  L.append(mkEl('h2','sub','Your rider color'),mkEl('p','','Other riders see this color. Starter colors are free; the rest unlock as you level up. Locked colors show the level they unlock at.'));const sw=mkEl('div','sws');
- BASEPAL.concat(XCOL.map(x=>x[1])).forEach(c=>{const x=XCOL.find(y=>y[1]===c),ok=colOK(c),b=document.createElement('button');b.type='button';b.style.background=hx(c);b.setAttribute('aria-label',(x?x[2]+' ':'Rider color ')+hx(c)+(ok?'':', unlocks at level '+x[0]));b.title=x?x[2]+(ok?'':', level '+x[0]):'Starter color';
-  if(!ok){b.classList.add('lk');b.textContent=x[0]}else{b.onclick=()=>{setCol(c);prgRender()};if(c===myCol)b.classList.add('on')}sw.append(b)});L.append(sw);
+ BASEPAL.concat(XCOL.map(x=>x[1])).forEach(c=>{const x=XCOL.find(y=>y[1]===c),ok=colOK(c),b=document.createElement('button');b.type='button';b.style.background=hx(c);b.setAttribute('aria-label',(x?x[2]+' ':'Rider color ')+hx(c)+(ok?'':x[3]?', exclusive':', unlocks at level '+x[0]));b.title=x?x[2]+(ok?'':x[3]?', exclusive':', level '+x[0]):'Starter color';
+  if(!ok){b.classList.add('lk');b.textContent=x[3]?'\u2605':x[0]}else{b.onclick=()=>{setCol(c);prgRender()};if(c===myCol)b.classList.add('on')}sw.append(b)});L.append(sw);
  L.append(mkEl('h2','sub','All rewards'));
  rewardMap().forEach(([l,r])=>{const d=mkEl('div','rw'+(PROG.lv>=l?' on':''));d.append(mkEl('b','','Lv '+l),mkEl('span','',r.join(', ')));L.append(d)});
  if(LIVE&&window.GR_LB){
@@ -3381,6 +3426,12 @@ function applyPing(){document.body.classList.toggle('nopng',!SET.png)}
 /* ===== version box ===== */
 function verText(){const b=window.GR_BUILD?String(window.GR_BUILD).slice(0,7):'';return'v'+VER+(b?' · '+b:(LIVE?'':' · Claude'))}
 const CHANGES=[
+ ['2.21.0','Glow, new rewards and Discord level roles',[
+  'Glow: walls, riders and effects now give off a soft halo of light, the full light-cycle look. Settings, Graphics, Glow: Off, Soft or Strong (Strong on computers, Off on phones to start; turn it on if your phone keeps up).',
+  'Exclusive rewards you cannot level into: Founder (play before the end of December 21) gets the Holo trail, Champion (win a tournament) the Crown glow and Champion color, Linked (link Discord) the Blurple color, Unstoppable (a 15-derez streak) the Inferno derez burst, and Duelist (beat Claude in a duel) the Claude Orange color.',
+  'More to unlock as you level: Scanline trail at 45, Circuit trail at 85, Vortex glow at 88, Prism burst at 56, Black Hole burst at 92, and eight new colors (Cyan 7, Peach 22, Neon 30, Indigo 36, Sunset 44, Aqua 55, Magenta 72, Blossom 90).',
+  'Leveling up now fires a pillar of light and rings around your rider. Progress shows your next three rewards and your exclusives.',
+  'Discord level role: in Progress, press Link Discord and type the command it shows in Daetimeboy\'s Club. You get Grid Rider, then Copper at 10, Silver 25, Gold 40, Platinum 60, Diamond 80 and God at 100, and it moves up by itself as you level.']],
  ['2.20.0','A slimmer Friends list, tidier leaderboard, tournament posts on your terms',[
   'The Friends list is redone and much smaller: one tight line per friend with their colour, name, level and whether they are online or in a match. Tap a friend to message them. A Join button shows up only when they are in a game.',
   'Friend requests sit at the top with a tick and a cross. Remove friend is behind the three dots on each row. Add friend and your friend code live in a small bar at the bottom, next to a switch for showing yourself as online.',
@@ -4018,7 +4069,7 @@ function showInvite(code,from){SND.play('chat');const b=$('inv');b.textContent='
  b.append(btn(run?'Reload to join':'Join',()=>{if(run){sv('gr-join',code);location.reload();return}b.style.display='none';$('lobby').style.display='block';enterLobby(code,false)},'lbtn go'),btn('Dismiss',()=>{b.style.display='none'}));
  b.style.display='flex';need([from]);clearTimeout(invTm);invTm=setTimeout(()=>{b.style.display='none'},30000)}
 /* settings panel */
-function applyGfx(){R.setPixelRatio(prFor());rs();fpsEl.style.display=GFX.fps?'block':'none';if(!GFX.fps)fpsEl.textContent=''}
+function applyGfx(){R.setPixelRatio(prFor());rs();blApply();fpsEl.style.display=GFX.fps?'block':'none';if(!GFX.fps)fpsEl.textContent=''}
 function rangeRow(l,aria,min,max,step,val,fmt,fn,done){const d=mkEl('div','sr'),v=mkEl('span','sv',fmt(val)),i=document.createElement('input');i.type='range';i.min=min;i.max=max;i.step=step;i.value=val;i.setAttribute('aria-label',aria);
  i.oninput=()=>{v.textContent=fmt(+i.value);fn(+i.value)};if(done)i.onchange=done;
  const w=mkEl('div','fv');w.append(i,v);d.append(mkEl('span','sl',l),w);return d}
@@ -4113,6 +4164,8 @@ function renderSet(){const L=$('stg'),a=document.activeElement,grp=a&&a.parentNo
   mkEl('p','','No page can draw faster than your monitor refreshes, so Max means your display\'s full refresh rate, such as 144 or 240 Hz.'),
   mkEl('div','sg','Render quality'),seg('Render quality',[['Auto',4],['Low',0],['Medium',1],['High',2],['Ultra',3]],GFX.q,v=>set('q',v)),
   mkEl('p','',GFX.q===4?'Auto lowers the sharpness a little whenever your frame rate drops and raises it again when there is room. Now at '+Math.round(autoK*100)+'%.':'Low and Medium take load off a weaker device. Ultra needs a strong graphics card. Auto adjusts for you.'),
+  mkEl('div','sg','Glow'),seg('Glow',[['Off',0],['Soft',1],['Strong',2]],GFX.bl,v=>set('bl',v)),
+  mkEl('p','',BL.fail&&GFX.bl?'Glow could not load on this device, so the game is drawn without it.':'A soft halo of light around walls, riders and effects. Strong is the full light-cycle look. Turn it off if the game runs slowly.'),
   row('FPS counter',oo,GFX.fps?1:0,v=>set('fps',!!v)),
   mkEl('p','',GFX.fps?'The counter also shows your ping to the relay, how much it varies, and how many position updates you send each second.':'Shows FPS, and on the live site your ping.'),
   row('Low latency display',oo,GFX.ll?1:0,v=>set('ll',!!v)),
@@ -4296,7 +4349,7 @@ function loop(t){requestAnimationFrame(loop);
   m.material.opacity=Math.max(0,u.l)*(u.o||1);if(u.l<=0){S.remove(m);m.material.dispose();PR.splice(i,1)}}
  if(VC){cam.getWorldDirection(vcDir);VC.tick({room,me:myPeer,run:run&&!duel,x:P.p.x,z:P.p.z,va:Math.atan2(vcDir.x,vcDir.z),remotes,muted})}
  if(((t/1000)|0)!==rsChk){rsChk=(t/1000)|0;rs()}/* once a second, follow the real canvas size even if the browser never sent a resize */
- specUi(dt);itmUi();fxTick(t);tagsUpdate();R.render(S,cam)}
+ specUi(dt);itmUi();fxTick(t);tagsUpdate();frame()}
 if(LIVE){mstUpdate();setRd(new Set())}
 chunks();requestAnimationFrame(loop);
 </script></body></html>
