@@ -1,0 +1,202 @@
+/* Discord level roles: a rider links their game account to Discord, and the bot keeps a level role on them.
+
+   How a rider links: in the game, Progress, "Link Discord" asks POST /dlink { a: 'code', k } for a 6-letter code (good for 15 minutes).
+   In the Discord server they type /link CODE. Discord sends that to POST /discord/interactions (signed; the signature is checked with
+   the app's public key), the code is matched to the rider, and the bot gives the role for the rider's level. /unlink undoes it.
+   Levels come from the friends hub (src/hub.js), which already keeps every rider's level with the same sanity limits as the game.
+   Every 2 hours (the Live Degen cron) the bot checks each linked rider's level and moves their role when they reach a new tier.
+
+   Needs DISCORD_BOT_TOKEN (already set), the bot holding Manage Roles above the level roles, and these roles in the server (matched by name):
+     Grid Rider (any level), Grid Copper (10+), Grid Silver (25+), Grid Gold (40+), Grid Platinum (60+), Grid Diamond (80+), Grid God (100).
+   In the Discord developer portal the app's Interactions Endpoint URL must be https://<site>/discord/interactions.
+   DISCORD_LINK=0 turns the whole thing off. */
+import { idOf } from './board.js';
+
+const APP = '1579467892431261746';
+const GUILD = '1376703290284179476';
+const PUBKEY = '46dd1ce580eb217f6534a4b4cbe4d0f92ae000cde5ac703ffd3c3bce5b99dfe6'; /* the app's public key: not a secret */
+export const TIERS = [[1, 'Grid Rider'], [10, 'Grid Copper'], [25, 'Grid Silver'], [40, 'Grid Gold'], [60, 'Grid Platinum'], [80, 'Grid Diamond'], [100, 'Grid God']];
+const CODE_TTL = 15 * 60000;
+const ALPH = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const KEY_RE = /^[a-z0-9]{24,32}$/;
+const HDR = { 'Cache-Control': 'no-store', 'Content-Type': 'application/json' };
+const COMMANDS = [
+  { name: 'link', description: 'Link your Grid Runner rider to get your level role', options: [{ type: 3, name: 'code', description: 'The 6-letter code from Progress, Link Discord, in the game', required: true, min_length: 6, max_length: 6 }] },
+  { name: 'unlink', description: 'Unlink your Grid Runner rider and remove the level role' },
+];
+
+const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: HDR });
+export const tierOf = (lv) => { let t = 0; for (let i = 0; i < TIERS.length; i++) if (lv >= TIERS[i][0]) t = i; return t; };
+const off = (env) => String(env.DISCORD_LINK ?? '1') === '0' || !env.STATUS || !env.HUB;
+const store = (env) => env.STATUS.get(env.STATUS.idFromName('global'));
+function apiBase(env) {
+  const test = String(env.DISCORD_API_TEST || '');
+  return /^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(test) ? test : 'https://discord.com/api/v10';
+}
+const bot = (env) => ({ Authorization: `Bot ${env.DISCORD_BOT_TOKEN}`, 'Content-Type': 'application/json' });
+async function links(st) { try { return JSON.parse((await st.get('dlinks')) || '{}'); } catch (e) { return {}; } } /* rider id -> { d: discord id, t: tier index } */
+async function riderOf(env, id) { try { return await env.HUB.get(env.HUB.idFromName('global')).one('SELECT nm, lv FROM pl WHERE id = ?', id); } catch (e) { return null; } }
+
+/* the server's level role ids, found by name once and remembered */
+async function roleIds(env, st, refresh) {
+  if (!refresh) { try { const r = JSON.parse((await st.get('dlroles')) || 'null'); if (Array.isArray(r) && r.some(Boolean)) return r; } catch (e) {} }
+  const rs = await (await fetch(`${apiBase(env)}/guilds/${env.DEGEN_GUILD || GUILD}/roles`, { headers: bot(env) })).json();
+  const ids = TIERS.map(([, n]) => { const x = Array.isArray(rs) ? rs.find((q) => String(q.name || '').toLowerCase().includes(n.toLowerCase())) : null; return x ? x.id : ''; });
+  await st.set('dlroles', JSON.stringify(ids));
+  return ids;
+}
+
+/* give the member the role for this tier and take the other level roles off. Returns '' or a short reason. */
+async function setRole(env, st, member, tier) {
+  const ids = await roleIds(env, st);
+  if (!ids[tier]) return 'no role';
+  const g = env.DEGEN_GUILD || GUILD, H = { ...bot(env), 'X-Audit-Log-Reason': 'Grid Runner level role' };
+  const r = await fetch(`${apiBase(env)}/guilds/${g}/members/${member}/roles/${ids[tier]}`, { method: 'PUT', headers: H });
+  if (!r.ok) return `add ${r.status}`;
+  for (let i = 0; i < ids.length; i++) if (i !== tier && ids[i]) await fetch(`${apiBase(env)}/guilds/${g}/members/${member}/roles/${ids[i]}`, { method: 'DELETE', headers: H });
+  return '';
+}
+async function clearRoles(env, st, member) {
+  const ids = await roleIds(env, st), g = env.DEGEN_GUILD || GUILD, H = { ...bot(env), 'X-Audit-Log-Reason': 'Grid Runner unlinked' };
+  for (const id of ids) if (id) await fetch(`${apiBase(env)}/guilds/${g}/members/${member}/roles/${id}`, { method: 'DELETE', headers: H });
+}
+
+/* POST /dlink { a: 'code', k }  ->  { code, ttl, linked }   or  { a: 'state', k } -> { linked } */
+export async function dlinkRoute(request, env, originOk, url) {
+  if (off(env)) return json({ off: 1 });
+  const origin = request.headers.get('Origin');
+  if (origin && !originOk(origin, url, env)) return new Response('Forbidden', { status: 403 });
+  if (request.method !== 'POST') return new Response('Method not allowed', { status: 405 });
+  try {
+    const text = await request.text();
+    if (text.length > 300) return json({ e: 'big' }, 413);
+    let d = null; try { d = JSON.parse(text); } catch (e) {}
+    if (!d || typeof d.k !== 'string' || !KEY_RE.test(d.k)) return json({ e: 'bad' }, 400);
+    const id = await idOf(d.k), st = store(env), L = await links(st);
+    if (d.a === 'state') return json({ linked: !!L[id] });
+    if (d.a !== 'code') return json({ e: 'bad' }, 400);
+    const rider = await riderOf(env, id);
+    if (!rider) return json({ e: 'norider' }, 404); /* the hub has not seen this rider yet: play a round first */
+    const last = parseInt(await st.get('dlc-t:' + id), 10) || 0;
+    if (Date.now() - last < 5000) return json({ e: 'slow' }, 429);
+    let code = '';
+    const rnd = crypto.getRandomValues(new Uint8Array(6));
+    for (const b of rnd) code += ALPH[b % ALPH.length];
+    await st.set('dlc:' + code, JSON.stringify({ id, t: Date.now() }));
+    await st.set('dlc-t:' + id, String(Date.now()));
+    return json({ code, ttl: CODE_TTL / 1000, linked: !!L[id] });
+  } catch (e) { return json({ e: 'down' }, 503); }
+}
+
+/* Discord signs every interaction with the app's key; anything that does not verify is refused */
+async function verified(request, body) {
+  const sig = request.headers.get('X-Signature-Ed25519') || '', ts = request.headers.get('X-Signature-Timestamp') || '';
+  if (!/^[a-f0-9]{128}$/.test(sig) || !ts) return false;
+  const hexb = (h) => new Uint8Array(h.match(/../g).map((x) => parseInt(x, 16)));
+  try {
+    const key = await crypto.subtle.importKey('raw', hexb(PUBKEY), { name: 'Ed25519' }, false, ['verify']);
+    return await crypto.subtle.verify({ name: 'Ed25519' }, key, hexb(sig), new TextEncoder().encode(ts + body));
+  } catch (e) { return false; }
+}
+const say = (content) => json({ type: 4, data: { content, flags: 64, allowed_mentions: { parse: [] } } }); /* 64: only the person who typed it sees the reply */
+
+/* POST /discord/interactions */
+export async function interactions(request, env) {
+  const body = await request.text();
+  if (!(await verified(request, body)) && !(env.DISCORD_API_TEST && env.DISCORD_INTERACTIONS_TEST === '1')) return new Response('Bad signature', { status: 401 });
+  let i = null; try { i = JSON.parse(body); } catch (e) {}
+  if (!i) return new Response('Bad request', { status: 400 });
+  if (i.type === 1) return json({ type: 1 }); /* Discord checking the endpoint */
+  if (i.type !== 2) return say('Unknown action.');
+  if (off(env) || !env.DISCORD_BOT_TOKEN) return say('Grid Runner level roles are switched off right now.');
+  const member = i.member?.user?.id;
+  if (!member || (i.guild_id && i.guild_id !== (env.DEGEN_GUILD || GUILD))) return say('Use this in Daetimeboy\'s Club.');
+  const st = store(env), L = await links(st), name = i.data?.name;
+  try {
+    if (name === 'unlink') {
+      let n = 0;
+      for (const [id, v] of Object.entries(L)) if (v.d === member) { delete L[id]; n++; }
+      if (!n) return say('You have no Grid Runner rider linked.');
+      await st.set('dlinks', JSON.stringify(L));
+      await clearRoles(env, st, member);
+      return say('Unlinked. Your Grid Runner level role is gone. Link again any time with /link.');
+    }
+    if (name === 'link') {
+      const code = String(i.data?.options?.find((o) => o.name === 'code')?.value || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+      const raw = /^[A-Z0-9]{6}$/.test(code) ? await st.get('dlc:' + code) : '';
+      let c = null; try { c = JSON.parse(raw || 'null'); } catch (e) {}
+      if (!c || Date.now() - c.t > CODE_TTL) return say('That code is wrong or expired. In Grid Runner open Progress, press Link Discord, and use the new code within 15 minutes.');
+      await st.set('dlc:' + code, '');
+      const rider = await riderOf(env, c.id);
+      if (!rider) return say('That rider was not found. Play a round in Grid Runner, then get a new code.');
+      for (const [id, v] of Object.entries(L)) if (v.d === member && id !== c.id) delete L[id]; /* one rider per Discord member */
+      const tier = tierOf(rider.lv | 0);
+      const why = await setRole(env, st, member, tier);
+      L[c.id] = { d: member, t: why ? -1 : tier };
+      await st.set('dlinks', JSON.stringify(L));
+      if (why) return say(`Linked to **${rider.nm}** (level ${rider.lv}), but the bot could not give the role yet (${why}). It will try again within 2 hours.`);
+      return say(`Linked to **${rider.nm}**, level ${rider.lv}. You now have **${TIERS[tier][1]}**. Your role moves up by itself as you level (Copper 10, Silver 25, Gold 40, Platinum 60, Diamond 80, God 100).`);
+    }
+    return say('Unknown command.');
+  } catch (e) { return say('Grid Runner is busy. Try again in a moment.'); }
+}
+
+/* every 2 hours: register the commands once, then move each linked rider's role to their current tier */
+export async function linkTick(env) {
+  if (off(env) || !env.DISCORD_BOT_TOKEN) return;
+  const st = store(env);
+  try {
+    const want = JSON.stringify(COMMANDS);
+    if ((await st.get('dlcmds')) !== want) {
+      const r = await fetch(`${apiBase(env)}/applications/${env.DISCORD_APP_ID || APP}/guilds/${env.DEGEN_GUILD || GUILD}/commands`, { method: 'PUT', headers: bot(env), body: want });
+      if (r.ok) await st.set('dlcmds', want); else console.log('link: register commands said', r.status);
+    }
+    const L = await links(st);
+    let changed = false;
+    for (const [id, v] of Object.entries(L)) {
+      const rider = await riderOf(env, id);
+      if (!rider) continue;
+      const tier = tierOf(rider.lv | 0);
+      if (tier === v.t) continue;
+      if (!(await setRole(env, st, v.d, tier))) { v.t = tier; changed = true; }
+    }
+    if (changed) await st.set('dlinks', JSON.stringify(L));
+  } catch (e) { console.log('link tick failed', String(e)); }
+}
+
+/* GET /dlink/setup: registers the slash commands, and makes any missing level roles (in tier colors) and places them right under the
+   bot's own role, above Member, so a rider's name shows their tier color. Harmless to call again. */
+const TCOL = [0x19e6ff, 0xe0925a, 0xcfd8dc, 0xffd23f, 0x7ff0ff, 0xc49bff, 0xff6bd6];
+export async function setupNow(env) {
+  if (off(env) || !env.DISCORD_BOT_TOKEN) return json({ off: 1 });
+  const st = store(env), api = apiBase(env), g = env.DEGEN_GUILD || GUILD, H = bot(env), res = {};
+  const r = await fetch(`${api}/applications/${env.DISCORD_APP_ID || APP}/guilds/${g}/commands`, { method: 'PUT', headers: H, body: JSON.stringify(COMMANDS) });
+  res.commands = r.status;
+  if (r.ok) await st.set('dlcmds', JSON.stringify(COMMANDS));
+  try {
+    let rs = await (await fetch(`${api}/guilds/${g}/roles`, { headers: H })).json();
+    if (!Array.isArray(rs)) return json({ ...res, roles: 'list failed' });
+    const find = (n) => rs.find((q) => String(q.name || '').toLowerCase().includes(n.toLowerCase()));
+    res.made = [];
+    for (let i = 0; i < TIERS.length; i++) {
+      if (find(TIERS[i][1])) continue;
+      const m = await fetch(`${api}/guilds/${g}/roles`, { method: 'POST', headers: { ...H, 'X-Audit-Log-Reason': 'Grid Runner level roles' }, body: JSON.stringify({ name: TIERS[i][1], color: TCOL[i], permissions: '0', hoist: false, mentionable: false }) });
+      if (m.ok) res.made.push(TIERS[i][1]);
+    }
+    rs = await (await fetch(`${api}/guilds/${g}/roles`, { headers: H })).json();
+    const me = rs.find((q) => q.tags && q.tags.bot_id === (env.DISCORD_APP_ID || APP)) || rs.find((q) => /grid runner bot/i.test(q.name || ''));
+    const botTop = me ? me.position : 0;
+    if (botTop > 1) {
+      const tiers = TIERS.map(([, n]) => find(n)).filter(Boolean).reverse(); /* God first */
+      const below = rs.filter((q) => q.position < botTop && q.position > 0).sort((a, b) => b.position - a.position);
+      const live = below.filter((q) => /live degen/i.test(q.name || ''));
+      const rest = below.filter((q) => !tiers.includes(q) && !live.includes(q));
+      const order = [...live, ...tiers, ...rest];
+      const body = order.map((q, i) => ({ id: q.id, position: botTop - 1 - i })).filter((x) => x.position > 0);
+      const p = await fetch(`${api}/guilds/${g}/roles`, { method: 'PATCH', headers: { ...H, 'X-Audit-Log-Reason': 'Grid Runner level roles order' }, body: JSON.stringify(body) });
+      res.order = p.status;
+    }
+    await roleIds(env, st, true);
+  } catch (e) { res.err = String(e); }
+  return json(res);
+}

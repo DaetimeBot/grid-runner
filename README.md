@@ -487,3 +487,9 @@ What has been tested: all of the above against the real Cloudflare runtime local
 ## Third-party pieces
 
 three.js r128 (MIT) and the Orbitron font (SIL Open Font License, see `public/fonts/LICENSE-orbitron.txt`) are served from this site, so the game makes no outside requests.
+
+### Live Degen (Discord role, every 2 hours)
+
+Every 2 hours the Worker checks everyone's UnbelievaBoat balance (cash + bank) and gives the **Live Degen** role to whoever's balance moved the most since the last check (a win or a loss of at least `DEGEN_MIN` coins, default 100). The old holder loses it, and the casino channel gets a short post. If nobody played, the holder keeps it. Code: `src/degen.js`.
+
+Needs: an `UNB_TOKEN` secret (an UnbelievaBoat API token for the Grid Runner app, made at unbelievaboat.com/applications and authorized on the server), the existing `DISCORD_BOT_TOKEN`, a role with "Live Degen" in its name, and the bot holding Manage Roles with its own role above Live Degen. `DEGEN=0` turns it off. The Bookie has no API, so sportsbook bets don't count.

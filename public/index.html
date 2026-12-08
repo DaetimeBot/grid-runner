@@ -595,7 +595,7 @@ body{--kft:138px}
 </main>
 </div>
 <script src="/vendor/three.min.js"></script>
-<script>window.GR_BUILD='61b06b56cc';
+<script>window.GR_BUILD='c36d16d6c1';
 (function(){/* Name and chat filter, shared by the game page and the relay server.
    It is a baseline, not a guarantee: it normalises look-alike letters and spacing tricks and blocks common slurs and profanity.
    Add or remove entries in the two lists below. After editing, run `npm run build`, then commit and push. */
@@ -3217,6 +3217,7 @@ function prgRender(){const L=$('prg');if(L.style.display!=='block')return;const 
   L.append(mkEl('h2','sub','Your rider names'),mkEl('p','','Each rider name is its own account on this device, with its own level, unlocks, friends and leaderboard record. Change your name on the main menu to switch.'));
   Object.keys(PRO.p).map(k=>PRO.p[k]).sort((a,b)=>b.x-a.x).forEach(q=>{const cur=nmKey(q.n)===PRO.cur,d=mkEl('div','row'+(cur?' me':'')),a=mkEl('span','',q.n+(cur?' (in use)':''));a.style.flex='1';a.prepend(lvBadge(cur?PROG.lv:lvOf(q.x)));
    d.append(a,mkEl('span','',(cur?gKills:q.k)+' derezzes'));if(!cur)d.append(btn('Use',()=>{useName(q.n);prgRender()},'lbtn sm'));L.append(d)});
+  dlSection(L);
   acSection(L);
   L.append(mkEl('h2','sub','Back up this name'),mkEl('p','','Progress is kept in this browser and on the game server. If you clear your browser data or play on another device, this recovery code brings the name back with its level and records. Keep it private: whoever has it can use this name.'));
   const rc=recCode(),r1=mkEl('div','lrow'),ri=mkEl('input');ri.readOnly=true;ri.value=rc;ri.setAttribute('aria-label','Recovery code for this name');ri.onfocus=()=>ri.select();ri.addEventListener('keydown',e=>e.stopPropagation());ri.addEventListener('keyup',e=>e.stopPropagation());
@@ -3226,6 +3227,21 @@ function prgRender(){const L=$('prg');if(L.style.display!=='block')return;const 
   const go=()=>{const r=progRestore(inp.value,force);if(r==='ok'){msg.textContent='Restored. Your level and records are loading.';setTimeout(prgRender,600)}else if(r.indexOf('confirm:')===0){force=true;msg.textContent='This device already has a "'+r.slice(8)+'" with progress. Press Restore again to replace it.'}else{force=false;msg.textContent=r}};
   r2.append(inp,btn('Restore',go,'lbtn sm go'));L.append(r2,msg)}
  const x=mkEl('button','lbtn go','Close');x.type='button';x.style.marginTop='14px';x.onclick=()=>prgShow(false);L.append(x);progUI();L.scrollTop=top}
+/* ===== Discord level roles (live site): a code from here, typed as /link CODE in the Discord server, gives a level role that moves up as you level ===== */
+const DL={code:'',exp:0,err:'',busy:false,linked:null};
+async function dlCall(a){const q=PRO.p[PRO.cur];if(!q||!q.key)return{e:'nokey'};
+ try{const r=await fetch('/dlink',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({a,k:q.key})});return await r.json()}catch(e){return{e:'down'}}}
+function dlSection(L){if(!PRO.p[PRO.cur])return;
+ L.append(mkEl('h2','sub','Discord level role'),mkEl('p','','Link this rider to Discord and the bot gives you a role for your level in Daetimeboy\'s Club: Grid Rider, then Copper at 10, Silver 25, Gold 40, Platinum 60, Diamond 80 and God at 100. It moves up by itself as you level.'));
+ if(DL.linked===null&&!DL.busy){DL.busy=true;dlCall('state').then(j=>{DL.busy=false;DL.linked=!!(j&&j.linked);prgRender()})}
+ if(DL.linked)L.append(mkEl('p','nx','This rider is linked. Type /unlink in Discord to undo it.'));
+ const live=DL.code&&Date.now()<DL.exp;
+ if(live){const r=mkEl('div','lrow'),c=mkEl('input');c.readOnly=true;c.value='/link '+DL.code;c.setAttribute('aria-label','Command to type in Discord');c.onfocus=()=>c.select();c.addEventListener('keydown',e=>e.stopPropagation());
+  const cb=btn('Copy',()=>{try{navigator.clipboard.writeText('/link '+DL.code)}catch(e){}cb.textContent='Copied';setTimeout(()=>{cb.textContent='Copy'},1500)},'lbtn sm');r.append(c,cb);L.append(r,mkEl('p','','In the Discord server, type that command in any channel and send it. The code works for 15 minutes.'))}
+ if(DL.err)L.append(mkEl('p','nx',DL.err));
+ const b=btn(live?'New code':(DL.linked?'Link again':'Link Discord'),async()=>{b.disabled=true;DL.err='';const j=await dlCall('code');
+  if(j&&j.code){DL.code=j.code;DL.exp=Date.now()+(j.ttl||900)*1000}else DL.err=j&&j.e==='norider'?'Play a round first so the server knows this rider, then try again.':j&&j.e==='slow'?'Wait a few seconds, then try again.':j&&j.off?'Discord linking is switched off right now.':'Could not get a code. Try again in a moment.';prgRender()},'lbtn sm go');
+ L.append(b)}
 /* ===== friends (live site): every rider name has a friend code; requests are accepted by the other side ===== */
 const FRERR={bad:'That message was not sent: the language filter blocked it.',empty:'Write something first.',nofriend:'You can only message friends.',notfound:'No rider has that friend code.',self:'That is your own code.',already:'You are already friends.',many:'You have too many requests waiting.',busy:'That rider has too many requests waiting.',full:'A friend list is full, or this friend has too many unread messages from you. Wait until they read them.',slow:'Slow down a moment, then try again.',nohb:'Not connected yet. Try again in a moment.'};
 function frKnown(code){const s=FR.snap;return code===FR.code||FR.sent.has(code)||!!s&&(s.friends.some(f=>f.code===code)||s.reqs.some(f=>f.code===code)||s.out.some(f=>f.code===code))}

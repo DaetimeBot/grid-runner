@@ -1,6 +1,8 @@
 /* Grid Runner relay: one Worker (static game files + WebSocket entry point) and one Durable Object class (a room).
    A room keeps the list of riders, passes each rider's presence to the others in small batches, and relays a few
    kinds of events (derez credit, killfeed, chat, match start). It checks and limits everything it receives. */
+import { degenTick } from './degen.js';
+import { dlinkRoute, interactions, linkTick, setupNow } from './link.js';
 import { DurableObject } from 'cloudflare:workers';
 import { isBad, mask } from './filter.js';
 import { boardRoute, Board } from './board.js';
@@ -8,6 +10,7 @@ import { acctRoute } from './acct.js';
 import { hubRoute, Hub } from './hub.js';
 import { post, on, names, esc } from './discord.js';
 import release from './release.js';
+const DEGEN_CRON = '0 */2 * * *'; /* must match the cron in wrangler.jsonc */
 import { Status } from './status.js';
 export { Board, Hub, Status };
 
@@ -45,6 +48,9 @@ export default {
     if (url.pathname === '/turn') return turn(request, url, env);
     if (url.pathname === '/lb') return boardRoute(request, url, env, originOk);
     if (url.pathname === '/acct') return acctRoute(request, url, env, originOk);
+    if (url.pathname === '/dlink') return dlinkRoute(request, env, originOk, url);
+    if (url.pathname === '/dlink/setup' && request.method === 'GET') return setupNow(env);
+    if (url.pathname === '/discord/interactions' && request.method === 'POST') return interactions(request, env);
     if (url.pathname === '/fr') return hubRoute(request, url, env, originOk);
     if (url.pathname !== '/ws') return new Response('Not found', { status: 404 });
     if (request.headers.get('Upgrade') !== 'websocket') return new Response('Expected a WebSocket', { status: 426 });
@@ -60,9 +66,10 @@ export default {
     return stub.fetch(new Request(request, { headers }));
   },
 
-  /* the weekly Discord post; the schedule is in wrangler.jsonc (triggers, crons) */
+  /* scheduled jobs; the schedules are in wrangler.jsonc (triggers, crons): the weekly Discord post, and Live Degen every 2 hours */
   async scheduled(event, env, ctx) {
-    if (on(env, 'DISCORD_WEEKLY')) ctx.waitUntil(weeklyPost(env));
+    if (event.cron === DEGEN_CRON) { ctx.waitUntil(degenTick(env)); ctx.waitUntil(linkTick(env)); }
+    else if (on(env, 'DISCORD_WEEKLY')) ctx.waitUntil(weeklyPost(env));
   },
 };
 
