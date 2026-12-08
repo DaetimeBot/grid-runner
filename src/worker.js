@@ -4,6 +4,7 @@
 import { degenTick } from './degen.js';
 import { dlinkRoute, interactions, linkTick, setupNow } from './link.js';
 import { chalRoute } from './chal.js';
+import { tschedRoute } from './tsched.js';
 import { brainRoute } from './brain.js';
 import { DurableObject } from 'cloudflare:workers';
 import { isBad, mask } from './filter.js';
@@ -52,6 +53,7 @@ export default {
     if (url.pathname === '/acct') return acctRoute(request, url, env, originOk);
     if (url.pathname === '/dlink') return dlinkRoute(request, env, originOk, url);
     if (url.pathname === '/chal') return chalRoute(request, env, originOk, url);
+    if (url.pathname === '/tsched') return tschedRoute(request, env, originOk, url, ctx);
     if (url.pathname === '/ai') return brainRoute(request, env);
     if (url.pathname === '/arena' && request.method === 'GET') return arenaLive(env);
     if (url.pathname === '/dlink/setup' && request.method === 'GET') return setupNow(env);
