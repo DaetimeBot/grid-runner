@@ -29,6 +29,21 @@ export class Status extends DurableObject {
     this.sql.exec('CREATE TABLE IF NOT EXISTS rooms (room TEXT PRIMARY KEY, names TEXT NOT NULL, t INTEGER NOT NULL)');
     this.sql.exec('CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT NOT NULL)');
     this.sql.exec('CREATE TABLE IF NOT EXISTS tfeed (k TEXT PRIMARY KEY, ip TEXT NOT NULL, t INTEGER NOT NULL)');
+    /* crash reports from players' browsers (src/errs.js), one row per version + message + place */
+    this.sql.exec('CREATE TABLE IF NOT EXISTS cerr (k TEXT PRIMARY KEY, v TEXT NOT NULL, m TEXT NOT NULL, s TEXT NOT NULL, b TEXT NOT NULL, n INTEGER NOT NULL, ph INTEGER NOT NULL, pc INTEGER NOT NULL, rd INTEGER NOT NULL, t0 INTEGER NOT NULL, t1 INTEGER NOT NULL)');
+  }
+
+  errAdd(r) {
+    const t = Date.now(), k = r.v + '|' + r.m + '|' + r.s, ph = r.d === 'phone' ? 1 : 0;
+    this.sql.exec(`INSERT INTO cerr (k, v, m, s, b, n, ph, pc, rd, t0, t1) VALUES (?, ?, ?, ?, ?, 1, ?, ?, ?, ?, ?)
+      ON CONFLICT(k) DO UPDATE SET n = n + 1, ph = ph + excluded.ph, pc = pc + excluded.pc, rd = rd + excluded.rd, b = excluded.b, t1 = excluded.t1`,
+      k, r.v, r.m, r.s, r.b, ph, 1 - ph, r.r ? 1 : 0, t, t);
+    this.sql.exec('DELETE FROM cerr WHERE t1 < ?', t - 14 * 86400000);
+    this.sql.exec('DELETE FROM cerr WHERE k IN (SELECT k FROM cerr ORDER BY t1 DESC LIMIT -1 OFFSET 400)');
+  }
+
+  errList() {
+    return this.sql.exec('SELECT v, m, s, b, n, ph, pc, rd, t0, t1 FROM cerr WHERE t1 > ? ORDER BY n DESC, t1 DESC LIMIT 100', Date.now() - 14 * 86400000).toArray();
   }
 
   editMs() { const n = parseInt(this.env.STATUS_EDIT_MS, 10); return Number.isFinite(n) && n >= 0 ? n : EDIT_MS; } /* tests set it short */

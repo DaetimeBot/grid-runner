@@ -504,6 +504,13 @@ A rider's own bike is still simulated on their own screen, and kills are still d
 - **Server:** `src/hub.js` keeps `tw`, `twt`, `ds` and `dd` with the profile (new columns, added on start). Tournament wins are honor system like XP: they only go up, at most one more every 5 minutes (plus one), and a first report is taken up to 50. Friends get `ex`, `cw`, `tw` and `ds` in the friends list.
 - Code: `bdList`, `bdRow`, `myBd`, `myTw`, `stkHit` (called from `chPay` for a daily challenge), `stkMerge`. Test: `node test/badges.mjs` (header has the dev-server line).
 
+## Crash reports and the pre-push check (version 2.36)
+
+- **Crash reports:** `client/errs.js` runs before the game's own script. When a JavaScript error happens in a player's browser, it sends the game version, the message, the place in the code, phone or computer, browser and system, and whether a ride was on to `POST /err`. It never sends names, ids or anything typed. Each distinct error goes once per page load, at most 5 per page load; failed network calls and errors from browser extensions or other sites are skipped.
+- **Seeing them:** open **https://grid-runner.daelan-morris.workers.dev/err**. It lists the last 14 days, the most common first, with how many phones and computers hit each one (`/err?f=json` gives the same as JSON). The server (`src/errs.js`, stored in the `Status` object, table `cerr`) counts the same error from many players as one row, keeps at most 400 rows, and accepts 20 reports a minute per address. The page holds no personal data, so it is not password protected.
+- **Before every push:** `npm run check` builds the game, bundles the Worker without uploading, starts a throwaway dev server on port 8780, opens the game in two browser tabs (both ride in the same arena; the menu, Progress, Friends, Settings and the leaderboard open; back to the main menu), fails on any error in the page, and runs the relay and lag compensation tests. About a minute; `npm run check -- --full` adds the Claude duel, items and minimap tests. It needs Playwright once: `npm i --no-save playwright && npx playwright install chromium` (kept out of `package.json` so Cloudflare's build does not change).
+- Test: `test/crash-report.cjs` (header has the dev-server line).
+
 ## Testing
 
 Run the site on your computer:

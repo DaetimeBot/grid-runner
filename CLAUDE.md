@@ -42,9 +42,9 @@ No single test command; each test needs a particular dev server (port, `--var` l
 
 1. Edit `game/grid-runner.html` (and/or `src/`, `client/`).
 2. Bump `VER` and add a `CHANGES` entry at the top for player-visible changes; mention it in README.
-3. `npm run build`, run the relevant tests, playtest in two tabs.
+3. `npm run check` (build, Worker bundle, the game in two browser tabs, quick tests; must say CHECK PASSED), plus the relevant feature tests. `npm run check -- --full` adds the longer game tests.
 4. Commit (including the regenerated `public/` and `src/release.js`).
-5. Push to `main`, then check `/build.json` on the live site shows the new version.
+5. Push to `main`, then check `/build.json` on the live site shows the new version, and a few minutes later `/err` for new crash reports from players.
 
 ## Not yet decided
 

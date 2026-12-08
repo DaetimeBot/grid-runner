@@ -21,11 +21,12 @@ if (!html.includes('window.GR_LIVE')) throw new Error('build: this game file has
 /* name + chat filter, shared with the server (src/filter.js), exposed to the game as GR_BAD / GR_MASK */
 const filter = rd('src/filter.js').replace(/^export\s+/gm, '');
 const filterJs = `(function(){${filter}\nwindow.GR_BAD=isBad;window.GR_MASK=mask;})();`;
+const errsJs = rd('client/errs.js'); /* first, so it also catches errors that stop the game from starting */
 const shimJs = rd('client/shim.js');
 const voiceJs = rd('client/voice.js');
 const pwaJs = rd('client/pwa.js');
 const buildJs = "window.GR_BUILD='__BUILD__';"; /* the page shows this next to its version number; filled in below once the build id is known */
-const inline = [buildJs, filterJs, shimJs, voiceJs, pwaJs].map((s) => s.replace(/<\/script/gi, '<\\/script')).join('\n');
+const inline = [buildJs, errsJs, filterJs, shimJs, voiceJs, pwaJs].map((s) => s.replace(/<\/script/gi, '<\\/script')).join('\n');
 
 const head = `<meta name="description" content="Neon light-wall arena. Ride the grid, trap rivals behind your wall, derez them. Free to play.">
 <meta name="theme-color" content="#02060d">

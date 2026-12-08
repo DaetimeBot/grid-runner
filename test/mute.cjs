@@ -8,10 +8,10 @@ const A=await mk('Alice'),B=await mk('Bobby');await sleep(1200);await A.click('#
 await B.keyboard.press('Escape');await sleep(500);
 const t=await B.evaluate(()=>({menu:menuOpen,paused,txt:$('pz').innerText.replace(/\n+/g,' | ')}));console.log(JSON.stringify(t));
 ok(t.menu&&!t.paused&&/Alice/.test(t.txt),'the live menu lists the other rider with a mute button, and the game keeps running');
-await B.click('#pz .pzm button');await sleep(300);
+await B.click('#pz .pzr button:text-is("Mute")');await sleep(300);
 ok(await B.evaluate(()=>muted.has(remotes.values().next().value.by)),'tapping Mute records that rider');
 ok(JSON.parse(await B.evaluate(()=>localStorage.getItem('gr-muted'))).length===1,'and it is saved in this browser');
-await B.screenshot({path:'/tmp/live_menu_mute.png'});
+
 await B.keyboard.press('Escape');await sleep(1300);
 await A.evaluate(()=>sendChat('are you there'));await sleep(700);
 ok(!(await B.evaluate(()=>[...document.querySelectorAll('#chl .chm')].some(e=>/are you there/.test(e.textContent)))),'a muted rider\'s chat no longer shows');

@@ -601,7 +601,61 @@ body{--kft:138px}
 </main>
 </div>
 <script src="/vendor/three.min.js"></script>
-<script>window.GR_BUILD='c6c85e08b3';
+<script>window.GR_BUILD='a5401612f5';
+/* Crash reports (2.36): when a JavaScript error happens in a player's browser, tell the site (POST /err, see src/errs.js), so a problem
+   on a phone or browser we never tested shows up on the /err page the same day.
+   Sent: the game version, the message, the place in the code, phone or computer, browser and system, and whether a ride was on.
+   Never names, ids or what the rider typed. Each distinct error is sent once per page load, and at most 5 per page load.
+   This script runs before the game's own script, so it also catches an error that stops the game from starting at all. */
+(function () {
+  if (!/^https?:$/.test(location.protocol) || !navigator.sendBeacon) return;
+  var sent = {}, count = 0;
+  function ver() {
+    try { if (typeof VER === 'string') return VER; } catch (e) {}
+    /* the pattern is put together from pieces, so the build (which reads the version from the page) does not find it here first */
+    try { var m = document.documentElement.innerHTML.match(new RegExp('const ' + 'VER=\'([0-9.]+)\'')); return m ? m[1] : ''; } catch (e) { return ''; }
+  }
+  function browser() {
+    var u = navigator.userAgent || '', b = /Edg\//.test(u) ? 'Edge' : /OPR\//.test(u) ? 'Opera' : /SamsungBrowser/.test(u) ? 'Samsung' : /Firefox\//.test(u) ? 'Firefox'
+      : /CriOS|Chrome\//.test(u) ? 'Chrome' : /Safari\//.test(u) ? 'Safari' : 'other';
+    var o = /iPhone|iPad|iPod/.test(u) ? 'iOS' : /Android/.test(u) ? 'Android' : /Windows/.test(u) ? 'Windows' : /Mac OS X/.test(u) ? 'Mac' : /CrOS/.test(u) ? 'ChromeOS' : /Linux/.test(u) ? 'Linux' : 'other';
+    return b + ' / ' + o;
+  }
+  function phone() { try { return matchMedia('(pointer:coarse)').matches || /Android|iPhone|iPad|iPod|Mobi/i.test(navigator.userAgent); } catch (e) { return false; } }
+  function riding() { try { return typeof run !== 'undefined' && !!run; } catch (e) { return false; } }
+  /* where: line:column in the page, plus the first lines of the stack with the page address taken out */
+  function where(file, line, col, stack) {
+    var s = (line ? line + ':' + (col || 0) : '');
+    if (stack) {
+      var fr = String(stack).split('\n').slice(1, 4).map(function (l) { return l.replace(/https?:\/\/[^\s)]*\//g, '').replace(/^\s*at\s*/, '').trim(); }).filter(Boolean).join(' < ');
+      if (fr) s += (s ? ' ' : '') + fr;
+    }
+    return s.slice(0, 300);
+  }
+  function send(msg, file, line, col, stack) {
+    try {
+      msg = String(msg || '').slice(0, 200);
+      if (!msg || msg === 'Script error.' || /ResizeObserver loop/.test(msg)) return; /* no details, or harmless */
+      if (file && !/^https?:/.test(file)) return; /* browser extensions */
+      if (file && file.indexOf(location.origin) !== 0) return; /* other sites' scripts */
+      var s = where(file, line, col, stack), k = msg + '|' + s;
+      if (sent[k] || count >= 5) return;
+      sent[k] = 1; count++;
+      navigator.sendBeacon('/err', new Blob([JSON.stringify({ v: ver(), m: msg, s: s, d: phone() ? 'phone' : 'computer', b: browser(), r: riding() ? 1 : 0 })], { type: 'application/json' }));
+    } catch (e) {}
+  }
+  addEventListener('error', function (e) {
+    if (!e || (e.target && e.target !== window)) return; /* a picture or script that failed to load, not a code error */
+    send(e.message, e.filename, e.lineno, e.colno, e.error && e.error.stack);
+  });
+  addEventListener('unhandledrejection', function (e) {
+    var r = e && e.reason;
+    if (!r || !(r instanceof Error) || /Failed to fetch|NetworkError|Load failed|abort/i.test(r.message)) return; /* a refused network call or a deliberate reject, not a crash */
+    send('Unhandled: ' + r.message, '', 0, 0, r.stack);
+  });
+  window.GR_ERR = send; /* for tests */
+})();
+
 (function(){/* Name and chat filter, shared by the game page and the relay server.
    It is a baseline, not a guarantee: it normalises look-alike letters and spacing tricks and blocks common slurs and profanity.
    Add or remove entries in the two lists below. After editing, run `npm run build`, then commit and push. */
@@ -2333,7 +2387,7 @@ let room=null,myPeer=null,isHost=true,lastSend=0,lastPs=[],duel=false;
 /* who is on the grid: join banners, and which AI riders are in play (a 4-bit mask the host controls) */
 let hostId=null,aiM=15,aiSeen=false,annGrace=0,pzKey='';const annT=new Map();
 /* ===== levels, XP and rewards (cosmetic only): the tables and state the rest of the game reads ===== */
-const VER='2.35.0',MAXLV=100,MAXXP=2e6;
+const VER='2.36.0',MAXLV=100,MAXXP=2e6;
 function NEEDXP(l){return 120+30*l}/* XP from level l to level l+1 */
 function lvInfo(xp){let l=1,x=Math.max(0,Math.floor(xp));while(l<MAXLV&&x>=NEEDXP(l)){x-=NEEDXP(l);l++}return{lv:l,into:l>=MAXLV?0:x,need:l>=MAXLV?0:NEEDXP(l)}}
 function lvOf(xp){return lvInfo(xp).lv}
@@ -3818,6 +3872,8 @@ function applyPing(){document.body.classList.toggle('nopng',!SET.png)}
 /* ===== version box ===== */
 function verText(){const b=window.GR_BUILD?String(window.GR_BUILD).slice(0,7):'';return'v'+VER+(b?' · '+b:(LIVE?'':' · Claude'))}
 const CHANGES=[
+ ['2.36.0','Crash reports',[
+  'Behind the scenes: if the game hits an error on your device, it now quietly tells us (just the error and your device type, never your name), so we can fix problems on phones and browsers we have not tested.']],
  ['2.35.0','Profile badges',[
   'Your profile card and your friends in the Friends list now show badges: tournament wins, Season Champion or Podium, your daily challenge streak, and Claude Slayer.',
   'Finish at least one daily challenge every day to keep your streak going. It glows hotter at 7, 30 and 100 days.']],

@@ -69,8 +69,8 @@ const turnOn=async r=>{await r.page.click('#stgm');await r.page.click('#stg .sr:
  ok(await A.ev(()=>$('micb').style.display==='block'&&getComputedStyle($('micb')).visibility==='visible'),'the mic button stays usable while the pause menu is open');
  await A.page.keyboard.press('KeyV');
  ok(await A.ev(()=>GR_VOICE.cfg.live===0),'V works with the menu open');
- await A.page.keyboard.press('KeyV');await A.page.click('.pzc .go');
- await A.page.keyboard.press('Enter');await A.page.keyboard.type('vvv');
+ await A.page.keyboard.press('KeyV');await A.page.click('.pzc .pzbt.go');
+ await sleep(300);await A.page.keyboard.press('Enter');await A.page.keyboard.type('vvv');
  ok(await A.ev(()=>GR_VOICE.cfg.live===1&&document.activeElement.id==='chi'&&$('chi').value==='vvv'),'typing v in the chat box does not toggle the mic',await A.ev(()=>[GR_VOICE.cfg.live,$('chi').value]));
  await A.page.keyboard.press('Escape');
  console.log('== settings screenshot');

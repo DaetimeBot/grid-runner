@@ -998,7 +998,7 @@ let room=null,myPeer=null,isHost=true,lastSend=0,lastPs=[],duel=false;
 /* who is on the grid: join banners, and which AI riders are in play (a 4-bit mask the host controls) */
 let hostId=null,aiM=15,aiSeen=false,annGrace=0,pzKey='';const annT=new Map();
 /* ===== levels, XP and rewards (cosmetic only): the tables and state the rest of the game reads ===== */
-const VER='2.35.0',MAXLV=100,MAXXP=2e6;
+const VER='2.36.0',MAXLV=100,MAXXP=2e6;
 function NEEDXP(l){return 120+30*l}/* XP from level l to level l+1 */
 function lvInfo(xp){let l=1,x=Math.max(0,Math.floor(xp));while(l<MAXLV&&x>=NEEDXP(l)){x-=NEEDXP(l);l++}return{lv:l,into:l>=MAXLV?0:x,need:l>=MAXLV?0:NEEDXP(l)}}
 function lvOf(xp){return lvInfo(xp).lv}
@@ -2483,6 +2483,8 @@ function applyPing(){document.body.classList.toggle('nopng',!SET.png)}
 /* ===== version box ===== */
 function verText(){const b=window.GR_BUILD?String(window.GR_BUILD).slice(0,7):'';return'v'+VER+(b?' · '+b:(LIVE?'':' · Claude'))}
 const CHANGES=[
+ ['2.36.0','Crash reports',[
+  'Behind the scenes: if the game hits an error on your device, it now quietly tells us (just the error and your device type, never your name), so we can fix problems on phones and browsers we have not tested.']],
  ['2.35.0','Profile badges',[
   'Your profile card and your friends in the Friends list now show badges: tournament wins, Season Champion or Podium, your daily challenge streak, and Claude Slayer.',
   'Finish at least one daily challenge every day to keep your streak going. It glows hotter at 7, 30 and 100 days.']],
