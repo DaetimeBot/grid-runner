@@ -278,7 +278,7 @@
         this.fails = 0;
         this.tried = 0;
         this.everOn = true;
-        if (this.root) { NET.shard = this.shard; setNet('online'); }
+        if (this.root) { NET.shard = this.shard; NET.tok = typeof m.tok === 'string' ? m.tok : ''; setNet('online'); } /* tok: this connection's secret, for claiming a round prize */
         this.notify();
         var w = this.waiters;
         this.waiters = [];

@@ -83,6 +83,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 #lb,#glb,#win,#tnp{background:var(--lvbg);border-color:var(--lv);color:#efe7ff;box-shadow:0 0 36px rgba(160,110,255,.42)}
 #lb h2,#glb h2{color:#eadcff}
 #lb p,#glb p,#win p,#tnp p{color:#c8b3f2}
+#rpz{margin-top:12px;padding:10px 12px;border:1px solid #ffd23f;border-radius:8px;background:rgba(255,210,63,.08);text-align:center}#rpz b{display:block;font:700 12px Orbitron,sans-serif;letter-spacing:.12em;color:#ffd23f;margin-bottom:6px}#rpz small{display:block;color:#e8d9a8;font-size:12px;margin-top:6px}#rpz .lrow{justify-content:center;margin:0;flex-wrap:wrap;gap:8px}
 #lb .row,#glb .row,#win .row,#tnp .row{background:rgba(125,84,214,.14);border-color:var(--lvd);color:#f3ecff}
 #lb .row.me,#glb .row.me,#win .row.me,#tnp .row.me{background:rgba(255,210,63,.12);border-color:#ffd23f;color:#fff}
 #lb .row i,#glb .row i,#win .row i,#tnp .row i{background:var(--lv)}
@@ -568,7 +569,7 @@ body{--kft:138px}
 <div class="t" id="rd"></div><div id="msg"></div><div id="md"></div><div id="bar"><i id="be"></i></div></div>
 <canvas id="mm" width="300" height="300"></canvas><div id="xpb"><i></i></div><div id="flash"></div><div id="lvup" role="status"></div>
 <div id="lb" class="ui"><h2>Leaderboard</h2><p>Free for all. First to 30 derezzes wins the round.</p><div id="lbr"></div><button id="lbx">Close</button></div>
-<div id="upd" class="ui" role="alert"></div><div id="eta" class="ui" role="status"></div><div id="tcd" class="ui" role="alert"></div><div id="tnp" class="ui" role="dialog" aria-label="Tournament"></div><div id="win"><h2 id="wt"></h2><p>Final standings. The next round starts in a few seconds.</p><div id="wr"></div><div id="wb"></div></div>
+<div id="upd" class="ui" role="alert"></div><div id="eta" class="ui" role="status"></div><div id="tcd" class="ui" role="alert"></div><div id="tnp" class="ui" role="dialog" aria-label="Tournament"></div><div id="win"><h2 id="wt"></h2><p>Final standings. The next round starts in a few seconds.</p><div id="wr"></div><div id="wb"></div><div id="rpz" hidden></div></div>
 <div id="hb" class="ui"><button id="hbt" class="ui" type="button" aria-haspopup="true" aria-expanded="false">Menu</button><button id="lbb" class="ui">Leaderboard (Tab)</button><button id="glbb" class="ui">Global leaderboard</button><button id="stgb" class="ui">Settings</button><button id="tqb" class="ui" style="display:none">Tournament</button><button id="chb" class="ui">Chat</button><button id="qcb" class="ui" aria-expanded="false" aria-controls="qc">Quick chat</button><button id="micb" class="ui" type="button" style="display:none"></button><button id="pzb" class="ui" type="button" title="Pause (Esc)" aria-label="Pause"></button><button id="mutb" class="ui mutbtn"></button></div>
 <div id="vox" aria-hidden="true"></div><div id="pz" class="ui"></div><div id="stg" class="ui"></div><div id="fps"></div>
 <div id="acg" class="ui" role="dialog" aria-modal="true" aria-label="Account"></div><div id="lobby" class="ui"></div><div id="prg" class="ui" role="dialog" aria-label="Progress and rewards"></div><div id="frd" class="ui" role="dialog" aria-label="Friends"></div><div id="wn" class="ui" role="dialog" aria-label="What is new"></div><div id="wnp" class="ui" role="dialog" aria-label="Update info"></div><div id="dmn" class="ui" role="dialog" aria-label="New messages"></div><div id="inv" class="ui"></div><div id="lcol"><div id="chl" role="log" aria-live="polite" aria-label="Chat"></div><div id="kf"></div></div><div id="perks"></div><div id="pk"></div><div id="sc" aria-live="polite"></div><div id="spb" class="ui"></div><div id="ann" role="status" aria-live="polite"></div><div id="hint"></div>
@@ -596,7 +597,7 @@ body{--kft:138px}
 </main>
 </div>
 <script src="/vendor/three.min.js"></script>
-<script>window.GR_BUILD='c3e253c4c0';
+<script>window.GR_BUILD='c162829132';
 (function(){/* Name and chat filter, shared by the game page and the relay server.
    It is a baseline, not a guarantee: it normalises look-alike letters and spacing tricks and blocks common slurs and profanity.
    Add or remove entries in the two lists below. After editing, run `npm run build`, then commit and push. */
@@ -936,7 +937,7 @@ window.GR_BAD=isBad;window.GR_MASK=mask;})();
         this.fails = 0;
         this.tried = 0;
         this.everOn = true;
-        if (this.root) { NET.shard = this.shard; setNet('online'); }
+        if (this.root) { NET.shard = this.shard; NET.tok = typeof m.tok === 'string' ? m.tok : ''; setNet('online'); } /* tok: this connection's secret, for claiming a round prize */
         this.notify();
         var w = this.waiters;
         this.waiters = [];
@@ -2323,7 +2324,7 @@ let room=null,myPeer=null,isHost=true,lastSend=0,lastPs=[],duel=false;
 /* who is on the grid: join banners, and which AI riders are in play (a 4-bit mask the host controls) */
 let hostId=null,aiM=15,aiSeen=false,annGrace=0,pzKey='';const annT=new Map();
 /* ===== levels, XP and rewards (cosmetic only): the tables and state the rest of the game reads ===== */
-const VER='2.28.0',MAXLV=100,MAXXP=2e6;
+const VER='2.29.0',MAXLV=100,MAXXP=2e6;
 function NEEDXP(l){return 120+30*l}/* XP from level l to level l+1 */
 function lvInfo(xp){let l=1,x=Math.max(0,Math.floor(xp));while(l<MAXLV&&x>=NEEDXP(l)){x-=NEEDXP(l);l++}return{lv:l,into:l>=MAXLV?0:x,need:l>=MAXLV?0:NEEDXP(l)}}
 function lvOf(xp){return lvInfo(xp).lv}
@@ -2495,8 +2496,8 @@ $('lbr').before(pfLegend());$('glr').before(pfLegend());$('lbb').onclick=toggleL
 addEventListener('keydown',e=>{if(kCap||KM[nk(e.code)]!=='LB'||e.metaKey||kTyping(e)||kPanel(e)||menuOpen)return;e.preventDefault();if(run&&!duel&&!e.repeat)showLB(true)});
 addEventListener('keyup',e=>{if(kCap||KM[nk(e.code)]!=='LB'||kTyping(e))return;e.preventDefault();showLB(false)});
 function checkWin(){if(duel||over||tnOn()||now<grace)return;const rs=rows(),w=rs[0];if(!w||w.k<WIN)return;
- over=true;showLB(false);SND.play(w.me?'win':'lose');if(w.me){xpAdd(XPV.round,'round win');if(room===mainRoom&&!lob.started){gRW++;gDirty=true}}$('wb').textContent='';$('wt').textContent=w.me?'You win the round':w.n+' wins the round';fillRows($('wr'),rs);$('win').style.display='block';
- winT=setTimeout(()=>{over=false;P.score=0;P.streak=0;shield=false;AIs.forEach(c=>{c.score=0;c.streak=0;c.sh=false;c.stun=0});itemReset();$('k').textContent=0;grace=now+3;$('win').style.display='none';spawn(P,false);say('New round')},7000)}
+ over=true;showLB(false);SND.play(w.me?'win':'lose');if(w.me){xpAdd(XPV.round,'round win');if(room===mainRoom&&!lob.started){gRW++;gDirty=true;rpOffer()}}$('wb').textContent='';$('wt').textContent=w.me?'You win the round':w.n+' wins the round';fillRows($('wr'),rs);$('win').style.display='block';
+ winT=setTimeout(()=>{rpAuto();over=false;P.score=0;P.streak=0;shield=false;AIs.forEach(c=>{c.score=0;c.streak=0;c.sh=false;c.stun=0});itemReset();$('k').textContent=0;grace=now+3;$('win').style.display='none';spawn(P,false);say('New round')},7000)}
 /* rider profile: name and color, saved in this browser and shown to other riders */
 function sv(k,v){try{localStorage.setItem(k,v)}catch(e){}}
 function ld(k){try{return localStorage.getItem(k)}catch(e){return null}}
@@ -3495,6 +3496,26 @@ function chAdd(t,v,max){if(!LIVE)return;try{const q=chMine(),before=chList().fil
 setInterval(()=>{if(CHL.dirty){CHL.dirty=false;sv('gr-ch',JSON.stringify(CHS))}},4000);addEventListener('pagehide',()=>{if(CHL.dirty)sv('gr-ch',JSON.stringify(CHS))});
 async function chCall(o){const q=PRO.p[PRO.cur];if(!q||!q.key)return{e:'nokey'};try{const r=await fetch('/chal',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...o,k:q.key})});return await r.json()}catch(e){return{e:'down'}}}
 async function chLoad(){if(!LIVE||CHL.busy||!PRO.p[PRO.cur])return;CHL.busy=true;const j=await chCall({a:'list'});CHL.busy=false;if(j&&Array.isArray(j.daily)){CHL.srv=j;DL.linked=!!j.linked;dlBadge();if(j.linked)exGrant('discord')}dlBanner();if($('prg').style.display==='block')prgRender()}
+/* ===== Public Arena round prizes (2.29): win a public round, pick your prize on the win screen before the next round starts (or it is
+   taken for you when it starts). The server (src/chal.js) pays only the connection the arena saw reach 30 first. For now the only prize is
+   casino coins; RPK lists the kinds so sportsbook units can be added once The Bookie can be paid by a bot. ===== */
+const RPK=[['c','casino coins']];
+var RP=null;
+const RPERR={link:'Link Discord in Progress to collect.',notyou:'The server saw another rider reach 30 first, so no prize this round.',late:'Too late to collect this round\'s prize.',done:'Already collected.',off:'Round prizes are switched off right now.',pay:'The casino bot did not answer. Trying again...',down:'Could not reach the server. Trying again...'};
+function rpCoins(){const s=CHL.srv;return LIVE&&s&&s.on&&s.rp>0?s.rp|0:0}
+function rpOffer(){const n=rpCoins(),e=$('rpz');RP=null;if(!e)return;e.textContent='';e.hidden=!n;if(!n)return;
+ if(!CHL.srv.linked){e.append(mkEl('b','','ROUND PRIZE'),mkEl('small','','Link Discord in Progress to win '+n.toLocaleString()+' casino coins for every Public Arena round.'));return}
+ RP={st:'offer',r:'main-'+((window.GR_NET&&GR_NET.shard)||1),tok:(window.GR_NET&&GR_NET.tok)||'',n,tries:0,msg:''};rpRender()}
+function rpRender(){const e=$('rpz');if(!e||!RP)return;e.textContent='';e.hidden=false;e.append(mkEl('b','','ROUND PRIZE'));
+ if(RP.st==='offer'){const r=mkEl('div','lrow');for(const[k,l]of RPK)r.append(btn((RPK.length>1?'':'Collect ')+RP.n.toLocaleString()+' '+l,()=>rpClaim(k),'lbtn go'));e.append(r,mkEl('small','','Pick before the next round starts, or it is collected for you.'))}
+ else e.append(mkEl('small','',RP.st==='busy'?'Sending...':RP.msg))}
+async function rpClaim(kind,auto){if(!RP||RP.st!=='offer'&&RP.st!=='retry')return;const R=RP;R.st='busy';rpRender();
+ const j=await chCall({a:'round',p:kind||'c',r:R.r,tok:R.tok});
+ if(j&&j.ok){R.st='done';R.msg='+'+(+j.coins||R.n).toLocaleString()+' casino coins sent to your Discord balance.';try{SND.play('perk')}catch(x){}if(auto||$('win').style.display!=='block')banner(R.msg,3600)}
+ else{const e=j&&j.e;if((e==='pay'||e==='down'||e==='nokey')&&R.tries<3){R.tries++;R.st='retry';R.msg=RPERR[e==='nokey'?'down':e];rpRender();setTimeout(()=>{if(RP===R)rpClaim(kind,true)},3000*R.tries);return}
+  R.st='done';R.msg=RPERR[e]||'The prize could not be sent.';if(auto||$('win').style.display!=='block')banner(R.msg,3600)}
+ rpRender()}
+function rpAuto(){const e=$('rpz');if(RP&&RP.st==='offer')rpClaim('c',true);if(e)e.hidden=true}
 function chLeft(t){const ms=Math.max(0,t-Date.now()),d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5),m=Math.floor(ms%36e5/6e4);return d?d+'d '+h+'h':h?h+'h '+m+'m':m+'m'}
 function chRender(L){L.append(mkEl('h2','','Challenges'));const s=CHL.srv;
  if(!s){L.append(mkEl('p','',CHL.busy?'Loading...':'Could not load the challenges. Try again in a moment.'));if(!CHL.busy)chLoad();return}
@@ -3671,6 +3692,10 @@ function applyPing(){document.body.classList.toggle('nopng',!SET.png)}
 /* ===== version box ===== */
 function verText(){const b=window.GR_BUILD?String(window.GR_BUILD).slice(0,7):'';return'v'+VER+(b?' · '+b:(LIVE?'':' · Claude'))}
 const CHANGES=[
+ ['2.29.0','Win a Public Arena round, win casino coins',[
+  'Every Public Arena round you win (first to 30 derezzes) now pays 500 casino coins into your balance in Daetimeboy\'s Club. Collect it on the win screen before the next round starts; if you do not, it is collected for you when the round starts. Your rider needs to be linked to Discord (Progress, Link Discord).',
+  'Only the rider the server saw reach 30 first gets the prize, once per round, so it cannot be claimed twice or by somebody else.',
+  'The casino channel in Discord now has a pinned message on how to earn coins on Grid Runner.']],
  ['2.28.0','Your Claude progress follows you, and Discord keeps up',[
   'Exclusive rewards and your wins against Claude now follow your account. Sign in on a new phone or browser and your Sparring Partner, Debugger, Red Teamer and the rest are already there, with your win count. Nothing is ever taken away: a device only adds to what you have.',
   'Discord: when a rider passes 5, 10, 25, 50 or 100 wins against Claude, the feed says so. If you beat Claude on Hard before you linked Discord, or on another device, you now get the Claude Slayer role as soon as you link.',
@@ -4606,7 +4631,7 @@ function resumeGame(){if(!paused)return;
  if(live)for(const c of AIs)if(c.net&&!c.off)netStep(c,.5);/* catch the bots up with where the host has them now */
  last=performance.now();elect();pzIcon()}
 function toMenu(keep){if(!run)return;
- clearTimeout(winT);clearTimeout(duelWT);const lr=lob.r&&lob.started&&keep!==true?lob.r:null;if(!lob.r)tnReset();/* a rider who is only queued for a tournament stays queued */
+ if(typeof rpAuto==='function')rpAuto();clearTimeout(winT);clearTimeout(duelWT);const lr=lob.r&&lob.started&&keep!==true?lob.r:null;if(!lob.r)tnReset();/* a rider who is only queued for a tournament stays queued */
  if(room&&!duel&&!lr){try{room.presence(VC?{me:0,ai:0,vc:0}:{me:0,ai:0}).catch(()=>{})}catch(e){}}
  run=false;paused=false;menuOpen=false;pzMode='';document.body.classList.remove('paused');
  closeChat();$('chl').textContent='';showLB(false);showG(false);showSet(false);$('pz').style.display='none';$('win').style.display='none';$('inv').style.display='none';

@@ -77,3 +77,50 @@ export async function degenTick(env) {
     }
   } catch (e) { console.log('degen failed', String(e)); }
 }
+
+/* The casino channel's "earn coins on Grid Runner" message (2.29): posted once, pinned if the bot may, and edited in place when what it
+   says changes (INFO_V). Runs from the every-minute cron; after it is done it costs one lookup per Worker instance. CASINO_INFO=0 turns it off. */
+const INFO_V = '2';
+let infoDone = false;
+export async function casinoInfo(env) {
+  if (infoDone || String(env.CASINO_INFO ?? '1') === '0' || !env.DISCORD_BOT_TOKEN || !env.STATUS) return;
+  const store = env.STATUS.get(env.STATUS.idFromName('global'));
+  try {
+    if ((await store.get('casinoInfoV')) === INFO_V) { infoDone = true; return; }
+    const guild = String(env.DEGEN_GUILD || GUILD);
+    const test = String(env.DISCORD_API_TEST || '');
+    const api = /^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(test) ? test : 'https://discord.com/api/v10';
+    const D = { Authorization: `Bot ${env.DISCORD_BOT_TOKEN}`, 'Content-Type': 'application/json' };
+    let ch = await store.get('degenCh');
+    if (!ch) {
+      const cs = await (await fetch(`${api}/guilds/${guild}/channels`, { headers: D })).json();
+      const c = Array.isArray(cs) ? cs.find((q) => q.type === 0 && CASINO_RE.test(q.name || '')) : null;
+      if (!c) return;
+      ch = c.id; await store.set('degenCh', ch);
+    }
+    const site = (await store.get('site')) || '';
+    const content = [
+      '💰 **Earn casino coins on Grid Runner**' + (site.startsWith('https://') ? ` · ${site}` : ''),
+      '• **500 coins** for every Public Arena round you win (first to 30 derezzes). Collect it on the win screen.',
+      '• **200 to 300 coins** for each daily challenge and **1,500 to 2,500** for each weekly one (in the game: Progress, Challenges).',
+      'To get paid, link your rider once: in the game open **Progress**, press **Link Discord**, then type **/gridlink** here with the code.',
+    ].join('\n');
+    const body = JSON.stringify({ content, allowed_mentions: { parse: [] }, flags: 4 });
+    const old = await store.get('casinoInfoMsg');
+    let id = '';
+    if (old) {
+      const r = await fetch(`${api}/channels/${ch}/messages/${old}`, { method: 'PATCH', headers: D, body });
+      if (r.ok) id = old;
+    }
+    if (!id) {
+      const r = await fetch(`${api}/channels/${ch}/messages`, { method: 'POST', headers: D, body });
+      if (!r.ok) { console.log('casino info: post refused', r.status); return; }
+      const j = await r.json().catch(() => null);
+      id = j && typeof j.id === 'string' ? j.id : '';
+      if (id) await fetch(`${api}/channels/${ch}/pins/${id}`, { method: 'PUT', headers: { ...D, 'X-Audit-Log-Reason': 'Grid Runner: how to earn coins' } }).catch(() => {}); /* needs Pin Messages; fine without */
+    }
+    if (id) await store.set('casinoInfoMsg', id);
+    await store.set('casinoInfoV', INFO_V);
+    infoDone = true;
+  } catch (e) { console.log('casino info failed', String(e && e.message || e).slice(0, 200)); }
+}

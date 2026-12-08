@@ -1,7 +1,7 @@
 /* Grid Runner relay: one Worker (static game files + WebSocket entry point) and one Durable Object class (a room).
    A room keeps the list of riders, passes each rider's presence to the others in small batches, and relays a few
    kinds of events (derez credit, killfeed, chat, match start). It checks and limits everything it receives. */
-import { degenTick } from './degen.js';
+import { degenTick, casinoInfo } from './degen.js';
 import { dlinkRoute, interactions, linkTick, setupNow } from './link.js';
 import { chalRoute } from './chal.js';
 import { tschedRoute, tschedTick } from './tsched.js';
@@ -53,7 +53,7 @@ export default {
     if (url.pathname === '/lb') return boardRoute(request, url, env, originOk);
     if (url.pathname === '/acct') return acctRoute(request, url, env, originOk);
     if (url.pathname === '/dlink') return dlinkRoute(request, env, originOk, url);
-    if (url.pathname === '/chal') return chalRoute(request, env, originOk, url);
+    if (url.pathname === '/chal') return chalRoute(request, env, originOk, url, (room) => arenaStub(env, room));
     if (url.pathname === '/tsched') return tschedRoute(request, env, originOk, url, ctx);
     if (url.pathname === '/ai') return brainRoute(request, env);
     if (url.pathname === '/arena' && request.method === 'GET') return arenaLive(env);
@@ -76,7 +76,7 @@ export default {
 
   /* scheduled jobs; the schedules are in wrangler.jsonc (triggers, crons): the weekly Discord post, and Live Degen every 2 hours */
   async scheduled(event, env, ctx) {
-    if (event.cron === MINUTE_CRON) ctx.waitUntil(tschedTick(env));
+    if (event.cron === MINUTE_CRON) { ctx.waitUntil(tschedTick(env)); ctx.waitUntil(casinoInfo(env)); }
     else if (event.cron === DEGEN_CRON) { ctx.waitUntil(degenTick(env)); ctx.waitUntil(linkTick(env)); }
     else if (on(env, 'DISCORD_WEEKLY')) ctx.waitUntil(weeklyPost(env));
   },
@@ -363,7 +363,7 @@ export class Arena extends DurableObject {
     let s = this.live.get(ws);
     if (!s) {
       const a = ws.deserializeAttachment() || {};
-      s = { id: a.id || null, ip: a.ip || '', by: a.by || '', room: a.room || '', pres: a.pres || {}, hello: !!a.hello, seen: now(), born: now(), attT: 0,
+      s = { id: a.id || null, ip: a.ip || '', by: a.by || '', tok: a.tok || '', room: a.room || '', pres: a.pres || {}, hello: !!a.hello, seen: now(), born: now(), attT: 0,
         pb: bucket(80, 55), eb: bucket(14, 6), cb: bucket(4, 0.8), rb: bucket(100, 40), viol: 0, violT: now() };
       this.live.set(ws, s);
     }
@@ -374,7 +374,7 @@ export class Arena extends DurableObject {
     if (!force && t - s.attT < 1000) return;
     s.attT = t;
     const { me, ai, mc, ac, tn, tr, te, tz, tw, tp, tq, tv, tj, ta, ...keep } = s.pres; /* the tournament keys are large, and the host sends them again every few seconds */
-    try { ws.serializeAttachment({ id: s.id, ip: s.ip, by: s.by, room: s.room, pres: keep, hello: s.hello }); } catch (e) {}
+    try { ws.serializeAttachment({ id: s.id, ip: s.ip, by: s.by, tok: s.tok, room: s.room, pres: keep, hello: s.hello }); } catch (e) {}
   }
   sockets() {
     return this.ctx.getWebSockets();
@@ -452,6 +452,12 @@ export class Arena extends DurableObject {
 
   /* tell the live "riders online" board (src/status.js) who is in this room now */
   /* the main menu's live card (GET /arena): who is on the grid in this public room, their round score, and when the last round ended */
+  /* who won the last public round (the first connection to report 30 derezzes) and when; src/chal.js pays them */
+  async roundWin() {
+    if (!this.rwin) this.rwin = (await this.ctx.storage.get('rwin')) || null;
+    return this.rwin ? { tok: this.rwin.tok, nm: this.rwin.nm, t: this.rwin.t } : null;
+  }
+
   summary() {
     const t = now(), riders = [];
     let watch = 0;
@@ -510,7 +516,7 @@ export class Arena extends DurableObject {
         if (!Object.keys(patch).length) return;
         const mc0 = Array.isArray(s.pres.mc) ? s.pres.mc[0] : undefined, al0 = Array.isArray(s.pres.me) ? s.pres.me[4] : undefined;
         Object.assign(s.pres, patch);
-        if (Array.isArray(patch.me) && +patch.me[5] >= 30 && s.room.startsWith('main') && (!this.roundEnd || now() - this.roundEnd > 20000)) this.roundEnd = now(); /* someone reached 30: the round is over and the next starts about 7 s later (the main menu shows it) */
+        if (Array.isArray(patch.me) && +patch.me[5] >= 30 && s.room.startsWith('main') && (!this.roundEnd || now() - this.roundEnd > 20000)) { this.roundEnd = now(); this.rwin = { tok: s.tok || '', nm: String(s.pres.nm || '').slice(0, 16), t: this.roundEnd }; this.ctx.storage.put('rwin', this.rwin).catch(() => {}); } /* someone reached 30: the round is over and the next starts about 7 s later (the main menu shows it) */
         if ((Array.isArray(patch.tn) || patch.ta === 1) && s.room.startsWith('lb-') && on(this.env, 'DISCORD_TOURNAMENTS')) this.feedTourney(s);
         if (patch.me) { /* sending its position: actually riding, not just sitting on the title screen */
           const was = now() - (s.meT || 0) < RIDING_MS;
@@ -556,7 +562,10 @@ export class Arena extends DurableObject {
     this.save(ws, s, true);
     const list = [];
     for (const [id, p] of peers) list.push({ id, by: p.by, p: p.pres });
-    this.send(ws, { t: 'w', id: s.id, peers: list });
+    /* tok: a secret for this connection only (never sent to anybody else). A rider who wins a public round shows it to claim the prize (src/chal.js). */
+    s.tok = [...crypto.getRandomValues(new Uint8Array(12))].map((x) => x.toString(16).padStart(2, '0')).join('');
+    this.save(ws, s, true);
+    this.send(ws, { t: 'w', id: s.id, peers: list, tok: s.tok });
     this.broadcast({ t: 'j', id: s.id, by: s.by, p: s.pres }, ws);
     this.reportStatus(s.room);
     if (s.room.startsWith('main') && peers.size + 1 >= 2 && on(this.env, 'DISCORD_LIVE')) this.ctx.waitUntil(this.feedLive());

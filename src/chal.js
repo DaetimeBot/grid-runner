@@ -8,7 +8,13 @@
 
    POST /chal { a: 'list', k }            -> { day, week, ends: { d, w }, daily: [...], weekly: [...], claimed: [ids], linked }
    POST /chal { a: 'claim', k, id, v }    -> { ok: 1, coins } or { e: 'link' | 'goal' | 'done' | 'old' | 'pay' | ... }
-   Needs UNB_TOKEN (the Live Degen token) and the rider linked. CHAL=0 turns claiming off. */
+   Needs UNB_TOKEN (the Live Degen token) and the rider linked. CHAL=0 turns claiming off.
+
+   Public Arena round prizes (2.29): the rider who wins a public round (first to 30 derezzes, as the arena saw it) picks a prize on the win
+   screen, or it is taken for them when the next round starts. For now that is ROUND_COINS casino coins (500); sportsbook units would need
+   The Bookie to have an API. The claim carries the secret the arena gave that rider's connection (tok), and the arena remembers which
+   connection reached 30 first, so only the real winner can claim, once per round, within ROUND_WINDOW. ROUND_PRIZE=0 turns it off.
+   POST /chal { a: 'round', k, p: 'c', r: 'main-1', tok }  ->  { ok: 1, coins } or { e: 'link' | 'notyou' | 'late' | 'done' | 'pay' | 'off' } */
 import { idOf } from './board.js';
 
 const GUILD = '1376703290284179476';
@@ -36,6 +42,10 @@ export const WEEKLY = [
   { id: 'w-tour', t: 'tour', n: 1, r: 2500, txt: 'Win a tournament' },
 ];
 
+const ROUND_COINS = 500, ROUND_WINDOW = 3 * 60000;
+const envN = (v, d) => { const n = parseInt(v, 10); return Number.isFinite(n) && n >= 0 ? n : d; };
+const roundOn = (env) => String(env.ROUND_PRIZE ?? '1') !== '0' && !!env.UNB_TOKEN && envN(env.ROUND_COINS, ROUND_COINS) > 0;
+
 const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: HDR });
 const hash = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
 function pick(pool, seed, n) {
@@ -62,7 +72,42 @@ export function current(now) {
 const store = (env) => env.STATUS.get(env.STATUS.idFromName('global'));
 async function linkOf(st, id) { try { const L = JSON.parse((await st.get('dlinks')) || '{}'); return L[id] ? L[id].d : ''; } catch (e) { return ''; } }
 
-export async function chalRoute(request, env, originOk, url) {
+/* add casino cash to a Discord member through UnbelievaBoat. Returns the response's ok and status. */
+async function payCoins(env, member, n, reason) {
+  const test = String(env.DISCORD_API_TEST || '');
+  const unb = /^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(test) ? `${test}/unb` : 'https://unbelievaboat.com/api/v1';
+  try {
+    const r = await fetch(`${unb}/guilds/${env.DEGEN_GUILD || GUILD}/users/${member}`, {
+      method: 'PATCH', headers: { Authorization: String(env.UNB_TOKEN), 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({ cash: n, reason }),
+    });
+    if (!r.ok) console.log('chal: UnbelievaBoat said', r.status);
+    return { ok: r.ok, status: r.status };
+  } catch (e) { return { ok: false, status: 0 }; }
+}
+
+async function roundPrize(env, st, id, d, arenaOf) {
+  if (!roundOn(env) || !arenaOf) return json({ e: 'off' }, 503);
+  if (d.p !== 'c') return json({ e: 'kind' }, 400);
+  const room = typeof d.r === 'string' && /^main-[1-9]$/.test(d.r) ? d.r : '';
+  const tok = typeof d.tok === 'string' && /^[a-f0-9]{16,64}$/.test(d.tok) ? d.tok : '';
+  if (!room || !tok) return json({ e: 'bad' }, 400);
+  const member = await linkOf(st, id);
+  if (!member) return json({ e: 'link' }, 403);
+  let w = null;
+  try { w = await arenaOf(room).roundWin(); } catch (e) { return json({ e: 'down' }, 503); }
+  if (!w || !w.tok || w.tok !== tok) return json({ e: 'notyou' }, 409);
+  if (Date.now() - w.t > ROUND_WINDOW) return json({ e: 'late' }, 409);
+  const key = 'rp:' + room;
+  const before = (await st.get(key)) || '0';
+  if (!(await st.mark(key, w.t))) return json({ e: 'done' }, 409);
+  const coins = envN(env.ROUND_COINS, ROUND_COINS);
+  const r = await payCoins(env, member, coins, 'Grid Runner: won a Public Arena round');
+  if (!r.ok) { await st.set(key, before); return json({ e: 'pay', s: r.status }, 502); }
+  return json({ ok: 1, coins });
+}
+
+export async function chalRoute(request, env, originOk, url, arenaOf) {
   if (!env.STATUS) return json({ off: 1 });
   const origin = request.headers.get('Origin');
   if (origin && !originOk(origin, url, env)) return new Response('Forbidden', { status: 403 });
@@ -77,8 +122,9 @@ export async function chalRoute(request, env, originOk, url) {
     if (d.a === 'list') {
       const all = [...c.daily, ...c.weekly], claimed = [];
       for (const ch of all) if (await st.get(keyOf(ch))) claimed.push(ch.id);
-      return json({ day: c.day, week: c.week, ends: { d: c.dEnd, w: c.wEnd }, daily: c.daily, weekly: c.weekly, claimed, linked: !!(await linkOf(st, id)), on: String(env.CHAL ?? '1') !== '0' && !!env.UNB_TOKEN });
+      return json({ day: c.day, week: c.week, ends: { d: c.dEnd, w: c.wEnd }, daily: c.daily, weekly: c.weekly, claimed, linked: !!(await linkOf(st, id)), on: String(env.CHAL ?? '1') !== '0' && !!env.UNB_TOKEN, rp: roundOn(env) ? envN(env.ROUND_COINS, ROUND_COINS) : 0 });
     }
+    if (d.a === 'round') return roundPrize(env, st, id, d, arenaOf);
     if (d.a !== 'claim') return json({ e: 'bad' }, 400);
     if (String(env.CHAL ?? '1') === '0' || !env.UNB_TOKEN) return json({ e: 'off' }, 503);
     const ch = [...c.daily, ...c.weekly].find((x) => x.id === d.id);
@@ -92,13 +138,8 @@ export async function chalRoute(request, env, originOk, url) {
     if (Date.now() - last < 3000) return json({ e: 'slow' }, 429);
     await st.set('chc-t:' + id, String(Date.now()));
     await st.set(k, 'pending'); /* marked before paying, so a double tap cannot pay twice */
-    const test = String(env.DISCORD_API_TEST || '');
-    const unb = /^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(test) ? `${test}/unb` : 'https://unbelievaboat.com/api/v1';
-    const r = await fetch(`${unb}/guilds/${env.DEGEN_GUILD || GUILD}/users/${member}`, {
-      method: 'PATCH', headers: { Authorization: String(env.UNB_TOKEN), 'Content-Type': 'application/json', Accept: 'application/json' },
-      body: JSON.stringify({ cash: ch.r, reason: `Grid Runner challenge: ${ch.txt}` }),
-    });
-    if (!r.ok) { await st.set(k, ''); console.log('chal: UnbelievaBoat said', r.status); return json({ e: 'pay', s: r.status }, 502); }
+    const r = await payCoins(env, member, ch.r, `Grid Runner challenge: ${ch.txt}`);
+    if (!r.ok) { await st.set(k, ''); return json({ e: 'pay', s: r.status }, 502); }
     await st.set(k, String(Date.now()));
     return json({ ok: 1, coins: ch.r });
   } catch (e) { return json({ e: 'down' }, 503); }
