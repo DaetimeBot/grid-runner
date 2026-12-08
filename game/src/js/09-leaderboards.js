@@ -341,82 +341,6 @@ function gGifts() {
     if (added || WNG.l.some(e => e.i === id && e.k === 'w')) GR_LB.claim(g.w);
   }
 }
-/* Monthly seasons (2.31): derezzes this month (Alaska time), counted by the board from each rider's career derezzes. The top 3 when the month
-   ends are kept for good; this screen gives Season Champion (1st) and Season Podium (top 3) to a rider it finds among them. */
-function ssnName(s) {
-  const [y, m] = String(s).split('-').map(Number);
-  return y && m ? new Date(Date.UTC(y, m - 1, 15)).toLocaleDateString([], { month: 'long', year: 'numeric', timeZone: 'UTC' }) : String(s);
-}
-function gSsnRender(el) {
-  const S = window.GR_LB && GR_LB.season ? GR_LB.season() : null,
-    past = window.GR_LB && GR_LB.past ? GR_LB.past() : [];
-  if (!S) {
-    el.append(mkEl('p', '', gState === 'ok' ? 'Seasons are not available right now.' : 'Loading...'));
-    return;
-  }
-  el.append(
-    mkEl(
-      'p',
-      'wnote',
-      ssnName(S.s) +
-        ' season, ends in ' +
-        chLeft(S.end) +
-        '. Every derez this month counts, riders and bots. When the month ends, 1st place earns Season Champion and the Season Gold color, and the top 3 earn Season Podium and the Podium Bronze color.'
-    )
-  );
-  const L = S.rows || [],
-    mi = L.findIndex(r => r.id === gMe),
-    me = gRows.find(r => r.id === gMe),
-    mk = me ? me.sk | 0 : 0;
-  if (!L.length) el.append(mkEl('p', '', gState === 'ok' ? 'No derezzes yet this month. Ride now to take the lead.' : 'Loading...'));
-  const show = L.slice(0, 15);
-  if (mi >= 15) show.push(L[mi]);
-  show.forEach(r => {
-    const i = L.indexOf(r),
-      d = mkEl('div', 'row gr' + (r.id === gMe ? ' me' : '') + ' na' + (i < 3 ? ' ssp' : '')),
-      a = mkEl('span', 'gn'),
-      b = mkEl('span', 'gv');
-    a.append(mkEl('span', 'gk', i + 1 + '. '));
-    const ic = pfIcon(r.pf);
-    if (ic) a.append(ic);
-    a.append(clean(r.nm) || 'Rider');
-    b.textContent = String(r.k | 0);
-    d.append(a, b);
-    el.append(d);
-  });
-  if (mi < 0 && mk > 0) el.append(mkEl('p', 'wnote', 'You have ' + mk + ' this month. The top 25 are listed.'));
-  if (past.length) {
-    el.append(mkEl('h2', 'sub', 'Past seasons'));
-    const by = {};
-    past.forEach(w => {
-      (by[w.s] = by[w.s] || []).push(w);
-    });
-    Object.keys(by)
-      .sort()
-      .reverse()
-      .forEach(k => {
-        const d = mkEl('div', 'row ssw');
-        d.append(mkEl('b', '', ssnName(k)));
-        by[k]
-          .sort((a, b) => a.rk - b.rk)
-          .forEach(w => {
-            const t = mkEl('span', 'sswn' + (w.id === gMe ? ' me' : ''), w.rk + '. ' + (clean(w.nm) || 'Rider') + ' (' + (w.k | 0) + ')');
-            d.append(t);
-          });
-        el.append(d);
-      });
-  }
-}
-function ssnCheck() {
-  try {
-    if (!LIVE || !window.GR_LB || !GR_LB.past || !gMe) return;
-    for (const w of GR_LB.past())
-      if (w && w.id === gMe) {
-        exGrant('sw3');
-        if (w.rk === 1) exGrant('sw1');
-      }
-  } catch (e) {}
-}
 let gMsg = '',
   gMsgT = 0;
 function gMsgSet(t) {
@@ -452,10 +376,6 @@ function gRender() {
   }
   if (gTab === 'rw') {
     gRwRender(el);
-    return;
-  }
-  if (gTab === 'ssn') {
-    gSsnRender(el);
     return;
   }
   if (!gRows.length) {
@@ -552,19 +472,14 @@ document.querySelectorAll('#glb .tabs button').forEach(
 
 addEventListener('gr-wins', () => {
   gGifts();
-  ssnCheck();
   try {
     progUI();
   } catch (e) {}
-  if (
-    $('glb').style.display === 'block' &&
-    (gTab === 'win' || gTab === 'tw' || gTab === 'rw' || gTab === 'ssn' || gRows.some(r => r.tw > 0))
-  )
-    gRender();
+  if ($('glb').style.display === 'block' && (gTab === 'win' || gTab === 'tw' || gTab === 'rw' || gRows.some(r => r.tw > 0))) gRender();
 });
 if (LIVE)
   $('glb').querySelector('p').textContent =
-    "Human riders only. Kills are career derezzes; Season is derezzes this month, and the top 3 earn rewards; game time is your longest single life. Each rider name is an account with its own record. Scores and tournament wins are reported by each rider's game, so this board runs on the honor system.";
+    "Human riders only. Kills are career derezzes; game time is your longest single life. Each rider name is an account with its own record. Scores and tournament wins are reported by each rider's game, so this board runs on the honor system.";
 (async () => {
   try {
     if (!window.claude) {

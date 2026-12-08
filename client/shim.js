@@ -432,11 +432,6 @@
           LB.rws = (j && Array.isArray(j.rws) ? j.rws : []).slice(0, 50).map(function (w) { var o = {}; for (var k in w) o[k] = w[k]; if (o.id === me) o.id = uid; return o; });
           LB.champs = (j && Array.isArray(j.champs) ? j.champs : []).slice(0, 50).map(function (w) { var o = {}; for (var k in w) o[k] = w[k]; if (o.id === me) o.id = uid; return o; });
           LB.gifts = j && Array.isArray(j.gifts) ? j.gifts.slice(0, 5) : [];
-          /* monthly seasons (2.31): this month's board and the top 3 of past months, my own row id swapped for the game's id like above */
-          var sw = function (w) { var o = {}; for (var k in w) o[k] = w[k]; if (o.id === me) o.id = uid; return o; };
-          var se = j && j.season && typeof j.season === 'object' ? j.season : null;
-          LB.season = se && typeof se.s === 'string' ? { s: se.s, end: +se.end || 0, rows: (Array.isArray(se.rows) ? se.rows : []).slice(0, 50).map(sw) } : null;
-          LB.past = (j && Array.isArray(j.past) ? j.past : []).slice(0, 30).map(sw);
           LB.last = now();
           try { W.dispatchEvent(new Event('gr-wins')); } catch (e) {}
         });
@@ -549,7 +544,7 @@
     if (Object.keys(LB.pend).length) { if (LB.timer) { clearTimeout(LB.timer); LB.timer = 0; } lbSend(); } /* the name left behind gets its latest score sent now */
   }
   W.GR_LB = { refresh: lbRefresh, use: lbUse, legacy: function () { return lbKey; }, newKey: function () { return rand(32); },
-    win: lbWin, claim: lbClaim, wins: function () { return LB.wins.slice(); }, champs: function () { return (LB.champs || []).slice(); }, rws: function () { return (LB.rws || []).slice(); }, season: function () { return LB.season || null; }, past: function () { return (LB.past || []).slice(); }, gifts: function () { return LB.gifts.slice(); } };
+    win: lbWin, claim: lbClaim, wins: function () { return LB.wins.slice(); }, champs: function () { return (LB.champs || []).slice(); }, rws: function () { return (LB.rws || []).slice(); }, gifts: function () { return LB.gifts.slice(); } };
   /* accounts: the game's sign-in screens talk to /acct through this. Resolves { s: HTTP status, j: the JSON answer }; rejects when the site cannot be reached. */
   W.GR_ACCT = {
     call: function (body, keep) {

@@ -30,6 +30,11 @@ function verText() {
 }
 const CHANGES = [
   [
+    '2.39.1',
+    'Season tab removed',
+    ['The Season tab is gone from the Global leaderboard: the Kills tab already counts every derez since the start.']
+  ],
+  [
     '2.39.0',
     'Snappier turns',
     [

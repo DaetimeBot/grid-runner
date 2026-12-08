@@ -797,6 +797,7 @@ function prgRender() {
       L.append(cl);
     }
     EXR.forEach(([k, n, how]) => {
+      if (EX_RETIRED.has(k) && !exHas(k)) return; /* seasons are over (2.39.1) */
       const on = exHas(k),
         d = mkEl('div', 'rw ex' + (on ? ' on' : '') + (on && exRewards(k).some(nwHas) ? ' nwr' : ''));
       d.append(

@@ -1,5 +1,5 @@
 /* ===== levels, XP and rewards (cosmetic only): the tables and state the rest of the game reads ===== */
-const VER = '2.39.0',
+const VER = '2.39.1',
   MAXLV = 100,
   MAXXP = 2e6;
 function NEEDXP(l) {
@@ -134,6 +134,9 @@ const EXR = [
   ['sw1', 'Season Champion', 'Finish 1st on a monthly season leaderboard'],
   ['sw3', 'Season Podium', 'Finish in the top 3 of a monthly season leaderboard']
 ];
+/* 2.39.1: monthly seasons were taken off (the Kills board already counts every derez since the start). The two season rewards stay in
+   EXR so the rewards after them keep their bit numbers (the hub stores them by position), but they are hidden unless a rider has one. */
+const EX_RETIRED = new Set(['sw1', 'sw3']);
 /* the Claude ladder (2.27): wins against Claude on Normal or Hard, counted per rider name on this device */
 const CLD = [
     [5, 'cl5'],

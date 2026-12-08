@@ -495,6 +495,8 @@ A rider's own bike is still simulated on their own screen, and kills are still d
 
 ## Monthly seasons (version 2.31)
 
+**Taken off in 2.39.1.** The Kills tab already counts every derez since the game started, so the Season tab was removed, along with the monthly tracking behind it. No season had ended yet, so nobody had earned a season reward; Season Champion and Season Podium stay in the exclusives list in code (`EX_RETIRED`, so the bits after them keep their numbers) but are hidden. The old tables (`ssn`, `ssw`) are left in the board, unused. What follows describes how it worked.
+
 - **Season tab** on the Global leaderboard: everyone ranked by derezzes this month (riders and bots, the same count as Kills), so a new rider can win too. A season is a calendar month in Alaska time, like the challenges.
 - **Rewards:** when a month ends, 1st place gets **Season Champion** and the Season Gold color, the top 3 get **Season Podium** and the Podium Bronze color (exclusives `sw1` and `sw3`, so they follow the account like the others). The Season tab lists the top 3 of the last six seasons.
 - **How it counts** (`src/board.js`): table `ssn` keeps each rider's season score, the career kills they had when first seen this season (`base`) subtracted from their current kills. The first write or look in a new month saves the top 3 of the month that ended into `ssw` for good, then the new month starts. Scores come from the same honor-system writes as Kills, with the same limits. A rider's first season write starts from the kills they arrive with, so old device kills never count.
