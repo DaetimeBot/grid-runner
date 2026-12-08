@@ -511,6 +511,7 @@ body{--kft:138px}
 #frd .frnm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700;color:#e6fbff}
 #frd .frwho .lvb{flex:none;margin:0;vertical-align:baseline}#frd .frwho .dmb{flex:none;margin:0}
 #frd .frs1{flex:none;font-size:10px;color:#7fb6c8;white-space:nowrap}#frd .frs1.on{color:#57ff7a}
+.nxr{margin-top:3px;font-size:10px;line-height:1.3;color:#ffd23f}.chr.chx{color:#ffd23f}
 #glr .row.ssp .gk{color:#ffd23f}.row.ssw{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;font-size:12px}.row.ssw b{flex-basis:100%;font-size:12px;color:#bfeaf5}.sswn{color:#9fd6e6}.sswn.me{color:#ffd23f}
 .rvs{flex:none;margin-left:6px;padding:0 5px;border:1px solid #2a5566;border-radius:4px;font-size:10px;color:#9fd6e6;white-space:nowrap;font-variant-numeric:tabular-nums}.rvs.up{color:#57ff7a;border-color:#1f6b3a}.rvs.dn{color:#ff8a8a;border-color:#6b2a2a}
 #frd .frj{flex:none;padding:4px 10px;font-size:10px}
@@ -996,7 +997,7 @@ let room=null,myPeer=null,isHost=true,lastSend=0,lastPs=[],duel=false;
 /* who is on the grid: join banners, and which AI riders are in play (a 4-bit mask the host controls) */
 let hostId=null,aiM=15,aiSeen=false,annGrace=0,pzKey='';const annT=new Map();
 /* ===== levels, XP and rewards (cosmetic only): the tables and state the rest of the game reads ===== */
-const VER='2.31.0',MAXLV=100,MAXXP=2e6;
+const VER='2.32.0',MAXLV=100,MAXXP=2e6;
 function NEEDXP(l){return 120+30*l}/* XP from level l to level l+1 */
 function lvInfo(xp){let l=1,x=Math.max(0,Math.floor(xp));while(l<MAXLV&&x>=NEEDXP(l)){x-=NEEDXP(l);l++}return{lv:l,into:l>=MAXLV?0:x,need:l>=MAXLV?0:NEEDXP(l)}}
 function lvOf(xp){return lvInfo(xp).lv}
@@ -1912,10 +1913,14 @@ function levelUp(o,n){const un=[];for(let l=o+1;l<=n;l++){XCOL.forEach(x=>{if(x[
  b.style.setProperty('--tc',tn>=0?TIER[tn][2]:'#ffd23f');b.className=up&&tn===5?'god':'';void b.offsetWidth;b.classList.add('show');clearTimeout(lvT);lvT=setTimeout(()=>b.classList.remove('show'),up&&tn===5?6000:3800);
  if(up&&SET.fx){const f=$('flash');f.style.setProperty('--fc',TIER[tn][2]);f.className='';void f.offsetWidth;f.className='show'+(tn===5?' god':'')}
  try{SND.play('perk')}catch(e){}}
+/* 2.32: the next thing a level unlocks: colors, trails, glows, bursts, tiers and titles. [level, what] or null at the top */
+function nextRew(lv){const c=[];XCOL.forEach(x=>{if(x[0]<=MAXLV)c.push([x[0],x[2]+' color'])});STY.forEach(x=>{if(x[1]<=MAXLV)c.push([x[1],x[0]+' trail'])});GLOW.forEach(x=>{if(x[1]<=MAXLV)c.push([x[1],x[0]+' glow'])});
+ DBR.forEach(x=>{if(x[1]<=MAXLV)c.push([x[1],x[0]+' derez burst'])});TIER.forEach(x=>c.push([x[0],x[1]+' tier']));RANK.forEach(x=>c.push([x[0],'the '+x[1]+' title']));
+ const up=c.filter(x=>x[0]>lv);if(!up.length)return null;const l=Math.min(...up.map(x=>x[0]));return[l,up.filter(x=>x[0]===l).map(x=>x[1]).join(', ')]}
 function plvFill(pc,i){const k=PROG.lv+':'+i.into+':'+(gDisp||myName||'');if(pc.dataset.k===k)return;pc.dataset.k=k;pc.textContent='';pc.className=tix(PROG.lv)>=0?'t'+tix(PROG.lv):'';
  const a=mkEl('div','p1');a.append('LEVEL ',mkEl('b','',String(PROG.lv)),'   '+lvRank(PROG.lv));
  const bar=mkEl('div','xpbar'),f=mkEl('i');f.style.width=(i.need?i.into/i.need*100:100)+'%';bar.append(f);
- const sm=mkEl('small','',i.need?i.into+' / '+i.need+' XP':'Max level');sm.append(mkEl('span','tp','   -   tap for rewards and colors'));pc.append(a,bar,sm)}
+ const sm=mkEl('small','',i.need?i.into+' / '+i.need+' XP':'Max level');sm.append(mkEl('span','tp','   -   tap for rewards and colors'));pc.append(a,bar,sm);const nr=nextRew(PROG.lv);if(nr)pc.append(mkEl('div','nxr','Next at level '+nr[0]+': '+nr[1]))}
 function progUI(){try{nwLoad();nwUI()}catch(e){}auraSet(P,tix(PROG.lv));const i=lvInfo(PROG.xp),e=$('lvl');
  if(e&&!e.classList.contains('g')){const t=i.need?'LV '+i.lv+'   '+i.into+' / '+i.need+' XP':'LV '+i.lv+' MAX';if(e.textContent!==t)e.textContent=t}
  const xb=$('xpb');if(xb&&xb.firstChild)xb.firstChild.style.width=(i.need?i.into/i.need*100:100)+'%';
@@ -2198,17 +2203,21 @@ var CHL={srv:null,busy:false,msg:'',t:0,dirty:false},CHS={};
 try{CHS=JSON.parse(ld('gr-ch')||'{}')||{}}catch(e){CHS={}}
 function chPer(){const ak=new Date(Date.now()-9*36e5),day=ak.toISOString().slice(0,10),dow=(ak.getUTCDay()+6)%7,mon=new Date(Date.UTC(ak.getUTCFullYear(),ak.getUTCMonth(),ak.getUTCDate()-dow));return{day,week:mon.toISOString().slice(0,10)}}
 function chMine(){const k=exKey(),p=chPer();let q=CHS[k];if(!q||typeof q!=='object')q=CHS[k]={day:p.day,week:p.week,dc:{},wc:{}};
- if(q.day!==p.day){q.day=p.day;q.dc={}}if(q.week!==p.week){q.week=p.week;q.wc={}}return q}
+ if(!Array.isArray(q.xp))q.xp=[];if(q.day!==p.day){q.day=p.day;q.dc={};q.xp=q.xp.filter(i=>i[0]!=='d')}if(q.week!==p.week){q.week=p.week;q.wc={};q.xp=q.xp.filter(i=>i[0]!=='w')}return q}
+/* 2.32: every finished challenge also gives XP, for every rider (no Discord needed). q.xp lists the ones already paid this day and week. */
+const CHXP={d:150,w:600};
+function chXpOf(c){return c.id[0]==='d'?CHXP.d:CHXP.w}
+function chPay(c){try{if(!LIVE)return 0;const q=chMine();if(q.xp.includes(c.id))return 0;q.xp.push(c.id);CHL.dirty=true;xpAdd(chXpOf(c),'challenge');return 1}catch(e){return 0}}
 function chVal(ch){const q=chMine(),m=ch.id[0]==='d'?q.dc:q.wc;return+m[ch.t]||0}
 function chDone(ch){return chVal(ch)>=ch.n}
 function chList(){const s=CHL.srv;return s?[...s.daily,...s.weekly]:[]}
 function chReady(){const s=CHL.srv;if(!s||!s.linked||!s.on)return 0;return chList().filter(c=>chDone(c)&&!s.claimed.includes(c.id)).length}
 function chAdd(t,v,max){if(!LIVE)return;try{const q=chMine(),before=chList().filter(c=>c.t===t&&!chDone(c));
  for(const m of[q.dc,q.wc])m[t]=max?Math.max(+m[t]||0,v):(+m[t]||0)+v;CHL.dirty=true;
- for(const c of before)if(chDone(c)){banner('Challenge done: '+c.txt+'  -  '+(CHL.srv&&CHL.srv.linked?'claim +'+c.r+' casino coins in Progress, Challenges':'link Discord in Progress to claim +'+c.r+' casino coins'),4200);try{SND.play('perk')}catch(e){}dlBanner()}}catch(e){}}
+ for(const c of before)if(chDone(c)){const x=chPay(c)?Math.round(chXpOf(c)*(dxpOn()?2:1)):0;banner('Challenge done: '+c.txt+'  -  '+(x?'+'+x+' XP':'')+(CHL.srv&&CHL.srv.on?(x?', and ':'')+(CHL.srv.linked?'claim +'+c.r+' casino coins in Progress, Challenges':'link Discord in Progress to claim +'+c.r+' casino coins'):''),4200);try{SND.play('perk')}catch(e){}dlBanner()}}catch(e){}}
 setInterval(()=>{if(CHL.dirty){CHL.dirty=false;sv('gr-ch',JSON.stringify(CHS))}},4000);addEventListener('pagehide',()=>{if(CHL.dirty)sv('gr-ch',JSON.stringify(CHS))});
 async function chCall(o){const q=PRO.p[PRO.cur];if(!q||!q.key)return{e:'nokey'};try{const r=await fetch('/chal',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...o,k:q.key})});return await r.json()}catch(e){return{e:'down'}}}
-async function chLoad(){if(!LIVE||CHL.busy||!PRO.p[PRO.cur])return;CHL.busy=true;const j=await chCall({a:'list'});CHL.busy=false;if(j&&Array.isArray(j.daily)){CHL.srv=j;DL.linked=!!j.linked;dlBadge();if(j.linked)exGrant('discord')}dlBanner();if($('prg').style.display==='block')prgRender()}
+async function chLoad(){if(!LIVE||CHL.busy||!PRO.p[PRO.cur])return;CHL.busy=true;const j=await chCall({a:'list'});CHL.busy=false;if(j&&Array.isArray(j.daily)){CHL.srv=j;DL.linked=!!j.linked;dlBadge();if(j.linked)exGrant('discord');chList().filter(chDone).forEach(chPay)}dlBanner();if($('prg').style.display==='block')prgRender()}
 /* ===== Public Arena round prizes (2.29): win a public round, pick your prize on the win screen before the next round starts (or it is
    taken for you when it starts). The server (src/chal.js) pays only the connection the arena saw reach 30 first. For now the only prize is
    casino coins; RPK lists the kinds so sportsbook units can be added once The Bookie can be paid by a bot. ===== */
@@ -2232,17 +2241,17 @@ function rpAuto(){const e=$('rpz');if(RP&&RP.st==='offer')rpClaim('c',true);if(e
 function chLeft(t){const ms=Math.max(0,t-Date.now()),d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5),m=Math.floor(ms%36e5/6e4);return d?d+'d '+h+'h':h?h+'h '+m+'m':m+'m'}
 function chRender(L){L.append(mkEl('h2','','Challenges'));const s=CHL.srv;
  if(!s){L.append(mkEl('p','',CHL.busy?'Loading...':'Could not load the challenges. Try again in a moment.'));if(!CHL.busy)chLoad();return}
- L.append(mkEl('p','','Finish a challenge and claim casino coins in Daetimeboy\'s Club on Discord (spend them on /blackjack, /roulette, the shop and VIP roles). New daily challenges every day and weekly ones every Monday, Alaska time.'));
- if(!s.linked){const w=mkEl('div','chlk');w.append(mkEl('b','','Link Discord to get paid'),mkEl('span','','Your progress still counts. Link this rider to Discord and you can claim the coins.'),btn('Link Discord',()=>{PTAB='prog';prgRender();setTimeout(dlScroll,60)},'lbtn sm go'));L.append(w)}
+ L.append(mkEl('p','','Every challenge gives XP the moment you finish it: '+CHXP.d+' for a daily, '+CHXP.w+' for a weekly.'+(s.on?' Link Discord to also claim casino coins in Daetimeboy\'s Club (spend them on /blackjack, /roulette, the shop and VIP roles).':'')+' New daily challenges every day and weekly ones every Monday, Alaska time.'));
+ if(!s.linked&&s.on){const w=mkEl('div','chlk');w.append(mkEl('b','','Link Discord for casino coins too'),mkEl('span','','You get the XP either way. Link this rider to Discord to also claim the coins.'),btn('Link Discord',()=>{PTAB='prog';prgRender();setTimeout(dlScroll,60)},'lbtn sm go'));L.append(w)}
  if(CHL.msg)L.append(mkEl('p','nx',CHL.msg));
  const sec=(title,arr,end)=>{L.append(mkEl('h2','sub',title+'  -  resets in '+chLeft(end)));arr.forEach(c=>{const v=chVal(c),dn=v>=c.n,cl=s.claimed.includes(c.id),d=mkEl('div','chc'+(cl?' cl':dn?' dn':''));
   const sh=c.t==='time'?Math.floor(Math.min(v,c.n)/60)+' / '+Math.round(c.n/60)+' min':Math.min(Math.floor(v),c.n)+' / '+c.n,bar=mkEl('div','xpbar'),f=mkEl('i');f.style.width=Math.min(100,v/c.n*100)+'%';bar.append(f);
-  const top=mkEl('div','cht');top.append(mkEl('b','',c.txt),mkEl('span','chr','+'+c.r.toLocaleString()+' coins'));d.append(top,bar);const row=mkEl('div','chb');row.append(mkEl('small','',sh));
+  const top=mkEl('div','cht');top.append(mkEl('b','',c.txt),mkEl('span','chr chx','+'+chXpOf(c)+' XP'));if(s.on)top.append(mkEl('span','chr','+'+c.r.toLocaleString()+' coins'));d.append(top,bar);const row=mkEl('div','chb');row.append(mkEl('small','',sh));
   if(cl)row.append(mkEl('span','chok','Claimed'));else if(dn&&s.linked&&s.on){const b=btn('Claim',async()=>{b.disabled=true;CHL.msg='';const j=await chCall({a:'claim',id:c.id,v});
    if(j&&j.ok){s.claimed.push(c.id);CHL.msg='+'+j.coins.toLocaleString()+' casino coins sent to your Discord balance.';try{SND.play('perk');lvCelebrate(P,0xffd23f,false)}catch(e){}}
    else CHL.msg=j&&j.e==='done'?'Already claimed.':j&&j.e==='link'?'Link Discord first.':j&&j.e==='old'?'That one has reset. Here are the new ones.':j&&j.e==='pay'?'The casino bot did not answer. Try again in a minute.':'Could not claim right now. Try again in a moment.';
    if(j&&j.e==='old')CHL.srv=null;dlBanner();prgRender();if(!CHL.srv)chLoad()},'lbtn sm go');row.append(b)}
-  else if(dn)row.append(mkEl('span','chok',s.linked?'Done':'Link Discord to claim'));d.append(row);L.append(d)})};
+  else if(dn)row.append(mkEl('span','chok',s.linked||!s.on?'Done, XP earned':'XP earned. Link Discord to claim the coins'));d.append(row);L.append(d)})};
  sec('Daily',s.daily,s.ends.d);sec('Weekly',s.weekly,s.ends.w)}
 /* the main menu alert: link Discord (and what it gives), or, once linked, how many challenges are ready to claim */
 function dlScroll(){const h=[...document.querySelectorAll('#prg h2')].find(x=>/Discord level role/.test(x.textContent));if(h)h.scrollIntoView({block:'start'})}
@@ -2405,6 +2414,10 @@ function applyPing(){document.body.classList.toggle('nopng',!SET.png)}
 /* ===== version box ===== */
 function verText(){const b=window.GR_BUILD?String(window.GR_BUILD).slice(0,7):'';return'v'+VER+(b?' · '+b:(LIVE?'':' · Claude'))}
 const CHANGES=[
+ ['2.32.0','Challenges give XP to everyone',[
+  'Every daily and weekly challenge now gives XP the moment you finish it: 150 for a daily, 600 for a weekly (doubled during Double XP). No Discord link needed; linked riders still claim their casino coins too.',
+  'A challenge you already finished today or this week pays its XP the next time you open the game.',
+  'Your profile card shows what your next level unlocks, like Next at level 5: Toxic Lime color, the Sprite title.']],
  ['2.31.0','Monthly seasons',[
   'Seasons: the Global leaderboard has a new Season tab. It ranks everyone by derezzes this month, so a new rider can win too. It resets on the 1st of every month (Alaska time).',
   'When a month ends, 1st place earns Season Champion and the Season Gold color, and the top 3 earn Season Podium and the Podium Bronze color. Past winners stay listed on the Season tab.',

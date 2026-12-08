@@ -485,6 +485,12 @@ A rider's own bike is still simulated on their own screen, and kills are still d
 - **How it counts** (`src/board.js`): table `ssn` keeps each rider's season score, the career kills they had when first seen this season (`base`) subtracted from their current kills. The first write or look in a new month saves the top 3 of the month that ended into `ssw` for good, then the new month starts. Scores come from the same honor-system writes as Kills, with the same limits. A rider's first season write starts from the kills they arrive with, so old device kills never count.
 - **Testing:** `SEASON_NOW=YYYY-MM` (a Worker variable) pins the month. `test/season.mjs` runs in two steps, a November server and then a normal one; the lines are in its header.
 
+## Challenge XP and the next reward (version 2.32)
+
+- **Challenges pay XP to everyone:** finishing a daily challenge gives 150 XP and a weekly one 600 XP (`CHXP`, doubled during Double XP), the moment it is done, with no Discord link needed. Linked riders still claim the casino coins as before. When the casino is off (no `UNB_TOKEN`, or `CHAL=0`) the Challenges tab shows only the XP.
+- **Paid once:** the ids already paid are kept per rider name, day and week (`q.xp` in `gr-ch`), and a challenge finished before the list arrived is paid when it loads.
+- **Next reward:** the profile card on the main menu shows what the next level unlocks (colors, trails, glows, bursts, tiers and titles), from the same lists Progress uses (`nextRew`).
+
 ## Testing
 
 Run the site on your computer:
