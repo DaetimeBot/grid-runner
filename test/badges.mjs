@@ -17,9 +17,9 @@ const today = Math.floor((Date.now() - 9 * 3600000) / 86400000);
 console.log('== the game and the hub use the same challenge day');
 const html = readFileSync(new URL('../game/grid-runner.html', import.meta.url), 'utf8');
 const hub = readFileSync(new URL('../src/hub.js', import.meta.url), 'utf8');
-ok(/function chDayN\(t\)\{return Math\.floor\(\(\(t\|\|Date\.now\(\)\)-9\*36e5\)\/864e5\)\}/.test(html), 'the game counts days from 09:00 UTC');
+ok(/function chDayN\(t\)\s*\{\s*return Math\.floor\(\(\(t \|\| Date\.now\(\)\) - 9 \* 36e5\) \/ 864e5\);\s*\}/.test(html), 'the game counts days from 09:00 UTC');
 ok(/chDay = \(t\) => Math\.floor\(\(t - 9 \* 3600000\) \/ 86400000\)/.test(hub), 'and so does the hub');
-ok(/tw:myTw\(\),dd:stkLoad\(\)\.d/.test(html), 'the game sends tw and dd with every check-in');
+ok(/tw: myTw\(\),\s*dd: stkLoad\(\)\.d/.test(html), 'the game sends tw and dd with every check-in');
 
 console.log('== tournament wins');
 const A = rnd(32), B = rnd(32), C = rnd(32);

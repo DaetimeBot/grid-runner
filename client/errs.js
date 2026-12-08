@@ -9,7 +9,7 @@
   function ver() {
     try { if (typeof VER === 'string') return VER; } catch (e) {}
     /* the pattern is put together from pieces, so the build (which reads the version from the page) does not find it here first */
-    try { var m = document.documentElement.innerHTML.match(new RegExp('const ' + 'VER=\'([0-9.]+)\'')); return m ? m[1] : ''; } catch (e) { return ''; }
+    try { var m = document.documentElement.innerHTML.match(new RegExp('const ' + 'VER\\s*=\\s*\'([0-9.]+)\'')); return m ? m[1] : ''; } catch (e) { return ''; }
   }
   function browser() {
     var u = navigator.userAgent || '', b = /Edg\//.test(u) ? 'Edge' : /OPR\//.test(u) ? 'Opera' : /SamsungBrowser/.test(u) ? 'Samsung' : /Firefox\//.test(u) ? 'Firefox'

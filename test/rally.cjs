@@ -15,9 +15,9 @@ const ok = (c, m, x) => { if (!c) { fails++; console.log('  FAIL', m, x !== unde
 /* the game's and the server's prime-time code, read out of the files so the two cannot drift apart */
 const html = fs.readFileSync(path.join(__dirname, '../game/grid-runner.html'), 'utf8');
 const rally = fs.readFileSync(path.join(__dirname, '../src/rally.js'), 'utf8');
-const gH = +(html.match(/const PRIME_H=(\d+),PRIME_MIN=(\d+);/) || [])[1], gM = +(html.match(/const PRIME_H=(\d+),PRIME_MIN=(\d+);/) || [])[2];
+const PRM = /const PRIME_H\s*=\s*(\d+),\s*PRIME_MIN\s*=\s*(\d+);/, gH = +(html.match(PRM) || [])[1], gM = +(html.match(PRM) || [])[2];
 const sH = +(rally.match(/PRIME_H = (\d+), PRIME_MIN = (\d+)/) || [])[1], sM = +(rally.match(/PRIME_H = (\d+), PRIME_MIN = (\d+)/) || [])[2];
-const gWin = new Function('PRIME_H', 'PRIME_MIN', (html.match(/(function primeWin\(t\)\{[^\n]*?\})\nconst primeOn/) || [])[1] + '\nreturn primeWin;')(gH, gM);
+const gWin = new Function('PRIME_H', 'PRIME_MIN', (html.match(/(function primeWin\(t\)\s*\{[\s\S]*?\n\})\s*const primeOn/) || [])[1] + '\nreturn primeWin;')(gH, gM);
 const DAY = 864e5, next = (t) => gWin(t).s;
 /* the shift that puts the server 13 minutes before the next window (printed for the dev-server line) */
 const shiftFor = (t) => next(t + 14 * 60000) - 13 * 60000 - t;

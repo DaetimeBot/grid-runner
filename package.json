@@ -9,9 +9,11 @@
     "dev": "node scripts/build.mjs && wrangler dev",
     "deploy": "node scripts/build.mjs && wrangler deploy",
     "test": "node test/relay.mjs",
-    "check": "node scripts/check.mjs"
+    "check": "node scripts/check.mjs",
+    "format": "prettier --write \"game/src/**/*.{js,css}\""
   },
   "devDependencies": {
+    "prettier": "3.10.2",
     "wrangler": "^4.171.0"
   }
 }

@@ -44,17 +44,17 @@ const gap = () => sleep(420);
 console.log('== the game and the hub agree on the bit numbers and the ladder');
 const html = readFileSync(new URL('../game/grid-runner.html', import.meta.url), 'utf8');
 const hubSrc = readFileSync(new URL('../src/hub.js', import.meta.url), 'utf8');
-const exr = [...(html.match(/const EXR=\[(.*?)\];/s) || [, ''])[1].matchAll(/\['(\w+)','([^']+)'/g)].map((m) => [m[1], m[2]]);
+const exr = [...(html.match(/const EXR\s*=\s*\[(.*?)\];/s) || [, ''])[1].matchAll(/\['(\w+)',\s*'([^']+)'/g)].map((m) => [m[1], m[2]]);
 ok(exr.length >= 11 && exr.length <= 16, 'found the exclusive list in the game', exr.length);
 const slayerBit = 1 << exr.findIndex((e) => e[0] === 'slayer');
 const hubSlayer = +(hubSrc.match(/EX_SLAYER = 1 << (\d+)/) || [])[1];
 ok(slayerBit === 1 << hubSlayer, 'the hub knows which bit is Claude Slayer', [slayerBit, hubSlayer]);
-const cld = [...(html.match(/CLD=\[(\[.*?\])\],CLN=/s) || [, ''])[1].matchAll(/\[(\d+),'(\w+)'\]/g)].map((m) => [+m[1], m[2]]);
+const cld = [...(html.match(/CLD\s*=\s*\[(\s*\[.*?\])\s*\],\s*CLN\s*=/s) || [, ''])[1].matchAll(/\[(\d+),\s*'(\w+)'\]/g)].map((m) => [+m[1], m[2]]);
 const steps = [...(hubSrc.match(/CL_STEPS = \[(.*?)\];/s) || [, ''])[1].matchAll(/\[(\d+), '([^']+)'\]/g)].map((m) => [+m[1], m[2]]);
 ok(cld.length === 5 && cld.length === steps.length, 'five ladder steps on both sides', [cld.length, steps.length]);
 ok(cld.every(([n, k], i) => steps[i][0] === n && (exr.find((e) => e[0] === k) || [])[1] === steps[i][1]), 'same win counts and the same reward names', [cld, steps]);
-ok(/hb',nm:gDisp\|\|myName\|\|'Rider',xp:PROG\.xp,c:myCol,room:curRoom\(\),hide:PROG\.hide,ex:EXS,cw:CWN/.test(html), 'the game sends ex and cw with every check-in');
-ok(/exMerge\(\+j\.me\.ex\|0,\+j\.me\.cw\|0\)/.test(html), 'the game merges what the hub sends back');
+ok(/a: 'hb',\s*nm: gDisp \|\| myName \|\| 'Rider',\s*xp: PROG\.xp,\s*c: myCol,\s*room: curRoom\(\),\s*hide: PROG\.hide,\s*ex: EXS,\s*cw: CWN/.test(html), 'the game sends ex and cw with every check-in');
+ok(/exMerge\(\+j\.me\.ex \| 0,\s*\+j\.me\.cw \| 0\)/.test(html), 'the game merges what the hub sends back');
 
 /* ---- the hub keeps progress ---- */
 console.log('== a new device gets back what the account has');

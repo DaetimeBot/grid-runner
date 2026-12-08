@@ -1,237 +1,558 @@
 /* ===== ping: round trip to the game server, shown for every rider in the match ===== */
-function pingMs(){const r=room;return LIVE&&r&&r.rtt>0?Math.round(r.rtt):0}
-function pgc(ms){return!ms?0:ms<=60?1:ms<=110?2:ms<=180?3:4}
-function pingEl(ms,own){const e=mkEl('span','png pg'+pgc(ms),ms?ms+' ms':'-- ms');e.title='Round trip to the game server';if(own)e.classList.add('pngv');return e}
-function pingUI(){const ms=pingMs();document.querySelectorAll('.pngv').forEach(e=>{const t=ms?ms+' ms':'-- ms';if(e.textContent!==t)e.textContent=t;e.className='png pngv pg'+pgc(ms)})}
-function applyPing(){document.body.classList.toggle('nopng',!SET.png)}
+function pingMs() {
+  const r = room;
+  return LIVE && r && r.rtt > 0 ? Math.round(r.rtt) : 0;
+}
+function pgc(ms) {
+  return !ms ? 0 : ms <= 60 ? 1 : ms <= 110 ? 2 : ms <= 180 ? 3 : 4;
+}
+function pingEl(ms, own) {
+  const e = mkEl('span', 'png pg' + pgc(ms), ms ? ms + ' ms' : '-- ms');
+  e.title = 'Round trip to the game server';
+  if (own) e.classList.add('pngv');
+  return e;
+}
+function pingUI() {
+  const ms = pingMs();
+  document.querySelectorAll('.pngv').forEach(e => {
+    const t = ms ? ms + ' ms' : '-- ms';
+    if (e.textContent !== t) e.textContent = t;
+    e.className = 'png pngv pg' + pgc(ms);
+  });
+}
+function applyPing() {
+  document.body.classList.toggle('nopng', !SET.png);
+}
 /* ===== version box ===== */
-function verText(){const b=window.GR_BUILD?String(window.GR_BUILD).slice(0,7):'';return'v'+VER+(b?' · '+b:(LIVE?'':' · Claude'))}
-const CHANGES=[
- ['2.38.3','Signing in on a new device',[
-  'Fixed: signing in on a second device could mark the Founder rewards (Holo trail) as NEW again. Your progress now arrives first.']],
- ['2.38.2','Lonely tournaments are called off',[
-  'A scheduled tournament that nobody else signs up for is called off at its start time: it does not start and nothing more is posted. The host is told.']],
- ['2.38.1','Big groups on one network',[
-  'Up to 20 riders on the same Wi-Fi (a home, school or LAN party) can now join the same private match or tournament. It was 6.']],
- ['2.38.0','Tournaments with no rider limit',[
-  'Tournaments no longer stop at 8 riders: everyone who joins the lobby can play. Up to 8 riders the bracket works as before. With 9 or more, match 1 halves the field, match 2 leaves 6, and those 6 ride the final.',
-  'Scheduled tournaments start with No limit on sign-ups (you can still pick 8, 16 or 32).']],
- ['2.37.0','Nightly prime time',[
-  'Every day at 5 PM Alaska time (6 PM Pacific, 9 PM Eastern) it is prime time: Double XP for everyone for an hour. The main menu shows when it starts in your own time, and Discord gets a heads-up 15 minutes before.',
-  'Riding alone in the arena? Open the menu and press Call riders on Discord to let everyone know you are on and want company (once an hour).']],
- ['2.36.0','Crash reports',[
-  'Behind the scenes: if the game hits an error on your device, it now quietly tells us (just the error and your device type, never your name), so we can fix problems on phones and browsers we have not tested.']],
- ['2.35.0','Profile badges',[
-  'Your profile card and your friends in the Friends list now show badges: tournament wins, Season Champion or Podium, your daily challenge streak, and Claude Slayer.',
-  'Finish at least one daily challenge every day to keep your streak going. It glows hotter at 7, 30 and 100 days.']],
- ['2.34.0','Tournament badge on your profile',[
-  'Win a tournament and a trophy badge appears on your profile card in the main menu: 1 tournament win, then 2, and so on.',
-  'Gifted prizes do not count as wins.']],
- ['2.33.1','Tournament badge shows wins only',[
-  'The trophy badge under a name on the Global leaderboard now shows just how many tournaments the rider has won.',
-  'Gifted prizes, like the 1G Cart, no longer count as a tournament win.']],
- ['2.33.0','Rewards earned',[
-  'Rewards earned: when you go back to the main menu after riding, a box shows what the ride paid: XP, derezzes, level ups, the challenges you finished and anything new you unlocked.',
-  'Challenge coins are paid right away: when you get back to the menu, every challenge you have finished today or this week and not claimed yet is claimed for you, and the box shows each one as it is sent to your Discord balance. No more trips to Progress, Challenges.',
-  'Challenge XP you had not been paid yet is paid at the same moment.']],
- ['2.32.1','Bot derezzes count as bots',[
-  'Fix: derezzing a bot in a Public Arena where another rider is the host counted as derezzing a real rider. It now gives bot XP (25, not 60) and no longer counts toward the challenges for real riders.']],
- ['2.32.0','Challenges give XP to everyone',[
-  'Every daily and weekly challenge now gives XP the moment you finish it: 150 for a daily, 600 for a weekly (doubled during Double XP). No Discord link needed; linked riders still claim their casino coins too.',
-  'A challenge you already finished today or this week pays its XP the next time you open the game.',
-  'Your profile card shows what your next level unlocks, like Next at level 5: Toxic Lime color, the Sprite title.']],
- ['2.31.0','Monthly seasons',[
-  'Seasons: the Global leaderboard has a new Season tab. It ranks everyone by derezzes this month, so a new rider can win too. It resets on the 1st of every month (Alaska time).',
-  'When a month ends, 1st place earns Season Champion and the Season Gold color, and the top 3 earn Season Podium and the Podium Bronze color. Past winners stay listed on the Season tab.',
-  'Your score this month starts from your next derez after you open this version.']],
- ['2.30.0','Rivals: your record against every rider',[
-  'Rivals: the game now keeps your head-to-head record against every real rider you meet, like 5-3 (how often you derezzed them, then how often they derezzed you). It shows next to each rider in the Tab leaderboard and next to each friend in Friends.',
-  'Friends has a new Rivals list: the riders you have met most, with your record and an Add friend button.',
-  'Nemesis: when a rider derezzes you 3 times tonight and is 2 or more ahead, they become your nemesis. Derez them back for a Revenge call and +40 XP.',
-  'Bots and Claude duels do not count. Your record is saved for each rider name on this device.']],
- ['2.29.0','Win a Public Arena round, win casino coins',[
-  'Every Public Arena round you win (first to 30 derezzes) now pays 500 casino coins into your balance in Daetimeboy\'s Club. Collect it on the win screen before the next round starts; if you do not, it is collected for you when the round starts. Your rider needs to be linked to Discord (Progress, Link Discord).',
-  'Only the rider the server saw reach 30 first gets the prize, once per round, so it cannot be claimed twice or by somebody else.',
-  'The casino channel in Discord now has a pinned message on how to earn coins on Grid Runner.']],
- ['2.28.0','Your Claude progress follows you, and Discord keeps up',[
-  'Exclusive rewards and your wins against Claude now follow your account. Sign in on a new phone or browser and your Sparring Partner, Debugger, Red Teamer and the rest are already there, with your win count. Nothing is ever taken away: a device only adds to what you have.',
-  'Discord: when a rider passes 5, 10, 25, 50 or 100 wins against Claude, the feed says so. If you beat Claude on Hard before you linked Discord, or on another device, you now get the Claude Slayer role as soon as you link.',
-  'Scheduled tournaments in Discord: the post has a sign-up link that opens the schedule with that tournament highlighted, there is a reminder 10 minutes before (on time now, even when nobody has the menu open), a post when it starts, and a post with a join link when the host opens the lobby.']],
- ['2.27.0','Claude, rebuilt: it reads space, has moods, and pays out',[
-  'Claude now maps the arena. It works out how much floor it can reach before you can, and rides to take that floor from you: cutting across in front of you, shutting you into corners, staying out of dead ends. Hard does this all the time and boosts to win the race to a crossing; Normal does it most of the time; Easy rides as before.',
-  'Claude has moods. Each round it picks Hunter (chasing your predicted line), Architect (building boxes) or Balanced, hunting more when it is behind and building when it is ahead, and says so. The scoreboard shows the current mood.',
-  'In a duel Claude looks like Claude: an orange rider with the Neural glow, the new Synapse trail and the new Segfault burst.',
-  'New exclusive rewards for beating Claude on Normal or Hard: 5 wins, Sparring Partner (Clay and Kraft colors); 10, Debugger (Synapse trail); 25, Red Teamer (Segfault derez burst); 50, Grandmaster (Token Stream glow); 100, Singularity (Singularity derez burst and the Parchment color). Your first win at any difficulty still gives Claude Orange. Your count is on the Progress panel.',
-  'Fixed: other riders saw the Scanline, Circuit and Holo trails as the God trail. They now see what you picked.']],
- ['2.26.0','Scheduled tournaments',[
-  'Schedule a tournament for later: in 10, 15 or 30 minutes, in an hour, or on any date and time up to 14 days ahead. Open Tournament on the main menu to schedule one, give it a name and pick how many riders.',
-  'Sign up for as many upcoming tournaments as you like. The ones you signed up for show on the main menu with a countdown, and when one starts the game pulls you into its lobby (or tells you, if you are riding).',
-  'When the start time comes the host gets the lobby. If the host does not show up within 3 minutes, anyone who signed up can host it.',
-  'New scheduled tournaments are announced in Discord with the start time in everyone\'s own time zone, and again 10 minutes before they start.',
-  'Global leaderboard: the Winners tab is gone. Tourney wins now shows the ranking and, under it, every recent tournament win with its prize. Wins counts Public Arena rounds.']],
- ['2.25.0','A new rider color palette',[
-  'Every rider color has been remade into a new neon palette with real names: Electric Blue, Synthwave, Toxic Lime, Plasma Violet, Solar Flare, Blood Moon, Royal Amethyst, Molten Gold, Sakura and more.',
-  'Each color is now easy to tell apart on the grid and on the minimap, and the high-level colors look the part.',
-  'Nothing to redo: your saved color becomes the new color in the same slot, and colors unlock at the same levels as before.']],
- ['2.24.3','New reward alerts',[
-  'When a level-up or an exclusive unlocks something new, the main menu now shows a NEW REWARDS UNLOCKED alert with what you got, and the Progress button gets a count and a gold dot.',
-  'In Progress, new trails, glows, bursts and colors are marked NEW until you close it.']],
- ['2.24.2','See your Discord link on the main menu',[
-  'Your rider card on the main menu now shows whether this rider is linked to Discord, and the Discord name it is linked to. Tap it to link or see the details.',
-  'No more refreshing: after you run /gridlink, the game notices within a few seconds, shows "Discord linked" and unlocks the Blurple color and your challenge payouts.']],
- ['2.24.1','Discord linking fixed',[
-  'Linking a rider to Discord now uses /gridlink (and /gridunlink), because Birthday Bot also has a /link command and Discord picked that one first. In Progress, press Link Discord, then in Discord type /gridlink, pick the Grid Runner command and paste your code.']],
- ['2.24.0','Live arena on the menu, arena Wins board, and a Claude that learns',[
-  'The main menu shows the Public Arena live: how many are riding, who, and their round scores. When a round ends it counts down to the next one, and Queue for the next round drops you in right as it starts.',
-  'Every Public Arena round you win now counts on the Global leaderboard: the Wins tab ranks human riders by rounds won (bots do not count). Tournament wins moved to their own Tourney wins tab.',
-  'Claude rides differently now. It learns how humans ride from everyone\'s games, then studies you during the duel (which way you turn, how close to a wall you wait) to predict your next move and cut you off. It tells you what it noticed between rounds. Easy, Normal and Hard set how much it trusts what it learned and how fast it reacts. Hard is a real challenge.',
-  'Beat Claude on Hard for a reward nobody can level into: the Neural glow (orange synapses firing around your rider) and, if you are linked, the Claude Slayer role in Discord.']],
- ['2.23.0','Daily and weekly challenges that pay casino coins',[
-  'Challenges: 3 new daily challenges every day and 3 weekly ones every Monday (Alaska time), like derezzing riders, winning rounds, grabbing item boxes or getting a streak. Open them from Progress, Challenges.',
-  'Each finished challenge pays casino coins in Daetimeboy\'s Club on Discord: 200 to 300 for a daily, 1,500 to 2,500 for a weekly. Press Claim and the coins land in your casino balance for /blackjack, /roulette and the shop.',
-  'Link your Discord to get paid: the main menu now shows what linking gives you (your level role, the Blurple color and the coins). Once you are linked it shows how many challenges are ready to claim.']],
- ['2.22.0','Tournament Wins leaderboard',[
-  'The Global leaderboard has a new Wins tab: riders ranked by how many tournaments they have won, with the last prize each one took. Winners (the list of every past win) is still there.']],
- ['2.21.0','Glow, new rewards and Discord level roles',[
-  'Glow: walls, riders and effects now give off a soft halo of light, the full light-cycle look. Settings, Graphics, Glow: Off, Soft or Strong (Strong on computers, Off on phones to start; turn it on if your phone keeps up).',
-  'Exclusive rewards you cannot level into: Founder (play before the end of December 21) gets the Holo trail, Champion (win a tournament) the Crown glow and Champion color, Linked (link Discord) the Blurple color, Unstoppable (a 15-derez streak) the Inferno derez burst, and Duelist (beat Claude in a duel) the Claude Orange color.',
-  'More to unlock as you level: Scanline trail at 45, Circuit trail at 85, Vortex glow at 88, Prism burst at 56, Black Hole burst at 92, and eight new colors (Cyan 7, Peach 22, Neon 30, Indigo 36, Sunset 44, Aqua 55, Magenta 72, Blossom 90).',
-  'Leveling up now fires a pillar of light and rings around your rider. Progress shows your next three rewards and your exclusives.',
-  'Discord level role: in Progress, press Link Discord and type the command it shows in Daetimeboy\'s Club. You get Grid Rider, then Copper at 10, Silver 25, Gold 40, Platinum 60, Diamond 80 and God at 100, and it moves up by itself as you level.']],
- ['2.20.0','A slimmer Friends list, tidier leaderboard, tournament posts on your terms',[
-  'The Friends list is redone and much smaller: one tight line per friend with their colour, name, level and whether they are online or in a match. Tap a friend to message them. A Join button shows up only when they are in a game.',
-  'Friend requests sit at the top with a tick and a cross. Remove friend is behind the three dots on each row. Add friend and your friend code live in a small bar at the bottom, next to a switch for showing yourself as online.',
-  'Messages open with a back arrow at the top instead of a Back button at the bottom, and the corner x closes everything.',
-  'The Global leaderboard lines up in clean columns: the rank, the rider, the kills or game time and the friend button each keep their own place on every row.',
-  'Hosting a tournament no longer posts to Discord by itself. Set the prize, then press Announce in Discord (it posts the prize and the join code), or Start tournament, which posts that it is underway if you have not announced it.']],
- ['2.19.1','Easier to close panels',[
-  'Leaderboard, Global leaderboard, Settings, Friends and Progress now close when you click or tap outside them. The click only closes the panel, it does not press whatever was under it.',
-  'Each panel has an x in its top corner that stays in view while you scroll (Settings has Done at the top on every device), and Esc closes the leaderboards too. The Close button at the bottom is still there.']],
- ['2.19.0','Voice chat on for everyone, tournament news in Discord',[
-  'Voice chat is on by default. You hear riders near you as soon as you ride, louder the closer they are. The browser asks for your microphone the first time. If you block it or have none, you still hear everybody.',
-  'Your mic starts open. The Mic button shows "Mic open" or "Mic muted" and mutes or opens it with one tap or click (V on a keyboard). On phones it is a round button at the top of the screen that is always there, no need to open the Menu.',
-  'Anybody who had turned voice off keeps it off. You can still switch it off in Settings.',
-  'Discord: when someone opens a tournament the server posts it with the prize and the code to join, and when it ends it announces the champion and how many riders they won out of.']],
- ['2.18.0','New main menu',[
-  'The main menu is new. Your name, level and progress are in a panel on the left with Leaderboard, Progress, Friends and Settings under it. On the right you pick how to ride: Start riding (the public arena), a 1v1 duel vs Claude with Easy, Normal and Hard buttons right on it, or a Tournament.',
-  'On phones the menu is a stack of cards with a bar of tabs at the bottom, so every button is easy to reach with your thumb.',
-  'Missions are gone: the Missions button, the Progress tab, the line over the game and the bonus XP. Nobody was using them.',
-  'Derezzes give a little more XP: 60 for a rider (was 50) and 25 for a bot (was 20).',
-  'The Tournament button now says Open lobby, and shows the queue size once you are in a queue.'
- ]],
- ['2.17.0','Mobile pass',[
-  'On phones the six buttons over the game are now one Menu button at top left. Tap it for Leaderboard, Global leaderboard, Settings, Tournament, Chat and Quick chat as big, easy buttons. They no longer cover the view.',
-  'The killstreak unlock list on the right is now one small line showing your next perk, so it stops blocking your view.',
-  'Phones with a notch or rounded corners (landscape): the minimap, boost buttons, kill feed and top buttons now stay clear of the notch.',
-  'Settings has a Done button that stays at the top while you scroll, and its On/Off buttons are bigger.',
-  'The BOOST buttons and speed readout no longer show through the main menu.',
-  'Your phone gives a short buzz when you derez a rider (Settings, Vibration).',
-  'Settings has a Fullscreen switch on phones and tablets that support it, for more room on screen.',
-  'Fixed: if you let go of BOOST while the game was in the background (a call, a notification, switching apps), the boost could get stuck on. It now resets.',
-  'Pulling down on the menu no longer refreshes the page on Android.'
- ]],
- ['2.16.0','Tournament winners',[
-  'The leaderboard has a new Winners tab: the winners of past tournaments and what they won, newest first.',
-  'A rider who has won a tournament gets a small trophy badge under their name on the Kills and Game time boards, with their number of wins and their latest prize.',
-  'Est x 99 and XIM each get a 1G Cart for the tournaments they won before. It appears in Winnings (Progress menu) the next time they open the game, and can be cashed in for credits to put in the next tournament.'
- ]],
- ['2.15.0','Accounts: username and password',[
-  'Every rider name is now an account with a password. Nobody else can use your name or take your progress. New riders pick a name and a password; if you already ride, you will see an URGENT screen asking you to add a password before you can ride.',
-  'Names that look the same count as the same name: "Est x 99" and "EST X99" are one name, and so are look-alike letters such as i, l and 1.',
-  'Log in on any device with your name and password. Your leaderboard row, level and friends come with you.',
-  'Forgot your password? Use your recovery code (Progress, then Back up this name). You can change your password and log out under Progress, Account.',
-  'Only one rider can have a name on the leaderboard now. If someone else already uses yours, you are asked to pick another and keep your level.'
- ]],
- ['2.14.1','Double XP week',[
-  'Double XP week: all XP is doubled for early beta testers until the end of December 21. A big banner on the main menu counts down the time left.',
-  'Winning a tournament now pays 3x a round win with 2 riders, 4x with 3 or 4, and 5x with 5 or more.',
-  'Every rider who survives a cut and moves on to the next match gets a bonus: 2x a round win in a small tournament, 3x with 5 or more riders.']],
- ['2.14.0','Credits and the prize pool',[
-  'Credits: play money with no cash value. You can only earn them two ways: win a tournament (the winner takes the whole prize pool) or cash in a prize from your Winnings list. Your balance is at the top of the Winnings tab.',
-  'Prize pool: before the host presses Start, every rider in the tournament lobby, and the host, can put credits into the pool. The winner takes it all. You can take your credits back until the host starts the tournament.',
-  'The host can say what the prize is worth in credits, so the winner can cash it in for credits and use them in the next tournament.']],
- ['2.13.0','Tournament winnings',[
-  'Winnings: the prize a tournament host types now goes on the winner\'s Winnings list (Progress menu, Winnings tab). The host gets the same prize on their list as something they owe, so nobody forgets.',
-  'Each entry has a tick for collected or paid, and a Remove button. The list is kept on your device.',
-  'The champion screen says when a prize was added to your Winnings.']],
- ['2.12.0','Four new items and a deadly Pulse',[
-  'Pulse now derezzes every rider within 30 units of you, on top of slowing everyone within 75. A Shield soaks it up, Phase protects you from the derez, and you get the kill.',
-  'Laser: a beam straight ahead that derezzes the first rider it touches within 130 units. A Shield blocks it.',
-  'Trail Wipe erases your own light wall, so you can get out of a box-in. Slow Zone drops a patch that slows every other rider who crosses it for 8 seconds, and it does not slow you.',
-  'Decoy sends a fake copy of your bike riding off to the side for 5 seconds, with a harmless glowing trail, to throw off riders who are chasing you. All four come from the same item boxes. Lasers and Zones work on bots only in games you host.',
-  'The speedometer now reads in miles per hour (mph) instead of km/h.']],
- ['2.11.1','Fairer cut-offs',[
-  'Other riders\' bikes and walls reach your screen sooner. They now catch up with the network twice as fast (a glide of about 0.03 s, it was 0.07 s), so a rider you cut in front of is drawn closer to where he really is and his wall appears for him about 55 ms earlier. Fewer cut-offs look like a hit and then let the rider live.']],
- ['2.11.0','Less lag, more accurate turns',[
-  'Other riders see your turns sooner. A turn or a crash is now sent the moment it happens, and the relay no longer holds updates back for up to 126 ms (it was 66 ms in your browser plus 60 ms on the relay). Position updates also go out 30 times a second in arenas with up to 6 riders.',
-  'Your turns are placed where the bike really was when you pressed the key, not at the start of the frame, so tight gaps and corner trails are more accurate and no longer depend on your frame rate.',
-  'Low latency display: Chrome and Edge can skip the browser screen sync for the game canvas, which saves about a frame of delay. It is off by default; you can turn it on in Settings (the page needs a reload to apply it).',
-  'The public arenas now run in Western North America, close to most of our riders, instead of wherever the first rider happened to be. Turn on the FPS counter in Settings to see your ping, how much it varies, and how many updates you send per second.']],
- ['2.10.0','Tournament queue and brackets',[
-  'Queue for a tournament and keep playing the main arena while you wait. Open Tournament (on the menu or in a ride), join with a code, and a Tournament queue button shows who is waiting.',
-  'When the host presses Start, queued riders get a 10 second countdown and are then pulled out of the main arena and into the tournament together. Riders the host benched stay where they are.',
-  'Tournaments now work with 2 to 8 riders, and the bracket fits the number: 2 riders play one match, 3 play two, 4 play three, and 5 play three with the bottom two cut after match 2 so the final is head to head. 6 to 8 riders play the usual three, with last place out after matches 1 and 2.',
-  'Riders who are out, and everyone after the champion screen, get a Back to the main arena button.',
-  'Fixed a rare glitch on the very first frame of a ride that could leave the item slot blank for a moment.']],
- ['2.9.0','Tournaments',[
-  'Host a tournament from the menu. Riders join your lobby with a code or link, and you press Start when everyone is in. You need at least 4 riders to start.',
-  'Three matches. Match 1 is the full arena, first to 30 derezzes, and the rider in last place is out. Match 2 is a smaller arena, first to 15, and last place is out again. Match 3 is the smallest arena and winner takes all, first to 10 derezzes unless the host picks another target.',
-  'You press Start for each next match, so take as long as you need between them. Riders who are out keep watching. The host can type a prize, and the winner gets a champion screen with it. Item boxes and bots are off in tournaments.',
-  'The Shield item now runs out after 8 seconds (a countdown shows and the bubble blinks at the end), so you cannot sit behind it. The shield from a 12 kill streak still stays until it blocks a hit. On PC the minimap can now be bigger: Settings has four sizes, four ranges and a left or right corner.',
-  'Update notices for everyone online: before an update goes live, a large countdown ("New update in 4:32") shows at the top of the screen, and when it is live a large banner tells you to refresh. Both open from the next update on.']],
- ['2.8.0','Item boxes',[
-  'Rainbow item boxes now sit around the arena, in the same places on every screen. Drive through one and an item rolls. Riders who are behind in kills tend to get the strong ones, so there is always a way back in.',
-  'Five items: Turbo (2.5 seconds of free boost), Shield (blocks one hit), Phase (3 seconds where light walls cannot touch you), Mine (lobbed ahead of you, and it derezzes whoever rides over it) and Pulse (slows every rider close to you for 2 seconds). A taken box is gone for everyone for 10 seconds.',
-  'Use your item with F, or tap the item button on a phone. You can change the key in Settings. Mines and Pulses work on bots only in games you host.']],
- ['2.7.0','Glows and bursts',[
-  'New rewards as you level up: seven glows for your rider (Underglow at level 6, then Flame, Electric, Frost, Stardust, Plasma and Aurora at 76) and four derez bursts (Confetti, Shatter, Glitch and Supernova). Pick them in Progress. Everyone in the match sees your glow and burst. Rider effects in Settings turns them off.']],
- ['2.6.0','Lightning and spectating',[
-  'From a streak of 5, a rider\'s wall crackles with lightning that everyone can see: two bolts at 5, three at 8, five at 12, each tier in its own colour. Bots get it too. Rider effects in Settings turns it off.',
-  'After you derez, press E or tap Watch a rider to follow someone else. Friends come first. Left and right (or a tap on either side of the screen) switch rider, and boost or Respawn puts you back in the ride. The key can be changed in Settings.']],
- ['2.5.0','Streak calls',[
-  'Everyone in the arena now sees a message when a rider reaches a kill streak of 3, 5, 7, 8, 9, 10 and every kill after that. You see your own too.',
-  'Bots only show up from a streak of 5, so a busy arena does not fill with bot messages.']],
- ['2.4.0','Fairer crossings',[
-  'Fixed riders going through each other\'s tails. When you cut someone off and they turn the same way, their wall can reach your screen a moment after you rode through the spot. The game now looks back over the last moments of your ride when a wall appears: if you were already inside it, you derez. The rider who got through first is never hit by this.',
-  'It works from both riders\' connection speed, so it only applies in live games. Bots, duels and solo rides are not affected.']],
- ['2.3.0','Friends and messages',[
-  'Add friends straight from the Global leaderboard: every other rider on it has an Add friend button.',
-  'Direct messages: open Friends and press Message next to any friend, online or offline. Messages wait for them, and a big box tells them about unread messages as soon as they log in.',
-  'The Friends list always shows all your friends, online or offline, and keeps your last saved list on this device if the connection drops.']],
- ['2.2.1','Menu cleanup',[
-  'Private match is no longer on the main menu. Invites from friends and shared match links still work.']],
- ['2.2.0','Streak effects for everyone',[
-  'Other riders can now see your killstreak: a pulsing ring in your streak color, embers from a streak of 5, a pulse each time your streak grows, and your shield bubble while it is ready. You see the same on them. Rider effects in Settings turns it all off.',
-  'Phone fix: the 3D view now always fills the whole screen. It used to stop about a third short on some iPhones, leaving a black band at the bottom.']],
- ['2.1.0','Missions, rematch, quick chat and streak effects',[
-  'Hourly missions: three goals every hour, the same for every rider, each paying bonus XP, plus a bonus for finishing all three. Open them from the main menu and follow the current one in the corner of your screen.',
-  'Colors are earned. The color row is gone from the menus: pick your color in Progress. Three starter colors are free and the rest unlock as you level up.',
-  'Duel rematch: when a duel ends, press Rematch (or R) to start the next match right away. The series score carries over.',
-  'Quick chat: press Q (or the Quick chat button), then 1 to 8 to send a phrase. Chat messages also pop up over the rider who sent them.',
-  'Killstreak effects: the screen edge glows in your streak color and pulses on every derez, embers fly off you from a streak of 5, every derez sends out a shockwave, and a ready shield shows as a bubble. Switch them off with Rider effects in Settings.']],
- ['2.0.0','Levels, rewards, friends and ping',[
-  'Levels 1 to 100. Earn XP for every derez, for staying alive, and for winning rounds and duels.',
-  'Rewards along the way: new rider colors, trail styles (Gradient, Pulse, Rainbow, God), name tag tiers and titles.',
-  'Tier effects: the higher your level, the cooler your rider looks. A glow ring from level 10, then pulse rings, orbiting sparks, a spinning halo and bigger derez explosions. Level 100 is God Tier: a golden halo, a light beam everyone can see, a crown on your name tag and a divine burst. Switch effects off in Settings.',
-  'Your level shows on your name tag and in the leaderboard for the other riders.',
-  'Each rider name is its own account: level, unlocks, friends and leaderboard record are saved per name. Back a name up with its recovery code in Progress.',
-  'Friends list: share your friend code, accept requests, see who is online and jump into their arena or match.',
-  'Ping: your round trip to the server is shown on screen, and every rider in the match has their ping in the leaderboard.',
-  'The version number is in the corner of the main menu. Tap it to see this list.']],
- ['1.x','Earlier updates',[
-  'Global leaderboard with a record for each rider name, name tags with an arrow on real riders, boost refill on every derez, square turns and longer trails.',
-  'Proximity voice chat, private matches, host controls for AI riders and phone controls.']]];
-function wnShow(on){const L=$('wn');L.style.display=on?'block':'none';if(!on)return;$('ver').classList.remove('nw');L.textContent='';
- L.append(mkEl('h2','','Grid Runner '+verText()));
- if(PROG.seedAmt>0)L.append(mkEl('p','nx','Welcome to levels. Your '+(PROG.seedAmt/SEEDK|0)+' career derezzes on this name earned '+PROG.seedAmt.toLocaleString()+' XP, so you start at level '+PROG.lv+'.'));
- for(const [v,t,items] of CHANGES){L.append(mkEl('h2','sub',(v==='1.x'?'':'Version ')+v+' - '+t));const u=mkEl('ul');items.forEach(x=>u.append(mkEl('li','',x)));L.append(u)}
- const x=mkEl('button','lbtn go','Got it');x.type='button';x.onclick=()=>wnShow(false);L.append(x)}
+function verText() {
+  const b = window.GR_BUILD ? String(window.GR_BUILD).slice(0, 7) : '';
+  return 'v' + VER + (b ? ' · ' + b : LIVE ? '' : ' · Claude');
+}
+const CHANGES = [
+  [
+    '2.38.3',
+    'Signing in on a new device',
+    ['Fixed: signing in on a second device could mark the Founder rewards (Holo trail) as NEW again. Your progress now arrives first.']
+  ],
+  [
+    '2.38.2',
+    'Lonely tournaments are called off',
+    [
+      'A scheduled tournament that nobody else signs up for is called off at its start time: it does not start and nothing more is posted. The host is told.'
+    ]
+  ],
+  [
+    '2.38.1',
+    'Big groups on one network',
+    ['Up to 20 riders on the same Wi-Fi (a home, school or LAN party) can now join the same private match or tournament. It was 6.']
+  ],
+  [
+    '2.38.0',
+    'Tournaments with no rider limit',
+    [
+      'Tournaments no longer stop at 8 riders: everyone who joins the lobby can play. Up to 8 riders the bracket works as before. With 9 or more, match 1 halves the field, match 2 leaves 6, and those 6 ride the final.',
+      'Scheduled tournaments start with No limit on sign-ups (you can still pick 8, 16 or 32).'
+    ]
+  ],
+  [
+    '2.37.0',
+    'Nightly prime time',
+    [
+      'Every day at 5 PM Alaska time (6 PM Pacific, 9 PM Eastern) it is prime time: Double XP for everyone for an hour. The main menu shows when it starts in your own time, and Discord gets a heads-up 15 minutes before.',
+      'Riding alone in the arena? Open the menu and press Call riders on Discord to let everyone know you are on and want company (once an hour).'
+    ]
+  ],
+  [
+    '2.36.0',
+    'Crash reports',
+    [
+      'Behind the scenes: if the game hits an error on your device, it now quietly tells us (just the error and your device type, never your name), so we can fix problems on phones and browsers we have not tested.'
+    ]
+  ],
+  [
+    '2.35.0',
+    'Profile badges',
+    [
+      'Your profile card and your friends in the Friends list now show badges: tournament wins, Season Champion or Podium, your daily challenge streak, and Claude Slayer.',
+      'Finish at least one daily challenge every day to keep your streak going. It glows hotter at 7, 30 and 100 days.'
+    ]
+  ],
+  [
+    '2.34.0',
+    'Tournament badge on your profile',
+    [
+      'Win a tournament and a trophy badge appears on your profile card in the main menu: 1 tournament win, then 2, and so on.',
+      'Gifted prizes do not count as wins.'
+    ]
+  ],
+  [
+    '2.33.1',
+    'Tournament badge shows wins only',
+    [
+      'The trophy badge under a name on the Global leaderboard now shows just how many tournaments the rider has won.',
+      'Gifted prizes, like the 1G Cart, no longer count as a tournament win.'
+    ]
+  ],
+  [
+    '2.33.0',
+    'Rewards earned',
+    [
+      'Rewards earned: when you go back to the main menu after riding, a box shows what the ride paid: XP, derezzes, level ups, the challenges you finished and anything new you unlocked.',
+      'Challenge coins are paid right away: when you get back to the menu, every challenge you have finished today or this week and not claimed yet is claimed for you, and the box shows each one as it is sent to your Discord balance. No more trips to Progress, Challenges.',
+      'Challenge XP you had not been paid yet is paid at the same moment.'
+    ]
+  ],
+  [
+    '2.32.1',
+    'Bot derezzes count as bots',
+    [
+      'Fix: derezzing a bot in a Public Arena where another rider is the host counted as derezzing a real rider. It now gives bot XP (25, not 60) and no longer counts toward the challenges for real riders.'
+    ]
+  ],
+  [
+    '2.32.0',
+    'Challenges give XP to everyone',
+    [
+      'Every daily and weekly challenge now gives XP the moment you finish it: 150 for a daily, 600 for a weekly (doubled during Double XP). No Discord link needed; linked riders still claim their casino coins too.',
+      'A challenge you already finished today or this week pays its XP the next time you open the game.',
+      'Your profile card shows what your next level unlocks, like Next at level 5: Toxic Lime color, the Sprite title.'
+    ]
+  ],
+  [
+    '2.31.0',
+    'Monthly seasons',
+    [
+      'Seasons: the Global leaderboard has a new Season tab. It ranks everyone by derezzes this month, so a new rider can win too. It resets on the 1st of every month (Alaska time).',
+      'When a month ends, 1st place earns Season Champion and the Season Gold color, and the top 3 earn Season Podium and the Podium Bronze color. Past winners stay listed on the Season tab.',
+      'Your score this month starts from your next derez after you open this version.'
+    ]
+  ],
+  [
+    '2.30.0',
+    'Rivals: your record against every rider',
+    [
+      'Rivals: the game now keeps your head-to-head record against every real rider you meet, like 5-3 (how often you derezzed them, then how often they derezzed you). It shows next to each rider in the Tab leaderboard and next to each friend in Friends.',
+      'Friends has a new Rivals list: the riders you have met most, with your record and an Add friend button.',
+      'Nemesis: when a rider derezzes you 3 times tonight and is 2 or more ahead, they become your nemesis. Derez them back for a Revenge call and +40 XP.',
+      'Bots and Claude duels do not count. Your record is saved for each rider name on this device.'
+    ]
+  ],
+  [
+    '2.29.0',
+    'Win a Public Arena round, win casino coins',
+    [
+      "Every Public Arena round you win (first to 30 derezzes) now pays 500 casino coins into your balance in Daetimeboy's Club. Collect it on the win screen before the next round starts; if you do not, it is collected for you when the round starts. Your rider needs to be linked to Discord (Progress, Link Discord).",
+      'Only the rider the server saw reach 30 first gets the prize, once per round, so it cannot be claimed twice or by somebody else.',
+      'The casino channel in Discord now has a pinned message on how to earn coins on Grid Runner.'
+    ]
+  ],
+  [
+    '2.28.0',
+    'Your Claude progress follows you, and Discord keeps up',
+    [
+      'Exclusive rewards and your wins against Claude now follow your account. Sign in on a new phone or browser and your Sparring Partner, Debugger, Red Teamer and the rest are already there, with your win count. Nothing is ever taken away: a device only adds to what you have.',
+      'Discord: when a rider passes 5, 10, 25, 50 or 100 wins against Claude, the feed says so. If you beat Claude on Hard before you linked Discord, or on another device, you now get the Claude Slayer role as soon as you link.',
+      'Scheduled tournaments in Discord: the post has a sign-up link that opens the schedule with that tournament highlighted, there is a reminder 10 minutes before (on time now, even when nobody has the menu open), a post when it starts, and a post with a join link when the host opens the lobby.'
+    ]
+  ],
+  [
+    '2.27.0',
+    'Claude, rebuilt: it reads space, has moods, and pays out',
+    [
+      'Claude now maps the arena. It works out how much floor it can reach before you can, and rides to take that floor from you: cutting across in front of you, shutting you into corners, staying out of dead ends. Hard does this all the time and boosts to win the race to a crossing; Normal does it most of the time; Easy rides as before.',
+      'Claude has moods. Each round it picks Hunter (chasing your predicted line), Architect (building boxes) or Balanced, hunting more when it is behind and building when it is ahead, and says so. The scoreboard shows the current mood.',
+      'In a duel Claude looks like Claude: an orange rider with the Neural glow, the new Synapse trail and the new Segfault burst.',
+      'New exclusive rewards for beating Claude on Normal or Hard: 5 wins, Sparring Partner (Clay and Kraft colors); 10, Debugger (Synapse trail); 25, Red Teamer (Segfault derez burst); 50, Grandmaster (Token Stream glow); 100, Singularity (Singularity derez burst and the Parchment color). Your first win at any difficulty still gives Claude Orange. Your count is on the Progress panel.',
+      'Fixed: other riders saw the Scanline, Circuit and Holo trails as the God trail. They now see what you picked.'
+    ]
+  ],
+  [
+    '2.26.0',
+    'Scheduled tournaments',
+    [
+      'Schedule a tournament for later: in 10, 15 or 30 minutes, in an hour, or on any date and time up to 14 days ahead. Open Tournament on the main menu to schedule one, give it a name and pick how many riders.',
+      'Sign up for as many upcoming tournaments as you like. The ones you signed up for show on the main menu with a countdown, and when one starts the game pulls you into its lobby (or tells you, if you are riding).',
+      'When the start time comes the host gets the lobby. If the host does not show up within 3 minutes, anyone who signed up can host it.',
+      "New scheduled tournaments are announced in Discord with the start time in everyone's own time zone, and again 10 minutes before they start.",
+      'Global leaderboard: the Winners tab is gone. Tourney wins now shows the ranking and, under it, every recent tournament win with its prize. Wins counts Public Arena rounds.'
+    ]
+  ],
+  [
+    '2.25.0',
+    'A new rider color palette',
+    [
+      'Every rider color has been remade into a new neon palette with real names: Electric Blue, Synthwave, Toxic Lime, Plasma Violet, Solar Flare, Blood Moon, Royal Amethyst, Molten Gold, Sakura and more.',
+      'Each color is now easy to tell apart on the grid and on the minimap, and the high-level colors look the part.',
+      'Nothing to redo: your saved color becomes the new color in the same slot, and colors unlock at the same levels as before.'
+    ]
+  ],
+  [
+    '2.24.3',
+    'New reward alerts',
+    [
+      'When a level-up or an exclusive unlocks something new, the main menu now shows a NEW REWARDS UNLOCKED alert with what you got, and the Progress button gets a count and a gold dot.',
+      'In Progress, new trails, glows, bursts and colors are marked NEW until you close it.'
+    ]
+  ],
+  [
+    '2.24.2',
+    'See your Discord link on the main menu',
+    [
+      'Your rider card on the main menu now shows whether this rider is linked to Discord, and the Discord name it is linked to. Tap it to link or see the details.',
+      'No more refreshing: after you run /gridlink, the game notices within a few seconds, shows "Discord linked" and unlocks the Blurple color and your challenge payouts.'
+    ]
+  ],
+  [
+    '2.24.1',
+    'Discord linking fixed',
+    [
+      'Linking a rider to Discord now uses /gridlink (and /gridunlink), because Birthday Bot also has a /link command and Discord picked that one first. In Progress, press Link Discord, then in Discord type /gridlink, pick the Grid Runner command and paste your code.'
+    ]
+  ],
+  [
+    '2.24.0',
+    'Live arena on the menu, arena Wins board, and a Claude that learns',
+    [
+      'The main menu shows the Public Arena live: how many are riding, who, and their round scores. When a round ends it counts down to the next one, and Queue for the next round drops you in right as it starts.',
+      'Every Public Arena round you win now counts on the Global leaderboard: the Wins tab ranks human riders by rounds won (bots do not count). Tournament wins moved to their own Tourney wins tab.',
+      "Claude rides differently now. It learns how humans ride from everyone's games, then studies you during the duel (which way you turn, how close to a wall you wait) to predict your next move and cut you off. It tells you what it noticed between rounds. Easy, Normal and Hard set how much it trusts what it learned and how fast it reacts. Hard is a real challenge.",
+      'Beat Claude on Hard for a reward nobody can level into: the Neural glow (orange synapses firing around your rider) and, if you are linked, the Claude Slayer role in Discord.'
+    ]
+  ],
+  [
+    '2.23.0',
+    'Daily and weekly challenges that pay casino coins',
+    [
+      'Challenges: 3 new daily challenges every day and 3 weekly ones every Monday (Alaska time), like derezzing riders, winning rounds, grabbing item boxes or getting a streak. Open them from Progress, Challenges.',
+      "Each finished challenge pays casino coins in Daetimeboy's Club on Discord: 200 to 300 for a daily, 1,500 to 2,500 for a weekly. Press Claim and the coins land in your casino balance for /blackjack, /roulette and the shop.",
+      'Link your Discord to get paid: the main menu now shows what linking gives you (your level role, the Blurple color and the coins). Once you are linked it shows how many challenges are ready to claim.'
+    ]
+  ],
+  [
+    '2.22.0',
+    'Tournament Wins leaderboard',
+    [
+      'The Global leaderboard has a new Wins tab: riders ranked by how many tournaments they have won, with the last prize each one took. Winners (the list of every past win) is still there.'
+    ]
+  ],
+  [
+    '2.21.0',
+    'Glow, new rewards and Discord level roles',
+    [
+      'Glow: walls, riders and effects now give off a soft halo of light, the full light-cycle look. Settings, Graphics, Glow: Off, Soft or Strong (Strong on computers, Off on phones to start; turn it on if your phone keeps up).',
+      'Exclusive rewards you cannot level into: Founder (play before the end of December 21) gets the Holo trail, Champion (win a tournament) the Crown glow and Champion color, Linked (link Discord) the Blurple color, Unstoppable (a 15-derez streak) the Inferno derez burst, and Duelist (beat Claude in a duel) the Claude Orange color.',
+      'More to unlock as you level: Scanline trail at 45, Circuit trail at 85, Vortex glow at 88, Prism burst at 56, Black Hole burst at 92, and eight new colors (Cyan 7, Peach 22, Neon 30, Indigo 36, Sunset 44, Aqua 55, Magenta 72, Blossom 90).',
+      'Leveling up now fires a pillar of light and rings around your rider. Progress shows your next three rewards and your exclusives.',
+      "Discord level role: in Progress, press Link Discord and type the command it shows in Daetimeboy's Club. You get Grid Rider, then Copper at 10, Silver 25, Gold 40, Platinum 60, Diamond 80 and God at 100, and it moves up by itself as you level."
+    ]
+  ],
+  [
+    '2.20.0',
+    'A slimmer Friends list, tidier leaderboard, tournament posts on your terms',
+    [
+      'The Friends list is redone and much smaller: one tight line per friend with their colour, name, level and whether they are online or in a match. Tap a friend to message them. A Join button shows up only when they are in a game.',
+      'Friend requests sit at the top with a tick and a cross. Remove friend is behind the three dots on each row. Add friend and your friend code live in a small bar at the bottom, next to a switch for showing yourself as online.',
+      'Messages open with a back arrow at the top instead of a Back button at the bottom, and the corner x closes everything.',
+      'The Global leaderboard lines up in clean columns: the rank, the rider, the kills or game time and the friend button each keep their own place on every row.',
+      'Hosting a tournament no longer posts to Discord by itself. Set the prize, then press Announce in Discord (it posts the prize and the join code), or Start tournament, which posts that it is underway if you have not announced it.'
+    ]
+  ],
+  [
+    '2.19.1',
+    'Easier to close panels',
+    [
+      'Leaderboard, Global leaderboard, Settings, Friends and Progress now close when you click or tap outside them. The click only closes the panel, it does not press whatever was under it.',
+      'Each panel has an x in its top corner that stays in view while you scroll (Settings has Done at the top on every device), and Esc closes the leaderboards too. The Close button at the bottom is still there.'
+    ]
+  ],
+  [
+    '2.19.0',
+    'Voice chat on for everyone, tournament news in Discord',
+    [
+      'Voice chat is on by default. You hear riders near you as soon as you ride, louder the closer they are. The browser asks for your microphone the first time. If you block it or have none, you still hear everybody.',
+      'Your mic starts open. The Mic button shows "Mic open" or "Mic muted" and mutes or opens it with one tap or click (V on a keyboard). On phones it is a round button at the top of the screen that is always there, no need to open the Menu.',
+      'Anybody who had turned voice off keeps it off. You can still switch it off in Settings.',
+      'Discord: when someone opens a tournament the server posts it with the prize and the code to join, and when it ends it announces the champion and how many riders they won out of.'
+    ]
+  ],
+  [
+    '2.18.0',
+    'New main menu',
+    [
+      'The main menu is new. Your name, level and progress are in a panel on the left with Leaderboard, Progress, Friends and Settings under it. On the right you pick how to ride: Start riding (the public arena), a 1v1 duel vs Claude with Easy, Normal and Hard buttons right on it, or a Tournament.',
+      'On phones the menu is a stack of cards with a bar of tabs at the bottom, so every button is easy to reach with your thumb.',
+      'Missions are gone: the Missions button, the Progress tab, the line over the game and the bonus XP. Nobody was using them.',
+      'Derezzes give a little more XP: 60 for a rider (was 50) and 25 for a bot (was 20).',
+      'The Tournament button now says Open lobby, and shows the queue size once you are in a queue.'
+    ]
+  ],
+  [
+    '2.17.0',
+    'Mobile pass',
+    [
+      'On phones the six buttons over the game are now one Menu button at top left. Tap it for Leaderboard, Global leaderboard, Settings, Tournament, Chat and Quick chat as big, easy buttons. They no longer cover the view.',
+      'The killstreak unlock list on the right is now one small line showing your next perk, so it stops blocking your view.',
+      'Phones with a notch or rounded corners (landscape): the minimap, boost buttons, kill feed and top buttons now stay clear of the notch.',
+      'Settings has a Done button that stays at the top while you scroll, and its On/Off buttons are bigger.',
+      'The BOOST buttons and speed readout no longer show through the main menu.',
+      'Your phone gives a short buzz when you derez a rider (Settings, Vibration).',
+      'Settings has a Fullscreen switch on phones and tablets that support it, for more room on screen.',
+      'Fixed: if you let go of BOOST while the game was in the background (a call, a notification, switching apps), the boost could get stuck on. It now resets.',
+      'Pulling down on the menu no longer refreshes the page on Android.'
+    ]
+  ],
+  [
+    '2.16.0',
+    'Tournament winners',
+    [
+      'The leaderboard has a new Winners tab: the winners of past tournaments and what they won, newest first.',
+      'A rider who has won a tournament gets a small trophy badge under their name on the Kills and Game time boards, with their number of wins and their latest prize.',
+      'Est x 99 and XIM each get a 1G Cart for the tournaments they won before. It appears in Winnings (Progress menu) the next time they open the game, and can be cashed in for credits to put in the next tournament.'
+    ]
+  ],
+  [
+    '2.15.0',
+    'Accounts: username and password',
+    [
+      'Every rider name is now an account with a password. Nobody else can use your name or take your progress. New riders pick a name and a password; if you already ride, you will see an URGENT screen asking you to add a password before you can ride.',
+      'Names that look the same count as the same name: "Est x 99" and "EST X99" are one name, and so are look-alike letters such as i, l and 1.',
+      'Log in on any device with your name and password. Your leaderboard row, level and friends come with you.',
+      'Forgot your password? Use your recovery code (Progress, then Back up this name). You can change your password and log out under Progress, Account.',
+      'Only one rider can have a name on the leaderboard now. If someone else already uses yours, you are asked to pick another and keep your level.'
+    ]
+  ],
+  [
+    '2.14.1',
+    'Double XP week',
+    [
+      'Double XP week: all XP is doubled for early beta testers until the end of December 21. A big banner on the main menu counts down the time left.',
+      'Winning a tournament now pays 3x a round win with 2 riders, 4x with 3 or 4, and 5x with 5 or more.',
+      'Every rider who survives a cut and moves on to the next match gets a bonus: 2x a round win in a small tournament, 3x with 5 or more riders.'
+    ]
+  ],
+  [
+    '2.14.0',
+    'Credits and the prize pool',
+    [
+      'Credits: play money with no cash value. You can only earn them two ways: win a tournament (the winner takes the whole prize pool) or cash in a prize from your Winnings list. Your balance is at the top of the Winnings tab.',
+      'Prize pool: before the host presses Start, every rider in the tournament lobby, and the host, can put credits into the pool. The winner takes it all. You can take your credits back until the host starts the tournament.',
+      'The host can say what the prize is worth in credits, so the winner can cash it in for credits and use them in the next tournament.'
+    ]
+  ],
+  [
+    '2.13.0',
+    'Tournament winnings',
+    [
+      "Winnings: the prize a tournament host types now goes on the winner's Winnings list (Progress menu, Winnings tab). The host gets the same prize on their list as something they owe, so nobody forgets.",
+      'Each entry has a tick for collected or paid, and a Remove button. The list is kept on your device.',
+      'The champion screen says when a prize was added to your Winnings.'
+    ]
+  ],
+  [
+    '2.12.0',
+    'Four new items and a deadly Pulse',
+    [
+      'Pulse now derezzes every rider within 30 units of you, on top of slowing everyone within 75. A Shield soaks it up, Phase protects you from the derez, and you get the kill.',
+      'Laser: a beam straight ahead that derezzes the first rider it touches within 130 units. A Shield blocks it.',
+      'Trail Wipe erases your own light wall, so you can get out of a box-in. Slow Zone drops a patch that slows every other rider who crosses it for 8 seconds, and it does not slow you.',
+      'Decoy sends a fake copy of your bike riding off to the side for 5 seconds, with a harmless glowing trail, to throw off riders who are chasing you. All four come from the same item boxes. Lasers and Zones work on bots only in games you host.',
+      'The speedometer now reads in miles per hour (mph) instead of km/h.'
+    ]
+  ],
+  [
+    '2.11.1',
+    'Fairer cut-offs',
+    [
+      "Other riders' bikes and walls reach your screen sooner. They now catch up with the network twice as fast (a glide of about 0.03 s, it was 0.07 s), so a rider you cut in front of is drawn closer to where he really is and his wall appears for him about 55 ms earlier. Fewer cut-offs look like a hit and then let the rider live."
+    ]
+  ],
+  [
+    '2.11.0',
+    'Less lag, more accurate turns',
+    [
+      'Other riders see your turns sooner. A turn or a crash is now sent the moment it happens, and the relay no longer holds updates back for up to 126 ms (it was 66 ms in your browser plus 60 ms on the relay). Position updates also go out 30 times a second in arenas with up to 6 riders.',
+      'Your turns are placed where the bike really was when you pressed the key, not at the start of the frame, so tight gaps and corner trails are more accurate and no longer depend on your frame rate.',
+      'Low latency display: Chrome and Edge can skip the browser screen sync for the game canvas, which saves about a frame of delay. It is off by default; you can turn it on in Settings (the page needs a reload to apply it).',
+      'The public arenas now run in Western North America, close to most of our riders, instead of wherever the first rider happened to be. Turn on the FPS counter in Settings to see your ping, how much it varies, and how many updates you send per second.'
+    ]
+  ],
+  [
+    '2.10.0',
+    'Tournament queue and brackets',
+    [
+      'Queue for a tournament and keep playing the main arena while you wait. Open Tournament (on the menu or in a ride), join with a code, and a Tournament queue button shows who is waiting.',
+      'When the host presses Start, queued riders get a 10 second countdown and are then pulled out of the main arena and into the tournament together. Riders the host benched stay where they are.',
+      'Tournaments now work with 2 to 8 riders, and the bracket fits the number: 2 riders play one match, 3 play two, 4 play three, and 5 play three with the bottom two cut after match 2 so the final is head to head. 6 to 8 riders play the usual three, with last place out after matches 1 and 2.',
+      'Riders who are out, and everyone after the champion screen, get a Back to the main arena button.',
+      'Fixed a rare glitch on the very first frame of a ride that could leave the item slot blank for a moment.'
+    ]
+  ],
+  [
+    '2.9.0',
+    'Tournaments',
+    [
+      'Host a tournament from the menu. Riders join your lobby with a code or link, and you press Start when everyone is in. You need at least 4 riders to start.',
+      'Three matches. Match 1 is the full arena, first to 30 derezzes, and the rider in last place is out. Match 2 is a smaller arena, first to 15, and last place is out again. Match 3 is the smallest arena and winner takes all, first to 10 derezzes unless the host picks another target.',
+      'You press Start for each next match, so take as long as you need between them. Riders who are out keep watching. The host can type a prize, and the winner gets a champion screen with it. Item boxes and bots are off in tournaments.',
+      'The Shield item now runs out after 8 seconds (a countdown shows and the bubble blinks at the end), so you cannot sit behind it. The shield from a 12 kill streak still stays until it blocks a hit. On PC the minimap can now be bigger: Settings has four sizes, four ranges and a left or right corner.',
+      'Update notices for everyone online: before an update goes live, a large countdown ("New update in 4:32") shows at the top of the screen, and when it is live a large banner tells you to refresh. Both open from the next update on.'
+    ]
+  ],
+  [
+    '2.8.0',
+    'Item boxes',
+    [
+      'Rainbow item boxes now sit around the arena, in the same places on every screen. Drive through one and an item rolls. Riders who are behind in kills tend to get the strong ones, so there is always a way back in.',
+      'Five items: Turbo (2.5 seconds of free boost), Shield (blocks one hit), Phase (3 seconds where light walls cannot touch you), Mine (lobbed ahead of you, and it derezzes whoever rides over it) and Pulse (slows every rider close to you for 2 seconds). A taken box is gone for everyone for 10 seconds.',
+      'Use your item with F, or tap the item button on a phone. You can change the key in Settings. Mines and Pulses work on bots only in games you host.'
+    ]
+  ],
+  [
+    '2.7.0',
+    'Glows and bursts',
+    [
+      'New rewards as you level up: seven glows for your rider (Underglow at level 6, then Flame, Electric, Frost, Stardust, Plasma and Aurora at 76) and four derez bursts (Confetti, Shatter, Glitch and Supernova). Pick them in Progress. Everyone in the match sees your glow and burst. Rider effects in Settings turns them off.'
+    ]
+  ],
+  [
+    '2.6.0',
+    'Lightning and spectating',
+    [
+      "From a streak of 5, a rider's wall crackles with lightning that everyone can see: two bolts at 5, three at 8, five at 12, each tier in its own colour. Bots get it too. Rider effects in Settings turns it off.",
+      'After you derez, press E or tap Watch a rider to follow someone else. Friends come first. Left and right (or a tap on either side of the screen) switch rider, and boost or Respawn puts you back in the ride. The key can be changed in Settings.'
+    ]
+  ],
+  [
+    '2.5.0',
+    'Streak calls',
+    [
+      'Everyone in the arena now sees a message when a rider reaches a kill streak of 3, 5, 7, 8, 9, 10 and every kill after that. You see your own too.',
+      'Bots only show up from a streak of 5, so a busy arena does not fill with bot messages.'
+    ]
+  ],
+  [
+    '2.4.0',
+    'Fairer crossings',
+    [
+      "Fixed riders going through each other's tails. When you cut someone off and they turn the same way, their wall can reach your screen a moment after you rode through the spot. The game now looks back over the last moments of your ride when a wall appears: if you were already inside it, you derez. The rider who got through first is never hit by this.",
+      "It works from both riders' connection speed, so it only applies in live games. Bots, duels and solo rides are not affected."
+    ]
+  ],
+  [
+    '2.3.0',
+    'Friends and messages',
+    [
+      'Add friends straight from the Global leaderboard: every other rider on it has an Add friend button.',
+      'Direct messages: open Friends and press Message next to any friend, online or offline. Messages wait for them, and a big box tells them about unread messages as soon as they log in.',
+      'The Friends list always shows all your friends, online or offline, and keeps your last saved list on this device if the connection drops.'
+    ]
+  ],
+  ['2.2.1', 'Menu cleanup', ['Private match is no longer on the main menu. Invites from friends and shared match links still work.']],
+  [
+    '2.2.0',
+    'Streak effects for everyone',
+    [
+      'Other riders can now see your killstreak: a pulsing ring in your streak color, embers from a streak of 5, a pulse each time your streak grows, and your shield bubble while it is ready. You see the same on them. Rider effects in Settings turns it all off.',
+      'Phone fix: the 3D view now always fills the whole screen. It used to stop about a third short on some iPhones, leaving a black band at the bottom.'
+    ]
+  ],
+  [
+    '2.1.0',
+    'Missions, rematch, quick chat and streak effects',
+    [
+      'Hourly missions: three goals every hour, the same for every rider, each paying bonus XP, plus a bonus for finishing all three. Open them from the main menu and follow the current one in the corner of your screen.',
+      'Colors are earned. The color row is gone from the menus: pick your color in Progress. Three starter colors are free and the rest unlock as you level up.',
+      'Duel rematch: when a duel ends, press Rematch (or R) to start the next match right away. The series score carries over.',
+      'Quick chat: press Q (or the Quick chat button), then 1 to 8 to send a phrase. Chat messages also pop up over the rider who sent them.',
+      'Killstreak effects: the screen edge glows in your streak color and pulses on every derez, embers fly off you from a streak of 5, every derez sends out a shockwave, and a ready shield shows as a bubble. Switch them off with Rider effects in Settings.'
+    ]
+  ],
+  [
+    '2.0.0',
+    'Levels, rewards, friends and ping',
+    [
+      'Levels 1 to 100. Earn XP for every derez, for staying alive, and for winning rounds and duels.',
+      'Rewards along the way: new rider colors, trail styles (Gradient, Pulse, Rainbow, God), name tag tiers and titles.',
+      'Tier effects: the higher your level, the cooler your rider looks. A glow ring from level 10, then pulse rings, orbiting sparks, a spinning halo and bigger derez explosions. Level 100 is God Tier: a golden halo, a light beam everyone can see, a crown on your name tag and a divine burst. Switch effects off in Settings.',
+      'Your level shows on your name tag and in the leaderboard for the other riders.',
+      'Each rider name is its own account: level, unlocks, friends and leaderboard record are saved per name. Back a name up with its recovery code in Progress.',
+      'Friends list: share your friend code, accept requests, see who is online and jump into their arena or match.',
+      'Ping: your round trip to the server is shown on screen, and every rider in the match has their ping in the leaderboard.',
+      'The version number is in the corner of the main menu. Tap it to see this list.'
+    ]
+  ],
+  [
+    '1.x',
+    'Earlier updates',
+    [
+      'Global leaderboard with a record for each rider name, name tags with an arrow on real riders, boost refill on every derez, square turns and longer trails.',
+      'Proximity voice chat, private matches, host controls for AI riders and phone controls.'
+    ]
+  ]
+];
+function wnShow(on) {
+  const L = $('wn');
+  L.style.display = on ? 'block' : 'none';
+  if (!on) return;
+  $('ver').classList.remove('nw');
+  L.textContent = '';
+  L.append(mkEl('h2', '', 'Grid Runner ' + verText()));
+  if (PROG.seedAmt > 0)
+    L.append(
+      mkEl(
+        'p',
+        'nx',
+        'Welcome to levels. Your ' +
+          ((PROG.seedAmt / SEEDK) | 0) +
+          ' career derezzes on this name earned ' +
+          PROG.seedAmt.toLocaleString() +
+          ' XP, so you start at level ' +
+          PROG.lv +
+          '.'
+      )
+    );
+  for (const [v, t, items] of CHANGES) {
+    L.append(mkEl('h2', 'sub', (v === '1.x' ? '' : 'Version ') + v + ' - ' + t));
+    const u = mkEl('ul');
+    items.forEach(x => u.append(mkEl('li', '', x)));
+    L.append(u);
+  }
+  const x = mkEl('button', 'lbtn go', 'Got it');
+  x.type = 'button';
+  x.onclick = () => wnShow(false);
+  L.append(x);
+}
 /* A small box on the first start of a new version: read the patch notes now, or skip and open them later from the version label. */
-function wnAsk(on){const L=$('wnp');L.style.display=on?'block':'none';if(!on)return;L.textContent='';
- L.append(mkEl('h2','','Updated to version '+VER));
- L.append(mkEl('p','nx',CHANGES[0][1]+'.'));
- L.append(mkEl('p','','Want to read the patch notes? You can open them any time by tapping the version at the bottom of the menu.'));
- const r=mkEl('div','lrow'),a=mkEl('button','lbtn go','Read patch notes'),b=mkEl('button','lbtn','Not now');a.type='button';b.type='button';
- a.onclick=()=>{wnAsk(false);wnShow(true)};b.onclick=()=>wnAsk(false);r.append(a,b);L.append(r);setTimeout(()=>{try{a.focus({preventScroll:true})}catch(e){}},60)}
-setInterval(()=>{if(run&&$('wnp').style.display==='block')wnAsk(false);if(run&&$('dmn').style.display==='block')dmnShow(false)},400);
-setInterval(()=>{if(!run)dmNotify()},1500);
+function wnAsk(on) {
+  const L = $('wnp');
+  L.style.display = on ? 'block' : 'none';
+  if (!on) return;
+  L.textContent = '';
+  L.append(mkEl('h2', '', 'Updated to version ' + VER));
+  L.append(mkEl('p', 'nx', CHANGES[0][1] + '.'));
+  L.append(mkEl('p', '', 'Want to read the patch notes? You can open them any time by tapping the version at the bottom of the menu.'));
+  const r = mkEl('div', 'lrow'),
+    a = mkEl('button', 'lbtn go', 'Read patch notes'),
+    b = mkEl('button', 'lbtn', 'Not now');
+  a.type = 'button';
+  b.type = 'button';
+  a.onclick = () => {
+    wnAsk(false);
+    wnShow(true);
+  };
+  b.onclick = () => wnAsk(false);
+  r.append(a, b);
+  L.append(r);
+  setTimeout(() => {
+    try {
+      a.focus({ preventScroll: true });
+    } catch (e) {}
+  }, 60);
+}
+setInterval(() => {
+  if (run && $('wnp').style.display === 'block') wnAsk(false);
+  if (run && $('dmn').style.display === 'block') dmnShow(false);
+}, 400);
+setInterval(() => {
+  if (!run) dmNotify();
+}, 1500);

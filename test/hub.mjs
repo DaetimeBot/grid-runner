@@ -15,8 +15,8 @@ const call = async (k, a, extra = {}) => { const r = await raw({ k, a, ...extra 
 
 /* the game's own copy of the level curve, read out of the page so the two cannot drift apart */
 const html = readFileSync(new URL('../game/grid-runner.html', import.meta.url), 'utf8');
-const need = html.match(/function NEEDXP\(l\)\{return ([^}]+)\}/);
-const maxlv = html.match(/MAXLV=(\d+)/);
+const need = html.match(/function NEEDXP\(l\)\s*\{\s*return ([^;}]+);?\s*\}/);
+const maxlv = html.match(/MAXLV\s*=\s*(\d+)/);
 const gameLv = (xp) => { const f = new Function('l', 'return ' + need[1]); let l = 1, x = xp; while (l < +maxlv[1] && x >= f(l)) { x -= f(l); l++; } return l; };
 
 console.log('== request checks');

@@ -13,7 +13,7 @@ To warn open pages before a deploy: `node scripts/eta.mjs 10 "Note" 2.x.y` and c
 
 ## Architecture
 
-- `game/src/` — **the game's source**, split by feature (since 2.38.2): `page-*.html`, `css/*.css`, `js/01-setup.js` … `js/28-main-loop.js` (minified-style code), joined end to end in the order of `game/src/parts.txt` by `scripts/assemble.mjs` into `game/grid-runner.html` — **generated, never edit it by hand** (the build refuses), but it is committed and the tests read it. All js parts form one `<script>`, so names are shared across files. `VER` is in `js/05-reward-tables.js`, `CHANGES` in `js/19-version-changes.js`. `game/src/NAMES.md` explains the short global names (P, FR, TN, EXS...); add new ones there.
+- `game/src/` — **the game's source**, split by feature (since 2.38.2): `page-*.html`, `css/*.css`, `js/01-setup.js` … `js/28-main-loop.js` (formatted by Prettier: run `npm run format` after editing; `npm run check` fails on unformatted code), joined end to end in the order of `game/src/parts.txt` by `scripts/assemble.mjs` into `game/grid-runner.html` — **generated, never edit it by hand** (the build refuses), but it is committed and the tests read it. All js parts form one `<script>`, so names are shared across files. `VER` is in `js/05-reward-tables.js`, `CHANGES` in `js/19-version-changes.js`. `game/src/NAMES.md` explains the short global names (P, FR, TN, EXS...); add new ones there.
   - The game: Main loop is `loop()` (requestAnimationFrame): input → sub-stepped movement (`step()`) → collisions (`hit`/`kill`) → XP/HUD → `netSend()` → camera → draw. Version and changelog: `const VER=` and the `CHANGES` list (the build reads the first entry for the Discord "new version" post). Levels/XP (1–100), rewards, AI riders, duel vs "Claude", tournaments, items all live here.
   - It was originally a Claude artifact and talks to the network through `window.claude` room calls; `window.GR_LIVE` / `LIVE` is true only in the web build.
 - `client/shim.js` — provides those `window.claude` calls over a WebSocket to `/ws` (reconnect, status dot, private-match codes, arena sharding main-1..6). `client/voice.js` — proximity voice (WebRTC). `client/pwa.js` — install/offline.
@@ -43,7 +43,7 @@ No single test command; each test needs a particular dev server (port, `--var` l
 
 1. Edit `game/src/` (and/or `src/`, `client/`), then `npm run build`.
 2. Bump `VER` and add a `CHANGES` entry at the top for player-visible changes; mention it in README.
-3. `npm run check` (build, Worker bundle, the game in two browser tabs, quick tests; must say CHECK PASSED), plus the relevant feature tests. `npm run check -- --full` adds the longer game tests.
+3. `npm run format`, then `npm run check` (build, formatting, Worker bundle, the game in two browser tabs, quick tests; must say CHECK PASSED), plus the relevant feature tests. `npm run check -- --full` adds the longer game tests.
 4. Commit (including the regenerated `public/` and `src/release.js`).
 5. Push to `main`, then check `/build.json` on the live site shows the new version, and a few minutes later `/err` for new crash reports from players.
 

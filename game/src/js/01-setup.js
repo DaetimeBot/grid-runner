@@ -1,120 +1,553 @@
-const LIVE=!!window.GR_LIVE;/* true only in the standalone web build, where the page talks to its own relay server */
-if(LIVE)document.body.classList.add('live');
-const LBW='Leaderboards',BW='buttons';
-const VCX=LIVE&&window.GR_VOICE?window.GR_VOICE:null,VC=VCX&&VCX.supported?VCX:null;/* proximity voice chat: standalone build only */
-const vcDir=VC?new THREE.Vector3():null;
-const T=THREE,cv=document.getElementById('c');
+const LIVE = !!window.GR_LIVE; /* true only in the standalone web build, where the page talks to its own relay server */
+if (LIVE) document.body.classList.add('live');
+const LBW = 'Leaderboards',
+  BW = 'buttons';
+const VCX = LIVE && window.GR_VOICE ? window.GR_VOICE : null,
+  VC = VCX && VCX.supported ? VCX : null; /* proximity voice chat: standalone build only */
+const vcDir = VC ? new THREE.Vector3() : null;
+const T = THREE,
+  cv = document.getElementById('c');
 /* graphics settings (saved in this browser): FPS limit, render quality, FPS counter. Phones start on 60 fps + Auto quality */
-const IS_MOBILE=(()=>{try{return matchMedia('(pointer:coarse)').matches||/Android|iPhone|iPad|iPod|Mobi/i.test(navigator.userAgent)}catch(e){return false}})();
+const IS_MOBILE = (() => {
+  try {
+    return matchMedia('(pointer:coarse)').matches || /Android|iPhone|iPad|iPod|Mobi/i.test(navigator.userAgent);
+  } catch (e) {
+    return false;
+  }
+})();
 /* platform icons: a monitor for PC riders, a phone for mobile riders */
-const PF=IS_MOBILE?'m':'d',PFN={d:'PC',m:'Mobile'},
- PFS={d:'<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="2.5" y="4" width="19" height="12.5" rx="2"/><path d="M8.5 21h7M12 16.5V21"/></svg>',
- m:'<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="6.5" y="2" width="11" height="20" rx="2.8"/><path d="M10.5 18.6h3"/></svg>'};
-const pfOk=v=>v==='m'||v==='d'?v:'';
-function pfIcon(p,withName){p=pfOk(p);if(!p)return null;const e=document.createElement('span');e.className='pf pf-'+p;
- if(withName){e.innerHTML=PFS[p]+'<b>'+PFN[p]+'</b>'}else{e.title=PFN[p];e.setAttribute('role','img');e.setAttribute('aria-label',PFN[p]+' player');e.innerHTML=PFS[p]}return e}
-function pfLegend(){const d=document.createElement('div');d.className='pfl';d.append(pfIcon('d',1),pfIcon('m',1));return d}
-const GFX=(()=>{let o={},has=false;try{const r=localStorage.getItem('gr-gfx');if(r){o=JSON.parse(r)||{};has=true}}catch(e){}
- const d=IS_MOBILE?{cap:60,q:4,fps:false,ll:false,bl:0}:{cap:0,q:2,fps:false,ll:false,bl:2};
- return{bl:has&&[0,1,2].includes(+o.bl)?+o.bl:d.bl,cap:has&&[0,30,60,120,144].includes(o.cap)?o.cap:d.cap,q:has&&[0,1,2,3,4].includes(+o.q)?+o.q:d.q,fps:has?!!o.fps:d.fps,ll:has&&o.ll!==undefined?!!o.ll:d.ll}})();
-const SET=(()=>{let o={};try{o=JSON.parse(localStorage.getItem('gr-set'))||{}}catch(e){}
- return{cam:[0,1,2].includes(o.cam)?o.cam:1,fov:Number.isFinite(o.fov)?Math.max(80,Math.min(120,Math.round(o.fov/5)*5)):100,mm:[0,1,2].includes(o.mm)?o.mm:(o.mm===false?0:1),tips:o.tips!==false,nt:o.nt!==false,vib:o.vib!==false,lb:o.lb!==false,png:o.png!==false,fx:o.fx!==false,mms:[0,1,2,3].includes(o.mms)?o.mms:0,mmz:[0,1,2,3].includes(o.mmz)?o.mmz:1,mmp:o.mmp===1?1:0}})(),CAMM=[[.72,.8],[1,1],[1.4,1.3]];
+const PF = IS_MOBILE ? 'm' : 'd',
+  PFN = { d: 'PC', m: 'Mobile' },
+  PFS = {
+    d: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="2.5" y="4" width="19" height="12.5" rx="2"/><path d="M8.5 21h7M12 16.5V21"/></svg>',
+    m: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="6.5" y="2" width="11" height="20" rx="2.8"/><path d="M10.5 18.6h3"/></svg>'
+  };
+const pfOk = v => (v === 'm' || v === 'd' ? v : '');
+function pfIcon(p, withName) {
+  p = pfOk(p);
+  if (!p) return null;
+  const e = document.createElement('span');
+  e.className = 'pf pf-' + p;
+  if (withName) {
+    e.innerHTML = PFS[p] + '<b>' + PFN[p] + '</b>';
+  } else {
+    e.title = PFN[p];
+    e.setAttribute('role', 'img');
+    e.setAttribute('aria-label', PFN[p] + ' player');
+    e.innerHTML = PFS[p];
+  }
+  return e;
+}
+function pfLegend() {
+  const d = document.createElement('div');
+  d.className = 'pfl';
+  d.append(pfIcon('d', 1), pfIcon('m', 1));
+  return d;
+}
+const GFX = (() => {
+  let o = {},
+    has = false;
+  try {
+    const r = localStorage.getItem('gr-gfx');
+    if (r) {
+      o = JSON.parse(r) || {};
+      has = true;
+    }
+  } catch (e) {}
+  const d = IS_MOBILE ? { cap: 60, q: 4, fps: false, ll: false, bl: 0 } : { cap: 0, q: 2, fps: false, ll: false, bl: 2 };
+  return {
+    bl: has && [0, 1, 2].includes(+o.bl) ? +o.bl : d.bl,
+    cap: has && [0, 30, 60, 120, 144].includes(o.cap) ? o.cap : d.cap,
+    q: has && [0, 1, 2, 3, 4].includes(+o.q) ? +o.q : d.q,
+    fps: has ? !!o.fps : d.fps,
+    ll: has && o.ll !== undefined ? !!o.ll : d.ll
+  };
+})();
+const SET = (() => {
+    let o = {};
+    try {
+      o = JSON.parse(localStorage.getItem('gr-set')) || {};
+    } catch (e) {}
+    return {
+      cam: [0, 1, 2].includes(o.cam) ? o.cam : 1,
+      fov: Number.isFinite(o.fov) ? Math.max(80, Math.min(120, Math.round(o.fov / 5) * 5)) : 100,
+      mm: [0, 1, 2].includes(o.mm) ? o.mm : o.mm === false ? 0 : 1,
+      tips: o.tips !== false,
+      nt: o.nt !== false,
+      vib: o.vib !== false,
+      lb: o.lb !== false,
+      png: o.png !== false,
+      fx: o.fx !== false,
+      mms: [0, 1, 2, 3].includes(o.mms) ? o.mms : 0,
+      mmz: [0, 1, 2, 3].includes(o.mmz) ? o.mmz : 1,
+      mmp: o.mmp === 1 ? 1 : 0
+    };
+  })(),
+  CAMM = [
+    [0.72, 0.8],
+    [1, 1],
+    [1.4, 1.3]
+  ];
 /* saved settings: notice when this browser will not keep them, and ask it to keep this site's data instead of clearing it when space runs low */
-const STO={ok:true};
-try{const k='gr-probe',v=String(Math.random());localStorage.setItem(k,v);STO.ok=localStorage.getItem(k)===v;localStorage.removeItem(k)}catch(e){STO.ok=false}
-try{if(STO.ok&&navigator.storage&&navigator.storage.persist&&!/Firefox/i.test(navigator.userAgent))navigator.storage.persisted().then(p=>{if(!p)navigator.storage.persist().catch(()=>{})}).catch(()=>{})}catch(e){}
-const fpsEl=document.getElementById('fps');let autoK=IS_MOBILE?.8:1;const QM=[.6,.8,1,1.5],prFor=()=>Math.max(.5,Math.min(3,Math.min(window.devicePixelRatio||1,2)*(GFX.q===4?autoK:QM[GFX.q])));
+const STO = { ok: true };
+try {
+  const k = 'gr-probe',
+    v = String(Math.random());
+  localStorage.setItem(k, v);
+  STO.ok = localStorage.getItem(k) === v;
+  localStorage.removeItem(k);
+} catch (e) {
+  STO.ok = false;
+}
+try {
+  if (STO.ok && navigator.storage && navigator.storage.persist && !/Firefox/i.test(navigator.userAgent))
+    navigator.storage
+      .persisted()
+      .then(p => {
+        if (!p) navigator.storage.persist().catch(() => {});
+      })
+      .catch(() => {});
+} catch (e) {}
+const fpsEl = document.getElementById('fps');
+let autoK = IS_MOBILE ? 0.8 : 1;
+const QM = [0.6, 0.8, 1, 1.5],
+  prFor = () => Math.max(0.5, Math.min(3, Math.min(window.devicePixelRatio || 1, 2) * (GFX.q === 4 ? autoK : QM[GFX.q])));
 /* Low latency display: ask the browser to draw the canvas without waiting for the screen sync (Chrome and Edge; others ignore it). The renderer takes this context. */
-const LLX={want:GFX.ll,on:false};
-const GLX=(()=>{if(!GFX.ll)return null;try{const at={alpha:false,depth:true,stencil:false,antialias:!IS_MOBILE,premultipliedAlpha:true,preserveDrawingBuffer:false,powerPreference:'high-performance',desynchronized:true};
- const g=cv.getContext('webgl2',at)||cv.getContext('webgl',at);if(g){const a=g.getContextAttributes&&g.getContextAttributes();LLX.on=!!(a&&a.desynchronized)}return g}catch(e){return null}})();
-const R=new T.WebGLRenderer(GLX?{canvas:cv,context:GLX,antialias:!IS_MOBILE,stencil:false,powerPreference:'high-performance'}:{canvas:cv,antialias:!IS_MOBILE,stencil:false,powerPreference:'high-performance'});R.setPixelRatio(prFor());
-const S=new T.Scene();S.background=new T.Color(0x02060d);S.fog=new T.Fog(0x02060d,70,430);
-const cam=new T.PerspectiveCamera(70,1,.1,900);
+const LLX = { want: GFX.ll, on: false };
+const GLX = (() => {
+  if (!GFX.ll) return null;
+  try {
+    const at = {
+      alpha: false,
+      depth: true,
+      stencil: false,
+      antialias: !IS_MOBILE,
+      premultipliedAlpha: true,
+      preserveDrawingBuffer: false,
+      powerPreference: 'high-performance',
+      desynchronized: true
+    };
+    const g = cv.getContext('webgl2', at) || cv.getContext('webgl', at);
+    if (g) {
+      const a = g.getContextAttributes && g.getContextAttributes();
+      LLX.on = !!(a && a.desynchronized);
+    }
+    return g;
+  } catch (e) {
+    return null;
+  }
+})();
+const R = new T.WebGLRenderer(
+  GLX
+    ? { canvas: cv, context: GLX, antialias: !IS_MOBILE, stencil: false, powerPreference: 'high-performance' }
+    : { canvas: cv, antialias: !IS_MOBILE, stencil: false, powerPreference: 'high-performance' }
+);
+R.setPixelRatio(prFor());
+const S = new T.Scene();
+S.background = new T.Color(0x02060d);
+S.fog = new T.Fog(0x02060d, 70, 430);
+const cam = new T.PerspectiveCamera(70, 1, 0.1, 900);
 /* The page (CSS) decides how big the canvas is; this only matches the drawing buffer to it. Sizing from innerWidth/innerHeight once left phones with a stale, shorter canvas when the browser toolbar moved. */
-let rsW=0,rsH=0,rsPR=0,rsChk=-1;
-function rs(){const el=R.domElement,w=Math.max(1,Math.round(el.clientWidth||innerWidth)),h=Math.max(1,Math.round(el.clientHeight||innerHeight)),pr=R.getPixelRatio();if(w===rsW&&h===rsH&&pr===rsPR)return;rsW=w;rsH=h;rsPR=pr;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();blSize()}
+let rsW = 0,
+  rsH = 0,
+  rsPR = 0,
+  rsChk = -1;
+function rs() {
+  const el = R.domElement,
+    w = Math.max(1, Math.round(el.clientWidth || innerWidth)),
+    h = Math.max(1, Math.round(el.clientHeight || innerHeight)),
+    pr = R.getPixelRatio();
+  if (w === rsW && h === rsH && pr === rsPR) return;
+  rsW = w;
+  rsH = h;
+  rsPR = pr;
+  R.setSize(w, h, false);
+  cam.aspect = w / h;
+  cam.updateProjectionMatrix();
+  blSize();
+}
 /* glow (bloom, 2.20): a soft halo around everything bright, the classic light-cycle look. Settings, Graphics, Glow: Off, Soft or Strong.
    Loaded only when it is on (public/vendor/bloom.js, three.js r128 examples). If it cannot load, the game simply draws without it. */
-const BL={c:null,p:null,busy:false,fail:false,str:[0,.6,1.05]};
-function blLoad(){if(BL.c||BL.busy||BL.fail||!GFX.bl)return;BL.busy=true;const sc=document.createElement('script');sc.src='/vendor/bloom.js';
- sc.onload=()=>{BL.busy=false;try{const c=new T.EffectComposer(R);c.addPass(new T.RenderPass(S,cam));const b=new T.UnrealBloomPass(new T.Vector2(256,256),1,.45,.5);c.addPass(b);BL.c=c;BL.p=b;rsW=0;rs();blApply()}catch(e){BL.fail=true}};
- sc.onerror=()=>{BL.busy=false;BL.fail=true};document.head.append(sc)}
-function blSize(){if(!BL.c)return;BL.c.setPixelRatio(Math.min(R.getPixelRatio(),1.5));BL.c.setSize(rsW,rsH)}
-function blApply(){if(GFX.bl)blLoad();if(BL.p)BL.p.strength=BL.str[GFX.bl]||0}
-function frame(){if(BL.c&&GFX.bl&&!BL.fail&&!(GFX.q===4&&autoK<.7)){/* Auto quality that has had to drop far also drops the glow */try{BL.c.render();return}catch(e){BL.fail=true}}R.render(S,cam)}
-addEventListener('resize',rs);addEventListener('orientationchange',()=>{rs();setTimeout(rs,250);setTimeout(rs,700)});
-try{if(window.visualViewport){visualViewport.addEventListener('resize',rs);visualViewport.addEventListener('scroll',rs)}}catch(e){}
+const BL = { c: null, p: null, busy: false, fail: false, str: [0, 0.6, 1.05] };
+function blLoad() {
+  if (BL.c || BL.busy || BL.fail || !GFX.bl) return;
+  BL.busy = true;
+  const sc = document.createElement('script');
+  sc.src = '/vendor/bloom.js';
+  sc.onload = () => {
+    BL.busy = false;
+    try {
+      const c = new T.EffectComposer(R);
+      c.addPass(new T.RenderPass(S, cam));
+      const b = new T.UnrealBloomPass(new T.Vector2(256, 256), 1, 0.45, 0.5);
+      c.addPass(b);
+      BL.c = c;
+      BL.p = b;
+      rsW = 0;
+      rs();
+      blApply();
+    } catch (e) {
+      BL.fail = true;
+    }
+  };
+  sc.onerror = () => {
+    BL.busy = false;
+    BL.fail = true;
+  };
+  document.head.append(sc);
+}
+function blSize() {
+  if (!BL.c) return;
+  BL.c.setPixelRatio(Math.min(R.getPixelRatio(), 1.5));
+  BL.c.setSize(rsW, rsH);
+}
+function blApply() {
+  if (GFX.bl) blLoad();
+  if (BL.p) BL.p.strength = BL.str[GFX.bl] || 0;
+}
+function frame() {
+  if (BL.c && GFX.bl && !BL.fail && !(GFX.q === 4 && autoK < 0.7)) {
+    /* Auto quality that has had to drop far also drops the glow */ try {
+      BL.c.render();
+      return;
+    } catch (e) {
+      BL.fail = true;
+    }
+  }
+  R.render(S, cam);
+}
+addEventListener('resize', rs);
+addEventListener('orientationchange', () => {
+  rs();
+  setTimeout(rs, 250);
+  setTimeout(rs, 700);
+});
+try {
+  if (window.visualViewport) {
+    visualViewport.addEventListener('resize', rs);
+    visualViewport.addEventListener('scroll', rs);
+  }
+} catch (e) {}
 rs();
 /* floor */
-const gc=document.createElement('canvas');gc.width=gc.height=128;const g=gc.getContext('2d');
-g.fillStyle='#030a14';g.fillRect(0,0,128,128);g.strokeStyle='#0f6f8a';g.lineWidth=3;g.strokeRect(0,0,128,128);
-const tex=new T.CanvasTexture(gc);tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.repeat.set(90,90);tex.anisotropy=8;
-const floor=new T.Mesh(new T.PlaneGeometry(900,900),new T.MeshBasicMaterial({map:tex}));
-floor.rotation.x=-Math.PI/2;S.add(floor);
+const gc = document.createElement('canvas');
+gc.width = gc.height = 128;
+const g = gc.getContext('2d');
+g.fillStyle = '#030a14';
+g.fillRect(0, 0, 128, 128);
+g.strokeStyle = '#0f6f8a';
+g.lineWidth = 3;
+g.strokeRect(0, 0, 128, 128);
+const tex = new T.CanvasTexture(gc);
+tex.wrapS = tex.wrapT = T.RepeatWrapping;
+tex.repeat.set(90, 90);
+tex.anisotropy = 8;
+const floor = new T.Mesh(new T.PlaneGeometry(900, 900), new T.MeshBasicMaterial({ map: tex }));
+floor.rotation.x = -Math.PI / 2;
+S.add(floor);
 /* closed arena: 900 x 900 */
-let HALF=450;const arenaG=new T.Group();S.add(arenaG);
-{const wm=new T.MeshBasicMaterial({color:0xff7a18,transparent:true,opacity:.16,side:T.DoubleSide,blending:T.AdditiveBlending,depthWrite:false}),
- lm=new T.LineBasicMaterial({color:0xff7a18}),WH=26;
- [[0,HALF,0],[0,-HALF,0],[HALF,0,1],[-HALF,0,1]].forEach(([x,z,r])=>{
-  const p=new T.Mesh(new T.PlaneGeometry(HALF*2,WH),wm);p.position.set(x,WH/2,z);if(r)p.rotation.y=Math.PI/2;arenaG.add(p)});
- [0,WH].forEach(y=>{const pts=[[-HALF,-HALF],[HALF,-HALF],[HALF,HALF],[-HALF,HALF],[-HALF,-HALF]].map(q=>new T.Vector3(q[0],y+.1,q[1]));
-  arenaG.add(new T.Line(new T.BufferGeometry().setFromPoints(pts),lm))})}
+let HALF = 450;
+const arenaG = new T.Group();
+S.add(arenaG);
+{
+  const wm = new T.MeshBasicMaterial({
+      color: 0xff7a18,
+      transparent: true,
+      opacity: 0.16,
+      side: T.DoubleSide,
+      blending: T.AdditiveBlending,
+      depthWrite: false
+    }),
+    lm = new T.LineBasicMaterial({ color: 0xff7a18 }),
+    WH = 26;
+  [
+    [0, HALF, 0],
+    [0, -HALF, 0],
+    [HALF, 0, 1],
+    [-HALF, 0, 1]
+  ].forEach(([x, z, r]) => {
+    const p = new T.Mesh(new T.PlaneGeometry(HALF * 2, WH), wm);
+    p.position.set(x, WH / 2, z);
+    if (r) p.rotation.y = Math.PI / 2;
+    arenaG.add(p);
+  });
+  [0, WH].forEach(y => {
+    const pts = [
+      [-HALF, -HALF],
+      [HALF, -HALF],
+      [HALF, HALF],
+      [-HALF, HALF],
+      [-HALF, -HALF]
+    ].map(q => new T.Vector3(q[0], y + 0.1, q[1]));
+    arenaG.add(new T.Line(new T.BufferGeometry().setFromPoints(pts), lm));
+  });
+}
 /* towers: one possible tower per 70-unit chunk */
-const H=(x,z)=>{const n=Math.sin(x*127.1+z*311.7)*43758.5453;return n-Math.floor(n)},CH=70;
-function tw(cx,cz){if(!cx&&!cz)return null;if(Math.abs(cx*CH)>HALF-45||Math.abs(cz*CH)>HALF-45)return null;if(H(cx,cz)>.2)return null;const s=6+H(cz,cx)*14;
- return{x:cx*CH+(H(cx+9,cz)-.5)*(CH-s-4),z:cz*CH+(H(cx,cz+9)-.5)*(CH-s-4),s,h:12+H(cx+3,cz+5)*50,o:H(cx+5,cz+1)>.6}}
-const TM=new Map();let ckey='';
-const disp=o=>o.traverse(n=>{if(n.geometry)n.geometry.dispose();if(n.material)n.material.dispose()});
-function chunks(){const px=Math.round(P.p.x/CH),pz=Math.round(P.p.z/CH),k0=px+','+pz;if(k0===ckey)return;ckey=k0;
- for(let i=-5;i<=5;i++)for(let j=-5;j<=5;j++){const cx=px+i,cz=pz+j,k=cx+','+cz;if(TM.has(k))continue;
-  const t=tw(cx,cz),m=new T.Group();if(t){const col=t.o?0xff7a18:0x19e6ff;
-   const b=new T.Mesh(new T.BoxGeometry(t.s,t.h,t.s),new T.MeshBasicMaterial({color:0x04101c}));b.position.set(t.x,t.h/2,t.z);m.add(b);
-   const e=new T.LineSegments(new T.EdgesGeometry(b.geometry),new T.LineBasicMaterial({color:col}));e.position.copy(b.position);m.add(e);
-   const cap=new T.Mesh(new T.BoxGeometry(t.s*.6,.6,t.s*.6),new T.MeshBasicMaterial({color:col}));cap.position.set(t.x,t.h+.3,t.z);m.add(cap);S.add(m)}
-  TM.set(k,m)}
- for(const[k,m]of TM){const[cx,cz]=k.split(',');if(Math.abs(cx-px)>7||Math.abs(cz-pz)>7){S.remove(m);disp(m);TM.delete(k)}}}
+const H = (x, z) => {
+    const n = Math.sin(x * 127.1 + z * 311.7) * 43758.5453;
+    return n - Math.floor(n);
+  },
+  CH = 70;
+function tw(cx, cz) {
+  if (!cx && !cz) return null;
+  if (Math.abs(cx * CH) > HALF - 45 || Math.abs(cz * CH) > HALF - 45) return null;
+  if (H(cx, cz) > 0.2) return null;
+  const s = 6 + H(cz, cx) * 14;
+  return {
+    x: cx * CH + (H(cx + 9, cz) - 0.5) * (CH - s - 4),
+    z: cz * CH + (H(cx, cz + 9) - 0.5) * (CH - s - 4),
+    s,
+    h: 12 + H(cx + 3, cz + 5) * 50,
+    o: H(cx + 5, cz + 1) > 0.6
+  };
+}
+const TM = new Map();
+let ckey = '';
+const disp = o =>
+  o.traverse(n => {
+    if (n.geometry) n.geometry.dispose();
+    if (n.material) n.material.dispose();
+  });
+function chunks() {
+  const px = Math.round(P.p.x / CH),
+    pz = Math.round(P.p.z / CH),
+    k0 = px + ',' + pz;
+  if (k0 === ckey) return;
+  ckey = k0;
+  for (let i = -5; i <= 5; i++)
+    for (let j = -5; j <= 5; j++) {
+      const cx = px + i,
+        cz = pz + j,
+        k = cx + ',' + cz;
+      if (TM.has(k)) continue;
+      const t = tw(cx, cz),
+        m = new T.Group();
+      if (t) {
+        const col = t.o ? 0xff7a18 : 0x19e6ff;
+        const b = new T.Mesh(new T.BoxGeometry(t.s, t.h, t.s), new T.MeshBasicMaterial({ color: 0x04101c }));
+        b.position.set(t.x, t.h / 2, t.z);
+        m.add(b);
+        const e = new T.LineSegments(new T.EdgesGeometry(b.geometry), new T.LineBasicMaterial({ color: col }));
+        e.position.copy(b.position);
+        m.add(e);
+        const cap = new T.Mesh(new T.BoxGeometry(t.s * 0.6, 0.6, t.s * 0.6), new T.MeshBasicMaterial({ color: col }));
+        cap.position.set(t.x, t.h + 0.3, t.z);
+        m.add(cap);
+        S.add(m);
+      }
+      TM.set(k, m);
+    }
+  for (const [k, m] of TM) {
+    const [cx, cz] = k.split(',');
+    if (Math.abs(cx - px) > 7 || Math.abs(cz - pz) > 7) {
+      S.remove(m);
+      disp(m);
+      TM.delete(k);
+    }
+  }
+}
 /* cycles */
-const MAX=700,C=[];/* light-wall length: points, about one per unit */
-function mk(col,isP,name){
- const g=new T.Group(),inner=new T.Group();g.add(inner);
- const m=new T.MeshBasicMaterial({color:0x050b12}),l=new T.MeshBasicMaterial({color:col});
- const body=new T.Mesh(new T.BoxGeometry(.5,.45,2.4),m);body.position.y=.8;inner.add(body);
- const e=new T.LineSegments(new T.EdgesGeometry(body.geometry),new T.LineBasicMaterial({color:col}));e.position.copy(body.position);inner.add(e);
- for(const z of[-.9,.9]){const w=new T.Mesh(new T.TorusGeometry(.6,.1,8,24),l);w.rotation.y=Math.PI/2;w.position.set(0,.7,z);inner.add(w)}
- S.add(g);
- const pos=new Float32Array(MAX*6),idx=[];for(let i=0;i<MAX-1;i++){const a=i*2;idx.push(a,a+1,a+2,a+1,a+3,a+2)}
- const geo=new T.BufferGeometry();const cols=new Float32Array(MAX*6);geo.setAttribute('position',new T.BufferAttribute(pos,3));geo.setAttribute('color',new T.BufferAttribute(cols,3));geo.setIndex(idx);geo.setDrawRange(0,0);
- const tm=new T.Mesh(geo,new T.MeshBasicMaterial({color:col,transparent:true,opacity:.6,side:T.DoubleSide,blending:T.AdditiveBlending,depthWrite:false}));
- tm.frustumCulled=false;S.add(tm);
- const c={g,inner,col,geo,tm,pos,cols,sty:0,pts:[],nid:0,cells:new Map(),p:new T.Vector3(),a:0,v:52,alive:false,t:0,isP,name,score:0,e:1,k:Math.random()*9,wp:[],hx:0,hz:0,tc:0,tcp:[],tcs:undefined};C.push(c);return c}
-const P=mk(0x19e6ff,true,'You');
-[[0xff7a18,'Ember'],[0xff2d95,'Pulse'],[0xffd23f,'Volt'],[0xa56bff,'Haze']].forEach(([c,n])=>mk(c,false,n));
-C.forEach(c=>c.kind=c.isP?'me':'ai');const AIs=C.filter(c=>c.kind==='ai');C.forEach(c=>{c.va=0;c.lean=0});
+const MAX = 700,
+  C = []; /* light-wall length: points, about one per unit */
+function mk(col, isP, name) {
+  const g = new T.Group(),
+    inner = new T.Group();
+  g.add(inner);
+  const m = new T.MeshBasicMaterial({ color: 0x050b12 }),
+    l = new T.MeshBasicMaterial({ color: col });
+  const body = new T.Mesh(new T.BoxGeometry(0.5, 0.45, 2.4), m);
+  body.position.y = 0.8;
+  inner.add(body);
+  const e = new T.LineSegments(new T.EdgesGeometry(body.geometry), new T.LineBasicMaterial({ color: col }));
+  e.position.copy(body.position);
+  inner.add(e);
+  for (const z of [-0.9, 0.9]) {
+    const w = new T.Mesh(new T.TorusGeometry(0.6, 0.1, 8, 24), l);
+    w.rotation.y = Math.PI / 2;
+    w.position.set(0, 0.7, z);
+    inner.add(w);
+  }
+  S.add(g);
+  const pos = new Float32Array(MAX * 6),
+    idx = [];
+  for (let i = 0; i < MAX - 1; i++) {
+    const a = i * 2;
+    idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2);
+  }
+  const geo = new T.BufferGeometry();
+  const cols = new Float32Array(MAX * 6);
+  geo.setAttribute('position', new T.BufferAttribute(pos, 3));
+  geo.setAttribute('color', new T.BufferAttribute(cols, 3));
+  geo.setIndex(idx);
+  geo.setDrawRange(0, 0);
+  const tm = new T.Mesh(
+    geo,
+    new T.MeshBasicMaterial({
+      color: col,
+      transparent: true,
+      opacity: 0.6,
+      side: T.DoubleSide,
+      blending: T.AdditiveBlending,
+      depthWrite: false
+    })
+  );
+  tm.frustumCulled = false;
+  S.add(tm);
+  const c = {
+    g,
+    inner,
+    col,
+    geo,
+    tm,
+    pos,
+    cols,
+    sty: 0,
+    pts: [],
+    nid: 0,
+    cells: new Map(),
+    p: new T.Vector3(),
+    a: 0,
+    v: 52,
+    alive: false,
+    t: 0,
+    isP,
+    name,
+    score: 0,
+    e: 1,
+    k: Math.random() * 9,
+    wp: [],
+    hx: 0,
+    hz: 0,
+    tc: 0,
+    tcp: [],
+    tcs: undefined
+  };
+  C.push(c);
+  return c;
+}
+const P = mk(0x19e6ff, true, 'You');
+[
+  [0xff7a18, 'Ember'],
+  [0xff2d95, 'Pulse'],
+  [0xffd23f, 'Volt'],
+  [0xa56bff, 'Haze']
+].forEach(([c, n]) => mk(c, false, n));
+C.forEach(c => (c.kind = c.isP ? 'me' : 'ai'));
+const AIs = C.filter(c => c.kind === 'ai');
+C.forEach(c => {
+  c.va = 0;
+  c.lean = 0;
+});
 /* every light-wall point is also filed in a 4-unit grid cell, so a collision test only looks at the few cells around it */
-const GS=4,gk=(ix,iz)=>(ix+300)*1024+(iz+300);
-function clearPts(c){c.pts.length=0;c.cells.clear()}
-function addPt(c,x=c.p.x,z=c.p.z){const q={x,z,i:c.nid++};c.pts.push(q);
- const k=gk(Math.floor(x/GS),Math.floor(z/GS));let a=c.cells.get(k);if(!a)c.cells.set(k,a=[]);a.push(q);
- if(c.pts.length>MAX){const o=c.pts.shift(),ok=gk(Math.floor(o.x/GS),Math.floor(o.z/GS)),oa=c.cells.get(ok);if(oa){const j=oa.indexOf(o);if(j>=0)oa.splice(j,1);if(!oa.length)c.cells.delete(ok)}}
- trailFill(c);if(c.kind==='remote')retro(c,q)}
+const GS = 4,
+  gk = (ix, iz) => (ix + 300) * 1024 + (iz + 300);
+function clearPts(c) {
+  c.pts.length = 0;
+  c.cells.clear();
+}
+function addPt(c, x = c.p.x, z = c.p.z) {
+  const q = { x, z, i: c.nid++ };
+  c.pts.push(q);
+  const k = gk(Math.floor(x / GS), Math.floor(z / GS));
+  let a = c.cells.get(k);
+  if (!a) c.cells.set(k, (a = []));
+  a.push(q);
+  if (c.pts.length > MAX) {
+    const o = c.pts.shift(),
+      ok = gk(Math.floor(o.x / GS), Math.floor(o.z / GS)),
+      oa = c.cells.get(ok);
+    if (oa) {
+      const j = oa.indexOf(o);
+      if (j >= 0) oa.splice(j, 1);
+      if (!oa.length) c.cells.delete(ok);
+    }
+  }
+  trailFill(c);
+  if (c.kind === 'remote') retro(c, q);
+}
 /* fills the wall's vertex buffers; a styled wall (Gradient, Pulse, Rainbow, Legend) also gets a color for every point */
-function trailFill(c){const n=c.pts.length,p=c.pos,s=c.sty,cl=c.cols;
- for(let i=0;i<n;i++){const q=c.pts[i],o=i*6;p[o]=q.x;p[o+1]=.05;p[o+2]=q.z;p[o+3]=q.x;p[o+4]=1.7;p[o+5]=q.z;if(s)styFill(c,q.i,cl,o)}
- c.geo.attributes.position.needsUpdate=true;if(s)c.geo.attributes.color.needsUpdate=true;c.geo.setDrawRange(0,Math.max(0,n-1)*6)}
+function trailFill(c) {
+  const n = c.pts.length,
+    p = c.pos,
+    s = c.sty,
+    cl = c.cols;
+  for (let i = 0; i < n; i++) {
+    const q = c.pts[i],
+      o = i * 6;
+    p[o] = q.x;
+    p[o + 1] = 0.05;
+    p[o + 2] = q.z;
+    p[o + 3] = q.x;
+    p[o + 4] = 1.7;
+    p[o + 5] = q.z;
+    if (s) styFill(c, q.i, cl, o);
+  }
+  c.geo.attributes.position.needsUpdate = true;
+  if (s) c.geo.attributes.color.needsUpdate = true;
+  c.geo.setDrawRange(0, Math.max(0, n - 1) * 6);
+}
 /* take back the newest light-wall point (used when a rider's real corner turns out to lie behind where we drew it) */
-function popPt(c){const o=c.pts.pop();if(!o)return;const k=gk(Math.floor(o.x/GS),Math.floor(o.z/GS)),a=c.cells.get(k);if(a){const j=a.indexOf(o);if(j>=0)a.splice(j,1);if(!a.length)c.cells.delete(k)}c.nid--;c.geo.setDrawRange(0,Math.max(0,c.pts.length-1)*6)}
-const TWC=new Map();
-function twk(cx,cz){const k=(cx+64)*256+(cz+64);let t=TWC.get(k);if(t===undefined){t=tw(cx,cz);TWC.set(k,t)}return t}
-function hit(x,z,self,skip){
- if(Math.abs(x)>HALF-1||Math.abs(z)>HALF-1)return'w';
- const cx=Math.round(x/CH),cz=Math.round(z/CH);
- for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){const t=twk(cx+i,cz+j);if(t&&Math.abs(x-t.x)<t.s/2+.7&&Math.abs(z-t.z)<t.s/2+.7)return'w'}
- const x0=Math.floor((x-1.15)/GS),x1=Math.floor((x+1.15)/GS),z0=Math.floor((z-1.15)/GS),z1=Math.floor((z+1.15)/GS);
- for(const c of C){if(!c.cells.size)continue;const lim=c===self?c.nid-skip:Infinity;
-  for(let ix=x0;ix<=x1;ix++)for(let iz=z0;iz<=z1;iz++){const a=c.cells.get(gk(ix,iz));if(!a)continue;
-   for(let j=0;j<a.length;j++){const q=a[j];if(q.i<lim&&(q.x-x)**2+(q.z-z)**2<1.3)return c}}}
- return null}
-const free=(x,z)=>[[0,0],[9,0],[-9,0],[0,9],[0,-9]].every(o=>!hit(x+o[0],z+o[1],null,0));
-const apart=(c,x,z)=>C.every(o=>o===c||!o.alive||Math.hypot(o.p.x-x,o.p.z-z)>(c.isP?45:80));
-const clr=(x,z,a,m)=>{for(let d=6;d<=m;d+=6)if(hit(x+Math.sin(a)*d,z+Math.cos(a)*d,null,0))return d;return m};
+function popPt(c) {
+  const o = c.pts.pop();
+  if (!o) return;
+  const k = gk(Math.floor(o.x / GS), Math.floor(o.z / GS)),
+    a = c.cells.get(k);
+  if (a) {
+    const j = a.indexOf(o);
+    if (j >= 0) a.splice(j, 1);
+    if (!a.length) c.cells.delete(k);
+  }
+  c.nid--;
+  c.geo.setDrawRange(0, Math.max(0, c.pts.length - 1) * 6);
+}
+const TWC = new Map();
+function twk(cx, cz) {
+  const k = (cx + 64) * 256 + (cz + 64);
+  let t = TWC.get(k);
+  if (t === undefined) {
+    t = tw(cx, cz);
+    TWC.set(k, t);
+  }
+  return t;
+}
+function hit(x, z, self, skip) {
+  if (Math.abs(x) > HALF - 1 || Math.abs(z) > HALF - 1) return 'w';
+  const cx = Math.round(x / CH),
+    cz = Math.round(z / CH);
+  for (let i = -1; i <= 1; i++)
+    for (let j = -1; j <= 1; j++) {
+      const t = twk(cx + i, cz + j);
+      if (t && Math.abs(x - t.x) < t.s / 2 + 0.7 && Math.abs(z - t.z) < t.s / 2 + 0.7) return 'w';
+    }
+  const x0 = Math.floor((x - 1.15) / GS),
+    x1 = Math.floor((x + 1.15) / GS),
+    z0 = Math.floor((z - 1.15) / GS),
+    z1 = Math.floor((z + 1.15) / GS);
+  for (const c of C) {
+    if (!c.cells.size) continue;
+    const lim = c === self ? c.nid - skip : Infinity;
+    for (let ix = x0; ix <= x1; ix++)
+      for (let iz = z0; iz <= z1; iz++) {
+        const a = c.cells.get(gk(ix, iz));
+        if (!a) continue;
+        for (let j = 0; j < a.length; j++) {
+          const q = a[j];
+          if (q.i < lim && (q.x - x) ** 2 + (q.z - z) ** 2 < 1.3) return c;
+        }
+      }
+  }
+  return null;
+}
+const free = (x, z) =>
+  [
+    [0, 0],
+    [9, 0],
+    [-9, 0],
+    [0, 9],
+    [0, -9]
+  ].every(o => !hit(x + o[0], z + o[1], null, 0));
+const apart = (c, x, z) => C.every(o => o === c || !o.alive || Math.hypot(o.p.x - x, o.p.z - z) > (c.isP ? 45 : 80));
+const clr = (x, z, a, m) => {
+  for (let d = 6; d <= m; d += 6) if (hit(x + Math.sin(a) * d, z + Math.cos(a) * d, null, 0)) return d;
+  return m;
+};
