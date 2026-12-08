@@ -4,7 +4,7 @@
 import { degenTick } from './degen.js';
 import { dlinkRoute, interactions, linkTick, setupNow } from './link.js';
 import { chalRoute } from './chal.js';
-import { tschedRoute } from './tsched.js';
+import { tschedRoute, tschedTick } from './tsched.js';
 import { brainRoute } from './brain.js';
 import { DurableObject } from 'cloudflare:workers';
 import { isBad, mask } from './filter.js';
@@ -14,6 +14,7 @@ import { hubRoute, Hub } from './hub.js';
 import { post, on, names, esc } from './discord.js';
 import release from './release.js';
 const DEGEN_CRON = '0 */2 * * *'; /* must match the cron in wrangler.jsonc */
+const MINUTE_CRON = '* * * * *';  /* scheduled-tournament reminders (src/tsched.js); also in wrangler.jsonc */
 import { Status } from './status.js';
 export { Board, Hub, Status };
 
@@ -58,7 +59,7 @@ export default {
     if (url.pathname === '/arena' && request.method === 'GET') return arenaLive(env);
     if (url.pathname === '/dlink/setup' && request.method === 'GET') return setupNow(env);
     if (url.pathname === '/discord/interactions' && request.method === 'POST') return interactions(request, env);
-    if (url.pathname === '/fr') return hubRoute(request, url, env, originOk);
+    if (url.pathname === '/fr') return hubRoute(request, url, env, originOk, ctx);
     if (url.pathname !== '/ws') return new Response('Not found', { status: 404 });
     if (request.headers.get('Upgrade') !== 'websocket') return new Response('Expected a WebSocket', { status: 426 });
     const origin = request.headers.get('Origin');
@@ -75,7 +76,8 @@ export default {
 
   /* scheduled jobs; the schedules are in wrangler.jsonc (triggers, crons): the weekly Discord post, and Live Degen every 2 hours */
   async scheduled(event, env, ctx) {
-    if (event.cron === DEGEN_CRON) { ctx.waitUntil(degenTick(env)); ctx.waitUntil(linkTick(env)); }
+    if (event.cron === MINUTE_CRON) ctx.waitUntil(tschedTick(env));
+    else if (event.cron === DEGEN_CRON) { ctx.waitUntil(degenTick(env)); ctx.waitUntil(linkTick(env)); }
     else if (on(env, 'DISCORD_WEEKLY')) ctx.waitUntil(weeklyPost(env));
   },
 };

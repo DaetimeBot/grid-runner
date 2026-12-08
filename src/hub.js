@@ -7,6 +7,7 @@
 import { DurableObject } from 'cloudflare:workers';
 import { idOf, cleanName } from './board.js';
 import { isBad } from './filter.js';
+import { post, on, esc } from './discord.js';
 
 /* the level curve; the game has the same two lines (a test checks they agree) */
 export const MAXLV = 100;
@@ -21,6 +22,15 @@ const GAP_MS = 4000;        /* least time between two profile writes for one bro
 const ONLINE_MS = 75000;    /* a rider counts as online this long after the last check-in (the game checks in about every 30 s) */
 const IP_PER_MIN = 150;
 const MAX_FRIENDS = 100, MAX_OUT = 30, MAX_IN = 50, MAX_PLAYERS = 20000;
+
+/* Progress that follows the account (2.28): the exclusive rewards a rider has unlocked (ex, one bit per entry of the game's EXR list, so it
+   only ever gains bits) and how many times they have beaten Claude on Normal or Hard (cw). Honor system like XP: cw can only go up, and only
+   about as fast as duels can be won. The first report of a rider that already has wins on their device is taken as it is (up to SEED_CW),
+   so old wins are not announced as new ones. The bit numbers are the game's EXR order; test/hub.mjs checks them against the game. */
+export const EX_MASK = 0xffff;
+export const EX_SLAYER = 1 << 5;     /* 'slayer': beat Claude on Hard */
+export const CL_STEPS = [[5, 'Sparring Partner'], [10, 'Debugger'], [25, 'Red Teamer'], [50, 'Grandmaster'], [100, 'Singularity']];
+const MAX_CW = 100000, SEED_CW = 150, CW_JUMP = 6, CW_SEC = 15000;
 
 const KEY_RE = /^[a-z0-9]{24,32}$/;
 const ID_RE = /^[a-f0-9]{16}$/;
@@ -43,7 +53,7 @@ const envInt = (v, d) => { const n = parseInt(v, 10); return Number.isFinite(n) 
 const json = (o, code = 200) => new Response(JSON.stringify(o), { status: code, headers: HDR });
 
 /* POST /fr  { k, a, ... }  ->  { ok, err?, me: { code, xp, lv }, friends, reqs, out } */
-export async function hubRoute(request, url, env, originOk) {
+export async function hubRoute(request, url, env, originOk, ctx) {
   if (!env.HUB) return new Response('Not found', { status: 404 });
   const origin = request.headers.get('Origin');
   if (origin && !originOk(origin, url, env)) return new Response('Forbidden', { status: 403 });
@@ -58,10 +68,22 @@ export async function hubRoute(request, url, env, originOk) {
     if (!d || typeof d !== 'object' || typeof d.k !== 'string' || !KEY_RE.test(d.k) || !ACTIONS.has(d.a)) return new Response('Bad request', { status: 400, headers: HDR });
     const stub = env.HUB.get(env.HUB.idFromName('global'));
     const res = await stub.act(await idOf(d.k), d, request.headers.get('CF-Connecting-IP') || 'unknown');
+    if (res.hit && ctx && on(env, 'DISCORD_CLAUDE')) ctx.waitUntil(claudePost(env, res.hit, url.origin));
     return json(res.body, res.code);
   } catch (e) {
     return new Response('Unavailable', { status: 503, headers: HDR });
   }
+}
+
+/* Discord: a rider passed a step of the Claude ladder (5, 10, 25, 50, 100 wins on Normal or Hard). Each step can only be passed once, since the count only goes up. */
+async function claudePost(env, h, site) {
+  try {
+    const top = h.i === CL_STEPS[CL_STEPS.length - 1][0];
+    const msg = top
+      ? `🌌 **${esc(h.nm)}** has beaten Claude **${h.i} times** and reached **${h.title}**. The ladder is complete.`
+      : `🧠 **${esc(h.nm)}** has beaten Claude **${h.i} times** and unlocked **${h.title}**.`;
+    await post(env, msg + (h.i >= 10 && site ? `\n-# Think you can do it? ${site}` : ''), site ? { site } : {});
+  } catch (e) { /* the post is a bonus */ }
 }
 
 export class Hub extends DurableObject {
@@ -69,6 +91,9 @@ export class Hub extends DurableObject {
     super(ctx, env);
     this.sql = ctx.storage.sql;
     this.sql.exec('CREATE TABLE IF NOT EXISTS pl (id TEXT PRIMARY KEY, code TEXT NOT NULL UNIQUE, nm TEXT NOT NULL, xp INTEGER NOT NULL, lv INTEGER NOT NULL, c INTEGER NOT NULL, seen INTEGER NOT NULL, room TEXT NOT NULL, hide INTEGER NOT NULL, t INTEGER NOT NULL)');
+    /* progress columns added in 2.28 (ex, cw, cwt = when cw last went up, 0 until the first report) */
+    const have = new Set(this.sql.exec('PRAGMA table_info(pl)').toArray().map((r) => r.name));
+    for (const c of ['ex', 'cw', 'cwt']) if (!have.has(c)) this.sql.exec(`ALTER TABLE pl ADD COLUMN ${c} INTEGER NOT NULL DEFAULT 0`);
     this.sql.exec('CREATE TABLE IF NOT EXISTS fr (a TEXT NOT NULL, b TEXT NOT NULL, st INTEGER NOT NULL, t INTEGER NOT NULL, PRIMARY KEY (a, b))');
     this.sql.exec('CREATE INDEX IF NOT EXISTS fr_b ON fr (b)');
     this.sql.exec('CREATE TABLE IF NOT EXISTS dm (n INTEGER PRIMARY KEY AUTOINCREMENT, a TEXT NOT NULL, b TEXT NOT NULL, t INTEGER NOT NULL, tx TEXT NOT NULL, rd INTEGER NOT NULL)');
@@ -94,25 +119,37 @@ export class Hub extends DurableObject {
     return null;
   }
 
-  /* create or refresh my own record (name, level, color, where I am, whether to show as online) */
+  /* create or refresh my own record (name, level, color, where I am, whether to show as online, and the progress that follows the account).
+     Returns { nm, n, i } when the rider just passed a step of the Claude ladder (the route posts it to Discord), else null. */
   save(id, d) {
     const t = Date.now();
-    const old = this.one('SELECT xp, t FROM pl WHERE id = ?', id);
-    if (old && t - old.t < this.gap) return;
+    const old = this.one('SELECT xp, t, ex, cw, cwt FROM pl WHERE id = ?', id);
+    if (old && t - old.t < this.gap) return null;
     const nm = cleanName(d.nm) || 'Rider';
     const room = typeof d.room === 'string' && ROOM_RE.test(d.room) ? d.room : '';
     const hide = d.hide ? 1 : 0;
+    const exIn = int(d.ex, 0, EX_MASK), cwIn = int(d.cw, 0, MAX_CW);
     let xp = int(d.xp, 0, MAX_XP);
     if (old) {
       const dt = Math.max(1, (t - old.t) / 1000);
       xp = Math.max(old.xp, Math.min(xp, old.xp + Math.ceil(dt * XPS) + XP_BURST));
-      this.sql.exec('UPDATE pl SET nm = ?, xp = ?, lv = ?, c = ?, seen = ?, room = ?, hide = ?, t = ? WHERE id = ?', nm, xp, lvOf(xp), int(d.c, 0, 0xffffff), t, room, hide, t, id);
-      return;
+      const ex = old.ex | exIn;
+      let cw = old.cw, cwt = old.cwt, hit = null;
+      if (!old.cwt) { /* the first report: wins from before this existed */
+        if (cwIn > 0) { cw = Math.min(cwIn, SEED_CW); cwt = t; }
+      } else if (cwIn > old.cw) {
+        cw = old.cw + Math.min(cwIn - old.cw, Math.min(CW_JUMP, 2 + Math.floor((t - old.cwt) / CW_SEC)));
+        cwt = t;
+        for (const [n, title] of CL_STEPS) if (old.cw < n && cw >= n) hit = { nm, n: cw, i: n, title };
+      }
+      this.sql.exec('UPDATE pl SET nm = ?, xp = ?, lv = ?, c = ?, seen = ?, room = ?, hide = ?, t = ?, ex = ?, cw = ?, cwt = ? WHERE id = ?', nm, xp, lvOf(xp), int(d.c, 0, 0xffffff), t, room, hide, t, ex, cw, cwt, id);
+      return hit;
     }
     const code = this.newCode();
-    if (!code) return;
+    if (!code) return null;
     xp = Math.min(xp, SEED_XP);
-    this.sql.exec('INSERT INTO pl (id, code, nm, xp, lv, c, seen, room, hide, t) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)', id, code, nm, xp, lvOf(xp), int(d.c, 0, 0xffffff), t, room, hide, t);
+    const cw = Math.min(cwIn, SEED_CW);
+    this.sql.exec('INSERT INTO pl (id, code, nm, xp, lv, c, seen, room, hide, t, ex, cw, cwt) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)', id, code, nm, xp, lvOf(xp), int(d.c, 0, 0xffffff), t, room, hide, t, exIn, cw, cw > 0 ? t : 0);
     this.n++;
     if (this.n > MAX_PLAYERS) { /* the least recently seen riders drop off, with their friend links */
       this.sql.exec('DELETE FROM pl WHERE id IN (SELECT id FROM pl ORDER BY seen ASC LIMIT 500)');
@@ -120,10 +157,11 @@ export class Hub extends DurableObject {
       this.sql.exec('DELETE FROM dm WHERE a NOT IN (SELECT id FROM pl) OR b NOT IN (SELECT id FROM pl)');
       this.n = this.one('SELECT COUNT(*) AS n FROM pl').n;
     }
+    return null;
   }
 
   snap(id) {
-    const t = Date.now(), me = this.one('SELECT code, xp, lv FROM pl WHERE id = ?', id);
+    const t = Date.now(), me = this.one('SELECT code, xp, lv, ex, cw FROM pl WHERE id = ?', id);
     const fr = this.sql.exec('SELECT p.id AS id, p.code AS code, p.nm AS nm, p.lv AS lv, p.c AS c, p.seen AS seen, p.room AS room, p.hide AS hide FROM fr f JOIN pl p ON p.id = (CASE WHEN f.a = ? THEN f.b ELSE f.a END) WHERE f.st = 1 AND (f.a = ? OR f.b = ?) LIMIT ?', id, id, id, MAX_FRIENDS).toArray()
       .map((r) => { const on = !r.hide && r.seen > t - this.onlineMs; return { id: r.id, code: r.code, nm: r.nm, lv: r.lv, c: r.c, on: on ? 1 : 0, room: on ? r.room : '' }; });
     /* unread messages waiting for me, per friend: how many, and the newest one as a short preview */
@@ -137,7 +175,7 @@ export class Hub extends DurableObject {
     }
     const reqs = this.sql.exec('SELECT p.id AS id, p.code AS code, p.nm AS nm, p.lv AS lv, p.c AS c FROM fr f JOIN pl p ON p.id = f.a WHERE f.b = ? AND f.st = 0 ORDER BY f.t DESC LIMIT ?', id, MAX_IN).toArray();
     const out = this.sql.exec('SELECT p.id AS id, p.code AS code, p.nm AS nm FROM fr f JOIN pl p ON p.id = f.b WHERE f.a = ? AND f.st IN (0, 2) ORDER BY f.t DESC LIMIT ?', id, MAX_OUT).toArray();
-    return { me: me ? { code: me.code, xp: me.xp, lv: me.lv } : null, friends: fr, reqs, out, unread };
+    return { me: me ? { code: me.code, xp: me.xp, lv: me.lv, ex: me.ex, cw: me.cw } : null, friends: fr, reqs, out, unread };
   }
 
   count(sql, ...a) { return this.one(sql, ...a).n; }
@@ -186,7 +224,7 @@ export class Hub extends DurableObject {
     if (this.ips.size > 500) for (const [k, x] of this.ips) if (t - x.t > 60000) this.ips.delete(k);
     if (b.n > IP_PER_MIN) return { code: 429, body: { ok: false, err: 'slow' } };
 
-    if (d.a === 'hb') this.save(id, d);
+    const hit = d.a === 'hb' ? this.save(id, d) : null;
     if (!this.one('SELECT 1 AS x FROM pl WHERE id = ?', id)) return { code: 200, body: { ok: false, err: 'nohb', ...this.snap(id) } };
 
     let err = '';
@@ -234,6 +272,6 @@ export class Hub extends DurableObject {
       const th = this.thread(id, d);
       if (th) body.th = th; else body.ok = false, body.err = 'nofriend';
     }
-    return { code: 200, body: { ...body, ...this.snap(id) } };
+    return { code: 200, body: { ...body, ...this.snap(id) }, hit };
   }
 }

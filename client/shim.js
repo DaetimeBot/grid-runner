@@ -31,7 +31,10 @@
   try {
     var q = new URLSearchParams(location.search), mc = (q.get('m') || '').toUpperCase();
     if (/^[A-HJ-NP-Z2-9]{4,8}$/.test(mc)) sv('gr-join', mc);
-    if (q.has('m') && history.replaceState) history.replaceState(null, '', location.pathname);
+    /* and  https://site/?s=K7M2Q  opens the scheduled tournaments with that one highlighted (the sign-up link in Discord) */
+    var sc = (q.get('s') || '').toUpperCase();
+    if (/^[A-HJ-NP-Z2-9]{5}$/.test(sc)) sv('gr-tq', sc);
+    if ((q.has('m') || q.has('s')) && history.replaceState) history.replaceState(null, '', location.pathname);
   } catch (e) {}
 
   /* connection status, shown by the game as a dot and (when not healthy) words */

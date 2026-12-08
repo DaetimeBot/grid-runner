@@ -11,6 +11,7 @@
    In the Discord developer portal the app's Interactions Endpoint URL must be https://<site>/discord/interactions.
    DISCORD_LINK=0 turns the whole thing off. */
 import { idOf } from './board.js';
+import { EX_SLAYER } from './hub.js';
 
 const APP = '1579467892431261746';
 const GUILD = '1376703290284179476';
@@ -35,7 +36,7 @@ function apiBase(env) {
 }
 const bot = (env) => ({ Authorization: `Bot ${env.DISCORD_BOT_TOKEN}`, 'Content-Type': 'application/json' });
 async function links(st) { try { return JSON.parse((await st.get('dlinks')) || '{}'); } catch (e) { return {}; } } /* rider id -> { d: discord id, t: tier index } */
-async function riderOf(env, id) { try { return await env.HUB.get(env.HUB.idFromName('global')).one('SELECT nm, lv FROM pl WHERE id = ?', id); } catch (e) { return null; } }
+async function riderOf(env, id) { try { return await env.HUB.get(env.HUB.idFromName('global')).one('SELECT nm, lv, ex FROM pl WHERE id = ?', id); } catch (e) { return null; } }
 
 /* the server's level role ids, found by name once and remembered */
 async function roleIds(env, st, refresh) {
@@ -61,6 +62,22 @@ async function clearRoles(env, st, member) {
   for (const id of ids) if (id) await fetch(`${apiBase(env)}/guilds/${g}/members/${member}/roles/${id}`, { method: 'DELETE', headers: H });
 }
 
+/* the Claude Slayer role (made the first time it is needed) for a Discord member. Returns { ok: 1 } or { e, s? }. */
+async function giveSlayer(env, st, member) {
+  const g = env.DEGEN_GUILD || GUILD, api = apiBase(env), H = bot(env);
+  let rid = await st.get('dlslayer');
+  if (!rid) {
+    const rs = await (await fetch(`${api}/guilds/${g}/roles`, { headers: H })).json();
+    const x = Array.isArray(rs) ? rs.find((q) => /claude slayer/i.test(q.name || '')) : null;
+    if (x) rid = x.id;
+    else { const m = await fetch(`${api}/guilds/${g}/roles`, { method: 'POST', headers: { ...H, 'X-Audit-Log-Reason': 'Grid Runner: beat Claude on Hard' }, body: JSON.stringify({ name: '🧠 Claude Slayer', color: 0xd97757, hoist: true, permissions: '0' }) }); if (m.ok) rid = (await m.json()).id; }
+    if (rid) await st.set('dlslayer', rid);
+  }
+  if (!rid) return { e: 'role' };
+  const r = await fetch(`${api}/guilds/${g}/members/${member}/roles/${rid}`, { method: 'PUT', headers: { ...H, 'X-Audit-Log-Reason': 'Grid Runner: beat Claude on Hard' } });
+  return r.ok ? { ok: 1 } : { e: 'add', s: r.status };
+}
+
 /* POST /dlink { a: 'code', k }  ->  { code, ttl, linked }   or  { a: 'state', k } -> { linked } */
 export async function dlinkRoute(request, env, originOk, url) {
   if (off(env)) return json({ off: 1 });
@@ -76,18 +93,8 @@ export async function dlinkRoute(request, env, originOk, url) {
     if (d.a === 'state') return json({ linked: !!L[id], name: L[id] ? L[id].n || '' : '' });
     if (d.a === 'slayer') { /* beat Claude on Hard (reported by the game, honor system): the Claude Slayer role, made the first time */
       if (!L[id] || !env.DISCORD_BOT_TOKEN) return json({ e: 'link' });
-      const g = env.DEGEN_GUILD || GUILD, api = apiBase(env), H = bot(env);
-      let rid = await st.get('dlslayer');
-      if (!rid) {
-        const rs = await (await fetch(`${api}/guilds/${g}/roles`, { headers: H })).json();
-        const x = Array.isArray(rs) ? rs.find((q) => /claude slayer/i.test(q.name || '')) : null;
-        if (x) rid = x.id;
-        else { const m = await fetch(`${api}/guilds/${g}/roles`, { method: 'POST', headers: { ...H, 'X-Audit-Log-Reason': 'Grid Runner: beat Claude on Hard' }, body: JSON.stringify({ name: '🧠 Claude Slayer', color: 0xd97757, hoist: true, permissions: '0' }) }); if (m.ok) rid = (await m.json()).id; }
-        if (rid) await st.set('dlslayer', rid);
-      }
-      if (!rid) return json({ e: 'role' });
-      const r = await fetch(`${api}/guilds/${g}/members/${L[id].d}/roles/${rid}`, { method: 'PUT', headers: { ...H, 'X-Audit-Log-Reason': 'Grid Runner: beat Claude on Hard' } });
-      return json(r.ok ? { ok: 1 } : { e: 'add', s: r.status });
+      const r = await giveSlayer(env, st, L[id].d);
+      return json(r.ok ? { ok: 1 } : { e: r.e, ...(r.s ? { s: r.s } : {}) });
     }
     if (d.a !== 'code') return json({ e: 'bad' }, 400);
     const rider = await riderOf(env, id);
@@ -149,9 +156,14 @@ export async function interactions(request, env) {
       const why = await setRole(env, st, member, tier);
       const dn = String(i.member?.nick || i.member?.user?.global_name || i.member?.user?.username || '').slice(0, 32);
       L[c.id] = { d: member, t: why ? -1 : tier, n: dn };
+      let slayer = false;
+      if ((rider.ex | 0) & EX_SLAYER) { /* they beat Claude on Hard before linking: the role is theirs now */
+        slayer = !!(await giveSlayer(env, st, member)).ok;
+        if (slayer) L[c.id].s = 1;
+      }
       await st.set('dlinks', JSON.stringify(L));
       if (why) return say(`Linked to **${rider.nm}** (level ${rider.lv}), but the bot could not give the role yet (${why}). It will try again within 2 hours.`);
-      return say(`Linked to **${rider.nm}**, level ${rider.lv}. You now have **${TIERS[tier][1]}**. Your role moves up by itself as you level (Copper 10, Silver 25, Gold 40, Platinum 60, Diamond 80, God 100).`);
+      return say(`Linked to **${rider.nm}**, level ${rider.lv}. You now have **${TIERS[tier][1]}**${slayer ? ' and **Claude Slayer**' : ''}. Your role moves up by itself as you level (Copper 10, Silver 25, Gold 40, Platinum 60, Diamond 80, God 100).`);
     }
     return say('Unknown command.');
   } catch (e) { return say('Grid Runner is busy. Try again in a moment.'); }
@@ -172,6 +184,7 @@ export async function linkTick(env) {
     for (const [id, v] of Object.entries(L)) {
       const rider = await riderOf(env, id);
       if (!rider) continue;
+      if (((rider.ex | 0) & EX_SLAYER) && !v.s && (await giveSlayer(env, st, v.d)).ok) { v.s = 1; changed = true; } /* beat Claude on Hard before linking, or on another device */
       const tier = tierOf(rider.lv | 0);
       if (tier === v.t) continue;
       if (!(await setRole(env, st, v.d, tier))) { v.t = tier; changed = true; }

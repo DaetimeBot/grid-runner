@@ -421,6 +421,12 @@ The Leaderboard, Global leaderboard, Settings, Friends and Progress panels (and 
 
 **Exclusive rewards for beating Claude.** Wins on Normal or Hard are counted per rider name on this device (`gr-cw`, shown in Progress). Easy wins give Duelist (Claude Orange, any difficulty, as before) but are not counted. 5 wins Sparring Partner (Clay and Kraft colors), 10 Debugger (Synapse trail), 25 Red Teamer (Segfault derez burst), 50 Grandmaster (Token Stream glow), 100 Singularity (Singularity derez burst and the Parchment color). Hard also still gives Claude Slayer. The rewards go through the same `EXR`, `exGrant` and NEW tag code as the other exclusives.
 
+**Progress that follows the account (2.28).** The unlocked exclusives (`EXS`, one bit per `EXR` entry) and the Claude win count (`CWN`) are still kept per rider name on the device, and now also in the friends hub (`src/hub.js`, columns `ex`, `cw` and `cwt` on `pl`). Every check-in (`hb`) sends both; the hub only ever ORs the bits and raises the count (at most 6 at a time, and about 2 plus one per 15 s since the last rise), and hands the stored values back in `me.ex` and `me.cw`, which the game merges with `exMerge` (adds only, quiet: no banner and no NEW tag). The very first report of a rider with wins from before this existed is taken as it is (up to 150) and is not announced. Because the account login hands a new device the same rider key, the progress appears on any device that signs in. The bit numbers are the game's `EXR` order, and `test/progress-sync.mjs` checks that the hub's copy of them (`EX_SLAYER`, `CL_STEPS`) matches the game.
+
+**Discord and the Claude ladder.** When a check-in takes a rider past 5, 10, 25, 50 or 100 wins, the Worker posts it to the feed (`DISCORD_CLAUDE=0` turns that off). The Claude Slayer role (`giveSlayer` in `src/link.js`) is now also given from the hub's `ex` bit: when a rider links with `/gridlink`, and by the 2-hourly link check for riders who beat Claude on Hard on another device or before linking.
+
+**Scheduled tournaments in Discord.** `src/tsched.js`: the schedule post carries a sign-up link (`/?s=ID`, handled in `client/shim.js`, which opens the tournament list with that one highlighted), `tschedTick` (a cron every minute, see `wrangler.jsonc`) posts the reminder 10 minutes before and a start post, and opening the lobby posts a join link (`/?m=ID`).
+
 **Fix.** The relay capped the trail style at 4, so other riders saw the Scanline, Circuit and Holo trails as the God trail. The cap is 15 now.
 
 ## Tournament winners (version 2.16)

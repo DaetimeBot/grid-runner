@@ -6,6 +6,6 @@
   "assets": { "directory": "./public", "binding": "ASSETS" },
   "durable_objects": { "bindings": [{ "name": "ARENA", "class_name": "Arena" }, { "name": "BOARD", "class_name": "Board" }, { "name": "HUB", "class_name": "Hub" }, { "name": "STATUS", "class_name": "Status" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Arena"] }, { "tag": "v2", "new_sqlite_classes": ["Board"] }, { "tag": "v3", "new_sqlite_classes": ["Hub"] }, { "tag": "v4", "new_sqlite_classes": ["Status"] }],
-  "triggers": { "crons": ["0 2 * * 1", "0 */2 * * *"] },
+  "triggers": { "crons": ["0 2 * * 1", "0 */2 * * *", "* * * * *"] },
   "observability": { "enabled": true }
 }

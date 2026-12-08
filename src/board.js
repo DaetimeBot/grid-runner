@@ -322,6 +322,9 @@ export class Board extends DurableObject {
     return true;
   }
 
+  /* the site address the Worker was last reached at (set when a version is announced), for posts made from a cron */
+  site() { return (this.sql.exec("SELECT v FROM meta WHERE k = 'site'").toArray()[0] || {}).v || ''; }
+
   /* Discord: true the first time a version is seen, so "new version is live" is posted once per version */
   claimRelease(ver, site) {
     if (typeof site === 'string' && /^https:\/\/[a-z0-9.-]+$/i.test(site)) this.sql.exec("INSERT INTO meta (k, v) VALUES ('site', ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v", site);

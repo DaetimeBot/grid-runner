@@ -12,7 +12,9 @@
    POST /tsched { a: 'list', k? }                         -> { now, list: [...] }
    POST /tsched { a: 'make', k, n, t, at, mx }            -> { ok, id }   (n: rider name, t: title, at: start in ms, mx: 2..8 riders)
    POST /tsched { a: 'join' | 'leave' | 'cancel' | 'open', k, n, id }
-   When the Discord webhook is set, a new tournament is announced there with its start time, and again about 10 minutes before. */
+   When the Discord webhook is set, a new tournament is announced there with its start time and a sign-up link (site/?s=ID), again about
+   10 minutes before, once more when it starts if the lobby is still closed, and when the host opens the lobby, with a join link
+   (site/?m=ID). The reminders are driven by a cron that runs every minute (tschedTick), so they come on time with nobody on the menu. */
 import { idOf, cleanName, cleanPrize } from './board.js';
 import { post, on, esc } from './discord.js';
 
@@ -21,6 +23,8 @@ const HDR = { 'Cache-Control': 'no-store', 'Content-Type': 'application/json' };
 const CODE_RE = /^[A-HJ-NP-Z2-9]{5}$/;
 const ALPH = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const MIN_AHEAD = 4 * 60000, MAX_AHEAD = 14 * 86400000;
+const REMIND = 11 * 60000;          /* the reminder goes out when the start is less than this far away */
+const envMs = (v, d) => { const n = parseInt(v, 10); return Number.isFinite(n) && n > 0 ? n : d; }; /* TS_AHEAD_MS and TS_REMIND_MS are for the tests, which cannot wait minutes */
 const MAX_ALL = 24, MAX_HOST = 4;
 const TAKE_MS = 3 * 60000;          /* after this long past the start, a signed-up rider can host it instead */
 const OPEN_EARLY = 15 * 60000;      /* the host can open the lobby this early */
@@ -34,6 +38,40 @@ async function load(st) { try { const a = JSON.parse((await st.get('tsch')) || '
 function prune(L, t) { return L.filter((x) => (x.op ? x.op + KEEP_MS > t : x.at + LATE_MS > t)); }
 function code(L) { for (;;) { let s = ''; for (let i = 0; i < 5; i++) s += ALPH[Math.floor(Math.random() * ALPH.length)]; if (!L.some((x) => x.id === s)) return s; } }
 const unix = (ms) => Math.floor(ms / 1000);
+
+const link = (site, q, v) => (site ? ` ${site}/?${q}=${v}` : '');
+
+/* the reminder and start posts that are due, once each (rm and sn mark them done). Returns the number of posts sent. */
+async function remindDue(env, st, L, t, site) {
+  const posts = [], win = envMs(env.TS_REMIND_MS, REMIND);
+  for (const x of L) {
+    if (x.op) continue;
+    if (!x.rm && x.at > t && x.at - t < win) {
+      x.rm = 1;
+      posts.push(`⏰ **${esc(x.t)}** starts <t:${unix(x.at)}:R> with **${x.su.length}** signed up (${x.mx} max). Sign up:${link(site, 's', x.id) || ' from the main menu'}`);
+    }
+    if (!x.sn && t >= x.at && t - x.at < 20 * 60000) {
+      x.sn = 1; x.rm = 1;
+      posts.push(`🏁 **${esc(x.t)}** is starting now with **${x.su.length}** signed up. ${esc(x.hn)} opens the lobby.${link(site, 's', x.id) || ''}`);
+    }
+  }
+  if (!posts.length) return 0;
+  await st.set('tsch', JSON.stringify(L)); /* saved before the posts go out, so two runs at once cannot both post the same one */
+  for (const m of posts) await post(env, m, site ? { site } : {});
+  return posts.length;
+}
+
+/* every minute (the cron in wrangler.jsonc): remind on time, even when nobody has the menu open */
+export async function tschedTick(env) {
+  try {
+    if (!env.STATUS || !on(env, 'DISCORD_TOURNAMENTS')) return;
+    const st = store(env), t = Date.now(), L = prune(await load(st), t);
+    if (!L.some((x) => !x.op && (!x.rm || !x.sn))) return;
+    let site = '';
+    try { site = (await st.get('site')) || (await env.BOARD.get(env.BOARD.idFromName('global')).site()) || ''; } catch (e) { /* no site known yet: the posts go without links */ }
+    await remindDue(env, st, L, t, site);
+  } catch (e) { console.log('tsched tick failed', String(e && e.message || e).slice(0, 200)); }
+}
 
 function view(x, me, t) {
   return {
@@ -61,15 +99,10 @@ export async function tschedRoute(request, env, originOk, url, ctx) {
     const save = () => st.set('tsch', JSON.stringify(L));
 
     if (d.a === 'list') {
-      /* the 10-minute reminder in Discord rides on the menus asking for the list, so it needs no timer */
-      const due = L.filter((x) => !x.op && !x.rm && x.at - t < 11 * 60000 && x.at > t);
-      if (due.length) {
-        for (const x of due) x.rm = 1;
-        await save();
-        if (on(env, 'DISCORD_TOURNAMENTS')) for (const x of due) {
-          const p = post(env, `⏰ **${esc(x.t)}** starts <t:${unix(x.at)}:R> with **${x.su.length}** signed up (${x.mx} max). Sign up from the main menu${site ? `: ${site}` : ''}`, { site });
-          if (ctx) ctx.waitUntil(p); else await p;
-        }
+      /* the reminders come from the cron (tschedTick); a menu asking for the list is a fallback for when the cron has not run yet */
+      if (on(env, 'DISCORD_TOURNAMENTS') && L.some((x) => !x.op && (!x.rm || !x.sn))) {
+        const p = remindDue(env, st, L, t, site);
+        if (ctx) ctx.waitUntil(p); else await p;
       }
       return json({ now: t, list: L.sort((a, b) => a.at - b.at).map((x) => view(x, me, t)) });
     }
@@ -82,15 +115,15 @@ export async function tschedRoute(request, env, originOk, url, ctx) {
 
     if (d.a === 'make') {
       const at = Math.round(Number(d.at));
-      if (!(at >= t + MIN_AHEAD && at <= t + MAX_AHEAD)) return json({ e: 'when' }, 400);
+      if (!(at >= t + envMs(env.TS_AHEAD_MS, MIN_AHEAD) && at <= t + MAX_AHEAD)) return json({ e: 'when' }, 400);
       if (L.length >= MAX_ALL) return json({ e: 'full' }, 409);
       if (L.filter((x) => x.h === me && !x.op).length >= MAX_HOST) return json({ e: 'many' }, 409);
       const title = cleanPrize(d.t) || `${nm}'s tournament`;
       const mx = Math.max(2, Math.min(8, Number(d.mx) | 0 || 8));
-      const x = { id: code(L), t: title, at, h: me, hn: nm, mx, su: [[me, nm]], op: 0, c: t, rm: at - t < 11 * 60000 ? 1 : 0 };
+      const x = { id: code(L), t: title, at, h: me, hn: nm, mx, su: [[me, nm]], op: 0, c: t, rm: at - t < envMs(env.TS_REMIND_MS, REMIND) ? 1 : 0 };
       L.push(x); await save();
       if (on(env, 'DISCORD_TOURNAMENTS')) {
-        const p = post(env, `📅 **${esc(nm)}** scheduled a tournament: **${esc(title)}**, <t:${unix(at)}:F> (<t:${unix(at)}:R>), up to ${mx} riders. Sign up from the main menu${site ? `: ${site}` : ''}`, { site });
+        const p = post(env, `📅 **${esc(nm)}** scheduled a tournament: **${esc(title)}**, <t:${unix(at)}:F> (<t:${unix(at)}:R>), up to ${mx} riders. Sign up:${link(site, 's', x.id) || ' from the main menu'}`, { site });
         if (ctx) ctx.waitUntil(p); else await p;
       }
       return json({ ok: 1, id: x.id });
@@ -126,8 +159,13 @@ export async function tschedRoute(request, env, originOk, url, ctx) {
         if (x.op || i < 0 || t < x.at + TAKE_MS) return json({ e: 'nothost' }, 403);
         x.h = me; x.hn = nm;
       }
+      const fresh = !x.op;
       if (!x.op) x.op = t;
       await save();
+      if (fresh && on(env, 'DISCORD_TOURNAMENTS')) {
+        const p = post(env, `🟢 **${esc(x.t)}** is open, hosted by **${esc(x.hn)}**. ${x.su.length} signed up. Join with code **${x.id}**${link(site, 'm', x.id) ? ` or${link(site, 'm', x.id)}` : ''}`, { site });
+        if (ctx) ctx.waitUntil(p); else await p;
+      }
       return json({ ok: 1, id: x.id });
     }
     return json({ e: 'bad' }, 400);
