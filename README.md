@@ -116,7 +116,7 @@ The word lists for the name and chat filter are at the top of `src/filter.js`. E
 
 The Worker can post to a Discord channel, so the group sees what is happening in the game without opening it:
 
-- **Riders online**: "Ann and Bob are riding the grid right now. Jump in: (link)" when a public arena gets its second rider. At most once every 45 minutes per arena.
+- **Riders online**: "Ann and Bob are riding the grid right now. Jump in: (link)" when a public arena gets its second rider. At most once every 45 minutes per arena. Only riders who are on the grid (sending their position, not a page sitting on the title or sign-in screen) and have a name count, and only they are named; before this, open pages with no name posted "Rider and Rider" (`liveRiders` in `src/worker.js`).
 - **Streaks**: a real rider's derez streak of 5, 10, 15 and so on, and who ended a streak of 5 or more. Derezzes by AI riders do not count.
 - **New version is live**: once per version number, the first time the new version serves a page after a deploy, with the title and notes of the newest "What's new" entry. The first deploy that has this feature only records the current version.
 - **Live riders online**: one message that keeps itself up to date: how many riders are on, their names, which arena, and "Nobody is riding right now" when it is empty. It edits the same message (at most every 30 seconds) instead of posting new ones, so pin it in the channel. If someone deletes it, the next change posts a fresh one (pin that one). Kept by `src/status.js`, one more small Durable Object. `DISCORD_STATUS` = 0 turns it off.

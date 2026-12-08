@@ -81,6 +81,25 @@ await c.hello('Cy');
 await sleep(600);
 ok(posts.filter((p) => /riding the grid/.test(p.content || '')).length === 1, 'a third rider soon after does not post again');
 
+console.log('== riders online: only named riders on the grid count (2.41.2)');
+const room0 = 'main-' + ((+room.slice(5) % 8) + 1);
+const raw = async (p) => { const k = new C(room0); await k.opened; k.send({ t: 'h', u: 'u' + rnd(6), p }); for (let i = 0; i < 100 && !k.msgs.some((m) => m.t === 'w'); i++) await sleep(20); return k; };
+const liveN = () => posts.filter((p) => /riding the grid/.test(p.content || '')).length;
+const n0 = liveN();
+const x1 = await raw({ col: 1, me: [0, 0, 0, 74, 1, 0, 0] }), x2 = await raw({ col: 2, me: [5, 0, 0, 74, 1, 0, 0] });
+await sleep(700);
+ok(liveN() === n0, 'two riders with no name post nothing (they used to show as "Rider and Rider")');
+const z1 = await raw({ nm: 'Zed', col: 3 }), z2 = await raw({ nm: 'Wu', col: 4 });
+await sleep(700);
+ok(liveN() === n0, 'two named riders on the title screen (not riding yet) post nothing');
+z1.send({ t: 'p', d: { me: [10, 0, 0, 74, 1, 0, 0] } });
+await sleep(700);
+ok(liveN() === n0, 'one named rider on the grid is not enough');
+z2.send({ t: 'p', d: { me: [20, 0, 0, 74, 1, 0, 0] } });
+const live2 = await waitPost((p) => /riding the grid/.test(p.content || '') && /Zed/.test(p.content));
+ok(live2 && live2.content.includes('**Zed**') && live2.content.includes('**Wu**') && !/Rider/.test(live2.content), 'when the second named rider starts riding it posts, naming only them', live2 && live2.content);
+for (const k of [x1, x2, z1, z2]) k.close();
+
 console.log('== streaks');
 const kf = (killer, kNm, victim, vNm) => victim.send({ t: 'e', k: 'kf', d: { t: 'k', v: vNm, vc: 0, vp: victim.id, k: kNm, kc: 0, kp: killer.id } });
 for (let i = 0; i < 4; i++) { kf(a, 'Ann', b, 'Bob'); await sleep(200); }

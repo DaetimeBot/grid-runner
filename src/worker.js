@@ -530,7 +530,7 @@ export class Arena extends DurableObject {
         if (patch.me) { /* sending its position: actually riding, not just sitting on the title screen */
           const was = now() - (s.meT || 0) < RIDING_MS;
           s.meT = now();
-          if (!was) this.reportStatus(s.room);
+          if (!was) { this.reportStatus(s.room); this.liveCheck(s.room); }
         }
         this.dirty.set(s.id, Object.assign(this.dirty.get(s.id) || {}, patch));
         this.save(ws, s, false);
@@ -577,22 +577,41 @@ export class Arena extends DurableObject {
     this.send(ws, { t: 'w', id: s.id, peers: list, tok: s.tok });
     this.broadcast({ t: 'j', id: s.id, by: s.by, p: s.pres }, ws);
     this.reportStatus(s.room);
-    if (s.room.startsWith('main') && peers.size + 1 >= 2 && on(this.env, 'DISCORD_LIVE')) this.ctx.waitUntil(this.feedLive());
-    else if (s.room.startsWith('main') && peers.size + 1 >= 2) console.log('discord: feed is off (no DISCORD_WEBHOOK, or it is not a Discord webhook link)');
+    if (s.pres.me) this.liveCheck(s.room);
   }
 
-  /* Discord: "riders online" when a public arena gets its second rider, at most once per LIVE_GAP_MS */
+  /* 2.41.2: the riders who count for the "riding the grid" post: on the grid right now (sent a position lately, so not a page sitting on the
+     title or sign-in screen) and with a name (a connection with no name showed up as "Rider and Rider") */
+  liveRiders() {
+    const t = now(), out = [];
+    for (const p of this.peerMap().values()) {
+      const nm = String(p.pres.nm || '').trim();
+      if (!p.rej && nm && nm.toLowerCase() !== 'rider' && t - (p.meT || 0) < RIDING_MS) out.push(nm);
+    }
+    return out;
+  }
+  liveCheck(room) {
+    if (!room.startsWith('main') || this.liveRiders().length < 2) return;
+    if (on(this.env, 'DISCORD_LIVE')) this.ctx.waitUntil(this.feedLive());
+    else console.log('discord: feed is off (no DISCORD_WEBHOOK, or it is not a Discord webhook link)');
+  }
+
+  /* Discord: "riders online" when a public arena gets its second real rider (liveRiders), at most once per LIVE_GAP_MS */
   async feedLive() {
+    let mine = false; /* only the call that started a post clears the flag */
     try {
       const t = now();
       const last = (await this.ctx.storage.get('liveAt')) || 0;
       if (t - last < LIVE_GAP_MS || this.livePosting) return;
-      this.livePosting = true;
-      const who = [...this.peerMap().values()].map((p) => p.pres.nm || 'Rider');
-      const msg = `🟢 ${names(who)} ${who.length === 1 ? 'is' : 'are'} riding the grid right now. Jump in${this.site ? `: ${this.site}` : '!'}`;
+      const who = this.liveRiders();
+      if (who.length < 2) return;
+      this.livePosting = mine = true;
+      const msg = `🟢 ${names(who)} are riding the grid right now. Jump in${this.site ? `: ${this.site}` : '!'}`;
       if (await post(this.env, msg, this.site ? { site: this.site } : {})) await this.ctx.storage.put('liveAt', t); /* a failed post can be tried again by the next rider */
-      this.livePosting = false;
-    } catch (e) {}
+    } catch (e) {
+    } finally {
+      if (mine) this.livePosting = false;
+    }
   }
 
   /* Discord: derez streaks of real riders (the rider whose cycle died sends the killfeed entry, so each derez arrives once) */
