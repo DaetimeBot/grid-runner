@@ -677,6 +677,12 @@ The **Garage** (a menu button, `game/src/js/33-garage.js`) is where riders custo
 - **New rewards:** they are marked in the Garage (a dot on the tab and the item). The Garage button counts them, the "new reward" banner opens the Garage, and leaving the Garage clears the marks.
 - **Progress** keeps the level, XP and the full rewards list, with a card that opens the Garage. Paint, trail, glow and burst are no longer picked there.
 
+**Looking around (2.52):** drag the open part of the screen (`.gstage`, under the title and the panel) to turn the view around the bike and tilt it up or down (`garDrag`). A flick keeps turning a little after you let go, holding still keeps it still, and the slow turn comes back about 2.5 seconds after you stop. The mouse wheel or a pinch zooms; a double click or tap goes back to the first view. A hint shows how until the rider has dragged once (`gr-garh`).
+
+**Framing (2.52):** the Garage uses a close-up lens (`GAR_FOV`, 40°; the main loop switches back to the riding lens on leaving). `garCam` puts the camera at the distance where the bike fills 60% of the open part of the screen: beside the panel, or between the title and the panel on phones and short screens. The bike stops growing at 380 pixels (`GAR_MAXPX`) so glows above it still fit. A derez burst steps the camera back 3.6 times, whatever the zoom.
+
+**Phones (2.52):** the panel takes 46% of the height, with smaller color dots. Its handle folds it down to the item's name and Equip (`garMin`, `#gar.gmin`) so the bike gets most of the screen. Item rows are as tall as their items (`grid-auto-rows: max-content`): before, the color dots overlapped on small screens.
+
 Nothing new goes over the network: the color, trail style, glow and derez burst already reach other riders. A later step can add bike parts (body, wheels, rider) to the Garage.
 
 Tests:

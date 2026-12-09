@@ -193,7 +193,9 @@ function loop(t) {
     }
   }
   const hf = Math.min(130, SET.fov + (run && P.alive && P.v > 95 ? 12 : 0) + (P.alive ? (P.slip || 0) * 7 : 0)),
-    tf = (2 * Math.atan(Math.tan((hf * Math.PI) / 360) / Math.max(1, cam.aspect)) * 180) / Math.PI;
+    tf = GAR.on
+      ? GAR_FOV /* the Garage's close-up lens (2.52) */
+      : (2 * Math.atan(Math.tan((hf * Math.PI) / 360) / Math.max(1, cam.aspect)) * 180) / Math.PI;
   cam.fov += (tf - cam.fov) * Math.min(1, dt * 6);
   cam.updateProjectionMatrix();
   for (let i = PR.length - 1; i >= 0; i--) {

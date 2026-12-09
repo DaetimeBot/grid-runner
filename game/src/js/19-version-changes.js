@@ -30,6 +30,15 @@ function verText() {
 }
 const CHANGES = [
   [
+    '2.52.0',
+    'Look around your bike in the Garage',
+    [
+      'Drag in the Garage to look around your bike from any side, and zoom with the mouse wheel or a pinch; double-click or double-tap for the first view again',
+      'Your bike now fills the open part of the screen, on phones too, with a close-up camera',
+      'On phones the Garage panel is lower, and its handle folds it down so your bike gets most of the screen'
+    ]
+  ],
+  [
     '2.51.0',
     'One box for the menu news',
     [

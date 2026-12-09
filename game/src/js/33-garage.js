@@ -2,7 +2,15 @@
    behind it, and the camera circles it (garCam, from the main loop) while a panel shows the tabs: Paint, Trail, Glow and Derez. Tapping
    an item shows it on the bike right away, even a locked one; Equip keeps it. Nothing new goes over the network: the color, trail style,
    glow and derez burst already reach other riders when you ride. GAR.pv is what the bike shows while the Garage is open. ===== */
-var GAR = { on: false, tab: 'paint', pv: null, a: 0, bt: 0, seen: false };
+var GAR = { on: false, tab: 'paint', pv: null, a: 0, bt: 0, seen: false, pt: 0.26, zm: 1, av: 0, drag: 0, spin: 1, z: 1, dn: 0 };
+/* 2.52 camera: a close-up lens (vertical field of view in degrees) and the bike's size, so the camera can stand at the distance where the
+   bike fills the open part of the screen (GAR_FILL of its smaller side) on any screen. a = turn, pt = height (radians above level),
+   zm = zoom (drag, wheel, pinch), av = spin left over from a drag, spin = how much of the slow turn is on. */
+const GAR_FOV = 40,
+  GAR_R = 1.8 /* the bike fits in a ball this big */,
+  GAR_Y = 1 /* a little above the middle of the bike, to leave room for glows over it */,
+  GAR_FILL = 0.6,
+  GAR_MAXPX = 380; /* on big screens the bike stops growing here, so glows and bursts still fit */
 const GX = 0,
   GZ = 0; /* the middle of the arena never has a tower */
 const GTABS = [
@@ -61,8 +69,12 @@ function garShow(on) {
     if ($('evp')) $('evp').style.display = 'none';
     GAR.on = true;
     GAR.pv = { col: myCol, sty: PROG.sty, gfx: PROG.gfx, bfx: PROG.bfx };
-    GAR.a = 0.6;
+    Object.assign(GAR, { a: 0.6, pt: 0.26, zm: 1, av: 0, drag: 0, spin: 1, z: 1, dn: 0 });
     garBuild();
+    garMin(false);
+    $('gar')
+      .querySelector('.ghint')
+      .classList.toggle('on', ld('gr-garh') !== '1');
     garStage(true);
     garRender();
     document.body.classList.add('garage');
@@ -116,21 +128,132 @@ function garApply() {
   setSty(P, GAR.pv.sty);
   trailFill(P);
 }
-/* the camera circles the bike; the panel covers part of the screen, so the picture is shifted to keep the bike in the open part */
+/* the camera circles the bike, or goes where the rider drags it. It stands where the bike fills the open part of the screen (beside the
+   panel on wide screens, between the title and the panel on phones), and the picture is shifted so the bike sits in the middle of it. */
 function garCam(dt) {
-  GAR.a += dt * 0.32;
+  const now = performance.now(),
+    idle = now - GAR.drag > 2500 && Math.abs(GAR.av) < 0.05;
+  if (!GAR.dn) {
+    /* let go after a flick: it keeps turning a little, then slows down (not while a finger or the button is still down) */
+    GAR.a += GAR.av * dt;
+    GAR.av *= Math.exp(-dt * 3.5);
+  }
+  GAR.spin = Math.max(0, Math.min(1, GAR.spin + dt * (idle ? 0.5 : -8))); /* the slow turn fades back in after a drag */
+  GAR.a += dt * 0.32 * GAR.spin;
   const W = innerWidth,
     H = innerHeight,
-    pn = $('gar') && $('gar').querySelector('.gpan'),
-    r = pn ? pn.getBoundingClientRect() : { width: 0, height: 0 },
-    side = W > H * 1.05 && W > 700,
-    far = performance.now() < (GAR.far || 0); /* a derez burst is playing: step back so it fits */
-  GAR.z = (GAR.z || 1) + ((far ? 2.4 : 1) - (GAR.z || 1)) * Math.min(1, dt * 4);
-  const d = (side ? 7.6 : 6.8) * GAR.z;
-  cam.position.set(GX + Math.sin(GAR.a) * d, (side ? 2.9 : 2.7) * GAR.z, GZ + Math.cos(GAR.a) * d);
-  cam.lookAt(GX, 0.95, GZ);
-  if (side) cam.setViewOffset(W, H, Math.round(r.width / 2), 0, W, H);
-  else cam.setViewOffset(W, H, 0, Math.round(Math.min(r.height, H * 0.62) / 2) - 10, W, H);
+    g = $('gar'),
+    pn = g && g.querySelector('.gpan'),
+    tp = g && g.querySelector('.gtop'),
+    side = W > H * 1.05 && W > 700;
+  let x0 = 0,
+    x1 = W,
+    y0 = 0,
+    y1 = H;
+  if (pn && pn.offsetParent) {
+    const r = pn.getBoundingClientRect();
+    if (side) x1 = r.left;
+    else y1 = r.top;
+    /* below the title on phones held upright, and on short screens (phones on their side) */
+    if (tp && (!side || H < 600)) y0 = tp.getBoundingClientRect().bottom + 6;
+  }
+  const k = Math.max(80, Math.min(x1 - x0, y1 - y0)),
+    far = now < (GAR.far || 0); /* a derez burst is playing: step back so it fits */
+  GAR.z += ((far ? 3.6 * GAR.zm : 1) - GAR.z) * Math.min(1, dt * 4); /* the same step back however far you zoomed in */
+  const d = ((GAR_R * H) / (Math.min(GAR_FILL * k, GAR_MAXPX) * Math.tan((GAR_FOV * Math.PI) / 360)) / GAR.zm) * GAR.z,
+    ce = Math.cos(GAR.pt);
+  cam.position.set(GX + Math.sin(GAR.a) * ce * d, GAR_Y + Math.sin(GAR.pt) * d, GZ + Math.cos(GAR.a) * ce * d);
+  cam.lookAt(GX, GAR_Y, GZ);
+  cam.setViewOffset(W, H, Math.round(W / 2 - (x0 + x1) / 2), Math.round(H / 2 - (y0 + y1) / 2), W, H);
+}
+/* drag to look around (mouse or finger), the wheel or a pinch to zoom, a double click or tap to go back to the first view */
+const garClamp = (v, a, b) => Math.max(a, Math.min(b, v));
+function garHint() {
+  const h = $('gar') && $('gar').querySelector('.ghint.on');
+  if (h) h.classList.remove('on');
+  sv('gr-garh', '1');
+}
+function garDrag(el) {
+  const pts = new Map();
+  let pd = 0,
+    lt = 0;
+  const pinch = () => {
+    const [a, b] = [...pts.values()];
+    return Math.hypot(a.x - b.x, a.y - b.y);
+  };
+  el.addEventListener('pointerdown', e => {
+    if (!GAR.on) return;
+    try {
+      el.setPointerCapture(e.pointerId);
+    } catch (x) {}
+    pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    GAR.dn = pts.size;
+    if (pts.size === 2) pd = pinch();
+    GAR.drag = performance.now();
+    GAR.av = 0;
+    lt = performance.now();
+    el.classList.add('dn');
+  });
+  el.addEventListener('pointermove', e => {
+    const q = pts.get(e.pointerId);
+    if (!q || !GAR.on) return;
+    const dx = e.clientX - q.x,
+      dy = e.clientY - q.y,
+      t = performance.now();
+    q.x = e.clientX;
+    q.y = e.clientY;
+    if (pts.size === 1) {
+      const da = -dx * 0.009;
+      GAR.a += da;
+      GAR.pt = garClamp(GAR.pt + dy * 0.006, 0.03, 1.25);
+      GAR.av = GAR.av * 0.5 + (da / Math.max(0.008, (t - lt) / 1000)) * 0.5;
+    } else if (pts.size === 2) {
+      const pp = pinch();
+      if (pd > 0) GAR.zm = garClamp((GAR.zm * pp) / pd, 0.6, 2.4);
+      pd = pp;
+    }
+    lt = t;
+    GAR.drag = t;
+    if (Math.abs(dx) + Math.abs(dy) > 4) garHint();
+  });
+  const up = e => {
+    pts.delete(e.pointerId);
+    GAR.dn = pts.size;
+    if (pts.size < 2) pd = 0;
+    if (!pts.size) el.classList.remove('dn');
+    if (performance.now() - lt > 80) GAR.av = 0; /* held still before letting go: no flick */
+    GAR.av = garClamp(GAR.av, -6, 6);
+  };
+  el.addEventListener('pointerup', up);
+  el.addEventListener('pointercancel', up);
+  el.addEventListener(
+    'wheel',
+    e => {
+      if (!GAR.on) return;
+      e.preventDefault();
+      GAR.zm = garClamp(GAR.zm * Math.exp(-e.deltaY * 0.0015), 0.6, 2.4);
+      GAR.drag = performance.now();
+      garHint();
+    },
+    { passive: false }
+  );
+  el.addEventListener('dblclick', () => {
+    GAR.pt = 0.26;
+    GAR.zm = 1;
+    GAR.av = 0;
+  });
+}
+/* phones: the panel folds down to its last line, so the bike gets most of the screen */
+function garMin(on) {
+  const g = $('gar');
+  if (!g) return;
+  g.classList.toggle('gmin', on);
+  const h = g.querySelector('.ghandle');
+  if (h) {
+    h.setAttribute('aria-expanded', on ? 'false' : 'true');
+    h.setAttribute('aria-label', on ? 'Show the panel' : 'Hide the panel');
+    h.title = on ? 'Show the panel' : 'Hide the panel';
+  }
 }
 function garBuild() {
   if ($('gar')) return;
@@ -144,6 +267,9 @@ function garBuild() {
     btn('← Back', () => garShow(false), 'lbtn gback'),
     mkEl('div', 'gttl')
   );
+  const stage = mkEl('div', 'gstage');
+  stage.setAttribute('aria-hidden', 'true');
+  garDrag(stage);
   const pan = mkEl('div', 'gpan'),
     tabs = mkEl('div', 'gtabs');
   tabs.setAttribute('role', 'tablist');
@@ -156,8 +282,14 @@ function garBuild() {
   });
   const items = mkEl('div', 'gitems'),
     foot = mkEl('div', 'gfoot');
-  pan.append(tabs, items, foot);
-  g.append(top, pan);
+  const hd = btn('', () => garMin(!$('gar').classList.contains('gmin')), 'ghandle'),
+    hint = mkEl(
+      'div',
+      'ghint',
+      matchMedia('(pointer: coarse)').matches ? 'Drag to look around · pinch to zoom' : 'Drag to look around · scroll to zoom'
+    );
+  pan.append(hd, tabs, items, foot, hint);
+  g.append(stage, top, pan);
   document.body.append(g);
 }
 function garTab(k) {
