@@ -41,4 +41,5 @@ js/31-tips.js                 # tips on the main menu
 js/32-level-rush.js           # Level Rush, the 3-day event (2.49): banner, announcement card, redeeming rewards
 js/33-garage.js               # the Garage (2.50): customize paint, trail, glow and derez burst on a turning bike
 js/34-menu-feed.js            # the menu cards share one box, one at a time (2.51)
+js/35-wheels.js               # wheels (2.53): the first bike parts, bought with casino coins in the Garage
 page-end.html                 # closing </script></body></html>

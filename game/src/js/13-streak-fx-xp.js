@@ -174,6 +174,7 @@ function fxTick(ts) {
     if (upd && c.sty >= 2 && c.pts.length > 1) trailFill(c);
     arcTick(c, t);
     glowTick(c, t, dt);
+    whTick(c, t, dt);
     phTick(c, t);
     mineSync(c, t);
     zoneSync(c, t);

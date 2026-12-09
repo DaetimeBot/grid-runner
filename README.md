@@ -683,7 +683,32 @@ The **Garage** (a menu button, `game/src/js/33-garage.js`) is where riders custo
 
 **Phones (2.52):** the panel takes 46% of the height, with smaller color dots. Its handle folds it down to the item's name and Equip (`garMin`, `#gar.gmin`) so the bike gets most of the screen. Item rows are as tall as their items (`grid-auto-rows: max-content`): before, the color dots overlapped on small screens.
 
-Nothing new goes over the network: the color, trail style, glow and derez burst already reach other riders. A later step can add bike parts (body, wheels, rider) to the Garage.
+Nothing new goes over the network for these: the color, trail style, glow and derez burst already reach other riders.
+
+### Wheels, bought with casino coins (version 2.53)
+
+The **Wheels** tab (second) holds the first bike parts (`game/src/js/35-wheels.js`). The Light Rings are free; the other nine cost **casino coins**, the UnbelievaBoat coins riders earn in Daetimeboy's Club from round wins and challenges:
+- 2,500: Hex Rims, Spokes, Solid Discs
+- 7,500: Twin Rings, Turbines, Gyro
+- 20,000: Atom, Star Rims, Plasma
+
+**In the game:** every wheel can be previewed on the bike, and the camera turns to the side to show it (`garSide`). The footer shows the price and the rider's coins. **Buy** asks once more ("Yes, buy for 2,500") so coins are never spent by a stray tap. A bought wheel is equipped right away. Riders who are not linked get **Link Discord to buy**, which opens the link spot in Progress. While the Garage is open, the computer riders' bikes (which wait at the same spot between rounds) are hidden.
+
+**On the bike:** `whSet` swaps the wheels (`c.wl`). Hubs, spokes and faces reach out past both sides of the body, which would otherwise hide them. `whTick` turns them with the bike's speed, slowly so spokes stay readable. Other riders see your wheels through presence (`wh`, the index in `WHL`; the relay's `cleanPresence` passes it), and a Decoy copy gets them too. What a rider uses and owns is kept per rider on the device (`gr-whl`).
+
+**The server** (`POST /shop`, `src/shop.js`):
+- `wallet` returns the rider's cash, bank and owned wheels.
+- `buy` checks the link and the balance, then takes the price from cash first and the rest from bank (one PATCH to UnbelievaBoat, with the reason "Grid Runner Garage: ... wheels").
+- **Ownership** is kept per **Discord member** (`own:<member>` in the Status store), so it follows them to any rider they link.
+- **No double charges:** the wheel is marked as owned in one step before any coins move (`listAdd`), so a double tap cannot pay twice. If the casino refuses, the mark is taken back. If the casino never answers the payment, the rider keeps the wheel rather than risk losing coins for nothing.
+- **Setup:** it needs `UNB_TOKEN` (already set for challenges). `SHOP=0` turns buying off.
+- **Prices** live in both `WHEELS` (`src/shop.js`) and `WHL` (the game); `test/shop.mjs` checks they agree.
+- **Casino channel:** the pinned "how to earn coins" post there now also mentions the Garage (`INFO_V` 4 makes the game edit it).
+
+Tests:
+- `BASE=http://localhost:8796 node test/shop.mjs` (the server: not linked, too poor, cash then bank, a double tap, the casino failing, ownership following the Discord member)
+- `SITE=http://localhost:8796 node test/wheels.cjs` (the Wheels tab in the browser: previews, buying in two taps, reload, Decoy, another rider seeing them)
+- Both run their own stand-in casino on 8791, against `npx wrangler dev --port 8796 --var DISCORD_TEST_URL:http://localhost:8791/hook --var DISCORD_API_TEST:http://localhost:8791 --var DISCORD_INTERACTIONS_TEST:1 --var DISCORD_BOT_TOKEN:test-token --var UNB_TOKEN:test-unb --var HUB_GAP_MS:300 --var ACCT_OFF:1` with a fresh local state.
 
 Tests:
 - `SITE=http://localhost:8799 node test/garage.cjs` with `npx wrangler dev --port 8799 --var ACCT_OFF:1`

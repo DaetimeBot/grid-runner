@@ -347,6 +347,7 @@ function ingest(ch) {
     setSty(c, +p.presence.ts | 0);
     c.gfx = Math.max(0, Math.min(GLOW.length - 1, +p.presence.gf | 0));
     c.bfx = Math.max(0, Math.min(DBR.length - 1, +p.presence.bf | 0));
+    whSet(c, +p.presence.wh | 0);
     itemNet(c, p.presence);
     c.nm = clean(p.presence.nm) || names.get(p.by) || 'Rider';
     if (fresh) joins.push(p.peer);
@@ -528,6 +529,7 @@ function netSend(urgent) {
     ts: PROG.sty,
     gf: PROG.gfx,
     bf: PROG.bfx,
+    wh: whNet(),
     ...itemOut(),
     fc: FR.on ? FR.code : '',
     pg: Math.round(pingMs() / 5) * 5,

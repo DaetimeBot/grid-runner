@@ -4,6 +4,7 @@
 import { degenTick, casinoInfo } from './degen.js';
 import { dlinkRoute, interactions, linkTick, setupNow } from './link.js';
 import { chalRoute } from './chal.js';
+import { shopRoute } from './shop.js';
 import { tschedRoute, tschedTick } from './tsched.js';
 import { brainRoute } from './brain.js';
 import { errRoute } from './errs.js';
@@ -61,6 +62,7 @@ export default {
     if (url.pathname === '/acct') return acctRoute(request, url, env, originOk);
     if (url.pathname === '/dlink') return dlinkRoute(request, env, originOk, url);
     if (url.pathname === '/chal') return chalRoute(request, env, originOk, url, (room) => arenaStub(env, room));
+    if (url.pathname === '/shop') return shopRoute(request, env, originOk, url);
     if (url.pathname === '/tsched') return tschedRoute(request, env, originOk, url, ctx);
     if (url.pathname === '/ai') return brainRoute(request, env);
     if (url.pathname === '/arena' && request.method === 'GET') return arenaLive(env);
@@ -243,6 +245,7 @@ function cleanPresence(d) {
   if ('ts' in d) o.ts = int(d.ts, 0, 15);    /* trail style: unlocked by level or earned (2.27 raised the cap from 4, which showed Scanline, Circuit and Holo as God) */
   if ('gf' in d) o.gf = int(d.gf, 0, 15);    /* bike glow unlocked by level */
   if ('bf' in d) o.bf = int(d.bf, 0, 15);    /* derez burst unlocked by level */
+  if ('wh' in d) o.wh = int(d.wh, 0, 31);    /* wheels (2.53): the index in the game's WHL list */
   /* item boxes: ib = [pickup counter, box number] so every screen hides the box that was taken; mn = [counter, x, z, ...] the rider's mines (up to 3);
      pu = [counter, x, z] the last Pulse; ph = Phase bubble on. Each rider decides for itself whether any of them hit it, like walls. */
   if ('ib' in d) o.ib = Array.isArray(d.ib) && d.ib.length === 2 ? [int(d.ib[0], 0, 999), int(d.ib[1], 0, 63)] : 0;

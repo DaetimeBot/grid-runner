@@ -1,8 +1,9 @@
 /* ===== the Garage (2.50): one place to customize your bike. Your bike is parked in the middle of the arena with a stretch of light wall
-   behind it, and the camera circles it (garCam, from the main loop) while a panel shows the tabs: Paint, Trail, Glow and Derez. Tapping
+   behind it, and the camera circles it (garCam, from the main loop) while a panel shows the tabs: Paint, Wheels (2.53, bought with casino
+   coins: 35-wheels.js), Trail, Glow and Derez. Tapping
    an item shows it on the bike right away, even a locked one; Equip keeps it. Nothing new goes over the network: the color, trail style,
    glow and derez burst already reach other riders when you ride. GAR.pv is what the bike shows while the Garage is open. ===== */
-var GAR = { on: false, tab: 'paint', pv: null, a: 0, bt: 0, seen: false, pt: 0.26, zm: 1, av: 0, drag: 0, spin: 1, z: 1, dn: 0 };
+var GAR = { on: false, tab: 'paint', pv: null, a: 0, bt: 0, seen: false, pt: 0.26, zm: 1, av: 0, drag: 0, spin: 1, z: 1, dn: 0, aim: null };
 /* 2.52 camera: a close-up lens (vertical field of view in degrees) and the bike's size, so the camera can stand at the distance where the
    bike fills the open part of the screen (GAR_FILL of its smaller side) on any screen. a = turn, pt = height (radians above level),
    zm = zoom (drag, wheel, pinch), av = spin left over from a drag, spin = how much of the slow turn is on. */
@@ -15,6 +16,7 @@ const GX = 0,
   GZ = 0; /* the middle of the arena never has a tower */
 const GTABS = [
   ['paint', 'Paint'],
+  ['wheels', 'Wheels'],
   ['trail', 'Trail'],
   ['glow', 'Glow'],
   ['derez', 'Derez']
@@ -40,6 +42,16 @@ function garItems(tab) {
         nw: !!x && nwHas(x[2] + ' color')
       };
     });
+  if (tab === 'wheels')
+    return WHL.map(([v, n, price, d]) => ({
+      v,
+      n,
+      d,
+      price,
+      ok: whOwn(v),
+      lk: price ? '🪙 ' + price.toLocaleString() + ' casino coins' : '',
+      nw: false
+    }));
   if (tab === 'trail')
     return STY.map(([n, l, ex], k) => ({
       v: k,
@@ -59,8 +71,9 @@ function garItems(tab) {
     nw: nwHas(n + (tab === 'glow' ? ' glow' : ' derez burst'))
   }));
 }
-const garKey = { paint: 'col', trail: 'sty', glow: 'gfx', derez: 'bfx' };
-const garEq = tab => (tab === 'paint' ? myCol : tab === 'trail' ? PROG.sty : tab === 'glow' ? PROG.gfx : PROG.bfx);
+const garKey = { paint: 'col', wheels: 'wh', trail: 'sty', glow: 'gfx', derez: 'bfx' };
+const garEq = tab =>
+  tab === 'paint' ? myCol : tab === 'wheels' ? whEq() : tab === 'trail' ? PROG.sty : tab === 'glow' ? PROG.gfx : PROG.bfx;
 function garShow(on) {
   if (on === GAR.on) return;
   if (on && (run || !document.body.classList.contains('inmenu'))) return;
@@ -68,8 +81,10 @@ function garShow(on) {
     ['prg', 'glb', 'frd', 'stg', 'pfd', 'evp'].forEach(id => $(id) && $(id).style.display === 'block' && (PNL[id] || (() => {}))());
     if ($('evp')) $('evp').style.display = 'none';
     GAR.on = true;
-    GAR.pv = { col: myCol, sty: PROG.sty, gfx: PROG.gfx, bfx: PROG.bfx };
-    Object.assign(GAR, { a: 0.6, pt: 0.26, zm: 1, av: 0, drag: 0, spin: 1, z: 1, dn: 0 });
+    GAR.pv = { col: myCol, sty: PROG.sty, gfx: PROG.gfx, bfx: PROG.bfx, wh: whEq() };
+    WH.msg = WH.ask = '';
+    whWallet();
+    Object.assign(GAR, { a: 0.6, pt: 0.26, zm: 1, av: 0, drag: 0, spin: 1, z: 1, dn: 0, aim: null });
     garBuild();
     garMin(false);
     $('gar')
@@ -102,6 +117,7 @@ function garStage(on) {
     /* a ride started while the Garage was open: the ride has already placed the bike, so only put the real look back */
     recolor(P, myCol);
     setSty(P, PROG.sty);
+    whSet(P, whIdx(whEq()));
     return;
   }
   clearTrail(P);
@@ -121,9 +137,11 @@ function garStage(on) {
     P.v = 52;
     recolor(P, myCol);
     setSty(P, PROG.sty);
+    whSet(P, whIdx(whEq()));
   }
 }
 function garApply() {
+  whSet(P, whIdx(GAR.pv.wh));
   recolor(P, GAR.pv.col);
   setSty(P, GAR.pv.sty);
   trailFill(P);
@@ -131,12 +149,23 @@ function garApply() {
 /* the camera circles the bike, or goes where the rider drags it. It stands where the bike fills the open part of the screen (beside the
    panel on wide screens, between the title and the panel on phones), and the picture is shifted so the bike sits in the middle of it. */
 function garCam(dt) {
+  /* only your bike on the stand: the computer riders' bikes wait at the same spot between rounds (spawning shows them again), and a rider
+     passing by would get in the way (2.53) */
+  for (const c of C) if (c !== P && c.g.visible) c.g.visible = false;
   const now = performance.now(),
     idle = now - GAR.drag > 2500 && Math.abs(GAR.av) < 0.05;
   if (!GAR.dn) {
     /* let go after a flick: it keeps turning a little, then slows down (not while a finger or the button is still down) */
     GAR.a += GAR.av * dt;
     GAR.av *= Math.exp(-dt * 3.5);
+  }
+  if (GAR.aim !== null && !GAR.dn) {
+    /* swinging round to the side to show the wheels (2.53); the slow turn waits a moment once it gets there */
+    const d = Math.atan2(Math.sin(GAR.aim - GAR.a), Math.cos(GAR.aim - GAR.a));
+    GAR.a += d * Math.min(1, dt * 4);
+    GAR.spin = 0;
+    GAR.drag = now;
+    if (Math.abs(d) < 0.01) GAR.aim = null;
   }
   GAR.spin = Math.max(0, Math.min(1, GAR.spin + dt * (idle ? 0.5 : -8))); /* the slow turn fades back in after a drag */
   GAR.a += dt * 0.32 * GAR.spin;
@@ -188,6 +217,7 @@ function garDrag(el) {
     } catch (x) {}
     pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
     GAR.dn = pts.size;
+    GAR.aim = null;
     if (pts.size === 2) pd = pinch();
     GAR.drag = performance.now();
     GAR.av = 0;
@@ -292,8 +322,17 @@ function garBuild() {
   g.append(stage, top, pan);
   document.body.append(g);
 }
+/* turn the camera to whichever side of the bike is nearer, where the wheels show best */
+function garSide() {
+  GAR.aim = Math.PI / 2 + Math.PI * Math.round((GAR.a - Math.PI / 2) / Math.PI);
+}
 function garTab(k) {
   GAR.tab = k;
+  WH.ask = WH.msg = '';
+  if (k === 'wheels') {
+    whWallet();
+    garSide();
+  }
   garRender();
   const it = $('gar').querySelector('.gitems');
   if (it) it.scrollTop = 0;
@@ -301,7 +340,9 @@ function garTab(k) {
 /* tapping an item: show it on the bike */
 function garPick(tab, v) {
   GAR.pv[garKey[tab]] = v;
-  if (tab === 'paint' || tab === 'trail') garApply();
+  WH.ask = WH.msg = '';
+  if (tab === 'paint' || tab === 'trail' || tab === 'wheels') garApply();
+  if (tab === 'wheels') garSide();
   if (tab === 'derez') garBoom();
   garRender();
 }
@@ -323,7 +364,10 @@ function garBoom() {
 }
 function garEquip(tab, v) {
   if (tab === 'paint') setCol(v);
-  else if (tab === 'trail') PROG.sty = v;
+  else if (tab === 'wheels') {
+    whCur().e = v;
+    whSave();
+  } else if (tab === 'trail') PROG.sty = v;
   else if (tab === 'glow') PROG.gfx = v;
   else PROG.bfx = v;
   SND.play('ding');
@@ -355,10 +399,16 @@ function garRender() {
   it.className = 'gitems ' + (tab === 'paint' ? 'gsw' : 'gcards');
   it.setAttribute('role', 'tabpanel');
   for (const x of L) {
-    const b = mkEl('button', 'gi' + (x.v === pv ? ' sel' : '') + (x.v === eq ? ' eq' : '') + (x.ok ? '' : ' lk') + (x.nw ? ' nw' : ''));
+    const b = mkEl(
+      'button',
+      'gi' + (x.v === pv ? ' sel' : '') + (x.v === eq ? ' eq' : '') + (x.ok ? '' : x.price ? ' shp' : ' lk') + (x.nw ? ' nw' : '')
+    );
     b.type = 'button';
     b.setAttribute('aria-pressed', x.v === pv);
-    b.setAttribute('aria-label', x.n + (x.v === eq ? ', equipped' : '') + (x.ok ? '' : ', locked. ' + x.lk) + (x.nw ? ', new' : ''));
+    b.setAttribute(
+      'aria-label',
+      x.n + (x.v === eq ? ', equipped' : '') + (x.ok ? '' : (x.price ? ', for sale: ' : ', locked. ') + x.lk) + (x.nw ? ', new' : '')
+    );
     b.title = x.n + (x.ok ? '' : ' (' + x.lk + ')');
     if (tab === 'paint') {
       b.style.setProperty('--c', hx(x.v));
@@ -371,11 +421,17 @@ function garRender() {
           '',
           x.v === eq
             ? 'Equipped'
-            : x.ok
-              ? x.nw
-                ? 'New'
-                : 'Unlocked'
-              : x.lk.replace('Reach level ', 'Level ').replace(/^Exclusive:.*/, 'Exclusive')
+            : x.price !== undefined
+              ? x.ok
+                ? x.price
+                  ? 'Owned'
+                  : 'Free'
+                : '🪙 ' + x.price.toLocaleString()
+              : x.ok
+                ? x.nw
+                  ? 'New'
+                  : 'Unlocked'
+                : x.lk.replace('Reach level ', 'Level ').replace(/^Exclusive:.*/, 'Exclusive')
         )
       );
     }
@@ -396,8 +452,64 @@ function garRender() {
   const row = mkEl('div', 'lrow gfb');
   if (s.v === eq) row.append(mkEl('span', 'geq', '✓ Equipped'));
   else if (s.ok) row.append(btn('Equip', () => garEquip(tab, s.v), 'lbtn go'));
+  else if (tab === 'wheels') garShop(f, row, s);
   else row.append(mkEl('span', 'glkt', '\u{1F512} ' + s.lk + (GAR.pv[garKey[tab]] !== eq ? '. Preview only.' : '')));
   if (tab === 'derez') row.append(btn('Play again', garBoom, 'lbtn'));
+  if (tab === 'wheels' && WH.srv && WH.srv.linked && WH.srv.cash !== null)
+    f.append(mkEl('p', 'gfd gwal', 'Your casino coins: ' + Math.max(0, WH.srv.cash + WH.srv.bank).toLocaleString()));
+  if (tab === 'wheels' && WH.msg) f.append(mkEl('p', 'gfd gerr', WH.msg));
   if (tab === 'glow' && !SET.fx) f.append(mkEl('p', 'gfd', 'Rider effects are off in Settings, so glows are hidden.'));
   f.append(row);
+}
+/* the Wheels tab's footer for wheels this rider does not own yet: the price, then Buy (two taps, so coins are never spent by accident), or
+   what stands in the way (not linked to Discord, not enough coins, the shop closed) */
+function garShop(f, row, s) {
+  const w = WH.srv,
+    have = w && w.linked && w.cash !== null ? Math.max(0, w.cash + w.bank) : -1;
+  row.append(mkEl('span', 'glkt gprice', s.lk));
+  if (!LIVE) row.append(mkEl('span', 'glkt', 'Buying needs the online game.'));
+  else if (WH.buy === s.v) {
+    const b = btn('Buying...', () => {}, 'lbtn');
+    b.disabled = true;
+    row.append(b);
+  } else if (w && !w.on) row.append(mkEl('span', 'glkt', 'The shop is closed right now.'));
+  else if (w && !w.linked)
+    row.append(
+      btn(
+        'Link Discord to buy',
+        () => {
+          garShow(false);
+          prgShow(true, 'prog');
+          setTimeout(dlScroll, 60);
+        },
+        'lbtn go'
+      )
+    );
+  else if (have >= 0 && have < s.price) row.append(mkEl('span', 'glkt', 'You have ' + have.toLocaleString() + '.'));
+  else if (WH.ask === s.v)
+    row.append(
+      btn('Yes, buy for ' + s.price.toLocaleString(), () => whBuy(s.v), 'lbtn go gbuy'),
+      btn(
+        'Cancel',
+        () => {
+          WH.ask = '';
+          garRender();
+        },
+        'lbtn'
+      )
+    );
+  else
+    row.append(
+      btn(
+        'Buy',
+        () => {
+          WH.ask = s.v;
+          WH.msg = '';
+          garRender();
+          const y = $('gar').querySelector('.gbuy');
+          if (y) y.focus({ preventScroll: true });
+        },
+        'lbtn go'
+      )
+    );
 }

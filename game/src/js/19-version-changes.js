@@ -30,6 +30,16 @@ function verText() {
 }
 const CHANGES = [
   [
+    '2.53.0',
+    'Wheels for your bike, bought with casino coins',
+    [
+      'New in the Garage: a Wheels tab with 9 new wheels for your bike, from Hex Rims and Spokes to Star Rims and Plasma',
+      "Buy them with the casino coins you earn in Daetimeboy's Club (2,500 to 20,000 coins), once your Discord is linked",
+      'Wheels spin as you ride, and other riders see them',
+      "Fixed: the computer riders' bikes no longer show through yours in the Garage"
+    ]
+  ],
+  [
     '2.52.0',
     'Look around your bike in the Garage',
     [

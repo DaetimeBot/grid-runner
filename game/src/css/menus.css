@@ -2521,8 +2521,8 @@ body.garage #ov {
 }
 #gar .gtabs {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 6px;
+  grid-template-columns: repeat(5, minmax(0, 1fr)); /* five tabs in one row since the Wheels tab (2.53) */
+  gap: 5px;
   flex: none;
 }
 #gar .gtab {
@@ -2646,6 +2646,20 @@ body.garage #ov {
 }
 #gar .gcards .gi.lk {
   opacity: 0.55;
+}
+/* 2.53: wheels for sale are not dimmed like locked rewards; their price shows in gold */
+#gar .gcards .gi.shp small,
+#gar .glkt.gprice {
+  color: #ffd23f;
+  font-weight: 700;
+}
+#gar .gwal {
+  margin: 8px 0 0;
+  color: #ffd23f;
+}
+#gar .gerr {
+  margin: 8px 0 0;
+  color: #ff8a8a;
 }
 #gar .gcards .gi.sel {
   border-color: #ff3df2;
@@ -2961,6 +2975,7 @@ body.garage #ov {
   }
   #gar .gtab {
     height: 34px;
+    font-size: 11px;
   }
   #gar .gitems {
     margin: 10px 0;
@@ -2990,5 +3005,13 @@ body.garage #ov {
   }
   #gar .gttl span {
     font-size: 11px;
+  }
+}
+/* 2.53: the five Garage tabs on the narrowest phones */
+@media (max-width: 360px) {
+  #gar .gtab {
+    padding: 0 2px;
+    font-size: 10px;
+    letter-spacing: 0;
   }
 }

@@ -110,7 +110,7 @@ console.log('== the casino channel message');
 await fetch(BASE + '/__scheduled?cron=*+*+*+*+*');
 for (let i = 0; i < 40 && !msgs.length; i++) await sleep(100);
 const im = msgs.find((m) => m.ch === 'c-cas');
-ok(im && /Earn casino coins on Grid Runner/.test(im.content) && /500 coins/.test(im.content) && /gridlink/.test(im.content), 'posted in the casino channel', im && im.content);
+ok(im && /Earn casino coins on Grid Runner/.test(im.content) && /500 coins/.test(im.content) && /gridlink/.test(im.content) && /Garage/.test(im.content), 'posted in the casino channel', im && im.content);
 ok(im && pins.some((p) => p.ch === 'c-cas' && p.id === im.id), 'and pinned');
 ok(im && im.allowed_mentions && im.allowed_mentions.parse.length === 0, 'it cannot ping anybody');
 await fetch(BASE + '/__scheduled?cron=*+*+*+*+*'); await sleep(500);

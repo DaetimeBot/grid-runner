@@ -120,6 +120,11 @@ export class Status extends DurableObject {
   /* raise a number kept under k to v, only if it is higher: true if it was raised (one step, so two claims at once cannot both win) */
   mark(k, v) { const cur = parseInt(this.get(k), 10) || 0; if (cur >= v) return false; this.set(k, String(v)); return true; }
   set(k, v) { this.sql.exec('INSERT INTO meta (k, v) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v', k, String(v)); }
+  /* a list kept under k (the Garage shop keeps what each member owns this way). listAdd adds v in one step and says false if it was
+     already there, so two buys at once cannot both go through. */
+  listGet(k) { try { const l = JSON.parse(this.get(k) || '[]'); return Array.isArray(l) ? l : []; } catch (e) { return []; } }
+  listAdd(k, v) { const l = this.listGet(k); if (l.includes(v)) return false; l.push(v); this.set(k, JSON.stringify(l)); return true; }
+  listDel(k, v) { this.set(k, JSON.stringify(this.listGet(k).filter((x) => x !== v))); }
 
   /* an arena says who is in it now (an empty list when the last rider left) */
   async report(room, list, site) {

@@ -375,11 +375,13 @@ function mk(col, isP, name) {
   const e = new T.LineSegments(new T.EdgesGeometry(body.geometry), new T.LineBasicMaterial({ color: col }));
   e.position.copy(body.position);
   inner.add(e);
+  const wl = []; /* the wheels: Light Rings to start with; whSet (35-wheels.js) swaps in other styles */
   for (const z of [-0.9, 0.9]) {
     const w = new T.Mesh(new T.TorusGeometry(0.6, 0.1, 8, 24), l);
     w.rotation.y = Math.PI / 2;
     w.position.set(0, 0.7, z);
     inner.add(w);
+    wl.push(w);
   }
   S.add(g);
   const pos = new Float32Array(MAX * 6),
@@ -410,6 +412,9 @@ function mk(col, isP, name) {
   const c = {
     g,
     inner,
+    wl,
+    whi: 0,
+    wmat: l,
     col,
     geo,
     tm,

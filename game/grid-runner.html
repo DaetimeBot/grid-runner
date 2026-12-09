@@ -7016,8 +7016,8 @@ body.garage #ov {
 }
 #gar .gtabs {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 6px;
+  grid-template-columns: repeat(5, minmax(0, 1fr)); /* five tabs in one row since the Wheels tab (2.53) */
+  gap: 5px;
   flex: none;
 }
 #gar .gtab {
@@ -7141,6 +7141,20 @@ body.garage #ov {
 }
 #gar .gcards .gi.lk {
   opacity: 0.55;
+}
+/* 2.53: wheels for sale are not dimmed like locked rewards; their price shows in gold */
+#gar .gcards .gi.shp small,
+#gar .glkt.gprice {
+  color: #ffd23f;
+  font-weight: 700;
+}
+#gar .gwal {
+  margin: 8px 0 0;
+  color: #ffd23f;
+}
+#gar .gerr {
+  margin: 8px 0 0;
+  color: #ff8a8a;
 }
 #gar .gcards .gi.sel {
   border-color: #ff3df2;
@@ -7456,6 +7470,7 @@ body.garage #ov {
   }
   #gar .gtab {
     height: 34px;
+    font-size: 11px;
   }
   #gar .gitems {
     margin: 10px 0;
@@ -7485,6 +7500,14 @@ body.garage #ov {
   }
   #gar .gttl span {
     font-size: 11px;
+  }
+}
+/* 2.53: the five Garage tabs on the narrowest phones */
+@media (max-width: 360px) {
+  #gar .gtab {
+    padding: 0 2px;
+    font-size: 10px;
+    letter-spacing: 0;
   }
 }
 </style></head><body>
@@ -7900,11 +7923,13 @@ function mk(col, isP, name) {
   const e = new T.LineSegments(new T.EdgesGeometry(body.geometry), new T.LineBasicMaterial({ color: col }));
   e.position.copy(body.position);
   inner.add(e);
+  const wl = []; /* the wheels: Light Rings to start with; whSet (35-wheels.js) swaps in other styles */
   for (const z of [-0.9, 0.9]) {
     const w = new T.Mesh(new T.TorusGeometry(0.6, 0.1, 8, 24), l);
     w.rotation.y = Math.PI / 2;
     w.position.set(0, 0.7, z);
     inner.add(w);
+    wl.push(w);
   }
   S.add(g);
   const pos = new Float32Array(MAX * 6),
@@ -7935,6 +7960,9 @@ function mk(col, isP, name) {
   const c = {
     g,
     inner,
+    wl,
+    whi: 0,
+    wmat: l,
     col,
     geo,
     tm,
@@ -9442,7 +9470,7 @@ let hostId = null,
   pzKey = '';
 const annT = new Map();
 /* ===== levels, XP and rewards (cosmetic only): the tables and state the rest of the game reads ===== */
-const VER = '2.52.0',
+const VER = '2.53.0',
   MAXLV = 100,
   MAXXP = 2e6;
 function NEEDXP(l) {
@@ -10080,6 +10108,7 @@ function ingest(ch) {
     setSty(c, +p.presence.ts | 0);
     c.gfx = Math.max(0, Math.min(GLOW.length - 1, +p.presence.gf | 0));
     c.bfx = Math.max(0, Math.min(DBR.length - 1, +p.presence.bf | 0));
+    whSet(c, +p.presence.wh | 0);
     itemNet(c, p.presence);
     c.nm = clean(p.presence.nm) || names.get(p.by) || 'Rider';
     if (fresh) joins.push(p.peer);
@@ -10261,6 +10290,7 @@ function netSend(urgent) {
     ts: PROG.sty,
     gf: PROG.gfx,
     bf: PROG.bfx,
+    wh: whNet(),
     ...itemOut(),
     fc: FR.on ? FR.code : '',
     pg: Math.round(pingMs() / 5) * 5,
@@ -13963,7 +13993,7 @@ function zoneSync(c, t) {
   }
 }
 /* Decoy: a copy of the owner's bike that rides straight off at the owner's speed and pops after a few seconds. Every screen works out its place from the start, and it is harmless. */
-function decoyMk(col) {
+function decoyMk(col, wi) {
   const g = new T.Group(),
     inner = new T.Group();
   g.add(inner);
@@ -13975,12 +14005,7 @@ function decoyMk(col) {
   const e = new T.LineSegments(new T.EdgesGeometry(body.geometry), new T.LineBasicMaterial({ color: col }));
   e.position.copy(body.position);
   inner.add(e);
-  for (const z of [-0.9, 0.9]) {
-    const w = new T.Mesh(new T.TorusGeometry(0.6, 0.1, 8, 24), l);
-    w.rotation.y = Math.PI / 2;
-    w.position.set(0, 0.7, z);
-    inner.add(w);
-  }
+  whPut(inner, wi | 0, l); /* the owner's wheels (2.53), so the copy still fools */
   return g;
 }
 function decoyDrop(key, pop) {
@@ -13997,7 +14022,7 @@ function decoyDrop(key, pop) {
 }
 function decoyStart(key, col, x, z, a, v) {
   decoyDrop(key);
-  const g = decoyMk(col),
+  const g = decoyMk(col, key === 'me' ? whNet() : (C.find(c => c.peer === key) || {}).whi),
     tr = new T.Mesh(
       LZG,
       new T.MeshBasicMaterial({
@@ -14342,6 +14367,7 @@ function fxTick(ts) {
     if (upd && c.sty >= 2 && c.pts.length > 1) trailFill(c);
     arcTick(c, t);
     glowTick(c, t, dt);
+    whTick(c, t, dt);
     phTick(c, t);
     mineSync(c, t);
     zoneSync(c, t);
@@ -18024,6 +18050,16 @@ function verText() {
   return 'v' + VER + (b ? ' · ' + b : LIVE ? '' : ' · Claude');
 }
 const CHANGES = [
+  [
+    '2.53.0',
+    'Wheels for your bike, bought with casino coins',
+    [
+      'New in the Garage: a Wheels tab with 9 new wheels for your bike, from Hex Rims and Spokes to Star Rims and Plasma',
+      "Buy them with the casino coins you earn in Daetimeboy's Club (2,500 to 20,000 coins), once your Discord is linked",
+      'Wheels spin as you ride, and other riders see them',
+      "Fixed: the computer riders' bikes no longer show through yours in the Garage"
+    ]
+  ],
   [
     '2.52.0',
     'Look around your bike in the Garage',
@@ -24011,10 +24047,11 @@ function evAuto() {
 }
 setInterval(evAuto, 3000);
 /* ===== the Garage (2.50): one place to customize your bike. Your bike is parked in the middle of the arena with a stretch of light wall
-   behind it, and the camera circles it (garCam, from the main loop) while a panel shows the tabs: Paint, Trail, Glow and Derez. Tapping
+   behind it, and the camera circles it (garCam, from the main loop) while a panel shows the tabs: Paint, Wheels (2.53, bought with casino
+   coins: 35-wheels.js), Trail, Glow and Derez. Tapping
    an item shows it on the bike right away, even a locked one; Equip keeps it. Nothing new goes over the network: the color, trail style,
    glow and derez burst already reach other riders when you ride. GAR.pv is what the bike shows while the Garage is open. ===== */
-var GAR = { on: false, tab: 'paint', pv: null, a: 0, bt: 0, seen: false, pt: 0.26, zm: 1, av: 0, drag: 0, spin: 1, z: 1, dn: 0 };
+var GAR = { on: false, tab: 'paint', pv: null, a: 0, bt: 0, seen: false, pt: 0.26, zm: 1, av: 0, drag: 0, spin: 1, z: 1, dn: 0, aim: null };
 /* 2.52 camera: a close-up lens (vertical field of view in degrees) and the bike's size, so the camera can stand at the distance where the
    bike fills the open part of the screen (GAR_FILL of its smaller side) on any screen. a = turn, pt = height (radians above level),
    zm = zoom (drag, wheel, pinch), av = spin left over from a drag, spin = how much of the slow turn is on. */
@@ -24027,6 +24064,7 @@ const GX = 0,
   GZ = 0; /* the middle of the arena never has a tower */
 const GTABS = [
   ['paint', 'Paint'],
+  ['wheels', 'Wheels'],
   ['trail', 'Trail'],
   ['glow', 'Glow'],
   ['derez', 'Derez']
@@ -24052,6 +24090,16 @@ function garItems(tab) {
         nw: !!x && nwHas(x[2] + ' color')
       };
     });
+  if (tab === 'wheels')
+    return WHL.map(([v, n, price, d]) => ({
+      v,
+      n,
+      d,
+      price,
+      ok: whOwn(v),
+      lk: price ? '🪙 ' + price.toLocaleString() + ' casino coins' : '',
+      nw: false
+    }));
   if (tab === 'trail')
     return STY.map(([n, l, ex], k) => ({
       v: k,
@@ -24071,8 +24119,9 @@ function garItems(tab) {
     nw: nwHas(n + (tab === 'glow' ? ' glow' : ' derez burst'))
   }));
 }
-const garKey = { paint: 'col', trail: 'sty', glow: 'gfx', derez: 'bfx' };
-const garEq = tab => (tab === 'paint' ? myCol : tab === 'trail' ? PROG.sty : tab === 'glow' ? PROG.gfx : PROG.bfx);
+const garKey = { paint: 'col', wheels: 'wh', trail: 'sty', glow: 'gfx', derez: 'bfx' };
+const garEq = tab =>
+  tab === 'paint' ? myCol : tab === 'wheels' ? whEq() : tab === 'trail' ? PROG.sty : tab === 'glow' ? PROG.gfx : PROG.bfx;
 function garShow(on) {
   if (on === GAR.on) return;
   if (on && (run || !document.body.classList.contains('inmenu'))) return;
@@ -24080,8 +24129,10 @@ function garShow(on) {
     ['prg', 'glb', 'frd', 'stg', 'pfd', 'evp'].forEach(id => $(id) && $(id).style.display === 'block' && (PNL[id] || (() => {}))());
     if ($('evp')) $('evp').style.display = 'none';
     GAR.on = true;
-    GAR.pv = { col: myCol, sty: PROG.sty, gfx: PROG.gfx, bfx: PROG.bfx };
-    Object.assign(GAR, { a: 0.6, pt: 0.26, zm: 1, av: 0, drag: 0, spin: 1, z: 1, dn: 0 });
+    GAR.pv = { col: myCol, sty: PROG.sty, gfx: PROG.gfx, bfx: PROG.bfx, wh: whEq() };
+    WH.msg = WH.ask = '';
+    whWallet();
+    Object.assign(GAR, { a: 0.6, pt: 0.26, zm: 1, av: 0, drag: 0, spin: 1, z: 1, dn: 0, aim: null });
     garBuild();
     garMin(false);
     $('gar')
@@ -24114,6 +24165,7 @@ function garStage(on) {
     /* a ride started while the Garage was open: the ride has already placed the bike, so only put the real look back */
     recolor(P, myCol);
     setSty(P, PROG.sty);
+    whSet(P, whIdx(whEq()));
     return;
   }
   clearTrail(P);
@@ -24133,9 +24185,11 @@ function garStage(on) {
     P.v = 52;
     recolor(P, myCol);
     setSty(P, PROG.sty);
+    whSet(P, whIdx(whEq()));
   }
 }
 function garApply() {
+  whSet(P, whIdx(GAR.pv.wh));
   recolor(P, GAR.pv.col);
   setSty(P, GAR.pv.sty);
   trailFill(P);
@@ -24143,12 +24197,23 @@ function garApply() {
 /* the camera circles the bike, or goes where the rider drags it. It stands where the bike fills the open part of the screen (beside the
    panel on wide screens, between the title and the panel on phones), and the picture is shifted so the bike sits in the middle of it. */
 function garCam(dt) {
+  /* only your bike on the stand: the computer riders' bikes wait at the same spot between rounds (spawning shows them again), and a rider
+     passing by would get in the way (2.53) */
+  for (const c of C) if (c !== P && c.g.visible) c.g.visible = false;
   const now = performance.now(),
     idle = now - GAR.drag > 2500 && Math.abs(GAR.av) < 0.05;
   if (!GAR.dn) {
     /* let go after a flick: it keeps turning a little, then slows down (not while a finger or the button is still down) */
     GAR.a += GAR.av * dt;
     GAR.av *= Math.exp(-dt * 3.5);
+  }
+  if (GAR.aim !== null && !GAR.dn) {
+    /* swinging round to the side to show the wheels (2.53); the slow turn waits a moment once it gets there */
+    const d = Math.atan2(Math.sin(GAR.aim - GAR.a), Math.cos(GAR.aim - GAR.a));
+    GAR.a += d * Math.min(1, dt * 4);
+    GAR.spin = 0;
+    GAR.drag = now;
+    if (Math.abs(d) < 0.01) GAR.aim = null;
   }
   GAR.spin = Math.max(0, Math.min(1, GAR.spin + dt * (idle ? 0.5 : -8))); /* the slow turn fades back in after a drag */
   GAR.a += dt * 0.32 * GAR.spin;
@@ -24200,6 +24265,7 @@ function garDrag(el) {
     } catch (x) {}
     pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
     GAR.dn = pts.size;
+    GAR.aim = null;
     if (pts.size === 2) pd = pinch();
     GAR.drag = performance.now();
     GAR.av = 0;
@@ -24304,8 +24370,17 @@ function garBuild() {
   g.append(stage, top, pan);
   document.body.append(g);
 }
+/* turn the camera to whichever side of the bike is nearer, where the wheels show best */
+function garSide() {
+  GAR.aim = Math.PI / 2 + Math.PI * Math.round((GAR.a - Math.PI / 2) / Math.PI);
+}
 function garTab(k) {
   GAR.tab = k;
+  WH.ask = WH.msg = '';
+  if (k === 'wheels') {
+    whWallet();
+    garSide();
+  }
   garRender();
   const it = $('gar').querySelector('.gitems');
   if (it) it.scrollTop = 0;
@@ -24313,7 +24388,9 @@ function garTab(k) {
 /* tapping an item: show it on the bike */
 function garPick(tab, v) {
   GAR.pv[garKey[tab]] = v;
-  if (tab === 'paint' || tab === 'trail') garApply();
+  WH.ask = WH.msg = '';
+  if (tab === 'paint' || tab === 'trail' || tab === 'wheels') garApply();
+  if (tab === 'wheels') garSide();
   if (tab === 'derez') garBoom();
   garRender();
 }
@@ -24335,7 +24412,10 @@ function garBoom() {
 }
 function garEquip(tab, v) {
   if (tab === 'paint') setCol(v);
-  else if (tab === 'trail') PROG.sty = v;
+  else if (tab === 'wheels') {
+    whCur().e = v;
+    whSave();
+  } else if (tab === 'trail') PROG.sty = v;
   else if (tab === 'glow') PROG.gfx = v;
   else PROG.bfx = v;
   SND.play('ding');
@@ -24367,10 +24447,16 @@ function garRender() {
   it.className = 'gitems ' + (tab === 'paint' ? 'gsw' : 'gcards');
   it.setAttribute('role', 'tabpanel');
   for (const x of L) {
-    const b = mkEl('button', 'gi' + (x.v === pv ? ' sel' : '') + (x.v === eq ? ' eq' : '') + (x.ok ? '' : ' lk') + (x.nw ? ' nw' : ''));
+    const b = mkEl(
+      'button',
+      'gi' + (x.v === pv ? ' sel' : '') + (x.v === eq ? ' eq' : '') + (x.ok ? '' : x.price ? ' shp' : ' lk') + (x.nw ? ' nw' : '')
+    );
     b.type = 'button';
     b.setAttribute('aria-pressed', x.v === pv);
-    b.setAttribute('aria-label', x.n + (x.v === eq ? ', equipped' : '') + (x.ok ? '' : ', locked. ' + x.lk) + (x.nw ? ', new' : ''));
+    b.setAttribute(
+      'aria-label',
+      x.n + (x.v === eq ? ', equipped' : '') + (x.ok ? '' : (x.price ? ', for sale: ' : ', locked. ') + x.lk) + (x.nw ? ', new' : '')
+    );
     b.title = x.n + (x.ok ? '' : ' (' + x.lk + ')');
     if (tab === 'paint') {
       b.style.setProperty('--c', hx(x.v));
@@ -24383,11 +24469,17 @@ function garRender() {
           '',
           x.v === eq
             ? 'Equipped'
-            : x.ok
-              ? x.nw
-                ? 'New'
-                : 'Unlocked'
-              : x.lk.replace('Reach level ', 'Level ').replace(/^Exclusive:.*/, 'Exclusive')
+            : x.price !== undefined
+              ? x.ok
+                ? x.price
+                  ? 'Owned'
+                  : 'Free'
+                : '🪙 ' + x.price.toLocaleString()
+              : x.ok
+                ? x.nw
+                  ? 'New'
+                  : 'Unlocked'
+                : x.lk.replace('Reach level ', 'Level ').replace(/^Exclusive:.*/, 'Exclusive')
         )
       );
     }
@@ -24408,10 +24500,66 @@ function garRender() {
   const row = mkEl('div', 'lrow gfb');
   if (s.v === eq) row.append(mkEl('span', 'geq', '✓ Equipped'));
   else if (s.ok) row.append(btn('Equip', () => garEquip(tab, s.v), 'lbtn go'));
+  else if (tab === 'wheels') garShop(f, row, s);
   else row.append(mkEl('span', 'glkt', '\u{1F512} ' + s.lk + (GAR.pv[garKey[tab]] !== eq ? '. Preview only.' : '')));
   if (tab === 'derez') row.append(btn('Play again', garBoom, 'lbtn'));
+  if (tab === 'wheels' && WH.srv && WH.srv.linked && WH.srv.cash !== null)
+    f.append(mkEl('p', 'gfd gwal', 'Your casino coins: ' + Math.max(0, WH.srv.cash + WH.srv.bank).toLocaleString()));
+  if (tab === 'wheels' && WH.msg) f.append(mkEl('p', 'gfd gerr', WH.msg));
   if (tab === 'glow' && !SET.fx) f.append(mkEl('p', 'gfd', 'Rider effects are off in Settings, so glows are hidden.'));
   f.append(row);
+}
+/* the Wheels tab's footer for wheels this rider does not own yet: the price, then Buy (two taps, so coins are never spent by accident), or
+   what stands in the way (not linked to Discord, not enough coins, the shop closed) */
+function garShop(f, row, s) {
+  const w = WH.srv,
+    have = w && w.linked && w.cash !== null ? Math.max(0, w.cash + w.bank) : -1;
+  row.append(mkEl('span', 'glkt gprice', s.lk));
+  if (!LIVE) row.append(mkEl('span', 'glkt', 'Buying needs the online game.'));
+  else if (WH.buy === s.v) {
+    const b = btn('Buying...', () => {}, 'lbtn');
+    b.disabled = true;
+    row.append(b);
+  } else if (w && !w.on) row.append(mkEl('span', 'glkt', 'The shop is closed right now.'));
+  else if (w && !w.linked)
+    row.append(
+      btn(
+        'Link Discord to buy',
+        () => {
+          garShow(false);
+          prgShow(true, 'prog');
+          setTimeout(dlScroll, 60);
+        },
+        'lbtn go'
+      )
+    );
+  else if (have >= 0 && have < s.price) row.append(mkEl('span', 'glkt', 'You have ' + have.toLocaleString() + '.'));
+  else if (WH.ask === s.v)
+    row.append(
+      btn('Yes, buy for ' + s.price.toLocaleString(), () => whBuy(s.v), 'lbtn go gbuy'),
+      btn(
+        'Cancel',
+        () => {
+          WH.ask = '';
+          garRender();
+        },
+        'lbtn'
+      )
+    );
+  else
+    row.append(
+      btn(
+        'Buy',
+        () => {
+          WH.ask = s.v;
+          WH.msg = '';
+          garRender();
+          const y = $('gar').querySelector('.gbuy');
+          if (y) y.focus({ preventScroll: true });
+        },
+        'lbtn go'
+      )
+    );
 }
 /* ===== the menu card box (2.51): the info cards on the main menu (Level Rush, Double XP week, prime time, Discord, new rewards,
    tournaments starting, the welcome card, tips) share one box and show one at a time, with dots and arrows, a swipe on phones, and a slow
@@ -24603,4 +24751,342 @@ function fdTip() {
     fdSync(true);
   }
 }
+/* ===== Wheels (2.53): the first bike parts, in the Garage's Wheels tab. The Light Rings are free; the others are bought with casino coins
+   in the Discord server (src/shop.js takes the coins, cash first and then bank, and remembers what each Discord member owns, so a rider
+   has to be linked). WHL: id, name, price in casino coins, a line about it, and how to build one wheel. The ids and prices must match
+   WHEELS in src/shop.js (test/shop.mjs checks).
+   A wheel is built flat around its middle, facing along its axle (z); whSet puts two on a bike in place of the old ones, and whTick turns
+   them as the bike moves. Other riders see your wheels through presence (wh = the index in WHL). WH.m is what this rider uses and owns,
+   kept on this device per rider (gr-whl) and refreshed from the server whenever the Garage asks for the wallet. ===== */
+const whTor = (r, t, a, b) => new T.TorusGeometry(r, t, a, b);
+const whAt = (m, z) => {
+  m.position.z = z;
+  return m;
+};
+/* the bike's body is 0.5 wide and the wheels sit in its middle, so hubs, spokes and faces reach out to both sides (WH_FACE) where they show */
+const WH_FACE = 0.29;
+const whHub = (M, r, seg) => {
+  const h = new T.Mesh(new T.CylinderGeometry(r, r, WH_FACE * 2 + 0.04, seg || 14), M.l);
+  h.rotation.x = Math.PI / 2;
+  return h;
+};
+const WHL = [
+  ['ring', 'Light Rings', 0, 'The classic: a ring of light on each side.', (g, M) => g.add(new T.Mesh(whTor(0.6, 0.1, 8, 24), M.l))],
+  [
+    'hex',
+    'Hex Rims',
+    2500,
+    'Six-sided rims with sharp edges.',
+    (g, M) => g.add(new T.Mesh(whTor(0.62, 0.1, 4, 6), M.l), whHub(M, 0.15, 6))
+  ],
+  [
+    'spoke',
+    'Spokes',
+    2500,
+    'Rims with six spokes that spin as you ride.',
+    (g, M) => {
+      g.add(new T.Mesh(whTor(0.6, 0.08, 8, 24), M.l), whHub(M, 0.12));
+      for (let k = 0; k < 3; k++) {
+        const s = new T.Mesh(new T.BoxGeometry(0.05, 1.12, WH_FACE * 2), M.l);
+        s.rotation.z = (k * Math.PI) / 3;
+        g.add(s);
+      }
+    }
+  ],
+  [
+    'disc',
+    'Solid Discs',
+    2500,
+    'Solid wheels with a glowing edge and hub.',
+    (g, M) => {
+      const f = new T.Mesh(new T.CylinderGeometry(0.57, 0.57, WH_FACE * 2, 28), M.d());
+      f.rotation.x = Math.PI / 2;
+      g.add(f);
+      for (const z of [-WH_FACE, WH_FACE])
+        g.add(
+          whAt(new T.Mesh(whTor(0.58, 0.06, 6, 28), M.l), z * 0.9),
+          whAt(new T.Mesh(whTor(0.34, 0.025, 4, 28), M.l), z + Math.sign(z) * 0.01),
+          whAt(new T.Mesh(whTor(0.13, 0.045, 6, 16), M.l), z + Math.sign(z) * 0.01)
+        );
+    }
+  ],
+  [
+    'twin',
+    'Twin Rings',
+    7500,
+    'Two thin rings side by side on each wheel.',
+    (g, M) => {
+      for (const z of [-0.2, 0.2]) g.add(whAt(new T.Mesh(whTor(0.6, 0.05, 6, 28), M.l), z));
+      g.add(whHub(M, 0.11));
+    }
+  ],
+  [
+    'blade',
+    'Turbines',
+    7500,
+    'Curved blades that whirl like a jet engine.',
+    (g, M) => {
+      g.add(new T.Mesh(whTor(0.6, 0.06, 6, 28), M.l), whHub(M, 0.13, 16));
+      for (let k = 0; k < 6; k++) {
+        const a = new T.Group(),
+          b = new T.Mesh(new T.BoxGeometry(0.07, 0.4, WH_FACE * 2), M.l);
+        b.position.y = 0.33;
+        b.rotation.z = 0.5;
+        a.rotation.z = (k * Math.PI) / 3;
+        a.add(b);
+        g.add(a);
+      }
+    }
+  ],
+  [
+    'gyro',
+    'Gyro',
+    7500,
+    'A second ring turns across the first, like a gyroscope.',
+    (g, M) => {
+      const x = new T.Group(),
+        r = new T.Mesh(whTor(0.42, 0.04, 6, 24), M.l);
+      r.rotation.y = Math.PI / 2;
+      x.add(r);
+      g.add(new T.Mesh(whTor(0.6, 0.08, 8, 24), M.l), whHub(M, 0.08), x);
+      g.userData.ex = [x, 'y', 3];
+    }
+  ],
+  [
+    'atom',
+    'Atom',
+    20000,
+    'Three orbits whirl around a glowing core.',
+    (g, M) => {
+      const x = new T.Group(),
+        core = M.a(0.9);
+      for (let k = 0; k < 3; k++) {
+        const o = new T.Group(),
+          t = new T.Mesh(whTor(0.38, 0.025, 4, 28), M.l);
+        t.rotation.x = 1.25;
+        o.rotation.z = (k * Math.PI * 2) / 3;
+        o.add(t);
+        x.add(o);
+      }
+      g.add(new T.Mesh(whTor(0.6, 0.05, 6, 32), M.l), x);
+      for (const z of [-WH_FACE, WH_FACE]) g.add(whAt(new T.Mesh(new T.SphereGeometry(0.12, 12, 8), core), z));
+      g.userData.ex = [x, 'z', 4];
+    }
+  ],
+  [
+    'star',
+    'Star Rims',
+    20000,
+    'Five-point stars spinning inside the rims.',
+    (g, M) => {
+      const star = (R, r) => {
+        const s = new T.Shape();
+        for (let k = 0; k < 10; k++) {
+          const a = (k * Math.PI) / 5,
+            d = k % 2 ? r : R;
+          if (k) s.lineTo(Math.sin(a) * d, Math.cos(a) * d);
+          else s.moveTo(Math.sin(a) * d, Math.cos(a) * d);
+        }
+        return s;
+      };
+      g.add(new T.Mesh(whTor(0.6, 0.05, 6, 32), M.l), whHub(M, 0.06));
+      for (const z of [-WH_FACE, WH_FACE]) {
+        const s = star(0.54, 0.24);
+        s.holes.push(star(0.4, 0.17));
+        const geo = new T.ExtrudeGeometry(s, { depth: 0.05, bevelEnabled: false });
+        geo.translate(0, 0, z - 0.025);
+        g.add(new T.Mesh(geo, M.l));
+      }
+    }
+  ],
+  [
+    'plasma',
+    'Plasma',
+    20000,
+    'Wheels filled with pulsing light.',
+    (g, M) => {
+      const m = M.a(0.35);
+      g.add(new T.Mesh(whTor(0.6, 0.07, 8, 28), M.l), whHub(M, 0.1));
+      for (const z of [-WH_FACE, WH_FACE]) g.add(whAt(new T.Mesh(new T.CircleGeometry(0.55, 32), m), z));
+      g.userData.pl = m;
+    }
+  ]
+];
+const whIdx = id =>
+  Math.max(
+    0,
+    WHL.findIndex(w => w[0] === id)
+  );
+/* one wheel (a group turned to face sideways, with the turning part inside), in the colored material l */
+function whMake(i, l) {
+  const w = new T.Group(),
+    sp = new T.Group(),
+    M = {
+      l,
+      d: () => new T.MeshBasicMaterial({ color: 0x050b12 }),
+      a: o =>
+        new T.MeshBasicMaterial({
+          color: l.color.getHex(),
+          transparent: true,
+          opacity: o,
+          side: T.DoubleSide,
+          blending: T.AdditiveBlending,
+          depthWrite: false
+        })
+    };
+  w.rotation.y = Math.PI / 2;
+  w.add(sp);
+  w.userData.sp = sp;
+  (WHL[i] || WHL[0])[4](sp, M);
+  return w;
+}
+/* put wheel style i on a bike (or a Decoy copy: put them on inner, in its colored material l) */
+function whPut(inner, i, l, old) {
+  for (const w of old || []) {
+    inner.remove(w);
+    w.traverse(n => {
+      if (n.geometry) n.geometry.dispose();
+      if (n.material && n.material !== l) n.material.dispose();
+    });
+  }
+  return [-0.9, 0.9].map(z => {
+    const w = whMake(i, l);
+    w.position.set(0, 0.7, z);
+    inner.add(w);
+    return w;
+  });
+}
+function whSet(c, i) {
+  i = Math.max(0, Math.min(WHL.length - 1, i | 0));
+  if (c.whi === i && c.wl) return;
+  c.whi = i;
+  c.wl = whPut(c.inner, i, c.wmat, c.wl);
+}
+/* the wheels turn with the bike's speed (slowly, so spokes stay readable), and slowly while parked in the Garage */
+function whTick(c, t, dt) {
+  if (!c.wl || !c.g.visible) return;
+  const r = c === P && GAR.on ? 1.4 : Math.max(0, +c.v || 0) * 0.13;
+  for (const w of c.wl) {
+    const sp = w.userData.sp;
+    if (!sp) continue;
+    sp.rotation.z = (sp.rotation.z + r * dt) % (Math.PI * 2);
+    const u = sp.userData;
+    if (u.ex) u.ex[0].rotation[u.ex[1]] += u.ex[2] * dt;
+    if (u.pl) u.pl.opacity = 0.28 + 0.18 * Math.sin(t * 5 + c.k);
+  }
+}
+/* what this rider uses (e) and owns (o), per rider on this device */
+var WH = { k: null, m: { e: 'ring', o: [] }, srv: null, busy: false, at: 0, msg: '', buy: '', ask: '' };
+function whCur() {
+  const k = exKey();
+  if (WH.k !== k) {
+    WH.k = k;
+    let q = {};
+    try {
+      q = (JSON.parse(ld('gr-whl') || '{}') || {})[k] || {};
+    } catch (e) {}
+    WH.m = {
+      e: typeof q.e === 'string' && WHL.some(w => w[0] === q.e) ? q.e : 'ring',
+      o: Array.isArray(q.o) ? q.o.filter(x => typeof x === 'string' && WHL.some(w => w[0] === x)) : []
+    };
+    WH.srv = null;
+    whSet(P, GAR.on && GAR.pv ? whIdx(GAR.pv.wh) : whIdx(whEq()));
+  }
+  return WH.m;
+}
+function whSave() {
+  let o = {};
+  try {
+    o = JSON.parse(ld('gr-whl') || '{}') || {};
+  } catch (e) {}
+  o[WH.k] = WH.m;
+  sv('gr-whl', JSON.stringify(o));
+}
+const whOwn = id => id === 'ring' || whCur().o.includes(id);
+const whEq = () => (whOwn(whCur().e) ? WH.m.e : 'ring');
+/* for presence: the index of the wheels this rider rides on */
+const whNet = () => (GAR.on && GAR.pv ? whIdx(GAR.pv.wh) : whIdx(whEq()));
+async function whCall(o) {
+  const q = PRO.p[PRO.cur];
+  if (!q || !q.key) return { e: 'nokey' };
+  try {
+    const r = await fetch('/shop', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ...o, k: q.key })
+    });
+    return await r.json();
+  } catch (e) {
+    return { e: 'down' };
+  }
+}
+/* the rider's casino coins and the wheels their Discord member owns (the server's list wins when linked) */
+async function whWallet(force) {
+  if (!LIVE || WH.busy || !PRO.p[PRO.cur]) return;
+  if (!force && WH.at && performance.now() - WH.at < 8000) return;
+  WH.busy = true;
+  WH.at = performance.now();
+  const j = await whCall({ a: 'wallet' });
+  WH.busy = false;
+  if (!j || j.e || typeof j.linked !== 'boolean') return;
+  WH.srv = j;
+  if (j.linked && Array.isArray(j.own)) {
+    whCur().o = j.own.filter(x => WHL.some(w => w[0] === x));
+    whSave();
+  }
+  if (GAR.on) garRender();
+}
+const WHERR = {
+  link: 'Link your Discord first: the coins come from your casino balance.',
+  poor: '',
+  done: 'You already own these.',
+  off: 'The shop is closed right now. Try again later.',
+  pay: 'The casino bot did not answer. Try again in a moment.',
+  slow: 'One moment, then try again.',
+  down: 'Could not reach the server. Try again in a moment.',
+  nokey: 'Buying needs a rider profile. Ride once, then try again.'
+};
+async function whBuy(id) {
+  const w = WHL[whIdx(id)];
+  if (!w || !w[2] || whOwn(id) || WH.buy) return;
+  WH.buy = id;
+  WH.msg = '';
+  garRender();
+  const j = await whCall({ a: 'buy', id });
+  WH.buy = '';
+  WH.ask = '';
+  if (j && Array.isArray(j.own)) {
+    whCur().o = j.own.filter(x => WHL.some(v => v[0] === x));
+    whSave();
+  }
+  if (j && WH.srv && j.cash !== undefined && j.cash !== null) Object.assign(WH.srv, { cash: j.cash, bank: j.bank, own: j.own });
+  if (j && j.ok) {
+    WH.m.e = id;
+    whSave();
+    if (GAR.on) {
+      GAR.pv.wh = id;
+      garApply();
+    }
+    banner(w[1] + ' are yours: ' + w[2].toLocaleString() + ' casino coins spent. Equipped!', 4200);
+    try {
+      SND.play('perk');
+    } catch (e) {}
+  } else {
+    const e = (j && j.e) || 'down';
+    WH.msg =
+      e === 'poor'
+        ? 'Not enough casino coins: you have ' +
+          Math.max(0, (+j.cash || 0) + (+j.bank || 0)).toLocaleString() +
+          ', these cost ' +
+          w[2].toLocaleString() +
+          '.'
+        : WHERR[e] || WHERR.down;
+    if (e === 'done') WH.msg = '';
+    try {
+      SND.play('empty');
+    } catch (x) {}
+  }
+  garRender();
+}
+whCur();
 </script></body></html>

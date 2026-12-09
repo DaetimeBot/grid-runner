@@ -80,7 +80,7 @@ export async function degenTick(env) {
 
 /* The casino channel's "earn coins on Grid Runner" message (2.29): posted once, pinned if the bot may, and edited in place when what it
    says changes (INFO_V). Runs from the every-minute cron; after it is done it costs one lookup per Worker instance. CASINO_INFO=0 turns it off. */
-const INFO_V = '3';
+const INFO_V = '4'; /* 4 (2.53): spending coins on wheels in the Garage */
 let infoDone = false;
 export async function casinoInfo(env) {
   if (infoDone || String(env.CASINO_INFO ?? '1') === '0' || !env.DISCORD_BOT_TOKEN || !env.STATUS) return;
@@ -103,7 +103,8 @@ export async function casinoInfo(env) {
       '💰 **Earn casino coins on Grid Runner**' + (site.startsWith('https://') ? ` · ${site}` : ''),
       '• **500 coins** for every Public Arena round you win (first to 30 derezzes), with **no daily limit**. Collect it on the win screen.',
       '• **200 to 300 coins** for each daily challenge and **1,500 to 2,500** for each weekly one (in the game: Progress, Challenges).',
-      'To get paid, link your rider once: in the game open **Progress**, press **Link Discord**, then type **/gridlink** here with the code.',
+      '• **Spend them in the Garage**: new wheels for your bike, **2,500 to 20,000 coins** (taken from cash first, then bank).',
+      'To get paid, link your rider once: in the game open **Progress**, press **Link Discord**, then type **/gridlink** here with the code. The same link lets you buy wheels.',
     ].join('\n');
     const body = JSON.stringify({ content, allowed_mentions: { parse: [] }, flags: 4 });
     const old = await store.get('casinoInfoMsg');

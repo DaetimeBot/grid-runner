@@ -635,7 +635,7 @@ function zoneSync(c, t) {
   }
 }
 /* Decoy: a copy of the owner's bike that rides straight off at the owner's speed and pops after a few seconds. Every screen works out its place from the start, and it is harmless. */
-function decoyMk(col) {
+function decoyMk(col, wi) {
   const g = new T.Group(),
     inner = new T.Group();
   g.add(inner);
@@ -647,12 +647,7 @@ function decoyMk(col) {
   const e = new T.LineSegments(new T.EdgesGeometry(body.geometry), new T.LineBasicMaterial({ color: col }));
   e.position.copy(body.position);
   inner.add(e);
-  for (const z of [-0.9, 0.9]) {
-    const w = new T.Mesh(new T.TorusGeometry(0.6, 0.1, 8, 24), l);
-    w.rotation.y = Math.PI / 2;
-    w.position.set(0, 0.7, z);
-    inner.add(w);
-  }
+  whPut(inner, wi | 0, l); /* the owner's wheels (2.53), so the copy still fools */
   return g;
 }
 function decoyDrop(key, pop) {
@@ -669,7 +664,7 @@ function decoyDrop(key, pop) {
 }
 function decoyStart(key, col, x, z, a, v) {
   decoyDrop(key);
-  const g = decoyMk(col),
+  const g = decoyMk(col, key === 'me' ? whNet() : (C.find(c => c.peer === key) || {}).whi),
     tr = new T.Mesh(
       LZG,
       new T.MeshBasicMaterial({
