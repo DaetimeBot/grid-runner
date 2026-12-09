@@ -489,7 +489,8 @@ function chRender(L) {
   sec('Daily', s.daily, s.ends.d);
   sec('Weekly', s.weekly, s.ends.w);
 }
-/* the main menu alert: link Discord (and what it gives), or, once linked, how many challenges are ready to claim */
+/* the main menu alert: link Discord (and what it gives), or, once linked, how many challenges are ready to claim. Since 2.44 it leads with
+   the Public Arena round prize (CHL.srv.rp coins per round win, no daily limit) when the server pays one. */
 function dlScroll() {
   const h = [...document.querySelectorAll('#prg h2')].find(x => /Discord level role/.test(x.textContent));
   if (h) h.scrollIntoView({ block: 'start' });
@@ -503,15 +504,20 @@ function dlBanner() {
   }
   e.hidden = false;
   e.textContent = '';
-  const s = CHL.srv;
+  const s = CHL.srv,
+    rp = s.on && s.rp > 0 ? (s.rp | 0).toLocaleString() : '';
   if (!s.linked) {
     e.className = 'lk';
     e.append(
-      mkEl('b', '', 'LINK YOUR DISCORD'),
+      mkEl('b', '', rp ? rp + ' COINS PER ROUND WIN' : 'LINK YOUR DISCORD'),
       mkEl(
         'small',
         '',
-        "Get a level role in Daetimeboy's Club that climbs with you (Copper to God), the exclusive Blurple color, and casino coins for daily and weekly challenges."
+        rp
+          ? 'Link your Discord and every Public Arena round you win pays ' +
+              rp +
+              " casino coins in Daetimeboy's Club, with no daily limit. You also get a level role that climbs with you, the exclusive Blurple color and coins for challenges."
+          : "Get a level role in Daetimeboy's Club that climbs with you (Copper to God), the exclusive Blurple color, and casino coins for daily and weekly challenges."
       ),
       btn(
         'Link now',
@@ -527,13 +533,15 @@ function dlBanner() {
       dd = s.daily.filter(c => s.claimed.includes(c.id) || chDone(c)).length;
     e.className = 'ok';
     e.append(
-      mkEl('b', '', 'CHALLENGES'),
+      mkEl('b', '', r ? 'CHALLENGES' : rp ? 'CASINO COINS' : 'CHALLENGES'),
       mkEl(
         'small',
         '',
         r
           ? r + ' finished ' + (r === 1 ? 'challenge is' : 'challenges are') + ' ready to claim for casino coins.'
-          : dd + ' of 3 daily challenges done. Each one pays casino coins in Discord.'
+          : (rp ? 'Every Public Arena round you win pays ' + rp + ' casino coins, no daily limit. ' : '') +
+              dd +
+              ' of 3 daily challenges done. Each one pays casino coins in Discord.'
       ),
       btn(r ? 'Claim' : 'Open', () => prgShow(true, 'ch'), 'lbtn sm go')
     );
@@ -554,7 +562,10 @@ const DC_WHAT = [
     'Level roles',
     'Link your rider from Progress and get a role that climbs with you: Grid Rider, then Copper, Silver, Gold, Platinum, Diamond and God.'
   ],
-  ['Casino coins', 'Daily and weekly challenges and Public Arena rounds pay casino coins once you are linked.'],
+  [
+    'Casino coins',
+    'Every Public Arena round you win pays 500 casino coins, with no daily limit, and daily and weekly challenges pay too, once you are linked.'
+  ],
   ['Tournaments', 'Sign-up links before they start, live match results, and who took the crown.'],
   ['Ride together', 'See who is riding right now and get a ping for prime time, so the grid is never empty.'],
   ['First to know', 'New versions and what changed, and a place to report bugs and share ideas.'],

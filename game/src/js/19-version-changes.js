@@ -30,6 +30,15 @@ function verText() {
 }
 const CHANGES = [
   [
+    '2.44.0',
+    '500 casino coins for every round you win',
+    [
+      "Reminder for every rider: each Public Arena round you win (first to 30 derezzes) pays 500 casino coins into your balance in Daetimeboy's Club. There is no daily limit, so the more rounds you win, the more you stack.",
+      'To get paid, link your rider once: open Progress in the game, press Link Discord, then type /gridlink in Discord with the code. Collect the coins on the win screen, or they are collected for you when the next round starts.',
+      'Spend them on /blackjack, /roulette, the shop and VIP roles. The main menu now shows the round prize up front.'
+    ]
+  ],
+  [
     '2.43.0',
     'Join the Discord',
     [
