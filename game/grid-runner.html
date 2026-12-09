@@ -8886,7 +8886,7 @@ let hostId = null,
   pzKey = '';
 const annT = new Map();
 /* ===== levels, XP and rewards (cosmetic only): the tables and state the rest of the game reads ===== */
-const VER = '2.49.0',
+const VER = '2.49.1',
   MAXLV = 100,
   MAXXP = 2e6;
 function NEEDXP(l) {
@@ -17550,6 +17550,14 @@ function verText() {
   return 'v' + VER + (b ? ' · ' + b : LIVE ? '' : ' · Claude');
 }
 const CHANGES = [
+  [
+    '2.49.1',
+    'Grid Runner has its own Discord category',
+    [
+      "Daetimeboy's Club now has a Grid Runner category: #grid-runner for chat, #gr-updates for new versions and events, #gr-tournaments for tournaments, and #gr-leaderboard for the weekly top 5 and Claude ladder milestones",
+      'The bot now posts each of those in its own channel, so #grid-runner stays for talking'
+    ]
+  ],
   [
     '2.49.0',
     'LEVEL RUSH: a 3-day event',

@@ -38,7 +38,8 @@ export async function eventTick(env) {
     const stub = env.BOARD.get(env.BOARD.idFromName('global'));
     const site = await stub.once('ev' + EV.key + ':' + k);
     if (site === null) return;
-    await post(env, ...evPost(k, T, site));
+    const [c, x] = evPost(k, T, site);
+    await post(env, c, { ...x, ch: 'updates' });
   } catch (e) { /* the post is a bonus */ }
 }
 const ts = (ms, f) => `<t:${Math.floor(ms / 1000)}:${f}>`; /* Discord shows these in each reader's own time zone */

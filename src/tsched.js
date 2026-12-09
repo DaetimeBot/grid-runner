@@ -63,7 +63,7 @@ async function remindDue(env, st, L, t, site) {
   }
   if (!posts.length) return 0;
   await st.set('tsch', JSON.stringify(L)); /* saved before the posts go out, so two runs at once cannot both post the same one */
-  for (const m of posts) await post(env, m, site ? { site } : {});
+  for (const m of posts) await post(env, m, { ...(site ? { site } : {}), ch: 'tournaments' });
   return posts.length;
 }
 
@@ -133,7 +133,7 @@ export async function tschedRoute(request, env, originOk, url, ctx) {
       const x = { id: code(L), t: title, at, h: me, hn: nm, mx, su: [[me, nm]], op: 0, c: t, rm: at - t < envMs(env.TS_REMIND_MS, REMIND) ? 1 : 0, p: pz, v: pv };
       L.push(x); await save();
       if (on(env, 'DISCORD_TOURNAMENTS')) {
-        const p = post(env, `📅 **${esc(nm)}** scheduled a tournament: **${esc(title)}**, <t:${unix(at)}:F> (<t:${unix(at)}:R>), ${mx ? `up to ${mx} riders` : 'open to everyone'}.${prizeTxt(x)} Sign up:${link(site, 's', x.id) || ' from the main menu'}`, { site });
+        const p = post(env, `📅 **${esc(nm)}** scheduled a tournament: **${esc(title)}**, <t:${unix(at)}:F> (<t:${unix(at)}:R>), ${mx ? `up to ${mx} riders` : 'open to everyone'}.${prizeTxt(x)} Sign up:${link(site, 's', x.id) || ' from the main menu'}`, { site, ch: 'tournaments' });
         if (ctx) ctx.waitUntil(p); else await p;
       }
       return json({ ok: 1, id: x.id });
@@ -174,7 +174,7 @@ export async function tschedRoute(request, env, originOk, url, ctx) {
       if (!x.op) x.op = t;
       await save();
       if (fresh && on(env, 'DISCORD_TOURNAMENTS')) {
-        const p = post(env, `🟢 **${esc(x.t)}** is open, hosted by **${esc(x.hn)}**. ${x.su.length} signed up. Join with code **${x.id}**${link(site, 'm', x.id) ? ` or${link(site, 'm', x.id)}` : ''}`, { site });
+        const p = post(env, `🟢 **${esc(x.t)}** is open, hosted by **${esc(x.hn)}**. ${x.su.length} signed up. Join with code **${x.id}**${link(site, 'm', x.id) ? ` or${link(site, 'm', x.id)}` : ''}`, { site, ch: 'tournaments' });
         if (ctx) ctx.waitUntil(p); else await p;
       }
       return json({ ok: 1, id: x.id });

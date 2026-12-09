@@ -111,7 +111,7 @@ async function announceRelease(env, site) {
     const lines = [`🚀 **Grid Runner ${esc(release.ver)} is live**${release.title ? `: ${esc(release.title)}` : ''}`];
     for (const n of (release.notes || []).slice(0, 4)) lines.push('• ' + String(n).slice(0, 500));
     lines.push(`Refresh to get it: ${site}`);
-    await post(env, lines.join('\n'), { site });
+    await post(env, lines.join('\n'), { site, ch: 'updates' });
   } catch (e) {}
 }
 
@@ -128,7 +128,7 @@ async function weeklyPost(env) {
     if (w.active) lines.push(`${w.active} rider${w.active === 1 ? '' : 's'} on the board this week. New week starts now. 🏁`);
     const site = w.site || '';
     if (site) lines.push(site);
-    await post(env, lines.join('\n'), site ? { site } : {});
+    await post(env, lines.join('\n'), { ...(site ? { site } : {}), ch: 'leaderboard' });
   } catch (e) {}
 }
 
@@ -720,7 +720,7 @@ export class Arena extends DurableObject {
         const stub = this.env.STATUS.get(this.env.STATUS.idFromName('global'));
         if (!(await stub.tgate(key, T.ip || '', free))) return false;
       }
-      await post(this.env, msg, this.site ? { site: this.site } : {});
+      await post(this.env, msg, { ...(this.site ? { site: this.site } : {}), ch: 'tournaments' });
       return true;
     } catch (e) { console.log('discord: tournament post failed', String(e && e.message || e).slice(0, 200)); }
   }

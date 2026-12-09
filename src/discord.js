@@ -40,6 +40,28 @@ function hook(env) {
   return /^https:\/\/(discord|discordapp|canary\.discord|ptb\.discord)\.com\/api\/webhooks\/\d+\/[\w-]+$/.test(u) ? u : '';
 }
 
+/* Grid Runner category (2.50): some kinds of post go to their own channel in Daetimeboy's Club, sent by the Grid Runner bot.
+   extra.ch picks it: 'updates' (#gr-updates: new versions, events), 'tournaments' (#gr-tournaments), 'leaderboard' (#gr-leaderboard:
+   weekly top 5, Claude ladder). The bot finds the channel by name, so renaming it to anything that still contains gr-updates etc. is fine.
+   Without DISCORD_BOT_TOKEN, or if that channel is missing or the bot cannot post there, the post goes to the webhook as before. */
+const FEED_GUILD = '1376703290284179476';
+const FEED_RE = { updates: /gr-updates/i, tournaments: /gr-tournaments/i, leaderboard: /gr-leaderboard/i };
+let feedCh = { t: 0, m: null };
+async function feedChannel(env, ch) {
+  if (!FEED_RE[ch] || !env.DISCORD_BOT_TOKEN || env.DISCORD_TEST_URL) return '';
+  const t = Date.now();
+  if (!feedCh.m || t - feedCh.t > 10 * 60000) {
+    try {
+      const r = await fetch(`https://discord.com/api/v10/guilds/${String(env.FEED_GUILD || FEED_GUILD)}/channels`, { headers: { Authorization: 'Bot ' + env.DISCORD_BOT_TOKEN } });
+      if (!r.ok) { console.log('discord: channel list refused', r.status); feedCh = { t, m: {} }; return ''; }
+      const all = await r.json(), m = {};
+      for (const k of Object.keys(FEED_RE)) { const c = Array.isArray(all) && all.find((x) => x && x.type === 0 && FEED_RE[k].test(x.name || '')); if (c) m[k] = c.id; }
+      feedCh = { t, m };
+    } catch (e) { feedCh = { t, m: {} }; return ''; }
+  }
+  return feedCh.m[ch] || '';
+}
+
 /* send one message. Returns true if Discord took it. Never throws. */
 export async function post(env, content, extra = {}) {
   const url = hook(env);
@@ -48,7 +70,18 @@ export async function post(env, content, extra = {}) {
   sent = sent.filter((x) => t - x < 60000);
   if (sent.length >= MAX_PER_MIN) return false;
   sent.push(t);
-  const { site, ...rest } = extra;
+  const { site, ch, ...rest } = extra;
+  const cid = ch ? await feedChannel(env, ch) : '';
+  if (cid) {
+    try {
+      const r = await fetch(`https://discord.com/api/v10/channels/${cid}/messages`, {
+        method: 'POST', headers: { Authorization: 'Bot ' + env.DISCORD_BOT_TOKEN, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ content: String(content).slice(0, 1900), allowed_mentions: { parse: [] }, flags: 4 }),
+      });
+      if (r.ok) return true;
+      console.log('discord: bot post refused', ch, r.status, (await r.text().catch(() => '')).slice(0, 200));
+    } catch (e) { console.log('discord: bot post failed', String(e && e.message || e).slice(0, 200)); }
+  }
   const body = {
     content: String(content).slice(0, 1900),
     username: 'Grid Runner',

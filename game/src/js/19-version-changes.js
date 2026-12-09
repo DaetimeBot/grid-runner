@@ -30,6 +30,14 @@ function verText() {
 }
 const CHANGES = [
   [
+    '2.49.1',
+    'Grid Runner has its own Discord category',
+    [
+      "Daetimeboy's Club now has a Grid Runner category: #grid-runner for chat, #gr-updates for new versions and events, #gr-tournaments for tournaments, and #gr-leaderboard for the weekly top 5 and Claude ladder milestones",
+      'The bot now posts each of those in its own channel, so #grid-runner stays for talking'
+    ]
+  ],
+  [
     '2.49.0',
     'LEVEL RUSH: a 3-day event',
     [

@@ -91,7 +91,7 @@ async function claudePost(env, h, site) {
     const msg = top
       ? `🌌 **${esc(h.nm)}** has beaten Claude **${h.i} times** and reached **${h.title}**. The ladder is complete.`
       : `🧠 **${esc(h.nm)}** has beaten Claude **${h.i} times** and unlocked **${h.title}**.`;
-    await post(env, msg + (h.i >= 10 && site ? `\n-# Think you can do it? ${site}` : ''), site ? { site } : {});
+    await post(env, msg + (h.i >= 10 && site ? `\n-# Think you can do it? ${site}` : ''), { ...(site ? { site } : {}), ch: 'leaderboard' });
   } catch (e) { /* the post is a bonus */ }
 }
 
