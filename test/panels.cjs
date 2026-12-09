@@ -1,5 +1,6 @@
 /* Closing panels (2.19.1): Leaderboard, Global leaderboard, Settings, Friends and Progress close by clicking or tapping outside them, by the
-   corner x (Settings has Done in its header) and by Esc, and the click that closes one does nothing else. Needs Playwright with Chromium.
+   corner x (Settings has Done in its header) and by Esc, and the click that closes one does nothing else. 2.56.1: the Discord box, the
+   Rewards earned box and the tournament screen too, and pressing another menu button with a panel open never leaves two panels open. Needs Playwright with Chromium.
    Start the site first (npm run dev, or a dev server with --var ACCT_OFF:1), then:   SITE=http://localhost:8787 node test/panels.cjs */
 const {chromium}=require('playwright');
 const BASE=process.env.SITE||'http://localhost:8787';
@@ -21,9 +22,11 @@ async function press(p,mobile,x,y){if(mobile)await p.touchscreen.tap(x,y);else a
   const tag=mobile?'phone':'desktop';
   console.log('== '+tag+': the menu');
   const {ctx,p}=await open(b,mobile);
-  const panels=[['glb','glm','Global leaderboard'],['stg','stgm','Settings'],['frd','frm','Friends'],['prg','prgm','Progress']];
+  const panels=[['glb','glm','Global leaderboard'],['stg','stgm','Settings'],['frd','frm','Friends'],['prg','prgm','Progress'],['dci','dcm','Discord box'],
+   ['rwd','=rwdShow({xp:120,lv0:1,lv:1,k:3,nw:[],ch:[],claim:[],hint:false})','Rewards earned box'],['lobby','=tqOpen()','Tournament screen']];
   for(const [id,opener,name] of panels){
-   const op=()=>p.evaluate(o=>document.getElementById(o).click(),opener);
+   /* an opener is a menu button's id, or (=...) what the game runs to show the panel */
+   const op=()=>p.evaluate(o=>o[0]==='='?(0,eval)(o.slice(1)):document.getElementById(o).click(),opener);
    await op();
    ok(await until(()=>shown(p,id)),tag+': '+name+' opens');
    await sleep(250);
@@ -50,6 +53,19 @@ async function press(p,mobile,x,y){if(mobile)await p.touchscreen.tap(x,y);else a
    if(!mobile){await op();await until(()=>shown(p,id));await sleep(150);await p.keyboard.press('Escape');ok(await until(async()=>!(await shown(p,id))),tag+': Esc closes '+name)}
   }
   if(!mobile){
+   /* 2.56.1: with one panel open, pressing another menu button closes it (that press does nothing else), so two are never open at once */
+   const NAV=[['dcm','dci'],['glm','glb'],['prgm','prg'],['frm','frd'],['stgm','stg']],ids=['dci','glb','prg','frd','stg','wn','rwd','lobby'];
+   const opn=()=>p.evaluate(ids=>ids.filter(i=>{const e=document.getElementById(i);return e&&getComputedStyle(e).display!=='none'}),ids);
+   const two=[];
+   for(const [a,pa] of NAV)for(const [bb,pb] of NAV){if(a===bb)continue;
+    await p.click('#'+a);await until(async()=>(await opn()).includes(pa));await sleep(150);
+    await p.click('#'+bb);await sleep(250);const o=await opn();if(o.length)two.push([a,bb,o]);
+    if(o.length){await p.keyboard.press('Escape');await sleep(150)}
+   }
+   ok(!two.length,'desktop: a panel open and another menu button pressed: the panel closes and nothing is left open',two);
+   await p.click('#dcm');await until(async()=>(await opn()).includes('dci'));await p.click('#stgm');await sleep(200);await p.click('#stgm');
+   ok(await until(async()=>(await opn()).join()==='stg'),'desktop: from the Discord box, Settings opens with a second press, and the box is gone',await opn());
+   await p.keyboard.press('Escape');await sleep(200);
    /* the corner x stays in view when a panel scrolls */
    await p.evaluate(()=>document.getElementById('stgm').click());await sleep(200);
   }

@@ -651,9 +651,6 @@ function dcCard() {
 }
 if (DC_ON) {
   $('dcm').hidden = false;
-  $('dcm').onclick = () => dcShow($('dci').style.display !== 'block');
-  addEventListener('keydown', e => {
-    if (e.code === 'Escape' && $('dci').style.display === 'block') dcShow(false);
-  });
+  $('dcm').onclick = () => dcShow($('dci').style.display !== 'block'); /* Esc and a click outside close it (20-wire-up-lobbies.js) */
 }
 dcCard();

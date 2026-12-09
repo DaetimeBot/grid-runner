@@ -31,6 +31,9 @@ addEventListener(
       wn: () => wnShow(false),
       prg: () => prgShow(false),
       frd: () => frShow(false),
+      dci: () => dcShow(false),
+      rwd: () => rwdShow(null),
+      lobby: () => lobHide(),
       glb: () => showG(false),
       lb: () => showLB(false)
     };
@@ -45,19 +48,28 @@ addEventListener(
   },
   true
 );
-/* panels: tap or click outside to close, and a corner x (2.19.1). Settings has its own Done button in its header. */
+/* the tournament and private match screen: hidden, not left (the rider stays in a lobby they joined; Leave does that) */
+function lobHide() {
+  $('lobby').style.display = 'none';
+  if (!lob.r) lobTour = false;
+}
+/* panels: tap or click outside to close, and a corner x (2.19.1). Settings has its own Done button in its header. 2.56.1: also the Discord
+   box, the Rewards earned box and the tournament screen, which used to stay open under whatever was opened next. */
 const PNL = {
     lb: () => showLB(false),
     glb: () => showG(false),
     stg: () => showSet(false),
     prg: () => prgShow(false),
     frd: () => frShow(false),
+    dci: () => dcShow(false),
+    rwd: () => rwdShow(null),
+    lobby: () => lobHide(),
     wn: () => wnShow(false),
     wnp: () => wnAsk(false),
     evp: () => evClose(),
     pfd: () => pfHide() /* 2.48: last, so a tap outside the profile card closes the card before the leaderboard under it */
   },
-  PNL_KEEP = '#acg,#lobby,#upd,#tnp,#win,#chf,#qc,#dmn';
+  PNL_KEEP = '#acg,#upd,#tnp,#win,#chf,#qc,#dmn';
 let pnlDn = null;
 const pnlOpen = () =>
   Object.keys(PNL).filter(id => {
@@ -114,7 +126,7 @@ function pnlX(id) {
   add();
   new MutationObserver(add).observe(el, { childList: true });
 }
-['lb', 'glb', 'prg', 'frd', 'wn', 'wnp'].forEach(pnlX);
+['lb', 'glb', 'prg', 'frd', 'wn', 'wnp', 'dci', 'rwd', 'lobby'].forEach(pnlX);
 /* tap or click outside an open panel (patch notes, update box, progress, friends) closes it; that click is swallowed so it cannot also press a menu button underneath */
 addEventListener(
   'pointerdown',
@@ -666,16 +678,7 @@ function renderLobby() {
   if (!LIVE) L.append(s, res);
   const foot = mkEl('div', 'lrow');
   if (lob.r && !lob.started) foot.append(btn(tour ? 'Leave tournament' : 'Leave match', leaveLobby));
-  foot.append(
-    btn(
-      'Close',
-      () => {
-        L.style.display = 'none';
-        if (!lob.r) lobTour = false;
-      },
-      'lbtn go'
-    )
-  );
+  foot.append(btn('Close', lobHide, 'lbtn go'));
   L.append(foot);
 }
 function friendRows(L, on, inM, canInvite) {

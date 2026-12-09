@@ -30,6 +30,14 @@ function verText() {
 }
 const CHANGES = [
   [
+    '2.56.1',
+    'Panels close when you click outside them',
+    [
+      'The Discord box, the Rewards earned box and the Tournament screen now close when you click or tap outside them, or press Esc, like the other panels. They also have the x in the corner',
+      'Fixed: the Discord box stayed open behind Settings, Friends, the Garage, Progress and the leaderboard'
+    ]
+  ],
+  [
     '2.56.0',
     'Your casino coins, always in view',
     [
