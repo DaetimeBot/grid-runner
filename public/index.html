@@ -6403,6 +6403,62 @@ body.inmenu #bst2 {
   flex: 1;
   min-height: 44px;
 }
+/* 2.46: the tip card on the main menu */
+#ov #tip {
+  align-self: stretch;
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  padding: 10px 16px 10px 20px;
+  border: 1px solid rgba(25, 230, 255, 0.45);
+  border-radius: 12px;
+  background: rgba(25, 230, 255, 0.07);
+}
+#ov #tip[hidden] {
+  display: none;
+}
+#ov #tip > b {
+  font:
+    800 14px/1 Orbitron,
+    sans-serif;
+  letter-spacing: 0.12em;
+  color: var(--cy);
+}
+#ov #tip small {
+  flex: 1 1 300px;
+  font-size: 13px;
+  line-height: 1.4;
+}
+#ov #tip small i {
+  font-style: normal;
+  font-weight: 700;
+  color: #9ff6ff;
+}
+#ov #tip .tipb {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+}
+@media (max-width: 860px) and (min-height: 521px) {
+  #ov #tip {
+    order: 8; /* below the ride cards, so Play stays on the first screen */
+    grid-column: 1/-1;
+    padding: 8px 14px;
+    gap: 4px 10px;
+  }
+  #ov #tip small {
+    font-size: 12px;
+    flex-basis: 100%;
+  }
+}
+/* short landscape screens: the ride cards fill the screen, so no tip there */
+@media (max-height: 520px) {
+  #ov #tip {
+    display: none;
+  }
+}
 </style></head><body>
 <canvas id="c"></canvas>
 <div id="hv"></div><div id="hud"><div class="t" id="kills"><span id="k">0</span><small>Derezzes, first to 30<br><b id="stk"></b><b id="lvl"></b></small></div>
@@ -6428,7 +6484,7 @@ body.inmenu #bst2 {
 <main id="mmain">
 <div id="dxp" role="status"><b>DOUBLE XP WEEK</b><small>All early beta testers earn 2x XP on everything. <i id="dxpt"></i></small></div><div id="prm" role="status" hidden></div><div id="dcw" role="status" hidden></div><div id="dlk" role="status" hidden></div><div id="nwr" role="status" hidden></div><div id="tsa" role="status" hidden></div>
 <p id="intro">Ride the open grid and trap rivals behind your solid light wall. First to 30 derezzes wins the round, and walls and towers end your run too. Ride close beside a rival's wall to slipstream for a speed boost. Anyone who opens this page joins your arena, on PC or phone. Want a quieter fight? Duel Claude one on one, or start a private match with friends.</p>
-<h2 id="mhd">Choose how to ride</h2>
+<div id="tip" role="note" aria-label="Tip" hidden></div><h2 id="mhd">Choose how to ride</h2>
 <div id="mtiles">
 <section id="tgo" class="mtile mgo"><div class="mimg"><svg aria-hidden="true" viewBox="0 0 220 120"><path d="M12 108V64h80V18h116" fill="none" stroke="#19e6ff" stroke-width="4" stroke-linejoin="round"/><path d="M208 108h-60V70h50V40" fill="none" stroke="#ff7a18" stroke-width="4" stroke-linejoin="round"/><circle cx="208" cy="18" r="6" fill="#19e6ff"/><circle cx="198" cy="40" r="6" fill="#ff7a18"/></svg></div><div class="mbody"><span class="mk">Public arena</span><h3>Start riding</h3><p>Jump into the live arena with riders on PC and phone. First to 30 derezzes wins the round.</p><span id="mnow"></span><div id="alive" hidden></div><button id="go" type="button">Play</button></div></section>
 <section id="tdu" class="mtile mdu"><div class="mimg"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4l9 9M13 13l-3 3M5 19l5-5M20 4l-9 9M11 13l3 3M19 19l-5-5"/></svg></div><div class="mbody"><span class="mk">One on one</span><h3>1v1 duel vs Claude</h3><p>Claude learns how humans ride and studies your moves as you play. Beat it on Hard for the Claude Slayer reward.</p><button id="duel" type="button">Duel</button></div></section>
@@ -6438,7 +6494,7 @@ body.inmenu #bst2 {
 </main>
 </div>
 <script src="/vendor/three.min.js"></script>
-<script>window.GR_BUILD='e620a26d4e';
+<script>window.GR_BUILD='a124248be8';
 /* Crash reports (2.36): when a JavaScript error happens in a player's browser, tell the site (POST /err, see src/errs.js), so a problem
    on a phone or browser we never tested shows up on the /err page the same day.
    Sent: the game version, the message, the place in the code, phone or computer, browser and system, and whether a ride was on.
@@ -9737,7 +9793,7 @@ let hostId = null,
   pzKey = '';
 const annT = new Map();
 /* ===== levels, XP and rewards (cosmetic only): the tables and state the rest of the game reads ===== */
-const VER = '2.45.1',
+const VER = '2.46.0',
   MAXLV = 100,
   MAXXP = 2e6;
 function NEEDXP(l) {
@@ -18239,6 +18295,13 @@ function verText() {
 }
 const CHANGES = [
   [
+    '2.46.0',
+    'Tips on the main menu',
+    [
+      'The main menu shows a tip: tricks for riding and items, how XP works, prime time, linking Discord and more. A new one every 15 seconds, or press Next tip.'
+    ]
+  ],
+  [
     '2.45.1',
     'Update message fix',
     [
@@ -23740,4 +23803,135 @@ if (LIVE) {
 }
 chunks();
 requestAnimationFrame(loop);
+/* ===== Tips on the main menu (2.46): one tip at a time, a new one every 15 seconds (paused while the pointer is on it), and Next tip to skip.
+   Tips that do not fit the rider are left out (Discord only for riders not linked, prime time only on the live site), and a tip can carry a
+   button that opens the right place. TIPS is the list: [short label, text (a string or a function), optional [button text, action], optional
+   test for whether it shows]. ===== */
+const TIP_MS = 15000;
+const primeAt = () => {
+  try {
+    return new Date(primeWin().s).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+  } catch (e) {
+    return '';
+  }
+};
+const TIPS = [
+  [
+    'Link Discord',
+    () =>
+      'Link your rider in Progress to jump up 10 levels right away' +
+      (CHL.srv && CHL.srv.rp > 0
+        ? ', and every Public Arena round you win pays ' + (CHL.srv.rp | 0).toLocaleString() + ' casino coins'
+        : '') +
+      '.',
+    [
+      'Link now',
+      () => {
+        prgShow(true, 'prog');
+        setTimeout(dlScroll, 60);
+      }
+    ],
+    () => LIVE && typeof DL !== 'undefined' && DL.linked === false
+  ],
+  [
+    'Prime time',
+    () =>
+      'Every day at ' +
+      (primeAt() || 'prime time') +
+      ' your time, all XP is doubled for an hour (tripled during Double XP Week). That is when most riders are on.',
+    null,
+    () => LIVE
+  ],
+  ['Slipstream', "Ride close beside a rival's light wall to slipstream for a speed boost, then cut in front of them."],
+  ['Boxing in', 'Turns are always 90 degrees. Think two turns ahead and trap riders against walls, towers and the edge.'],
+  ['Boost', 'Save your boost for the moment it counts: cutting off a rival or getting out of a box before it closes.'],
+  ['Streaks', 'Derez riders in a row for streak XP: each derez in a streak is worth more, up to +30 XP extra.'],
+  ['XP', 'A human rider is worth 60 XP, a bot 25. Winning a round (first to 30 derezzes) gives 150 XP.'],
+  ['Nemesis', 'A rider who keeps beating you becomes your Nemesis for the night. Derez them back for bonus revenge XP.'],
+  ['Items', 'Boxed in? The Trail Wipe item erases your own wall behind you, so you can ride out.'],
+  ['Items', 'Phase lets you ride through light walls for 3 seconds, but not through towers or the edge of the grid.'],
+  ['Items', 'A Shield blocks the next wall hit, but only for ' + SHIELD_S + ' seconds. Use it right before a risky move.'],
+  ['Items', 'Being chased? Drop a Mine or a Slow Zone behind you, or send a Decoy off the other way.'],
+  [
+    'Claude duel',
+    'Beat Claude on Hard in a 1v1 duel to unlock the Neural glow' + (LIVE ? ' and the Claude Slayer role in Discord' : '') + '.'
+  ],
+  [
+    'Challenges',
+    'Daily and weekly challenges give XP to everyone' + (LIVE ? ', and casino coins once you have linked Discord' : '') + '.',
+    ['Challenges', () => prgShow(true, 'ch')],
+    () => LIVE
+  ],
+  [
+    'Rewards',
+    'New colors, trails, glows and derez bursts unlock as you level up. Equip them in Progress.',
+    ['Progress', () => prgShow(true, 'prog')]
+  ],
+  [
+    'Friends',
+    'Add friends with their friend code to see when they are riding and send them messages.',
+    ['Friends', () => frShow(true)],
+    () => FR.on
+  ],
+  [
+    'Tournaments',
+    'Host a tournament or schedule one for later from the Tournament card. The champion wears a gold crown until the next winner.'
+  ],
+  ['On a phone', 'Turn your phone sideways for the widest view of the grid.', null, () => IS_MOBILE]
+];
+let tipI = -1,
+  tipT = 0,
+  tipHold = false;
+const tipOk = t => {
+  try {
+    return !t[3] || !!t[3]();
+  } catch (e) {
+    return false;
+  }
+};
+function tipShow(step) {
+  const e = $('tip');
+  if (!e) return;
+  const L = TIPS.map((t, i) => i).filter(i => tipOk(TIPS[i]));
+  if (!L.length) {
+    e.hidden = true;
+    return;
+  }
+  let k = L.indexOf(tipI);
+  k = k < 0 ? Math.floor(Math.random() * L.length) : (k + (step || 0) + L.length) % L.length;
+  tipI = L[k];
+  const t = TIPS[tipI];
+  let tx = '';
+  try {
+    tx = typeof t[1] === 'function' ? t[1]() : t[1];
+  } catch (x) {}
+  e.hidden = false;
+  e.textContent = '';
+  const s = mkEl('small', '');
+  s.append(mkEl('i', '', t[0] + ': '), document.createTextNode(tx));
+  e.append(mkEl('b', '', 'TIP'), s);
+  const r = mkEl('span', 'tipb');
+  if (t[2]) r.append(btn(t[2][0], t[2][1], 'lbtn sm go'));
+  const nx = btn('Next tip', () => tipNext(1), 'lbtn sm');
+  nx.setAttribute('aria-label', 'Next tip');
+  r.append(nx);
+  e.append(r);
+}
+function tipNext(step) {
+  tipShow(step);
+  clearInterval(tipT);
+  tipT = setInterval(() => {
+    if (!tipHold && !document.hidden && $('ov').style.display !== 'none') tipShow(1);
+  }, TIP_MS);
+}
+{
+  const e = $('tip');
+  if (e) {
+    e.addEventListener('pointerenter', () => (tipHold = true));
+    e.addEventListener('pointerleave', () => (tipHold = false));
+    e.addEventListener('focusin', () => (tipHold = true));
+    e.addEventListener('focusout', () => (tipHold = false));
+    tipNext(0);
+  }
+}
 </script></body></html>

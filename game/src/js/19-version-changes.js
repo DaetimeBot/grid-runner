@@ -30,6 +30,13 @@ function verText() {
 }
 const CHANGES = [
   [
+    '2.46.0',
+    'Tips on the main menu',
+    [
+      'The main menu shows a tip: tricks for riding and items, how XP works, prime time, linking Discord and more. A new one every 15 seconds, or press Next tip.'
+    ]
+  ],
+  [
     '2.45.1',
     'Update message fix',
     [

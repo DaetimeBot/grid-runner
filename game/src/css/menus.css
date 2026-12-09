@@ -1897,3 +1897,59 @@
   flex: 1;
   min-height: 44px;
 }
+/* 2.46: the tip card on the main menu */
+#ov #tip {
+  align-self: stretch;
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  padding: 10px 16px 10px 20px;
+  border: 1px solid rgba(25, 230, 255, 0.45);
+  border-radius: 12px;
+  background: rgba(25, 230, 255, 0.07);
+}
+#ov #tip[hidden] {
+  display: none;
+}
+#ov #tip > b {
+  font:
+    800 14px/1 Orbitron,
+    sans-serif;
+  letter-spacing: 0.12em;
+  color: var(--cy);
+}
+#ov #tip small {
+  flex: 1 1 300px;
+  font-size: 13px;
+  line-height: 1.4;
+}
+#ov #tip small i {
+  font-style: normal;
+  font-weight: 700;
+  color: #9ff6ff;
+}
+#ov #tip .tipb {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+}
+@media (max-width: 860px) and (min-height: 521px) {
+  #ov #tip {
+    order: 8; /* below the ride cards, so Play stays on the first screen */
+    grid-column: 1/-1;
+    padding: 8px 14px;
+    gap: 4px 10px;
+  }
+  #ov #tip small {
+    font-size: 12px;
+    flex-basis: 100%;
+  }
+}
+/* short landscape screens: the ride cards fill the screen, so no tip there */
+@media (max-height: 520px) {
+  #ov #tip {
+    display: none;
+  }
+}

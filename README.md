@@ -612,6 +612,12 @@ Linking a rider to Discord gives +10 levels of XP (progress into the current lev
 
 Test: `node test/link-boost.mjs` (starts its own dev servers, first with the bonus off, then on the same state with it on, as the update does live).
 
+## Tips on the main menu (version 2.46)
+
+A **TIP** card on the main menu (`#tip`, `game/src/js/31-tips.js`) shows one tip at a time and changes every 15 seconds (`TIP_MS`; it waits while the pointer or keyboard focus is on it, and only turns while the menu is showing), with **Next tip** to skip. On a computer it sits above "Choose how to ride"; on a phone held upright it comes after the ride cards so Play stays on the first screen; on short landscape screens it is left out.
+
+The tips are the `TIPS` list: `[label, text or a function giving it, optional [button, action], optional test]`. A test leaves a tip out when it does not fit: the Discord one only for riders not linked, prime time (with the start time on the rider's own clock) and challenges only on the live site, Friends only when friends are on, the phone one only on phones. To add a tip, add a line to `TIPS`; keep it one or two short sentences and true to the game. Test: `SITE=http://localhost:8799 node test/tips.cjs` with `npx wrangler dev --port 8799 --var ACCT_OFF:1`.
+
 ## Testing
 
 Run the site on your computer:
