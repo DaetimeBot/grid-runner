@@ -30,6 +30,13 @@ function verText() {
 }
 const CHANGES = [
   [
+    '2.45.1',
+    'Update message fix',
+    [
+      'The New update is live message now keeps checking after you press Later, so a newer update still shows up, and its title keeps the + sign.'
+    ]
+  ],
+  [
     '2.45.0',
     '+10 levels for linking Discord',
     [

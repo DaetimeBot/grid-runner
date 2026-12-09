@@ -6438,7 +6438,7 @@ body.inmenu #bst2 {
 </main>
 </div>
 <script src="/vendor/three.min.js"></script>
-<script>window.GR_BUILD='1d52ded1e4';
+<script>window.GR_BUILD='e620a26d4e';
 /* Crash reports (2.36): when a JavaScript error happens in a player's browser, tell the site (POST /err, see src/errs.js), so a problem
    on a phone or browser we never tested shows up on the /err page the same day.
    Sent: the game version, the message, the place in the code, phone or computer, browser and system, and whether a ride was on.
@@ -9737,7 +9737,7 @@ let hostId = null,
   pzKey = '';
 const annT = new Map();
 /* ===== levels, XP and rewards (cosmetic only): the tables and state the rest of the game reads ===== */
-const VER = '2.45.0',
+const VER = '2.45.1',
   MAXLV = 100,
   MAXXP = 2e6;
 function NEEDXP(l) {
@@ -18239,6 +18239,13 @@ function verText() {
 }
 const CHANGES = [
   [
+    '2.45.1',
+    'Update message fix',
+    [
+      'The New update is live message now keeps checking after you press Later, so a newer update still shows up, and its title keeps the + sign.'
+    ]
+  ],
+  [
     '2.45.0',
     '+10 levels for linking Discord',
     [
@@ -20957,7 +20964,8 @@ function tnPull(g) {
 /* ===== a newer build is live: everyone still on this page gets a large banner telling them to refresh (live site only).
    The build id is what scripts/build.mjs writes into /build.json on every deploy, and the page carries its own as GR_BUILD. ===== */
 let updOn = false,
-  updHide = 0;
+  updHide = 0,
+  updB = ''; /* the build the banner is about: a newer one after that replaces it (2.45.1; before, Later stopped the checks) */
 function updGo() {
   try {
     if (lob.r && lob.code && !TS) sv('gr-join', lob.code);
@@ -20966,6 +20974,8 @@ function updGo() {
 }
 function updShow(j) {
   updOn = true;
+  updB = j && typeof j.b === 'string' ? j.b : '';
+  clearTimeout(updHide);
   etaHide();
   const E = $('upd');
   if (!E) return;
@@ -20976,7 +20986,7 @@ function updShow(j) {
     ttl =
       j && typeof j.t === 'string'
         ? j.t
-            .replace(/[^\p{L}\p{N} ,.'-]/gu, '')
+            .replace(/[^\p{L}\p{N} ,.'+-]/gu, '')
             .trim()
             .slice(0, 40)
         : '';
@@ -21006,12 +21016,12 @@ function updShow(j) {
   } catch (e) {}
 }
 async function updCheck() {
-  if (!LIVE || updOn || document.hidden || !window.GR_BUILD) return;
+  if (!LIVE || document.hidden || !window.GR_BUILD) return;
   try {
     const r = await fetch('/build.json?t=' + Date.now(), { cache: 'no-store' });
     if (!r.ok) return;
     const j = await r.json();
-    if (j && typeof j.b === 'string' && /^[0-9a-f]{6,16}$/.test(j.b) && j.b !== String(window.GR_BUILD)) updShow(j);
+    if (j && typeof j.b === 'string' && /^[0-9a-f]{6,16}$/.test(j.b) && j.b !== String(window.GR_BUILD) && j.b !== updB) updShow(j);
   } catch (e) {}
 }
 if (LIVE) {

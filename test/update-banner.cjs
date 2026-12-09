@@ -49,20 +49,25 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
  ok(U.go==='Refresh now'&&U.later&&U.role==='alert','it has a big Refresh now button, a Later button and the alert role');
  await shot(pg,'upd_menu.png');
  /* in a ride */
- await pg.evaluate(()=>{$('upd').classList.remove('on');updOn=false});
+ await pg.evaluate(()=>{$('upd').classList.remove('on');updOn=false;updB=''});
  await pg.click('#go');await pg.waitForTimeout(800);
  await pg.evaluate(()=>updCheck());await pg.waitForTimeout(400);
  ok(await pg.evaluate(()=>$('upd').classList.contains('on')&&/finish this ride first/.test($('upd').innerText)),'during a ride it says you can finish first');
  await shot(pg,'upd_ride.png');
  await pg.evaluate(()=>[...$('upd').querySelectorAll('button')].find(b=>b.textContent==='Later').click());await pg.waitForTimeout(200);
  ok(await pg.evaluate(()=>!$('upd').classList.contains('on')&&updOn),'Later hides it for a while (it comes back after two minutes)');
+ served={b:'bbbbbbbbbb',v:'9.9.10',t:'+10 levels for linking'};await pg.evaluate(()=>updCheck());await pg.waitForTimeout(400);
+ ok(await pg.evaluate(()=>$('upd').classList.contains('on')&&/v9\.9\.10, \+10 levels for linking/.test($('upd').innerText)),'an even newer build after Later brings the banner back with the newer version, and keeps the + in the title (2.45.1)',await pg.evaluate(()=>$('upd').innerText));
+ await pg.evaluate(()=>updCheck());await pg.waitForTimeout(300);
+ ok(await pg.evaluate(()=>updB==='bbbbbbbbbb'),'the same newer build does not rebuild it again');
+ served={b:'aaaaaaaaaa',v:'9.9.9',t:'Test update'};
  /* the host of a tournament, and a rider in one */
- await pg.evaluate(()=>{updOn=false;TS={st:1}});await pg.evaluate(()=>updCheck());await pg.waitForTimeout(300);
+ await pg.evaluate(()=>{updOn=false;updB='';TS={st:1}});await pg.evaluate(()=>updCheck());await pg.waitForTimeout(300);
  ok(await pg.evaluate(()=>/hosting a tournament/.test($('upd').innerText)&&/ends it for everyone/.test($('upd').innerText)),'a tournament host is warned that refreshing ends it');
- await pg.evaluate(()=>{updOn=false;TS=null;lob.started=true;TN={st:1,m:2,seq:1,k3:10,r:[],e:[],z:[],w:'',p:''}});await pg.evaluate(()=>updCheck());await pg.waitForTimeout(300);
+ await pg.evaluate(()=>{updOn=false;updB='';TS=null;lob.started=true;TN={st:1,m:2,seq:1,k3:10,r:[],e:[],z:[],w:'',p:''}});await pg.evaluate(()=>updCheck());await pg.waitForTimeout(300);
  ok(await pg.evaluate(()=>/Finish your match first/.test($('upd').innerText)&&/Rejoin/.test($('upd').innerText)),'a tournament rider is told to finish the match and use Rejoin');
  /* refreshing: remembers the private match so you land back in its lobby */
- await pg.evaluate(()=>{updOn=false;TN=null;lob.started=false;lob.code='ABCDE';lob.r={};addEventListener('beforeunload',()=>{sessionStorage.setItem('seenJoin',localStorage.getItem('gr-join')||'')})});
+ await pg.evaluate(()=>{updOn=false;updB='';TN=null;lob.started=false;lob.code='ABCDE';lob.r={};addEventListener('beforeunload',()=>{sessionStorage.setItem('seenJoin',localStorage.getItem('gr-join')||'')})});
  await pg.evaluate(()=>updCheck());await pg.waitForTimeout(300);
  const nav=pg.waitForNavigation({timeout:8000}).then(()=>true).catch(()=>false);
  await pg.evaluate(()=>[...$('upd').querySelectorAll('button')].find(b=>b.textContent==='Refresh now').click());
@@ -72,14 +77,14 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
  ok(await pg.evaluate(()=>!$('upd').classList.contains('on')),'the fresh page has no banner');
  ok(errs.length===0,'no page errors',errs);
  /* a failing or garbage build.json is ignored */
- await pg.evaluate(()=>{updOn=false});served='nope';await pg.evaluate(()=>updCheck());await pg.waitForTimeout(300);
+ await pg.evaluate(()=>{updOn=false;updB=''});served='nope';await pg.evaluate(()=>updCheck());await pg.waitForTimeout(300);
  ok(await pg.evaluate(()=>!updOn),'a garbage build.json does not trigger the banner');
  served={b:'<img src=x>',v:'<b>',t:'x'};await pg.evaluate(()=>updCheck());await pg.waitForTimeout(300);
  ok(await pg.evaluate(()=>!updOn),'a build id that is not hex is ignored');
  /* ---------- the update countdown, from /eta.json ---------- */
  let eta=null,etaDate=null;
  await pg.route('**/eta.json*',r=>{if(eta===null)return r.fulfill({status:404,body:''});r.fulfill({contentType:'application/json',headers:etaDate?{date:etaDate}:{},body:JSON.stringify(eta)})});
- await pg.evaluate(()=>{updOn=false;TS=null;TN=null;$('upd').classList.remove('on');etaHide()});served='same';
+ await pg.evaluate(()=>{updOn=false;updB='';TS=null;TN=null;$('upd').classList.remove('on');etaHide()});served='same';
  const ETA=()=>pg.evaluate(()=>{const e=$('eta'),r=e.getBoundingClientRect(),t=e.querySelector('.et');return{on:e.classList.contains('on'),soon:e.classList.contains('soon'),text:e.innerText,fs:t?parseFloat(getComputedStyle(t).fontSize):0,w:r.width,top:r.top,z:+getComputedStyle(e).zIndex,pe:getComputedStyle(e).pointerEvents,imgs:e.querySelectorAll('img').length}});
  const poll=async()=>{etaDate=null;await pg.evaluate(()=>etaPoll());await pg.waitForTimeout(400)};
  ok(!(await ETA()).on,'no countdown while there is no ETA (a missing file is fine)');
@@ -116,7 +121,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
  served={b:'cccccccccc',v:'9.9.9',t:'Test update'};await pg.evaluate(()=>updCheck());await pg.waitForTimeout(500);
  ok(await pg.evaluate(()=>$('upd').classList.contains('on')&&!$('eta').classList.contains('on')),'when the new build is live the refresh banner replaces the countdown');
  await pg.evaluate(()=>etaPoll());await pg.waitForTimeout(300);ok(!(await ETA()).on,'and the countdown does not come back');
- await pg.evaluate(()=>{updOn=false;$('upd').classList.remove('on')});served='same';eta=null;
+ await pg.evaluate(()=>{updOn=false;updB='';$('upd').classList.remove('on')});served='same';eta=null;
  /* phone */
  served={b:'bbbbbbbbbb',v:'9.9.9',t:'Test update, with a rather long name'};
  const mctx=await browser.newContext({viewport:{width:375,height:667},isMobile:true,hasTouch:true,deviceScaleFactor:2});const mp=await mctx.newPage();
@@ -128,7 +133,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
  ok(M.h<=260,'and does not cover more than about a third of the screen',M.h);
  await shot(mp,'upd_phone.png');
  await mp.route('**/eta.json*',r=>r.fulfill({contentType:'application/json',body:JSON.stringify({at:Date.now()+3725000,note:'Tournament fixes and a longer note to see how it wraps on a small screen'})}));
- await mp.evaluate(()=>{updOn=false;$('upd').classList.remove('on')});served='same';
+ await mp.evaluate(()=>{updOn=false;updB='';$('upd').classList.remove('on')});served='same';
  await mp.evaluate(()=>etaPoll());await mp.waitForTimeout(600);
  const ME=await mp.evaluate(()=>{const e=$('eta'),r=e.getBoundingClientRect();return{on:e.classList.contains('on'),h:r.height,w:r.width,text:e.innerText.replace(/\s+/g,' '),sw:document.documentElement.scrollWidth,iw:innerWidth,over:e.scrollWidth>e.clientWidth+1}});
  console.log(JSON.stringify(ME));

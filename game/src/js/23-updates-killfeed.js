@@ -1,7 +1,8 @@
 /* ===== a newer build is live: everyone still on this page gets a large banner telling them to refresh (live site only).
    The build id is what scripts/build.mjs writes into /build.json on every deploy, and the page carries its own as GR_BUILD. ===== */
 let updOn = false,
-  updHide = 0;
+  updHide = 0,
+  updB = ''; /* the build the banner is about: a newer one after that replaces it (2.45.1; before, Later stopped the checks) */
 function updGo() {
   try {
     if (lob.r && lob.code && !TS) sv('gr-join', lob.code);
@@ -10,6 +11,8 @@ function updGo() {
 }
 function updShow(j) {
   updOn = true;
+  updB = j && typeof j.b === 'string' ? j.b : '';
+  clearTimeout(updHide);
   etaHide();
   const E = $('upd');
   if (!E) return;
@@ -20,7 +23,7 @@ function updShow(j) {
     ttl =
       j && typeof j.t === 'string'
         ? j.t
-            .replace(/[^\p{L}\p{N} ,.'-]/gu, '')
+            .replace(/[^\p{L}\p{N} ,.'+-]/gu, '')
             .trim()
             .slice(0, 40)
         : '';
@@ -50,12 +53,12 @@ function updShow(j) {
   } catch (e) {}
 }
 async function updCheck() {
-  if (!LIVE || updOn || document.hidden || !window.GR_BUILD) return;
+  if (!LIVE || document.hidden || !window.GR_BUILD) return;
   try {
     const r = await fetch('/build.json?t=' + Date.now(), { cache: 'no-store' });
     if (!r.ok) return;
     const j = await r.json();
-    if (j && typeof j.b === 'string' && /^[0-9a-f]{6,16}$/.test(j.b) && j.b !== String(window.GR_BUILD)) updShow(j);
+    if (j && typeof j.b === 'string' && /^[0-9a-f]{6,16}$/.test(j.b) && j.b !== String(window.GR_BUILD) && j.b !== updB) updShow(j);
   } catch (e) {}
 }
 if (LIVE) {
