@@ -543,3 +543,81 @@ setTimeout(chLoad, 2500);
 setInterval(() => {
   if (!document.hidden && $('ov') && getComputedStyle($('ov')).display !== 'none') chLoad();
 }, 120000);
+
+/* ===== 2.43: the Discord invite. The Discord button on the main menu is always there (live site), opens what the server offers and the
+   invite link (DC_INV). A new rider who came in on a friend's match or sign-up link (client/shim.js sets gr-dcw) also gets a welcome card
+   on the menu until they join or close it. ===== */
+const DC_INV = 'https://discord.gg/vQZ5Vnk9sD';
+const DC_ON = LIVE; /* a permanent invite (never expires, no use limit), checked 2026-12-08 */
+const DC_WHAT = [
+  [
+    'Level roles',
+    'Link your rider from Progress and get a role that climbs with you: Grid Rider, then Copper, Silver, Gold, Platinum, Diamond and God.'
+  ],
+  ['Casino coins', 'Daily and weekly challenges and Public Arena rounds pay casino coins once you are linked.'],
+  ['Tournaments', 'Sign-up links before they start, live match results, and who took the crown.'],
+  ['Ride together', 'See who is riding right now and get a ping for prime time, so the grid is never empty.'],
+  ['First to know', 'New versions and what changed, and a place to report bugs and share ideas.'],
+  ['Special roles', 'Beat Claude on Hard for the Claude Slayer role, and the exclusive Blurple trail color for linking.']
+];
+function dcOpen() {
+  sv('gr-dcw', '0');
+  dcCard();
+  window.open(DC_INV, '_blank', 'noopener');
+}
+function dcShow(on) {
+  const L = $('dci');
+  L.style.display = on ? 'block' : 'none';
+  if (!on) return;
+  L.textContent = '';
+  L.append(mkEl('h2', '', "Daetimeboy's Club on Discord"), mkEl('p', '', 'The home of Grid Runner riders. Here is what you can do there:'));
+  const ul = mkEl('ul', 'dcl');
+  for (const [t, d] of DC_WHAT) {
+    const li = mkEl('li');
+    li.append(mkEl('b', '', t), mkEl('span', '', d));
+    ul.append(li);
+  }
+  L.append(ul);
+  const r = mkEl('div', 'lrow');
+  r.append(
+    btn('Join the Discord', dcOpen, 'lbtn go'),
+    btn('Close', () => dcShow(false), 'lbtn')
+  );
+  L.append(r);
+}
+function dcCard() {
+  const e = $('dcw');
+  if (!e) return;
+  e.hidden = !(DC_ON && ld('gr-dcw') === '1');
+  if (e.hidden) return;
+  e.textContent = '';
+  const x = btn(
+    '',
+    () => {
+      sv('gr-dcw', '0');
+      dcCard();
+    },
+    'dcx'
+  );
+  x.setAttribute('aria-label', 'Close');
+  x.textContent = '\u00d7';
+  e.append(
+    mkEl('b', '', 'WELCOME TO THE GRID'),
+    mkEl(
+      'small',
+      '',
+      "A friend brought you here. Join the riders in Daetimeboy's Club on Discord: level roles, casino coins, tournaments and people to ride with."
+    ),
+    btn('Join the Discord', dcOpen, 'lbtn sm go'),
+    btn('What is there?', () => dcShow(true), 'lbtn sm'),
+    x
+  );
+}
+if (DC_ON) {
+  $('dcm').hidden = false;
+  $('dcm').onclick = () => dcShow($('dci').style.display !== 'block');
+  addEventListener('keydown', e => {
+    if (e.code === 'Escape' && $('dci').style.display === 'block') dcShow(false);
+  });
+}
+dcCard();

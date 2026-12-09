@@ -30,6 +30,15 @@ function verText() {
 }
 const CHANGES = [
   [
+    '2.43.0',
+    'Join the Discord',
+    [
+      "A Discord button on the main menu, always there: what you can do in Daetimeboy's Club and a link to join.",
+      "New riders who came in on a friend's link get a welcome card with the Discord invite.",
+      'On phones, the Nightly Prime Time card now spans the full width of the menu.'
+    ]
+  ],
+  [
     '2.42.1',
     'Prizes when you schedule',
     [

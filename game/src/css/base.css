@@ -3327,6 +3327,7 @@ body.paused #pzb {
 }
 #prg,
 #frd,
+#dci,
 #wn,
 #wnp,
 #rwd {
@@ -3350,6 +3351,7 @@ body.paused #pzb {
 }
 #prg h2,
 #frd h2,
+#dci h2,
 #wn h2,
 #wnp h2 {
   margin: 0 0 4px;
@@ -3364,6 +3366,7 @@ body.paused #pzb {
 }
 #prg p,
 #frd p,
+#dci p,
 #wn p,
 #wnp p {
   margin: 0 0 10px;
@@ -4418,4 +4421,69 @@ body.inmenu #bst2 {
   #perks {
     max-width: 112px;
   }
+}
+
+/* 2.43: the Discord invite */
+#dci {
+  border-color: #5865f2;
+  box-shadow: 0 0 30px rgba(88, 101, 242, 0.35);
+}
+#dci .dcl {
+  list-style: none;
+  margin: 0 0 14px;
+  padding: 0;
+  display: grid;
+  gap: 9px;
+}
+#dci .dcl li {
+  display: grid;
+  gap: 2px;
+  font-size: 12px;
+  line-height: 1.4;
+}
+#dci .dcl b {
+  color: #aab4ff;
+  font-size: 13px;
+}
+#ov #dcw {
+  position: relative;
+  align-self: stretch;
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  padding: 12px 40px 12px 20px;
+  border: 1px solid #5865f2;
+  border-radius: 12px;
+  background: rgba(88, 101, 242, 0.2);
+  box-shadow: 0 0 22px rgba(88, 101, 242, 0.35);
+}
+#ov #dcw[hidden],
+#dcm[hidden] {
+  display: none;
+}
+#ov #dcw b {
+  font:
+    800 14px/1 Orbitron,
+    sans-serif;
+  letter-spacing: 0.12em;
+  color: #aab4ff;
+}
+#ov #dcw small {
+  flex: 1 1 260px;
+  font-size: 13px;
+  line-height: 1.4;
+}
+#ov #dcw .dcx {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  background: none;
+  border: 0;
+  color: #aab4ff;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 2px 6px;
 }

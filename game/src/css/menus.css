@@ -704,7 +704,7 @@
     padding-left: 10px;
   }
   #mnav {
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(5, 1fr);
     gap: 2px;
   }
   #mnav button {
@@ -759,12 +759,21 @@
   #ov #dxp {
     order: 4;
   }
-  #ov #dlk {
+  #ov #dlk,
+  #ov #dcw {
     order: 4;
     grid-column: 1/-1;
-    padding: 8px 14px;
+    padding: 8px 34px 8px 14px;
     gap: 4px 10px;
   }
+  #ov #dlk {
+    padding-right: 14px;
+  }
+  #ov #prm {
+    order: 4;
+    grid-column: 1/-1;
+  }
+  #ov #dcw small,
   #ov #dlk small {
     font-size: 12px;
     flex-basis: 100%;

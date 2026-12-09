@@ -25,7 +25,8 @@
   /* who am I: a random id kept in this browser (used for "mute", not a login), and a default rider name */
   var uid = ld('gr-uid');
   if (!/^[a-z0-9]{8,24}$/.test(uid || '')) { uid = rand(16); sv('gr-uid', uid); }
-  if (ld('gr-name') === null) sv('gr-name', 'Rider' + (1000 + Math.floor(Math.random() * 9000)));
+  var fresh = ld('gr-name') === null; /* first visit in this browser */
+  if (fresh) sv('gr-name', 'Rider' + (1000 + Math.floor(Math.random() * 9000)));
 
   /* a shared link like  https://site/?m=K7M2Q  opens that private match's lobby */
   try {
@@ -34,6 +35,8 @@
     /* and  https://site/?s=K7M2Q  opens the scheduled tournaments with that one highlighted (the sign-up link in Discord) */
     var sc = (q.get('s') || '').toUpperCase();
     if (/^[A-HJ-NP-Z2-9]{5}$/.test(sc)) sv('gr-tq', sc);
+    /* a new rider who came in on a friend's match or sign-up link gets the Discord welcome card on the menu (2.43) */
+    if (fresh && (q.has('m') || q.has('s'))) sv('gr-dcw', '1');
     if ((q.has('m') || q.has('s')) && history.replaceState) history.replaceState(null, '', location.pathname);
   } catch (e) {}
 

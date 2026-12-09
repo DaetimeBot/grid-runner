@@ -592,6 +592,15 @@ Test: `SITE=http://localhost:8799 node test/leaderboard-columns.cjs` (on a `--va
 
 The schedule form (`tsSection` in `game/src/js/22-scheduled.js`) has **Prize** (up to 40 characters) and **Prize is worth ... credits** (0 to 1000, like the lobby). They are kept with the scheduled tournament (`p`, `v` in `src/tsched.js`), shown in the Upcoming list and in the Discord schedule and reminder posts, and when the host opens the lobby (`tsOpen`) it starts with them filled in; the host can still change them there. `cleanPrize` (`src/board.js`) now keeps currency signs ($ € £ ¥ % #), so names and prizes like "$300" survive. Covered in `test/progress-sync.mjs`.
 
+## Discord invite on the main menu (version 2.43)
+
+The server invite is `DC_INV` in `game/src/js/17-discord-challenges.js` (a permanent link: never expires, no use limit; to change it, make a new permanent invite in Discord and replace it there). On the live site:
+
+- The **Discord** button in the main menu (side menu on computers, bottom bar on phones) is always there. It opens a short panel (`#dci`, `dcShow`) on what riders can do in Daetimeboy's Club, with a **Join the Discord** button that opens the invite in a new tab.
+- A rider on their first visit who came in on a friend's link (`?m=` match or `?s=` sign-up) is noted by `client/shim.js` (`gr-dcw`), and gets a **Welcome to the Grid** card on the menu (`#dcw`, `dcCard`) with the invite. It stays until they join or close it. Riders who have played before do not get it.
+
+The invite itself gives no role. The bot gives the Grid Rider level role when a rider links with `/link` from Progress. Test: `SITE=http://localhost:8799 node test/discord-invite.cjs` with `npx wrangler dev --port 8799 --var ACCT_OFF:1`.
+
 ## Testing
 
 Run the site on your computer:

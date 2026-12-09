@@ -3344,6 +3344,7 @@ body.paused #pzb {
 }
 #prg,
 #frd,
+#dci,
 #wn,
 #wnp,
 #rwd {
@@ -3367,6 +3368,7 @@ body.paused #pzb {
 }
 #prg h2,
 #frd h2,
+#dci h2,
 #wn h2,
 #wnp h2 {
   margin: 0 0 4px;
@@ -3381,6 +3383,7 @@ body.paused #pzb {
 }
 #prg p,
 #frd p,
+#dci p,
 #wn p,
 #wnp p {
   margin: 0 0 10px;
@@ -4436,6 +4439,71 @@ body.inmenu #bst2 {
     max-width: 112px;
   }
 }
+
+/* 2.43: the Discord invite */
+#dci {
+  border-color: #5865f2;
+  box-shadow: 0 0 30px rgba(88, 101, 242, 0.35);
+}
+#dci .dcl {
+  list-style: none;
+  margin: 0 0 14px;
+  padding: 0;
+  display: grid;
+  gap: 9px;
+}
+#dci .dcl li {
+  display: grid;
+  gap: 2px;
+  font-size: 12px;
+  line-height: 1.4;
+}
+#dci .dcl b {
+  color: #aab4ff;
+  font-size: 13px;
+}
+#ov #dcw {
+  position: relative;
+  align-self: stretch;
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  padding: 12px 40px 12px 20px;
+  border: 1px solid #5865f2;
+  border-radius: 12px;
+  background: rgba(88, 101, 242, 0.2);
+  box-shadow: 0 0 22px rgba(88, 101, 242, 0.35);
+}
+#ov #dcw[hidden],
+#dcm[hidden] {
+  display: none;
+}
+#ov #dcw b {
+  font:
+    800 14px/1 Orbitron,
+    sans-serif;
+  letter-spacing: 0.12em;
+  color: #aab4ff;
+}
+#ov #dcw small {
+  flex: 1 1 260px;
+  font-size: 13px;
+  line-height: 1.4;
+}
+#ov #dcw .dcx {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  background: none;
+  border: 0;
+  color: #aab4ff;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 2px 6px;
+}
 /* ---- 2.18 main menu: mode select. Desktop: profile and links in a sidebar, three tall mode tiles. Phone: stacked cards with a bottom tab bar. ---- */
 #ov,
 #ov.dx {
@@ -5142,7 +5210,7 @@ body.inmenu #bst2 {
     padding-left: 10px;
   }
   #mnav {
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(5, 1fr);
     gap: 2px;
   }
   #mnav button {
@@ -5197,12 +5265,21 @@ body.inmenu #bst2 {
   #ov #dxp {
     order: 4;
   }
-  #ov #dlk {
+  #ov #dlk,
+  #ov #dcw {
     order: 4;
     grid-column: 1/-1;
-    padding: 8px 14px;
+    padding: 8px 34px 8px 14px;
     gap: 4px 10px;
   }
+  #ov #dlk {
+    padding-right: 14px;
+  }
+  #ov #prm {
+    order: 4;
+    grid-column: 1/-1;
+  }
+  #ov #dcw small,
   #ov #dlk small {
     font-size: 12px;
     flex-basis: 100%;
@@ -6336,7 +6413,7 @@ body.inmenu #bst2 {
 <div id="upd" class="ui" role="alert"></div><div id="eta" class="ui" role="status"></div><div id="tcd" class="ui" role="alert"></div><div id="tnp" class="ui" role="dialog" aria-label="Tournament"></div><div id="win"><h2 id="wt"></h2><p>Final standings. The next round starts in a few seconds.</p><div id="wr"></div><div id="wb"></div><div id="rpz" hidden></div></div>
 <div id="hb" class="ui"><button id="hbt" class="ui" type="button" aria-haspopup="true" aria-expanded="false">Menu</button><button id="lbb" class="ui">Leaderboard (Tab)</button><button id="glbb" class="ui">Global leaderboard</button><button id="stgb" class="ui">Settings</button><button id="tqb" class="ui" style="display:none">Tournament</button><button id="chb" class="ui">Chat</button><button id="qcb" class="ui" aria-expanded="false" aria-controls="qc">Quick chat</button><button id="micb" class="ui" type="button" style="display:none"></button><button id="pzb" class="ui" type="button" title="Pause (Esc)" aria-label="Pause"></button><button id="mutb" class="ui mutbtn"></button></div>
 <div id="vox" aria-hidden="true"></div><div id="pz" class="ui"></div><div id="stg" class="ui"></div><div id="fps"></div>
-<div id="acg" class="ui" role="dialog" aria-modal="true" aria-label="Account"></div><div id="lobby" class="ui"></div><div id="prg" class="ui" role="dialog" aria-label="Progress and rewards"></div><div id="frd" class="ui" role="dialog" aria-label="Friends"></div><div id="wn" class="ui" role="dialog" aria-label="What is new"></div><div id="wnp" class="ui" role="dialog" aria-label="Update info"></div><div id="rwd" class="ui" role="dialog" aria-label="Rewards earned"></div><div id="dmn" class="ui" role="dialog" aria-label="New messages"></div><div id="inv" class="ui"></div><div id="lcol"><div id="chl" role="log" aria-live="polite" aria-label="Chat"></div><div id="kf"></div></div><div id="perks"></div><div id="pk"></div><div id="sc" aria-live="polite"></div><div id="spb" class="ui"></div><div id="ann" role="status" aria-live="polite"></div><div id="hint"></div>
+<div id="acg" class="ui" role="dialog" aria-modal="true" aria-label="Account"></div><div id="lobby" class="ui"></div><div id="dci" class="ui" role="dialog" aria-label="Join our Discord"></div><div id="prg" class="ui" role="dialog" aria-label="Progress and rewards"></div><div id="frd" class="ui" role="dialog" aria-label="Friends"></div><div id="wn" class="ui" role="dialog" aria-label="What is new"></div><div id="wnp" class="ui" role="dialog" aria-label="Update info"></div><div id="rwd" class="ui" role="dialog" aria-label="Rewards earned"></div><div id="dmn" class="ui" role="dialog" aria-label="New messages"></div><div id="inv" class="ui"></div><div id="lcol"><div id="chl" role="log" aria-live="polite" aria-label="Chat"></div><div id="kf"></div></div><div id="perks"></div><div id="pk"></div><div id="sc" aria-live="polite"></div><div id="spb" class="ui"></div><div id="ann" role="status" aria-live="polite"></div><div id="hint"></div>
 <div id="qc" class="ui" role="dialog" aria-label="Quick chat phrases"></div><form id="chf" class="ui" autocomplete="off"><input id="chi" maxlength="100" placeholder="Message the other riders" aria-label="Chat message" enterkeyhint="send"><button type="submit" class="chs">Send</button><button type="button" id="cht"></button><div id="chq"></div></form>
 <div id="glb" class="ui"><h2>Global leaderboard</h2><p>Human riders only. The top 15 on each board.</p><div class="tabs" role="group" aria-label="Leaderboard type"><button type="button" data-t="kills" class="on" aria-pressed="true">Kills</button><button type="button" data-t="life" aria-pressed="false">Game time</button><button type="button" data-t="rw" aria-pressed="false">Wins</button><button type="button" data-t="tw" aria-pressed="false">Tourney wins</button></div><div id="glr"></div><button id="glx">Close</button></div>
 <button id="itm" type="button" aria-label="Use item"><span id="itmi"></span><b id="itmn"></b><small id="itmk"></small></button><button id="bst">BOOST</button><button id="bst2" aria-label="Boost">BOOST</button>
@@ -6344,12 +6421,12 @@ body.inmenu #bst2 {
 <aside id="mside">
 <div id="mbrand"><h1>Grid Runner</h1><div id="tag">Neon light-wall arena</div></div>
 <div id="mcard"><div id="mrow"><span id="mav" aria-hidden="true"></span><button id="mpen" type="button" aria-label="Change rider name"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19l1-4 9-9 3 3-9 9z"/></svg></button></div><div id="mcar"></div><button id="mdl" type="button" hidden></button></div>
-<nav id="mnav" aria-label="Menu"><button id="glm" type="button"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffd23f" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 5H5v1.5A3 3 0 0 0 8 9.5M16 5h3v1.5a3 3 0 0 1-3 3"/><path d="M12 13v4M8.5 20h7M10 17h4"/></svg><span class="mnl">Leaderboard</span></button><button id="prgm" type="button"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#b88cff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19v-6M12 19V8M19 19V4"/></svg><span class="mnl">Progress</span></button><button id="frm" type="button" class="frb"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#19e6ff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c.6-3.3 3-5 6-5s5.4 1.7 6 5"/><circle cx="17" cy="9" r="2.4"/><path d="M16.5 14.2c2.5.2 4 1.7 4.5 4.3"/></svg><span class="mnl">Friends</span></button><button id="stgm" type="button"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#8fc2d3" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg><span class="mnl">Settings</span></button></nav>
+<nav id="mnav" aria-label="Menu"><button id="glm" type="button"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffd23f" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 5H5v1.5A3 3 0 0 0 8 9.5M16 5h3v1.5a3 3 0 0 1-3 3"/><path d="M12 13v4M8.5 20h7M10 17h4"/></svg><span class="mnl">Leaderboard</span></button><button id="prgm" type="button"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#b88cff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19v-6M12 19V8M19 19V4"/></svg><span class="mnl">Progress</span></button><button id="frm" type="button" class="frb"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#19e6ff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c.6-3.3 3-5 6-5s5.4 1.7 6 5"/><circle cx="17" cy="9" r="2.4"/><path d="M16.5 14.2c2.5.2 4 1.7 4.5 4.3"/></svg><span class="mnl">Friends</span></button><button id="stgm" type="button"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#8fc2d3" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg><span class="mnl">Settings</span></button><button id="dcm" type="button" hidden><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#8f9bff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-7l-5 4v-4H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/><circle cx="9" cy="11" r="1"/><circle cx="15" cy="11" r="1"/></svg><span class="mnl">Discord</span></button></nav>
 <div id="mfoot"><div id="mst"></div><button id="mutm" class="ui mutbtn"></button></div>
 <button id="ver" type="button" aria-label="Game version and what is new"></button>
 </aside>
 <main id="mmain">
-<div id="dxp" role="status"><b>DOUBLE XP WEEK</b><small>All early beta testers earn 2x XP on everything. <i id="dxpt"></i></small></div><div id="prm" role="status" hidden></div><div id="dlk" role="status" hidden></div><div id="nwr" role="status" hidden></div><div id="tsa" role="status" hidden></div>
+<div id="dxp" role="status"><b>DOUBLE XP WEEK</b><small>All early beta testers earn 2x XP on everything. <i id="dxpt"></i></small></div><div id="prm" role="status" hidden></div><div id="dcw" role="status" hidden></div><div id="dlk" role="status" hidden></div><div id="nwr" role="status" hidden></div><div id="tsa" role="status" hidden></div>
 <p id="intro">Ride the open grid and trap rivals behind your solid light wall. First to 30 derezzes wins the round, and walls and towers end your run too. Ride close beside a rival's wall to slipstream for a speed boost. Anyone who opens this page joins your arena, on PC or phone. Want a quieter fight? Duel Claude one on one, or start a private match with friends.</p>
 <h2 id="mhd">Choose how to ride</h2>
 <div id="mtiles">
@@ -6361,7 +6438,7 @@ body.inmenu #bst2 {
 </main>
 </div>
 <script src="/vendor/three.min.js"></script>
-<script>window.GR_BUILD='671f457719';
+<script>window.GR_BUILD='fdbbc30069';
 /* Crash reports (2.36): when a JavaScript error happens in a player's browser, tell the site (POST /err, see src/errs.js), so a problem
    on a phone or browser we never tested shows up on the /err page the same day.
    Sent: the game version, the message, the place in the code, phone or computer, browser and system, and whether a ride was on.
@@ -6505,7 +6582,8 @@ window.GR_BAD=isBad;window.GR_MASK=mask;})();
   /* who am I: a random id kept in this browser (used for "mute", not a login), and a default rider name */
   var uid = ld('gr-uid');
   if (!/^[a-z0-9]{8,24}$/.test(uid || '')) { uid = rand(16); sv('gr-uid', uid); }
-  if (ld('gr-name') === null) sv('gr-name', 'Rider' + (1000 + Math.floor(Math.random() * 9000)));
+  var fresh = ld('gr-name') === null; /* first visit in this browser */
+  if (fresh) sv('gr-name', 'Rider' + (1000 + Math.floor(Math.random() * 9000)));
 
   /* a shared link like  https://site/?m=K7M2Q  opens that private match's lobby */
   try {
@@ -6514,6 +6592,8 @@ window.GR_BAD=isBad;window.GR_MASK=mask;})();
     /* and  https://site/?s=K7M2Q  opens the scheduled tournaments with that one highlighted (the sign-up link in Discord) */
     var sc = (q.get('s') || '').toUpperCase();
     if (/^[A-HJ-NP-Z2-9]{5}$/.test(sc)) sv('gr-tq', sc);
+    /* a new rider who came in on a friend's match or sign-up link gets the Discord welcome card on the menu (2.43) */
+    if (fresh && (q.has('m') || q.has('s'))) sv('gr-dcw', '1');
     if ((q.has('m') || q.has('s')) && history.replaceState) history.replaceState(null, '', location.pathname);
   } catch (e) {}
 
@@ -9657,7 +9737,7 @@ let hostId = null,
   pzKey = '';
 const annT = new Map();
 /* ===== levels, XP and rewards (cosmetic only): the tables and state the rest of the game reads ===== */
-const VER = '2.42.1',
+const VER = '2.43.0',
   MAXLV = 100,
   MAXXP = 2e6;
 function NEEDXP(l) {
@@ -17179,6 +17259,84 @@ setTimeout(chLoad, 2500);
 setInterval(() => {
   if (!document.hidden && $('ov') && getComputedStyle($('ov')).display !== 'none') chLoad();
 }, 120000);
+
+/* ===== 2.43: the Discord invite. The Discord button on the main menu is always there (live site), opens what the server offers and the
+   invite link (DC_INV). A new rider who came in on a friend's match or sign-up link (client/shim.js sets gr-dcw) also gets a welcome card
+   on the menu until they join or close it. ===== */
+const DC_INV = 'https://discord.gg/vQZ5Vnk9sD';
+const DC_ON = LIVE; /* a permanent invite (never expires, no use limit), checked 2026-12-08 */
+const DC_WHAT = [
+  [
+    'Level roles',
+    'Link your rider from Progress and get a role that climbs with you: Grid Rider, then Copper, Silver, Gold, Platinum, Diamond and God.'
+  ],
+  ['Casino coins', 'Daily and weekly challenges and Public Arena rounds pay casino coins once you are linked.'],
+  ['Tournaments', 'Sign-up links before they start, live match results, and who took the crown.'],
+  ['Ride together', 'See who is riding right now and get a ping for prime time, so the grid is never empty.'],
+  ['First to know', 'New versions and what changed, and a place to report bugs and share ideas.'],
+  ['Special roles', 'Beat Claude on Hard for the Claude Slayer role, and the exclusive Blurple trail color for linking.']
+];
+function dcOpen() {
+  sv('gr-dcw', '0');
+  dcCard();
+  window.open(DC_INV, '_blank', 'noopener');
+}
+function dcShow(on) {
+  const L = $('dci');
+  L.style.display = on ? 'block' : 'none';
+  if (!on) return;
+  L.textContent = '';
+  L.append(mkEl('h2', '', "Daetimeboy's Club on Discord"), mkEl('p', '', 'The home of Grid Runner riders. Here is what you can do there:'));
+  const ul = mkEl('ul', 'dcl');
+  for (const [t, d] of DC_WHAT) {
+    const li = mkEl('li');
+    li.append(mkEl('b', '', t), mkEl('span', '', d));
+    ul.append(li);
+  }
+  L.append(ul);
+  const r = mkEl('div', 'lrow');
+  r.append(
+    btn('Join the Discord', dcOpen, 'lbtn go'),
+    btn('Close', () => dcShow(false), 'lbtn')
+  );
+  L.append(r);
+}
+function dcCard() {
+  const e = $('dcw');
+  if (!e) return;
+  e.hidden = !(DC_ON && ld('gr-dcw') === '1');
+  if (e.hidden) return;
+  e.textContent = '';
+  const x = btn(
+    '',
+    () => {
+      sv('gr-dcw', '0');
+      dcCard();
+    },
+    'dcx'
+  );
+  x.setAttribute('aria-label', 'Close');
+  x.textContent = '\u00d7';
+  e.append(
+    mkEl('b', '', 'WELCOME TO THE GRID'),
+    mkEl(
+      'small',
+      '',
+      "A friend brought you here. Join the riders in Daetimeboy's Club on Discord: level roles, casino coins, tournaments and people to ride with."
+    ),
+    btn('Join the Discord', dcOpen, 'lbtn sm go'),
+    btn('What is there?', () => dcShow(true), 'lbtn sm'),
+    x
+  );
+}
+if (DC_ON) {
+  $('dcm').hidden = false;
+  $('dcm').onclick = () => dcShow($('dci').style.display !== 'block');
+  addEventListener('keydown', e => {
+    if (e.code === 'Escape' && $('dci').style.display === 'block') dcShow(false);
+  });
+}
+dcCard();
 /* ===== the Public Arena live card on the main menu (2.24): who is riding, the round scores, a countdown to the next round, and a queue for it ===== */
 var AL = { d: null, q: false, re0: 0, t: 0, busy: false };
 const ovOn = () => {
@@ -18048,6 +18206,15 @@ function verText() {
   return 'v' + VER + (b ? ' · ' + b : LIVE ? '' : ' · Claude');
 }
 const CHANGES = [
+  [
+    '2.43.0',
+    'Join the Discord',
+    [
+      "A Discord button on the main menu, always there: what you can do in Daetimeboy's Club and a link to join.",
+      "New riders who came in on a friend's link get a welcome card with the Discord invite.",
+      'On phones, the Nightly Prime Time card now spans the full width of the menu.'
+    ]
+  ],
   [
     '2.42.1',
     'Prizes when you schedule',
