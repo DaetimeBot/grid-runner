@@ -635,19 +635,13 @@ function zoneSync(c, t) {
   }
 }
 /* Decoy: a copy of the owner's bike that rides straight off at the owner's speed and pops after a few seconds. Every screen works out its place from the start, and it is harmless. */
-function decoyMk(col, wi) {
+function decoyMk(col, wi, bi) {
   const g = new T.Group(),
     inner = new T.Group();
   g.add(inner);
-  const m = new T.MeshBasicMaterial({ color: 0x050b12 }),
-    l = new T.MeshBasicMaterial({ color: col });
-  const body = new T.Mesh(new T.BoxGeometry(0.5, 0.45, 2.4), m);
-  body.position.y = 0.8;
-  inner.add(body);
-  const e = new T.LineSegments(new T.EdgesGeometry(body.geometry), new T.LineBasicMaterial({ color: col }));
-  e.position.copy(body.position);
-  inner.add(e);
-  whPut(inner, wi | 0, l); /* the owner's wheels (2.53), so the copy still fools */
+  const l = new T.MeshBasicMaterial({ color: col });
+  bdPut(inner, bi | 0, col); /* the owner's body (2.54) and wheels (2.53), so the copy still fools */
+  whPut(inner, wi | 0, l);
   return g;
 }
 function decoyDrop(key, pop) {
@@ -664,7 +658,8 @@ function decoyDrop(key, pop) {
 }
 function decoyStart(key, col, x, z, a, v) {
   decoyDrop(key);
-  const g = decoyMk(col, key === 'me' ? whNet() : (C.find(c => c.peer === key) || {}).whi),
+  const o = key === 'me' ? { whi: whNet(), bdi: bdNet() } : C.find(c => c.peer === key) || {},
+    g = decoyMk(col, o.whi, o.bdi),
     tr = new T.Mesh(
       LZG,
       new T.MeshBasicMaterial({

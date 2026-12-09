@@ -1,10 +1,7 @@
 /* ===== Wheels (2.53): the first bike parts, in the Garage's Wheels tab. The Light Rings are free; the others are bought with casino coins
-   in the Discord server (src/shop.js takes the coins, cash first and then bank, and remembers what each Discord member owns, so a rider
-   has to be linked). WHL: id, name, price in casino coins, a line about it, and how to build one wheel. The ids and prices must match
-   WHEELS in src/shop.js (test/shop.mjs checks).
+   (37-shop.js; prices in SHOPP). WHL: id, name, a line about it, and how to build one wheel.
    A wheel is built flat around its middle, facing along its axle (z); whSet puts two on a bike in place of the old ones, and whTick turns
-   them as the bike moves. Other riders see your wheels through presence (wh = the index in WHL). WH.m is what this rider uses and owns,
-   kept on this device per rider (gr-whl) and refreshed from the server whenever the Garage asks for the wallet. ===== */
+   them as the bike moves. Other riders see your wheels through presence (wh = the index in WHL). ===== */
 const whTor = (r, t, a, b) => new T.TorusGeometry(r, t, a, b);
 const whAt = (m, z) => {
   m.position.z = z;
@@ -18,18 +15,11 @@ const whHub = (M, r, seg) => {
   return h;
 };
 const WHL = [
-  ['ring', 'Light Rings', 0, 'The classic: a ring of light on each side.', (g, M) => g.add(new T.Mesh(whTor(0.6, 0.1, 8, 24), M.l))],
-  [
-    'hex',
-    'Hex Rims',
-    2500,
-    'Six-sided rims with sharp edges.',
-    (g, M) => g.add(new T.Mesh(whTor(0.62, 0.1, 4, 6), M.l), whHub(M, 0.15, 6))
-  ],
+  ['ring', 'Light Rings', 'The classic: a ring of light on each side.', (g, M) => g.add(new T.Mesh(whTor(0.6, 0.1, 8, 24), M.l))],
+  ['hex', 'Hex Rims', 'Six-sided rims with sharp edges.', (g, M) => g.add(new T.Mesh(whTor(0.62, 0.1, 4, 6), M.l), whHub(M, 0.15, 6))],
   [
     'spoke',
     'Spokes',
-    2500,
     'Rims with six spokes that spin as you ride.',
     (g, M) => {
       g.add(new T.Mesh(whTor(0.6, 0.08, 8, 24), M.l), whHub(M, 0.12));
@@ -43,7 +33,6 @@ const WHL = [
   [
     'disc',
     'Solid Discs',
-    2500,
     'Solid wheels with a glowing edge and hub.',
     (g, M) => {
       const f = new T.Mesh(new T.CylinderGeometry(0.57, 0.57, WH_FACE * 2, 28), M.d());
@@ -60,7 +49,6 @@ const WHL = [
   [
     'twin',
     'Twin Rings',
-    7500,
     'Two thin rings side by side on each wheel.',
     (g, M) => {
       for (const z of [-0.2, 0.2]) g.add(whAt(new T.Mesh(whTor(0.6, 0.05, 6, 28), M.l), z));
@@ -70,7 +58,6 @@ const WHL = [
   [
     'blade',
     'Turbines',
-    7500,
     'Curved blades that whirl like a jet engine.',
     (g, M) => {
       g.add(new T.Mesh(whTor(0.6, 0.06, 6, 28), M.l), whHub(M, 0.13, 16));
@@ -88,7 +75,6 @@ const WHL = [
   [
     'gyro',
     'Gyro',
-    7500,
     'A second ring turns across the first, like a gyroscope.',
     (g, M) => {
       const x = new T.Group(),
@@ -102,7 +88,6 @@ const WHL = [
   [
     'atom',
     'Atom',
-    20000,
     'Three orbits whirl around a glowing core.',
     (g, M) => {
       const x = new T.Group(),
@@ -123,7 +108,6 @@ const WHL = [
   [
     'star',
     'Star Rims',
-    20000,
     'Five-point stars spinning inside the rims.',
     (g, M) => {
       const star = (R, r) => {
@@ -149,7 +133,6 @@ const WHL = [
   [
     'plasma',
     'Plasma',
-    20000,
     'Wheels filled with pulsing light.',
     (g, M) => {
       const m = M.a(0.35);
@@ -184,7 +167,7 @@ function whMake(i, l) {
   w.rotation.y = Math.PI / 2;
   w.add(sp);
   w.userData.sp = sp;
-  (WHL[i] || WHL[0])[4](sp, M);
+  (WHL[i] || WHL[0])[3](sp, M);
   return w;
 }
 /* put wheel style i on a bike (or a Decoy copy: put them on inner, in its colored material l) */
@@ -222,117 +205,6 @@ function whTick(c, t, dt) {
     if (u.pl) u.pl.opacity = 0.28 + 0.18 * Math.sin(t * 5 + c.k);
   }
 }
-/* what this rider uses (e) and owns (o), per rider on this device */
-var WH = { k: null, m: { e: 'ring', o: [] }, srv: null, busy: false, at: 0, msg: '', buy: '', ask: '' };
-function whCur() {
-  const k = exKey();
-  if (WH.k !== k) {
-    WH.k = k;
-    let q = {};
-    try {
-      q = (JSON.parse(ld('gr-whl') || '{}') || {})[k] || {};
-    } catch (e) {}
-    WH.m = {
-      e: typeof q.e === 'string' && WHL.some(w => w[0] === q.e) ? q.e : 'ring',
-      o: Array.isArray(q.o) ? q.o.filter(x => typeof x === 'string' && WHL.some(w => w[0] === x)) : []
-    };
-    WH.srv = null;
-    whSet(P, GAR.on && GAR.pv ? whIdx(GAR.pv.wh) : whIdx(whEq()));
-  }
-  return WH.m;
-}
-function whSave() {
-  let o = {};
-  try {
-    o = JSON.parse(ld('gr-whl') || '{}') || {};
-  } catch (e) {}
-  o[WH.k] = WH.m;
-  sv('gr-whl', JSON.stringify(o));
-}
-const whOwn = id => id === 'ring' || whCur().o.includes(id);
-const whEq = () => (whOwn(whCur().e) ? WH.m.e : 'ring');
-/* for presence: the index of the wheels this rider rides on */
+/* the wheels this rider has on (free Light Rings if the ones saved are not owned), and the index sent to other riders */
+const whEq = () => (shOwn(shCur().e) ? SH.m.e : 'ring');
 const whNet = () => (GAR.on && GAR.pv ? whIdx(GAR.pv.wh) : whIdx(whEq()));
-async function whCall(o) {
-  const q = PRO.p[PRO.cur];
-  if (!q || !q.key) return { e: 'nokey' };
-  try {
-    const r = await fetch('/shop', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ ...o, k: q.key })
-    });
-    return await r.json();
-  } catch (e) {
-    return { e: 'down' };
-  }
-}
-/* the rider's casino coins and the wheels their Discord member owns (the server's list wins when linked) */
-async function whWallet(force) {
-  if (!LIVE || WH.busy || !PRO.p[PRO.cur]) return;
-  if (!force && WH.at && performance.now() - WH.at < 8000) return;
-  WH.busy = true;
-  WH.at = performance.now();
-  const j = await whCall({ a: 'wallet' });
-  WH.busy = false;
-  if (!j || j.e || typeof j.linked !== 'boolean') return;
-  WH.srv = j;
-  if (j.linked && Array.isArray(j.own)) {
-    whCur().o = j.own.filter(x => WHL.some(w => w[0] === x));
-    whSave();
-  }
-  if (GAR.on) garRender();
-}
-const WHERR = {
-  link: 'Link your Discord first: the coins come from your casino balance.',
-  poor: '',
-  done: 'You already own these.',
-  off: 'The shop is closed right now. Try again later.',
-  pay: 'The casino bot did not answer. Try again in a moment.',
-  slow: 'One moment, then try again.',
-  down: 'Could not reach the server. Try again in a moment.',
-  nokey: 'Buying needs a rider profile. Ride once, then try again.'
-};
-async function whBuy(id) {
-  const w = WHL[whIdx(id)];
-  if (!w || !w[2] || whOwn(id) || WH.buy) return;
-  WH.buy = id;
-  WH.msg = '';
-  garRender();
-  const j = await whCall({ a: 'buy', id });
-  WH.buy = '';
-  WH.ask = '';
-  if (j && Array.isArray(j.own)) {
-    whCur().o = j.own.filter(x => WHL.some(v => v[0] === x));
-    whSave();
-  }
-  if (j && WH.srv && j.cash !== undefined && j.cash !== null) Object.assign(WH.srv, { cash: j.cash, bank: j.bank, own: j.own });
-  if (j && j.ok) {
-    WH.m.e = id;
-    whSave();
-    if (GAR.on) {
-      GAR.pv.wh = id;
-      garApply();
-    }
-    banner(w[1] + ' are yours: ' + w[2].toLocaleString() + ' casino coins spent. Equipped!', 4200);
-    try {
-      SND.play('perk');
-    } catch (e) {}
-  } else {
-    const e = (j && j.e) || 'down';
-    WH.msg =
-      e === 'poor'
-        ? 'Not enough casino coins: you have ' +
-          Math.max(0, (+j.cash || 0) + (+j.bank || 0)).toLocaleString() +
-          ', these cost ' +
-          w[2].toLocaleString() +
-          '.'
-        : WHERR[e] || WHERR.down;
-    if (e === 'done') WH.msg = '';
-    try {
-      SND.play('empty');
-    } catch (x) {}
-  }
-  garRender();
-}
-whCur();

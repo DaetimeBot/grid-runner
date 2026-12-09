@@ -1,8 +1,8 @@
-/* The Garage shop (2.53): wheels bought with casino coins, against a dev server and a stand-in for Discord and UnbelievaBoat on 8791:
+/* The Garage shop (2.53, 2.54): wheels, bodies, paint, trails, glows and bursts bought with casino coins, against a dev server and a stand-in for Discord and UnbelievaBoat on 8791:
      npx wrangler dev --port 8796 --var DISCORD_TEST_URL:http://localhost:8791/hook --var DISCORD_API_TEST:http://localhost:8791 \
        --var DISCORD_INTERACTIONS_TEST:1 --var DISCORD_BOT_TOKEN:test-token --var UNB_TOKEN:test-unb --var HUB_GAP_MS:300 --var ACCT_OFF:1
      BASE=http://localhost:8796 node test/shop.mjs
-   Use a fresh local state. Needs Node 22. Also checks that the game sells the same wheels at the same prices as src/shop.js. */
+   Use a fresh local state. Needs Node 22. Also checks that the game sells the same items at the same prices as src/shop.js. */
 import http from 'node:http';
 import fs from 'node:fs';
 
@@ -50,16 +50,25 @@ async function link(k, member) {
 }
 const shop = (o) => post('/shop', o);
 
-console.log('== the game and the server sell the same wheels');
+console.log('== the game and the server sell the same things');
 /* src/shop.js imports Cloudflare-only modules, so its price list is read as text */
-const WHEELS = Object.fromEntries([...fs.readFileSync(new URL('../src/shop.js', import.meta.url), 'utf8').matchAll(/^  (\w+): \['([^']+)', (\d+)\],$/gm)].map((x) => [x[1], [x[2], +x[3]]]));
+const ITEMS = Object.fromEntries([...fs.readFileSync(new URL('../src/shop.js', import.meta.url), 'utf8').matchAll(/^  (\w+): \['([^']+)', (\d+), '([a-z ]+)'\],$/gm)].map((x) => [x[1], [x[2], +x[3], x[4]]]));
 const game = fs.readFileSync(new URL('../game/grid-runner.html', import.meta.url), 'utf8');
-const list = game.slice(game.indexOf('const WHL = ['), game.indexOf('const whIdx'));
-const sold = [...list.matchAll(/\[\s*'(\w+)',\s*'([^']+)',\s*(\d+),/g)].map((x) => [x[1], x[2], +x[3]]);
-ok(sold.length === 10 && sold[0][0] === 'ring' && sold[0][2] === 0, 'ten wheels in the game, the first one free', sold);
-const paid = sold.filter((x) => x[2] > 0);
-ok(paid.length === Object.keys(WHEELS).length && paid.every(([id, n, p]) => WHEELS[id] && WHEELS[id][0] === n && WHEELS[id][1] === p), 'the same names and prices on both sides', { paid, WHEELS });
-ok(paid.every(([, , p]) => [2500, 7500, 20000].includes(p)), 'priced 2,500, 7,500 or 20,000 coins');
+const p0 = game.indexOf('const SHOPP = {');
+const SHOPP = Object.fromEntries([...game.slice(p0, game.indexOf('};', p0)).matchAll(/^\s+(\w+): (\d+),?$/gm)].map((x) => [x[1], +x[2]]));
+/* the name the game shows: wheels and bodies are listed as ['id', 'Name', ...]; paint, trails, glows and bursts carry '$id' on their line */
+const gname = (id) => {
+  const m = game.match(new RegExp("\\[\\s*'" + id + "',\\s*'([^']+)'")) || (game.split('\n').find((l) => l.includes("'$" + id + "'")) || '').match(/'([^']+)'/);
+  return m ? m[1] : null;
+};
+const ids = Object.keys(ITEMS);
+ok(ids.length === 33 && ids.length === Object.keys(SHOPP).length, '33 items on sale, in the game and on the server', { server: ids.length, game: Object.keys(SHOPP).length });
+const off = ids.filter((id) => SHOPP[id] !== ITEMS[id][1] || gname(id) !== ITEMS[id][0]);
+ok(!off.length, 'the same names and prices on both sides', off.map((id) => [id, ITEMS[id], SHOPP[id], gname(id)]));
+const tiers = { wheels: [2500, 7500, 20000], body: [5000, 15000, 50000], paint: [1000, 2500, 5000], trail: [2500, 7500, 20000], glow: [2500, 7500, 20000], 'derez burst': [2500, 7500, 20000] };
+ok(ids.every((id) => tiers[ITEMS[id][2]] && tiers[ITEMS[id][2]].includes(ITEMS[id][1])), 'each kind at its three prices (paint 1,000 to 5,000, bodies 5,000 to 50,000, the rest 2,500 to 20,000)');
+const marked = [...game.matchAll(/'\$(\w+)'/g)].map((x) => x[1]);
+ok(marked.length === 18 && marked.every((id) => SHOPP[id]), 'every shop-marked paint, trail, glow and burst has a price', marked);
 
 console.log('== not linked');
 const kA = rnd(32), kB = rnd(32);
@@ -129,6 +138,24 @@ r = await shop({ a: 'wallet', k: kB });
 ok(r.j.linked && r.j.own.join() === 'hex,spoke', 'sees the same wheels', r.j);
 r = await shop({ a: 'wallet', k: kA });
 ok(!r.j.linked && r.j.own.length === 0, 'the first rider, no longer linked, sees none', r.j);
+
+console.log('== bodies, paint, trails, glows and bursts (2.54)');
+bal.mBuy = { cash: 0, bank: 100000 };
+const buys = [['b_phantom', 50000, 'Phantom body'], ['c_prism', 5000, 'Prism paint'], ['t_nebula', 20000, 'Nebula trail'], ['g_sonar', 2500, 'Sonar glow'], ['d_warp', 20000, 'Warp derez burst']];
+for (const [id, price, what] of buys) {
+  await sleep(2100);
+  r = await shop({ a: 'buy', k: kB, id });
+  const p = patches[patches.length - 1];
+  ok(r.j && r.j.ok && r.j.price === price && r.j.own.includes(id) && p.bank === -price && p.reason === 'Grid Runner Garage: ' + what, what + ' bought for ' + price.toLocaleString(), [r.j, p]);
+}
+ok(bal.mBuy.bank === 100000 - 97500, 'the bank paid 97,500 in all', bal.mBuy);
+await sleep(2100);
+r = await shop({ a: 'buy', k: kB, id: 'b_crystal' });
+ok(r.status === 402 && r.j.e === 'poor' && r.j.price === 50000, 'a 50,000 body with 2,500 left: refused, nothing taken', r.j);
+for (const id of ['classic', '$c_prism', 'c_prism ', 'BUY']) {
+  r = await shop({ a: 'buy', k: kB, id });
+  ok(r.status === 400 && r.j.e === 'item', 'not for sale: ' + JSON.stringify(id), r.j);
+}
 
 srv.close();
 console.log(fails ? `FAILED ${fails}` : 'ALL OK');

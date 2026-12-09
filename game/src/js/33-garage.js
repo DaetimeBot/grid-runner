@@ -1,8 +1,8 @@
 /* ===== the Garage (2.50): one place to customize your bike. Your bike is parked in the middle of the arena with a stretch of light wall
-   behind it, and the camera circles it (garCam, from the main loop) while a panel shows the tabs: Paint, Wheels (2.53, bought with casino
-   coins: 35-wheels.js), Trail, Glow and Derez. Tapping
-   an item shows it on the bike right away, even a locked one; Equip keeps it. Nothing new goes over the network: the color, trail style,
-   glow and derez burst already reach other riders when you ride. GAR.pv is what the bike shows while the Garage is open. ===== */
+   behind it, and the camera circles it (garCam, from the main loop) while a panel shows the tabs: Paint, Body (2.54), Wheels (2.53), Trail,
+   Glow and Derez. Tapping an item shows it on the bike right away, even a locked one; Equip keeps it. Some items in every tab are bought
+   with casino coins instead of unlocked (the shop: 37-shop.js, prices in SHOPP). The color, trail style, glow, derez burst, wheels and body
+   all reach other riders through presence. GAR.pv is what the bike shows while the Garage is open. ===== */
 var GAR = { on: false, tab: 'paint', pv: null, a: 0, bt: 0, seen: false, pt: 0.26, zm: 1, av: 0, drag: 0, spin: 1, z: 1, dn: 0, aim: null };
 /* 2.52 camera: a close-up lens (vertical field of view in degrees) and the bike's size, so the camera can stand at the distance where the
    bike fills the open part of the screen (GAR_FILL of its smaller side) on any screen. a = turn, pt = height (radians above level),
@@ -16,6 +16,7 @@ const GX = 0,
   GZ = 0; /* the middle of the arena never has a tower */
 const GTABS = [
   ['paint', 'Paint'],
+  ['body', 'Body'],
   ['wheels', 'Wheels'],
   ['trail', 'Trail'],
   ['glow', 'Glow'],
@@ -23,57 +24,78 @@ const GTABS = [
 ];
 const exHow = k =>
   EX_RETIRED.has(k) ? 'Exclusive: no longer available' : 'Exclusive: ' + ((EXR.find(e => e[0] === k) || [])[2] || 'a special reward');
-/* every item of a tab: n = name, ok = unlocked, lk = how to unlock it, d = description, nw = marked NEW */
+/* for sale in the shop (2.53): the shop id, the price, and the price as lk. Free items (Light Rings, Classic body) have price 0. */
+const garSale = sid =>
+  SHOPP[sid] ? { sid, price: SHOPP[sid], lk: '🪙 ' + SHOPP[sid].toLocaleString() + ' casino coins' } : { sid: '', price: 0, lk: '' };
+/* a table entry's ex: '$' and a shop id for items from the shop (2.54), else an exclusive reward's key */
+const garEx = ex => (ex && ex[0] === '$' ? garSale(ex.slice(1)) : null);
+/* paint order: starter colors, then by level, then the shop's, then exclusives */
+const garOrd = x => (x[3] ? (x[3][0] === '$' ? 500 : 999) : x[0]);
+/* every item of a tab: n = name, ok = unlocked or owned, lk = how to get it, d = description, nw = marked NEW; shop items also have sid and
+   price, and paints that change color have g (a picture of their colors for the swatch) */
 function garItems(tab) {
   if (tab === 'paint')
     return BASEPAL.concat(
       XCOL.slice()
-        .sort((a, b) => a[0] - b[0])
+        .sort((a, b) => garOrd(a) - garOrd(b))
         .map(x => x[1])
     ).map(c => {
       const x = XCOL.find(y => y[1] === c),
-        n = x ? x[2] : BASEN[BASEPAL.indexOf(c)];
+        n = x ? x[2] : BASEN[BASEPAL.indexOf(c)],
+        sh = x && garEx(x[3]);
       return {
         v: c,
         n,
         ok: colOK(c),
-        lk: !x ? '' : x[3] ? exHow(x[3]) : 'Reach level ' + x[0],
-        d: x ? (x[3] ? 'An exclusive color.' : 'Unlocks at level ' + x[0] + '.') : 'A starter color.',
-        nw: !!x && nwHas(x[2] + ' color')
+        ...(sh || {}),
+        g: sh ? SHOPG[sh.sid] : '',
+        lk: sh ? sh.lk : !x ? '' : x[3] ? exHow(x[3]) : 'Reach level ' + x[0],
+        d: sh ? SHOPD[sh.sid] : x ? (x[3] ? 'An exclusive color.' : 'Unlocks at level ' + x[0] + '.') : 'A starter color.',
+        nw: !!x && !sh && nwHas(x[2] + ' color')
       };
     });
-  if (tab === 'wheels')
-    return WHL.map(([v, n, price, d]) => ({
-      v,
-      n,
-      d,
-      price,
-      ok: whOwn(v),
-      lk: price ? '🪙 ' + price.toLocaleString() + ' casino coins' : '',
-      nw: false
-    }));
+  if (tab === 'wheels' || tab === 'body')
+    return (tab === 'body' ? BODY : WHL).map(([v, n, d]) => ({ v, n, d, ...garSale(v), ok: shOwn(v), nw: false }));
   if (tab === 'trail')
-    return STY.map(([n, l, ex], k) => ({
+    return STY.map(([n, l, ex], k) => {
+      const sh = garEx(ex);
+      return {
+        v: k,
+        n,
+        ok: okL(l, ex),
+        ...(sh || {}),
+        lk: sh ? sh.lk : ex ? exHow(ex) : 'Reach level ' + l,
+        d: sh ? SHOPD[sh.sid] : k ? 'Watch it run along the light wall behind your bike.' : 'One clean line of your color.',
+        nw: !sh && nwHas(n + ' trail')
+      };
+    });
+  const T = tab === 'glow' ? GLOW : DBR;
+  return T.map(([n, l, d, ex], k) => {
+    const sh = garEx(ex);
+    return {
       v: k,
       n,
       ok: okL(l, ex),
-      lk: ex ? exHow(ex) : 'Reach level ' + l,
-      d: k ? 'Watch it run along the light wall behind your bike.' : 'One clean line of your color.',
-      nw: nwHas(n + ' trail')
-    }));
-  const T = tab === 'glow' ? GLOW : DBR;
-  return T.map(([n, l, d, ex], k) => ({
-    v: k,
-    n,
-    ok: okL(l, ex),
-    lk: ex ? exHow(ex) : 'Reach level ' + l,
-    d,
-    nw: nwHas(n + (tab === 'glow' ? ' glow' : ' derez burst'))
-  }));
+      ...(sh || {}),
+      lk: sh ? sh.lk : ex ? exHow(ex) : 'Reach level ' + l,
+      d,
+      nw: !sh && nwHas(n + (tab === 'glow' ? ' glow' : ' derez burst'))
+    };
+  });
 }
-const garKey = { paint: 'col', wheels: 'wh', trail: 'sty', glow: 'gfx', derez: 'bfx' };
+const garKey = { paint: 'col', body: 'bd', wheels: 'wh', trail: 'sty', glow: 'gfx', derez: 'bfx' };
 const garEq = tab =>
-  tab === 'paint' ? myCol : tab === 'wheels' ? whEq() : tab === 'trail' ? PROG.sty : tab === 'glow' ? PROG.gfx : PROG.bfx;
+  tab === 'paint'
+    ? myCol
+    : tab === 'body'
+      ? bdEq()
+      : tab === 'wheels'
+        ? whEq()
+        : tab === 'trail'
+          ? PROG.sty
+          : tab === 'glow'
+            ? PROG.gfx
+            : PROG.bfx;
 function garShow(on) {
   if (on === GAR.on) return;
   if (on && (run || !document.body.classList.contains('inmenu'))) return;
@@ -81,9 +103,9 @@ function garShow(on) {
     ['prg', 'glb', 'frd', 'stg', 'pfd', 'evp'].forEach(id => $(id) && $(id).style.display === 'block' && (PNL[id] || (() => {}))());
     if ($('evp')) $('evp').style.display = 'none';
     GAR.on = true;
-    GAR.pv = { col: myCol, sty: PROG.sty, gfx: PROG.gfx, bfx: PROG.bfx, wh: whEq() };
-    WH.msg = WH.ask = '';
-    whWallet();
+    GAR.pv = { col: myCol, sty: PROG.sty, gfx: PROG.gfx, bfx: PROG.bfx, wh: whEq(), bd: bdEq() };
+    SH.msg = SH.ask = '';
+    shWallet();
     Object.assign(GAR, { a: 0.6, pt: 0.26, zm: 1, av: 0, drag: 0, spin: 1, z: 1, dn: 0, aim: null });
     garBuild();
     garMin(false);
@@ -117,7 +139,7 @@ function garStage(on) {
     /* a ride started while the Garage was open: the ride has already placed the bike, so only put the real look back */
     recolor(P, myCol);
     setSty(P, PROG.sty);
-    whSet(P, whIdx(whEq()));
+    shLook();
     return;
   }
   clearTrail(P);
@@ -137,11 +159,12 @@ function garStage(on) {
     P.v = 52;
     recolor(P, myCol);
     setSty(P, PROG.sty);
-    whSet(P, whIdx(whEq()));
+    shLook();
   }
 }
 function garApply() {
   whSet(P, whIdx(GAR.pv.wh));
+  bdSet(P, bdIdx(GAR.pv.bd));
   recolor(P, GAR.pv.col);
   setSty(P, GAR.pv.sty);
   trailFill(P);
@@ -322,17 +345,15 @@ function garBuild() {
   g.append(stage, top, pan);
   document.body.append(g);
 }
-/* turn the camera to whichever side of the bike is nearer, where the wheels show best */
+/* turn the camera to whichever side of the bike is nearer, where the wheels and the body's shape show best */
 function garSide() {
   GAR.aim = Math.PI / 2 + Math.PI * Math.round((GAR.a - Math.PI / 2) / Math.PI);
 }
 function garTab(k) {
   GAR.tab = k;
-  WH.ask = WH.msg = '';
-  if (k === 'wheels') {
-    whWallet();
-    garSide();
-  }
+  SH.ask = SH.msg = '';
+  shWallet();
+  if (k === 'wheels' || k === 'body') garSide();
   garRender();
   const it = $('gar').querySelector('.gitems');
   if (it) it.scrollTop = 0;
@@ -340,9 +361,9 @@ function garTab(k) {
 /* tapping an item: show it on the bike */
 function garPick(tab, v) {
   GAR.pv[garKey[tab]] = v;
-  WH.ask = WH.msg = '';
-  if (tab === 'paint' || tab === 'trail' || tab === 'wheels') garApply();
-  if (tab === 'wheels') garSide();
+  SH.ask = SH.msg = '';
+  if (tab === 'paint' || tab === 'trail' || tab === 'wheels' || tab === 'body') garApply();
+  if (tab === 'wheels' || tab === 'body') garSide();
   if (tab === 'derez') garBoom();
   garRender();
 }
@@ -364,9 +385,9 @@ function garBoom() {
 }
 function garEquip(tab, v) {
   if (tab === 'paint') setCol(v);
-  else if (tab === 'wheels') {
-    whCur().e = v;
-    whSave();
+  else if (tab === 'wheels' || tab === 'body') {
+    shCur()[tab === 'body' ? 'b' : 'e'] = v;
+    shSave();
   } else if (tab === 'trail') PROG.sty = v;
   else if (tab === 'glow') PROG.gfx = v;
   else PROG.bfx = v;
@@ -412,7 +433,8 @@ function garRender() {
     b.title = x.n + (x.ok ? '' : ' (' + x.lk + ')');
     if (tab === 'paint') {
       b.style.setProperty('--c', hx(x.v));
-      if (!x.ok) b.append(mkEl('span', 'glk', '\u{1F512}'));
+      if (x.g) b.style.backgroundImage = x.g;
+      if (!x.ok) b.append(mkEl('span', 'glk', x.price ? '🪙' : '\u{1F512}'));
     } else {
       b.append(
         mkEl('b', '', x.n),
@@ -445,30 +467,37 @@ function garRender() {
   if (tab === 'paint') {
     const sw = mkEl('span', 'gfc');
     sw.style.background = hx(s.v);
+    if (s.g) sw.style.backgroundImage = s.g;
     nm.append(sw);
   }
-  nm.append(mkEl('b', '', s.n + (tab === 'trail' ? ' trail' : tab === 'glow' ? ' glow' : tab === 'derez' ? ' derez burst' : '')));
+  nm.append(
+    mkEl(
+      'b',
+      '',
+      s.n + (tab === 'body' ? ' body' : tab === 'trail' ? ' trail' : tab === 'glow' ? ' glow' : tab === 'derez' ? ' derez burst' : '')
+    )
+  );
   f.append(nm, mkEl('p', 'gfd', s.d));
   const row = mkEl('div', 'lrow gfb');
   if (s.v === eq) row.append(mkEl('span', 'geq', '✓ Equipped'));
   else if (s.ok) row.append(btn('Equip', () => garEquip(tab, s.v), 'lbtn go'));
-  else if (tab === 'wheels') garShop(f, row, s);
+  else if (s.price) garShop(tab, row, s);
   else row.append(mkEl('span', 'glkt', '\u{1F512} ' + s.lk + (GAR.pv[garKey[tab]] !== eq ? '. Preview only.' : '')));
   if (tab === 'derez') row.append(btn('Play again', garBoom, 'lbtn'));
-  if (tab === 'wheels' && WH.srv && WH.srv.linked && WH.srv.cash !== null)
-    f.append(mkEl('p', 'gfd gwal', 'Your casino coins: ' + Math.max(0, WH.srv.cash + WH.srv.bank).toLocaleString()));
-  if (tab === 'wheels' && WH.msg) f.append(mkEl('p', 'gfd gerr', WH.msg));
+  if ((s.sid || tab === 'wheels' || tab === 'body') && SH.srv && SH.srv.linked && SH.srv.cash !== null)
+    f.append(mkEl('p', 'gfd gwal', 'Your casino coins: ' + Math.max(0, SH.srv.cash + SH.srv.bank).toLocaleString()));
+  if (SH.msg) f.append(mkEl('p', 'gfd gerr', SH.msg));
   if (tab === 'glow' && !SET.fx) f.append(mkEl('p', 'gfd', 'Rider effects are off in Settings, so glows are hidden.'));
   f.append(row);
 }
-/* the Wheels tab's footer for wheels this rider does not own yet: the price, then Buy (two taps, so coins are never spent by accident), or
-   what stands in the way (not linked to Discord, not enough coins, the shop closed) */
-function garShop(f, row, s) {
-  const w = WH.srv,
+/* the footer for an item from the shop this rider does not own yet: the price, then Buy (two taps, so coins are never spent by accident),
+   or what stands in the way (not linked to Discord, not enough coins, the shop closed) */
+function garShop(tab, row, s) {
+  const w = SH.srv,
     have = w && w.linked && w.cash !== null ? Math.max(0, w.cash + w.bank) : -1;
   row.append(mkEl('span', 'glkt gprice', s.lk));
   if (!LIVE) row.append(mkEl('span', 'glkt', 'Buying needs the online game.'));
-  else if (WH.buy === s.v) {
+  else if (SH.buy === s.sid) {
     const b = btn('Buying...', () => {}, 'lbtn');
     b.disabled = true;
     row.append(b);
@@ -486,13 +515,13 @@ function garShop(f, row, s) {
       )
     );
   else if (have >= 0 && have < s.price) row.append(mkEl('span', 'glkt', 'You have ' + have.toLocaleString() + '.'));
-  else if (WH.ask === s.v)
+  else if (SH.ask === s.sid)
     row.append(
-      btn('Yes, buy for ' + s.price.toLocaleString(), () => whBuy(s.v), 'lbtn go gbuy'),
+      btn('Yes, buy for ' + s.price.toLocaleString(), () => shBuy(tab, s), 'lbtn go gbuy'),
       btn(
         'Cancel',
         () => {
-          WH.ask = '';
+          SH.ask = '';
           garRender();
         },
         'lbtn'
@@ -503,8 +532,8 @@ function garShop(f, row, s) {
       btn(
         'Buy',
         () => {
-          WH.ask = s.v;
-          WH.msg = '';
+          SH.ask = s.sid;
+          SH.msg = '';
           garRender();
           const y = $('gar').querySelector('.gbuy');
           if (y) y.focus({ preventScroll: true });

@@ -1,14 +1,15 @@
-/* The Garage shop (2.53): wheels for your bike, bought with casino coins (UnbelievaBoat) in the Discord server.
+/* The Garage shop (2.53, 2.54): wheels, bodies, paint, trails, glows and derez bursts for your bike, bought with casino coins
+   (UnbelievaBoat) in the Discord server.
 
    The rider has to be linked to Discord (src/link.js), since the coins belong to a Discord member. A purchase takes the price from the
    member's cash first and the rest from their bank. What a member owns is kept here by Discord member, so it follows them to any rider
-   they link. The game has the same wheels with the same prices (WHL in game/src/js/35-wheels.js); test/shop.mjs checks that they agree.
+   they link. The game has the same ids with the same prices (SHOPP in game/src/js/05-reward-tables.js); test/shop.mjs checks that they agree.
 
    POST /shop { a: 'wallet', k }   -> { on, linked, own: [ids], cash, bank }  (cash and bank are null when not linked or the casino did not answer)
    POST /shop { a: 'buy', k, id }  -> { ok: 1, own, cash, bank, price } or { e: 'link' | 'poor' | 'done' | 'item' | 'pay' | 'off' | 'slow' }
 
    A buy is marked as owned in one step before any coins move, so a double tap cannot pay twice; if the casino then refuses, the mark is
-   taken back. If the casino never answers the payment at all (we cannot tell whether it went through), the rider keeps the wheel.
+   taken back. If the casino never answers the payment at all (we cannot tell whether it went through), the rider keeps the item.
    Needs UNB_TOKEN (the same token the challenges and Live Degen use). SHOP=0 turns buying off. */
 import { idOf } from './board.js';
 
@@ -17,23 +18,48 @@ const KEY_RE = /^[a-z0-9]{24,32}$/;
 const HDR = { 'Cache-Control': 'no-store', 'Content-Type': 'application/json' };
 const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: HDR });
 
-/* wheel id -> [name, price in casino coins]. The free Light Rings are not sold. */
-export const WHEELS = {
-  hex: ['Hex Rims', 2500],
-  spoke: ['Spokes', 2500],
-  disc: ['Solid Discs', 2500],
-  twin: ['Twin Rings', 7500],
-  blade: ['Turbines', 7500],
-  gyro: ['Gyro', 7500],
-  atom: ['Atom', 20000],
-  star: ['Star Rims', 20000],
-  plasma: ['Plasma', 20000],
+/* shop id -> [name, price in casino coins, what it is (for the casino's log)]. The free Light Rings and Classic body are not sold.
+   Wheels keep the bare ids they had in 2.53, since what members own is stored by id. One item per line: test/shop.mjs reads this list. */
+export const ITEMS = {
+  hex: ['Hex Rims', 2500, 'wheels'],
+  spoke: ['Spokes', 2500, 'wheels'],
+  disc: ['Solid Discs', 2500, 'wheels'],
+  twin: ['Twin Rings', 7500, 'wheels'],
+  blade: ['Turbines', 7500, 'wheels'],
+  gyro: ['Gyro', 7500, 'wheels'],
+  atom: ['Atom', 20000, 'wheels'],
+  star: ['Star Rims', 20000, 'wheels'],
+  plasma: ['Plasma', 20000, 'wheels'],
+  b_wedge: ['Wedge', 5000, 'body'],
+  b_arrow: ['Arrow', 5000, 'body'],
+  b_chopper: ['Chopper', 15000, 'body'],
+  b_tank: ['Tank', 15000, 'body'],
+  b_phantom: ['Phantom', 50000, 'body'],
+  b_crystal: ['Crystal', 50000, 'body'],
+  c_cobalt: ['Cobalt Sky', 1000, 'paint'],
+  c_lemon: ['Lemon Drop', 1000, 'paint'],
+  c_orchid: ['Orchid', 1000, 'paint'],
+  c_pearl: ['Pearl', 2500, 'paint'],
+  c_ember: ['Ember', 2500, 'paint'],
+  c_deepsea: ['Deep Sea', 2500, 'paint'],
+  c_prism: ['Prism', 5000, 'paint'],
+  c_glitch: ['Glitch', 5000, 'paint'],
+  c_storm: ['Storm', 5000, 'paint'],
+  t_duotone: ['Duotone', 2500, 'trail'],
+  t_magma: ['Magma', 7500, 'trail'],
+  t_nebula: ['Nebula', 20000, 'trail'],
+  g_sonar: ['Sonar', 2500, 'glow'],
+  g_wake: ['Prism Wake', 7500, 'glow'],
+  g_galaxy: ['Galaxy', 20000, 'glow'],
+  d_fireworks: ['Fireworks', 2500, 'derez burst'],
+  d_upload: ['Upload', 7500, 'derez burst'],
+  d_warp: ['Warp', 20000, 'derez burst'],
 };
 
 const store = (env) => env.STATUS.get(env.STATUS.idFromName('global'));
 const shopOn = (env) => String(env.SHOP ?? '1') !== '0' && !!env.UNB_TOKEN;
 async function linkOf(st, id) { try { const L = JSON.parse((await st.get('dlinks')) || '{}'); return L[id] ? L[id].d : ''; } catch (e) { return ''; } }
-async function owned(st, member) { try { const l = JSON.parse((await st.get('own:' + member)) || '[]'); return Array.isArray(l) ? l.filter((x) => WHEELS[x]) : []; } catch (e) { return []; } }
+async function owned(st, member) { try { const l = JSON.parse((await st.get('own:' + member)) || '[]'); return Array.isArray(l) ? l.filter((x) => Object.hasOwn(ITEMS, x)) : []; } catch (e) { return []; } }
 /* UnbelievaBoat sends numbers, or the text "Infinity" */
 const num = (v) => { const n = Number(v); return Number.isFinite(n) ? Math.floor(n) : n === Infinity ? 1e15 : n === -Infinity ? -1e15 : 0; };
 
@@ -73,7 +99,7 @@ export async function shopRoute(request, env, originOk, url) {
     }
     if (d.a !== 'buy') return json({ e: 'bad' }, 400);
     if (!on) return json({ e: 'off' }, 503);
-    const w = typeof d.id === 'string' && Object.hasOwn(WHEELS, d.id) ? WHEELS[d.id] : null;
+    const w = typeof d.id === 'string' && Object.hasOwn(ITEMS, d.id) ? ITEMS[d.id] : null;
     if (!w) return json({ e: 'item' }, 400);
     if (!member) return json({ e: 'link' }, 403);
     const last = parseInt(await st.get('shop-t:' + member), 10) || 0;
@@ -86,7 +112,7 @@ export async function shopRoute(request, env, originOk, url) {
     if (!b.ok) { await undo(); return json({ e: 'pay', s: b.status }, 502); }
     if (b.cash + b.bank < price) { await undo(); return json({ e: 'poor', cash: b.cash, bank: b.bank, price }, 402); }
     const fromCash = Math.max(0, Math.min(b.cash, price)), fromBank = price - fromCash;
-    const r = await unb(env, member, { method: 'PATCH', body: JSON.stringify({ cash: -fromCash, bank: -fromBank, reason: `Grid Runner Garage: ${w[0]} wheels` }) });
+    const r = await unb(env, member, { method: 'PATCH', body: JSON.stringify({ cash: -fromCash, bank: -fromBank, reason: `Grid Runner Garage: ${w[0]} ${w[2]}` }) });
     if (r.sent && !r.ok) { await undo(); return json({ e: 'pay', s: r.status }, 502); }
     const own = await owned(st, member);
     return json({ ok: 1, own, price, cash: r.ok ? r.cash : null, bank: r.ok ? r.bank : null });

@@ -374,7 +374,7 @@ function mk(col, isP, name) {
   inner.add(body);
   const e = new T.LineSegments(new T.EdgesGeometry(body.geometry), new T.LineBasicMaterial({ color: col }));
   e.position.copy(body.position);
-  inner.add(e);
+  inner.add(e); /* the Classic body: bdSet (36-bodies.js) swaps in others */
   const wl = []; /* the wheels: Light Rings to start with; whSet (35-wheels.js) swaps in other styles */
   for (const z of [-0.9, 0.9]) {
     const w = new T.Mesh(new T.TorusGeometry(0.6, 0.1, 8, 24), l);
@@ -415,6 +415,8 @@ function mk(col, isP, name) {
     wl,
     whi: 0,
     wmat: l,
+    bl: [body, e],
+    bdi: 0,
     col,
     geo,
     tm,

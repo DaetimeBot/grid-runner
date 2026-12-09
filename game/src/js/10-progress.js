@@ -19,7 +19,9 @@ function colList() {
 /* exclusive rewards (2.20): a bit per EXR entry, saved per rider name on this device */
 var EXS = 0,
   CWN = 0; /* var: colors are checked during start-up, before this line runs */
-const exKey = () => (LIVE && PRO.cur ? PRO.cur : '_');
+function exKey() {
+  return LIVE && PRO.cur ? PRO.cur : '_';
+}
 function exLoad() {
   try {
     const o = JSON.parse(ld('gr-ex') || '{}');
@@ -114,8 +116,9 @@ function exHas(k) {
     return false;
   }
 }
+/* unlocked: by level, by an exclusive reward, or (ex = '$' and a shop id, 2.54) bought in the Garage shop */
 function okL(l, ex) {
-  return ex ? exHas(ex) : PROG.lv >= l;
+  return ex ? (ex[0] === '$' ? shOwn(ex.slice(1)) : exHas(ex)) : PROG.lv >= l;
 }
 function exRewards(k) {
   const r = [];
@@ -296,6 +299,43 @@ function styFill(c, i, cl, o) {
       r2 = r + (1 - r) * (0.2 + 0.7 * h);
       g2 = g + (1 - g) * (0.2 + 0.7 * h);
       b2 = b + (1 - b) * (0.2 + 0.7 * h);
+      break;
+    }
+    case 9: {
+      /* Duotone (2.54): your color below, the opposite color along the top */
+      _tc.getHSL(_hs);
+      _tc.setHSL((_hs.h + 0.5) % 1, 1, 0.62);
+      r2 = _tc.r;
+      g2 = _tc.g;
+      b2 = _tc.b;
+      break;
+    }
+    case 10: {
+      /* Magma (2.54): molten bands flow back along the wall under a darker crust */
+      const u = Math.sin(i * 0.35 - fxT * 2.2) * 0.5 + 0.5,
+        v = Math.sin(i * 0.13 + fxT * 0.9) * 0.5 + 0.5,
+        h = Math.min(1, u * 0.75 + v * 0.45);
+      R = 1;
+      G = 0.18 + 0.62 * h;
+      B = 0.04 + 0.3 * h * h;
+      r2 = 0.35 + 0.5 * h;
+      g2 = 0.05 + 0.22 * h;
+      b2 = 0.02;
+      break;
+    }
+    case 11: {
+      /* Nebula (2.54): violet, pink and blue clouds drift along the wall, with stars that twinkle */
+      const h = 255 + 55 * Math.sin(i * 0.09 + fxT * 0.7) + 30 * Math.sin(i * 0.23 - fxT * 1.3),
+        k = (Math.imul(i, 2654435761) >>> 0) % 97,
+        st = k < 7 ? Math.max(0, Math.sin(fxT * 5 + k)) : 0;
+      hsl2(h, _a);
+      hsl2(h + 45, _z);
+      R = Math.min(1, _a[0] * 0.5 + st);
+      G = Math.min(1, _a[1] * 0.5 + st);
+      B = Math.min(1, _a[2] * 0.5 + st);
+      r2 = Math.min(1, _z[0] * 0.9 + st);
+      g2 = Math.min(1, _z[1] * 0.9 + st);
+      b2 = Math.min(1, _z[2] * 0.9 + st);
       break;
     }
     case 4: {

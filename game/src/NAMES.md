@@ -43,8 +43,12 @@ People and matches
   GAR      the Garage: open, tab, what the bike shows    [33]   GX/GZ where the bike is parked in the Garage       [33]
   GAR_FOV  the Garage's close-up lens; GAR_R/GAR_Y/GAR_FILL/GAR_MAXPX frame the bike   [33]
   FD       the menu card box: card on top, the list, timers [34]   fdShow/fdGo/fdSync pick, flip and refresh it  [34]
-  WHL      the wheels: id, name, price, line, builder       [35]   WH what this rider uses and owns, the shop's answer [35]
-  whSet    put wheel style i on a bike (c.wl, c.whi)       [35]   whNet the wheels' index sent in presence (wh)      [35]
+  WHL      the wheels: id, name, line, builder             [35]   whSet put wheel style i on a bike (c.wl, c.whi)    [35]
+  whNet    the wheels' index sent in presence (wh)         [35]   bdNet the body's index sent in presence (bd)        [36]
+  BODY     the bike bodies: id, name, line, builder        [36]   bdSet put body i on a bike (c.bl, c.bdi)           [36]
+  SHOPP    the shop's prices in casino coins, by shop id  [05]   SH  what this rider owns and has on, the shop's answer [10]
+  shOwn    owned (or not for sale); shCur/shSave SH's record [10] shBuy/shWallet buy, ask for coins and what is owned [37]
+  PFX      paints that change color as you ride, by color [37]   SHOPD/SHOPG shop items' lines and paint swatches  [37]
   VC/VCX   proximity voice chat (null where unsupported)  [01]   AIN/K0/W0  original AI names / HUD text, for restoring  [27]
 All the js files are one <script> on the page, so a name made in one file can be used in any other (after its file has run).
 ```

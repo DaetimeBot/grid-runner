@@ -40,7 +40,7 @@ const inside = (v) => v.bike[0] >= v.open[0] - 2 && v.bike[2] <= v.open[2] + 2 &
       title: $("gar").querySelector(".gttl").innerText, nsw: BASEPAL.length + XCOL.length, dot: document.querySelector('#gar .gtab[data-k="glow"]').classList.contains('nwt')
     }));
     ok(o.on && o.menu === 'hidden' && o.bike && o.wall > 30, nm + ': the Garage opens with the menu out of the way and the bike on show with a light wall', o);
-    ok(o.tabs.join() === 'Paint,Wheels,Trail,Glow,Derez' && o.sw === o.nsw && /GARAGE/.test(o.title) && /Level 20/.test(o.title), nm + ': five tabs, every color, the rider and level', o);
+    ok(o.tabs.join() === 'Paint,Body,Wheels,Trail,Glow,Derez' && o.sw === o.nsw && /GARAGE/.test(o.title) && /Level 20/.test(o.title), nm + ': six tabs, every color, the rider and level', o);
     ok(o.dot, nm + ': the Glow tab is marked for the new Flame glow');
     /* 2.52: the bike fills the open part of the screen */
     const v0 = await pg.evaluate(VIEW);

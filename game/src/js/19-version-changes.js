@@ -30,6 +30,17 @@ function verText() {
 }
 const CHANGES = [
   [
+    '2.54.0',
+    'The Garage shop: bodies, paint, trails, glows and bursts',
+    [
+      'New Body tab in the Garage: six bike bodies, from the Wedge and Arrow to the Phantom and Crystal (5,000 to 50,000 casino coins)',
+      'Nine new paints (1,000 to 5,000 coins); six of them change color as you ride: Pearl, Ember, Deep Sea, Prism, Glitch and Storm',
+      'Also for coins: the Duotone, Magma and Nebula trails, the Sonar, Prism Wake and Galaxy glows, and the Fireworks, Upload and Warp derez bursts (2,500 to 20,000)',
+      'What you buy stays with your linked Discord, and other riders see it all',
+      'Fixed: exclusive trails, glows and bursts (like Holo) no longer switch off when you reload the page'
+    ]
+  ],
+  [
     '2.53.0',
     'Wheels for your bike, bought with casino coins',
     [

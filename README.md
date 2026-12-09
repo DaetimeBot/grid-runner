@@ -671,7 +671,7 @@ Test: `SITE=http://localhost:8799 node test/menu-feed.cjs` with `npx wrangler de
 
 The **Garage** (a menu button, `game/src/js/33-garage.js`) is where riders customize their bike. Opening it hides the menu (`body.garage`). Your bike is parked in the middle of the arena, where there is never a tower, with a light wall curving behind it, and the camera circles it (`garCam`, called by the main loop in place of the menu camera).
 - **The panel** sits on the right on wide screens and at the bottom on phones held upright. `garCam` shifts the picture so the bike stays in the open part of the screen.
-- **The tabs:** Paint, Trail, Glow and Derez.
+- **The tabs:** Paint, Body (2.54), Wheels (2.53), Trail, Glow and Derez.
 - **Previews:** tapping an item shows it on the bike right away (`GAR.pv`), even one that is still locked. The footer then says how to unlock it ("Reach level 46", or the exclusive's requirement). **Equip** keeps an unlocked item. A Derez item steps the camera back and blows the bike up, with **Play again**.
 - **Leaving:** Back or Escape puts your real look back. Starting a ride (a tournament move) also leaves the Garage.
 - **New rewards:** they are marked in the Garage (a dot on the tab and the item). The Garage button counts them, the "new reward" banner opens the Garage, and leaving the Garage clears the marks.
@@ -687,7 +687,7 @@ Nothing new goes over the network for these: the color, trail style, glow and de
 
 ### Wheels, bought with casino coins (version 2.53)
 
-The **Wheels** tab (second) holds the first bike parts (`game/src/js/35-wheels.js`). The Light Rings are free; the other nine cost **casino coins**, the UnbelievaBoat coins riders earn in Daetimeboy's Club from round wins and challenges:
+The **Wheels** tab holds the first bike parts (`game/src/js/35-wheels.js`). The Light Rings are free; the other nine cost **casino coins**, the UnbelievaBoat coins riders earn in Daetimeboy's Club from round wins and challenges:
 - 2,500: Hex Rims, Spokes, Solid Discs
 - 7,500: Twin Rings, Turbines, Gyro
 - 20,000: Atom, Star Rims, Plasma
@@ -702,12 +702,22 @@ The **Wheels** tab (second) holds the first bike parts (`game/src/js/35-wheels.j
 - **Ownership** is kept per **Discord member** (`own:<member>` in the Status store), so it follows them to any rider they link.
 - **No double charges:** the wheel is marked as owned in one step before any coins move (`listAdd`), so a double tap cannot pay twice. If the casino refuses, the mark is taken back. If the casino never answers the payment, the rider keeps the wheel rather than risk losing coins for nothing.
 - **Setup:** it needs `UNB_TOKEN` (already set for challenges). `SHOP=0` turns buying off.
-- **Prices** live in both `WHEELS` (`src/shop.js`) and `WHL` (the game); `test/shop.mjs` checks they agree.
-- **Casino channel:** the pinned "how to earn coins" post there now also mentions the Garage (`INFO_V` 4 makes the game edit it).
+- **Prices** live in both `ITEMS` (`src/shop.js`) and `SHOPP` (the game, `05-reward-tables.js`); `test/shop.mjs` checks they agree.
+- **Casino channel:** the pinned "how to earn coins" post there now also mentions the Garage (`INFO_V` 4 makes the game edit it; 5 since 2.54).
+
+### Bodies, paint, trails, glows and bursts for coins (version 2.54)
+
+The shop now sells something in every Garage tab. Items bought with coins are **new**: level rewards are still earned by leveling, and exclusives are untouched.
+- **Body** (a new tab, `game/src/js/36-bodies.js`): the Classic is free. Wedge and Arrow cost 5,000, Chopper and Tank 15,000, Phantom (a light-cycle shell over both wheels) and Crystal (a glowing see-through gem) 50,000. Bodies are built from outlines (`ExtrudeGeometry`) as dark panels with glowing edges in the rider's color, and stay between the wheel hubs so hubs and spokes still show. They are looks only: hits come from the light wall and the bike's position. `bdSet` swaps them (`c.bl`); other riders see them through presence (`bd`, the index in `BODY`), and a Decoy copy gets them too.
+- **Paint:** Cobalt Sky, Lemon Drop and Orchid (1,000); Pearl, Ember and Deep Sea (2,500); Prism, Glitch and Storm (5,000). The last six change color as you ride (`PFX` and `paintTick` in `37-shop.js`); everywhere else, and on older versions, the rider's color is the paint's base color. Their swatches show a picture of their colors.
+- **Trails** Duotone, Magma and Nebula; **glows** Sonar, Prism Wake and Galaxy; **derez bursts** Fireworks, Upload and Warp: 2,500, 7,500 and 20,000 each.
+- **In the tables** these sit at the end of `XCOL`, `STY`, `GLOW` and `DBR`, marked with `'$'` and their shop id in place of an exclusive's key. `okL` sends those to `shOwn`, and level-up lists skip them (they are level 999).
+- **One shop for everything:** buying works the same for every kind (`shBuy`, `shWallet`; `SH` holds what the rider owns and the wheels and body they have on, in `gr-whl`). The server keeps one list per Discord member, as for wheels; the casino's log says what was bought ("Grid Runner Garage: Phantom body"). The relay's caps for trail, glow and burst numbers went from 15 to 31.
+- **Start-up:** the ownership record (`SH`, `shCur`, `shOwn`) is made in `05-reward-tables.js`, since a rider's profile is applied (`progBind`) before the later files have run. The same order problem used to drop exclusive trails, glows and bursts (like Holo) on every reload; `exKey` is now a function, which fixes it.
 
 Tests:
-- `BASE=http://localhost:8796 node test/shop.mjs` (the server: not linked, too poor, cash then bank, a double tap, the casino failing, ownership following the Discord member)
-- `SITE=http://localhost:8796 node test/wheels.cjs` (the Wheels tab in the browser: previews, buying in two taps, reload, Decoy, another rider seeing them)
+- `BASE=http://localhost:8796 node test/shop.mjs` (the server: the same 33 items and prices as the game, not linked, too poor, cash then bank, a double tap, the casino failing, ownership following the Discord member, one of each kind)
+- `SITE=http://localhost:8796 node test/garage-shop.cjs` (in the browser: the Wheels and Body tabs, prices in every tab, buying in two taps, a paint that changes color, everything staying after a reload, the Decoy copy, another rider seeing it all)
 - Both run their own stand-in casino on 8791, against `npx wrangler dev --port 8796 --var DISCORD_TEST_URL:http://localhost:8791/hook --var DISCORD_API_TEST:http://localhost:8791 --var DISCORD_INTERACTIONS_TEST:1 --var DISCORD_BOT_TOKEN:test-token --var UNB_TOKEN:test-unb --var HUB_GAP_MS:300 --var ACCT_OFF:1` with a fresh local state.
 
 Tests:

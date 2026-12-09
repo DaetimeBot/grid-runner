@@ -242,10 +242,11 @@ function cleanPresence(d) {
   if ('vc' in d) o.vc = flag(d.vc);
   if ('lv' in d) o.lv = int(d.lv, 0, 100);   /* rider level, shown on the name tag */
   if ('pg' in d) o.pg = int(d.pg, 0, 999);   /* round-trip time to the relay in ms, shown beside the rider in the leaderboard */
-  if ('ts' in d) o.ts = int(d.ts, 0, 15);    /* trail style: unlocked by level or earned (2.27 raised the cap from 4, which showed Scanline, Circuit and Holo as God) */
-  if ('gf' in d) o.gf = int(d.gf, 0, 15);    /* bike glow unlocked by level */
-  if ('bf' in d) o.bf = int(d.bf, 0, 15);    /* derez burst unlocked by level */
+  if ('ts' in d) o.ts = int(d.ts, 0, 31);    /* trail style: unlocked by level or earned (2.27 raised the cap from 4, which showed Scanline, Circuit and Holo as God) */
+  if ('gf' in d) o.gf = int(d.gf, 0, 31);    /* bike glow unlocked by level */
+  if ('bf' in d) o.bf = int(d.bf, 0, 31);    /* derez burst unlocked by level */
   if ('wh' in d) o.wh = int(d.wh, 0, 31);    /* wheels (2.53): the index in the game's WHL list */
+  if ('bd' in d) o.bd = int(d.bd, 0, 31);    /* bike body (2.54): the index in the game's BODY list */
   /* item boxes: ib = [pickup counter, box number] so every screen hides the box that was taken; mn = [counter, x, z, ...] the rider's mines (up to 3);
      pu = [counter, x, z] the last Pulse; ph = Phase bubble on. Each rider decides for itself whether any of them hit it, like walls. */
   if ('ib' in d) o.ib = Array.isArray(d.ib) && d.ib.length === 2 ? [int(d.ib[0], 0, 999), int(d.ib[1], 0, 63)] : 0;

@@ -42,7 +42,7 @@ const SH=SHOTS?SHOTS.replace(/\/?$/,'/'):'';if(SHOTS)fs.mkdirSync(SHOTS,{recursi
   /* level-up toast names the new rewards */
   const t=document.createElement('div');return o});
  console.log(JSON.stringify(T1));
- ok(T1.inc&&T1.glow.split(',').length===12&&T1.dbr.split(',').length===10,'12 glows and 10 bursts (2.27 added Token Stream, Segfault and Singularity as exclusives), the original unlock levels rise',T1);
+ ok(T1.inc&&T1.glow.split(',').length===15&&T1.dbr.split(',').length===13,'15 glows and 13 bursts (2.27 added Token Stream, Segfault and Singularity as exclusives, 2.54 three of each from the shop), the original unlock levels rise',T1);
  ok(T1.rw,'rewards list names every glow and burst');
  ok(T1.low.join()==='0,0','a rider below the unlock level falls back to Standard',T1.low);
  ok(T1.mid.join()==='3,0'&&T1.mid3.join()==='3,2'&&T1.mid2===0&&T1.mid4===0,'unlocking happens exactly at the level (Electric 24, Shatter 28)',[T1.mid,T1.mid2,T1.mid3,T1.mid4]);
@@ -136,7 +136,7 @@ const SH=SHOTS?SHOTS.replace(/\/?$/,'/'):'';if(SHOTS)fs.mkdirSync(SHOTS,{recursi
   const cards=t=>{garTab(t);return [...document.querySelectorAll('#gar .gi')].map(x=>x.querySelector('b').textContent+(x.classList.contains('lk')?'!':''))};
   o.on=GAR.on;o.g=cards('glow');o.b=cards('derez');o.gl=garItems('glow')[1].lk;garShow(false);return o});
  console.log(JSON.stringify(UI));
- ok(UI.on&&UI.g.length===12&&UI.b.length===10,'the Garage lists 12 glows and 10 bursts',UI);
+ ok(UI.on&&UI.g.length===15&&UI.b.length===13&&UI.g.slice(12).join()==='Sonar,Prism Wake,Galaxy'&&UI.b.slice(10).join()==='Fireworks,Upload,Warp','the Garage lists 15 glows and 13 bursts, the last three of each from the shop',UI);
  ok(UI.g[0]==='Standard'&&UI.g[1]==='Underglow!'&&UI.g[7]==='Aurora!'&&UI.gl==='Reach level 6','locked glows are marked and say the level they unlock at',UI);
  ok(UI.b[1]==='Confetti!'&&UI.b[4]==='Supernova!','locked bursts are marked',UI.b);
  const UI2=await S.page.evaluate(async()=>{PROG.xp=500000;PROG.lv=lvOf(PROG.xp);garShow(true);const o={};
@@ -144,13 +144,13 @@ const SH=SHOTS?SHOTS.replace(/\/?$/,'/'):'';if(SHOTS)fs.mkdirSync(SHOTS,{recursi
   garTab('glow');card('Flame').click();o.pv=GAR.pv.gfx;o.g0=PROG.gfx;o.d=$('gar').querySelector('.gfd').textContent;
   eqb().click();o.g=PROG.gfx;o.eq=card('Flame').classList.contains('eq');
   garTab('derez');const pr0=PR.length;card('Shatter').click();await new Promise(r=>setTimeout(r,800));o.prev=PR.length>pr0;eqb().click();o.b=PROG.bfx;
-  o.locked=['paint','trail','glow','derez'].reduce((n,t)=>n+garItems(t).filter(x=>!x.ok&&!/Exclusive/.test(x.lk)).length,0);
+  o.locked=['paint','trail','glow','derez'].reduce((n,t)=>n+garItems(t).filter(x=>!x.ok&&!/Exclusive/.test(x.lk)&&!x.price).length,0);
   garShow(false);PROG.gfx=0;PROG.bfx=0;prgShow(true,'prog');const all=[...document.querySelectorAll('#prg .rw')].map(x=>x.textContent).join('|');
   o.all=/Underglow glow/.test(all)&&/Supernova derez burst/.test(all);o.card=!!document.querySelector('#prg .pgar');prgShow(false);return o});
  ok(UI2.pv===2&&UI2.g0===0&&/Fire licks/.test(UI2.d),'tapping Flame shows it on the bike with its description, without equipping it yet',UI2);
  ok(UI2.g===2&&UI2.eq,'Equip keeps it',UI2);
  ok(UI2.b===2&&UI2.prev,'tapping a burst plays it on the bike, and Equip keeps it',UI2);
- ok(UI2.locked===0&&UI2.all&&UI2.card,'at the top level nothing is locked, Progress still lists the rewards and points to the Garage',UI2);
+ ok(UI2.locked===0&&UI2.all&&UI2.card,'at the top level nothing is locked (but what the shop sells), Progress still lists the rewards and points to the Garage',UI2);
  /* the toast names new unlocks */
  const LU=await S.page.evaluate(()=>{run=true;levelUp(5,6);const a=$('lvup').textContent;levelUp(13,14);const b=$('lvup').textContent;levelUp(10,11);const c=$('lvup').textContent;return[a,b,c]});
  ok(/Underglow glow/.test(LU[0])&&/Flame glow/.test(LU[1])&&/Confetti derez burst/.test(LU[2]),'the level-up message names the new glow or burst',LU);

@@ -42,4 +42,6 @@ js/32-level-rush.js           # Level Rush, the 3-day event (2.49): banner, anno
 js/33-garage.js               # the Garage (2.50): customize paint, trail, glow and derez burst on a turning bike
 js/34-menu-feed.js            # the menu cards share one box, one at a time (2.51)
 js/35-wheels.js               # wheels (2.53): the first bike parts, bought with casino coins in the Garage
+js/36-bodies.js               # bike bodies (2.54), bought with casino coins in the Garage
+js/37-shop.js                 # the Garage shop (2.53, 2.54): buying with casino coins, and the paints that change color
 page-end.html                 # closing </script></body></html>

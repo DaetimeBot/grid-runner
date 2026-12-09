@@ -7027,15 +7027,15 @@ body.garage #ov {
 }
 #gar .gtabs {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr)); /* five tabs in one row since the Wheels tab (2.53) */
-  gap: 5px;
+  grid-template-columns: repeat(6, minmax(0, 1fr)); /* six tabs in one row since the Body tab (2.54) */
+  gap: 4px;
   flex: none;
 }
 #gar .gtab {
   position: relative;
   height: 38px;
   min-height: 0;
-  padding: 0 4px;
+  padding: 0 2px;
   border: 1px solid rgba(25, 230, 255, 0.3);
   border-radius: 9px;
   background: transparent;
@@ -7043,7 +7043,7 @@ body.garage #ov {
   font:
     700 12px Orbitron,
     sans-serif;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.02em;
 }
 #gar .gtab.on {
   background: #ff3df2;
@@ -7513,10 +7513,24 @@ body.garage #ov {
     font-size: 11px;
   }
 }
-/* 2.53: the five Garage tabs on the narrowest phones */
+/* 2.53, 2.54: the six Garage tabs on the narrowest phones, and on phones held sideways (the panel is narrow there) */
 @media (max-width: 360px) {
+  #gar .gtabs {
+    gap: 3px;
+  }
   #gar .gtab {
-    padding: 0 2px;
+    padding: 0 1px;
+    font-size: 10px;
+    letter-spacing: 0;
+  }
+}
+@media (max-width: 340px) {
+  #gar .gtab {
+    font-size: 9.5px;
+  }
+}
+@media (min-aspect-ratio: 21/20) and (min-width: 701px) and (max-height: 500px) {
+  #gar .gtab {
     font-size: 10px;
     letter-spacing: 0;
   }
@@ -7556,7 +7570,7 @@ body.garage #ov {
 </main>
 </div>
 <script src="/vendor/three.min.js"></script>
-<script>window.GR_BUILD='31e9a41d52';
+<script>window.GR_BUILD='c86f63efb2';
 /* Crash reports (2.36): when a JavaScript error happens in a player's browser, tell the site (POST /err, see src/errs.js), so a problem
    on a phone or browser we never tested shows up on the /err page the same day.
    Sent: the game version, the message, the place in the code, phone or computer, browser and system, and whether a ride was on.
@@ -9314,7 +9328,7 @@ function mk(col, isP, name) {
   inner.add(body);
   const e = new T.LineSegments(new T.EdgesGeometry(body.geometry), new T.LineBasicMaterial({ color: col }));
   e.position.copy(body.position);
-  inner.add(e);
+  inner.add(e); /* the Classic body: bdSet (36-bodies.js) swaps in others */
   const wl = []; /* the wheels: Light Rings to start with; whSet (35-wheels.js) swaps in other styles */
   for (const z of [-0.9, 0.9]) {
     const w = new T.Mesh(new T.TorusGeometry(0.6, 0.1, 8, 24), l);
@@ -9355,6 +9369,8 @@ function mk(col, isP, name) {
     wl,
     whi: 0,
     wmat: l,
+    bl: [body, e],
+    bdi: 0,
     col,
     geo,
     tm,
@@ -10862,7 +10878,7 @@ let hostId = null,
   pzKey = '';
 const annT = new Map();
 /* ===== levels, XP and rewards (cosmetic only): the tables and state the rest of the game reads ===== */
-const VER = '2.53.0',
+const VER = '2.54.0',
   MAXLV = 100,
   MAXXP = 2e6;
 function NEEDXP(l) {
@@ -10919,7 +10935,17 @@ const XCOL = [
   [999, 0xd2b48c, 'Kraft', 'cl5'],
   [999, 0xfff0c2, 'Parchment', 'cl100'],
   [999, 0xffd700, 'Season Gold', 'sw1'],
-  [999, 0xcd7f32, 'Podium Bronze', 'sw3']
+  [999, 0xcd7f32, 'Podium Bronze', 'sw3'],
+  /* 2.54: paints from the Garage shop, bought with casino coins (marked with the shop id). Pearl to Storm change color as you ride (PFX, 37-shop.js). */
+  [999, 0x3d9bff, 'Cobalt Sky', '$c_cobalt'],
+  [999, 0xfff23a, 'Lemon Drop', '$c_lemon'],
+  [999, 0xe066ff, 'Orchid', '$c_orchid'],
+  [999, 0xf3e6ff, 'Pearl', '$c_pearl'],
+  [999, 0xff5a2a, 'Ember', '$c_ember'],
+  [999, 0x1aa3c8, 'Deep Sea', '$c_deepsea'],
+  [999, 0xff40a0, 'Prism', '$c_prism'],
+  [999, 0x00ffe1, 'Glitch', '$c_glitch'],
+  [999, 0x4d7cff, 'Storm', '$c_storm']
 ]; /* 2.20: more colors, and exclusives ([999, color, name, how it is earned]) */
 /* trail styles: [name, level]. Solid is the standard wall. */
 const STY = [
@@ -10931,7 +10957,10 @@ const STY = [
   ['Scanline', 45],
   ['Circuit', 85],
   ['Holo', 999, 'founder'],
-  ['Synapse', 999, 'cl10']
+  ['Synapse', 999, 'cl10'],
+  ['Duotone', 999, '$t_duotone'] /* 2.54: trails from the Garage shop */,
+  ['Magma', 999, '$t_magma'],
+  ['Nebula', 999, '$t_nebula']
 ]; /* 2.20: Scanline, Circuit, and the Founder-only Holo */
 /* glows around the bike and derez bursts, unlocked by level (2.7): [name, level, what it looks like] */
 const GLOW = [
@@ -10946,7 +10975,10 @@ const GLOW = [
   ['Vortex', 88, 'A funnel of light spins up around the rider'],
   ['Crown', 999, 'A crown of golden light spins above your head', 'champ'],
   ['Neural', 999, "Claude's own glow: orange synapses fire between nodes that circle you", 'slayer'],
-  ['Token Stream', 999, 'A stream of orange and white tokens pours up off the rider', 'cl50']
+  ['Token Stream', 999, 'A stream of orange and white tokens pours up off the rider', 'cl50'],
+  ['Sonar', 999, 'Rings of light ripple out along the ground around you', '$g_sonar'] /* 2.54: glows from the Garage shop */,
+  ['Prism Wake', 999, 'A ribbon of rainbow sparks streams out behind you', '$g_wake'],
+  ['Galaxy', 999, 'A spiral galaxy of stars turns slowly beneath you', '$g_galaxy']
 ];
 /* item boxes (2.8): [name, color, what it does] */
 const SHIELD_S = 8; /* the Shield item only lasts this long, so nobody can hide behind it */
@@ -10979,8 +11011,81 @@ const DBR = [
   ['Black Hole', 92, 'Everything is sucked into a dark core, then a blinding flash'],
   ['Inferno', 999, 'A pillar of fire and a ring of flames', 'streak15'],
   ['Segfault', 999, 'The rider freezes into glitching blocks, then crashes apart', 'cl25'],
-  ['Singularity', 999, 'Everything collapses into one orange point, then it detonates', 'cl100']
+  ['Singularity', 999, 'Everything collapses into one orange point, then it detonates', 'cl100'],
+  ['Fireworks', 999, 'Rockets shoot up and burst into stars of every color', '$d_fireworks'] /* 2.54: bursts from the Garage shop */,
+  ['Upload', 999, 'You are beamed up into the sky in a column of pixels', '$d_upload'],
+  ['Warp', 999, 'Streaks of light shoot out in every direction, then a ring of light', '$d_warp']
 ];
+/* the Garage shop (2.53, 2.54): prices in casino coins, by shop id. The wheels (35-wheels.js), the bodies (36-bodies.js) and the table
+   entries marked with a shop id are not unlocked by level: they are bought in the Garage (37-shop.js). src/shop.js has the same prices. */
+const SHOPP = {
+  hex: 2500,
+  spoke: 2500,
+  disc: 2500,
+  twin: 7500,
+  blade: 7500,
+  gyro: 7500,
+  atom: 20000,
+  star: 20000,
+  plasma: 20000,
+  b_wedge: 5000,
+  b_arrow: 5000,
+  b_chopper: 15000,
+  b_tank: 15000,
+  b_phantom: 50000,
+  b_crystal: 50000,
+  c_cobalt: 1000,
+  c_lemon: 1000,
+  c_orchid: 1000,
+  c_pearl: 2500,
+  c_ember: 2500,
+  c_deepsea: 2500,
+  c_prism: 5000,
+  c_glitch: 5000,
+  c_storm: 5000,
+  t_duotone: 2500,
+  t_magma: 7500,
+  t_nebula: 20000,
+  g_sonar: 2500,
+  g_wake: 7500,
+  g_galaxy: 20000,
+  d_fireworks: 2500,
+  d_upload: 7500,
+  d_warp: 20000
+};
+/* the Garage shop (2.53): what this rider owns (o: shop ids) and which wheels (e) and body (b) are on, kept per rider on this device
+   (gr-whl) and refreshed from the server whenever the Garage asks for the wallet (37-shop.js). Anything not for sale counts as owned.
+   Made here, early: a rider's profile is applied (progBind, from 09) before the later files have run, and it checks the saved paint. */
+var SH = { k: null, m: { e: 'ring', b: 'classic', o: [] }, srv: null, busy: false, at: 0, msg: '', buy: '', ask: '' };
+function shCur() {
+  const k = exKey();
+  if (SH.k !== k) {
+    SH.k = k;
+    let q = {};
+    try {
+      q = (JSON.parse(ld('gr-whl') || '{}') || {})[k] || {};
+    } catch (e) {}
+    SH.m = {
+      e: typeof q.e === 'string' ? q.e : 'ring',
+      b: typeof q.b === 'string' ? q.b : 'classic',
+      o: Array.isArray(q.o) ? q.o.filter(x => typeof x === 'string' && SHOPP[x]) : []
+    };
+    SH.srv = null;
+    if (SH_READY) shLook(); /* another rider: put their wheels and body on the bike */
+  }
+  return SH.m;
+}
+function shSave() {
+  let o = {};
+  try {
+    o = JSON.parse(ld('gr-whl') || '{}') || {};
+  } catch (e) {}
+  o[SH.k] = SH.m;
+  sv('gr-whl', JSON.stringify(o));
+}
+function shOwn(id) {
+  return !SHOPP[id] || shCur().o.includes(id);
+}
 /* exclusive rewards (2.20): earned by doing something, not by level. [key, name, how to earn it] */
 const EXR = [
   ['founder', 'Founder', 'Play during the beta, before the end of December 21, 2026'],
@@ -11102,6 +11207,7 @@ const FR = {
   addOpen: 0
 };
 const _tc = new T.Color(),
+  _hs = { h: 0, s: 0, l: 0 },
   _a = [0, 0, 0],
   _z = [0, 0, 0];
 let fxT = 0,
@@ -11501,6 +11607,7 @@ function ingest(ch) {
     c.gfx = Math.max(0, Math.min(GLOW.length - 1, +p.presence.gf | 0));
     c.bfx = Math.max(0, Math.min(DBR.length - 1, +p.presence.bf | 0));
     whSet(c, +p.presence.wh | 0);
+    bdSet(c, +p.presence.bd | 0);
     itemNet(c, p.presence);
     c.nm = clean(p.presence.nm) || names.get(p.by) || 'Rider';
     if (fresh) joins.push(p.peer);
@@ -11683,6 +11790,7 @@ function netSend(urgent) {
     gf: PROG.gfx,
     bf: PROG.bfx,
     wh: whNet(),
+    bd: bdNet(),
     ...itemOut(),
     fc: FR.on ? FR.code : '',
     pg: Math.round(pingMs() / 5) * 5,
@@ -13538,7 +13646,9 @@ function colList() {
 /* exclusive rewards (2.20): a bit per EXR entry, saved per rider name on this device */
 var EXS = 0,
   CWN = 0; /* var: colors are checked during start-up, before this line runs */
-const exKey = () => (LIVE && PRO.cur ? PRO.cur : '_');
+function exKey() {
+  return LIVE && PRO.cur ? PRO.cur : '_';
+}
 function exLoad() {
   try {
     const o = JSON.parse(ld('gr-ex') || '{}');
@@ -13633,8 +13743,9 @@ function exHas(k) {
     return false;
   }
 }
+/* unlocked: by level, by an exclusive reward, or (ex = '$' and a shop id, 2.54) bought in the Garage shop */
 function okL(l, ex) {
-  return ex ? exHas(ex) : PROG.lv >= l;
+  return ex ? (ex[0] === '$' ? shOwn(ex.slice(1)) : exHas(ex)) : PROG.lv >= l;
 }
 function exRewards(k) {
   const r = [];
@@ -13815,6 +13926,43 @@ function styFill(c, i, cl, o) {
       r2 = r + (1 - r) * (0.2 + 0.7 * h);
       g2 = g + (1 - g) * (0.2 + 0.7 * h);
       b2 = b + (1 - b) * (0.2 + 0.7 * h);
+      break;
+    }
+    case 9: {
+      /* Duotone (2.54): your color below, the opposite color along the top */
+      _tc.getHSL(_hs);
+      _tc.setHSL((_hs.h + 0.5) % 1, 1, 0.62);
+      r2 = _tc.r;
+      g2 = _tc.g;
+      b2 = _tc.b;
+      break;
+    }
+    case 10: {
+      /* Magma (2.54): molten bands flow back along the wall under a darker crust */
+      const u = Math.sin(i * 0.35 - fxT * 2.2) * 0.5 + 0.5,
+        v = Math.sin(i * 0.13 + fxT * 0.9) * 0.5 + 0.5,
+        h = Math.min(1, u * 0.75 + v * 0.45);
+      R = 1;
+      G = 0.18 + 0.62 * h;
+      B = 0.04 + 0.3 * h * h;
+      r2 = 0.35 + 0.5 * h;
+      g2 = 0.05 + 0.22 * h;
+      b2 = 0.02;
+      break;
+    }
+    case 11: {
+      /* Nebula (2.54): violet, pink and blue clouds drift along the wall, with stars that twinkle */
+      const h = 255 + 55 * Math.sin(i * 0.09 + fxT * 0.7) + 30 * Math.sin(i * 0.23 - fxT * 1.3),
+        k = (Math.imul(i, 2654435761) >>> 0) % 97,
+        st = k < 7 ? Math.max(0, Math.sin(fxT * 5 + k)) : 0;
+      hsl2(h, _a);
+      hsl2(h + 45, _z);
+      R = Math.min(1, _a[0] * 0.5 + st);
+      G = Math.min(1, _a[1] * 0.5 + st);
+      B = Math.min(1, _a[2] * 0.5 + st);
+      r2 = Math.min(1, _z[0] * 0.9 + st);
+      g2 = Math.min(1, _z[1] * 0.9 + st);
+      b2 = Math.min(1, _z[2] * 0.9 + st);
       break;
     }
     case 4: {
@@ -14495,6 +14643,83 @@ function glowTick(c, t, dt) {
         0
       );
     }
+  } else if (want === 12) {
+    /* Sonar (2.54): a ring of light ripples out along the ground every 0.7 seconds */
+    mat.color.setHex(c.col);
+    mat.opacity = 0.45 + 0.2 * Math.sin(t * 4 + c.k);
+    if (t - (c.gsT || 0) >= 0.7) {
+      c.gsT = t;
+      const N = Math.max(16, Math.round(40 * q));
+      for (let i = 0; i < N; i++) {
+        const a = (i / N) * 6.283;
+        fxp(
+          px + Math.cos(a) * 0.8,
+          0.15,
+          pz + Math.sin(a) * 0.8,
+          ix + Math.cos(a) * 9,
+          0,
+          iz + Math.sin(a) * 9,
+          0.9,
+          0.75,
+          0.25,
+          0xffffff,
+          c.col,
+          0,
+          0.6
+        );
+      }
+    }
+  } else if (want === 13) {
+    /* Prism Wake (2.54): rainbow sparks stream out behind */
+    mat.color.setHSL((t * 0.2) % 1, 1, 0.55);
+    mat.opacity = 0.6;
+    for (let n = em(44); n > 0; n--) {
+      const lat = (R_() - 0.5) * 0.9,
+        bk = 1.3 + R_() * 0.5;
+      _tc.setHSL((t * 0.5 + R_() * 0.3) % 1, 1, 0.6);
+      fxp(
+        px - sx * bk + sz * lat,
+        0.5 + R_() * 0.9,
+        pz - sz * bk - sx * lat,
+        ix * 0.85 - sx * 2,
+        0.5 + R_(),
+        iz * 0.85 - sz * 2,
+        0.9 + R_() * 0.4,
+        0.65,
+        0.15,
+        _tc.getHex(),
+        0xffffff,
+        0,
+        0.9
+      );
+    }
+  } else if (want === 14) {
+    /* Galaxy (2.54): three spiral arms of stars turn slowly under the bike, around a bright core */
+    mat.color.setHex(0x8a5cff);
+    mat.opacity = 0.55 + 0.1 * Math.sin(t * 1.5 + c.k);
+    for (let n = em(170); n > 0; n--) {
+      const arm = (R_() * 3) | 0,
+        r = 0.4 + R_() * 2.8,
+        a = t * 0.9 + (arm * 6.283) / 3 + r * 1.15 + (R_() - 0.5) * 0.35,
+        hot = r < 1,
+        cc = hot ? 0xfff2d8 : R_() < 0.5 ? 0x9fb4ff : 0xff8fe0;
+      fxp(
+        px + Math.cos(a) * r,
+        0.12 + R_() * 0.1,
+        pz + Math.sin(a) * r,
+        ix,
+        0.2,
+        iz,
+        0.6 + R_() * 0.4,
+        hot ? 0.6 : 0.45,
+        0.1,
+        cc,
+        0x5a2bff,
+        0,
+        0
+      );
+    }
+    if (R_() < dt * 6) fxp(px, 0.2, pz, ix, 0.4, iz, 0.6, 1.6, 0.4, 0xffffff, 0xb18cff, 0, 0);
   }
 }
 /* level up and exclusive unlock (2.20): a pillar of light and two rings at the rider */
@@ -14533,6 +14758,7 @@ function lvCelebrate(c, col, big) {
   }
 }
 /* derez bursts */
+var BEAMG = null; /* the Upload burst's beam, made once and shared (2.54) */
 function burstFx(st, p, col) {
   const R_ = Math.random,
     x = p.x,
@@ -14697,6 +14923,127 @@ function burstFx(st, p, col) {
         fxp(x, 0.9, z, Math.cos(a) * sp, 2 + R_() * 12, Math.sin(a) * sp, 0.6 + R_() * 0.5, 1.6, 0.3, 0xffffff, 0xd97757, 16, 0.5);
       }
     }, 420);
+  } else if (st === 10) {
+    /* Fireworks (2.54): rockets streak up, then pop into stars of every color */
+    const FC = [0xff4d6d, 0xffd23f, 0x57ff7a, 0x19e6ff, 0xe040fb, 0xffffff];
+    for (let k = 0; k < 5; k++) {
+      const a = k * 1.2566 + R_() * 0.8 /* spread around the rider, so the stars do not land on each other */,
+        d = 3 + R_() * 5,
+        hx2 = x + Math.cos(a) * d,
+        hz = z + Math.sin(a) * d,
+        hy = 6 + R_() * 4,
+        cc = k ? FC[(k + ((R_() * 2) | 0)) % FC.length] : col,
+        dl = 0.35 + k * 0.16;
+      fxp(x, 0.8, z, (hx2 - x) / dl, (hy - 0.8) / dl, (hz - z) / dl, dl, 0.7, 0.5, 0xffffff, cc, 0, 0);
+      for (let i = 1; i <= 8; i++) {
+        const f = i / 9;
+        fxp(x + (hx2 - x) * f, 0.8 + (hy - 0.8) * f, z + (hz - z) * f, 0, -0.5, 0, 0.1 + f * dl, 0.35, 0.1, 0xfff2c4, cc, 0, 0);
+      }
+      setTimeout(() => {
+        for (let i = 0; i < 46; i++) {
+          const u = R_() * 2 - 1,
+            th = R_() * 6.283,
+            s2 = Math.sqrt(1 - u * u),
+            sp = 7 + R_() * 3;
+          fxp(
+            hx2,
+            hy,
+            hz,
+            Math.cos(th) * s2 * sp,
+            u * sp,
+            Math.sin(th) * s2 * sp,
+            1.1 + R_() * 0.5,
+            0.8,
+            0.2,
+            i % 6 ? cc : 0xffffff,
+            cc,
+            7,
+            1.2
+          );
+        }
+      }, dl * 1000);
+    }
+    shock(p, col, 18);
+  } else if (st === 11) {
+    /* Upload (2.54): the rider rises into the sky as a column of pixels, inside a beam of light */
+    const sn = v => Math.round(v / 0.35) * 0.35;
+    for (let i = 0; i < 140; i++) {
+      const cc = R_() < 0.3 ? 0xffffff : col;
+      fxp(
+        sn(x + (R_() - 0.5) * 0.9),
+        sn(0.3 + R_() * 1.2),
+        sn(z + (R_() - 0.5) * 3),
+        0,
+        6 + R_() * 16,
+        0,
+        1.2 + R_() * 0.9,
+        0.55,
+        0.35,
+        cc,
+        cc,
+        -6,
+        0.4
+      );
+    }
+    if (!BEAMG) BEAMG = new T.CylinderGeometry(0.7, 1, 40, 16, 1, true);
+    const b = new T.Mesh(
+      BEAMG,
+      new T.MeshBasicMaterial({
+        color: col,
+        transparent: true,
+        opacity: 0.45,
+        blending: T.AdditiveBlending,
+        depthWrite: false,
+        side: T.DoubleSide
+      })
+    );
+    b.position.set(x, 20, z);
+    b.userData = { v: new T.Vector3(), l: 1.3, sh: 0.25, o: 0.45 };
+    S.add(b);
+    PR.push(b);
+    shock(p, col, 16);
+  } else if (st === 12) {
+    /* Warp (2.54): streaks of light shoot out flat in every direction, then a flash and rings of light */
+    const at = { x, z };
+    for (let r = 0; r < 44; r++) {
+      const a = R_() * 6.283,
+        sp = 70 + R_() * 80,
+        y = 0.4 + R_() * 2.2,
+        cc = R_() < 0.5 ? 0xffffff : col;
+      for (let i = 0; i < 4; i++)
+        fxp(
+          x,
+          y,
+          z,
+          Math.cos(a) * sp * (0.6 + i * 0.13),
+          0,
+          Math.sin(a) * sp * (0.6 + i * 0.13),
+          0.4 + R_() * 0.2,
+          0.55,
+          0.05,
+          cc,
+          col,
+          0,
+          0
+        );
+    }
+    setTimeout(() => {
+      shock(at, 0xffffff, 50);
+      shock(at, col, 30);
+      const f = new T.Mesh(
+        SPG,
+        new T.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.5, blending: T.AdditiveBlending, depthWrite: false })
+      );
+      f.position.set(x, 1, z);
+      f.userData = { v: new T.Vector3(), l: 0.6, sh: 7, o: 0.5 };
+      S.add(f);
+      PR.push(f);
+      for (let i = 0; i < 70; i++) {
+        const a = R_() * 6.283,
+          sp = 18 + R_() * 14;
+        fxp(x, 0.9, z, Math.cos(a) * sp, 2 + R_() * 4, Math.sin(a) * sp, 0.8 + R_() * 0.4, 1.2, 0.2, 0xffffff, col, 6, 1.4);
+      }
+    }, 260);
   } else if (st === 9) {
     for (let i = 0; i < 120; i++) {
       const a = R_() * 6.283,
@@ -15385,19 +15732,13 @@ function zoneSync(c, t) {
   }
 }
 /* Decoy: a copy of the owner's bike that rides straight off at the owner's speed and pops after a few seconds. Every screen works out its place from the start, and it is harmless. */
-function decoyMk(col, wi) {
+function decoyMk(col, wi, bi) {
   const g = new T.Group(),
     inner = new T.Group();
   g.add(inner);
-  const m = new T.MeshBasicMaterial({ color: 0x050b12 }),
-    l = new T.MeshBasicMaterial({ color: col });
-  const body = new T.Mesh(new T.BoxGeometry(0.5, 0.45, 2.4), m);
-  body.position.y = 0.8;
-  inner.add(body);
-  const e = new T.LineSegments(new T.EdgesGeometry(body.geometry), new T.LineBasicMaterial({ color: col }));
-  e.position.copy(body.position);
-  inner.add(e);
-  whPut(inner, wi | 0, l); /* the owner's wheels (2.53), so the copy still fools */
+  const l = new T.MeshBasicMaterial({ color: col });
+  bdPut(inner, bi | 0, col); /* the owner's body (2.54) and wheels (2.53), so the copy still fools */
+  whPut(inner, wi | 0, l);
   return g;
 }
 function decoyDrop(key, pop) {
@@ -15414,7 +15755,8 @@ function decoyDrop(key, pop) {
 }
 function decoyStart(key, col, x, z, a, v) {
   decoyDrop(key);
-  const g = decoyMk(col, key === 'me' ? whNet() : (C.find(c => c.peer === key) || {}).whi),
+  const o = key === 'me' ? { whi: whNet(), bdi: bdNet() } : C.find(c => c.peer === key) || {},
+    g = decoyMk(col, o.whi, o.bdi),
     tr = new T.Mesh(
       LZG,
       new T.MeshBasicMaterial({
@@ -15756,10 +16098,11 @@ function fxTick(ts) {
   if (upd) fxLast = t;
   for (const c of C) {
     if (c.aura && c.g.visible) auraTick(c, t);
-    if (upd && c.sty >= 2 && c.pts.length > 1) trailFill(c);
+    if (upd && c.sty >= 2 && c.sty !== 9 && c.pts.length > 1) trailFill(c); /* 9, Duotone, does not move */
     arcTick(c, t);
     glowTick(c, t, dt);
     whTick(c, t, dt);
+    paintTick(c, t);
     phTick(c, t);
     mineSync(c, t);
     zoneSync(c, t);
@@ -19442,6 +19785,17 @@ function verText() {
   return 'v' + VER + (b ? ' · ' + b : LIVE ? '' : ' · Claude');
 }
 const CHANGES = [
+  [
+    '2.54.0',
+    'The Garage shop: bodies, paint, trails, glows and bursts',
+    [
+      'New Body tab in the Garage: six bike bodies, from the Wedge and Arrow to the Phantom and Crystal (5,000 to 50,000 casino coins)',
+      'Nine new paints (1,000 to 5,000 coins); six of them change color as you ride: Pearl, Ember, Deep Sea, Prism, Glitch and Storm',
+      'Also for coins: the Duotone, Magma and Nebula trails, the Sonar, Prism Wake and Galaxy glows, and the Fireworks, Upload and Warp derez bursts (2,500 to 20,000)',
+      'What you buy stays with your linked Discord, and other riders see it all',
+      'Fixed: exclusive trails, glows and bursts (like Holo) no longer switch off when you reload the page'
+    ]
+  ],
   [
     '2.53.0',
     'Wheels for your bike, bought with casino coins',
@@ -25439,10 +25793,10 @@ function evAuto() {
 }
 setInterval(evAuto, 3000);
 /* ===== the Garage (2.50): one place to customize your bike. Your bike is parked in the middle of the arena with a stretch of light wall
-   behind it, and the camera circles it (garCam, from the main loop) while a panel shows the tabs: Paint, Wheels (2.53, bought with casino
-   coins: 35-wheels.js), Trail, Glow and Derez. Tapping
-   an item shows it on the bike right away, even a locked one; Equip keeps it. Nothing new goes over the network: the color, trail style,
-   glow and derez burst already reach other riders when you ride. GAR.pv is what the bike shows while the Garage is open. ===== */
+   behind it, and the camera circles it (garCam, from the main loop) while a panel shows the tabs: Paint, Body (2.54), Wheels (2.53), Trail,
+   Glow and Derez. Tapping an item shows it on the bike right away, even a locked one; Equip keeps it. Some items in every tab are bought
+   with casino coins instead of unlocked (the shop: 37-shop.js, prices in SHOPP). The color, trail style, glow, derez burst, wheels and body
+   all reach other riders through presence. GAR.pv is what the bike shows while the Garage is open. ===== */
 var GAR = { on: false, tab: 'paint', pv: null, a: 0, bt: 0, seen: false, pt: 0.26, zm: 1, av: 0, drag: 0, spin: 1, z: 1, dn: 0, aim: null };
 /* 2.52 camera: a close-up lens (vertical field of view in degrees) and the bike's size, so the camera can stand at the distance where the
    bike fills the open part of the screen (GAR_FILL of its smaller side) on any screen. a = turn, pt = height (radians above level),
@@ -25456,6 +25810,7 @@ const GX = 0,
   GZ = 0; /* the middle of the arena never has a tower */
 const GTABS = [
   ['paint', 'Paint'],
+  ['body', 'Body'],
   ['wheels', 'Wheels'],
   ['trail', 'Trail'],
   ['glow', 'Glow'],
@@ -25463,57 +25818,78 @@ const GTABS = [
 ];
 const exHow = k =>
   EX_RETIRED.has(k) ? 'Exclusive: no longer available' : 'Exclusive: ' + ((EXR.find(e => e[0] === k) || [])[2] || 'a special reward');
-/* every item of a tab: n = name, ok = unlocked, lk = how to unlock it, d = description, nw = marked NEW */
+/* for sale in the shop (2.53): the shop id, the price, and the price as lk. Free items (Light Rings, Classic body) have price 0. */
+const garSale = sid =>
+  SHOPP[sid] ? { sid, price: SHOPP[sid], lk: '🪙 ' + SHOPP[sid].toLocaleString() + ' casino coins' } : { sid: '', price: 0, lk: '' };
+/* a table entry's ex: '$' and a shop id for items from the shop (2.54), else an exclusive reward's key */
+const garEx = ex => (ex && ex[0] === '$' ? garSale(ex.slice(1)) : null);
+/* paint order: starter colors, then by level, then the shop's, then exclusives */
+const garOrd = x => (x[3] ? (x[3][0] === '$' ? 500 : 999) : x[0]);
+/* every item of a tab: n = name, ok = unlocked or owned, lk = how to get it, d = description, nw = marked NEW; shop items also have sid and
+   price, and paints that change color have g (a picture of their colors for the swatch) */
 function garItems(tab) {
   if (tab === 'paint')
     return BASEPAL.concat(
       XCOL.slice()
-        .sort((a, b) => a[0] - b[0])
+        .sort((a, b) => garOrd(a) - garOrd(b))
         .map(x => x[1])
     ).map(c => {
       const x = XCOL.find(y => y[1] === c),
-        n = x ? x[2] : BASEN[BASEPAL.indexOf(c)];
+        n = x ? x[2] : BASEN[BASEPAL.indexOf(c)],
+        sh = x && garEx(x[3]);
       return {
         v: c,
         n,
         ok: colOK(c),
-        lk: !x ? '' : x[3] ? exHow(x[3]) : 'Reach level ' + x[0],
-        d: x ? (x[3] ? 'An exclusive color.' : 'Unlocks at level ' + x[0] + '.') : 'A starter color.',
-        nw: !!x && nwHas(x[2] + ' color')
+        ...(sh || {}),
+        g: sh ? SHOPG[sh.sid] : '',
+        lk: sh ? sh.lk : !x ? '' : x[3] ? exHow(x[3]) : 'Reach level ' + x[0],
+        d: sh ? SHOPD[sh.sid] : x ? (x[3] ? 'An exclusive color.' : 'Unlocks at level ' + x[0] + '.') : 'A starter color.',
+        nw: !!x && !sh && nwHas(x[2] + ' color')
       };
     });
-  if (tab === 'wheels')
-    return WHL.map(([v, n, price, d]) => ({
-      v,
-      n,
-      d,
-      price,
-      ok: whOwn(v),
-      lk: price ? '🪙 ' + price.toLocaleString() + ' casino coins' : '',
-      nw: false
-    }));
+  if (tab === 'wheels' || tab === 'body')
+    return (tab === 'body' ? BODY : WHL).map(([v, n, d]) => ({ v, n, d, ...garSale(v), ok: shOwn(v), nw: false }));
   if (tab === 'trail')
-    return STY.map(([n, l, ex], k) => ({
+    return STY.map(([n, l, ex], k) => {
+      const sh = garEx(ex);
+      return {
+        v: k,
+        n,
+        ok: okL(l, ex),
+        ...(sh || {}),
+        lk: sh ? sh.lk : ex ? exHow(ex) : 'Reach level ' + l,
+        d: sh ? SHOPD[sh.sid] : k ? 'Watch it run along the light wall behind your bike.' : 'One clean line of your color.',
+        nw: !sh && nwHas(n + ' trail')
+      };
+    });
+  const T = tab === 'glow' ? GLOW : DBR;
+  return T.map(([n, l, d, ex], k) => {
+    const sh = garEx(ex);
+    return {
       v: k,
       n,
       ok: okL(l, ex),
-      lk: ex ? exHow(ex) : 'Reach level ' + l,
-      d: k ? 'Watch it run along the light wall behind your bike.' : 'One clean line of your color.',
-      nw: nwHas(n + ' trail')
-    }));
-  const T = tab === 'glow' ? GLOW : DBR;
-  return T.map(([n, l, d, ex], k) => ({
-    v: k,
-    n,
-    ok: okL(l, ex),
-    lk: ex ? exHow(ex) : 'Reach level ' + l,
-    d,
-    nw: nwHas(n + (tab === 'glow' ? ' glow' : ' derez burst'))
-  }));
+      ...(sh || {}),
+      lk: sh ? sh.lk : ex ? exHow(ex) : 'Reach level ' + l,
+      d,
+      nw: !sh && nwHas(n + (tab === 'glow' ? ' glow' : ' derez burst'))
+    };
+  });
 }
-const garKey = { paint: 'col', wheels: 'wh', trail: 'sty', glow: 'gfx', derez: 'bfx' };
+const garKey = { paint: 'col', body: 'bd', wheels: 'wh', trail: 'sty', glow: 'gfx', derez: 'bfx' };
 const garEq = tab =>
-  tab === 'paint' ? myCol : tab === 'wheels' ? whEq() : tab === 'trail' ? PROG.sty : tab === 'glow' ? PROG.gfx : PROG.bfx;
+  tab === 'paint'
+    ? myCol
+    : tab === 'body'
+      ? bdEq()
+      : tab === 'wheels'
+        ? whEq()
+        : tab === 'trail'
+          ? PROG.sty
+          : tab === 'glow'
+            ? PROG.gfx
+            : PROG.bfx;
 function garShow(on) {
   if (on === GAR.on) return;
   if (on && (run || !document.body.classList.contains('inmenu'))) return;
@@ -25521,9 +25897,9 @@ function garShow(on) {
     ['prg', 'glb', 'frd', 'stg', 'pfd', 'evp'].forEach(id => $(id) && $(id).style.display === 'block' && (PNL[id] || (() => {}))());
     if ($('evp')) $('evp').style.display = 'none';
     GAR.on = true;
-    GAR.pv = { col: myCol, sty: PROG.sty, gfx: PROG.gfx, bfx: PROG.bfx, wh: whEq() };
-    WH.msg = WH.ask = '';
-    whWallet();
+    GAR.pv = { col: myCol, sty: PROG.sty, gfx: PROG.gfx, bfx: PROG.bfx, wh: whEq(), bd: bdEq() };
+    SH.msg = SH.ask = '';
+    shWallet();
     Object.assign(GAR, { a: 0.6, pt: 0.26, zm: 1, av: 0, drag: 0, spin: 1, z: 1, dn: 0, aim: null });
     garBuild();
     garMin(false);
@@ -25557,7 +25933,7 @@ function garStage(on) {
     /* a ride started while the Garage was open: the ride has already placed the bike, so only put the real look back */
     recolor(P, myCol);
     setSty(P, PROG.sty);
-    whSet(P, whIdx(whEq()));
+    shLook();
     return;
   }
   clearTrail(P);
@@ -25577,11 +25953,12 @@ function garStage(on) {
     P.v = 52;
     recolor(P, myCol);
     setSty(P, PROG.sty);
-    whSet(P, whIdx(whEq()));
+    shLook();
   }
 }
 function garApply() {
   whSet(P, whIdx(GAR.pv.wh));
+  bdSet(P, bdIdx(GAR.pv.bd));
   recolor(P, GAR.pv.col);
   setSty(P, GAR.pv.sty);
   trailFill(P);
@@ -25762,17 +26139,15 @@ function garBuild() {
   g.append(stage, top, pan);
   document.body.append(g);
 }
-/* turn the camera to whichever side of the bike is nearer, where the wheels show best */
+/* turn the camera to whichever side of the bike is nearer, where the wheels and the body's shape show best */
 function garSide() {
   GAR.aim = Math.PI / 2 + Math.PI * Math.round((GAR.a - Math.PI / 2) / Math.PI);
 }
 function garTab(k) {
   GAR.tab = k;
-  WH.ask = WH.msg = '';
-  if (k === 'wheels') {
-    whWallet();
-    garSide();
-  }
+  SH.ask = SH.msg = '';
+  shWallet();
+  if (k === 'wheels' || k === 'body') garSide();
   garRender();
   const it = $('gar').querySelector('.gitems');
   if (it) it.scrollTop = 0;
@@ -25780,9 +26155,9 @@ function garTab(k) {
 /* tapping an item: show it on the bike */
 function garPick(tab, v) {
   GAR.pv[garKey[tab]] = v;
-  WH.ask = WH.msg = '';
-  if (tab === 'paint' || tab === 'trail' || tab === 'wheels') garApply();
-  if (tab === 'wheels') garSide();
+  SH.ask = SH.msg = '';
+  if (tab === 'paint' || tab === 'trail' || tab === 'wheels' || tab === 'body') garApply();
+  if (tab === 'wheels' || tab === 'body') garSide();
   if (tab === 'derez') garBoom();
   garRender();
 }
@@ -25804,9 +26179,9 @@ function garBoom() {
 }
 function garEquip(tab, v) {
   if (tab === 'paint') setCol(v);
-  else if (tab === 'wheels') {
-    whCur().e = v;
-    whSave();
+  else if (tab === 'wheels' || tab === 'body') {
+    shCur()[tab === 'body' ? 'b' : 'e'] = v;
+    shSave();
   } else if (tab === 'trail') PROG.sty = v;
   else if (tab === 'glow') PROG.gfx = v;
   else PROG.bfx = v;
@@ -25852,7 +26227,8 @@ function garRender() {
     b.title = x.n + (x.ok ? '' : ' (' + x.lk + ')');
     if (tab === 'paint') {
       b.style.setProperty('--c', hx(x.v));
-      if (!x.ok) b.append(mkEl('span', 'glk', '\u{1F512}'));
+      if (x.g) b.style.backgroundImage = x.g;
+      if (!x.ok) b.append(mkEl('span', 'glk', x.price ? '🪙' : '\u{1F512}'));
     } else {
       b.append(
         mkEl('b', '', x.n),
@@ -25885,30 +26261,37 @@ function garRender() {
   if (tab === 'paint') {
     const sw = mkEl('span', 'gfc');
     sw.style.background = hx(s.v);
+    if (s.g) sw.style.backgroundImage = s.g;
     nm.append(sw);
   }
-  nm.append(mkEl('b', '', s.n + (tab === 'trail' ? ' trail' : tab === 'glow' ? ' glow' : tab === 'derez' ? ' derez burst' : '')));
+  nm.append(
+    mkEl(
+      'b',
+      '',
+      s.n + (tab === 'body' ? ' body' : tab === 'trail' ? ' trail' : tab === 'glow' ? ' glow' : tab === 'derez' ? ' derez burst' : '')
+    )
+  );
   f.append(nm, mkEl('p', 'gfd', s.d));
   const row = mkEl('div', 'lrow gfb');
   if (s.v === eq) row.append(mkEl('span', 'geq', '✓ Equipped'));
   else if (s.ok) row.append(btn('Equip', () => garEquip(tab, s.v), 'lbtn go'));
-  else if (tab === 'wheels') garShop(f, row, s);
+  else if (s.price) garShop(tab, row, s);
   else row.append(mkEl('span', 'glkt', '\u{1F512} ' + s.lk + (GAR.pv[garKey[tab]] !== eq ? '. Preview only.' : '')));
   if (tab === 'derez') row.append(btn('Play again', garBoom, 'lbtn'));
-  if (tab === 'wheels' && WH.srv && WH.srv.linked && WH.srv.cash !== null)
-    f.append(mkEl('p', 'gfd gwal', 'Your casino coins: ' + Math.max(0, WH.srv.cash + WH.srv.bank).toLocaleString()));
-  if (tab === 'wheels' && WH.msg) f.append(mkEl('p', 'gfd gerr', WH.msg));
+  if ((s.sid || tab === 'wheels' || tab === 'body') && SH.srv && SH.srv.linked && SH.srv.cash !== null)
+    f.append(mkEl('p', 'gfd gwal', 'Your casino coins: ' + Math.max(0, SH.srv.cash + SH.srv.bank).toLocaleString()));
+  if (SH.msg) f.append(mkEl('p', 'gfd gerr', SH.msg));
   if (tab === 'glow' && !SET.fx) f.append(mkEl('p', 'gfd', 'Rider effects are off in Settings, so glows are hidden.'));
   f.append(row);
 }
-/* the Wheels tab's footer for wheels this rider does not own yet: the price, then Buy (two taps, so coins are never spent by accident), or
-   what stands in the way (not linked to Discord, not enough coins, the shop closed) */
-function garShop(f, row, s) {
-  const w = WH.srv,
+/* the footer for an item from the shop this rider does not own yet: the price, then Buy (two taps, so coins are never spent by accident),
+   or what stands in the way (not linked to Discord, not enough coins, the shop closed) */
+function garShop(tab, row, s) {
+  const w = SH.srv,
     have = w && w.linked && w.cash !== null ? Math.max(0, w.cash + w.bank) : -1;
   row.append(mkEl('span', 'glkt gprice', s.lk));
   if (!LIVE) row.append(mkEl('span', 'glkt', 'Buying needs the online game.'));
-  else if (WH.buy === s.v) {
+  else if (SH.buy === s.sid) {
     const b = btn('Buying...', () => {}, 'lbtn');
     b.disabled = true;
     row.append(b);
@@ -25926,13 +26309,13 @@ function garShop(f, row, s) {
       )
     );
   else if (have >= 0 && have < s.price) row.append(mkEl('span', 'glkt', 'You have ' + have.toLocaleString() + '.'));
-  else if (WH.ask === s.v)
+  else if (SH.ask === s.sid)
     row.append(
-      btn('Yes, buy for ' + s.price.toLocaleString(), () => whBuy(s.v), 'lbtn go gbuy'),
+      btn('Yes, buy for ' + s.price.toLocaleString(), () => shBuy(tab, s), 'lbtn go gbuy'),
       btn(
         'Cancel',
         () => {
-          WH.ask = '';
+          SH.ask = '';
           garRender();
         },
         'lbtn'
@@ -25943,8 +26326,8 @@ function garShop(f, row, s) {
       btn(
         'Buy',
         () => {
-          WH.ask = s.v;
-          WH.msg = '';
+          SH.ask = s.sid;
+          SH.msg = '';
           garRender();
           const y = $('gar').querySelector('.gbuy');
           if (y) y.focus({ preventScroll: true });
@@ -26144,12 +26527,9 @@ function fdTip() {
   }
 }
 /* ===== Wheels (2.53): the first bike parts, in the Garage's Wheels tab. The Light Rings are free; the others are bought with casino coins
-   in the Discord server (src/shop.js takes the coins, cash first and then bank, and remembers what each Discord member owns, so a rider
-   has to be linked). WHL: id, name, price in casino coins, a line about it, and how to build one wheel. The ids and prices must match
-   WHEELS in src/shop.js (test/shop.mjs checks).
+   (37-shop.js; prices in SHOPP). WHL: id, name, a line about it, and how to build one wheel.
    A wheel is built flat around its middle, facing along its axle (z); whSet puts two on a bike in place of the old ones, and whTick turns
-   them as the bike moves. Other riders see your wheels through presence (wh = the index in WHL). WH.m is what this rider uses and owns,
-   kept on this device per rider (gr-whl) and refreshed from the server whenever the Garage asks for the wallet. ===== */
+   them as the bike moves. Other riders see your wheels through presence (wh = the index in WHL). ===== */
 const whTor = (r, t, a, b) => new T.TorusGeometry(r, t, a, b);
 const whAt = (m, z) => {
   m.position.z = z;
@@ -26163,18 +26543,11 @@ const whHub = (M, r, seg) => {
   return h;
 };
 const WHL = [
-  ['ring', 'Light Rings', 0, 'The classic: a ring of light on each side.', (g, M) => g.add(new T.Mesh(whTor(0.6, 0.1, 8, 24), M.l))],
-  [
-    'hex',
-    'Hex Rims',
-    2500,
-    'Six-sided rims with sharp edges.',
-    (g, M) => g.add(new T.Mesh(whTor(0.62, 0.1, 4, 6), M.l), whHub(M, 0.15, 6))
-  ],
+  ['ring', 'Light Rings', 'The classic: a ring of light on each side.', (g, M) => g.add(new T.Mesh(whTor(0.6, 0.1, 8, 24), M.l))],
+  ['hex', 'Hex Rims', 'Six-sided rims with sharp edges.', (g, M) => g.add(new T.Mesh(whTor(0.62, 0.1, 4, 6), M.l), whHub(M, 0.15, 6))],
   [
     'spoke',
     'Spokes',
-    2500,
     'Rims with six spokes that spin as you ride.',
     (g, M) => {
       g.add(new T.Mesh(whTor(0.6, 0.08, 8, 24), M.l), whHub(M, 0.12));
@@ -26188,7 +26561,6 @@ const WHL = [
   [
     'disc',
     'Solid Discs',
-    2500,
     'Solid wheels with a glowing edge and hub.',
     (g, M) => {
       const f = new T.Mesh(new T.CylinderGeometry(0.57, 0.57, WH_FACE * 2, 28), M.d());
@@ -26205,7 +26577,6 @@ const WHL = [
   [
     'twin',
     'Twin Rings',
-    7500,
     'Two thin rings side by side on each wheel.',
     (g, M) => {
       for (const z of [-0.2, 0.2]) g.add(whAt(new T.Mesh(whTor(0.6, 0.05, 6, 28), M.l), z));
@@ -26215,7 +26586,6 @@ const WHL = [
   [
     'blade',
     'Turbines',
-    7500,
     'Curved blades that whirl like a jet engine.',
     (g, M) => {
       g.add(new T.Mesh(whTor(0.6, 0.06, 6, 28), M.l), whHub(M, 0.13, 16));
@@ -26233,7 +26603,6 @@ const WHL = [
   [
     'gyro',
     'Gyro',
-    7500,
     'A second ring turns across the first, like a gyroscope.',
     (g, M) => {
       const x = new T.Group(),
@@ -26247,7 +26616,6 @@ const WHL = [
   [
     'atom',
     'Atom',
-    20000,
     'Three orbits whirl around a glowing core.',
     (g, M) => {
       const x = new T.Group(),
@@ -26268,7 +26636,6 @@ const WHL = [
   [
     'star',
     'Star Rims',
-    20000,
     'Five-point stars spinning inside the rims.',
     (g, M) => {
       const star = (R, r) => {
@@ -26294,7 +26661,6 @@ const WHL = [
   [
     'plasma',
     'Plasma',
-    20000,
     'Wheels filled with pulsing light.',
     (g, M) => {
       const m = M.a(0.35);
@@ -26329,7 +26695,7 @@ function whMake(i, l) {
   w.rotation.y = Math.PI / 2;
   w.add(sp);
   w.userData.sp = sp;
-  (WHL[i] || WHL[0])[4](sp, M);
+  (WHL[i] || WHL[0])[3](sp, M);
   return w;
 }
 /* put wheel style i on a bike (or a Decoy copy: put them on inner, in its colored material l) */
@@ -26367,38 +26733,257 @@ function whTick(c, t, dt) {
     if (u.pl) u.pl.opacity = 0.28 + 0.18 * Math.sin(t * 5 + c.k);
   }
 }
-/* what this rider uses (e) and owns (o), per rider on this device */
-var WH = { k: null, m: { e: 'ring', o: [] }, srv: null, busy: false, at: 0, msg: '', buy: '', ask: '' };
-function whCur() {
-  const k = exKey();
-  if (WH.k !== k) {
-    WH.k = k;
-    let q = {};
-    try {
-      q = (JSON.parse(ld('gr-whl') || '{}') || {})[k] || {};
-    } catch (e) {}
-    WH.m = {
-      e: typeof q.e === 'string' && WHL.some(w => w[0] === q.e) ? q.e : 'ring',
-      o: Array.isArray(q.o) ? q.o.filter(x => typeof x === 'string' && WHL.some(w => w[0] === x)) : []
-    };
-    WH.srv = null;
-    whSet(P, GAR.on && GAR.pv ? whIdx(GAR.pv.wh) : whIdx(whEq()));
-  }
-  return WH.m;
-}
-function whSave() {
-  let o = {};
-  try {
-    o = JSON.parse(ld('gr-whl') || '{}') || {};
-  } catch (e) {}
-  o[WH.k] = WH.m;
-  sv('gr-whl', JSON.stringify(o));
-}
-const whOwn = id => id === 'ring' || whCur().o.includes(id);
-const whEq = () => (whOwn(whCur().e) ? WH.m.e : 'ring');
-/* for presence: the index of the wheels this rider rides on */
+/* the wheels this rider has on (free Light Rings if the ones saved are not owned), and the index sent to other riders */
+const whEq = () => (shOwn(shCur().e) ? SH.m.e : 'ring');
 const whNet = () => (GAR.on && GAR.pv ? whIdx(GAR.pv.wh) : whIdx(whEq()));
-async function whCall(o) {
+/* ===== Bike bodies (2.54): bought with casino coins in the Garage's Body tab, like wheels (prices in SHOPP, buying in 37-shop.js).
+   BODY: id, name, a line about it, and how to build it with add(geometry, kind, x, y, z, tilt): kind d = a dark panel with glowing edges,
+   g = a see-through dark panel with glowing edges, c = a faint see-through panel in the rider's color with glowing edges, l = a solid
+   part in the rider's color, a = a glowing part. Dark panels use the color
+   recolor leaves alone (0x050b12), so the rest takes the rider's paint. Bodies are looks only: hits come from the light wall and the
+   bike's position, never its shape. Bodies stay between the wheels' hub faces (WH_FACE), so hubs and spokes still show.
+   bdSet swaps the body on a bike; other riders see it through presence (bd = the index in BODY). ===== */
+const BD_DARK = 0x050b12;
+function bdShape(f) {
+  const s = new T.Shape();
+  f(s);
+  return s;
+}
+const bdPoly = pts => bdShape(s => pts.forEach(([a, b], i) => (i ? s.lineTo(a, b) : s.moveTo(a, b))));
+/* a side outline (shape x = forward, shape y = height) made into a slab w wide, centered on the bike */
+function bdSide(shape, w) {
+  const g = new T.ExtrudeGeometry(shape, { depth: w, bevelEnabled: false, curveSegments: 10 });
+  g.translate(0, 0, -w / 2);
+  g.rotateY(-Math.PI / 2);
+  return g;
+}
+/* an outline seen from above (shape x = sideways, shape y = forward) made into a slab h tall, standing on height y0 */
+function bdTop(shape, h, y0) {
+  const g = new T.ExtrudeGeometry(shape, { depth: h, bevelEnabled: false, curveSegments: 8 });
+  g.rotateX(-Math.PI / 2);
+  g.rotateY(Math.PI);
+  g.translate(0, y0, 0);
+  return g;
+}
+const BODY = [
+  ['classic', 'Classic', 'The standard light cycle.', add => add(new T.BoxGeometry(0.5, 0.45, 2.4), 'd', 0, 0.8, 0)],
+  [
+    'b_wedge',
+    'Wedge',
+    'A low, sharp wedge with a tall tail.',
+    add => {
+      add(
+        bdSide(
+          bdPoly([
+            [-1.3, 0.56],
+            [1.42, 0.6],
+            [1.42, 0.7],
+            [0.2, 0.96],
+            [-0.9, 1.2],
+            [-1.3, 1.2]
+          ]),
+          0.46
+        ),
+        'd'
+      );
+      add(new T.BoxGeometry(0.5, 0.03, 0.03), 'l', 0, 1.2, -1.28);
+    }
+  ],
+  [
+    'b_arrow',
+    'Arrow',
+    'A pointed arrow with fins at the back.',
+    add => {
+      add(
+        bdTop(
+          bdPoly([
+            [0, 1.6],
+            [0.24, 0.95],
+            [0.24, -1.05],
+            [0.38, -1.72],
+            [0.12, -1.42],
+            [-0.12, -1.42],
+            [-0.38, -1.72],
+            [-0.24, -1.05],
+            [-0.24, 0.95]
+          ]),
+          0.34,
+          0.62
+        ),
+        'd'
+      );
+      add(
+        bdSide(
+          bdPoly([
+            [-0.5, 0.96],
+            [0.55, 0.96],
+            [0.2, 1.2],
+            [-0.3, 1.2]
+          ]),
+          0.3
+        ),
+        'd'
+      );
+    }
+  ],
+  [
+    'b_chopper',
+    'Chopper',
+    'Long and low, with a raised back and tall forks.',
+    add => {
+      add(
+        bdSide(
+          bdPoly([
+            [-1.4, 0.55],
+            [0.85, 0.55],
+            [1.1, 0.7],
+            [0.85, 0.84],
+            [-0.55, 0.84],
+            [-0.95, 1.3],
+            [-1.4, 1.3]
+          ]),
+          0.4
+        ),
+        'd'
+      );
+      for (const x of [-0.17, 0.17]) add(new T.BoxGeometry(0.05, 0.85, 0.05), 'l', x, 1.08, 0.74, -0.45);
+      add(new T.BoxGeometry(0.72, 0.05, 0.05), 'l', 0, 1.46, 0.56);
+      add(new T.SphereGeometry(0.1, 10, 8), 'a', 0, 1.0, 1.05);
+    }
+  ],
+  [
+    'b_tank',
+    'Tank',
+    'Wide and armored, with plates along the sides.',
+    add => {
+      add(
+        bdSide(
+          bdPoly([
+            [-1.32, 0.56],
+            [1.12, 0.56],
+            [1.38, 0.76],
+            [1.12, 1.1],
+            [-1.15, 1.1],
+            [-1.32, 0.96]
+          ]),
+          0.5
+        ),
+        'd'
+      );
+      for (const x of [-0.29, 0.29]) add(new T.BoxGeometry(0.06, 0.36, 1.1), 'd', x, 0.83, 0);
+      add(new T.BoxGeometry(0.3, 0.14, 0.7), 'd', 0, 1.17, -0.25);
+      add(new T.BoxGeometry(0.34, 0.03, 0.03), 'l', 0, 1.0, 1.25);
+    }
+  ],
+  [
+    'b_phantom',
+    'Phantom',
+    'A light-cycle shell that sweeps over both wheels.',
+    add => {
+      add(
+        bdSide(
+          bdShape(s => {
+            s.moveTo(-1.62, 0.64);
+            s.quadraticCurveTo(-1.6, 1.42, -0.92, 1.44);
+            s.lineTo(-0.45, 1.24);
+            s.quadraticCurveTo(0.05, 1.56, 0.55, 1.36);
+            s.quadraticCurveTo(1.55, 1.48, 1.68, 0.66);
+            s.lineTo(1.25, 0.55);
+            s.lineTo(-1.25, 0.55);
+            s.lineTo(-1.62, 0.64);
+          }),
+          0.42
+        ),
+        'd'
+      );
+      for (const x of [-0.215, 0.215]) add(new T.BoxGeometry(0.02, 0.03, 2.7), 'l', x, 0.98, 0.02);
+    }
+  ],
+  [
+    'b_crystal',
+    'Crystal',
+    'A cut crystal with a glowing core, and a shard riding on top.',
+    add => {
+      const sh = new T.IcosahedronGeometry(1, 0),
+        fin = new T.OctahedronGeometry(1, 0),
+        core = new T.OctahedronGeometry(1, 0);
+      sh.scale(0.32, 0.52, 1.72);
+      fin.scale(0.08, 0.34, 0.7);
+      core.scale(0.12, 0.2, 1);
+      add(sh, 'c', 0, 0.9, 0);
+      add(fin, 'c', 0, 1.42, -0.4, -0.12);
+      add(core, 'a', 0, 0.9, 0);
+    }
+  ]
+];
+const bdIdx = id =>
+  Math.max(
+    0,
+    BODY.findIndex(b => b[0] === id)
+  );
+/* the parts of body i in color col: meshes, and glowing edges around the dark panels */
+function bodyMake(i, col) {
+  const out = [],
+    add = (geo, k, x, y, z, rx) => {
+      const glow = o =>
+          new T.MeshBasicMaterial({
+            color: col,
+            transparent: true,
+            opacity: o,
+            blending: T.AdditiveBlending,
+            depthWrite: false,
+            side: T.DoubleSide
+          }),
+        mat =
+          k === 'l'
+            ? new T.MeshBasicMaterial({ color: col })
+            : k === 'a'
+              ? glow(0.85)
+              : k === 'c'
+                ? glow(0.16)
+                : new T.MeshBasicMaterial(
+                    k === 'g' ? { color: BD_DARK, transparent: true, opacity: 0.6, depthWrite: false } : { color: BD_DARK }
+                  );
+      const m = new T.Mesh(geo, mat);
+      m.position.set(x || 0, y || 0, z || 0);
+      if (rx) m.rotation.x = rx;
+      out.push(m);
+      if (k !== 'l' && k !== 'a') {
+        const e = new T.LineSegments(new T.EdgesGeometry(geo, 25), new T.LineBasicMaterial({ color: col }));
+        e.position.copy(m.position);
+        e.rotation.copy(m.rotation);
+        out.push(e);
+      }
+      return m;
+    };
+  (BODY[i] || BODY[0])[3](add);
+  return out;
+}
+/* put body i on inner (a bike, or a Decoy copy) in place of the old parts */
+function bdPut(inner, i, col, old) {
+  for (const o of old || []) {
+    inner.remove(o);
+    if (o.geometry) o.geometry.dispose();
+    if (o.material) o.material.dispose();
+  }
+  const L = bodyMake(i, col);
+  L.forEach(o => inner.add(o));
+  return L;
+}
+function bdSet(c, i) {
+  i = Math.max(0, Math.min(BODY.length - 1, i | 0));
+  if (c.bdi === i && c.bl) return;
+  c.bdi = i;
+  c.bl = bdPut(c.inner, i, c.col, c.bl);
+}
+/* the body this rider has on (the Classic if the one saved is not owned), and the index sent to other riders */
+const bdEq = () => (shOwn(shCur().b) ? SH.m.b : 'classic');
+const bdNet = () => (GAR.on && GAR.pv ? bdIdx(GAR.pv.bd) : bdIdx(bdEq()));
+/* ===== The Garage shop (2.53, 2.54): bodies, wheels, paint, trails, glows and derez bursts bought with casino coins in the Discord server.
+   src/shop.js takes the coins (cash first, then bank) and remembers what each Discord member owns, so a rider has to be linked. Prices are
+   in SHOPP (05-reward-tables.js); what this rider owns is SH (10-progress.js). The Garage (33-garage.js) shows prices and asks before
+   buying; a bought item is equipped right away. ===== */
+async function shCall(o) {
   const q = PRO.p[PRO.cur];
   if (!q || !q.key) return { e: 'nokey' };
   try {
@@ -26412,73 +26997,142 @@ async function whCall(o) {
     return { e: 'down' };
   }
 }
-/* the rider's casino coins and the wheels their Discord member owns (the server's list wins when linked) */
-async function whWallet(force) {
-  if (!LIVE || WH.busy || !PRO.p[PRO.cur]) return;
-  if (!force && WH.at && performance.now() - WH.at < 8000) return;
-  WH.busy = true;
-  WH.at = performance.now();
-  const j = await whCall({ a: 'wallet' });
-  WH.busy = false;
+/* the rider's casino coins and what their Discord member owns (the server's list wins when linked). At most every 8 seconds unless forced. */
+async function shWallet(force) {
+  if (!LIVE || SH.busy || !PRO.p[PRO.cur]) return;
+  if (!force && SH.at && performance.now() - SH.at < 8000) return;
+  SH.busy = true;
+  SH.at = performance.now();
+  const j = await shCall({ a: 'wallet' });
+  SH.busy = false;
   if (!j || j.e || typeof j.linked !== 'boolean') return;
-  WH.srv = j;
+  SH.srv = j;
   if (j.linked && Array.isArray(j.own)) {
-    whCur().o = j.own.filter(x => WHL.some(w => w[0] === x));
-    whSave();
+    shCur().o = j.own.filter(x => SHOPP[x]);
+    shSave();
   }
   if (GAR.on) garRender();
 }
-const WHERR = {
+const SHERR = {
   link: 'Link your Discord first: the coins come from your casino balance.',
-  poor: '',
-  done: 'You already own these.',
+  done: 'You already own this.',
   off: 'The shop is closed right now. Try again later.',
   pay: 'The casino bot did not answer. Try again in a moment.',
   slow: 'One moment, then try again.',
   down: 'Could not reach the server. Try again in a moment.',
   nokey: 'Buying needs a rider profile. Ride once, then try again.'
 };
-async function whBuy(id) {
-  const w = WHL[whIdx(id)];
-  if (!w || !w[2] || whOwn(id) || WH.buy) return;
-  WH.buy = id;
-  WH.msg = '';
+const SHWORD = { paint: 'paint', body: 'body', wheels: 'wheels', trail: 'trail', glow: 'glow', derez: 'derez burst' };
+/* buy item s (from garItems) of a Garage tab, then put it on */
+async function shBuy(tab, s) {
+  if (!s || !s.sid || shOwn(s.sid) || SH.buy) return;
+  SH.buy = s.sid;
+  SH.msg = '';
   garRender();
-  const j = await whCall({ a: 'buy', id });
-  WH.buy = '';
-  WH.ask = '';
+  const j = await shCall({ a: 'buy', id: s.sid });
+  SH.buy = '';
+  SH.ask = '';
   if (j && Array.isArray(j.own)) {
-    whCur().o = j.own.filter(x => WHL.some(v => v[0] === x));
-    whSave();
+    shCur().o = j.own.filter(x => SHOPP[x]);
+    shSave();
   }
-  if (j && WH.srv && j.cash !== undefined && j.cash !== null) Object.assign(WH.srv, { cash: j.cash, bank: j.bank, own: j.own });
+  if (j && SH.srv && j.cash !== undefined && j.cash !== null) Object.assign(SH.srv, { cash: j.cash, bank: j.bank, own: j.own });
   if (j && j.ok) {
-    WH.m.e = id;
-    whSave();
     if (GAR.on) {
-      GAR.pv.wh = id;
+      GAR.pv[garKey[tab]] = s.v;
       garApply();
     }
-    banner(w[1] + ' are yours: ' + w[2].toLocaleString() + ' casino coins spent. Equipped!', 4200);
+    garEquip(tab, s.v);
+    banner(
+      (tab === 'wheels' ? s.n + ' are yours: ' : 'The ' + s.n + ' ' + SHWORD[tab] + ' is yours: ') +
+        s.price.toLocaleString() +
+        ' casino coins spent. Equipped!',
+      4200
+    );
     try {
       SND.play('perk');
     } catch (e) {}
   } else {
     const e = (j && j.e) || 'down';
-    WH.msg =
+    SH.msg =
       e === 'poor'
         ? 'Not enough casino coins: you have ' +
           Math.max(0, (+j.cash || 0) + (+j.bank || 0)).toLocaleString() +
-          ', these cost ' +
-          w[2].toLocaleString() +
+          ', this costs ' +
+          s.price.toLocaleString() +
           '.'
-        : WHERR[e] || WHERR.down;
-    if (e === 'done') WH.msg = '';
+        : SHERR[e] || SHERR.down;
     try {
       SND.play('empty');
     } catch (x) {}
   }
   garRender();
 }
-whCur();
+/* animated paints (2.54): the bike's colored parts (not its glow, and not the dark panels) change color every frame. The rider's color stays
+   the paint's base color everywhere else (other riders' screens on older versions, name tags, the minimap, styled trails). */
+const _pa = new T.Color(),
+  _pb = new T.Color();
+const pfMix = (a, b, f) => _pa.setHex(a).lerp(_pb.setHex(b), f).getHex();
+const pfHash = n => (Math.imul(n | 0, 2654435761) >>> 0) % 1000;
+const PFX = new Map([
+  [0xf3e6ff, t => _pa.setHSL((0.62 + 0.12 * Math.sin(t * 0.8)) % 1, 0.9, 0.86).getHex()] /* Pearl: pastel pink, white and blue */,
+  [0xff5a2a, t => pfMix(0xff2200, 0xffb000, 0.5 + 0.5 * Math.sin(t * 2.4))] /* Ember: deep red to glowing orange */,
+  [0x1aa3c8, t => pfMix(0x0a5cff, 0x00e0c0, 0.5 + 0.5 * Math.sin(t * 1.2))] /* Deep Sea: ocean blue to teal */,
+  [0xff40a0, (t, k) => _pa.setHSL((t * 0.18 + k) % 1, 1, 0.56).getHex()] /* Prism: every color in turn */,
+  [
+    0x00ffe1,
+    (t, k) => {
+      const h = pfHash(Math.floor(t * 12) + k * 977);
+      return h < 140 ? 0xff2bd6 : h < 190 ? 0xffffff : 0x00ffe1;
+    }
+  ] /* Glitch: cyan that flickers to magenta and white */,
+  [
+    0x4d7cff,
+    (t, k) => {
+      const h = pfHash(Math.floor(t * 14) + k * 541);
+      return h < 45 ? 0xffffff : h < 90 ? 0xbfe0ff : pfMix(0x3a5cff, 0x6a9dff, 0.5 + 0.5 * Math.sin(t * 3));
+    }
+  ] /* Storm: electric blue with flashes of lightning */
+]);
+function paintTick(c, t) {
+  const f = PFX.get(c.col);
+  if (!f || !c.g.visible) return;
+  const h = f(t, c.k || 0);
+  c.inner.traverse(o => {
+    const m = o.material;
+    if (m && m.color && !o.isSprite && !o.userData.fx && m.color.getHex() !== BD_DARK) m.color.setHex(h);
+  });
+  if (!c.sty) c.tm.material.color.setHex(h);
+}
+/* the wheels and body this rider rides on, put on the bike (at start, and when the rider changes) */
+function shLook() {
+  whSet(P, GAR.on && GAR.pv ? whIdx(GAR.pv.wh) : whIdx(whEq()));
+  bdSet(P, GAR.on && GAR.pv ? bdIdx(GAR.pv.bd) : bdIdx(bdEq()));
+}
+/* what the shop's paints and trails are like (glows and bursts say it in their tables), and a picture of the colors for paints that change */
+const SHOPD = {
+  c_cobalt: 'A bright sky blue.',
+  c_lemon: 'A sunny lemon yellow.',
+  c_orchid: 'A rich orchid purple.',
+  c_pearl: 'Shimmers softly between pink, white and blue as you ride.',
+  c_ember: 'Glows from deep red to orange, like hot coals.',
+  c_deepsea: 'Drifts between ocean blue and teal.',
+  c_prism: 'Runs through every color of the rainbow.',
+  c_glitch: 'Cyan that flickers to magenta and white.',
+  c_storm: 'Electric blue with flashes of lightning.',
+  t_duotone: 'Your color along the bottom, the opposite color along the top.',
+  t_magma: 'Molten bands flow along the wall under a dark crust.',
+  t_nebula: 'Violet, pink and blue clouds drift along the wall, with stars that twinkle.'
+};
+const SHOPG = {
+  c_pearl: 'linear-gradient(135deg, #ffd6f0, #ffffff 50%, #cfe3ff)',
+  c_ember: 'linear-gradient(135deg, #ff2200, #ffb000)',
+  c_deepsea: 'linear-gradient(135deg, #0a5cff, #00e0c0)',
+  c_prism: 'linear-gradient(135deg, #ff3b4e, #ffd23f, #39ff7a, #19e6ff, #9b4dff, #ff40a0)',
+  c_glitch: 'linear-gradient(135deg, #00ffe1 45%, #ff2bd6 45%, #ff2bd6 58%, #00ffe1 58%)',
+  c_storm: 'linear-gradient(135deg, #3a5cff, #6a9dff 45%, #ffffff 50%, #6a9dff 55%, #3a5cff)'
+};
+var SH_READY = true;
+shCur();
+shLook();
 </script></body></html>

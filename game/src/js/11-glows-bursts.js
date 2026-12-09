@@ -539,6 +539,83 @@ function glowTick(c, t, dt) {
         0
       );
     }
+  } else if (want === 12) {
+    /* Sonar (2.54): a ring of light ripples out along the ground every 0.7 seconds */
+    mat.color.setHex(c.col);
+    mat.opacity = 0.45 + 0.2 * Math.sin(t * 4 + c.k);
+    if (t - (c.gsT || 0) >= 0.7) {
+      c.gsT = t;
+      const N = Math.max(16, Math.round(40 * q));
+      for (let i = 0; i < N; i++) {
+        const a = (i / N) * 6.283;
+        fxp(
+          px + Math.cos(a) * 0.8,
+          0.15,
+          pz + Math.sin(a) * 0.8,
+          ix + Math.cos(a) * 9,
+          0,
+          iz + Math.sin(a) * 9,
+          0.9,
+          0.75,
+          0.25,
+          0xffffff,
+          c.col,
+          0,
+          0.6
+        );
+      }
+    }
+  } else if (want === 13) {
+    /* Prism Wake (2.54): rainbow sparks stream out behind */
+    mat.color.setHSL((t * 0.2) % 1, 1, 0.55);
+    mat.opacity = 0.6;
+    for (let n = em(44); n > 0; n--) {
+      const lat = (R_() - 0.5) * 0.9,
+        bk = 1.3 + R_() * 0.5;
+      _tc.setHSL((t * 0.5 + R_() * 0.3) % 1, 1, 0.6);
+      fxp(
+        px - sx * bk + sz * lat,
+        0.5 + R_() * 0.9,
+        pz - sz * bk - sx * lat,
+        ix * 0.85 - sx * 2,
+        0.5 + R_(),
+        iz * 0.85 - sz * 2,
+        0.9 + R_() * 0.4,
+        0.65,
+        0.15,
+        _tc.getHex(),
+        0xffffff,
+        0,
+        0.9
+      );
+    }
+  } else if (want === 14) {
+    /* Galaxy (2.54): three spiral arms of stars turn slowly under the bike, around a bright core */
+    mat.color.setHex(0x8a5cff);
+    mat.opacity = 0.55 + 0.1 * Math.sin(t * 1.5 + c.k);
+    for (let n = em(170); n > 0; n--) {
+      const arm = (R_() * 3) | 0,
+        r = 0.4 + R_() * 2.8,
+        a = t * 0.9 + (arm * 6.283) / 3 + r * 1.15 + (R_() - 0.5) * 0.35,
+        hot = r < 1,
+        cc = hot ? 0xfff2d8 : R_() < 0.5 ? 0x9fb4ff : 0xff8fe0;
+      fxp(
+        px + Math.cos(a) * r,
+        0.12 + R_() * 0.1,
+        pz + Math.sin(a) * r,
+        ix,
+        0.2,
+        iz,
+        0.6 + R_() * 0.4,
+        hot ? 0.6 : 0.45,
+        0.1,
+        cc,
+        0x5a2bff,
+        0,
+        0
+      );
+    }
+    if (R_() < dt * 6) fxp(px, 0.2, pz, ix, 0.4, iz, 0.6, 1.6, 0.4, 0xffffff, 0xb18cff, 0, 0);
   }
 }
 /* level up and exclusive unlock (2.20): a pillar of light and two rings at the rider */
@@ -577,6 +654,7 @@ function lvCelebrate(c, col, big) {
   }
 }
 /* derez bursts */
+var BEAMG = null; /* the Upload burst's beam, made once and shared (2.54) */
 function burstFx(st, p, col) {
   const R_ = Math.random,
     x = p.x,
@@ -741,6 +819,127 @@ function burstFx(st, p, col) {
         fxp(x, 0.9, z, Math.cos(a) * sp, 2 + R_() * 12, Math.sin(a) * sp, 0.6 + R_() * 0.5, 1.6, 0.3, 0xffffff, 0xd97757, 16, 0.5);
       }
     }, 420);
+  } else if (st === 10) {
+    /* Fireworks (2.54): rockets streak up, then pop into stars of every color */
+    const FC = [0xff4d6d, 0xffd23f, 0x57ff7a, 0x19e6ff, 0xe040fb, 0xffffff];
+    for (let k = 0; k < 5; k++) {
+      const a = k * 1.2566 + R_() * 0.8 /* spread around the rider, so the stars do not land on each other */,
+        d = 3 + R_() * 5,
+        hx2 = x + Math.cos(a) * d,
+        hz = z + Math.sin(a) * d,
+        hy = 6 + R_() * 4,
+        cc = k ? FC[(k + ((R_() * 2) | 0)) % FC.length] : col,
+        dl = 0.35 + k * 0.16;
+      fxp(x, 0.8, z, (hx2 - x) / dl, (hy - 0.8) / dl, (hz - z) / dl, dl, 0.7, 0.5, 0xffffff, cc, 0, 0);
+      for (let i = 1; i <= 8; i++) {
+        const f = i / 9;
+        fxp(x + (hx2 - x) * f, 0.8 + (hy - 0.8) * f, z + (hz - z) * f, 0, -0.5, 0, 0.1 + f * dl, 0.35, 0.1, 0xfff2c4, cc, 0, 0);
+      }
+      setTimeout(() => {
+        for (let i = 0; i < 46; i++) {
+          const u = R_() * 2 - 1,
+            th = R_() * 6.283,
+            s2 = Math.sqrt(1 - u * u),
+            sp = 7 + R_() * 3;
+          fxp(
+            hx2,
+            hy,
+            hz,
+            Math.cos(th) * s2 * sp,
+            u * sp,
+            Math.sin(th) * s2 * sp,
+            1.1 + R_() * 0.5,
+            0.8,
+            0.2,
+            i % 6 ? cc : 0xffffff,
+            cc,
+            7,
+            1.2
+          );
+        }
+      }, dl * 1000);
+    }
+    shock(p, col, 18);
+  } else if (st === 11) {
+    /* Upload (2.54): the rider rises into the sky as a column of pixels, inside a beam of light */
+    const sn = v => Math.round(v / 0.35) * 0.35;
+    for (let i = 0; i < 140; i++) {
+      const cc = R_() < 0.3 ? 0xffffff : col;
+      fxp(
+        sn(x + (R_() - 0.5) * 0.9),
+        sn(0.3 + R_() * 1.2),
+        sn(z + (R_() - 0.5) * 3),
+        0,
+        6 + R_() * 16,
+        0,
+        1.2 + R_() * 0.9,
+        0.55,
+        0.35,
+        cc,
+        cc,
+        -6,
+        0.4
+      );
+    }
+    if (!BEAMG) BEAMG = new T.CylinderGeometry(0.7, 1, 40, 16, 1, true);
+    const b = new T.Mesh(
+      BEAMG,
+      new T.MeshBasicMaterial({
+        color: col,
+        transparent: true,
+        opacity: 0.45,
+        blending: T.AdditiveBlending,
+        depthWrite: false,
+        side: T.DoubleSide
+      })
+    );
+    b.position.set(x, 20, z);
+    b.userData = { v: new T.Vector3(), l: 1.3, sh: 0.25, o: 0.45 };
+    S.add(b);
+    PR.push(b);
+    shock(p, col, 16);
+  } else if (st === 12) {
+    /* Warp (2.54): streaks of light shoot out flat in every direction, then a flash and rings of light */
+    const at = { x, z };
+    for (let r = 0; r < 44; r++) {
+      const a = R_() * 6.283,
+        sp = 70 + R_() * 80,
+        y = 0.4 + R_() * 2.2,
+        cc = R_() < 0.5 ? 0xffffff : col;
+      for (let i = 0; i < 4; i++)
+        fxp(
+          x,
+          y,
+          z,
+          Math.cos(a) * sp * (0.6 + i * 0.13),
+          0,
+          Math.sin(a) * sp * (0.6 + i * 0.13),
+          0.4 + R_() * 0.2,
+          0.55,
+          0.05,
+          cc,
+          col,
+          0,
+          0
+        );
+    }
+    setTimeout(() => {
+      shock(at, 0xffffff, 50);
+      shock(at, col, 30);
+      const f = new T.Mesh(
+        SPG,
+        new T.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.5, blending: T.AdditiveBlending, depthWrite: false })
+      );
+      f.position.set(x, 1, z);
+      f.userData = { v: new T.Vector3(), l: 0.6, sh: 7, o: 0.5 };
+      S.add(f);
+      PR.push(f);
+      for (let i = 0; i < 70; i++) {
+        const a = R_() * 6.283,
+          sp = 18 + R_() * 14;
+        fxp(x, 0.9, z, Math.cos(a) * sp, 2 + R_() * 4, Math.sin(a) * sp, 0.8 + R_() * 0.4, 1.2, 0.2, 0xffffff, col, 6, 1.4);
+      }
+    }, 260);
   } else if (st === 9) {
     for (let i = 0; i < 120; i++) {
       const a = R_() * 6.283,
