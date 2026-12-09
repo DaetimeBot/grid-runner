@@ -30,6 +30,15 @@ function verText() {
 }
 const CHANGES = [
   [
+    '2.63.0',
+    'Moving emblems and cards, and a leaderboard fix',
+    [
+      "Global leaderboard: some names showed as ... (ranks 3 and 4 on Kills, and on other tabs), and everyone showed the starting emblem. Fixed: names show, each rider's own emblem shows, and on phones the friend button is a small icon to make room.",
+      "Every emblem and calling card now moves, each in its own way, and so does Claude's sigil.",
+      'Tap or point at any emblem or calling card for an info box: how it is earned, and for your own, how you unlocked it or how far you are, with a progress bar.'
+    ]
+  ],
+  [
     '2.62.0',
     'Matches, not rounds',
     [

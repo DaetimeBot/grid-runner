@@ -73,7 +73,7 @@ function fillRows(el, rs, den = WIN) {
     const ic = pfIcon(r.pf);
     if (ic) a.append(ic);
     if (r.lv) a.append(lvBadge(r.lv));
-    if (r.em !== undefined && !r.ai) a.append(embEl(r.em, 16)); /* 2.60: riders have emblems, bots do not */
+    if (r.em !== undefined && !r.ai) a.append(embEl(r.em, 16, { tip: false })); /* 2.60: riders have emblems, bots do not */
     a.append(r.n + (r.ai ? ' (bot)' : ''));
     if (r.rv) {
       const t = mkEl('span', 'rvs' + (r.rv.w > r.rv.l ? ' up' : r.rv.w < r.rv.l ? ' dn' : ''), rvTxt(r.rv));

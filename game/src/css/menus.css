@@ -3229,24 +3229,6 @@ body.garage #ov {
 #prg .lkt {
   margin: 4px 0 8px;
 }
-#prg .lki {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  margin-bottom: 8px;
-  padding: 7px 10px;
-  border: 1px solid rgba(15, 111, 138, 0.6);
-  border-radius: 4px;
-  background: rgba(25, 230, 255, 0.05);
-}
-#prg .lki b {
-  font-size: 13px;
-  color: #fff;
-}
-#prg .lki span {
-  font-size: 11px;
-  color: #8fdcf0;
-}
 #prg .lkg {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(50px, 1fr));
@@ -3406,4 +3388,565 @@ body.garage #ov {
 }
 #lb .row .emb {
   margin-right: 4px;
+}
+
+/* 2.63: the Global leaderboard rows: the name shortens letter by letter (it vanished into "..." when the row was full), the panel is
+   wider on a computer, and on a phone the friend button is an icon */
+#glb {
+  width: min(460px, 94vw);
+}
+#glr .row.gr:not(.gmsgrow) .gn {
+  display: flex;
+  align-items: center;
+}
+#glr .row.gr:not(.gmsgrow) .gn > * {
+  flex: none;
+}
+#glr .row.gr:not(.gmsgrow) .gn > .gnm {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#glr .ga .gai {
+  display: none;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#glr .ga .lbtn,
+#glr .ga .frs {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+@media (max-width: 480px) {
+  #glb {
+    width: 96vw;
+    padding: 12px;
+  }
+  #glr .row.gr,
+  #glr .row.ghd {
+    grid-template-columns: minmax(0, 1fr) 50px 36px;
+  }
+  #glr .ga .gai {
+    display: block;
+  }
+  #glr .ga .gal {
+    display: none;
+  }
+  #glr .ga .lbtn {
+    min-height: 30px;
+    padding: 4px 0;
+  }
+  #glr .ga .frs {
+    color: #57ff7a;
+  }
+}
+
+/* 2.63: emblems and calling cards move. Every animation counts from the same moment of the page (--ad, set when one is drawn), so a
+   list drawn again keeps its place. Calling card art and Claude's sigil use .mv parts: --d is the length of one loop, --o a head start */
+.mv {
+  transform-box: view-box;
+  animation-duration: var(--d, 3s);
+  animation-delay: calc(var(--ad, 0s) + var(--o, 0s));
+  animation-iteration-count: infinite;
+  animation-timing-function: ease-in-out;
+}
+.mv-spin,
+.mv-spinr {
+  animation-name: mvSpin;
+  animation-timing-function: linear;
+}
+.mv-spinr {
+  animation-direction: reverse;
+}
+.mv-pulse {
+  animation-name: mvPulse;
+}
+.mv-beat {
+  animation-name: mvBeat;
+}
+.mv-ping {
+  animation-name: mvPing;
+  animation-timing-function: ease-out;
+}
+.mv-fall {
+  animation-name: mvFall;
+  animation-timing-function: ease-in;
+  opacity: 0;
+}
+.mv-bob {
+  animation-name: mvBob;
+}
+.mv-dash {
+  animation-name: mvDash;
+  animation-timing-function: linear;
+}
+.mv-flash {
+  animation-name: mvFlash;
+  animation-timing-function: linear;
+}
+.mv-sky {
+  animation-name: mvSky;
+  animation-timing-function: linear;
+  opacity: 0;
+}
+.mv-sway {
+  animation-name: mvSway;
+}
+.mv-twink {
+  animation-name: mvTwink;
+}
+.mv-up {
+  animation-name: mvUp;
+  animation-timing-function: linear;
+}
+.mv-flame {
+  animation-name: mvFlame;
+}
+.mv-drift {
+  animation-name: mvDrift;
+}
+@keyframes mvSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes mvPulse {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@keyframes mvBeat {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.08);
+  }
+}
+@keyframes mvPing {
+  0% {
+    transform: scale(0.35);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(1.25);
+    opacity: 0;
+  }
+}
+@keyframes mvFall {
+  0% {
+    transform: translateY(0);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.55;
+  }
+  100% {
+    transform: translateY(var(--dy, 28px));
+    opacity: 0;
+  }
+}
+@keyframes mvBob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+@keyframes mvDash {
+  to {
+    stroke-dashoffset: -78;
+  }
+}
+@keyframes mvFlash {
+  0% {
+    opacity: 0.25;
+  }
+  6% {
+    opacity: 1;
+  }
+  9% {
+    opacity: 0.3;
+  }
+  12% {
+    opacity: 1;
+  }
+  30% {
+    opacity: 0.55;
+  }
+  100% {
+    opacity: 0.25;
+  }
+}
+@keyframes mvSky {
+  0%,
+  4% {
+    opacity: 0;
+  }
+  6% {
+    opacity: 0.14;
+  }
+  9% {
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.1;
+  }
+  20%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes mvSway {
+  0%,
+  100% {
+    transform: rotate(calc(var(--a, 7deg) * -1));
+  }
+  50% {
+    transform: rotate(var(--a, 7deg));
+  }
+}
+@keyframes mvTwink {
+  0%,
+  100% {
+    transform: scale(0.2);
+    opacity: 0;
+  }
+  25% {
+    transform: scale(1) rotate(45deg);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(0.2) rotate(90deg);
+    opacity: 0;
+  }
+}
+@keyframes mvUp {
+  to {
+    transform: translateY(-80px);
+  }
+}
+@keyframes mvFlame {
+  0%,
+  100% {
+    transform: scale(1, 1) skewX(0);
+  }
+  50% {
+    transform: scale(1.04, 1.13) skewX(-3deg);
+  }
+}
+@keyframes mvDrift {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(7px);
+  }
+}
+/* emblems: the frame breathes, the icon moves in its own way (.ek-<kind>, from EMBA) */
+.esv .eb {
+  fill-opacity: 0;
+  animation: eBreathe 3.2s ease-in-out infinite;
+  animation-delay: var(--ad, 0s);
+}
+.esv .ei {
+  transform-box: view-box;
+  transform-origin: 12px 12px;
+  animation-delay: var(--ad, 0s);
+  animation-iteration-count: infinite;
+  animation-timing-function: ease-in-out;
+}
+.esv.ek-rise .ei {
+  animation-name: eRise;
+  animation-duration: 2.4s;
+}
+.esv.ek-flick .ei {
+  animation-name: eFlick;
+  animation-duration: 2.6s;
+  animation-timing-function: linear;
+}
+.esv.ek-beat .ei {
+  animation-name: eBeat;
+  animation-duration: 1.8s;
+}
+.esv.ek-spin .ei {
+  animation-name: mvSpin;
+  animation-duration: 8s;
+  animation-timing-function: linear;
+}
+.esv.ek-draw .ei path {
+  stroke-dasharray: 1;
+  animation: eDraw 3.4s ease-in-out infinite;
+  animation-delay: var(--ad, 0s);
+}
+.esv.ek-flame .ei {
+  transform-origin: 12px 20px;
+  animation-name: eFlame;
+  animation-duration: 0.9s;
+}
+.esv.ek-twink .ei {
+  animation-name: eTwink;
+  animation-duration: 2.4s;
+}
+.esv.ek-flip .ei {
+  animation-name: eFlip;
+  animation-duration: 4s;
+}
+.esv.ek-shine .esw {
+  animation: eSweep 3.6s ease-in-out infinite;
+  animation-delay: var(--ad, 0s);
+}
+@keyframes eBreathe {
+  0%,
+  100% {
+    fill-opacity: 0;
+  }
+  50% {
+    fill-opacity: 0.22;
+  }
+}
+@keyframes eRise {
+  0%,
+  100% {
+    transform: translateY(1.2px);
+    opacity: 0.75;
+  }
+  50% {
+    transform: translateY(-1.2px);
+    opacity: 1;
+  }
+}
+@keyframes eFlick {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  8% {
+    opacity: 0.35;
+  }
+  11% {
+    opacity: 1;
+  }
+  46% {
+    opacity: 0.85;
+  }
+  49% {
+    opacity: 0.3;
+  }
+  53% {
+    opacity: 1;
+  }
+}
+@keyframes eBeat {
+  0%,
+  48%,
+  100% {
+    transform: scale(1);
+  }
+  12% {
+    transform: scale(1.16);
+  }
+  24% {
+    transform: scale(1);
+  }
+  36% {
+    transform: scale(1.1);
+  }
+}
+@keyframes eDraw {
+  0% {
+    stroke-dashoffset: 1;
+  }
+  45%,
+  85% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+@keyframes eFlame {
+  0%,
+  100% {
+    transform: scale(1, 1);
+  }
+  50% {
+    transform: scale(1.06, 1.12) skewX(-4deg);
+  }
+}
+@keyframes eTwink {
+  0%,
+  100% {
+    transform: scale(1) rotate(0);
+  }
+  50% {
+    transform: scale(1.15) rotate(18deg);
+  }
+}
+@keyframes eFlip {
+  0%,
+  40% {
+    transform: rotate(0);
+  }
+  55%,
+  90% {
+    transform: rotate(180deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+@keyframes eSweep {
+  0% {
+    transform: translateX(-20px);
+  }
+  45%,
+  100% {
+    transform: translateX(64px);
+  }
+}
+/* every calling card: a light passes over it now and then */
+.ccard .ccsh {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(105deg, transparent 38%, rgba(255, 255, 255, 0.13) 50%, transparent 62%);
+  transform: translateX(-100%);
+  animation: ccShine 6s ease-in-out infinite;
+  animation-delay: var(--ad, 0s);
+}
+@keyframes ccShine {
+  0% {
+    transform: translateX(-100%);
+  }
+  30%,
+  100% {
+    transform: translateX(100%);
+  }
+}
+/* locked ones in the locker stand still */
+#prg .lk.no * {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .esv *,
+  .ccard *,
+  .emb * {
+    animation: none !important;
+  }
+  .ccard .ccsh {
+    display: none;
+  }
+}
+/* 2.63: the info box on an emblem or calling card */
+[data-lk] {
+  cursor: help;
+}
+#prg .lk[data-lk] {
+  cursor: pointer;
+}
+.emb[data-lk]:focus-visible,
+.ccard[data-lk]:focus-visible {
+  outline: 2px solid var(--or);
+  outline-offset: 2px;
+}
+#ltip {
+  position: fixed;
+  z-index: 90;
+  display: none;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: min(260px, 86vw);
+  padding: 9px 11px;
+  border: 1px solid color-mix(in srgb, var(--lc, #19e6ff) 65%, transparent);
+  border-left: 3px solid var(--lc, #19e6ff);
+  border-radius: 6px;
+  background: rgba(3, 9, 16, 0.97);
+  box-shadow:
+    0 6px 22px rgba(0, 0, 0, 0.6),
+    0 0 14px color-mix(in srgb, var(--lc, #19e6ff) 28%, transparent);
+  color: #d6f6ff;
+  font-size: 12px;
+  line-height: 1.35;
+  text-align: left;
+  pointer-events: none;
+}
+#ltip .lth {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 3px 8px;
+  margin-bottom: 3px;
+}
+#ltip .lth b {
+  font-size: 13px;
+  color: #fff;
+}
+#ltip .ltk {
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #8fb9c6;
+}
+#ltip .ltc {
+  margin-left: auto;
+  padding: 1px 7px;
+  border-radius: 9px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+#ltip .ltc.equipped {
+  background: rgba(87, 255, 122, 0.16);
+  color: #57ff7a;
+}
+#ltip .ltc.unlocked {
+  background: rgba(25, 230, 255, 0.14);
+  color: #19e6ff;
+}
+#ltip .ltc.locked {
+  background: rgba(143, 169, 179, 0.18);
+  color: #c4d3d9;
+}
+#ltip p {
+  margin: 3px 0 0;
+}
+#ltip .ltb {
+  height: 6px;
+  margin-top: 7px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+}
+#ltip .ltb i {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--lc, #19e6ff);
+}
+#ltip small {
+  display: block;
+  margin-top: 3px;
+  font-size: 11px;
+  color: #9fd3e0;
+  font-variant-numeric: tabular-nums;
 }

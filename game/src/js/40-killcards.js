@@ -120,11 +120,11 @@ function cldNew(seed) {
     k1 +
     '" stop-opacity=".97"/></radialGradient></defs><circle cx="24" cy="24" r="22" fill="url(#' +
     gid +
-    ')"/><g fill="none" stroke="' +
+    ')"/><g class="mv mv-spin" style="--d:60s;transform-origin:24px 24px" fill="none" stroke="' +
     m +
     '" stroke-width="1.8" stroke-linejoin="round">' +
     fr +
-    '</g><path d="' +
+    '</g><g class="mv mv-spinr" style="--d:30s;transform-origin:24px 24px"><path d="' +
     inner +
     '" fill="none" stroke="' +
     l +
@@ -132,8 +132,11 @@ function cldNew(seed) {
     l +
     '">' +
     dots +
+    '</g></g><g class="mv mv-beat" style="--d:2.2s;transform-origin:24px 24px" fill="' +
+    l +
+    '">' +
     core +
-    '</g>';
+    '</g>'; /* 2.63: the frame turns one way, the pattern the other, the core beats */
   /* the card: a small neural net on the right, its strongest path lit, over a faint wave */
   const cols = 3 + Math.floor(r() * 3),
     lay = [];
@@ -158,9 +161,20 @@ function cldNew(seed) {
       })
     );
   }
-  lay.forEach(L =>
+  lay.forEach((L, c) =>
     L.ys.forEach((y, j) => {
-      nodes += '<circle cx="' + L.x + '" cy="' + y + '" r="' + (j === L.hot ? 3.6 : 2.6) + '" fill="' + (j === L.hot ? l : k1) + '"/>';
+      nodes +=
+        '<circle' +
+        (j === L.hot ? ' class="mv mv-pulse" style="--d:1.6s;--o:' + cldF(c * 0.25) + 's"' : '') +
+        ' cx="' +
+        L.x +
+        '" cy="' +
+        y +
+        '" r="' +
+        (j === L.hot ? 3.6 : 2.6) +
+        '" fill="' +
+        (j === L.hot ? l : k1) +
+        '"/>';
     })
   );
   const fq = 0.03 + r() * 0.05,
@@ -169,7 +183,7 @@ function cldNew(seed) {
   let wave = '';
   for (let x = 0; x <= 320; x += 8) wave += (x ? 'L' : 'M') + x + ' ' + cldF(66 + Math.sin(x * fq + ph) * amp);
   const art =
-    '<path d="' +
+    '<path class="mv mv-drift" style="--d:7s" d="' +
     wave +
     '" fill="none" stroke="' +
     m +
@@ -181,11 +195,13 @@ function cldNew(seed) {
     hot +
     '" fill="none" stroke="' +
     l +
-    '" stroke-width="2" stroke-opacity=".9"/><g stroke="' +
+    '" stroke-width="2" stroke-opacity=".9"/><path class="mv mv-dash" style="--d:1.4s" d="' +
+    hot +
+    '" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="8 70"/><g stroke="' +
     m +
     '" stroke-width="1.4">' +
     nodes +
-    '</g>';
+    '</g>'; /* 2.63: a pulse runs along the lit path */
   Object.assign(CLK, {
     seed: s,
     col: m,
@@ -206,6 +222,7 @@ function cldEmbEl(size) {
   s.setAttribute('width', size);
   s.setAttribute('height', size);
   s.setAttribute('aria-hidden', 'true');
+  s.style.setProperty('--ad', animNow());
   s.innerHTML = CLK.emb;
   w.append(s);
   w.title = "Claude's sigil: " + CLK.tag;
@@ -252,7 +269,7 @@ function kcHide() {
 }
 /* a real rider's card, from their presence */
 function kcOf(c) {
-  return cardEl(c.cc | 0, { nm: clean(c.nm) || 'Rider', sub: 'Level ' + (c.lv || 1), em: c.em | 0 });
+  return cardEl(c.cc | 0, { nm: clean(c.nm) || 'Rider', sub: 'Level ' + (c.lv || 1), em: c.em | 0, tip: false });
 }
 /* from kill(): c was derezzed by by */
 function kcKill(c, by) {

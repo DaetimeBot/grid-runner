@@ -320,7 +320,7 @@ function gList(tab) {
   };
   if (tab === 'rw') {
     const L = window.GR_LB && GR_LB.rws ? GR_LB.rws() : [];
-    return L.map(r => ({ id: r.id, nm: r.nm, pf: r.pf, txt: String(r.n | 0), tw: twOf(r.id), lv: r.lv, ac: r.ac }));
+    return L.map(r => ({ id: r.id, nm: r.nm, pf: r.pf, txt: String(r.n | 0), tw: twOf(r.id), lv: r.lv, ac: r.ac, em: r.em }));
   }
   if (tab === 'tw') {
     const L = window.GR_LB && GR_LB.champs ? GR_LB.champs() : [];
@@ -332,7 +332,8 @@ function gList(tab) {
       tw: 0,
       p: r.p || '',
       lv: r.lv,
-      ac: r.ac
+      ac: r.ac,
+      em: (byId(r.id) || {}).em || r.em
     }));
   }
   const key = tab === 'life' ? 'life' : 'kills';
@@ -346,7 +347,8 @@ function gList(tab) {
       txt: key === 'life' ? fmtT(r.life) : String(r.kills | 0),
       tw: r.tw | 0,
       lv: r.lv,
-      ac: r.ac
+      ac: r.ac,
+      em: r.em /* 2.63: the emblem was left out here, so every row showed the first one */
     }));
 }
 function gRowEl(r, i) {
@@ -358,7 +360,7 @@ function gRowEl(r, i) {
   /* 2.48: every rider's level, and riders with an account have a name you can open for their profile */
   const lv = r.id === gMe && LIVE ? PROG.lv : r.lv | 0;
   a.append(lv > 0 ? lvBadge(lv) : mkEl('span', 'lvb lvx'));
-  a.append(embEl(r.id === gMe && LIVE ? PROG.em : r.em | 0, 18)); /* 2.60: the rider's emblem */
+  a.append(embEl(r.id === gMe && LIVE ? PROG.em : r.em | 0, 18, { mine: r.id === gMe && LIVE })); /* 2.60: the rider's emblem */
   const shown = clean(r.nm) || names.get(r.id) || 'Rider';
   if (r.ac && LIVE && window.GR_LB && GR_LB.profile) {
     const nb = mkEl('button', 'gnm gpl', shown);
@@ -366,7 +368,11 @@ function gRowEl(r, i) {
     nb.title = 'Open the profile of ' + shown;
     nb.onclick = () => pfShow(r.id, shown);
     a.append(nb);
-  } else a.append(mkEl('span', 'gnm', shown));
+  } else {
+    const ns = mkEl('span', 'gnm', shown);
+    ns.title = shown;
+    a.append(ns);
+  }
   if (champIs(r.nm)) {
     const k = mkEl('span', 'gch');
     k.append(bdSvg(BDI.crown));
@@ -383,14 +389,38 @@ function gRowEl(r, i) {
     if (r.id && r.id !== gMe) {
       const rel = frRel(r.id),
         nm = clean(r.nm) || 'that rider';
+      /* 2.63: a word and an icon; on a phone only the icon shows, so the name has room */
+      const ic = (e, w, d) => {
+        e.textContent = '';
+        const s = document.createElementNS(SVGNS, 'svg');
+        s.setAttribute('viewBox', '0 0 24 24');
+        s.setAttribute('class', 'gai');
+        s.setAttribute('aria-hidden', 'true');
+        s.innerHTML = '<path d="' + d + '"/>';
+        e.append(s, mkEl('span', 'gal', w));
+        e.title = w + ': ' + nm;
+        e.setAttribute('aria-label', w + ': ' + nm);
+        return e;
+      };
+      const OK = 'M5 12.5l4.5 4.5L19 7.5',
+        ADD = 'M9.5 11a3.5 3.5 0 1 0 0-7a3.5 3.5 0 0 0 0 7zM3 20c0-3.3 2.9-6 6.5-6s6.5 2.7 6.5 6M19 8v6M16 11h6',
+        WAIT = 'M12 7.5V12l3 2M20.5 12a8.5 8.5 0 1 1-17 0a8.5 8.5 0 0 1 17 0';
       c.append(
         rel === 'friend'
-          ? mkEl('span', 'frs', 'Friends')
+          ? ic(mkEl('span', 'frs'), 'Friends', OK)
           : rel === 'out'
-            ? mkEl('span', 'frs', 'Requested')
+            ? ic(mkEl('span', 'frs'), 'Requested', WAIT)
             : rel === 'in'
-              ? btn('Accept', () => frAct('acc', r.id), 'lbtn sm go')
-              : btn('Add friend', () => frAddId(r.id, nm), 'lbtn sm')
+              ? ic(
+                  btn('Accept', () => frAct('acc', r.id), 'lbtn sm go'),
+                  'Accept',
+                  OK
+                )
+              : ic(
+                  btn('Add friend', () => frAddId(r.id, nm), 'lbtn sm'),
+                  'Add friend',
+                  ADD
+                )
       );
     }
   }
@@ -649,7 +679,7 @@ function pfFill(L, id, j) {
     t = tierOf(lv);
   L.textContent = '';
   /* 2.60: the rider's calling card, with their emblem and name, heads the card */
-  const cd = cardEl(j.cc | 0, { nm, em: j.em | 0, big: 1 });
+  const cd = cardEl(j.cc | 0, { nm, em: j.em | 0, big: 1, mine: id === gMe });
   cd.classList.add('pfcc');
   L.append(cd);
   const hd = mkEl('div', 'pfh'),

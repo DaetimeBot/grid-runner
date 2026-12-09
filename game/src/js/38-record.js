@@ -63,7 +63,7 @@ function recRender(L) {
   /* the dog tag */
   {
     const tag = mkEl('div', 'rtag'),
-      top = cardEl(PROG.cc, { nm, em: PROG.em, big: 1 }) /* 2.60: the rider's calling card and emblem */,
+      top = cardEl(PROG.cc, { nm, em: PROG.em, big: 1, mine: 1 }) /* 2.60: the rider's calling card and emblem */,
       bar = mkEl('div', 'xpbar'),
       f = mkEl('i'),
       xt = mkEl('p', 'rxp');

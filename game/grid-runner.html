@@ -7766,24 +7766,6 @@ body.garage #ov {
 #prg .lkt {
   margin: 4px 0 8px;
 }
-#prg .lki {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  margin-bottom: 8px;
-  padding: 7px 10px;
-  border: 1px solid rgba(15, 111, 138, 0.6);
-  border-radius: 4px;
-  background: rgba(25, 230, 255, 0.05);
-}
-#prg .lki b {
-  font-size: 13px;
-  color: #fff;
-}
-#prg .lki span {
-  font-size: 11px;
-  color: #8fdcf0;
-}
 #prg .lkg {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(50px, 1fr));
@@ -7943,6 +7925,567 @@ body.garage #ov {
 }
 #lb .row .emb {
   margin-right: 4px;
+}
+
+/* 2.63: the Global leaderboard rows: the name shortens letter by letter (it vanished into "..." when the row was full), the panel is
+   wider on a computer, and on a phone the friend button is an icon */
+#glb {
+  width: min(460px, 94vw);
+}
+#glr .row.gr:not(.gmsgrow) .gn {
+  display: flex;
+  align-items: center;
+}
+#glr .row.gr:not(.gmsgrow) .gn > * {
+  flex: none;
+}
+#glr .row.gr:not(.gmsgrow) .gn > .gnm {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#glr .ga .gai {
+  display: none;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#glr .ga .lbtn,
+#glr .ga .frs {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+@media (max-width: 480px) {
+  #glb {
+    width: 96vw;
+    padding: 12px;
+  }
+  #glr .row.gr,
+  #glr .row.ghd {
+    grid-template-columns: minmax(0, 1fr) 50px 36px;
+  }
+  #glr .ga .gai {
+    display: block;
+  }
+  #glr .ga .gal {
+    display: none;
+  }
+  #glr .ga .lbtn {
+    min-height: 30px;
+    padding: 4px 0;
+  }
+  #glr .ga .frs {
+    color: #57ff7a;
+  }
+}
+
+/* 2.63: emblems and calling cards move. Every animation counts from the same moment of the page (--ad, set when one is drawn), so a
+   list drawn again keeps its place. Calling card art and Claude's sigil use .mv parts: --d is the length of one loop, --o a head start */
+.mv {
+  transform-box: view-box;
+  animation-duration: var(--d, 3s);
+  animation-delay: calc(var(--ad, 0s) + var(--o, 0s));
+  animation-iteration-count: infinite;
+  animation-timing-function: ease-in-out;
+}
+.mv-spin,
+.mv-spinr {
+  animation-name: mvSpin;
+  animation-timing-function: linear;
+}
+.mv-spinr {
+  animation-direction: reverse;
+}
+.mv-pulse {
+  animation-name: mvPulse;
+}
+.mv-beat {
+  animation-name: mvBeat;
+}
+.mv-ping {
+  animation-name: mvPing;
+  animation-timing-function: ease-out;
+}
+.mv-fall {
+  animation-name: mvFall;
+  animation-timing-function: ease-in;
+  opacity: 0;
+}
+.mv-bob {
+  animation-name: mvBob;
+}
+.mv-dash {
+  animation-name: mvDash;
+  animation-timing-function: linear;
+}
+.mv-flash {
+  animation-name: mvFlash;
+  animation-timing-function: linear;
+}
+.mv-sky {
+  animation-name: mvSky;
+  animation-timing-function: linear;
+  opacity: 0;
+}
+.mv-sway {
+  animation-name: mvSway;
+}
+.mv-twink {
+  animation-name: mvTwink;
+}
+.mv-up {
+  animation-name: mvUp;
+  animation-timing-function: linear;
+}
+.mv-flame {
+  animation-name: mvFlame;
+}
+.mv-drift {
+  animation-name: mvDrift;
+}
+@keyframes mvSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes mvPulse {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@keyframes mvBeat {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.08);
+  }
+}
+@keyframes mvPing {
+  0% {
+    transform: scale(0.35);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(1.25);
+    opacity: 0;
+  }
+}
+@keyframes mvFall {
+  0% {
+    transform: translateY(0);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.55;
+  }
+  100% {
+    transform: translateY(var(--dy, 28px));
+    opacity: 0;
+  }
+}
+@keyframes mvBob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+@keyframes mvDash {
+  to {
+    stroke-dashoffset: -78;
+  }
+}
+@keyframes mvFlash {
+  0% {
+    opacity: 0.25;
+  }
+  6% {
+    opacity: 1;
+  }
+  9% {
+    opacity: 0.3;
+  }
+  12% {
+    opacity: 1;
+  }
+  30% {
+    opacity: 0.55;
+  }
+  100% {
+    opacity: 0.25;
+  }
+}
+@keyframes mvSky {
+  0%,
+  4% {
+    opacity: 0;
+  }
+  6% {
+    opacity: 0.14;
+  }
+  9% {
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.1;
+  }
+  20%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes mvSway {
+  0%,
+  100% {
+    transform: rotate(calc(var(--a, 7deg) * -1));
+  }
+  50% {
+    transform: rotate(var(--a, 7deg));
+  }
+}
+@keyframes mvTwink {
+  0%,
+  100% {
+    transform: scale(0.2);
+    opacity: 0;
+  }
+  25% {
+    transform: scale(1) rotate(45deg);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(0.2) rotate(90deg);
+    opacity: 0;
+  }
+}
+@keyframes mvUp {
+  to {
+    transform: translateY(-80px);
+  }
+}
+@keyframes mvFlame {
+  0%,
+  100% {
+    transform: scale(1, 1) skewX(0);
+  }
+  50% {
+    transform: scale(1.04, 1.13) skewX(-3deg);
+  }
+}
+@keyframes mvDrift {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(7px);
+  }
+}
+/* emblems: the frame breathes, the icon moves in its own way (.ek-<kind>, from EMBA) */
+.esv .eb {
+  fill-opacity: 0;
+  animation: eBreathe 3.2s ease-in-out infinite;
+  animation-delay: var(--ad, 0s);
+}
+.esv .ei {
+  transform-box: view-box;
+  transform-origin: 12px 12px;
+  animation-delay: var(--ad, 0s);
+  animation-iteration-count: infinite;
+  animation-timing-function: ease-in-out;
+}
+.esv.ek-rise .ei {
+  animation-name: eRise;
+  animation-duration: 2.4s;
+}
+.esv.ek-flick .ei {
+  animation-name: eFlick;
+  animation-duration: 2.6s;
+  animation-timing-function: linear;
+}
+.esv.ek-beat .ei {
+  animation-name: eBeat;
+  animation-duration: 1.8s;
+}
+.esv.ek-spin .ei {
+  animation-name: mvSpin;
+  animation-duration: 8s;
+  animation-timing-function: linear;
+}
+.esv.ek-draw .ei path {
+  stroke-dasharray: 1;
+  animation: eDraw 3.4s ease-in-out infinite;
+  animation-delay: var(--ad, 0s);
+}
+.esv.ek-flame .ei {
+  transform-origin: 12px 20px;
+  animation-name: eFlame;
+  animation-duration: 0.9s;
+}
+.esv.ek-twink .ei {
+  animation-name: eTwink;
+  animation-duration: 2.4s;
+}
+.esv.ek-flip .ei {
+  animation-name: eFlip;
+  animation-duration: 4s;
+}
+.esv.ek-shine .esw {
+  animation: eSweep 3.6s ease-in-out infinite;
+  animation-delay: var(--ad, 0s);
+}
+@keyframes eBreathe {
+  0%,
+  100% {
+    fill-opacity: 0;
+  }
+  50% {
+    fill-opacity: 0.22;
+  }
+}
+@keyframes eRise {
+  0%,
+  100% {
+    transform: translateY(1.2px);
+    opacity: 0.75;
+  }
+  50% {
+    transform: translateY(-1.2px);
+    opacity: 1;
+  }
+}
+@keyframes eFlick {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  8% {
+    opacity: 0.35;
+  }
+  11% {
+    opacity: 1;
+  }
+  46% {
+    opacity: 0.85;
+  }
+  49% {
+    opacity: 0.3;
+  }
+  53% {
+    opacity: 1;
+  }
+}
+@keyframes eBeat {
+  0%,
+  48%,
+  100% {
+    transform: scale(1);
+  }
+  12% {
+    transform: scale(1.16);
+  }
+  24% {
+    transform: scale(1);
+  }
+  36% {
+    transform: scale(1.1);
+  }
+}
+@keyframes eDraw {
+  0% {
+    stroke-dashoffset: 1;
+  }
+  45%,
+  85% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+@keyframes eFlame {
+  0%,
+  100% {
+    transform: scale(1, 1);
+  }
+  50% {
+    transform: scale(1.06, 1.12) skewX(-4deg);
+  }
+}
+@keyframes eTwink {
+  0%,
+  100% {
+    transform: scale(1) rotate(0);
+  }
+  50% {
+    transform: scale(1.15) rotate(18deg);
+  }
+}
+@keyframes eFlip {
+  0%,
+  40% {
+    transform: rotate(0);
+  }
+  55%,
+  90% {
+    transform: rotate(180deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+@keyframes eSweep {
+  0% {
+    transform: translateX(-20px);
+  }
+  45%,
+  100% {
+    transform: translateX(64px);
+  }
+}
+/* every calling card: a light passes over it now and then */
+.ccard .ccsh {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(105deg, transparent 38%, rgba(255, 255, 255, 0.13) 50%, transparent 62%);
+  transform: translateX(-100%);
+  animation: ccShine 6s ease-in-out infinite;
+  animation-delay: var(--ad, 0s);
+}
+@keyframes ccShine {
+  0% {
+    transform: translateX(-100%);
+  }
+  30%,
+  100% {
+    transform: translateX(100%);
+  }
+}
+/* locked ones in the locker stand still */
+#prg .lk.no * {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .esv *,
+  .ccard *,
+  .emb * {
+    animation: none !important;
+  }
+  .ccard .ccsh {
+    display: none;
+  }
+}
+/* 2.63: the info box on an emblem or calling card */
+[data-lk] {
+  cursor: help;
+}
+#prg .lk[data-lk] {
+  cursor: pointer;
+}
+.emb[data-lk]:focus-visible,
+.ccard[data-lk]:focus-visible {
+  outline: 2px solid var(--or);
+  outline-offset: 2px;
+}
+#ltip {
+  position: fixed;
+  z-index: 90;
+  display: none;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: min(260px, 86vw);
+  padding: 9px 11px;
+  border: 1px solid color-mix(in srgb, var(--lc, #19e6ff) 65%, transparent);
+  border-left: 3px solid var(--lc, #19e6ff);
+  border-radius: 6px;
+  background: rgba(3, 9, 16, 0.97);
+  box-shadow:
+    0 6px 22px rgba(0, 0, 0, 0.6),
+    0 0 14px color-mix(in srgb, var(--lc, #19e6ff) 28%, transparent);
+  color: #d6f6ff;
+  font-size: 12px;
+  line-height: 1.35;
+  text-align: left;
+  pointer-events: none;
+}
+#ltip .lth {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 3px 8px;
+  margin-bottom: 3px;
+}
+#ltip .lth b {
+  font-size: 13px;
+  color: #fff;
+}
+#ltip .ltk {
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #8fb9c6;
+}
+#ltip .ltc {
+  margin-left: auto;
+  padding: 1px 7px;
+  border-radius: 9px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+#ltip .ltc.equipped {
+  background: rgba(87, 255, 122, 0.16);
+  color: #57ff7a;
+}
+#ltip .ltc.unlocked {
+  background: rgba(25, 230, 255, 0.14);
+  color: #19e6ff;
+}
+#ltip .ltc.locked {
+  background: rgba(143, 169, 179, 0.18);
+  color: #c4d3d9;
+}
+#ltip p {
+  margin: 3px 0 0;
+}
+#ltip .ltb {
+  height: 6px;
+  margin-top: 7px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+}
+#ltip .ltb i {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--lc, #19e6ff);
+}
+#ltip small {
+  display: block;
+  margin-top: 3px;
+  font-size: 11px;
+  color: #9fd3e0;
+  font-variant-numeric: tabular-nums;
 }
 </style></head><body>
 <canvas id="c"></canvas>
@@ -9908,7 +10451,7 @@ let hostId = null,
   pzKey = '';
 const annT = new Map();
 /* ===== levels, XP and rewards (cosmetic only): the tables and state the rest of the game reads ===== */
-const VER = '2.62.0',
+const VER = '2.63.0',
   MAXLV = 100,
   MAXXP = 2e6;
 function NEEDXP(l) {
@@ -11044,7 +11587,7 @@ function fillRows(el, rs, den = WIN) {
     const ic = pfIcon(r.pf);
     if (ic) a.append(ic);
     if (r.lv) a.append(lvBadge(r.lv));
-    if (r.em !== undefined && !r.ai) a.append(embEl(r.em, 16)); /* 2.60: riders have emblems, bots do not */
+    if (r.em !== undefined && !r.ai) a.append(embEl(r.em, 16, { tip: false })); /* 2.60: riders have emblems, bots do not */
     a.append(r.n + (r.ai ? ' (bot)' : ''));
     if (r.rv) {
       const t = mkEl('span', 'rvs' + (r.rv.w > r.rv.l ? ' up' : r.rv.w < r.rv.l ? ' dn' : ''), rvTxt(r.rv));
@@ -12417,7 +12960,7 @@ function gList(tab) {
   };
   if (tab === 'rw') {
     const L = window.GR_LB && GR_LB.rws ? GR_LB.rws() : [];
-    return L.map(r => ({ id: r.id, nm: r.nm, pf: r.pf, txt: String(r.n | 0), tw: twOf(r.id), lv: r.lv, ac: r.ac }));
+    return L.map(r => ({ id: r.id, nm: r.nm, pf: r.pf, txt: String(r.n | 0), tw: twOf(r.id), lv: r.lv, ac: r.ac, em: r.em }));
   }
   if (tab === 'tw') {
     const L = window.GR_LB && GR_LB.champs ? GR_LB.champs() : [];
@@ -12429,7 +12972,8 @@ function gList(tab) {
       tw: 0,
       p: r.p || '',
       lv: r.lv,
-      ac: r.ac
+      ac: r.ac,
+      em: (byId(r.id) || {}).em || r.em
     }));
   }
   const key = tab === 'life' ? 'life' : 'kills';
@@ -12443,7 +12987,8 @@ function gList(tab) {
       txt: key === 'life' ? fmtT(r.life) : String(r.kills | 0),
       tw: r.tw | 0,
       lv: r.lv,
-      ac: r.ac
+      ac: r.ac,
+      em: r.em /* 2.63: the emblem was left out here, so every row showed the first one */
     }));
 }
 function gRowEl(r, i) {
@@ -12455,7 +13000,7 @@ function gRowEl(r, i) {
   /* 2.48: every rider's level, and riders with an account have a name you can open for their profile */
   const lv = r.id === gMe && LIVE ? PROG.lv : r.lv | 0;
   a.append(lv > 0 ? lvBadge(lv) : mkEl('span', 'lvb lvx'));
-  a.append(embEl(r.id === gMe && LIVE ? PROG.em : r.em | 0, 18)); /* 2.60: the rider's emblem */
+  a.append(embEl(r.id === gMe && LIVE ? PROG.em : r.em | 0, 18, { mine: r.id === gMe && LIVE })); /* 2.60: the rider's emblem */
   const shown = clean(r.nm) || names.get(r.id) || 'Rider';
   if (r.ac && LIVE && window.GR_LB && GR_LB.profile) {
     const nb = mkEl('button', 'gnm gpl', shown);
@@ -12463,7 +13008,11 @@ function gRowEl(r, i) {
     nb.title = 'Open the profile of ' + shown;
     nb.onclick = () => pfShow(r.id, shown);
     a.append(nb);
-  } else a.append(mkEl('span', 'gnm', shown));
+  } else {
+    const ns = mkEl('span', 'gnm', shown);
+    ns.title = shown;
+    a.append(ns);
+  }
   if (champIs(r.nm)) {
     const k = mkEl('span', 'gch');
     k.append(bdSvg(BDI.crown));
@@ -12480,14 +13029,38 @@ function gRowEl(r, i) {
     if (r.id && r.id !== gMe) {
       const rel = frRel(r.id),
         nm = clean(r.nm) || 'that rider';
+      /* 2.63: a word and an icon; on a phone only the icon shows, so the name has room */
+      const ic = (e, w, d) => {
+        e.textContent = '';
+        const s = document.createElementNS(SVGNS, 'svg');
+        s.setAttribute('viewBox', '0 0 24 24');
+        s.setAttribute('class', 'gai');
+        s.setAttribute('aria-hidden', 'true');
+        s.innerHTML = '<path d="' + d + '"/>';
+        e.append(s, mkEl('span', 'gal', w));
+        e.title = w + ': ' + nm;
+        e.setAttribute('aria-label', w + ': ' + nm);
+        return e;
+      };
+      const OK = 'M5 12.5l4.5 4.5L19 7.5',
+        ADD = 'M9.5 11a3.5 3.5 0 1 0 0-7a3.5 3.5 0 0 0 0 7zM3 20c0-3.3 2.9-6 6.5-6s6.5 2.7 6.5 6M19 8v6M16 11h6',
+        WAIT = 'M12 7.5V12l3 2M20.5 12a8.5 8.5 0 1 1-17 0a8.5 8.5 0 0 1 17 0';
       c.append(
         rel === 'friend'
-          ? mkEl('span', 'frs', 'Friends')
+          ? ic(mkEl('span', 'frs'), 'Friends', OK)
           : rel === 'out'
-            ? mkEl('span', 'frs', 'Requested')
+            ? ic(mkEl('span', 'frs'), 'Requested', WAIT)
             : rel === 'in'
-              ? btn('Accept', () => frAct('acc', r.id), 'lbtn sm go')
-              : btn('Add friend', () => frAddId(r.id, nm), 'lbtn sm')
+              ? ic(
+                  btn('Accept', () => frAct('acc', r.id), 'lbtn sm go'),
+                  'Accept',
+                  OK
+                )
+              : ic(
+                  btn('Add friend', () => frAddId(r.id, nm), 'lbtn sm'),
+                  'Add friend',
+                  ADD
+                )
       );
     }
   }
@@ -12746,7 +13319,7 @@ function pfFill(L, id, j) {
     t = tierOf(lv);
   L.textContent = '';
   /* 2.60: the rider's calling card, with their emblem and name, heads the card */
-  const cd = cardEl(j.cc | 0, { nm, em: j.em | 0, big: 1 });
+  const cd = cardEl(j.cc | 0, { nm, em: j.em | 0, big: 1, mine: id === gMe });
   cd.classList.add('pfcc');
   L.append(cd);
   const hd = mkEl('div', 'pfh'),
@@ -19453,6 +20026,15 @@ function verText() {
   return 'v' + VER + (b ? ' · ' + b : LIVE ? '' : ' · Claude');
 }
 const CHANGES = [
+  [
+    '2.63.0',
+    'Moving emblems and cards, and a leaderboard fix',
+    [
+      "Global leaderboard: some names showed as ... (ranks 3 and 4 on Kills, and on other tabs), and everyone showed the starting emblem. Fixed: names show, each rider's own emblem shows, and on phones the friend button is a small icon to make room.",
+      "Every emblem and calling card now moves, each in its own way, and so does Claude's sigil.",
+      'Tap or point at any emblem or calling card for an info box: how it is earned, and for your own, how you unlocked it or how far you are, with a progress bar.'
+    ]
+  ],
   [
     '2.62.0',
     'Matches, not rounds',
@@ -26998,7 +27580,7 @@ function recRender(L) {
   /* the dog tag */
   {
     const tag = mkEl('div', 'rtag'),
-      top = cardEl(PROG.cc, { nm, em: PROG.em, big: 1 }) /* 2.60: the rider's calling card and emblem */,
+      top = cardEl(PROG.cc, { nm, em: PROG.em, big: 1, mine: 1 }) /* 2.60: the rider's calling card and emblem */,
       bar = mkEl('div', 'xpbar'),
       f = mkEl('i'),
       xt = mkEl('p', 'rxp');
@@ -27334,14 +27916,81 @@ const EMBF = {
   diamond: 'M24 2.5L45.5 24 24 45.5 2.5 24z',
   oct: 'M16 4h16l12 12v16L32 44H16L4 32V16z'
 };
-/* calling cards: [id, name, goal, background, art (svg in a 320 by 80 box), main color] */
+/* calling cards: [id, name, goal, background, art (svg in a 320 by 80 box), main color]. 2.63: the art moves: parts with class "mv mv-<kind>"
+   (see menus.css), each with its own speed (--d), head start (--o) and turning point (transform-origin, in the card's 320 by 80 box) */
+/* a four-pointed sparkle at x, y */
+const ccSpk = (x, y, r, st) =>
+  '<path class="mv mv-twink" style="' +
+  st +
+  ';transform-origin:' +
+  x +
+  'px ' +
+  y +
+  'px" d="M' +
+  x +
+  ' ' +
+  (y - r) +
+  'q' +
+  r * 0.2 +
+  ' ' +
+  r * 0.8 +
+  ' ' +
+  r +
+  ' ' +
+  r +
+  'q-' +
+  r * 0.8 +
+  ' ' +
+  r * 0.2 +
+  '-' +
+  r +
+  ' ' +
+  r +
+  'q-' +
+  r * 0.2 +
+  '-' +
+  r * 0.8 +
+  '-' +
+  r +
+  '-' +
+  r +
+  'q' +
+  r * 0.8 +
+  '-' +
+  r * 0.2 +
+  ' ' +
+  r +
+  '-' +
+  r +
+  'z"/>';
+/* a line that slides from the horizon (y) toward you */
+const ccFall = (y, w, c, d, o) =>
+  '<path class="mv mv-fall" style="--d:' +
+  d +
+  ';--o:' +
+  o +
+  ';--dy:' +
+  (80 - y) +
+  'px" d="M' +
+  (320 - w) +
+  ' ' +
+  y +
+  'h' +
+  w +
+  '" stroke="' +
+  c +
+  '"/>';
 const CARD = [
   [
     'standard',
     'Standard Issue',
     null,
     'linear-gradient(180deg,#020a14 0%,#04182a 55%,#0a3550 100%)',
-    '<path d="M0 52h320" stroke="#19e6ff" stroke-opacity=".7"/><path d="M160 52L40 80M160 52L100 80M160 52v28M160 52l60 28M160 52l120 28M160 52L-60 80M160 52l220 28M0 60h320M0 70h320" stroke="#19e6ff" stroke-opacity=".28"/><ellipse cx="160" cy="52" rx="120" ry="6" fill="#19e6ff" fill-opacity=".18"/>',
+    '<path d="M0 52h320" stroke="#19e6ff" stroke-opacity=".7"/><path d="M160 52L40 80M160 52L100 80M160 52v28M160 52l60 28M160 52l120 28M160 52L-60 80M160 52l220 28" stroke="#19e6ff" stroke-opacity=".28"/>' +
+      ccFall(52, 320, '#19e6ff', '2.4s', '0s') +
+      ccFall(52, 320, '#19e6ff', '2.4s', '-.8s') +
+      ccFall(52, 320, '#19e6ff', '2.4s', '-1.6s') +
+      '<ellipse class="mv mv-pulse" style="--d:3s" cx="160" cy="52" rx="120" ry="6" fill="#19e6ff" fill-opacity=".22"/>',
     '#19e6ff'
   ],
   [
@@ -27349,7 +27998,7 @@ const CARD = [
     'First Contact',
     ['hk', 50, 'Derez 50 real riders'],
     'linear-gradient(120deg,#05121e,#0b2a3a)',
-    '<g stroke="#8fdcf0" fill="none"><circle cx="250" cy="40" r="28" stroke-opacity=".5"/><circle cx="250" cy="40" r="16" stroke-opacity=".7"/><path d="M250 4v20M250 56v20M214 40h20M266 40h20" stroke-opacity=".9"/></g><path d="M0 64h200" stroke="#8fdcf0" stroke-opacity=".3"/>',
+    '<g stroke="#8fdcf0" fill="none"><circle class="mv mv-ping" style="--d:2.6s;transform-origin:250px 40px" cx="250" cy="40" r="30"/><circle class="mv mv-ping" style="--d:2.6s;--o:-1.3s;transform-origin:250px 40px" cx="250" cy="40" r="30"/><circle cx="250" cy="40" r="16" stroke-opacity=".7"/><path d="M250 4v20M250 56v20M214 40h20M266 40h20" stroke-opacity=".9"/><g class="mv mv-spin" style="--d:4s;transform-origin:250px 40px"><path d="M250 40V12" stroke-width="2"/></g></g><path d="M0 64h200" stroke="#8fdcf0" stroke-opacity=".3"/>',
     '#8fdcf0'
   ],
   [
@@ -27357,7 +28006,7 @@ const CARD = [
     'Neon Sunrise',
     ['lv', 10, 'Reach level 10'],
     'linear-gradient(180deg,#1a0636 0%,#5a0b52 55%,#ff6a3d 100%)',
-    '<circle cx="236" cy="62" r="40" fill="#ff5a8a"/><circle cx="236" cy="62" r="30" fill="#ff9a5c"/><circle cx="236" cy="62" r="18" fill="#ffe35c"/><path d="M190 50h92M190 58h92M190 66h92M190 74h92" stroke="#3a0a40" stroke-width="3"/><path d="M0 78h320" stroke="#ff9bd6"/>',
+    '<g class="mv mv-bob" style="--d:5s"><circle cx="236" cy="62" r="40" fill="#ff5a8a"/><circle cx="236" cy="62" r="30" fill="#ff9a5c"/><circle cx="236" cy="62" r="18" fill="#ffe35c"/></g><path d="M190 50h92M190 58h92M190 66h92M190 74h92" stroke="#3a0a40" stroke-width="3"/><path class="mv mv-pulse" style="--d:2.5s" d="M0 78h320" stroke="#ff9bd6"/>',
     '#ff6ad5'
   ],
   [
@@ -27365,7 +28014,7 @@ const CARD = [
     'Circuit Board',
     ['k', 500, 'Derez 500 riders or bots'],
     'linear-gradient(135deg,#021a0c,#063a1c)',
-    '<g stroke="#57ff7a" stroke-opacity=".6" fill="none"><path d="M180 10h40v20h40M190 70V50h50l20-20h50M210 0v10M250 80V60h60M170 40h30"/></g><g fill="#57ff7a"><circle cx="260" cy="30" r="3"/><circle cx="190" cy="70" r="3"/><circle cx="200" cy="40" r="3"/><circle cx="310" cy="60" r="3"/></g>',
+    '<g stroke="#57ff7a" stroke-opacity=".45" fill="none"><path d="M180 10h40v20h40M190 70V50h50l20-20h50M210 0v10M250 80V60h60M170 40h30"/></g><g class="mv mv-dash" style="--d:2.2s" stroke="#c8ffd3" stroke-width="2" fill="none" stroke-dasharray="8 70" stroke-linecap="round"><path d="M180 10h40v20h40"/><path d="M190 70V50h50l20-20h50"/><path d="M250 80V60h60"/></g><g fill="#57ff7a"><circle class="mv mv-pulse" style="--d:1.6s" cx="260" cy="30" r="3"/><circle class="mv mv-pulse" style="--d:1.6s;--o:-.5s" cx="190" cy="70" r="3"/><circle class="mv mv-pulse" style="--d:1.6s;--o:-1s" cx="200" cy="40" r="3"/><circle class="mv mv-pulse" style="--d:1.6s;--o:-1.3s" cx="310" cy="60" r="3"/></g>',
     '#57ff7a'
   ],
   [
@@ -27373,7 +28022,7 @@ const CARD = [
     'Light Storm',
     ['k', 5000, 'Derez 5,000 riders or bots'],
     'linear-gradient(160deg,#0d0326,#2a0a5e)',
-    '<g fill="none" stroke-linejoin="round"><path d="M250 0l-18 30h16l-22 34 10-26h-14l14-38z" fill="#d7c2ff"/><path d="M300 6l-10 18h9l-13 22 6-16h-8l8-24z" fill="#b88cff" opacity=".8"/><path d="M200 12l-8 14h7l-10 16 5-12h-6l6-18z" fill="#b88cff" opacity=".5"/></g>',
+    '<rect class="mv mv-sky" style="--d:3.2s" width="320" height="80" fill="#d7c2ff"/><path class="mv mv-flash" style="--d:3.2s" d="M250 0l-18 30h16l-22 34 10-26h-14l14-38z" fill="#d7c2ff"/><path class="mv mv-flash" style="--d:4.1s;--o:-1.3s" d="M300 6l-10 18h9l-13 22 6-16h-8l8-24z" fill="#b88cff"/><path class="mv mv-flash" style="--d:3.7s;--o:-2.2s" d="M200 12l-8 14h7l-10 16 5-12h-6l6-18z" fill="#b88cff"/>',
     '#b88cff'
   ],
   [
@@ -27381,7 +28030,7 @@ const CARD = [
     'The Hunt',
     ['hk', 250, 'Derez 250 real riders'],
     'radial-gradient(circle at 78% 50%,#4a0614,#12030a 70%)',
-    '<g fill="none" stroke="#ff2e63"><circle cx="250" cy="40" r="30" stroke-opacity=".5"/><circle cx="250" cy="40" r="18"/><circle cx="250" cy="40" r="3" fill="#ff2e63"/><path d="M250 0v18M250 62v18M206 40h22M272 40h22"/></g>',
+    '<g fill="none" stroke="#ff2e63"><g class="mv mv-spin" style="--d:14s;transform-origin:250px 40px"><circle cx="250" cy="40" r="30" stroke-opacity=".65" stroke-dasharray="10 5.7"/></g><circle class="mv mv-beat" style="--d:1.4s;transform-origin:250px 40px" cx="250" cy="40" r="18"/><path d="M250 0v18M250 62v18M206 40h22M272 40h22"/></g><circle class="mv mv-pulse" style="--d:.9s" cx="250" cy="40" r="3" fill="#ff2e63"/>',
     '#ff2e63'
   ],
   [
@@ -27389,7 +28038,7 @@ const CARD = [
     'Arena Lights',
     ['rw', 25, 'Win 25 Public Arena matches'],
     'linear-gradient(180deg,#030b18,#0c1f3a)',
-    '<path d="M200 0l-40 80h40zM260 0l-10 80h40zM300 0l10 80h20z" fill="#fff4c8" fill-opacity=".14"/><path d="M0 74h320" stroke="#ffd23f" stroke-opacity=".6"/><circle cx="200" cy="2" r="4" fill="#fff4c8"/><circle cx="260" cy="2" r="4" fill="#fff4c8"/><circle cx="300" cy="2" r="4" fill="#fff4c8"/>',
+    '<g fill="#fff4c8" fill-opacity=".14"><path class="mv mv-sway" style="--d:5s;transform-origin:200px 2px" d="M200 0l-40 80h40z"/><path class="mv mv-sway" style="--d:6s;--o:-2s;transform-origin:260px 2px" d="M260 0l-10 80h40z"/><path class="mv mv-sway" style="--d:5.5s;--o:-4s;transform-origin:300px 2px" d="M300 0l10 80h20z"/></g><path class="mv mv-pulse" style="--d:3s" d="M0 74h320" stroke="#ffd23f" stroke-opacity=".6"/><g fill="#fff4c8"><circle class="mv mv-pulse" style="--d:1.2s" cx="200" cy="2" r="4"/><circle class="mv mv-pulse" style="--d:1.2s;--o:-.4s" cx="260" cy="2" r="4"/><circle class="mv mv-pulse" style="--d:1.2s;--o:-.8s" cx="300" cy="2" r="4"/></g>',
     '#ffd23f'
   ],
   [
@@ -27397,7 +28046,11 @@ const CARD = [
     'Throne',
     ['rw', 250, 'Win 250 Public Arena matches'],
     'linear-gradient(135deg,#1c1200,#4a3000 60%,#7a5200)',
-    '<path d="M214 58l6-30 14 14 16-22 16 22 14-14 6 30z" fill="#ffd23f" fill-opacity=".85"/><path d="M212 64h76" stroke="#ffd23f" stroke-width="4"/><circle cx="250" cy="18" r="3" fill="#fff1b8"/>',
+    '<path class="mv mv-beat" style="--d:3s;transform-origin:250px 58px" d="M214 58l6-30 14 14 16-22 16 22 14-14 6 30z" fill="#ffd23f" fill-opacity=".85"/><path d="M212 64h76" stroke="#ffd23f" stroke-width="4"/><g fill="#fff1b8">' +
+      ccSpk(250, 14, 6, '--d:2.4s') +
+      ccSpk(219, 26, 4, '--d:2.4s;--o:-.8s') +
+      ccSpk(281, 26, 4, '--d:2.4s;--o:-1.6s') +
+      '</g>',
     '#ffbe3b'
   ],
   [
@@ -27405,7 +28058,26 @@ const CARD = [
     'Ghost in the Machine',
     ['ch', 5, 'Beat Claude on Hard 5 times'],
     'linear-gradient(135deg,#1a0a06,#3a1408)',
-    '<g fill="#ff9b6a" font-family="monospace" font-size="10"><text x="180" y="14" opacity=".5">01101</text><text x="230" y="26" opacity=".8">10010</text><text x="196" y="40" opacity=".4">00111</text><text x="252" y="54" opacity=".9">11001</text><text x="210" y="68" opacity=".6">01010</text><text x="276" y="74" opacity=".4">10</text></g>',
+    '<g fill="#ff9b6a" font-family="monospace" font-size="10"><g class="mv mv-up" style="--d:7s">' +
+      [0, 80]
+        .map(
+          y =>
+            '<text x="180" y="' +
+            (14 + y) +
+            '" opacity=".5">01101</text><text class="mv mv-flash" style="--d:2.9s" x="230" y="' +
+            (26 + y) +
+            '">10010</text><text x="196" y="' +
+            (40 + y) +
+            '" opacity=".4">00111</text><text class="mv mv-flash" style="--d:3.4s;--o:-1.2s" x="252" y="' +
+            (54 + y) +
+            '">11001</text><text x="210" y="' +
+            (68 + y) +
+            '" opacity=".6">01010</text><text x="276" y="' +
+            (74 + y) +
+            '" opacity=".4">10</text>'
+        )
+        .join('') +
+      '</g></g>',
     '#ff9b6a'
   ],
   [
@@ -27413,7 +28085,7 @@ const CARD = [
     'Inferno',
     ['bs', 20, 'Get a 20-derez streak in one ride'],
     'linear-gradient(0deg,#5a0e00,#1a0400)',
-    '<path d="M160 80c10-20 30-22 26-44 16 14 18 30 14 44zM210 80c6-24 26-30 20-60 22 20 26 44 18 60zM262 80c8-16 22-20 20-38 14 12 16 26 10 38z" fill="#ff7a18" fill-opacity=".8"/><path d="M220 80c4-12 12-16 10-30 10 10 12 22 8 30z" fill="#ffe35c"/>',
+    '<g fill="#ff7a18" fill-opacity=".8"><path class="mv mv-flame" style="--d:.9s;transform-origin:180px 80px" d="M160 80c10-20 30-22 26-44 16 14 18 30 14 44z"/><path class="mv mv-flame" style="--d:1.1s;--o:-.4s;transform-origin:234px 80px" d="M210 80c6-24 26-30 20-60 22 20 26 44 18 60z"/><path class="mv mv-flame" style="--d:.8s;--o:-.2s;transform-origin:282px 80px" d="M262 80c8-16 22-20 20-38 14 12 16 26 10 38z"/></g><path class="mv mv-flame" style="--d:.7s;--o:-.3s;transform-origin:228px 80px" d="M220 80c4-12 12-16 10-30 10 10 12 22 8 30z" fill="#ffe35c"/>',
     '#ff7a18'
   ],
   [
@@ -27421,7 +28093,7 @@ const CARD = [
     'Every Dawn',
     ['ds', 14, 'Finish a daily challenge 14 days in a row'],
     'linear-gradient(180deg,#0a1a3a 0%,#3a4a8a 60%,#ffb36a 100%)',
-    '<g stroke="#fff1c8" stroke-opacity=".45"><path d="M250 80L190 0M250 80L230 0M250 80l20-80M250 80L310 0M250 80l70-40"/></g><circle cx="250" cy="80" r="18" fill="#ffe3a0"/>',
+    '<g class="mv mv-sway" style="--d:8s;--a:5deg;transform-origin:250px 80px" stroke="#fff1c8" stroke-opacity=".45"><path d="M250 80L190 0M250 80L230 0M250 80l20-80M250 80L310 0M250 80l70-40M250 80L170 20"/></g><circle class="mv mv-beat" style="--d:3s;transform-origin:250px 80px" cx="250" cy="80" r="18" fill="#ffe3a0"/>',
     '#ffd23f'
   ],
   [
@@ -27429,7 +28101,10 @@ const CARD = [
     'Podium',
     ['tw', 3, 'Win 3 tournaments'],
     'linear-gradient(180deg,#0a0f1f,#1a2440)',
-    '<path d="M200 50h30v30h-30zM232 34h30v46h-30zM264 58h30v22h-30z" fill="#19e6ff" fill-opacity=".25" stroke="#19e6ff"/><path d="M247 14l3 6 6 .8-4.5 4 1.2 6-5.7-3-5.7 3 1.2-6-4.5-4 6-.8z" fill="#ffd23f"/>',
+    '<path d="M200 50h30v30h-30zM232 34h30v46h-30zM264 58h30v22h-30z" fill="#19e6ff" fill-opacity=".25" stroke="#19e6ff"/><rect class="mv mv-pulse" style="--d:2s" x="232" y="34" width="30" height="46" fill="#19e6ff" fill-opacity=".3"/><path class="mv mv-beat" style="--d:2.2s;transform-origin:247px 22px" d="M247 14l3 6 6 .8-4.5 4 1.2 6-5.7-3-5.7 3 1.2-6-4.5-4 6-.8z" fill="#ffd23f"/><g fill="#fff1b8">' +
+      ccSpk(228, 16, 3.5, '--d:2.2s;--o:-.7s') +
+      ccSpk(268, 12, 3.5, '--d:2.2s;--o:-1.5s') +
+      '</g>',
     '#19e6ff'
   ],
   [
@@ -27437,7 +28112,9 @@ const CARD = [
     'Synthwave',
     ['lv', 50, 'Reach level 50'],
     'linear-gradient(180deg,#12002a 0%,#3a0a5a 60%,#12002a 100%)',
-    '<path d="M150 56l30-30 24 20 30-36 34 30 22-14 30 30z" fill="none" stroke="#ff6ad5"/><path d="M150 56h170" stroke="#ff6ad5"/><path d="M235 56l-60 24M235 56l-20 24M235 56l20 24M235 56l60 24M150 66h170M150 74h170" stroke="#ff6ad5" stroke-opacity=".4"/>',
+    '<circle class="mv mv-pulse" style="--d:3s" cx="235" cy="38" r="15" fill="#ff6ad5" fill-opacity=".35"/><path d="M150 56l30-30 24 20 30-36 34 30 22-14 30 30z" fill="#12002a" fill-opacity=".6" stroke="#ff6ad5"/><path d="M150 56h170" stroke="#ff6ad5"/><path d="M235 56l-60 24M235 56l-20 24M235 56l20 24M235 56l60 24" stroke="#ff6ad5" stroke-opacity=".4"/>' +
+      ccFall(56, 170, '#ff6ad5', '2s', '0s') +
+      ccFall(56, 170, '#ff6ad5', '2s', '-1s'),
     '#ff6ad5'
   ],
   [
@@ -27445,7 +28122,7 @@ const CARD = [
     'God Rays',
     ['lv', 100, 'Reach level 100'],
     'radial-gradient(circle at 78% 40%,#ffe9a8 0%,#b8860b 28%,#1c1200 70%)',
-    '<g stroke="#fff6d0" stroke-opacity=".5"><path d="M250 32L150 0M250 32L150 80M250 32L190 80M250 32l10 48M250 32l60 48M250 32L320 10M250 32L210 0M250 32l30-32"/></g><circle cx="250" cy="32" r="10" fill="#fffbe6"/>',
+    '<g class="mv mv-spin" style="--d:40s;transform-origin:250px 32px" stroke="#fff6d0" stroke-opacity=".5"><path d="M250 32L150 0M250 32L150 80M250 32L190 80M250 32l10 48M250 32l60 48M250 32L320 10M250 32L210 0M250 32l30-32M250 32l80 30"/></g><circle class="mv mv-beat" style="--d:2.4s;transform-origin:250px 32px" cx="250" cy="32" r="10" fill="#fffbe6"/>',
     '#ffbe3b'
   ],
   [
@@ -27453,7 +28130,7 @@ const CARD = [
     'Marathon',
     ['life', 1200, 'Stay alive 20 minutes in one ride'],
     'linear-gradient(90deg,#020a14,#061c2c)',
-    '<path d="M120 20h120l20 20h60M140 40h80l20 20h80M100 60h100l20-20h40" fill="none" stroke="#19e6ff" stroke-width="2.5" stroke-opacity=".75"/><path d="M160 30h90l20 20h50" fill="none" stroke="#ff7a18" stroke-width="2" stroke-opacity=".8"/>',
+    '<path d="M120 20h120l20 20h60M140 40h80l20 20h80M100 60h100l20-20h40" fill="none" stroke="#19e6ff" stroke-width="2.5" stroke-opacity=".3"/><path class="mv mv-dash" style="--d:1.8s" d="M120 20h120l20 20h60M140 40h80l20 20h80M100 60h100l20-20h40" fill="none" stroke="#19e6ff" stroke-width="2.5" stroke-dasharray="14 25"/><path class="mv mv-dash" style="--d:1s" d="M160 30h90l20 20h50" fill="none" stroke="#ff7a18" stroke-width="2" stroke-dasharray="20 19"/>',
     '#19e6ff'
   ],
   [
@@ -27461,7 +28138,7 @@ const CARD = [
     'Special Ops',
     ['cd', 100, 'Finish 100 challenges'],
     'linear-gradient(135deg,#0e140a,#26301a)',
-    '<g fill="#6b7a3a" fill-opacity=".55"><path d="M170 10l20-8 30 12-10 16-30-4z"/><path d="M230 40l30-10 26 16-16 18-34-6z"/><path d="M190 60l24-6 14 18-28 8z"/><path d="M280 8l30 4-6 20-26-6z"/></g><path d="M246 28l4 8 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1z" fill="#d9e8a8"/>',
+    '<g class="mv mv-drift" style="--d:9s" fill="#6b7a3a" fill-opacity=".55"><path d="M170 10l20-8 30 12-10 16-30-4z"/><path d="M230 40l30-10 26 16-16 18-34-6z"/><path d="M190 60l24-6 14 18-28 8z"/><path d="M280 8l30 4-6 20-26-6z"/></g><path class="mv mv-beat" style="--d:2s;transform-origin:250px 37px" d="M246 28l4 8 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1z" fill="#d9e8a8"/>',
     '#a8c66b'
   ]
 ];
@@ -27497,48 +28174,101 @@ function lookNum(i, n) {
   return Math.max(0, Math.min(n - 1, +i | 0));
 }
 
+/* 2.63: how each emblem's icon moves (menus.css, .esv.ek-<kind>) */
+const EMBA = {
+  recruit: 'rise',
+  spark: 'flick',
+  blade: 'shine',
+  reaper: 'beat',
+  first: 'spin',
+  hunter: 'spin',
+  apex: 'beat',
+  victor: 'shine',
+  crown: 'shine',
+  breaker: 'spin',
+  neural: 'draw',
+  flame: 'flame',
+  sun: 'spin',
+  iron: 'shine',
+  champ: 'shine',
+  star: 'twink',
+  gem: 'shine',
+  eye: 'beat',
+  ops: 'draw',
+  glass: 'flip'
+};
+/* every animation starts at the same moment of the page (--ad), so a list drawn again (the match leaderboard, every 0.4 s) does not
+   restart them */
+const animNow = () => '-' + (performance.now() / 1000).toFixed(2) + 's';
 /* an emblem as an <svg>, size in pixels */
 function embSvg(i, size) {
   const e = EMB[lookNum(i, EMB.length)],
+    k = EMBA[e[0]] || 'beat',
     s = document.createElementNS(SVGNS, 'svg'),
     id = 'eg' + Math.random().toString(36).slice(2, 8);
   s.setAttribute('viewBox', '0 0 48 48');
   s.setAttribute('width', size);
   s.setAttribute('height', size);
   s.setAttribute('aria-hidden', 'true');
+  s.setAttribute('class', 'esv ek-' + k);
+  s.style.setProperty('--ad', animNow());
+  const fr = EMBF[e[2]];
   s.innerHTML =
     '<defs><radialGradient id="' +
     id +
     '" cx="50%" cy="35%" r="70%"><stop offset="0" stop-color="' +
     e[4] +
-    '" stop-opacity=".45"/><stop offset="1" stop-color="#030a12" stop-opacity=".95"/></radialGradient></defs><path d="' +
-    EMBF[e[2]] +
+    '" stop-opacity=".45"/><stop offset="1" stop-color="#030a12" stop-opacity=".95"/></radialGradient>' +
+    (k === 'shine' ? '<clipPath id="' + id + 'c"><path d="' + fr + '"/></clipPath>' : '') +
+    '</defs><path d="' +
+    fr +
     '" fill="url(#' +
     id +
     ')" stroke="' +
     e[4] +
-    '" stroke-width="2.2" stroke-linejoin="round"/><g transform="translate(12 12)" fill="none" stroke="' +
+    '" stroke-width="2.2" stroke-linejoin="round"/><path class="eb" d="' +
+    fr +
+    '" fill="' +
+    e[4] +
+    '"/>' +
+    (k === 'shine'
+      ? '<g clip-path="url(#' +
+        id +
+        'c)"><g class="esw"><rect x="0" y="-6" width="9" height="60" fill="#fff" fill-opacity=".38" transform="skewX(-18)"/></g></g>'
+      : '') +
+    '<svg x="12" y="12" width="24" height="24" viewBox="0 0 24 24" overflow="visible"><g class="ei" fill="none" stroke="' +
     e[5] +
     '" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="' +
     e[3] +
-    '"/></g>';
+    '"' +
+    (k === 'draw' ? ' pathLength="1"' : '') +
+    '/></g></svg>';
   return s;
 }
-/* an emblem in a span with its name for screen readers and on hover */
-function embEl(i, size) {
+/* the info box: data-lk says what it is ("e5": emblem 5, "c3": calling card 3), data-lkm that it is this rider's own */
+function lookTipOn(w, lk, o) {
+  if (o.tip === false) return;
+  w.dataset.lk = lk;
+  if (o.mine) w.dataset.lkm = '1';
+  w.tabIndex = 0;
+}
+/* an emblem in a span with its name for screen readers. o: { tip: false for none, mine: this rider's own } */
+function embEl(i, size, o) {
   const e = EMB[lookNum(i, EMB.length)],
     w = mkEl('span', 'emb');
+  o = o || {};
   w.append(embSvg(i, size || 18));
-  w.title = e[1] + ' emblem';
   w.setAttribute('role', 'img');
   w.setAttribute('aria-label', e[1] + ' emblem');
   w.style.setProperty('--ec', e[4]);
+  lookTipOn(w, 'e' + lookNum(i, EMB.length), o);
   return w;
 }
-/* a calling card: o = { nm, sub, em } (em: the emblem shown on it, -1 for none) */
+/* a calling card: o = { nm, sub, em, big, tip, mine } (em: the emblem shown on it, -1 for none) */
 function cardEl(i, o) {
-  const c = CARD[lookNum(i, CARD.length)];
-  return cardBox(c[3], c[4], c[5], c[1] + ' calling card', o);
+  const n = lookNum(i, CARD.length),
+    c = CARD[n];
+  return cardBox(c[3], c[4], c[5], c[1] + ' calling card', Object.assign({ lk: 'c' + n }, o || {}));
 }
 /* any calling card: its background, art (svg in a 320 by 80 box), main color and name. o.emEl: an emblem element to show instead of o.em */
 function cardBox(bg, svg, col, title, o) {
@@ -27547,24 +28277,179 @@ function cardBox(bg, svg, col, title, o) {
   o = o || {};
   d.style.background = bg;
   d.style.setProperty('--cc', col);
+  d.style.setProperty('--ad', animNow());
   art.setAttribute('viewBox', '0 0 320 80');
   art.setAttribute('preserveAspectRatio', 'xMaxYMid slice');
   art.setAttribute('aria-hidden', 'true');
   art.setAttribute('class', 'ccart');
   art.innerHTML = svg;
-  d.append(art);
+  d.append(art, mkEl('i', 'ccsh'));
   if (o.em !== -1 && o.nm !== undefined) {
     const t = mkEl('div', 'cctx');
-    t.append(o.emEl || embEl(o.em | 0, o.big ? 46 : 36));
+    t.append(o.emEl || embEl(o.em | 0, o.big ? 46 : 36, { tip: o.tip, mine: o.mine }));
     const n = mkEl('div', 'ccn');
     n.append(mkEl('b', '', o.nm));
     if (o.sub) n.append(mkEl('small', '', o.sub));
     t.append(n);
     d.append(t);
   }
-  d.title = title;
+  if (o.lk && o.tip !== false) {
+    lookTipOn(d, o.lk, o);
+    d.setAttribute('role', 'group');
+    d.setAttribute('aria-label', title);
+  } else d.title = title;
   return d;
 }
+/* ===== 2.63: the info box on an emblem or calling card: how it is earned, and for your own, how you unlocked it or how far you are ===== */
+/* what a goal's number means, said as what you have so far */
+const LOOKHAVE = {
+  k: v => v.toLocaleString() + ' derezzes so far',
+  hk: v => v.toLocaleString() + ' real riders derezzed so far',
+  rw: v => v.toLocaleString() + ' Public Arena wins so far',
+  ch: v => v.toLocaleString() + ' wins against Claude on Hard so far',
+  bs: v => 'Best derez streak so far: ' + v,
+  ds: v => 'Longest daily challenge streak so far: ' + v + ' day' + (v === 1 ? '' : 's'),
+  lv: v => 'You are level ' + v,
+  tw: v => v.toLocaleString() + ' tournament win' + (v === 1 ? '' : 's') + ' so far',
+  cd: v => v.toLocaleString() + ' challenges finished so far',
+  life: v => 'Longest ride so far: ' + fmtT(v)
+};
+/* the counters the Combat Record started in 2.59 */
+const LOOK259 = ['hk', 'cd', 'bs', 'ch'];
+function lookInfo(lk, mine) {
+  const isE = lk[0] === 'e',
+    list = isE ? EMB : CARD,
+    i = lookNum(lk.slice(1), list.length),
+    x = list[i],
+    g = isE ? x[6] : x[2],
+    cur = isE ? PROG.em | 0 : PROG.cc | 0,
+    o = { nm: x[1], kind: isE ? 'Emblem' : 'Calling card', col: isE ? x[4] : x[5], chip: '', txt: [], bar: null };
+  if (!g) {
+    o.txt.push('Every rider starts with this one.');
+    if (mine) o.chip = cur === i ? 'Equipped' : 'Unlocked';
+    return o;
+  }
+  if (!mine) {
+    o.txt.push('How it is earned: ' + g[2] + '.');
+    return o;
+  }
+  const s = lookStats(),
+    v = +s[g[0]] || 0,
+    f = n => (g[0] === 'life' ? fmtT(n) : n.toLocaleString());
+  if (v >= g[1]) {
+    o.chip = cur === i ? 'Equipped' : 'Unlocked';
+    o.txt.push('How you unlocked it: ' + g[2] + '.', LOOKHAVE[g[0]](v) + '.');
+  } else {
+    o.chip = 'Locked';
+    o.txt.push('To unlock: ' + g[2] + '.');
+    o.bar = [v / g[1], f(v) + ' / ' + f(g[1])];
+    if (LOOK259.includes(g[0])) o.txt.push('Counted since version 2.59.');
+  }
+  return o;
+}
+const LTIP = { a: null, pin: false, raf: 0 };
+function ltipShow(a, pin) {
+  if (!a || !a.isConnected) return;
+  if (LTIP.a && LTIP.a !== a) ltipHide();
+  let t = $('ltip');
+  if (!t) {
+    t = mkEl('div');
+    t.id = 'ltip';
+    t.setAttribute('role', 'tooltip');
+    document.body.append(t);
+  }
+  const o = lookInfo(a.dataset.lk, a.dataset.lkm === '1');
+  t.textContent = '';
+  t.style.setProperty('--lc', o.col);
+  const h = mkEl('div', 'lth');
+  h.append(mkEl('b', '', o.nm), mkEl('span', 'ltk', o.kind));
+  if (o.chip) h.append(mkEl('span', 'ltc ' + o.chip.toLowerCase(), o.chip));
+  t.append(h);
+  for (const x of o.txt) t.append(mkEl('p', '', x));
+  if (o.bar) {
+    const b = mkEl('div', 'ltb'),
+      f = mkEl('i');
+    f.style.width = Math.round(Math.max(0.02, Math.min(1, o.bar[0])) * 100) + '%';
+    b.append(f);
+    t.append(b, mkEl('small', '', o.bar[1]));
+  }
+  t.style.display = 'block';
+  LTIP.a = a;
+  LTIP.pin = !!pin;
+  a.setAttribute('aria-describedby', 'ltip');
+  ltipPlace();
+  cancelAnimationFrame(LTIP.raf);
+  const follow = () => {
+    if (!LTIP.a) return;
+    if (!LTIP.a.isConnected || !LTIP.a.getClientRects().length) return ltipHide();
+    ltipPlace();
+    LTIP.raf = requestAnimationFrame(follow);
+  };
+  LTIP.raf = requestAnimationFrame(follow);
+}
+/* above the item when there is room, else below; kept inside the screen */
+function ltipPlace() {
+  const t = $('ltip'),
+    r = LTIP.a.getBoundingClientRect(),
+    w = t.offsetWidth,
+    h = t.offsetHeight,
+    up = r.top - h - 10 > 4;
+  t.style.left = Math.round(Math.max(6, Math.min(innerWidth - w - 6, r.left + r.width / 2 - w / 2))) + 'px';
+  t.style.top = Math.round(up ? r.top - h - 8 : Math.min(innerHeight - h - 6, r.bottom + 8)) + 'px';
+  t.classList.toggle('dn', !up);
+}
+function ltipHide() {
+  cancelAnimationFrame(LTIP.raf);
+  if (LTIP.a) LTIP.a.removeAttribute('aria-describedby');
+  LTIP.a = null;
+  LTIP.pin = false;
+  const t = $('ltip');
+  if (t) t.style.display = 'none';
+}
+/* a mouse shows it while pointing; a tap (or click) pins it until the next tap; keyboard focus shows it; Esc closes it */
+addEventListener('pointerover', e => {
+  if (e.pointerType !== 'mouse' || LTIP.pin) return;
+  const a = e.target.closest && e.target.closest('[data-lk]');
+  if (a && a !== LTIP.a) ltipShow(a, false);
+});
+addEventListener('pointerout', e => {
+  if (e.pointerType !== 'mouse' || LTIP.pin || !LTIP.a) return;
+  const to = e.relatedTarget;
+  if (!to || !LTIP.a.contains(to)) ltipHide();
+});
+addEventListener('focusin', e => {
+  const a = e.target;
+  if (a && a.dataset && a.dataset.lk) ltipShow(a, LTIP.pin && LTIP.a === a);
+});
+addEventListener('focusout', e => {
+  if (!LTIP.pin && LTIP.a === e.target) ltipHide();
+});
+addEventListener(
+  'click',
+  e => {
+    const a = e.target.closest && e.target.closest('[data-lk]');
+    if (a) {
+      if (a.classList.contains('lk')) return; /* the locker's buttons wear it, then show it (lockerRender) */
+      e.preventDefault();
+      e.stopPropagation();
+      if (LTIP.pin && LTIP.a === a) ltipHide();
+      else ltipShow(a, true);
+      return;
+    }
+    if (LTIP.a) ltipHide(); /* the box lets taps through to what is under it (pointer-events: none) */
+  },
+  true
+);
+addEventListener(
+  'keydown',
+  e => {
+    if (e.key === 'Escape' && LTIP.a) {
+      ltipHide();
+      e.stopPropagation();
+    }
+  },
+  true
+);
 /* what goes to the hub: the picks and when they were made (q.lt), once this rider has picked on this device. The hub keeps the latest
    pick of all the rider's devices, and a device takes it when it is newer than its own (lookTake). */
 function lookMine() {
@@ -27590,8 +28475,8 @@ function lookSave() {
   } catch (e) {}
 }
 
-/* the locker in the Combat Record: pick an emblem and a calling card, see what the locked ones need */
-var LKR = { tab: 'em', sel: -1 };
+/* the locker in the Combat Record: pick an emblem and a calling card; the info box says how each is earned and how far you are */
+var LKR = { tab: 'em', sel: -1, tip: false };
 function lockerRender(L) {
   const s = lookStats(),
     em = LKR.tab === 'em',
@@ -27599,7 +28484,6 @@ function lockerRender(L) {
     cur = em ? PROG.em | 0 : PROG.cc | 0,
     goalOf = i => (em ? EMB[i][6] : CARD[i][2]),
     ok = i => (em ? embOk(i, s) : cardOk(i, s));
-  const n = list.filter((x, i) => ok(i)).length;
   L.append(mkEl('h2', 'sub', 'Emblems and calling cards'));
   L.append(
     mkEl(
@@ -27618,6 +28502,7 @@ function lockerRender(L) {
       () => {
         LKR.tab = k;
         LKR.sel = -1;
+        ltipHide();
         prgRender();
       },
       'lbtn sm' + (LKR.tab === k ? ' go' : '')
@@ -27626,30 +28511,15 @@ function lockerRender(L) {
     tb.append(b);
   }
   L.append(tb);
-  const sel = LKR.sel >= 0 && LKR.sel < list.length ? LKR.sel : cur,
-    g = goalOf(sel),
-    info = mkEl('div', 'lki');
-  info.setAttribute('aria-live', 'polite');
-  const have = g ? Math.min(+s[g[0]] || 0, g[1]) : 0;
-  info.append(
-    mkEl('b', '', list[sel][1]),
-    mkEl(
-      'span',
-      '',
-      sel === cur
-        ? 'Equipped'
-        : ok(sel)
-          ? 'Unlocked'
-          : g[2] + '  -  ' + (g[0] === 'life' ? fmtT(have) + ' / ' + fmtT(g[1]) : have.toLocaleString() + ' / ' + g[1].toLocaleString())
-    )
-  );
-  L.append(info);
+  const sel = LKR.sel >= 0 && LKR.sel < list.length ? LKR.sel : cur;
   const grid = mkEl('div', em ? 'lkg' : 'lkc');
   list.forEach((x, i) => {
     const on = ok(i),
       b = mkEl('button', 'lk' + (on ? '' : ' no') + (i === cur ? ' eq' : '') + (i === sel ? ' sel' : ''));
     b.type = 'button';
-    b.append(em ? embSvg(i, 40) : cardEl(i, { em: -1 }));
+    b.dataset.lk = (em ? 'e' : 'c') + i;
+    b.dataset.lkm = '1';
+    b.append(em ? embSvg(i, 40) : cardEl(i, { em: -1, tip: false }));
     if (!em) b.append(mkEl('span', 'lkn', x[1]));
     b.setAttribute('aria-label', x[1] + (i === cur ? ', equipped' : on ? ', unlocked' : ', locked: ' + goalOf(i)[2]));
     b.onclick = () => {
@@ -27659,12 +28529,24 @@ function lockerRender(L) {
         lookSave();
       }
       LKR.sel = i;
+      LKR.tip = true;
       prgRender();
     };
     grid.append(b);
   });
   L.append(grid);
-  if (n < list.length) L.append(mkEl('p', 'lkh', 'Tap one to wear it. Locked ones show what they need and how far you are.'));
+  L.append(mkEl('p', 'lkh', 'Tap one to wear it and see how it is earned. Locked ones show how far you are.'));
+  /* after a tap the list is drawn again: show the info box on the new button */
+  if (LKR.tip) {
+    LKR.tip = false;
+    const b = grid.children[sel];
+    requestAnimationFrame(() => {
+      if (b.isConnected) {
+        b.focus({ preventScroll: true });
+        ltipShow(b, true);
+      }
+    });
+  }
 }
 /* ===== 2.61: kill cards, and Claude's own emblem and calling card. When a real rider derezzes you, their calling card shows for a moment
    ("Derezzed by"), and a smaller one when you derez a real rider. Bots have no cards. In a duel, Claude has an emblem and a calling card of
@@ -27788,11 +28670,11 @@ function cldNew(seed) {
     k1 +
     '" stop-opacity=".97"/></radialGradient></defs><circle cx="24" cy="24" r="22" fill="url(#' +
     gid +
-    ')"/><g fill="none" stroke="' +
+    ')"/><g class="mv mv-spin" style="--d:60s;transform-origin:24px 24px" fill="none" stroke="' +
     m +
     '" stroke-width="1.8" stroke-linejoin="round">' +
     fr +
-    '</g><path d="' +
+    '</g><g class="mv mv-spinr" style="--d:30s;transform-origin:24px 24px"><path d="' +
     inner +
     '" fill="none" stroke="' +
     l +
@@ -27800,8 +28682,11 @@ function cldNew(seed) {
     l +
     '">' +
     dots +
+    '</g></g><g class="mv mv-beat" style="--d:2.2s;transform-origin:24px 24px" fill="' +
+    l +
+    '">' +
     core +
-    '</g>';
+    '</g>'; /* 2.63: the frame turns one way, the pattern the other, the core beats */
   /* the card: a small neural net on the right, its strongest path lit, over a faint wave */
   const cols = 3 + Math.floor(r() * 3),
     lay = [];
@@ -27826,9 +28711,20 @@ function cldNew(seed) {
       })
     );
   }
-  lay.forEach(L =>
+  lay.forEach((L, c) =>
     L.ys.forEach((y, j) => {
-      nodes += '<circle cx="' + L.x + '" cy="' + y + '" r="' + (j === L.hot ? 3.6 : 2.6) + '" fill="' + (j === L.hot ? l : k1) + '"/>';
+      nodes +=
+        '<circle' +
+        (j === L.hot ? ' class="mv mv-pulse" style="--d:1.6s;--o:' + cldF(c * 0.25) + 's"' : '') +
+        ' cx="' +
+        L.x +
+        '" cy="' +
+        y +
+        '" r="' +
+        (j === L.hot ? 3.6 : 2.6) +
+        '" fill="' +
+        (j === L.hot ? l : k1) +
+        '"/>';
     })
   );
   const fq = 0.03 + r() * 0.05,
@@ -27837,7 +28733,7 @@ function cldNew(seed) {
   let wave = '';
   for (let x = 0; x <= 320; x += 8) wave += (x ? 'L' : 'M') + x + ' ' + cldF(66 + Math.sin(x * fq + ph) * amp);
   const art =
-    '<path d="' +
+    '<path class="mv mv-drift" style="--d:7s" d="' +
     wave +
     '" fill="none" stroke="' +
     m +
@@ -27849,11 +28745,13 @@ function cldNew(seed) {
     hot +
     '" fill="none" stroke="' +
     l +
-    '" stroke-width="2" stroke-opacity=".9"/><g stroke="' +
+    '" stroke-width="2" stroke-opacity=".9"/><path class="mv mv-dash" style="--d:1.4s" d="' +
+    hot +
+    '" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="8 70"/><g stroke="' +
     m +
     '" stroke-width="1.4">' +
     nodes +
-    '</g>';
+    '</g>'; /* 2.63: a pulse runs along the lit path */
   Object.assign(CLK, {
     seed: s,
     col: m,
@@ -27874,6 +28772,7 @@ function cldEmbEl(size) {
   s.setAttribute('width', size);
   s.setAttribute('height', size);
   s.setAttribute('aria-hidden', 'true');
+  s.style.setProperty('--ad', animNow());
   s.innerHTML = CLK.emb;
   w.append(s);
   w.title = "Claude's sigil: " + CLK.tag;
@@ -27920,7 +28819,7 @@ function kcHide() {
 }
 /* a real rider's card, from their presence */
 function kcOf(c) {
-  return cardEl(c.cc | 0, { nm: clean(c.nm) || 'Rider', sub: 'Level ' + (c.lv || 1), em: c.em | 0 });
+  return cardEl(c.cc | 0, { nm: clean(c.nm) || 'Rider', sub: 'Level ' + (c.lv || 1), em: c.em | 0, tip: false });
 }
 /* from kill(): c was derezzed by by */
 function kcKill(c, by) {
