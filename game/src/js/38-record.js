@@ -63,11 +63,13 @@ function recRender(L) {
   /* the dog tag */
   {
     const tag = mkEl('div', 'rtag'),
-      top = mkEl('div', 'rtop'),
+      top = cardEl(PROG.cc, { nm, em: PROG.em, big: 1 }) /* 2.60: the rider's calling card and emblem */,
       bar = mkEl('div', 'xpbar'),
       f = mkEl('i'),
       xt = mkEl('p', 'rxp');
-    top.append(lvBadge(PROG.lv), mkEl('b', 'rnm', nm));
+    const nb = top.querySelector('.ccn b');
+    nb.classList.add('rnm');
+    top.querySelector('.ccn').append(lvBadge(PROG.lv));
     const t = mkEl('div', 'prgt');
     t.append(mkEl('b', '', 'Level ' + PROG.lv), mkEl('span', '', lvRank(PROG.lv)));
     f.id = 'prgf';
@@ -101,6 +103,7 @@ function recRender(L) {
     }
     L.append(g);
   }
+  lockerRender(L); /* 2.60: emblems and calling cards (js/39-emblems.js) */
   /* next promotions */
   {
     const up = rewardMap()

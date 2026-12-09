@@ -783,6 +783,17 @@ Progress opens on a new first tab, **Record**, laid out like a soldier's service
 - **New counters** (`SVC`, per rider name on the device in `gr-svc`, counted from 2.59 on): real riders derezzed (`hk`, in `addKill`), best derez streak (`bs`), challenges done (`cd`, in `chPay` and `chSettle`) and Claude duels won on Hard (`ch`, in `duelWinRewards`). The emblems and calling cards that come next will use them as goals.
 - Tests: `test/record.cjs` (the record, the counters, per rider name, phones).
 
+## Emblems and calling cards (version 2.60)
+
+Every rider shows an **emblem** (a small badge) and a **calling card** (a wide banner with art). Everyone starts with Recruit and Standard Issue; the rest are earned by reaching goals and are never sold (`js/39-emblems.js`).
+
+- **20 emblems, 16 calling cards.** Goals: derezzes (100 to 10,000), real riders derezzed (10 to 1,000), Public Arena wins, wins against Claude on Hard, a derez streak in one ride, the daily challenge streak, tournament wins, levels 10 to 100, challenges finished and the longest ride. A Claude Slayer or 15-streak medal from before 2.60 counts.
+- **Where they show:** next to the name on the Global leaderboard, in Friends, at the top of a rider's profile card (calling card, emblem and name), on the dog tag of the Combat Record, and to other riders in the arena (sent in presence as `em`, `cc`). Bots have none.
+- **Choosing:** Progress, Record, **Emblems and calling cards**: two tabs, tap one to wear it; a locked one shows its goal and how far you are.
+- **Kept** per rider name (`q.em`, `q.cc`, and when it was picked, `q.lt`) and on the friends hub (columns `em`, `cc`, `lt` in `src/hub.js`), which keeps the latest pick of all of a rider's devices; another device takes it when it is newer. The Global leaderboard rows (`em`) and profiles (`em`, `cc`) read it from the hub (`src/board.js`).
+- **Only add to the end** of `EMB` and `CARD`: their positions are what is sent and saved (0 to 63).
+- Tests: `test/emblems.mjs` (the hub, leaderboard and profiles) and `test/emblems-ui.cjs` (goals, the locker, where they show, other riders in the arena, phones).
+
 ## Testing
 
 Run the site on your computer:

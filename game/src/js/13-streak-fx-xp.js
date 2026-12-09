@@ -223,6 +223,8 @@ function progBind(q) {
   PROG.gfx = q.gf | 0;
   PROG.bfx = q.bf | 0;
   fxClamp();
+  PROG.em = Math.max(0, Math.min(63, q.em | 0)); /* 2.60: emblem and calling card (checked against the lists when drawn) */
+  PROG.cc = Math.max(0, Math.min(63, q.cc | 0));
   PROG.hide = q.h ? 1 : 0;
   progAcc = 0;
   q.x = PROG.xp;

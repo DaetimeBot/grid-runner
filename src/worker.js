@@ -247,6 +247,8 @@ function cleanPresence(d) {
   if ('bf' in d) o.bf = int(d.bf, 0, 31);    /* derez burst unlocked by level */
   if ('wh' in d) o.wh = int(d.wh, 0, 31);    /* wheels (2.53): the index in the game's WHL list */
   if ('bd' in d) o.bd = int(d.bd, 0, 31);    /* bike body (2.54): the index in the game's BODY list */
+  if ('em' in d) o.em = int(d.em, 0, 63);    /* emblem (2.60): the index in the game's EMB list */
+  if ('cc' in d) o.cc = int(d.cc, 0, 63);    /* calling card (2.60): the index in the game's CARD list */
   /* item boxes: ib = [pickup counter, box number] so every screen hides the box that was taken; mn = [counter, x, z, ...] the rider's mines (up to 3);
      pu = [counter, x, z] the last Pulse; ph = Phase bubble on. Each rider decides for itself whether any of them hit it, like walls. */
   if ('ib' in d) o.ib = Array.isArray(d.ib) && d.ib.length === 2 ? [int(d.ib[0], 0, 999), int(d.ib[1], 0, 63)] : 0;

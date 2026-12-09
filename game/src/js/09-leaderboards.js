@@ -134,6 +134,8 @@ function proSave() {
     q.s = PROG.sty;
     q.gf = PROG.gfx;
     q.bf = PROG.bfx;
+    q.em = PROG.em | 0;
+    q.cc = PROG.cc | 0;
     q.h = PROG.hide;
     q.c = myCol;
   }
@@ -356,6 +358,7 @@ function gRowEl(r, i) {
   /* 2.48: every rider's level, and riders with an account have a name you can open for their profile */
   const lv = r.id === gMe && LIVE ? PROG.lv : r.lv | 0;
   a.append(lv > 0 ? lvBadge(lv) : mkEl('span', 'lvb lvx'));
+  a.append(embEl(r.id === gMe && LIVE ? PROG.em : r.em | 0, 18)); /* 2.60: the rider's emblem */
   const shown = clean(r.nm) || names.get(r.id) || 'Rider';
   if (r.ac && LIVE && window.GR_LB && GR_LB.profile) {
     const nb = mkEl('button', 'gnm gpl', shown);
@@ -645,11 +648,15 @@ function pfFill(L, id, j) {
     lv = Math.max(1, Math.min(MAXLV, j.lv | 0 || 1)),
     t = tierOf(lv);
   L.textContent = '';
+  /* 2.60: the rider's calling card, with their emblem and name, heads the card */
+  const cd = cardEl(j.cc | 0, { nm, em: j.em | 0, big: 1 });
+  cd.classList.add('pfcc');
+  L.append(cd);
   const hd = mkEl('div', 'pfh'),
     av = mkEl('span', 'pfav');
   av.style.background = '#' + (j.c | 0 || 0x19e6ff).toString(16).padStart(6, '0');
   const nb = mkEl('div', 'pfn');
-  const h = mkEl('h2', '', nm);
+  const h = mkEl('h2', 'pfnh', nm);
   if (champIs(nm)) {
     const k = mkEl('span', 'gch');
     k.append(bdSvg(BDI.crown));

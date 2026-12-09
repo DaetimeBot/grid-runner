@@ -160,7 +160,8 @@ async function frSync(keep) {
         cw: CWN,
         tw: myTw(),
         dd: stkLoad().d,
-        ds: STK.n /* 2.57: the streak, so days played offline count on the server too */
+        ds: STK.n /* 2.57: the streak, so days played offline count on the server too */,
+        ...lookMine()
       },
       keep === true
     );
@@ -177,6 +178,7 @@ function frApply(j) {
   FR.err = '';
   if (j.me) {
     FR.code = j.me.code || FR.code;
+    lookTake(j.me);
     const sx = +j.me.xp | 0;
     if (sx > PROG.xp) {
       const o = PROG.lv;
@@ -486,7 +488,7 @@ function frLoad() {
 }
 function frWho(f, extra) {
   const w = mkEl('span', 'frwho');
-  w.append(mkEl('span', 'frnm', f.nm || 'Rider'), lvBadge(f.lv || 1));
+  w.append(embEl(f.em | 0, 18), mkEl('span', 'frnm', f.nm || 'Rider'), lvBadge(f.lv || 1));
   if (extra) w.append(extra);
   return w;
 }

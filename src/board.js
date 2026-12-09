@@ -89,8 +89,14 @@ async function addLv(env, lists) {
   const ids = [...new Set(lists.flat().map((r) => r && r.id).filter(Boolean))];
   if (!ids.length) return;
   let m = {};
-  try { m = (await hub.levels(ids)) || {}; } catch (e) { return; }
-  for (const L of lists) for (const r of L) if (r && m[r.id] > 0) r.lv = m[r.id];
+  try { m = (await hub.levels(ids, 1)) || {}; } catch (e) { return; }
+  for (const L of lists)
+    for (const r of L) {
+      const x = r && m[r.id];
+      if (!Array.isArray(x)) continue;
+      if (x[0] > 0) r.lv = x[0];
+      if (x[1] > 0) r.em = x[1]; /* 2.60: the rider's emblem */
+    }
 }
 const pfCache = new Map(); /* id -> { until, j }: a profile is looked up at most every 30 seconds */
 
@@ -114,7 +120,7 @@ export async function boardRoute(request, url, env, originOk) {
         else {
           let h = null;
           try { const hub = hubOf(env); h = hub ? await hub.pub(id) : null; } catch (e) {}
-          j = JSON.stringify({ ...b, lv: (h && h.lv) || 1, ex: (h && h.ex) | 0, cw: (h && h.cw) | 0, ds: (h && h.ds) | 0 });
+          j = JSON.stringify({ ...b, lv: (h && h.lv) || 1, ex: (h && h.ex) | 0, cw: (h && h.cw) | 0, ds: (h && h.ds) | 0, em: (h && h.em) | 0, cc: (h && h.cc) | 0 });
         }
         if (pfCache.size > 500) pfCache.clear();
         pfCache.set(id, { until: t + 30000, j, s });

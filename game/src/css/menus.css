@@ -3091,39 +3091,10 @@ body.garage #ov {
   background: linear-gradient(90deg, rgba(255, 210, 63, 0.6), transparent);
 }
 #prg .rtag {
-  position: relative;
   margin-bottom: 10px;
-  padding: 12px 14px 8px 32px;
-  border: 1px solid rgba(25, 230, 255, 0.55);
-  background:
-    linear-gradient(135deg, rgba(25, 230, 255, 0.12), rgba(2, 6, 13, 0.4) 65%),
-    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.025) 0 2px, transparent 2px 7px);
-  clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px);
 }
-#prg .rtag::before {
-  content: '';
-  position: absolute;
-  left: 11px;
-  top: 50%;
-  width: 9px;
-  height: 9px;
-  margin-top: -6px;
-  border-radius: 50%;
-  border: 2px solid rgba(25, 230, 255, 0.6);
-  background: rgba(2, 6, 13, 0.95);
-}
-#prg .rtop {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-}
-#prg .rnm {
-  font-size: 18px;
-  font-weight: 800;
-  color: #fff;
-  letter-spacing: 0.04em;
-  overflow-wrap: anywhere;
+#prg .rtag .ccn .lvb {
+  margin-top: 3px;
 }
 #prg .rtag .prgt {
   margin: 4px 0 0;
@@ -3193,4 +3164,170 @@ body.garage #ov {
 #prg .rall summary:focus-visible {
   outline: 3px solid var(--or);
   outline-offset: 2px;
+}
+
+/* 2.60: emblems and calling cards */
+.emb {
+  display: inline-flex;
+  flex: none;
+  vertical-align: middle;
+  line-height: 0;
+  filter: drop-shadow(0 0 3px color-mix(in srgb, var(--ec, #19e6ff) 55%, transparent));
+}
+.ccard {
+  position: relative;
+  overflow: hidden;
+  height: 80px;
+  border: 1px solid color-mix(in srgb, var(--cc, #19e6ff) 70%, transparent);
+  border-radius: 6px;
+  box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.45);
+  clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px);
+}
+.ccard .ccart {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.ccard .cctx {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 100%;
+  padding: 0 12px;
+  box-sizing: border-box;
+  background: linear-gradient(90deg, rgba(2, 6, 13, 0.72) 0%, rgba(2, 6, 13, 0.35) 55%, transparent 80%);
+}
+.ccard .ccn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+}
+.ccard .ccn b {
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 1.15;
+  color: #fff;
+  letter-spacing: 0.03em;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+  overflow-wrap: anywhere;
+}
+.ccard .ccn small {
+  font-size: 11px;
+  color: #d6f6ff;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+}
+#pfd .pfcc {
+  margin-bottom: 10px;
+}
+#pfd .pfnh {
+  display: none;
+}
+/* the locker */
+#prg .lkt {
+  margin: 4px 0 8px;
+}
+#prg .lki {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-bottom: 8px;
+  padding: 7px 10px;
+  border: 1px solid rgba(15, 111, 138, 0.6);
+  border-radius: 4px;
+  background: rgba(25, 230, 255, 0.05);
+}
+#prg .lki b {
+  font-size: 13px;
+  color: #fff;
+}
+#prg .lki span {
+  font-size: 11px;
+  color: #8fdcf0;
+}
+#prg .lkg {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(50px, 1fr));
+  gap: 6px;
+}
+#prg .lkc {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+#prg .lk {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+  padding: 4px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: rgba(2, 6, 13, 0.6);
+  color: #bfeaf5;
+  cursor: pointer;
+  font: inherit;
+}
+#prg .lkc .lk {
+  align-items: stretch;
+}
+#prg .lkc .ccard {
+  height: 40px;
+}
+#prg .lk .lkn {
+  font-size: 10px;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#prg .lk.no > svg,
+#prg .lk.no .ccard {
+  opacity: 0.32;
+  filter: grayscale(0.85);
+}
+#prg .lk.no::after {
+  content: '';
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 9px;
+  height: 7px;
+  border-radius: 1px;
+  background: #8fa9b3;
+  box-shadow: 0 -4px 0 -1px transparent;
+}
+#prg .lk.no::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 5.5px;
+  width: 4px;
+  height: 5px;
+  border: 1.5px solid #8fa9b3;
+  border-bottom: 0;
+  border-radius: 3px 3px 0 0;
+}
+#prg .lk.sel {
+  border-color: rgba(143, 220, 240, 0.6);
+}
+#prg .lk.eq {
+  border-color: #57ff7a;
+  box-shadow: 0 0 8px rgba(87, 255, 122, 0.35);
+}
+#prg .lk:focus-visible {
+  outline: 3px solid var(--or);
+  outline-offset: 2px;
+}
+#prg p.lkh {
+  margin-top: 6px;
+  font-size: 11px;
+}
+#glb .gn .emb,
+#frd .frwho .emb {
+  margin-right: 5px;
 }

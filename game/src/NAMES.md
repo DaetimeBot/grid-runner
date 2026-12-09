@@ -58,6 +58,11 @@ People and matches
   acctGo   open Settings at Account (true: at Discord)    [16]   acRefresh redraw Settings and Progress after a change [16]
   chCache  the challenge lists kept for offline play     [17]   chRebase turn a kept list into today's challenges  [17]
   chSettle pay what was earned offline, once online       [17]   chAgo  the date n days before a day                 [17]
+  EMB      the emblems: id, name, frame, icon, colors, goal [39]  EMBF the frames emblems sit in (48 by 48)         [39]
+  CARD     the calling cards: id, name, goal, look, color  [39]   embSvg/embEl draw an emblem (svg / with its name)  [39]
+  cardEl   draw a calling card, with an emblem and a name  [39]   embOk/cardOk unlocked? lookStats the goal numbers  [39]
+  lookSave keep a pick (q.em, q.cc, when: q.lt) and send it [39]  lookMine/lookTake the pick to and from the hub    [39]
+  LKR      the locker's tab and selected item            [39]   lockerRender emblems and cards in the record      [39]
   orwLoad/orwSave Public Arena rounds won offline, unpaid [17]   stkAt  count a past day in the daily streak         [17]
   VC/VCX   proximity voice chat (null where unsupported)  [01]   AIN/K0/W0  original AI names / HUD text, for restoring  [27]
 All the js files are one <script> on the page, so a name made in one file can be used in any other (after its file has run).

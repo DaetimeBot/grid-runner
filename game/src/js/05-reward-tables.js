@@ -1,5 +1,5 @@
 /* ===== levels, XP and rewards (cosmetic only): the tables and state the rest of the game reads ===== */
-const VER = '2.59.0',
+const VER = '2.60.0',
   MAXLV = 100,
   MAXXP = 2e6;
 function NEEDXP(l) {
@@ -401,7 +401,7 @@ const PAL = BASEPAL.concat(XCOL.map(x => x[1]));
 const XPV = { human: 60, bot: 25, rev: 40, s: 5, sMax: 30, round: 150, duel: 80, duelRd: 10, sec: 1 / 3, lifeCap: 300 },
   SEEDMAX = 30000,
   SEEDK = 25;
-let PROG = { xp: 0, lv: 1, sty: 0, gfx: 0, bfx: 0, hide: 0, seedAmt: 0 },
+let PROG = { xp: 0, lv: 1, sty: 0, gfx: 0, bfx: 0, em: 0, cc: 0, hide: 0, seedAmt: 0 },
   PROGL = { d: 0 },
   progAcc = 0,
   lvT = 0,

@@ -349,6 +349,8 @@ function ingest(ch) {
     c.bfx = Math.max(0, Math.min(DBR.length - 1, +p.presence.bf | 0));
     whSet(c, +p.presence.wh | 0);
     bdSet(c, +p.presence.bd | 0);
+    c.em = lookNum(p.presence.em, EMB.length); /* 2.60: their emblem and calling card */
+    c.cc = lookNum(p.presence.cc, CARD.length);
     itemNet(c, p.presence);
     c.nm = clean(p.presence.nm) || names.get(p.by) || 'Rider';
     if (fresh) joins.push(p.peer);
@@ -532,6 +534,8 @@ function netSend(urgent) {
     bf: PROG.bfx,
     wh: whNet(),
     bd: bdNet(),
+    em: PROG.em | 0,
+    cc: PROG.cc | 0,
     ...itemOut(),
     fc: FR.on ? FR.code : '',
     pg: Math.round(pingMs() / 5) * 5,

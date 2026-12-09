@@ -40,6 +40,11 @@ const MAX_CW = 100000, SEED_CW = 150, CW_JUMP = 6, CW_SEC = 15000;
    2.57: days played offline count too. The game also reports ds, its own streak; on a new day the server takes it, but never longer than the
    streak it had plus the days since (SEED_DS for a first report), so it cannot grow faster than real days. */
 const MAX_TW = 10000, SEED_TW = 50, TW_SEC = 300000, SEED_DS = 7;
+/* 2.60: the emblem (em) and calling card (cc) a rider shows, as indexes in the game's EMB and CARD lists. The game decides what is unlocked
+   (goals, on the honor system like the rest); the hub keeps the choice so friends, profiles and the leaderboard can show it. lt is when it
+   was picked: a pick only replaces an older one, so two devices of one rider agree on the latest. */
+const MAX_LOOK = 63;
+const lookOf = (d, t) => ('em' in d && d.lt > 0 ? [int(d.em, 0, MAX_LOOK), int(d.cc, 0, MAX_LOOK), int(d.lt, 1, t + 60000)] : null);
 export const chDay = (t) => Math.floor((t - 9 * 3600000) / 86400000);
 const dsLive = (ds, dd, today) => (dd >= today - 1 ? ds : 0);
 /* the streak after a check-in that reports a later challenge day ddIn, and (2.57) the game's own streak dsIn */
@@ -106,7 +111,7 @@ export class Hub extends DurableObject {
     this.sql.exec('CREATE TABLE IF NOT EXISTS pl (id TEXT PRIMARY KEY, code TEXT NOT NULL UNIQUE, nm TEXT NOT NULL, xp INTEGER NOT NULL, lv INTEGER NOT NULL, c INTEGER NOT NULL, seen INTEGER NOT NULL, room TEXT NOT NULL, hide INTEGER NOT NULL, t INTEGER NOT NULL)');
     /* progress columns added in 2.28 (ex, cw, cwt = when cw last went up, 0 until the first report) */
     const have = new Set(this.sql.exec('PRAGMA table_info(pl)').toArray().map((r) => r.name));
-    for (const c of ['ex', 'cw', 'cwt', 'tw', 'twt', 'ds', 'dd', 'lb', 'ek', 'eb', 'el', 'en']) if (!have.has(c)) this.sql.exec(`ALTER TABLE pl ADD COLUMN ${c} INTEGER NOT NULL DEFAULT 0`);
+    for (const c of ['ex', 'cw', 'cwt', 'tw', 'twt', 'ds', 'dd', 'lb', 'ek', 'eb', 'el', 'en', 'em', 'cc', 'lt']) if (!have.has(c)) this.sql.exec(`ALTER TABLE pl ADD COLUMN ${c} INTEGER NOT NULL DEFAULT 0`);
     this.sql.exec('CREATE TABLE IF NOT EXISTS fr (a TEXT NOT NULL, b TEXT NOT NULL, st INTEGER NOT NULL, t INTEGER NOT NULL, PRIMARY KEY (a, b))');
     this.sql.exec('CREATE INDEX IF NOT EXISTS fr_b ON fr (b)');
     this.sql.exec('CREATE TABLE IF NOT EXISTS dm (n INTEGER PRIMARY KEY AUTOINCREMENT, a TEXT NOT NULL, b TEXT NOT NULL, t INTEGER NOT NULL, tx TEXT NOT NULL, rd INTEGER NOT NULL)');
@@ -128,18 +133,19 @@ export class Hub extends DurableObject {
   one(sql, ...a) { return this.sql.exec(sql, ...a).toArray()[0] || null; }
 
   /* 2.48: levels for the leaderboard rows (src/board.js), and the public part of a rider's progress for their profile card */
-  levels(ids) {
+  /* with looks (2.60): { id: [lv, em, cc] } instead of { id: lv } */
+  levels(ids, looks) {
     const out = {};
     for (let i = 0; i < ids.length; i += 90) {
       const ch = ids.slice(i, i + 90);
-      for (const r of this.sql.exec(`SELECT id, lv FROM pl WHERE id IN (${ch.map(() => '?').join(',')})`, ...ch).toArray()) out[r.id] = r.lv;
+      for (const r of this.sql.exec(`SELECT id, lv, em, cc FROM pl WHERE id IN (${ch.map(() => '?').join(',')})`, ...ch).toArray()) out[r.id] = looks ? [r.lv, r.em | 0, r.cc | 0] : r.lv;
     }
     return out;
   }
   pub(id) {
-    const r = this.one('SELECT lv, ex, cw, ds, dd FROM pl WHERE id = ?', id);
+    const r = this.one('SELECT lv, ex, cw, ds, dd, em, cc FROM pl WHERE id = ?', id);
     if (!r) return null;
-    return { lv: r.lv, ex: r.ex | 0, cw: r.cw | 0, ds: dsLive(r.ds, r.dd, chDay(Date.now())) };
+    return { lv: r.lv, ex: r.ex | 0, cw: r.cw | 0, ds: dsLive(r.ds, r.dd, chDay(Date.now())), em: r.em | 0, cc: r.cc | 0 };
   }
 
   /* 2.45: the Discord link bonus, +LINK_LEVELS levels of XP (progress into the current level is kept), once per rider: lb is when it was given.
@@ -197,6 +203,8 @@ export class Hub extends DurableObject {
         dd = ddIn;
       }
       this.sql.exec('UPDATE pl SET nm = ?, xp = ?, lv = ?, c = ?, seen = ?, room = ?, hide = ?, t = ?, ex = ?, cw = ?, cwt = ?, tw = ?, twt = ?, ds = ?, dd = ? WHERE id = ?', nm, xp, lvOf(xp), int(d.c, 0, 0xffffff), t, room, hide, t, ex, cw, cwt, tw, twt, ds, dd, id);
+      const lk = lookOf(d, t);
+      if (lk) this.sql.exec('UPDATE pl SET em = ?, cc = ?, lt = ? WHERE id = ? AND lt < ?', lk[0], lk[1], lk[2], id, lk[2]);
       if (evOn) {
         /* Level Rush: the first check-in during the event takes the level the rider had before it as their starting point */
         if (old.ek !== EV.key) this.sql.exec('UPDATE pl SET ek = ?, eb = ?, el = ?, en = 0 WHERE id = ?', EV.key, old.lv, lvOf(xp), id);
@@ -211,6 +219,8 @@ export class Hub extends DurableObject {
     const tw = Math.min(twIn, SEED_TW);
     this.sql.exec('INSERT INTO pl (id, code, nm, xp, lv, c, seen, room, hide, t, ex, cw, cwt, tw, twt, ds, dd) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)', id, code, nm, xp, lvOf(xp), int(d.c, 0, 0xffffff), t, room, hide, t, exIn, cw, cw > 0 ? t : 0, tw, tw > 0 ? t : 0, ddOk && ddIn ? dsNext(0, 0, ddIn, int(d.ds, 0, 100000)) : 0, ddOk ? ddIn : 0);
     if (evOn) this.sql.exec('UPDATE pl SET ek = ?, eb = ?, el = ?, en = 0 WHERE id = ?', EV.key, lvOf(xp), lvOf(xp), id);
+    const lk = lookOf(d, t);
+    if (lk) this.sql.exec('UPDATE pl SET em = ?, cc = ?, lt = ? WHERE id = ?', lk[0], lk[1], lk[2], id);
     this.n++;
     if (this.n > MAX_PLAYERS) { /* the least recently seen riders drop off, with their friend links */
       this.sql.exec('DELETE FROM pl WHERE id IN (SELECT id FROM pl ORDER BY seen ASC LIMIT 500)');
@@ -222,9 +232,9 @@ export class Hub extends DurableObject {
   }
 
   snap(id) {
-    const t = Date.now(), today = chDay(t), me = this.one('SELECT code, xp, lv, ex, cw, tw, ds, dd FROM pl WHERE id = ?', id);
-    const fr = this.sql.exec('SELECT p.id AS id, p.code AS code, p.nm AS nm, p.lv AS lv, p.c AS c, p.seen AS seen, p.room AS room, p.hide AS hide, p.ex AS ex, p.cw AS cw, p.tw AS tw, p.ds AS ds, p.dd AS dd FROM fr f JOIN pl p ON p.id = (CASE WHEN f.a = ? THEN f.b ELSE f.a END) WHERE f.st = 1 AND (f.a = ? OR f.b = ?) LIMIT ?', id, id, id, MAX_FRIENDS).toArray()
-      .map((r) => { const on = !r.hide && r.seen > t - this.onlineMs; return { id: r.id, code: r.code, nm: r.nm, lv: r.lv, c: r.c, on: on ? 1 : 0, room: on ? r.room : '', ex: r.ex, cw: r.cw, tw: r.tw, ds: dsLive(r.ds, r.dd, today) }; });
+    const t = Date.now(), today = chDay(t), me = this.one('SELECT code, xp, lv, ex, cw, tw, ds, dd, em, cc, lt FROM pl WHERE id = ?', id);
+    const fr = this.sql.exec('SELECT p.id AS id, p.code AS code, p.nm AS nm, p.lv AS lv, p.c AS c, p.seen AS seen, p.room AS room, p.hide AS hide, p.ex AS ex, p.cw AS cw, p.tw AS tw, p.ds AS ds, p.dd AS dd, p.em AS em, p.cc AS cc FROM fr f JOIN pl p ON p.id = (CASE WHEN f.a = ? THEN f.b ELSE f.a END) WHERE f.st = 1 AND (f.a = ? OR f.b = ?) LIMIT ?', id, id, id, MAX_FRIENDS).toArray()
+      .map((r) => { const on = !r.hide && r.seen > t - this.onlineMs; return { id: r.id, code: r.code, nm: r.nm, lv: r.lv, c: r.c, on: on ? 1 : 0, room: on ? r.room : '', ex: r.ex, cw: r.cw, tw: r.tw, ds: dsLive(r.ds, r.dd, today), em: r.em | 0, cc: r.cc | 0 }; });
     /* unread messages waiting for me, per friend: how many, and the newest one as a short preview */
     let unread = 0;
     for (const u of this.sql.exec('SELECT a, COUNT(*) AS n, MAX(n) AS mx FROM dm WHERE b = ? AND rd = 0 GROUP BY a', id).toArray()) {
@@ -237,7 +247,7 @@ export class Hub extends DurableObject {
     const reqs = this.sql.exec('SELECT p.id AS id, p.code AS code, p.nm AS nm, p.lv AS lv, p.c AS c FROM fr f JOIN pl p ON p.id = f.a WHERE f.b = ? AND f.st = 0 ORDER BY f.t DESC LIMIT ?', id, MAX_IN).toArray();
     const out = this.sql.exec('SELECT p.id AS id, p.code AS code, p.nm AS nm FROM fr f JOIN pl p ON p.id = f.b WHERE f.a = ? AND f.st IN (0, 2) ORDER BY f.t DESC LIMIT ?', id, MAX_OUT).toArray();
     const ev = this.evMine(id, t);
-    return { me: me ? { code: me.code, xp: me.xp, lv: me.lv, ex: me.ex, cw: me.cw, tw: me.tw, ds: dsLive(me.ds, me.dd, today), dd: me.dd, ...(ev ? { ev } : {}) } : null, friends: fr, reqs, out, unread };
+    return { me: me ? { code: me.code, xp: me.xp, lv: me.lv, ex: me.ex, cw: me.cw, tw: me.tw, ds: dsLive(me.ds, me.dd, today), dd: me.dd, em: me.em | 0, cc: me.cc | 0, lt: me.lt || 0, ...(ev ? { ev } : {}) } : null, friends: fr, reqs, out, unread };
   }
 
   /* Level Rush for one rider: the event times, and their start level, current level and rewards redeemed (null when no event is on) */

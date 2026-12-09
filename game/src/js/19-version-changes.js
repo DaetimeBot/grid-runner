@@ -30,6 +30,14 @@ function verText() {
 }
 const CHANGES = [
   [
+    '2.60.0',
+    'Emblems and calling cards',
+    [
+      'Every rider now has an emblem next to their name and a calling card banner on their profile. Earn 19 more emblems and 15 more cards by reaching goals: derezzes, real riders derezzed, arena wins, beating Claude on Hard, streaks, tournaments and levels.',
+      'Pick yours in Progress, Record. Others see them on the leaderboard, in Friends, on your profile and in the arena.'
+    ]
+  ],
+  [
     '2.59.0',
     'The Combat Record',
     [
