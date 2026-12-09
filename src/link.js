@@ -38,6 +38,20 @@ const bot = (env) => ({ Authorization: `Bot ${env.DISCORD_BOT_TOKEN}`, 'Content-
 async function links(st) { try { return JSON.parse((await st.get('dlinks')) || '{}'); } catch (e) { return {}; } } /* rider id -> { d: discord id, t: tier index } */
 async function riderOf(env, id) { try { return await env.HUB.get(env.HUB.idFromName('global')).one('SELECT nm, lv, ex FROM pl WHERE id = ?', id); } catch (e) { return null; } }
 
+/* 2.45: linking Discord gives +10 levels, once per rider (the hub marks it) and once per Discord member (dlb:<member>), so unlinking and
+   linking other riders gives nothing more. Riders linked before this get it the next time the game asks for their link state, or at the
+   2-hour check. dlbs:<rider> keeps [from, to, xp] until the game has shown it. LINK_BOOST=0 turns it off. Returns the hub's answer or null. */
+async function boost(env, st, id, member) {
+  if (String(env.LINK_BOOST ?? '1') === '0' || !member) return null;
+  if (await st.get('dlb:' + member)) return null;
+  let r = null;
+  try { r = await env.HUB.get(env.HUB.idFromName('global')).linkBoost(id); } catch (e) { return null; }
+  if (!r) return null;
+  await st.set('dlb:' + member, id);
+  await st.set('dlbs:' + id, JSON.stringify([r.from, r.to, r.xp]));
+  return r;
+}
+
 /* the server's level role ids, found by name once and remembered */
 async function roleIds(env, st, refresh) {
   if (!refresh) { try { const r = JSON.parse((await st.get('dlroles')) || 'null'); if (Array.isArray(r) && r.some(Boolean)) return r; } catch (e) {} }
@@ -90,7 +104,13 @@ export async function dlinkRoute(request, env, originOk, url) {
     let d = null; try { d = JSON.parse(text); } catch (e) {}
     if (!d || typeof d.k !== 'string' || !KEY_RE.test(d.k)) return json({ e: 'bad' }, 400);
     const id = await idOf(d.k), st = store(env), L = await links(st);
-    if (d.a === 'state') return json({ linked: !!L[id], name: L[id] ? L[id].n || '' : '' });
+    if (d.a === 'state') {
+      if (L[id]) await boost(env, st, id, L[id].d);
+      let bst = null;
+      try { bst = JSON.parse((await st.get('dlbs:' + id)) || 'null'); } catch (e) {}
+      if (bst) await st.set('dlbs:' + id, '');
+      return json({ linked: !!L[id], name: L[id] ? L[id].n || '' : '', ...(Array.isArray(bst) ? { bst } : {}) });
+    }
     if (d.a === 'slayer') { /* beat Claude on Hard (reported by the game, honor system): the Claude Slayer role, made the first time */
       if (!L[id] || !env.DISCORD_BOT_TOKEN) return json({ e: 'link' });
       const r = await giveSlayer(env, st, L[id].d);
@@ -152,6 +172,8 @@ export async function interactions(request, env) {
       const rider = await riderOf(env, c.id);
       if (!rider) return say('That rider was not found. Play a round in Grid Runner, then get a new code.');
       for (const [id, v] of Object.entries(L)) if (v.d === member && id !== c.id) delete L[id]; /* one rider per Discord member */
+      const bo = await boost(env, st, c.id, member);
+      if (bo) rider.lv = bo.to;
       const tier = tierOf(rider.lv | 0);
       const why = await setRole(env, st, member, tier);
       const dn = String(i.member?.nick || i.member?.user?.global_name || i.member?.user?.username || '').slice(0, 32);
@@ -162,7 +184,9 @@ export async function interactions(request, env) {
         if (slayer) L[c.id].s = 1;
       }
       await st.set('dlinks', JSON.stringify(L));
-      if (why) return say(`Linked to **${rider.nm}** (level ${rider.lv}), but the bot could not give the role yet (${why}). It will try again within 2 hours.`);
+      const gift = bo && bo.to > bo.from ? ` 🎁 Linking bonus: **+${bo.to - bo.from} levels** (${bo.from} → ${bo.to}).` : '';
+      if (why) return say(`Linked to **${rider.nm}** (level ${rider.lv}).${gift} The bot could not give the role yet (${why}). It will try again within 2 hours.`);
+      if (gift) return say(`Linked to **${rider.nm}**.${gift} You now have **${TIERS[tier][1]}**${slayer ? ' and **Claude Slayer**' : ''}. Your role moves up by itself as you level.`);
       return say(`Linked to **${rider.nm}**, level ${rider.lv}. You now have **${TIERS[tier][1]}**${slayer ? ' and **Claude Slayer**' : ''}. Your role moves up by itself as you level (Copper 10, Silver 25, Gold 40, Platinum 60, Diamond 80, God 100).`);
     }
     return say('Unknown command.');
@@ -182,6 +206,7 @@ export async function linkTick(env) {
     const L = await links(st);
     let changed = false;
     for (const [id, v] of Object.entries(L)) {
+      await boost(env, st, id, v.d); /* riders linked before 2.45 */
       const rider = await riderOf(env, id);
       if (!rider) continue;
       if (((rider.ex | 0) & EX_SLAYER) && !v.s && (await giveSlayer(env, st, v.d)).ok) { v.s = 1; changed = true; } /* beat Claude on Hard before linking, or on another device */

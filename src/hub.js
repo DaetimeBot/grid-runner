@@ -16,6 +16,7 @@ export function lvOf(xp) { let l = 1, x = Math.max(0, xp | 0); while (l < MAXLV 
 
 const MAX_XP = 2000000;
 const SEED_XP = 30000;      /* a first upload may bring the XP credited for career kills saved on the device before levels existed */
+export const LINK_LEVELS = 10; /* levels a rider gets for linking Discord (2.45) */
 const XPS = 40;             /* most XP a rider can earn per second of real time, plus a burst allowance */
 const XP_BURST = 600;
 const GAP_MS = 4000;        /* least time between two profile writes for one browser */
@@ -100,7 +101,7 @@ export class Hub extends DurableObject {
     this.sql.exec('CREATE TABLE IF NOT EXISTS pl (id TEXT PRIMARY KEY, code TEXT NOT NULL UNIQUE, nm TEXT NOT NULL, xp INTEGER NOT NULL, lv INTEGER NOT NULL, c INTEGER NOT NULL, seen INTEGER NOT NULL, room TEXT NOT NULL, hide INTEGER NOT NULL, t INTEGER NOT NULL)');
     /* progress columns added in 2.28 (ex, cw, cwt = when cw last went up, 0 until the first report) */
     const have = new Set(this.sql.exec('PRAGMA table_info(pl)').toArray().map((r) => r.name));
-    for (const c of ['ex', 'cw', 'cwt', 'tw', 'twt', 'ds', 'dd']) if (!have.has(c)) this.sql.exec(`ALTER TABLE pl ADD COLUMN ${c} INTEGER NOT NULL DEFAULT 0`);
+    for (const c of ['ex', 'cw', 'cwt', 'tw', 'twt', 'ds', 'dd', 'lb']) if (!have.has(c)) this.sql.exec(`ALTER TABLE pl ADD COLUMN ${c} INTEGER NOT NULL DEFAULT 0`);
     this.sql.exec('CREATE TABLE IF NOT EXISTS fr (a TEXT NOT NULL, b TEXT NOT NULL, st INTEGER NOT NULL, t INTEGER NOT NULL, PRIMARY KEY (a, b))');
     this.sql.exec('CREATE INDEX IF NOT EXISTS fr_b ON fr (b)');
     this.sql.exec('CREATE TABLE IF NOT EXISTS dm (n INTEGER PRIMARY KEY AUTOINCREMENT, a TEXT NOT NULL, b TEXT NOT NULL, t INTEGER NOT NULL, tx TEXT NOT NULL, rd INTEGER NOT NULL)');
@@ -116,6 +117,19 @@ export class Hub extends DurableObject {
   }
 
   one(sql, ...a) { return this.sql.exec(sql, ...a).toArray()[0] || null; }
+
+  /* 2.45: the Discord link bonus, +LINK_LEVELS levels of XP (progress into the current level is kept), once per rider: lb is when it was given.
+     Called by src/link.js, which also allows it only once per Discord member. Returns { from, to, xp } or null (given before, or no record). */
+  linkBoost(id) {
+    const r = this.one('SELECT xp, lb FROM pl WHERE id = ?', id);
+    if (!r || r.lb) return null;
+    const from = lvOf(r.xp);
+    let add = 0;
+    for (let l = from; l < Math.min(MAXLV, from + LINK_LEVELS); l++) add += need(l);
+    const xp = Math.min(MAX_XP, r.xp + add);
+    this.sql.exec('UPDATE pl SET xp = ?, lv = ?, lb = ? WHERE id = ?', xp, lvOf(xp), Date.now(), id);
+    return { from, to: lvOf(xp), xp };
+  }
 
   newCode() {
     for (let i = 0; i < 20; i++) {

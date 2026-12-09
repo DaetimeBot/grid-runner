@@ -30,6 +30,14 @@ function verText() {
 }
 const CHANGES = [
   [
+    '2.45.0',
+    '+10 levels for linking Discord',
+    [
+      'Link your rider to Discord and you jump up 10 levels right away, once per rider.',
+      'Riders who already linked get their 10 levels too: they arrive the next time you open the game.'
+    ]
+  ],
+  [
     '2.44.0',
     '500 casino coins for every round you win',
     [

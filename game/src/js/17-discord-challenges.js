@@ -15,6 +15,28 @@ async function dlCall(a) {
   }
 }
 /* the link state: asked at start, when the tab comes back, and every 4 s while a code is waiting, so the menu shows the link the moment /gridlink runs */
+/* 2.45: the server gave this rider the Discord link bonus (+10 levels, once): [from level, to level, new XP] */
+function dlBoost(b) {
+  const xp = Math.min(MAXXP, Math.max(0, +b[2] | 0)),
+    up = (b[1] | 0) - (b[0] | 0);
+  if (up > 0) {
+    setTimeout(() => {
+      banner('Discord bonus: +' + up + ' levels for linking! Welcome to level ' + (b[1] | 0) + '.', 6000);
+      try {
+        SND.play('perk');
+      } catch (e) {}
+    }, 1200);
+  }
+  if (xp > PROG.xp) {
+    const o = PROG.lv;
+    PROG.xp = xp;
+    PROG.lv = lvOf(PROG.xp);
+    progUI();
+    refreshSw();
+    if (PROG.lv > o) levelUp(o, PROG.lv);
+  }
+  if (FR.on) frSoon(500);
+}
 async function dlState() {
   if (!LIVE || DL.busy || !PRO.p[PRO.cur]) return;
   DL.busy = true;
@@ -37,6 +59,7 @@ async function dlState() {
       chLoad();
     }
   }
+  if (Array.isArray(j.bst)) dlBoost(j.bst);
   if (was !== DL.linked && $('prg').style.display === 'block') prgRender();
   if (typeof dlBanner === 'function') dlBanner();
 }
@@ -85,7 +108,7 @@ function dlSection(L) {
     mkEl(
       'p',
       '',
-      "Link this rider to Discord and the bot gives you a role for your level in Daetimeboy's Club: Grid Rider, then Copper at 10, Silver 25, Gold 40, Platinum 60, Diamond 80 and God at 100. It moves up by itself as you level."
+      "Link this rider to Discord and you jump up 10 levels right away (once per rider). The bot also gives you a role for your level in Daetimeboy's Club: Grid Rider, then Copper at 10, Silver 25, Gold 40, Platinum 60, Diamond 80 and God at 100. It moves up by itself as you level."
     )
   );
   if (DL.linked === null && !DL.busy) dlState();
@@ -514,10 +537,10 @@ function dlBanner() {
         'small',
         '',
         rp
-          ? 'Link your Discord and every Public Arena round you win pays ' +
+          ? 'Link your Discord and jump up 10 levels right away, and every Public Arena round you win pays ' +
               rp +
               " casino coins in Daetimeboy's Club, with no daily limit. You also get a level role that climbs with you, the exclusive Blurple color and coins for challenges."
-          : "Get a level role in Daetimeboy's Club that climbs with you (Copper to God), the exclusive Blurple color, and casino coins for daily and weekly challenges."
+          : "Jump up 10 levels right away, get a level role in Daetimeboy's Club that climbs with you (Copper to God), the exclusive Blurple color, and casino coins for daily and weekly challenges."
       ),
       btn(
         'Link now',
@@ -558,10 +581,8 @@ setInterval(() => {
 const DC_INV = 'https://discord.gg/vQZ5Vnk9sD';
 const DC_ON = LIVE; /* a permanent invite (never expires, no use limit), checked 2026-12-08 */
 const DC_WHAT = [
-  [
-    'Level roles',
-    'Link your rider from Progress and get a role that climbs with you: Grid Rider, then Copper, Silver, Gold, Platinum, Diamond and God.'
-  ],
+  ['+10 levels', 'Link your rider from Progress and jump up 10 levels right away.'],
+  ['Level roles', 'Linked riders get a role that climbs with them: Grid Rider, then Copper, Silver, Gold, Platinum, Diamond and God.'],
   [
     'Casino coins',
     'Every Public Arena round you win pays 500 casino coins, with no daily limit, and daily and weekly challenges pay too, once you are linked.'

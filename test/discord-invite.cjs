@@ -10,7 +10,7 @@ let [p,c]=await pg(SITE+'/');
 ok(await p.evaluate(()=>!$('dcm').hidden&&$('dcm').offsetParent!==null),'the Discord button is on the main menu');
 ok(await p.evaluate(()=>$('dcw').hidden),'no welcome card for someone who did not come from a friend');
 await p.click('#dcm');await w(300);
-ok(await p.evaluate(()=>$('dci').style.display==='block'&&$('dci').querySelectorAll('li').length===6&&/Join the Discord/.test($('dci').innerText)),'it opens the panel with what you can do and a Join button');
+ok(await p.evaluate(()=>$('dci').style.display==='block'&&$('dci').querySelectorAll('li').length===7&&/Join the Discord/.test($('dci').innerText)),'it opens the panel with what you can do and a Join button');
 await p.screenshot({path:D+'dci.png'});
 const [pop]=await Promise.all([c.waitForEvent('page'),p.locator('#dci button',{hasText:'Join the Discord'}).click()]);
 ok(/vQZ5Vnk9sD/.test(pop.url()),'Join opens the invite link in a new tab: '+pop.url());await pop.close();

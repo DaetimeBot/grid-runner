@@ -601,6 +601,17 @@ The server invite is `DC_INV` in `game/src/js/17-discord-challenges.js` (a perma
 
 The invite itself gives no role. The bot gives the Grid Rider level role when a rider links with `/link` from Progress. Test: `SITE=http://localhost:8799 node test/discord-invite.cjs` with `npx wrangler dev --port 8799 --var ACCT_OFF:1`.
 
+## +10 levels for linking Discord (version 2.45)
+
+Linking a rider to Discord gives +10 levels of XP (progress into the current level is kept, capped at level 100). It is given by the server, because the hub refuses a sudden XP jump reported by a game: `Hub.linkBoost(id)` in `src/hub.js` (`LINK_LEVELS`, the `lb` column marks a rider who had it) called through `boost()` in `src/link.js`, which also allows it only once per Discord member (`dlb:<member>` in the Status store), so unlinking and linking other riders gives nothing more.
+
+- On `/gridlink` the bonus is given before the level role is picked, and the bot's reply says "Linking bonus: +10 levels (3 → 13)".
+- Riders who linked before 2.45 get it the next time the game asks for their link state (on load and when the window gets focus), or at the 2-hour role check (`linkTick`), which then also moves their role up.
+- The game is told once (`bst` in the `/dlink` state answer, kept in `dlbs:<rider>` until then): `dlBoost` shows "Discord bonus: +10 levels for linking!", sets the new XP and unlocks the rewards on the way.
+- `LINK_BOOST=0` on the Worker turns the bonus off.
+
+Test: `node test/link-boost.mjs` (starts its own dev servers, first with the bonus off, then on the same state with it on, as the update does live).
+
 ## Testing
 
 Run the site on your computer:
