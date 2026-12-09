@@ -359,7 +359,7 @@ async function enterLobby(code, host, tour) {
     lob.r = nr;
     lob.code = code;
     lobMsgT = '';
-    nr.presence({ nm: myName, col: myCol, hs: host ? 1 : 0, rd: 0, pl: 0, cfg: [0, 1], pf: PF }).catch(() => {});
+    nr.presence({ nm: myName, col: myCol, hs: host ? 1 : 0, rd: 0, pl: 0, cfg: [0, 1], pf: PF, gu: acGuestNow() ? 1 : 0 }).catch(() => {});
     lob.unsubs = [
       nr.onPeers(ch => {
         lob.members = ch.peers.filter(p => p.kind === 'viewer');

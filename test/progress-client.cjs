@@ -44,6 +44,14 @@ async function open(b,url,store){const ctx=await b.newContext({viewport:{width:1
 
  console.log('== the sign-up link');
  const H='h'.repeat(10)+'abcdef0123456789abcdef';
+ /* 2.66: scheduling needs a linked Discord: the rider checks in with the hub, then links (the server takes interactions unsigned in tests).
+    Linking talks to Discord for the role, so a small stand-in answers on 8791 (the port the dev server was given) while this runs. */
+ const dsv=require('http').createServer((q,r)=>{let b='';q.on('data',c=>b+=c);q.on('end',()=>{if(q.method==='GET'&&/\/roles$/.test(q.url)){r.writeHead(200,{'Content-Type':'application/json'});return r.end(JSON.stringify([{id:'r-rider',name:'Grid Rider'}]))}r.writeHead(204);r.end()})});
+ await new Promise(res=>{dsv.once('error',()=>res());dsv.listen(8791,res)});
+ await fetch(BASE+'/fr',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({k:H,a:'hb',nm:'Linky',xp:100,c:0x19e6ff,room:'',hide:0})});
+ {const j=await (await fetch(BASE+'/dlink',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({a:'code',k:H})})).json();
+  await fetch(BASE+'/discord/interactions',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({type:2,guild_id:'1376703290284179476',member:{user:{id:'m777',username:'m777'}},data:{name:'gridlink',options:[{name:'code',value:j.code}]}})})}
+ try{dsv.close()}catch(e){}
  const mk=await (await fetch(BASE+'/tsched',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({a:'make',k:H,n:'Linky',t:'Link Cup',at:Date.now()+3600e3,mx:4})})).json();
  ok(mk.ok&&mk.id,'a tournament is scheduled',mk);
  const C=await open(b,BASE+'/?s='+mk.id);

@@ -2810,6 +2810,43 @@ body.paused #pzb {
   font-size: 15px;
   line-height: 1;
 }
+/* 2.66: a guest's button on the menu card: they ride without an account, and this saves their rider */
+#mgst {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px dashed rgba(255, 122, 24, 0.7);
+  background: rgba(255, 122, 24, 0.08);
+  color: #ffc49a;
+  font:
+    700 12px Orbitron,
+    sans-serif;
+  cursor: pointer;
+  width: 100%;
+  text-align: left;
+}
+#mgst[hidden] {
+  display: none;
+}
+#mgst:hover {
+  background: rgba(255, 122, 24, 0.16);
+}
+#mgst b {
+  flex: none;
+  color: var(--or);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+#mgst span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 #mcoin span {
   min-width: 0;
   overflow: hidden;
@@ -3177,6 +3214,18 @@ body.paused #pzb {
 }
 .chlk b {
   color: #aab4ff;
+}
+/* 2.66: the same callout in the tournament panel (Link Discord to sign up, a guest who will watch): the panel's text size */
+#lobby .chlk b,
+#lobby .chlk span {
+  font-size: 12px;
+  line-height: 1.45;
+}
+#lobby .chlk b {
+  font-size: 13px;
+}
+#lobby .chlk .lbtn {
+  align-self: flex-start;
 }
 .rtk {
   display: grid;

@@ -30,6 +30,15 @@ function verText() {
 }
 const CHANGES = [
   [
+    '2.66.0',
+    'Ride first, account later',
+    [
+      'New riders start riding straight away as a guest, with no account screen first. After a ride, a Save your rider box offers to make an account (Not now if you would rather wait, and it asks at most once a day), and the Guest button on your menu card opens it any time. Your level and rewards come with you when you do.',
+      'Tournaments are for riders with an account: a guest who presses Tournament is asked to make one first, and a guest in a tournament lobby watches instead of riding.',
+      'Signing up for a scheduled tournament, or scheduling one, now also needs your Discord linked (Settings, Link Discord). Riders already signed up stay on the list.'
+    ]
+  ],
+  [
     '2.65.2',
     'Messages you can see on the menu',
     [

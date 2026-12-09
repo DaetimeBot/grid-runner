@@ -15,7 +15,10 @@
    When the Discord webhook is set, a new tournament is announced there with its start time and a sign-up link (site/?s=ID), again about
    10 minutes before, once more when it starts if the lobby is still closed, and when the host opens the lobby, with a join link
    (site/?m=ID). If nobody but the host has signed up by the start time, it is called off: it leaves the list, the lobby cannot be
-   opened, and nothing more is posted (2.38.2). The reminders are driven by a cron that runs every minute (tschedTick), so they come on time with nobody on the menu. */
+   opened, and nothing more is posted (2.38.2). The reminders are driven by a cron that runs every minute (tschedTick), so they come on time with nobody on the menu.
+   2.66: signing up ('join') and scheduling ('make', which signs the host up) need an account and a linked Discord: { e: 'acct' } or
+   { e: 'discord' } otherwise. Riders already on a list stay on it. Each check is skipped while its feature is off on the server
+   (ACCT_OFF; Discord linking off or without its bot token), as nobody could meet it then. */
 import { idOf, cleanName, cleanPrize } from './board.js';
 import { post, on, esc } from './discord.js';
 
@@ -27,6 +30,16 @@ const MIN_AHEAD = 4 * 60000, MAX_AHEAD = 14 * 86400000;
 const REMIND = 11 * 60000;          /* the reminder goes out when the start is less than this far away */
 const envMs = (v, d) => { const n = parseInt(v, 10); return Number.isFinite(n) && n > 0 ? n : d; }; /* TS_AHEAD_MS and TS_REMIND_MS are for the tests, which cannot wait minutes */
 const MAX_ALL = 24, MAX_HOST = 4;
+const envOn = (v) => v === '1' || v === 'true' || v === 1 || v === true;
+async function mayEnter(env, st, me) {
+  if (!envOn(env.ACCT_OFF) && env.BOARD && !(await env.BOARD.get(env.BOARD.idFromName('global')).acctById(me))) return 'acct';
+  if (String(env.DISCORD_LINK ?? '1') !== '0' && env.DISCORD_BOT_TOKEN && env.HUB) {
+    let L = {};
+    try { L = JSON.parse((await st.get('dlinks')) || '{}'); } catch (e) {}
+    if (!L[me]) return 'discord';
+  }
+  return '';
+}
 const TS_CAP = 64; /* sign-ups per tournament, even with no limit set: the same as a private match's room (PRIVATE_CAP in worker.js) */
 const TAKE_MS = 3 * 60000;          /* after this long past the start, a signed-up rider can host it instead */
 const OPEN_EARLY = 15 * 60000;      /* the host can open the lobby this early */
@@ -123,6 +136,8 @@ export async function tschedRoute(request, env, originOk, url, ctx) {
     if (d.a === 'make') {
       const at = Math.round(Number(d.at));
       if (!(at >= t + envMs(env.TS_AHEAD_MS, MIN_AHEAD) && at <= t + MAX_AHEAD)) return json({ e: 'when' }, 400);
+      const no = await mayEnter(env, st, me);
+      if (no) return json({ e: no }, 403);
       if (L.length >= MAX_ALL) return json({ e: 'full' }, 409);
       if (L.filter((x) => x.h === me && !x.op).length >= MAX_HOST) return json({ e: 'many' }, 409);
       const title = cleanPrize(d.t) || `${nm}'s tournament`;
@@ -147,6 +162,8 @@ export async function tschedRoute(request, env, originOk, url, ctx) {
 
     if (d.a === 'join') {
       if (i >= 0) { x.su[i][1] = nm; await save(); return json({ ok: 1 }); }
+      const no = await mayEnter(env, st, me);
+      if (no) return json({ e: no }, 403);
       if (x.su.length >= (x.mx || TS_CAP)) return json({ e: 'full' }, 409);
       if (x.op && t > x.op + 30 * 60000) return json({ e: 'late' }, 409);
       x.su.push([me, nm]); await save();

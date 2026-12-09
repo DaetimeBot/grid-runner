@@ -144,6 +144,12 @@ const H = rnd(32), SITE = BASE;
 const tcall = async (o) => (await (await fetch(BASE + '/tsched', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ k: H, n: 'Hosty', ...o }) })).json());
 const tick = () => fetch(BASE + '/__scheduled?cron=*+*+*+*+*');
 const J2 = rnd(32), signUp = async (id) => (await (await fetch(BASE + '/tsched', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ k: J2, n: 'Joiny', a: 'join', id }) })).json());
+/* 2.66: signing up and scheduling need a linked Discord (accounts are off on this server) */
+await fr(H, { nm: 'Hosty' }); await fr(J2, { nm: 'Joiny' });
+let nol = await tcall({ a: 'make', t: 'No Link Cup', at: Date.now() + 3600e3, mx: 4 });
+ok(nol.e === 'discord', 'a rider without Discord linked cannot schedule a tournament (2.66)', nol);
+await link(H, 'm300'); await link(J2, 'm301');
+await sleep(1600);
 mark = posts.length;
 let mk = await tcall({ a: 'make', t: '$300 Test Finals', at: Date.now() + 4500, mx: 4, p: '$300', v: 300 });
 ok(mk.ok && /^[A-HJ-NP-Z2-9]{5}$/.test(mk.id || ''), 'scheduled one 4.5 s ahead', mk);

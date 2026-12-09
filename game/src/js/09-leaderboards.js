@@ -53,7 +53,10 @@ const AC = {
   err: '',
   show: 0,
   f: {},
-  retry: 0
+  retry: 0,
+  rode: 0 /* 2.66: a ride was on since the menu last showed (acAsk) */,
+  ask: 0 /* 2.66: offer the account screen right after the next check (after logging out) */,
+  shut: 0 /* 2.66: when the account screen last closed (the Level Rush box waits a minute after it) */
 }; /* accounts: see the section further down */
 const PROK = 'gr-pro';
 let PRO = { cur: '', p: {} },

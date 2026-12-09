@@ -2816,6 +2816,43 @@ body.paused #pzb {
   font-size: 15px;
   line-height: 1;
 }
+/* 2.66: a guest's button on the menu card: they ride without an account, and this saves their rider */
+#mgst {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px dashed rgba(255, 122, 24, 0.7);
+  background: rgba(255, 122, 24, 0.08);
+  color: #ffc49a;
+  font:
+    700 12px Orbitron,
+    sans-serif;
+  cursor: pointer;
+  width: 100%;
+  text-align: left;
+}
+#mgst[hidden] {
+  display: none;
+}
+#mgst:hover {
+  background: rgba(255, 122, 24, 0.16);
+}
+#mgst b {
+  flex: none;
+  color: var(--or);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+#mgst span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 #mcoin span {
   min-width: 0;
   overflow: hidden;
@@ -3183,6 +3220,18 @@ body.paused #pzb {
 }
 .chlk b {
   color: #aab4ff;
+}
+/* 2.66: the same callout in the tournament panel (Link Discord to sign up, a guest who will watch): the panel's text size */
+#lobby .chlk b,
+#lobby .chlk span {
+  font-size: 12px;
+  line-height: 1.45;
+}
+#lobby .chlk b {
+  font-size: 13px;
+}
+#lobby .chlk .lbtn {
+  align-self: flex-start;
 }
 .rtk {
   display: grid;
@@ -5437,6 +5486,7 @@ body.inmenu #bst2 {
     grid-column: 2/4;
   }
   #mcar,
+  #mgst,
   #mdl,
   #mcoin {
     grid-column: 2/4; /* 2.56: the Discord badge and the coins each get their own row */
@@ -8662,7 +8712,7 @@ body.padnav :focus {
 <div id="ov" class="dx">
 <aside id="mside">
 <div id="mbrand"><h1>Grid Runner</h1><div id="tag">Neon light-wall arena</div></div>
-<div id="mcard"><div id="mrow"><span id="mav" aria-hidden="true"></span><button id="mpen" type="button" aria-label="Change rider name"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19l1-4 9-9 3 3-9 9z"/></svg></button></div><div id="mcar"></div><button id="mdl" type="button" hidden></button><button id="mcoin" type="button" hidden></button></div>
+<div id="mcard"><div id="mrow"><span id="mav" aria-hidden="true"></span><button id="mpen" type="button" aria-label="Change rider name"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19l1-4 9-9 3 3-9 9z"/></svg></button></div><div id="mcar"></div><button id="mgst" type="button" hidden></button><button id="mdl" type="button" hidden></button><button id="mcoin" type="button" hidden></button></div>
 <nav id="mnav" aria-label="Menu"><button id="glm" type="button"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffd23f" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 5H5v1.5A3 3 0 0 0 8 9.5M16 5h3v1.5a3 3 0 0 1-3 3"/><path d="M12 13v4M8.5 20h7M10 17h4"/></svg><span class="mnl">Leaderboard</span></button><button id="prgm" type="button"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#b88cff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19v-6M12 19V8M19 19V4"/></svg><span class="mnl">Progress</span></button><button id="garm" type="button"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ff9cf6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10l9-6 9 6"/><path d="M5 9v11h14V9"/><circle cx="9" cy="16.5" r="1.8"/><circle cx="15" cy="16.5" r="1.8"/><path d="M9 16.5h6"/></svg><span class="mnl">Garage</span></button><button id="frm" type="button" class="frb"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#19e6ff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c.6-3.3 3-5 6-5s5.4 1.7 6 5"/><circle cx="17" cy="9" r="2.4"/><path d="M16.5 14.2c2.5.2 4 1.7 4.5 4.3"/></svg><span class="mnl">Friends</span></button><button id="stgm" type="button"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#8fc2d3" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg><span class="mnl">Settings</span></button><button id="dcm" type="button" hidden><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#8f9bff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-7l-5 4v-4H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/><circle cx="9" cy="11" r="1"/><circle cx="15" cy="11" r="1"/></svg><span class="mnl">Discord</span></button></nav>
 <div id="mfoot"><div id="mst"></div><button id="mutm" class="ui mutbtn"></button></div>
 <button id="ver" type="button" aria-label="Game version and what is new"></button>
@@ -10622,7 +10672,7 @@ let hostId = null,
   pzKey = '';
 const annT = new Map();
 /* ===== levels, XP and rewards (cosmetic only): the tables and state the rest of the game reads ===== */
-const VER = '2.65.2',
+const VER = '2.66.0',
   MAXLV = 100,
   MAXXP = 2e6;
 function NEEDXP(l) {
@@ -12993,7 +13043,10 @@ const AC = {
   err: '',
   show: 0,
   f: {},
-  retry: 0
+  retry: 0,
+  rode: 0 /* 2.66: a ride was on since the menu last showed (acAsk) */,
+  ask: 0 /* 2.66: offer the account screen right after the next check (after logging out) */,
+  shut: 0 /* 2.66: when the account screen last closed (the Level Rush box waits a minute after it) */
 }; /* accounts: see the section further down */
 const PROK = 'gr-pro';
 let PRO = { cur: '', p: {} },
@@ -17749,6 +17802,10 @@ function acMsg(r) {
 /* the game gives a first-time visitor a name like Rider4821; a rider who has ridden under one still has something to protect */
 const acAuto = n => /^Rider\d{4}$/.test(n),
   acProg = q => q.k > 0 || q.b > 0 || q.x > 0 || !!q.f;
+/* 2.66: a guest rides without an account, under the automatic name (or none, just after logging out). A first-time visitor is one and
+   rides at once. Their level and rewards are kept on this device under its private key; an account made later takes that same key
+   (acAdopt), so nothing is lost. A name of your own still goes through the account screen. */
+const acGuest = q => !!q && !q.a && (!q.n || acAuto(q.n));
 function acRevert() {
   const q = PRO.p[PRO.cur];
   if (q) {
@@ -17787,8 +17844,65 @@ async function acCheck() {
     proSave();
     return;
   }
-  const fresh = !q.n || (acAuto(q.n) && !acProg(q)); /* a visitor who never picked a name and has not ridden: nothing to protect yet */
-  acOpen({ name: fresh ? '' : q.n, key: q.key, q, state: fresh ? 'free' : r.j.s, urg: !fresh });
+  if (acGuest(q)) {
+    /* 2.66: no screen for a guest. If their automatic name has become somebody's account, or they have none (just logged out), they get
+       a new automatic name and keep everything else. */
+    if (!q.n || r.j.s === 'login') acRename(q);
+    if (AC.ask) {
+      AC.ask = 0;
+      acAsk(true);
+    }
+    acGstUi();
+    return;
+  }
+  /* a rider with a name of their own and no password (from before accounts): the URGENT screen, as anyone could take that name */
+  acOpen({ name: q.n, key: q.key, q, state: r.j.s, urg: true });
+}
+/* 2.66: a new automatic name for a guest: the same rider (key, level, records), only the name changes */
+function acRename(q) {
+  const nm = 'Rider' + (1000 + Math.floor(Math.random() * 9000)),
+    tk = nmKey(nm);
+  for (const k in PRO.p) if (PRO.p[k] === q) delete PRO.p[k];
+  PRO.p[tk] = q;
+  q.n = nm;
+  PRO.cur = '';
+  AC.pass = tk; /* gSync moves to it without the account screen */
+  useName(nm);
+  proSave();
+}
+/* 2.66: asks the guest in use to save their rider, with Not now. By itself only back on the menu after a ride that earned something,
+   and at most once a day; the Guest button on the menu card (force) asks any time. */
+function acAsk(force) {
+  const q = LIVE && AC.on && PRO.p[PRO.cur];
+  if (!acGuest(q) || AC.open || AC.pend) return;
+  proSave();
+  if (!force && (!acProg(q) || Date.now() - (+ld('gr-acask') || 0) < 864e5)) return;
+  sv('gr-acask', String(Date.now()));
+  acOpen({ name: '', key: q.key, q, state: 'free', guest: 1 }, () => {});
+}
+/* 2.66: the Guest button on the menu's profile card (#mgst), shown while the rider in use is a guest */
+function acGstUi() {
+  const b = $('mgst');
+  if (!b) return;
+  const on = acGuestNow();
+  if (b.hidden !== on) return;
+  b.hidden = !on;
+  if (lob.r) lob.r.presence({ gu: on ? 1 : 0 }).catch(() => {}); /* a tournament lobby leaves guests out of the bracket */
+}
+/* 2.66: the rider in use rides as a guest (accounts on, no account) */
+function acGuestNow() {
+  return !!(LIVE && AC.on && acGuest(PRO.p[PRO.cur]));
+}
+/* 2.66: tournaments are for riders with an account. A guest who tries to enter one gets the account screen, saying why; once the account
+   is made (or they log in), then() carries on where they were going. True when the guest was stopped. */
+function acNeed(why, then) {
+  if (!acGuestNow()) return false;
+  const q = PRO.p[PRO.cur];
+  if (!AC.open && !AC.pend) {
+    proSave();
+    acOpen({ name: '', key: q.key, q, state: 'free', guest: 1, why, then }, () => {});
+  }
+  return true;
 }
 /* the name in the box is not the rider in use: a protected rider switches as before, anything else goes through the account screen first */
 async function acSwitch(name, tq) {
@@ -17883,6 +17997,7 @@ function acPump() {
 }
 function acClose() {
   AC.open = 0;
+  AC.shut = Date.now();
   AC.hold = 0;
   AC.t = null;
   AC.cancel = null;
@@ -18011,8 +18126,10 @@ function acRender() {
       btn(
         'Start riding',
         () => {
+          const th = t.then;
           acClose();
           say('Welcome, ' + t.name);
+          if (th) setTimeout(th, 60);
         },
         'lbtn go'
       )
@@ -18062,8 +18179,10 @@ function acRender() {
     const d = btn(
       'Start riding',
       () => {
+        const th = AC.t && AC.t.then;
         acClose();
         say('Welcome, ' + PRO.p[PRO.cur].n);
+        if (th) setTimeout(th, 60);
       },
       'lbtn go'
     );
@@ -18071,8 +18190,34 @@ function acRender() {
     return;
   }
   if (AC.mode === 'create') {
-    box.append(mkEl('h2', '', AC.urg && t.name && t.state === 'free' ? 'Add a password to your account' : 'Create your account'));
-    if (AC.urg && t.name && t.state === 'free')
+    box.append(
+      mkEl(
+        'h2',
+        '',
+        t.why
+          ? 'Tournaments need an account'
+          : t.guest
+            ? 'Save your rider'
+            : AC.urg && t.name && t.state === 'free'
+              ? 'Add a password to your account'
+              : 'Create your account'
+      )
+    );
+    if (t.guest)
+      box.append(
+        mkEl(
+          'p',
+          '',
+          t.why
+            ? 'Tournaments are for riders with an account, and you are riding as a guest' +
+                (t.q && t.q.n ? ', ' + t.q.n : '') +
+                '. Pick a rider name and a password to enter. Your level and rewards come with you. To sign up for scheduled tournaments you also link your Discord (Settings).'
+            : 'You are riding as a guest' +
+                (t.q && t.q.n ? ', ' + t.q.n : '') +
+                '. Pick a rider name and a password to keep your level and rewards and to ride on any device. Nobody else can use your name once it is yours.'
+        )
+      );
+    else if (AC.urg && t.name && t.state === 'free')
       box.append(
         mkEl(
           'p',
@@ -18133,7 +18278,7 @@ function acRender() {
       acMode('login');
     });
     if (AC.cancel)
-      acLink(ls, 'Cancel', () => {
+      acLink(ls, t.guest ? 'Not now' : 'Cancel', () => {
         const c = AC.cancel;
         acClose();
         c();
@@ -18172,7 +18317,7 @@ function acRender() {
       acMode('create');
     });
     if (AC.cancel)
-      acLink(ls, 'Cancel', () => {
+      acLink(ls, t.guest ? 'Not now' : 'Cancel', () => {
         const c = AC.cancel;
         acClose();
         c();
@@ -18359,6 +18504,7 @@ function acLogout() {
     proUse('');
     proSave();
     gDirty = false;
+    AC.ask = 1; /* 2.66: this device now rides as a guest: offer the account screen at once */
   }
   if (window.GR_FR && FR.on) {
     FR.snap = null;
@@ -18456,8 +18602,37 @@ function acSection(L) {
 }
 
 $('acg').addEventListener('keydown', e => e.stopPropagation());
+/* 2.66: Escape is Not now (or Cancel) where the screen offers one, wherever the focus is (the text boxes keep their keys to themselves,
+   so it is caught on the way down, before anything else hears it) */
+addEventListener(
+  'keydown',
+  e => {
+    if (e.key !== 'Escape' || !AC.open || !AC.cancel || (AC.mode !== 'create' && AC.mode !== 'login')) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    const c = AC.cancel;
+    acClose();
+    c();
+  },
+  true
+);
 $('acg').addEventListener('keyup', e => e.stopPropagation());
-setInterval(acPump, 1000);
+setInterval(() => {
+  acPump();
+  /* 2.66: back on the menu after a ride, a guest may be asked to save their rider */
+  if (run) AC.rode = 1;
+  else if (AC.rode && document.body.classList.contains('inmenu')) {
+    AC.rode = 0;
+    acAsk();
+  }
+  acGstUi();
+}, 1000);
+{
+  const b = $('mgst');
+  b.append(mkEl('b', '', 'Guest'), mkEl('span', '', 'Save your rider'));
+  b.title = 'You ride as a guest. Make an account to keep your level and rewards and to ride on any device.';
+  b.onclick = () => acAsk(true);
+}
 /* restoring a recovery code brings a rider name (and everything saved under it on the server) back on this device */
 function progRestore(raw, force) {
   let d = null;
@@ -20394,6 +20569,15 @@ function verText() {
 }
 const CHANGES = [
   [
+    '2.66.0',
+    'Ride first, account later',
+    [
+      'New riders start riding straight away as a guest, with no account screen first. After a ride, a Save your rider box offers to make an account (Not now if you would rather wait, and it asks at most once a day), and the Guest button on your menu card opens it any time. Your level and rewards come with you when you do.',
+      'Tournaments are for riders with an account: a guest who presses Tournament is asked to make one first, and a guest in a tournament lobby watches instead of riding.',
+      'Signing up for a scheduled tournament, or scheduling one, now also needs your Discord linked (Settings, Link Discord). Riders already signed up stay on the list.'
+    ]
+  ],
+  [
     '2.65.2',
     'Messages you can see on the menu',
     [
@@ -21615,7 +21799,7 @@ async function enterLobby(code, host, tour) {
     lob.r = nr;
     lob.code = code;
     lobMsgT = '';
-    nr.presence({ nm: myName, col: myCol, hs: host ? 1 : 0, rd: 0, pl: 0, cfg: [0, 1], pf: PF }).catch(() => {});
+    nr.presence({ nm: myName, col: myCol, hs: host ? 1 : 0, rd: 0, pl: 0, cfg: [0, 1], pf: PF, gu: acGuestNow() ? 1 : 0 }).catch(() => {});
     lob.unsubs = [
       nr.onPeers(ch => {
         lob.members = ch.peers.filter(p => p.kind === 'viewer');
@@ -22050,6 +22234,11 @@ function myUid() {
   return me ? me.by || me.peer || '' : '';
 }
 const tnUid = c => (c === P ? myUid() : c.by || c.peer || '');
+/* 2.66: a guest (no account) in a tournament lobby watches: they are never in the bracket */
+const tnGu = p => !!(p && p.presence && p.presence.gu);
+function tnRoster() {
+  return [...new Set(lob.members.filter(p => !tnGu(p)).map(p => p.by || p.peer))].filter(u => u && !(TS && TS.bench.has(u)));
+}
 const tnIn = u => !!TN && TN.r.includes(u) && !TN.e.includes(u);
 const tnSpec = () => tnOn() && TN.st >= 1 && !tnIn(myUid());
 const tnTxt = s => chatClean(typeof s === 'string' ? s : '').slice(0, 40);
@@ -22209,9 +22398,11 @@ function tnReset() {
 /* the host presses Start: the roster is whoever is in the queue and not benched */
 function tnStart() {
   if (!TS || TS.st !== 0 || !lob.r || lob.started) return;
-  const ids = [...new Set(lob.members.map(p => p.by || p.peer).filter(u => u && !TS.bench.has(u)))];
+  const ids = tnRoster();
   if (ids.length < 2) {
-    lobMsg('You need at least 2 riders to start.');
+    lobMsg(
+      lob.members.some(tnGu) ? 'You need at least 2 riders with an account to start. Guests watch.' : 'You need at least 2 riders to start.'
+    );
     return;
   }
   TS.r = ids.slice(0, TN_CAP); /* 2.41.2: was 12, so a 13th rider in the lobby only got to watch */
@@ -22691,6 +22882,7 @@ const crNm = u => {
 };
 function tnStat(p) {
   const u = p.by || p.peer;
+  if (tnGu(p) && !(TN && TN.r.includes(u))) return TN && TN.st >= 1 ? 'watching' : 'guest, watches';
   if (TN && TN.st >= 1) return TN.e.includes(u) ? 'out' : TN.r.includes(u) ? 'in' : 'watching';
   return TN && TN.r.includes(u) ? 'queued' : 'benched';
 }
@@ -22701,7 +22893,17 @@ const tkOk = v => {
 };
 function tnLobbyBox(L, imHost, riding) {
   const t = TN,
-    n = new Set(lob.members.map(p => p.by || p.peer).filter(u => u && !(TS && TS.bench.has(u)))).size;
+    n = tnRoster().length;
+  if (acGuestNow() && (!t || t.st === 0)) {
+    /* 2.66 */
+    const w = mkEl('div', 'chlk');
+    w.append(
+      mkEl('b', '', 'You will watch this one'),
+      mkEl('span', '', 'Tournaments are for riders with an account, and you are riding as a guest. Save your rider to be in the bracket.'),
+      btn('Save your rider', () => acNeed('tour'), 'lbtn sm go')
+    );
+    L.append(w);
+  }
   L.append(mkEl('h2', 'sub', 'Prize'));
   if (imHost && TS && TS.st === 0) {
     const inp = mkEl('input');
@@ -22875,6 +23077,8 @@ setInterval(() => {
   if (TS && lob.r && !lob.started) tnPush();
 }, 4000); /* while the host waits in the lobby, so a rider who joins or a relay that restarted gets the state again */
 function tqOpen() {
+  if (!lob.r && acNeed('tour', tqOpen))
+    return; /* 2.66: guests make an account first (a guest already in a lobby can still go back to it) */
   lobTour = true;
   showSet(false);
   $('lobby').style.display = 'block';
@@ -22957,10 +23161,29 @@ const TSERR = {
   early: 'You can open the lobby up to 15 minutes before the start.',
   key: 'Pick a rider name first.',
   slow: 'One moment, try again.',
+  acct: 'Tournaments are for riders with an account. Save your rider first (the Guest button on the menu card).',
+  discord: 'Link your Discord to sign up for tournaments: Settings, Link Discord.',
   down: 'Could not reach the server. Try again.'
 };
+/* 2.66: signing up for a tournament, or scheduling one (which signs you up), needs an account and a linked Discord. The server checks
+   both; this only spares a guest the round trip and points them the right way. */
+function tsMay() {
+  if (acNeed('ts')) return false;
+  if (DL.linked === false) {
+    TSC.msg = TSERR.discord;
+    renderLobby();
+    setTimeout(() => {
+      TSC.msg = '';
+      renderLobby();
+    }, 6000);
+    return false;
+  }
+  return true;
+}
 async function tsDo(o, ok) {
+  if ((o.a === 'join' || o.a === 'make') && !tsMay()) return null;
   const j = await tsCall(o);
+  if (j && j.e === 'discord') DL.linked = false;
   if (j && j.ok) {
     if (ok) say(ok);
     await tsLoad();
@@ -23026,6 +23249,20 @@ function tsSection(L) {
     )
   );
   if (TSC.msg) L.append(mkEl('p', 'warn', TSC.msg));
+  if (DL.linked === false) {
+    /* 2.66 */
+    const w = mkEl('div', 'chlk');
+    w.append(
+      mkEl('b', '', 'Link Discord to sign up'),
+      mkEl(
+        'span',
+        '',
+        'Signing up for a tournament, or scheduling one, needs an account and a linked Discord. You can still join a lobby that is open.'
+      ),
+      btn('Link Discord', () => acctGo(true), 'lbtn sm go')
+    );
+    L.append(w);
+  }
   const f = TSC.f,
     ti = mkEl('input');
   ti.placeholder = 'Name (optional), like Friday Night Finals';
@@ -26562,7 +26799,7 @@ async function evClaim(c) {
    event already. It is marked as opened by itself (data-auto), so a click outside it closes it and still does what was clicked
    (the panel click handler in js/20). window.GR_NOEV (tests) keeps it closed, so a card popping up cannot take a tap meant for something else. */
 function evAuto() {
-  if (window.GR_NOEV || PROG.xp <= 0) return;
+  if (window.GR_NOEV || PROG.xp <= 0 || Date.now() - AC.shut < 60000) return;
   const ph = evPhase();
   if (!ph || (ph === 'redeem' && !evReady())) return;
   const k = EVS.k + ':' + ph;

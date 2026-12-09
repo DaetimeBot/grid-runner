@@ -24,6 +24,10 @@ function acMsg(r) {
 /* the game gives a first-time visitor a name like Rider4821; a rider who has ridden under one still has something to protect */
 const acAuto = n => /^Rider\d{4}$/.test(n),
   acProg = q => q.k > 0 || q.b > 0 || q.x > 0 || !!q.f;
+/* 2.66: a guest rides without an account, under the automatic name (or none, just after logging out). A first-time visitor is one and
+   rides at once. Their level and rewards are kept on this device under its private key; an account made later takes that same key
+   (acAdopt), so nothing is lost. A name of your own still goes through the account screen. */
+const acGuest = q => !!q && !q.a && (!q.n || acAuto(q.n));
 function acRevert() {
   const q = PRO.p[PRO.cur];
   if (q) {
@@ -62,8 +66,65 @@ async function acCheck() {
     proSave();
     return;
   }
-  const fresh = !q.n || (acAuto(q.n) && !acProg(q)); /* a visitor who never picked a name and has not ridden: nothing to protect yet */
-  acOpen({ name: fresh ? '' : q.n, key: q.key, q, state: fresh ? 'free' : r.j.s, urg: !fresh });
+  if (acGuest(q)) {
+    /* 2.66: no screen for a guest. If their automatic name has become somebody's account, or they have none (just logged out), they get
+       a new automatic name and keep everything else. */
+    if (!q.n || r.j.s === 'login') acRename(q);
+    if (AC.ask) {
+      AC.ask = 0;
+      acAsk(true);
+    }
+    acGstUi();
+    return;
+  }
+  /* a rider with a name of their own and no password (from before accounts): the URGENT screen, as anyone could take that name */
+  acOpen({ name: q.n, key: q.key, q, state: r.j.s, urg: true });
+}
+/* 2.66: a new automatic name for a guest: the same rider (key, level, records), only the name changes */
+function acRename(q) {
+  const nm = 'Rider' + (1000 + Math.floor(Math.random() * 9000)),
+    tk = nmKey(nm);
+  for (const k in PRO.p) if (PRO.p[k] === q) delete PRO.p[k];
+  PRO.p[tk] = q;
+  q.n = nm;
+  PRO.cur = '';
+  AC.pass = tk; /* gSync moves to it without the account screen */
+  useName(nm);
+  proSave();
+}
+/* 2.66: asks the guest in use to save their rider, with Not now. By itself only back on the menu after a ride that earned something,
+   and at most once a day; the Guest button on the menu card (force) asks any time. */
+function acAsk(force) {
+  const q = LIVE && AC.on && PRO.p[PRO.cur];
+  if (!acGuest(q) || AC.open || AC.pend) return;
+  proSave();
+  if (!force && (!acProg(q) || Date.now() - (+ld('gr-acask') || 0) < 864e5)) return;
+  sv('gr-acask', String(Date.now()));
+  acOpen({ name: '', key: q.key, q, state: 'free', guest: 1 }, () => {});
+}
+/* 2.66: the Guest button on the menu's profile card (#mgst), shown while the rider in use is a guest */
+function acGstUi() {
+  const b = $('mgst');
+  if (!b) return;
+  const on = acGuestNow();
+  if (b.hidden !== on) return;
+  b.hidden = !on;
+  if (lob.r) lob.r.presence({ gu: on ? 1 : 0 }).catch(() => {}); /* a tournament lobby leaves guests out of the bracket */
+}
+/* 2.66: the rider in use rides as a guest (accounts on, no account) */
+function acGuestNow() {
+  return !!(LIVE && AC.on && acGuest(PRO.p[PRO.cur]));
+}
+/* 2.66: tournaments are for riders with an account. A guest who tries to enter one gets the account screen, saying why; once the account
+   is made (or they log in), then() carries on where they were going. True when the guest was stopped. */
+function acNeed(why, then) {
+  if (!acGuestNow()) return false;
+  const q = PRO.p[PRO.cur];
+  if (!AC.open && !AC.pend) {
+    proSave();
+    acOpen({ name: '', key: q.key, q, state: 'free', guest: 1, why, then }, () => {});
+  }
+  return true;
 }
 /* the name in the box is not the rider in use: a protected rider switches as before, anything else goes through the account screen first */
 async function acSwitch(name, tq) {
@@ -158,6 +219,7 @@ function acPump() {
 }
 function acClose() {
   AC.open = 0;
+  AC.shut = Date.now();
   AC.hold = 0;
   AC.t = null;
   AC.cancel = null;
@@ -286,8 +348,10 @@ function acRender() {
       btn(
         'Start riding',
         () => {
+          const th = t.then;
           acClose();
           say('Welcome, ' + t.name);
+          if (th) setTimeout(th, 60);
         },
         'lbtn go'
       )
@@ -337,8 +401,10 @@ function acRender() {
     const d = btn(
       'Start riding',
       () => {
+        const th = AC.t && AC.t.then;
         acClose();
         say('Welcome, ' + PRO.p[PRO.cur].n);
+        if (th) setTimeout(th, 60);
       },
       'lbtn go'
     );
@@ -346,8 +412,34 @@ function acRender() {
     return;
   }
   if (AC.mode === 'create') {
-    box.append(mkEl('h2', '', AC.urg && t.name && t.state === 'free' ? 'Add a password to your account' : 'Create your account'));
-    if (AC.urg && t.name && t.state === 'free')
+    box.append(
+      mkEl(
+        'h2',
+        '',
+        t.why
+          ? 'Tournaments need an account'
+          : t.guest
+            ? 'Save your rider'
+            : AC.urg && t.name && t.state === 'free'
+              ? 'Add a password to your account'
+              : 'Create your account'
+      )
+    );
+    if (t.guest)
+      box.append(
+        mkEl(
+          'p',
+          '',
+          t.why
+            ? 'Tournaments are for riders with an account, and you are riding as a guest' +
+                (t.q && t.q.n ? ', ' + t.q.n : '') +
+                '. Pick a rider name and a password to enter. Your level and rewards come with you. To sign up for scheduled tournaments you also link your Discord (Settings).'
+            : 'You are riding as a guest' +
+                (t.q && t.q.n ? ', ' + t.q.n : '') +
+                '. Pick a rider name and a password to keep your level and rewards and to ride on any device. Nobody else can use your name once it is yours.'
+        )
+      );
+    else if (AC.urg && t.name && t.state === 'free')
       box.append(
         mkEl(
           'p',
@@ -408,7 +500,7 @@ function acRender() {
       acMode('login');
     });
     if (AC.cancel)
-      acLink(ls, 'Cancel', () => {
+      acLink(ls, t.guest ? 'Not now' : 'Cancel', () => {
         const c = AC.cancel;
         acClose();
         c();
@@ -447,7 +539,7 @@ function acRender() {
       acMode('create');
     });
     if (AC.cancel)
-      acLink(ls, 'Cancel', () => {
+      acLink(ls, t.guest ? 'Not now' : 'Cancel', () => {
         const c = AC.cancel;
         acClose();
         c();
@@ -634,6 +726,7 @@ function acLogout() {
     proUse('');
     proSave();
     gDirty = false;
+    AC.ask = 1; /* 2.66: this device now rides as a guest: offer the account screen at once */
   }
   if (window.GR_FR && FR.on) {
     FR.snap = null;
@@ -731,8 +824,37 @@ function acSection(L) {
 }
 
 $('acg').addEventListener('keydown', e => e.stopPropagation());
+/* 2.66: Escape is Not now (or Cancel) where the screen offers one, wherever the focus is (the text boxes keep their keys to themselves,
+   so it is caught on the way down, before anything else hears it) */
+addEventListener(
+  'keydown',
+  e => {
+    if (e.key !== 'Escape' || !AC.open || !AC.cancel || (AC.mode !== 'create' && AC.mode !== 'login')) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    const c = AC.cancel;
+    acClose();
+    c();
+  },
+  true
+);
 $('acg').addEventListener('keyup', e => e.stopPropagation());
-setInterval(acPump, 1000);
+setInterval(() => {
+  acPump();
+  /* 2.66: back on the menu after a ride, a guest may be asked to save their rider */
+  if (run) AC.rode = 1;
+  else if (AC.rode && document.body.classList.contains('inmenu')) {
+    AC.rode = 0;
+    acAsk();
+  }
+  acGstUi();
+}, 1000);
+{
+  const b = $('mgst');
+  b.append(mkEl('b', '', 'Guest'), mkEl('span', '', 'Save your rider'));
+  b.title = 'You ride as a guest. Make an account to keep your level and rewards and to ride on any device.';
+  b.onclick = () => acAsk(true);
+}
 /* restoring a recovery code brings a rider name (and everything saved under it on the server) back on this device */
 function progRestore(raw, force) {
   let d = null;

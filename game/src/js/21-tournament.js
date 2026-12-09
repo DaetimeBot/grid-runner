@@ -82,6 +82,11 @@ function myUid() {
   return me ? me.by || me.peer || '' : '';
 }
 const tnUid = c => (c === P ? myUid() : c.by || c.peer || '');
+/* 2.66: a guest (no account) in a tournament lobby watches: they are never in the bracket */
+const tnGu = p => !!(p && p.presence && p.presence.gu);
+function tnRoster() {
+  return [...new Set(lob.members.filter(p => !tnGu(p)).map(p => p.by || p.peer))].filter(u => u && !(TS && TS.bench.has(u)));
+}
 const tnIn = u => !!TN && TN.r.includes(u) && !TN.e.includes(u);
 const tnSpec = () => tnOn() && TN.st >= 1 && !tnIn(myUid());
 const tnTxt = s => chatClean(typeof s === 'string' ? s : '').slice(0, 40);
@@ -241,9 +246,11 @@ function tnReset() {
 /* the host presses Start: the roster is whoever is in the queue and not benched */
 function tnStart() {
   if (!TS || TS.st !== 0 || !lob.r || lob.started) return;
-  const ids = [...new Set(lob.members.map(p => p.by || p.peer).filter(u => u && !TS.bench.has(u)))];
+  const ids = tnRoster();
   if (ids.length < 2) {
-    lobMsg('You need at least 2 riders to start.');
+    lobMsg(
+      lob.members.some(tnGu) ? 'You need at least 2 riders with an account to start. Guests watch.' : 'You need at least 2 riders to start.'
+    );
     return;
   }
   TS.r = ids.slice(0, TN_CAP); /* 2.41.2: was 12, so a 13th rider in the lobby only got to watch */
@@ -723,6 +730,7 @@ const crNm = u => {
 };
 function tnStat(p) {
   const u = p.by || p.peer;
+  if (tnGu(p) && !(TN && TN.r.includes(u))) return TN && TN.st >= 1 ? 'watching' : 'guest, watches';
   if (TN && TN.st >= 1) return TN.e.includes(u) ? 'out' : TN.r.includes(u) ? 'in' : 'watching';
   return TN && TN.r.includes(u) ? 'queued' : 'benched';
 }
@@ -733,7 +741,17 @@ const tkOk = v => {
 };
 function tnLobbyBox(L, imHost, riding) {
   const t = TN,
-    n = new Set(lob.members.map(p => p.by || p.peer).filter(u => u && !(TS && TS.bench.has(u)))).size;
+    n = tnRoster().length;
+  if (acGuestNow() && (!t || t.st === 0)) {
+    /* 2.66 */
+    const w = mkEl('div', 'chlk');
+    w.append(
+      mkEl('b', '', 'You will watch this one'),
+      mkEl('span', '', 'Tournaments are for riders with an account, and you are riding as a guest. Save your rider to be in the bracket.'),
+      btn('Save your rider', () => acNeed('tour'), 'lbtn sm go')
+    );
+    L.append(w);
+  }
   L.append(mkEl('h2', 'sub', 'Prize'));
   if (imHost && TS && TS.st === 0) {
     const inp = mkEl('input');
@@ -907,6 +925,8 @@ setInterval(() => {
   if (TS && lob.r && !lob.started) tnPush();
 }, 4000); /* while the host waits in the lobby, so a rider who joins or a relay that restarted gets the state again */
 function tqOpen() {
+  if (!lob.r && acNeed('tour', tqOpen))
+    return; /* 2.66: guests make an account first (a guest already in a lobby can still go back to it) */
   lobTour = true;
   showSet(false);
   $('lobby').style.display = 'block';

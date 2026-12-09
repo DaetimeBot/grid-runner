@@ -219,7 +219,7 @@ async function evClaim(c) {
    event already. It is marked as opened by itself (data-auto), so a click outside it closes it and still does what was clicked
    (the panel click handler in js/20). window.GR_NOEV (tests) keeps it closed, so a card popping up cannot take a tap meant for something else. */
 function evAuto() {
-  if (window.GR_NOEV || PROG.xp <= 0) return;
+  if (window.GR_NOEV || PROG.xp <= 0 || Date.now() - AC.shut < 60000) return;
   const ph = evPhase();
   if (!ph || (ph === 'redeem' && !evReady())) return;
   const k = EVS.k + ':' + ph;

@@ -870,6 +870,7 @@
     grid-column: 2/4;
   }
   #mcar,
+  #mgst,
   #mdl,
   #mcoin {
     grid-column: 2/4; /* 2.56: the Discord badge and the coins each get their own row */
