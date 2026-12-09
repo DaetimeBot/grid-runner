@@ -7,7 +7,7 @@
 
    Discord (DISCORD_EVENT, on by default when the feed is on): a big post when the event goes live, one when 24 hours are left, and one when it ends.
    Tests can move the event with Worker variables: EV_START (ms since 1970), EV_LEN_MS, EV_REDEEM_MS. */
-import { post, on } from './discord.js';
+import { post, on, botPost, botPin } from './discord.js';
 
 export const EV = {
   key: 1,                                   /* which event; a new event gets a new key, so its progress starts over */
@@ -29,11 +29,13 @@ export function evTimes(env) {
 export async function eventTick(env) {
   if (!on(env, 'DISCORD_EVENT') || !env.BOARD) return;
   const t = Date.now(), T = evTimes(env);
+  try { await evPin(env, env.BOARD.get(env.BOARD.idFromName('global')), t, T); } catch (e) { /* the post is a bonus */ }
   let k = '';
   if (t >= T.s && t < T.e - 24 * 3600000) k = 'live';
   else if (t >= T.e - 24 * 3600000 && t < T.e) k = 'last';
   else if (t >= T.e && t < T.e + 3600000) k = 'end';
   if (!k) return;
+  if (k === 'live' && env.DISCORD_BOT_TOKEN) return; /* with the bot, evPin above posts it in #gr-updates and pins it */
   try {
     const stub = env.BOARD.get(env.BOARD.idFromName('global'));
     const site = await stub.once('ev' + EV.key + ':' + k);
@@ -42,12 +44,38 @@ export async function eventTick(env) {
     await post(env, c, { ...x, ch: 'updates' });
   } catch (e) { /* the post is a bonus */ }
 }
+/* 2.50.2: "LEVEL RUSH IS LIVE" once more, in #gr-updates, pinned there (the first post went out before that channel existed). Through the
+   bot only: if it cannot post in #gr-updates, nothing goes to the webhook channel instead. Up to 5 tries a minute apart for the post, and
+   5 for the pin; GET /ev?f=json shows how it went ("pin"). */
+export const PIN_JOB = 'evpin' + EV.key;
+async function evPin(env, stub, t, T) {
+  if (t < T.s || t >= T.e || !env.DISCORD_BOT_TOKEN) return;
+  const j = (await stub.jobGet(PIN_JOB)) || { n: 0, pn: 0 };
+  if (!j.ok && j.n < 5) {
+    j.n++;
+    j.t = t;
+    await stub.jobPut(PIN_JOB, j); /* the try is counted before posting */
+    const [c, x] = evPost('live', T, await stub.site());
+    const r = await botPost(env, 'updates', { content: c, embeds: x.embeds, flags: 0 });
+    j.ok = r.ok ? 1 : 0;
+    j.id = r.ok ? r.id : '';
+    j.err = r.ok ? '' : String(r.status);
+    await stub.jobPut(PIN_JOB, j);
+  }
+  if (j.ok && j.id && !j.pin && (j.pn || 0) < 5) {
+    j.pn = (j.pn || 0) + 1;
+    const p = await botPin(env, 'updates', j.id);
+    j.pin = p.ok ? 1 : 0;
+    j.perr = p.ok ? '' : String(p.status);
+    await stub.jobPut(PIN_JOB, j);
+  }
+}
 const ts = (ms, f) => `<t:${Math.floor(ms / 1000)}:${f}>`; /* Discord shows these in each reader's own time zone */
 export function evPost(k, T, site) {
   const link = site ? `\n\n**▶ Ride now: ${site}**` : '';
   const how = `Every **${EV.step} levels** you gain during the event earns a reward. Redeem each one in the game for **2.0 tokens** (the new tournament prize balance) **or ${EV.cr} credits**. Gain 30 levels, get 2 rewards, and so on.`;
   if (k === 'live')
-    return [`# 🚨 LEVEL RUSH IS LIVE 🚨\n**A 3-day event, starting right now.**`, {
+    return [`# 🚨 LEVEL RUSH IS LIVE 🚨\n**A 3-day event, live right now.**`, {
       site,
       flags: 0, /* the feed's usual flag hides link previews, and would hide this embed too */
       embeds: [{

@@ -45,14 +45,16 @@ function hook(env) {
    weekly top 5, Claude ladder). The bot finds the channel by name, so renaming it to anything that still contains gr-updates etc. is fine.
    Without DISCORD_BOT_TOKEN, or if that channel is missing or the bot cannot post there, the post goes to the webhook as before. */
 const FEED_GUILD = '1376703290284179476';
+/* the Discord API; DISCORD_API_TEST (tests only, a localhost address) points the bot at a local stand-in */
+const api = (env) => { const t = String(env.DISCORD_API_TEST || ''); return /^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(t) ? t : 'https://discord.com/api/v10'; };
 const FEED_RE = { updates: /gr-updates/i, tournaments: /gr-tournaments/i, leaderboard: /gr-leaderboard/i };
 let feedCh = { t: 0, m: null };
 async function feedChannel(env, ch) {
-  if (!FEED_RE[ch] || !env.DISCORD_BOT_TOKEN || env.DISCORD_TEST_URL) return '';
+  if (!FEED_RE[ch] || !env.DISCORD_BOT_TOKEN || (env.DISCORD_TEST_URL && !env.DISCORD_API_TEST)) return '';
   const t = Date.now();
   if (!feedCh.m || t - feedCh.t > 10 * 60000) {
     try {
-      const r = await fetch(`https://discord.com/api/v10/guilds/${String(env.FEED_GUILD || FEED_GUILD)}/channels`, { headers: { Authorization: 'Bot ' + env.DISCORD_BOT_TOKEN } });
+      const r = await fetch(`${api(env)}/guilds/${String(env.FEED_GUILD || FEED_GUILD)}/channels`, { headers: { Authorization: 'Bot ' + env.DISCORD_BOT_TOKEN } });
       if (!r.ok) { console.log('discord: channel list refused', r.status); feedCh = { t, m: {} }; return ''; }
       const all = await r.json(), m = {};
       for (const k of Object.keys(FEED_RE)) { const c = Array.isArray(all) && all.find((x) => x && x.type === 0 && FEED_RE[k].test(x.name || '')); if (c) m[k] = c.id; }
@@ -74,9 +76,10 @@ export async function post(env, content, extra = {}) {
   const cid = ch ? await feedChannel(env, ch) : '';
   if (cid) {
     try {
-      const r = await fetch(`https://discord.com/api/v10/channels/${cid}/messages`, {
+      const r = await fetch(`${api(env)}/channels/${cid}/messages`, {
         method: 'POST', headers: { Authorization: 'Bot ' + env.DISCORD_BOT_TOKEN, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ content: String(content).slice(0, 1900), allowed_mentions: { parse: [] }, flags: 4 }),
+        /* embeds and flags go along too (2.50.2): before, a post with an embed lost it when the bot sent it */
+        body: JSON.stringify({ content: String(content).slice(0, 1900), embeds: rest.embeds, allowed_mentions: { parse: [] }, flags: rest.flags ?? 4 }),
       });
       if (r.ok) return true;
       console.log('discord: bot post refused', ch, r.status, (await r.text().catch(() => '')).slice(0, 200));
@@ -98,6 +101,40 @@ export async function post(env, content, extra = {}) {
     console.log('discord: post failed', String(e && e.message || e).slice(0, 200));
     return false;
   }
+}
+
+/* post through the bot in one Grid Runner channel only, never the webhook (2.50.2). msg: { content, embeds, flags }.
+   Returns { ok, id } or { ok: false, status }. Never throws. */
+export async function botPost(env, ch, msg) {
+  const cid = await feedChannel(env, ch);
+  if (!cid) return { ok: false, status: 'no channel' };
+  try {
+    const r = await fetch(`${api(env)}/channels/${cid}/messages`, {
+      method: 'POST', headers: { Authorization: 'Bot ' + env.DISCORD_BOT_TOKEN, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ content: String(msg.content || '').slice(0, 1900), embeds: msg.embeds, allowed_mentions: { parse: [] }, flags: msg.flags ?? 4 }),
+    });
+    if (!r.ok) { console.log('discord: bot post refused', ch, r.status, (await r.text().catch(() => '')).slice(0, 200)); return { ok: false, status: r.status }; }
+    const j = await r.json().catch(() => ({}));
+    return { ok: true, id: String((j && j.id) || '') };
+  } catch (e) { return { ok: false, status: 'failed' }; }
+}
+/* pin a message the bot posted in a Grid Runner channel (2.50.2). The bot needs Pin Messages there. Tries Discord's current pin address,
+   then the older one. Returns { ok } or { ok: false, status }. Never throws. */
+export async function botPin(env, ch, id) {
+  const cid = await feedChannel(env, ch);
+  if (!cid || !/^\d+$/.test(String(id))) return { ok: false, status: 'no channel' };
+  const headers = { Authorization: 'Bot ' + env.DISCORD_BOT_TOKEN, 'X-Audit-Log-Reason': 'Grid Runner: pin the event announcement' };
+  let st = 0;
+  for (const p of [`/channels/${cid}/messages/pins/${id}`, `/channels/${cid}/pins/${id}`]) {
+    try {
+      const r = await fetch(api(env) + p, { method: 'PUT', headers });
+      if (r.ok) return { ok: true };
+      st = r.status;
+      console.log('discord: pin refused', ch, r.status, (await r.text().catch(() => '')).slice(0, 200));
+      if (r.status !== 404 && r.status !== 405) break;
+    } catch (e) { return { ok: false, status: 'failed' }; }
+  }
+  return { ok: false, status: st };
 }
 
 /* the one message that keeps changing (the live "riders online" board). Edits message `id` if given and still there,

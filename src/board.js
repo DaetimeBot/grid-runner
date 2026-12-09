@@ -388,6 +388,16 @@ export class Board extends DurableObject {
     return s ? s.v : '';
   }
 
+  /* small one-off jobs that keep their own state between minutes, such as the pinned Level Rush post (src/event.js, 2.50.2) */
+  jobGet(k) {
+    const r = this.sql.exec('SELECT v FROM meta WHERE k = ?', 'job:' + k).toArray()[0];
+    try { return r ? JSON.parse(r.v) : null; } catch (e) { return null; }
+  }
+  jobPut(k, v) {
+    this.sql.exec('INSERT INTO meta (k, v) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v', 'job:' + k, JSON.stringify(v || {}).slice(0, 2000));
+    return true;
+  }
+
   claimRelease(ver, site) {
     if (typeof site === 'string' && /^https:\/\/[a-z0-9.-]+$/i.test(site)) this.sql.exec("INSERT INTO meta (k, v) VALUES ('site', ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v", site);
     const old = this.sql.exec("SELECT v FROM meta WHERE k = 'release'").toArray()[0];

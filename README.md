@@ -645,6 +645,7 @@ The leaderboard itself now uses the main menu's look: dark navy and cyan with ro
   - a big announcement card (`#evp`) that opens by itself once per device when the event goes live, and again when it ends if rewards are waiting
   - a message when a reward becomes ready
 - **On Discord** (`DISCORD_EVENT`, on by default when the feed is on), one post each: a big "LEVEL RUSH IS LIVE" post with an embed when the event starts, "24 hours left", and "it's over". They post with mentions off; post @everyone yourself if you want to ping everyone. Discord shows the times in each reader's own time zone.
+  - **Pinned in #gr-updates** (2.50.2): with the Grid Runner bot (`DISCORD_BOT_TOKEN`), the "LEVEL RUSH IS LIVE" post goes to #gr-updates through the bot and is pinned there (`evPin` in `src/event.js`, state kept by the Board's `jobGet`/`jobPut`). It never falls back to the webhook channel. The post and the pin each get up to 5 tries, a minute apart. The bot needs the Pin Messages permission in #gr-updates. `/ev` shows whether it is posted and pinned, and what Discord said if not. Bot posts now keep their embeds.
 
 Tests that tap around the menu set `window.GR_NOEV = 1` before the page loads, so the announcement card cannot pop up over what they tap.
 
