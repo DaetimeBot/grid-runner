@@ -68,6 +68,7 @@ People and matches
   CLDP/A/N Claude's colors, and the words of his titles   [40]   kcShow/kcHide the kill card (#kcd): by, you, vs    [40]
   kcKill   from kill(): show the card if a rider or Claude [40]  kcYou/kcOf you derezzed a rider; a rider's card    [40]
   acMerged this rider was merged into an account: switch [16]
+  NED      the name editor the menu pencil opens (#ned) [07]   nedOpen/nedClose/nedSave open, close, save it      [07]
   EMBA     how each emblem's icon moves (rise, spin...)  [39]   animNow the page moment animations count from (--ad) [39]
   ccSpk    a sparkle in a card's art; ccFall a falling line [39] lookTipOn mark an emblem or card for the info box  [39]
   lookInfo what the info box says (goal, how far)        [39]   LOOKHAVE/LOOK259 "so far" lines; counters from 2.59 [39]

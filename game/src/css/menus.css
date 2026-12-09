@@ -107,18 +107,14 @@
 #mrow .prof input:hover {
   border-color: #6c46c8;
 }
-#mrow .prof input:focus {
-  border-color: var(--cy);
-  background: rgba(2, 6, 13, 0.9);
+#mrow .prof input {
+  cursor: pointer; /* 2.64.1: a tap opens the name editor (#ned) */
 }
 #mrow .prof small {
   display: none;
   font-size: 11px;
   line-height: 1.4;
   color: #c9b3f5;
-}
-#mrow .prof:focus-within small {
-  display: block;
 }
 #mpen {
   width: 36px;
@@ -865,6 +861,10 @@
   #mpen {
     grid-column: 3;
     grid-row: 1;
+  }
+  #ned {
+    grid-column: 2/4;
+    grid-row: 2;
   }
   #ov #plv {
     grid-column: 2/4;
@@ -3949,4 +3949,67 @@ body.garage #ov {
   font-size: 11px;
   color: #9fd3e0;
   font-variant-numeric: tabular-nums;
+}
+
+/* 2.64.1: the name editor the pencil opens (#ned), under the name and the width of the card */
+#ned {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px;
+  border: 1px solid #6c46c8;
+  border-radius: 8px;
+  background: rgba(2, 6, 13, 0.7);
+}
+#ned[hidden] {
+  display: none;
+}
+#ned label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--mp);
+}
+#ned input {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: 8px 10px;
+  font:
+    700 16px/1.2 Orbitron,
+    sans-serif;
+  color: #fff;
+  background: #02060d;
+  border: 1px solid var(--cy);
+  border-radius: 6px;
+}
+#ned input:focus {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(25, 230, 255, 0.28);
+}
+#ned .neh {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.45;
+  color: #c9b3f5;
+}
+#ned .nee {
+  margin: 0;
+  font-size: 12px;
+  color: #ff6b81;
+}
+#ned .nee:empty {
+  display: none;
+}
+#ned .neb {
+  display: flex;
+  gap: 8px;
+}
+#ned .neb .lbtn {
+  flex: 1;
+  min-width: 0;
+  min-height: 38px;
+  margin: 0;
+  padding: 6px 8px;
 }

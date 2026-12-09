@@ -4644,18 +4644,14 @@ body.inmenu #bst2 {
 #mrow .prof input:hover {
   border-color: #6c46c8;
 }
-#mrow .prof input:focus {
-  border-color: var(--cy);
-  background: rgba(2, 6, 13, 0.9);
+#mrow .prof input {
+  cursor: pointer; /* 2.64.1: a tap opens the name editor (#ned) */
 }
 #mrow .prof small {
   display: none;
   font-size: 11px;
   line-height: 1.4;
   color: #c9b3f5;
-}
-#mrow .prof:focus-within small {
-  display: block;
 }
 #mpen {
   width: 36px;
@@ -5402,6 +5398,10 @@ body.inmenu #bst2 {
   #mpen {
     grid-column: 3;
     grid-row: 1;
+  }
+  #ned {
+    grid-column: 2/4;
+    grid-row: 2;
   }
   #ov #plv {
     grid-column: 2/4;
@@ -8487,6 +8487,69 @@ body.garage #ov {
   color: #9fd3e0;
   font-variant-numeric: tabular-nums;
 }
+
+/* 2.64.1: the name editor the pencil opens (#ned), under the name and the width of the card */
+#ned {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px;
+  border: 1px solid #6c46c8;
+  border-radius: 8px;
+  background: rgba(2, 6, 13, 0.7);
+}
+#ned[hidden] {
+  display: none;
+}
+#ned label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--mp);
+}
+#ned input {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: 8px 10px;
+  font:
+    700 16px/1.2 Orbitron,
+    sans-serif;
+  color: #fff;
+  background: #02060d;
+  border: 1px solid var(--cy);
+  border-radius: 6px;
+}
+#ned input:focus {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(25, 230, 255, 0.28);
+}
+#ned .neh {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.45;
+  color: #c9b3f5;
+}
+#ned .nee {
+  margin: 0;
+  font-size: 12px;
+  color: #ff6b81;
+}
+#ned .nee:empty {
+  display: none;
+}
+#ned .neb {
+  display: flex;
+  gap: 8px;
+}
+#ned .neb .lbtn {
+  flex: 1;
+  min-width: 0;
+  min-height: 38px;
+  margin: 0;
+  padding: 6px 8px;
+}
 </style></head><body>
 <canvas id="c"></canvas>
 <div id="hv"></div><div id="hud"><div class="t" id="kills"><span id="k">0</span><small>Derezzes, first to 30<br><b id="stk"></b><b id="lvl"></b></small></div>
@@ -10451,7 +10514,7 @@ let hostId = null,
   pzKey = '';
 const annT = new Map();
 /* ===== levels, XP and rewards (cosmetic only): the tables and state the rest of the game reads ===== */
-const VER = '2.64.0',
+const VER = '2.64.1',
   MAXLV = 100,
   MAXXP = 2e6;
 function NEEDXP(l) {
@@ -11781,11 +11844,105 @@ function profileUI() {
   return w;
 }
 $('mrow').insertBefore(profileUI(), $('mpen'));
-$('mpen').onclick = () => {
-  const i = $('mrow').querySelector('input');
-  i.focus();
-  i.select();
-};
+/* 2.64.1: the pencil opens a name editor under the name, the width of the card. Before, the name itself was the text box and its help text
+   opened beside it, squeezed between the color square and the pencil on PC and running under the pencil on phones. Save (or Enter) changes
+   the name the way typing it did (a new name goes through the account screen); Cancel or Esc keeps the old one. */
+const NED = { w: null, i: null, e: null };
+{
+  const row = $('mrow').querySelector('.prof input');
+  row.readOnly = true;
+  row.tabIndex = -1;
+  row.addEventListener('click', () => nedOpen());
+  const w = mkEl('div', 'ui');
+  w.id = 'ned';
+  w.hidden = true;
+  w.setAttribute('role', 'group');
+  w.setAttribute('aria-label', 'Change rider name');
+  const l = mkEl('label', '', 'Rider name'),
+    i = mkEl('input');
+  i.id = 'nedi';
+  l.htmlFor = 'nedi';
+  i.maxLength = 16;
+  i.autocomplete = 'off';
+  i.spellcheck = false;
+  i.setAttribute('autocapitalize', 'off');
+  i.setAttribute('enterkeyhint', 'done');
+  i.addEventListener('keydown', e => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      nedSave();
+    } else if (e.key === 'Escape') {
+      e.preventDefault();
+      nedClose(true);
+    }
+    e.stopPropagation();
+  });
+  i.addEventListener('keyup', e => e.stopPropagation());
+  i.addEventListener('input', () => {
+    NED.e.textContent = '';
+  });
+  const e = mkEl('p', 'nee');
+  e.setAttribute('role', 'alert');
+  const bs = mkEl('div', 'neb');
+  bs.append(
+    btn('Save', nedSave, 'lbtn go'),
+    btn('Cancel', () => nedClose(true), 'lbtn')
+  );
+  w.append(
+    l,
+    i,
+    mkEl(
+      'p',
+      'neh',
+      LIVE
+        ? 'Other riders see this name. Each name is its own account with its own level and records, so a new name starts a new account.'
+        : 'Other riders see this name.'
+    ),
+    e,
+    bs
+  );
+  $('mrow').after(w);
+  Object.assign(NED, { w, i, e });
+  $('mpen').setAttribute('aria-controls', 'ned');
+  $('mpen').setAttribute('aria-expanded', 'false');
+}
+function nedOpen() {
+  if (!NED.w.hidden) return NED.i.focus();
+  $('mrow').after(NED.w); /* right under the name (the level lines are put after the name row later, at start-up) */
+  NED.w.hidden = false;
+  NED.i.value = myName;
+  NED.e.textContent = '';
+  $('mpen').setAttribute('aria-expanded', 'true');
+  NED.i.focus();
+  NED.i.select();
+}
+function nedClose(back) {
+  if (NED.w.hidden) return;
+  NED.w.hidden = true;
+  $('mpen').setAttribute('aria-expanded', 'false');
+  if (back)
+    try {
+      $('mpen').focus({ preventScroll: true });
+    } catch (e) {}
+}
+function nedSave() {
+  const raw = NED.i.value.trim(),
+    v = clean(raw);
+  if (!v) {
+    NED.e.textContent = raw ? 'That name cannot be used. Use letters and numbers.' : 'Type a name.';
+    NED.i.focus();
+    return;
+  }
+  nedClose(true);
+  if (v === myName) return;
+  myName = v;
+  sv('gr-name', myName);
+  gDirty = true;
+  if (lob.r) lob.r.presence({ nm: myName }).catch(() => {});
+  syncProf();
+  gSync(true);
+}
+$('mpen').onclick = () => (NED.w.hidden ? nedOpen() : nedClose(true));
 $('lb').insertBefore(profileUI(), $('lbx'));
 syncProf();
 /* killstreak perks: reset on death */
@@ -20093,6 +20250,13 @@ function verText() {
   return 'v' + VER + (b ? ' · ' + b : LIVE ? '' : ' · Claude');
 }
 const CHANGES = [
+  [
+    '2.64.1',
+    'A proper name editor',
+    [
+      'The pencil next to your name now opens a tidy name editor under it, with Save and Cancel, on PC and phones. Before, its note got squeezed beside your color or ran under the pencil.'
+    ]
+  ],
   [
     '2.64.0',
     'One account on PC and phone',

@@ -801,6 +801,10 @@ Every rider shows an **emblem** (a small badge) and a **calling card** (a wide b
 - The in-match leaderboard shows each rider's emblem; bots have none.
 - Tests: `test/killcards.cjs` (a real derez between two riders, bots, the setting, the leaderboard, Claude's looks and the duel).
 
+## The name editor (version 2.64.1)
+
+The pencil on the menu's profile card opens a name editor (`#ned`, `nedOpen` in `js/07-rounds-profile.js`) right under the name, the width of the card: the name in a box, a short note, **Save** and **Cancel**. Before, the name itself was the text box and its note opened beside it, squeezed between the color square and the pencil on PC and running under the pencil on phones. Save (or Enter) changes the name the way typing it did (a new name goes through the account screen, `gSync`); Cancel or Esc keeps the old one and goes back to the pencil. Tapping the name opens the editor too. On phones the editor takes the card's grid row under the name (`grid-row: 2`). Tests: `test/menu.cjs` (opens, fits the card, clear of the color square and the pencil, Esc) and `test/accounts.cjs` (renames through the editor).
+
 ## One account on PC and phone: merged riders (version 2.64)
 
 Some riders had one rider on their PC (with an account) and another on their phone, so their XP and stats were split in two. **Logging in with the same name and password on each device already makes them one account** (since 2.15); a merge brings together what was earned apart before that.

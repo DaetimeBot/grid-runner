@@ -30,6 +30,13 @@ function verText() {
 }
 const CHANGES = [
   [
+    '2.64.1',
+    'A proper name editor',
+    [
+      'The pencil next to your name now opens a tidy name editor under it, with Save and Cancel, on PC and phones. Before, its note got squeezed beside your color or ran under the pencil.'
+    ]
+  ],
+  [
     '2.64.0',
     'One account on PC and phone',
     [

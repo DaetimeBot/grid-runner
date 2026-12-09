@@ -3,6 +3,7 @@
      npx wrangler dev --port 8798 --var LB_MIN_MS:300 --var LB_CACHE_MS:0 --var ACCT_RPM:5000 --var ACCT_NEW_DAY:5000
    Run: SITE=http://localhost:8798 OFFSITE=http://localhost:8799 node test/accounts.cjs     (OFFSITE: a server started with --var ACCT_OFF:1)
    The passwords here are made-up test values for this app. */
+const rename=async(p,v)=>{await p.evaluate(()=>pnlOpen().forEach(id=>PNL[id]()));await p.click('#mpen');await p.fill('#nedi',v);await p.press('#nedi','Enter');}; /* 2.64.1: the pencil opens the name editor */
 const {chromium}=require('playwright');
 const SITE=process.env.SITE||'http://localhost:8798',OFFSITE=process.env.OFFSITE||'';
 let fails=0;const ok=(c,m,x)=>{console.log((c?'ok   ':'FAIL ')+m+(!c&&x!==undefined?' '+JSON.stringify(x):''));if(!c)fails++};
@@ -154,18 +155,18 @@ const api=async(b)=>{const r=await fetch(SITE+'/acct',{method:'POST',headers:{'C
 
  /* ===== switching to a new name on a protected device ===== */
  const nm4='Zoe '+tag;
- await A.p.fill('#ov .prof input',nm4);await A.p.press('#ov .prof input','Tab');
+ await rename(A.p,nm4);
  ok(await gate(A.p,4000),'typing a new name in the menu name box opens the account screen for it');
  t=await txt(A.p);ok(/Create your account/.test(t)&&/Cancel/.test(t),'with a Cancel button',t.slice(0,80));
  await press(A.p,/Cancel/);await sleep(300);
  ok((await A.p.evaluate(()=>myName))===nm&&(await A.p.inputValue('#ov .prof input'))===nm&&!(await open(A.p)),'Cancel puts the old name back');
- await A.p.fill('#ov .prof input',nm4);await A.p.press('#ov .prof input','Tab');await gate(A.p,4000);
+ await rename(A.p,nm4);await gate(A.p,4000);
  await fill(A.p,{pw:PW3,pw2:PW3});
  ok((await A.p.inputValue('#acf-name'))===nm4,'the typed name is filled in');
  await press(A.p,/Create account/);await sleep(1000);await press(A.p,/Start riding/);await sleep(200);
  const sw=await A.p.evaluate(()=>({n:myName,cur:PRO.cur,names:Object.values(PRO.p).map(q=>q.n+':'+q.a).sort()}));
  ok(sw.n===nm4&&sw.names.includes(nm4+':1')&&sw.names.includes(nm+':1'),'the second name is its own protected rider next to the first',sw);
- await A.p.fill('#ov .prof input',nm);await A.p.press('#ov .prof input','Tab');await sleep(1200);
+ await rename(A.p,nm);await sleep(1200);
  ok((await A.p.evaluate(()=>myName))===nm&&!(await open(A.p)),'switching back to the first protected name needs no password on this device');
 
  /* ===== a ride is never covered ===== */
@@ -186,7 +187,7 @@ const api=async(b)=>{const r=await fetch(SITE+'/acct',{method:'POST',headers:{'C
  /* ===== accounts switched off on the server ===== */
  if(OFFSITE){const O=await mk('O',null,{site:OFFSITE});await sleep(2000);
   ok(!(await open(O.p)),'with accounts switched off on the server there are no account screens');
-  await O.p.fill('#ov .prof input','Plain'+tag);await O.p.press('#ov .prof input','Tab');await sleep(600);
+  await rename(O.p,'Plain'+tag);await sleep(600);
   ok((await O.p.evaluate(()=>myName))==='Plain'+tag&&(await O.p.evaluate(()=>PRO.cur))==='plain'+tag,'and names switch as they did before');await O.ctx.close()}
 
  ok(errs.length===0,'no page errors',errs.slice(0,4));

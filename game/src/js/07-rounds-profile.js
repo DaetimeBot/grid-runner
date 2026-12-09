@@ -267,11 +267,105 @@ function profileUI() {
   return w;
 }
 $('mrow').insertBefore(profileUI(), $('mpen'));
-$('mpen').onclick = () => {
-  const i = $('mrow').querySelector('input');
-  i.focus();
-  i.select();
-};
+/* 2.64.1: the pencil opens a name editor under the name, the width of the card. Before, the name itself was the text box and its help text
+   opened beside it, squeezed between the color square and the pencil on PC and running under the pencil on phones. Save (or Enter) changes
+   the name the way typing it did (a new name goes through the account screen); Cancel or Esc keeps the old one. */
+const NED = { w: null, i: null, e: null };
+{
+  const row = $('mrow').querySelector('.prof input');
+  row.readOnly = true;
+  row.tabIndex = -1;
+  row.addEventListener('click', () => nedOpen());
+  const w = mkEl('div', 'ui');
+  w.id = 'ned';
+  w.hidden = true;
+  w.setAttribute('role', 'group');
+  w.setAttribute('aria-label', 'Change rider name');
+  const l = mkEl('label', '', 'Rider name'),
+    i = mkEl('input');
+  i.id = 'nedi';
+  l.htmlFor = 'nedi';
+  i.maxLength = 16;
+  i.autocomplete = 'off';
+  i.spellcheck = false;
+  i.setAttribute('autocapitalize', 'off');
+  i.setAttribute('enterkeyhint', 'done');
+  i.addEventListener('keydown', e => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      nedSave();
+    } else if (e.key === 'Escape') {
+      e.preventDefault();
+      nedClose(true);
+    }
+    e.stopPropagation();
+  });
+  i.addEventListener('keyup', e => e.stopPropagation());
+  i.addEventListener('input', () => {
+    NED.e.textContent = '';
+  });
+  const e = mkEl('p', 'nee');
+  e.setAttribute('role', 'alert');
+  const bs = mkEl('div', 'neb');
+  bs.append(
+    btn('Save', nedSave, 'lbtn go'),
+    btn('Cancel', () => nedClose(true), 'lbtn')
+  );
+  w.append(
+    l,
+    i,
+    mkEl(
+      'p',
+      'neh',
+      LIVE
+        ? 'Other riders see this name. Each name is its own account with its own level and records, so a new name starts a new account.'
+        : 'Other riders see this name.'
+    ),
+    e,
+    bs
+  );
+  $('mrow').after(w);
+  Object.assign(NED, { w, i, e });
+  $('mpen').setAttribute('aria-controls', 'ned');
+  $('mpen').setAttribute('aria-expanded', 'false');
+}
+function nedOpen() {
+  if (!NED.w.hidden) return NED.i.focus();
+  $('mrow').after(NED.w); /* right under the name (the level lines are put after the name row later, at start-up) */
+  NED.w.hidden = false;
+  NED.i.value = myName;
+  NED.e.textContent = '';
+  $('mpen').setAttribute('aria-expanded', 'true');
+  NED.i.focus();
+  NED.i.select();
+}
+function nedClose(back) {
+  if (NED.w.hidden) return;
+  NED.w.hidden = true;
+  $('mpen').setAttribute('aria-expanded', 'false');
+  if (back)
+    try {
+      $('mpen').focus({ preventScroll: true });
+    } catch (e) {}
+}
+function nedSave() {
+  const raw = NED.i.value.trim(),
+    v = clean(raw);
+  if (!v) {
+    NED.e.textContent = raw ? 'That name cannot be used. Use letters and numbers.' : 'Type a name.';
+    NED.i.focus();
+    return;
+  }
+  nedClose(true);
+  if (v === myName) return;
+  myName = v;
+  sv('gr-name', myName);
+  gDirty = true;
+  if (lob.r) lob.r.presence({ nm: myName }).catch(() => {});
+  syncProf();
+  gSync(true);
+}
+$('mpen').onclick = () => (NED.w.hidden ? nedOpen() : nedClose(true));
 $('lb').insertBefore(profileUI(), $('lbx'));
 syncProf();
 /* killstreak perks: reset on death */
