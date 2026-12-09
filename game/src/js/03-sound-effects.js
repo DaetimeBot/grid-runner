@@ -523,6 +523,7 @@ function kill(c, by) {
     } catch (e) {}
   }
   if (by === P) $('k').textContent = P.score;
+  kcKill(c, by); /* 2.61: the calling card of a real rider who derezzed you, or Claude's (js/40-killcards.js) */
   feedPost(c, by);
   if (duel) duelKill(c);
 }

@@ -382,28 +382,32 @@ function embEl(i, size) {
 }
 /* a calling card: o = { nm, sub, em } (em: the emblem shown on it, -1 for none) */
 function cardEl(i, o) {
-  const c = CARD[lookNum(i, CARD.length)],
-    d = mkEl('div', 'ccard'),
+  const c = CARD[lookNum(i, CARD.length)];
+  return cardBox(c[3], c[4], c[5], c[1] + ' calling card', o);
+}
+/* any calling card: its background, art (svg in a 320 by 80 box), main color and name. o.emEl: an emblem element to show instead of o.em */
+function cardBox(bg, svg, col, title, o) {
+  const d = mkEl('div', 'ccard'),
     art = document.createElementNS(SVGNS, 'svg');
   o = o || {};
-  d.style.background = c[3];
-  d.style.setProperty('--cc', c[5]);
+  d.style.background = bg;
+  d.style.setProperty('--cc', col);
   art.setAttribute('viewBox', '0 0 320 80');
   art.setAttribute('preserveAspectRatio', 'xMaxYMid slice');
   art.setAttribute('aria-hidden', 'true');
   art.setAttribute('class', 'ccart');
-  art.innerHTML = c[4];
+  art.innerHTML = svg;
   d.append(art);
   if (o.em !== -1 && o.nm !== undefined) {
     const t = mkEl('div', 'cctx');
-    t.append(embEl(o.em | 0, o.big ? 46 : 36));
+    t.append(o.emEl || embEl(o.em | 0, o.big ? 46 : 36));
     const n = mkEl('div', 'ccn');
     n.append(mkEl('b', '', o.nm));
     if (o.sub) n.append(mkEl('small', '', o.sub));
     t.append(n);
     d.append(t);
   }
-  d.title = c[1] + ' calling card';
+  d.title = title;
   return d;
 }
 /* what goes to the hub: the picks and when they were made (q.lt), once this rider has picked on this device. The hub keeps the latest

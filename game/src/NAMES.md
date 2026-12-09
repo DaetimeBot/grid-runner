@@ -63,6 +63,10 @@ People and matches
   cardEl   draw a calling card, with an emblem and a name  [39]   embOk/cardOk unlocked? lookStats the goal numbers  [39]
   lookSave keep a pick (q.em, q.cc, when: q.lt) and send it [39]  lookMine/lookTake the pick to and from the hub    [39]
   LKR      the locker's tab and selected item            [39]   lockerRender emblems and cards in the record      [39]
+  cardBox  draw any calling card (background, art, color) [39]   CLK  Claude's look of this duel (seed, sigil, card) [40]
+  cldNew   draw a new Claude from a seed (cldRng)         [40]   cldEmbEl/cldCardEl his emblem and calling card     [40]
+  CLDP/A/N Claude's colors, and the words of his titles   [40]   kcShow/kcHide the kill card (#kcd): by, you, vs    [40]
+  kcKill   from kill(): show the card if a rider or Claude [40]  kcYou/kcOf you derezzed a rider; a rider's card    [40]
   orwLoad/orwSave Public Arena rounds won offline, unpaid [17]   stkAt  count a past day in the daily streak         [17]
   VC/VCX   proximity voice chat (null where unsupported)  [01]   AIN/K0/W0  original AI names / HUD text, for restoring  [27]
 All the js files are one <script> on the page, so a name made in one file can be used in any other (after its file has run).

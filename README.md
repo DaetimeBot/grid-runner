@@ -794,6 +794,13 @@ Every rider shows an **emblem** (a small badge) and a **calling card** (a wide b
 - **Only add to the end** of `EMB` and `CARD`: their positions are what is sent and saved (0 to 63).
 - Tests: `test/emblems.mjs` (the hub, leaderboard and profiles) and `test/emblems-ui.cjs` (goals, the locker, where they show, other riders in the arena, phones).
 
+## Kill cards and Claude's own look (version 2.61)
+
+- **Kill cards** (`js/40-killcards.js`): when a real rider derezzes you, their calling card, emblem, name and level show for a few seconds under "Derezzed by" (`kcKill`, called from `kill()`). When you derez a real rider, a smaller "You derezzed" card shows at the top right (`kcYou`, from the derez message; only when the name matches the rider, not a bot they host). Bots, walls and your own wall show nothing. Settings, **Kill cards** turns them off (`SET.kc`).
+- **Claude's look:** every duel (and every rematch) Claude gets a new emblem and calling card drawn from a random seed (`cldNew`, `CLK`): a sigil (one of three frames, 5 to 9 arms of rays, petals or links, a core), a neural-net card with its strongest path lit, one of six warm or violet color sets, a title such as "The Patient Architect" and a sigil number. The duel opens with his card ("Your opponent"), and it shows when he derezzes you or you derez him.
+- The in-match leaderboard shows each rider's emblem; bots have none.
+- Tests: `test/killcards.cjs` (a real derez between two riders, bots, the setting, the leaderboard, Claude's looks and the duel).
+
 ## Testing
 
 Run the site on your computer:

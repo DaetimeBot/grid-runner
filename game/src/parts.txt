@@ -46,4 +46,5 @@ js/36-bodies.js               # bike bodies (2.54), bought with casino coins in 
 js/37-shop.js                 # the Garage shop (2.53, 2.54): buying with casino coins, and the paints that change color
 js/38-record.js               # the Combat Record (2.59): the first tab of Progress, and the service record counters
 js/39-emblems.js              # emblems and calling cards (2.60): the lists, their goals, drawing them, the locker
+js/40-killcards.js            # kill cards and Claude's own emblem and card, new every duel (2.61)
 page-end.html                 # closing </script></body></html>

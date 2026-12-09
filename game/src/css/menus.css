@@ -3331,3 +3331,79 @@ body.garage #ov {
 #frd .frwho .emb {
   margin-right: 5px;
 }
+
+/* 2.61: kill cards */
+#kcd {
+  position: fixed;
+  left: 50%;
+  top: 30%;
+  z-index: 3 /* under the menus (4) */;
+  width: min(360px, 88vw);
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, 10px) scale(0.96);
+  transition:
+    opacity 0.25s,
+    transform 0.25s;
+}
+#kcd.on {
+  opacity: 1;
+  transform: translate(-50%, 0) scale(1);
+}
+#kcd .kch {
+  margin: 0 0 4px 2px;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #ff5c7a;
+  text-shadow:
+    0 0 8px rgba(255, 46, 99, 0.7),
+    0 1px 3px #000;
+}
+#kcd.you {
+  top: calc(env(safe-area-inset-top, 0px) + 72px);
+  left: auto;
+  right: 12px;
+  width: min(250px, 62vw);
+  transform: translateX(14px);
+}
+#kcd.you.on {
+  transform: none;
+}
+#kcd.you .kch {
+  color: #57ff7a;
+  text-shadow:
+    0 0 8px rgba(87, 255, 122, 0.6),
+    0 1px 3px #000;
+}
+#kcd.you .ccard {
+  height: 56px;
+}
+#kcd.you .ccn b {
+  font-size: 14px;
+}
+#kcd.vs .kch {
+  color: #ffb36a;
+  text-shadow:
+    0 0 8px rgba(217, 119, 87, 0.8),
+    0 1px 3px #000;
+}
+#kcd .ccard {
+  box-shadow:
+    0 0 18px color-mix(in srgb, var(--cc, #19e6ff) 45%, transparent),
+    inset 0 0 24px rgba(0, 0, 0, 0.45);
+}
+@media (prefers-reduced-motion: reduce) {
+  #kcd,
+  #kcd.on {
+    transform: translate(-50%, 0);
+  }
+  #kcd.you,
+  #kcd.you.on {
+    transform: none;
+  }
+}
+#lb .row .emb {
+  margin-right: 4px;
+}

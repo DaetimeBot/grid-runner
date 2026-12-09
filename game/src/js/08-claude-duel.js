@@ -589,6 +589,7 @@ function duelNew() {
   $('wb').textContent = '';
   duelReset();
   say('Rematch. First to 5');
+  kcDuel();
 }
 addEventListener('keydown', e => {
   if (e.code !== 'KeyR' || e.repeat || !duel || !duelOver || e.ctrlKey || e.metaKey || e.altKey || kCap || kTyping(e) || KM[nk(e.code)])
@@ -619,6 +620,7 @@ function startDuel() {
   $('win').querySelector('p').textContent = 'Final score. A new match starts in a few seconds.';
   duelLook(true);
   claudeIntro();
+  kcDuel(); /* 2.61: a new emblem and calling card for Claude, every duel */
 }
 /* AI difficulty: speed, look-ahead, chasing, boost use, reaction time */
 const DIFFS = {

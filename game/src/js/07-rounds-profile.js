@@ -21,7 +21,18 @@ const names = new Map();
   } catch (e) {}
 })();
 function rows() {
-  const r = [{ n: myName ? myName + ' (you)' : 'You', k: P.score, me: 1, s: P.streak | 0, pf: PF, lv: PROG.lv, ms: LIVE ? pingMs() : 0 }];
+  const r = [
+    {
+      n: myName ? myName + ' (you)' : 'You',
+      k: P.score,
+      me: 1,
+      s: P.streak | 0,
+      pf: PF,
+      lv: PROG.lv,
+      em: PROG.em | 0,
+      ms: LIVE ? pingMs() : 0
+    }
+  ];
   for (const c of remotes.values())
     r.push({
       n: c.nm || 'Rider',
@@ -30,6 +41,7 @@ function rows() {
       pf: c.pf,
       by: c.by || c.peer,
       lv: c.lv || 1,
+      em: c.em | 0,
       ms: c.pg | 0,
       fc: c.fc || '',
       rv: rvFor(c)
@@ -61,6 +73,7 @@ function fillRows(el, rs, den = WIN) {
     const ic = pfIcon(r.pf);
     if (ic) a.append(ic);
     if (r.lv) a.append(lvBadge(r.lv));
+    if (r.em !== undefined && !r.ai) a.append(embEl(r.em, 16)); /* 2.60: riders have emblems, bots do not */
     a.append(r.n + (r.ai ? ' (bot)' : ''));
     if (r.rv) {
       const t = mkEl('span', 'rvs' + (r.rv.w > r.rv.l ? ' up' : r.rv.w < r.rv.l ? ' dn' : ''), rvTxt(r.rv));

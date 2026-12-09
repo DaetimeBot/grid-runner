@@ -84,6 +84,7 @@ const SET = (() => {
       tips: o.tips !== false,
       nt: o.nt !== false,
       vib: o.vib !== false,
+      kc: o.kc !== false /* 2.61: kill cards */,
       lb: o.lb !== false,
       png: o.png !== false,
       fx: o.fx !== false,

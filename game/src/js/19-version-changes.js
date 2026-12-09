@@ -30,6 +30,14 @@ function verText() {
 }
 const CHANGES = [
   [
+    '2.61.0',
+    'Kill cards, and a new Claude every duel',
+    [
+      'When a real rider derezzes you, their calling card and emblem pop up. Derez one and you see theirs. Bots have none. Turn them off in Settings, Kill cards.',
+      'Claude now gets his own emblem and calling card, drawn new for every duel: a unique sigil, a neural-net card and a title like The Patient Architect. No two duels look alike.'
+    ]
+  ],
+  [
     '2.60.0',
     'Emblems and calling cards',
     [

@@ -512,7 +512,8 @@ function renderSet() {
       renderSet();
     }),
     row('Tips', oo, SET.tips ? 1 : 0, v => put('tips', !!v)),
-    row('Name tags', oo, SET.nt ? 1 : 0, v => put('nt', !!v))
+    row('Name tags', oo, SET.nt ? 1 : 0, v => put('nt', !!v)),
+    row('Kill cards', oo, SET.kc ? 1 : 0, v => put('kc', !!v))
   );
   L.append(row('Rider effects', oo, SET.fx ? 1 : 0, v => put('fx', !!v)));
   if (LIVE) L.append(row('Ping display', oo, SET.png ? 1 : 0, v => put('png', !!v)));

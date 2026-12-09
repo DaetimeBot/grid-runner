@@ -568,6 +568,7 @@ let mainRoom = null;
         $('k').textContent = P.score;
         addKill(clean(d.n) || 'a rider', derezHuman(m.peer, d.n));
         rvWon(m.peer, d.n);
+        kcYou(m.peer, d.n); /* 2.61: their calling card */
       }
     });
     r.on('chat', m => {
