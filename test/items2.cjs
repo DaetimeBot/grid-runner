@@ -29,7 +29,7 @@ async function mk(browser,peer,by,name,opts,solo){
 (async()=>{const browser=await chromium.launch({args:['--ignore-gpu-blocklist','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
  const Al=await mk(browser,'pA','uA','Alice',{viewport:{width:800,height:450}}),Bo=await mk(browser,'pB','uB','Bob',{viewport:{width:800,height:450}});
  await Promise.all([Al,Bo].map(async c=>{await c.page.click('#go');await c.page.waitForTimeout(500)}));
- await Promise.all([Al,Bo].map(c=>c.page.evaluate(()=>{AIs.forEach(a=>{a.off=true;a.alive=false;a.g.visible=false});return 1})));await Al.page.waitForTimeout(1500);
+ await Promise.all([Al,Bo].map(c=>c.page.evaluate(()=>{AIs.forEach(a=>{a.off=true;a.alive=false;a.g.visible=false;clearTrail(a)});return 1})));await Al.page.waitForTimeout(1500);
  const prep=async(pg,x,z,a)=>pg.evaluate(([x,z,a])=>{run=true;paused=false;spawn(P,true);P.g.visible=true;P.alive=true;itemReset();shield=false;invT=0;P.e=1;P.p.set(x,0,z);P.a=a;P.v=0;P.score=0;P.stun=0;clearTrail(P);for(const d of[...DCY.keys()])decoyDrop(d);return 1},[x,z,a]);
  const settle=async()=>{for(const c of[Al,Bo])await c.page.waitForFunction(()=>{const r=[...remotes.values()][0];return r&&r.alive},0,{timeout:4000}).catch(()=>{});await Al.page.waitForTimeout(250)};
  const st=pg=>pg.evaluate(()=>({alive:P.alive,sh:shield,score:P.score,stun:P.stun>now,invT:invT>now}));
@@ -80,8 +80,8 @@ async function mk(browser,peer,by,name,opts,solo){
  /* ---------- bots, in a game you host ---------- */
  const S=await mk(browser,'pS','uS','Dae',{viewport:{width:800,height:450}},true);await S.page.click('#go');await S.page.waitForTimeout(700);
  const bot=await S.page.evaluate(()=>{const o={};const put=(i,x,z)=>{const a=AIs[i];a.off=false;a.alive=true;a.g.visible=true;a.p.set(x,0,z);a.a=0;a.v=0;a.sh=false;a.inv=0;a.stun=0;return a};
-  AIs.forEach(a=>{a.off=true;a.alive=false;a.g.visible=false});
-  const reset=()=>{run=true;paused=false;spawn(P,true);P.alive=true;P.g.visible=true;itemReset();shield=false;invT=0;P.p.set(-300,0,-300);P.a=Math.PI/2;P.score=0;AIs.forEach(a=>{a.off=true;a.alive=false;a.g.visible=false})};
+  AIs.forEach(a=>{a.off=true;a.alive=false;a.g.visible=false;clearTrail(a)});
+  const reset=()=>{run=true;paused=false;spawn(P,true);P.alive=true;P.g.visible=true;itemReset();shield=false;invT=0;P.p.set(-300,0,-300);P.a=Math.PI/2;P.score=0;AIs.forEach(a=>{a.off=true;a.alive=false;a.g.visible=false;clearTrail(a)})};
   reset();let a=put(0,-220,-300);itm=6;itmRoll=0;itemUse();o.laserKills=!a.alive&&P.score===1;
   reset();a=put(0,-220,-291);itm=6;itmRoll=0;itemUse();o.laserMiss=a.alive;
   reset();a=put(1,-300,-285);itm=5;itmRoll=0;itemUse();o.pulseKills=!a.alive&&P.score===1;

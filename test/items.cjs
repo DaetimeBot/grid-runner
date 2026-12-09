@@ -1,4 +1,7 @@
-/* Item boxes (2.8): needs Playwright (npm i -D playwright && npx playwright install chromium). Run: node test/items.cjs [path to grid-runner.html]; set SHOTS=folder to also save screenshots. */
+/* Item boxes (2.8): needs Playwright (npm i -D playwright && npx playwright install chromium). Run: node test/items.cjs [path to grid-runner.html]; set SHOTS=folder to also save screenshots.
+   2.65.2: switching the bots off also clears the walls they laid in their first half second; about one run in three a leftover wall
+   crossed a test rider's path and derezzed it (Turbo, stun, box and Pulse checks failed at random). The Shield countdown check starts on a
+   whole second, as (now + 8) - now can come out a hair over 8 and round up to "9s". The item odds use 60000 rolls instead of 6000. */
 const {chromium,devices}=require('playwright');const fs=require('fs');const path=require('path');
 const THREE=fs.readFileSync(path.join(__dirname,'..','public','vendor','three.min.js'),'utf8');
 const FILE=process.argv[2]||path.join(__dirname,'..','game','grid-runner.html'),SHOTS=process.env.SHOTS;
@@ -29,7 +32,7 @@ async function mk(browser,peer,by,name,opts,solo){
 (async()=>{const browser=await chromium.launch({args:['--ignore-gpu-blocklist','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
  const S=await mk(browser,'pS','uS','Dae',{viewport:{width:1280,height:720}},true);
  await S.page.click('#go');await S.page.waitForTimeout(700);
- await S.page.evaluate(()=>{AIs.forEach(a=>{a.off=true;a.alive=false;a.g.visible=false})});await S.page.waitForTimeout(800);
+ await S.page.evaluate(()=>{AIs.forEach(a=>{a.off=true;a.alive=false;a.g.visible=false;clearTrail(a)})});await S.page.waitForTimeout(800);
  /* ---------- layout ---------- */
  const L=await S.page.evaluate(()=>{const o={};const pos=()=>BX.map(b=>[Math.round(b.x*100)/100,Math.round(b.z*100)/100]);
   o.n=BX.length;o.a=JSON.stringify(pos());o.inArena=BX.every(b=>Math.abs(b.x)<HALF-60&&Math.abs(b.z)<HALF-60);
@@ -48,7 +51,7 @@ async function mk(browser,peer,by,name,opts,solo){
  /* ---------- item roll weights ---------- */
  const W=await S.page.evaluate(()=>{const o={};const real=rows;
   const fake=n=>{rows=()=>Array.from({length:n},(_,i)=>({me:i===FAKE,nm:'r'+i}))};
-  const run_=(n,pos)=>{FAKE=pos;fake(n);const c=Array(ITM.length).fill(0);for(let i=0;i<6000;i++)c[itemPick()]++;return c.map(x=>Math.round(x/60))};
+  const run_=(n,pos)=>{FAKE=pos;fake(n);const c=Array(ITM.length).fill(0);for(let i=0;i<60000;i++)c[itemPick()]++;return c.map(x=>Math.round(x/60)/10)};/* percent with one decimal: 60000 rolls (2.65.2; 6000 rolls rounded to whole percents left the Phase check 2 points of room, and it failed now and then) */
   window.FAKE=0;o.lead=run_(8,0);o.last=run_(8,7);o.mid=run_(8,3);o.alone=run_(1,0);rows=real;return o});
  console.log(JSON.stringify(W));
  ok(W.lead.slice(1).every(x=>x>0)&&W.last.slice(1).every(x=>x>0),'every item can come up for everyone',W);
@@ -113,7 +116,7 @@ async function mk(browser,peer,by,name,opts,solo){
  ok(U.none.join()==='0,0,0,0','using nothing does nothing',U.none);ok(U.rolling[0]===1&&U.rolling[1]===0,'cannot use it while it is still rolling',U.rolling);
  ok(U.turbo[0]&&U.turbo[1]===1&&U.turbo[2]===0,'Turbo: 2.5 s, energy refilled, item used up',U.turbo);ok(U.shield[0]&&U.shield[1]===0,'Shield: ready',U.shield);
  /* the Shield item runs out; the streak shield does not */
- const SD=await S.page.evaluate(()=>{const o={};run=true;paused=false;duel=false;spawn(P,true);P.g.visible=true;P.alive=true;itemReset();shield=false;shieldT=0;invT=0;P.streak=0;hudS='';const t0=now;
+ const SD=await S.page.evaluate(()=>{const o={};run=true;paused=false;duel=false;spawn(P,true);P.g.visible=true;P.alive=true;itemReset();shield=false;shieldT=0;invT=0;P.streak=0;hudS='';now=Math.ceil(now);const t0=now;
   itm=2;itemUse();o.start=[shield,Math.round(shieldT-now),SHIELD_S];hudStreak();o.t0=$('stk').textContent;
   now=t0+5;hudStreak();o.mid=[shield,$('stk').textContent];
   now=t0+7;hudStreak();o.late=[shield,$('stk').textContent];
@@ -240,7 +243,7 @@ async function mk(browser,peer,by,name,opts,solo){
  /* ---------- layouts ---------- */
  for(const [nm,dev] of [['desk_650',{viewport:{width:1366,height:650}}],['desk_720',{viewport:{width:1280,height:720}}],['phone_portrait',{...devices['iPhone 13']}],['phone_land',{...devices['iPhone 13 landscape']}],['se_land',{viewport:{width:667,height:375},hasTouch:true,isMobile:true,deviceScaleFactor:2}],['small',{viewport:{width:320,height:568},hasTouch:true,isMobile:true,deviceScaleFactor:2}]]){
   const M=await mk(browser,'pM'+nm,'uM','Dae',dev,true);if(dev.hasTouch||dev.isMobile)await M.page.tap('#go');else await M.page.click('#go');await M.page.waitForTimeout(900);
-  await M.page.evaluate(()=>{AIs.forEach(a=>{a.off=true;a.alive=false;a.g.visible=false});spawn(P,true);P.alive=true;P.g.visible=true;itemReset();itm=3;hudI='';P.streak=8;for(let i=0;i<4;i++)addKill('Robot'+i,false);P.e=.6});
+  await M.page.evaluate(()=>{AIs.forEach(a=>{a.off=true;a.alive=false;a.g.visible=false;clearTrail(a)});spawn(P,true);P.alive=true;P.g.visible=true;itemReset();itm=3;hudI='';P.streak=8;for(let i=0;i<4;i++)addKill('Robot'+i,false);P.e=.6});
   await M.page.waitForTimeout(600);
   const ov=await M.page.evaluate(()=>{const R=e=>{if(!e)return null;const cs=getComputedStyle(e);if(cs.display==='none'||cs.visibility==='hidden')return null;const b=e.getBoundingClientRect();return b.width>0&&b.height>0?b:null};
    const it=R($('itm'));if(!it)return{err:'item slot not visible'};const hit=[];
@@ -255,7 +258,7 @@ async function mk(browser,peer,by,name,opts,solo){
  /* ---------- two real pages ---------- */
  const Al=await mk(browser,'pA','uA','Alice',{viewport:{width:800,height:450}}),Bo=await mk(browser,'pB','uB','Bob',{viewport:{width:800,height:450}});
  await Promise.all([Al,Bo].map(async c=>{await c.page.click('#go');await c.page.waitForTimeout(500)}));
- await Promise.all([Al,Bo].map(c=>c.page.evaluate(()=>{AIs.forEach(a=>{a.off=true;a.alive=false;a.g.visible=false});return 1})));await Al.page.waitForTimeout(1500);
+ await Promise.all([Al,Bo].map(c=>c.page.evaluate(()=>{AIs.forEach(a=>{a.off=true;a.alive=false;a.g.visible=false;clearTrail(a)});return 1})));await Al.page.waitForTimeout(1500);
  const prep=async(pg,x,z,a)=>pg.evaluate(([x,z,a])=>{run=true;paused=false;spawn(P,true);P.g.visible=true;P.alive=true;itemReset();shield=false;invT=0;P.e=1;P.p.set(x,0,z);P.a=a;P.v=0;return 1},[x,z,a]);
  await prep(Al.page,-300,-300,Math.PI/2);await prep(Bo.page,300,300,Math.PI);
  await Al.page.waitForFunction(()=>{const r=[...remotes.values()][0];return r&&r.alive},0,{timeout:4000}).catch(()=>{});await Bo.page.waitForFunction(()=>{const r=[...remotes.values()][0];return r&&r.alive},0,{timeout:4000}).catch(()=>{});
