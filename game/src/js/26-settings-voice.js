@@ -551,7 +551,11 @@ function renderSet() {
       kApply();
       renderSet();
     };
-    L.append(rb);
+    L.append(
+      rb,
+      padSettings(),
+      row('Controller rumble', oo, SET.vib ? 1 : 0, v => put('vib', !!v))
+    );
   }
   L.append(
     mkEl('h2', 'sub', 'Sound'),

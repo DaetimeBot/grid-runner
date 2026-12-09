@@ -8608,6 +8608,29 @@ body.garage #ov {
   margin-bottom: 10px;
   border-color: rgba(181, 140, 255, 0.6);
 }
+/* 2.65: controllers. The button a controller has picked gets a clear ring; the mouse takes it away again. */
+body.padnav :focus {
+  outline: 3px solid #19e6ff !important;
+  outline-offset: 2px;
+  box-shadow: 0 0 14px rgba(25, 230, 255, 0.55);
+}
+.padset p {
+  margin: 4px 0 8px;
+}
+.padmap {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 5px 14px;
+  font-size: 12px;
+  margin-bottom: 10px;
+}
+.padmap span {
+  color: #8fdcf0;
+}
+.padmap b {
+  font-weight: 600;
+  color: #fff;
+}
 </style></head><body>
 <canvas id="c"></canvas>
 <div id="hv"></div><div id="hud"><div class="t" id="kills"><span id="k">0</span><small>Derezzes, first to 30<br><b id="stk"></b><b id="lvl"></b></small></div>
@@ -9889,6 +9912,7 @@ function sndKill(c, by) {
 }
 function kill(c, by) {
   if (c.kind === 'me') {
+    padRumble(280, 0.9, 0.6); /* 2.65: a controller shakes when you are derezzed */
     P.streak = 0;
     shield = false;
     lifeT = 0;
@@ -10350,7 +10374,7 @@ function loadKeys() {
 }
 loadKeys();
 const boostKey = () => {
-  if (keys.Boost) return true;
+  if (keys.Boost || (PAD && PAD.boost)) return true;
   for (const c of KB.B) if (c && keys[c]) return true;
   return false;
 };
@@ -10380,6 +10404,7 @@ function kHow() {
   if (b[0]) g2.append(cap(b[0]));
   g2.append(mkEl('i', '', (b[1] ? 'or ' + kLabel(b[1]) + ', ' : '') + 'boost'));
   h.append(g1, g2);
+  padHow(h);
 }
 function kLabels() {
   if (IS_MOBILE) return;
@@ -10577,7 +10602,7 @@ let hostId = null,
   pzKey = '';
 const annT = new Map();
 /* ===== levels, XP and rewards (cosmetic only): the tables and state the rest of the game reads ===== */
-const VER = '2.64.4',
+const VER = '2.65.0',
   MAXLV = 100,
   MAXXP = 2e6;
 function NEEDXP(l) {
@@ -12166,6 +12191,7 @@ function addKill(name, human) {
   try {
     SET.vib && navigator.vibrate && navigator.vibrate(18);
   } catch (e) {}
+  padRumble(90, 0.2, 0.7); /* 2.65: and gives a short buzz for each derez of yours */
   gKills++;
   gDirty = true;
   const s = P.streak;
@@ -20348,6 +20374,14 @@ function verText() {
 }
 const CHANGES = [
   [
+    '2.65.0',
+    'Controller support',
+    [
+      'Play with an Xbox, PlayStation or other controller on a computer: the D-pad, bumpers or left stick turn, A or the triggers boost, X uses your item, Y watches a rider, hold View for the leaderboard, Menu pauses. Menus work too: move with the D-pad, A to press, B to go back. Press any button on the controller to start; Settings lists every button.',
+      'Controllers rumble when you are derezzed and buzz for each derez of yours. Turn it off with Controller rumble in Settings.'
+    ]
+  ],
+  [
     '2.64.4',
     'Respawn fix on phones, a harder Hard',
     [
@@ -24815,7 +24849,11 @@ function renderSet() {
       kApply();
       renderSet();
     };
-    L.append(rb);
+    L.append(
+      rb,
+      padSettings(),
+      row('Controller rumble', oo, SET.vib ? 1 : 0, v => put('vib', !!v))
+    );
   }
   L.append(
     mkEl('h2', 'sub', 'Sound'),
@@ -25934,6 +25972,7 @@ function loop(t) {
   const dt = Math.max(0, Math.min(0.1, fms / 1e3));
   /* never negative: the first frame of a ride can be stamped slightly before the moment it started */ last = t;
   if (!paused) now += dt;
+  padPoll(); /* 2.65: a controller (js/41-gamepad.js) */
   if (run && !paused) {
     perfFrame(fms, t); /* 2.39: frame times and ping for /perf (28-perf.js) */
     let tn = 0,
@@ -29209,5 +29248,316 @@ function kcYou(peer, n) {
 function kcDuel() {
   cldNew();
   kcShow('vs', cldCardEl(true));
+}
+/* ===== controllers (2.65): Xbox, PlayStation and other pads, through the browser's Gamepad API =====
+   Riding: the D-pad, the bumpers or a flick of the left stick turn; A, RT or LT boost; A also rides again while you watch a rider;
+   X uses your item; Y watches a rider; hold View to see the leaderboard; Menu pauses and resumes.
+   Menus: the D-pad or left stick moves between buttons (left and right move a slider), A presses, B goes back, Menu starts a ride.
+   Browsers only report a controller after a button is pressed on it. It is read once a frame, and a turn keeps the moment the
+   controller reported it (gp.timestamp), the way a key press keeps its own, so the corner lands where the bike really was.
+   var, not const: kHow() (04) calls padHow() while the page loads, before this file has run. */
+var PAD = { on: false, nm: '', prev: [], sx: 0, sy: 0, used: new Set(), rep: 0, repD: '', lb: false, boost: false };
+const PB = { A: 0, B: 1, X: 2, Y: 3, LB: 4, RB: 5, LT: 6, RT: 7, VIEW: 8, MENU: 9, UP: 12, DOWN: 13, LEFT: 14, RIGHT: 15 };
+function padGet() {
+  let ps = [];
+  try {
+    ps = navigator.getGamepads ? [...navigator.getGamepads()] : [];
+  } catch (e) {}
+  return ps.find(p => p && p.connected && p.buttons && p.buttons.length >= 10) || null;
+}
+/* "Xbox Wireless Controller (STANDARD GAMEPAD Vendor: 045e Product: 0b13)" -> "Xbox Wireless Controller" */
+const padName = g =>
+  (
+    String((g && g.id) || '')
+      .replace(/\s*\(.*$/, '')
+      .trim() || 'Controller'
+  ).slice(0, 40);
+/* menus and the end-of-match card take the controller; riding takes it everywhere else */
+function padRiding() {
+  return run && !menuOpen && !paused && !GAR.on && $('win').style.display !== 'block' && !padShown('acg') && !padShown('upd');
+}
+const padShown = id => {
+  const e = $(id);
+  return !!e && getComputedStyle(e).display !== 'none';
+};
+function padKey(code) {
+  const a = document.activeElement,
+    t = a && a !== document.body ? a : document.body,
+    o = { code, key: code, bubbles: true, cancelable: true };
+  t.dispatchEvent(new KeyboardEvent('keydown', o));
+  t.dispatchEvent(new KeyboardEvent('keyup', o));
+}
+function padRumble(ms, strong, weak) {
+  if (!PAD.on || !SET.vib) return;
+  const g = padGet(),
+    v = g && g.vibrationActuator;
+  try {
+    if (v && v.playEffect) {
+      const p = v.playEffect('dual-rumble', { duration: ms, strongMagnitude: strong, weakMagnitude: weak });
+      if (p && p.catch) p.catch(() => {});
+    }
+  } catch (e) {}
+}
+/* ---- menus: move between whatever can be pressed and is not covered by something on top ---- */
+function padScroller(e) {
+  for (let p = e.parentElement; p && p !== document.body; p = p.parentElement) {
+    const s = getComputedStyle(p);
+    if (/(auto|scroll)/.test(s.overflowY + s.overflowX) && (p.scrollHeight > p.clientHeight + 2 || p.scrollWidth > p.clientWidth + 2))
+      return p;
+  }
+  return null;
+}
+function padTop(e) {
+  const r = e.getBoundingClientRect();
+  let x = r.left + r.width / 2,
+    y = r.top + r.height / 2,
+    host = e;
+  const sc = padScroller(e);
+  if (sc) {
+    const s = sc.getBoundingClientRect();
+    if (y < s.top || y > s.bottom || x < s.left || x > s.right) {
+      /* scrolled out of its panel: it counts if the panel itself is not covered */
+      host = sc;
+      x = (Math.max(s.left, 0) + Math.min(s.right, innerWidth)) / 2;
+      y = (Math.max(s.top, 0) + Math.min(s.bottom, innerHeight)) / 2;
+    }
+  }
+  if (x < 0 || y < 0 || x >= innerWidth || y >= innerHeight) return false;
+  const t = document.elementFromPoint(x, y);
+  return !!t && (host.contains(t) || t.contains(host));
+}
+function padCands() {
+  const out = [];
+  for (const e of document.querySelectorAll('button,a[href],input:not([type="hidden"]),select,textarea,[tabindex]')) {
+    if (e.disabled || e.tabIndex < 0) continue;
+    const r = e.getBoundingClientRect();
+    if (r.width < 4 || r.height < 4) continue;
+    if (
+      e.checkVisibility
+        ? !e.checkVisibility({ checkOpacity: true, visibilityProperty: true })
+        : !e.offsetParent && getComputedStyle(e).position !== 'fixed'
+    )
+      continue;
+    if (padTop(e)) out.push(e);
+  }
+  return out;
+}
+function padFocus(e) {
+  document.body.classList.add('padnav');
+  try {
+    e.focus({ preventScroll: true });
+    e.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  } catch (x) {}
+}
+function padStart(cs) {
+  const pz = $('pz');
+  return (
+    (cs.includes($('go')) && $('go')) ||
+    (menuOpen && cs.find(e => pz.contains(e))) ||
+    ($('win').style.display === 'block' && cs.find(e => $('win').contains(e))) ||
+    cs.slice().sort((a, b) => {
+      const p = a.getBoundingClientRect(),
+        q = b.getBoundingClientRect();
+      return p.top - q.top || p.left - q.left;
+    })[0]
+  );
+}
+function padMove(d) {
+  const cur = document.activeElement;
+  if (cur && cur.type === 'range' && (d === 'l' || d === 'r') && document.body.classList.contains('padnav')) {
+    d === 'r' ? cur.stepUp() : cur.stepDown();
+    cur.dispatchEvent(new Event('input', { bubbles: true }));
+    cur.dispatchEvent(new Event('change', { bubbles: true }));
+    return;
+  }
+  const cs = padCands();
+  if (!cs.length) return;
+  if (!cur || cur === document.body || !cs.includes(cur) || !document.body.classList.contains('padnav')) {
+    padFocus(padStart(cs));
+    return;
+  }
+  /* like a console menu: the nearest button straight that way (overlapping across), else the nearest within 45 degrees, else stay */
+  const a = cur.getBoundingClientRect(),
+    ax = a.left + a.width / 2,
+    ay = a.top + a.height / 2,
+    hz = d === 'l' || d === 'r';
+  let best = null,
+    bs = 1e9,
+    beam = false;
+  for (const e of cs) {
+    if (e === cur) continue;
+    const r = e.getBoundingClientRect(),
+      dx = r.left + r.width / 2 - ax,
+      dy = r.top + r.height / 2 - ay,
+      along = d === 'r' ? dx : d === 'l' ? -dx : d === 'd' ? dy : -dy,
+      side = hz ? Math.abs(dy) : Math.abs(dx),
+      inBeam = hz ? r.top < a.bottom - 1 && r.bottom > a.top + 1 : r.left < a.right - 1 && r.right > a.left + 1;
+    if (along <= 2 || (!inBeam && side > along)) continue;
+    if (beam && !inBeam) continue;
+    const s = along + side * (inBeam ? 0.5 : 2.5);
+    if ((inBeam && !beam) || s < bs) {
+      bs = s;
+      best = e;
+      beam = beam || inBeam;
+    }
+  }
+  if (best) padFocus(best);
+}
+function padPress() {
+  const cur = document.activeElement;
+  if (!cur || cur === document.body || !document.body.classList.contains('padnav') || !padCands().includes(cur)) {
+    padMove('d');
+    return;
+  }
+  if (cur.tagName === 'INPUT' && /^(text|search|password|email|number)$/.test(cur.type)) return;
+  cur.click();
+}
+/* ---- the poll, once a frame from loop() ---- */
+function padPoll() {
+  const g = padGet();
+  if (!g) {
+    if (PAD.on) padLost();
+    return;
+  }
+  if (!PAD.on) padFound(g);
+  const b = g.buttons,
+    dn = i => !!b[i] && (b[i].pressed || b[i].value > (i === PB.LT || i === PB.RT ? 0.3 : 0.5)),
+    now_ = performance.now(),
+    st = { x: +g.axes[0] || 0, y: +g.axes[1] || 0 },
+    hit = i => dn(i) && !PAD.prev[i];
+  /* the left stick works as a D-pad: past 0.6 it is pressed, back under 0.35 it lets go */
+  const stick = (v, was) => (was && Math.sign(v) === was && Math.abs(v) > 0.35 ? was : Math.abs(v) > 0.6 ? Math.sign(v) : 0);
+  const sx = stick(st.x, PAD.sx),
+    sy = stick(st.y, PAD.sy),
+    sxHit = sx && sx !== PAD.sx,
+    syHit = sy && sy !== PAD.sy;
+  for (const i of [...PAD.used]) if (!dn(i)) PAD.used.delete(i);
+  if (padRiding()) {
+    const ts0 = g.timestamp,
+      ts = ts0 > 0 && ts0 <= now_ + 5 && now_ - ts0 < 500 ? ts0 : now_;
+    if (hit(PB.LEFT) || hit(PB.LB) || (sxHit && sx < 0)) qTurn(1, ts);
+    if (hit(PB.RIGHT) || hit(PB.RB) || (sxHit && sx > 0)) qTurn(-1, ts);
+    PAD.boost = [PB.A, PB.RT, PB.LT].some(i => dn(i) && !PAD.used.has(i));
+    if (hit(PB.A) && !PAD.used.has(PB.A)) {
+      if (duel && duelOver) duelNew();
+      else if (specOn && !P.alive && !duel) specStop();
+    }
+    if (hit(PB.X)) itemUse();
+    if (hit(PB.Y) && !P.alive && !duel) specOn ? specStep(1) : specStart();
+    if (hit(PB.VIEW) && !duel) {
+      showLB(true);
+      PAD.lb = true;
+    }
+    if (hit(PB.MENU)) padKey('Escape');
+    if (hit(PB.B) && pnlOpen().some(id => id !== 'lb')) padKey('Escape');
+  } else {
+    PAD.boost = false;
+    let d = '';
+    if (dn(PB.UP) || sy < 0) d = 'u';
+    else if (dn(PB.DOWN) || sy > 0) d = 'd';
+    else if (dn(PB.LEFT) || sx < 0) d = 'l';
+    else if (dn(PB.RIGHT) || sx > 0) d = 'r';
+    if (!d) PAD.repD = '';
+    else if (d !== PAD.repD) {
+      PAD.repD = d;
+      PAD.rep = now_ + 380;
+      padMove(d);
+    } else if (now_ >= PAD.rep) {
+      PAD.rep = now_ + 120;
+      padMove(d);
+    }
+    if (hit(PB.A)) {
+      PAD.used.add(PB.A);
+      padPress();
+    }
+    if (hit(PB.B)) {
+      PAD.used.add(PB.B);
+      padKey('Escape');
+    }
+    if (hit(PB.MENU)) {
+      PAD.used.add(PB.MENU);
+      if (!run && !pnlOpen().length && padShown('ov') && $('go') && padCands().includes($('go'))) $('go').click();
+      else padKey('Escape');
+    }
+  }
+  if (PAD.lb && !dn(PB.VIEW)) {
+    PAD.lb = false;
+    showLB(false);
+  }
+  for (let i = 0; i < b.length; i++) PAD.prev[i] = dn(i);
+  PAD.sx = sx;
+  PAD.sy = sy;
+}
+function padFound(g) {
+  PAD.on = true;
+  PAD.nm = padName(g);
+  PAD.prev = [];
+  say('Controller connected: ' + PAD.nm + '. Settings lists its buttons.');
+  kHow();
+  if (padShown('stg')) renderSet();
+}
+function padLost() {
+  PAD.on = false;
+  PAD.boost = false;
+  if (PAD.lb) {
+    PAD.lb = false;
+    showLB(false);
+  }
+  say('Controller disconnected');
+  kHow();
+  if (padShown('stg')) renderSet();
+}
+/* the mouse or a key takes over again: the controller's focus ring goes */
+['mousedown', 'mousemove'].forEach(n =>
+  addEventListener(
+    n,
+    e => {
+      if (n === 'mousemove' && !(e.movementX || e.movementY)) return;
+      document.body.classList.remove('padnav');
+    },
+    { passive: true, capture: true }
+  )
+);
+/* the menu's key hints get a controller line once one is connected */
+function padHow(h) {
+  if (!PAD || !PAD.on) return;
+  const g = mkEl('span', 'kg');
+  g.append(
+    mkEl('kbd', '', 'D-pad'),
+    mkEl('kbd', '', 'LB RB'),
+    mkEl('i', '', 'turn,'),
+    mkEl('kbd', '', 'A'),
+    mkEl('kbd', '', 'RT'),
+    mkEl('i', '', 'boost')
+  );
+  h.append(g);
+}
+/* Settings, under Controls */
+const PAD_MAP = [
+  ['Turn left / right', 'D-pad, LB / RB (L1 / R1) or the left stick'],
+  ['Boost', 'A (Cross), RT or LT (R2 or L2)'],
+  ['Use item', 'X (Square)'],
+  ['Watch a rider', 'Y (Triangle) after a derez'],
+  ['Ride again', 'A while watching'],
+  ['Leaderboard', 'hold View (Share)'],
+  ['Pause, resume', 'Menu (Options)'],
+  ['In menus', 'D-pad or stick to move, A to press, B (Circle) to go back']
+];
+function padSettings() {
+  const w = mkEl('div', 'padset');
+  w.append(
+    mkEl('h2', 'sub', 'Controller'),
+    mkEl(
+      'p',
+      '',
+      PAD.on
+        ? 'Connected: ' + PAD.nm + '.'
+        : 'Plug in or pair a controller (Xbox, PlayStation and most others), then press any button on it.'
+    )
+  );
+  const t = mkEl('div', 'padmap');
+  for (const [a, k] of PAD_MAP) t.append(mkEl('span', '', a), mkEl('b', '', k));
+  w.append(t);
+  return w;
 }
 </script></body></html>

@@ -36,6 +36,7 @@ function loop(t) {
   const dt = Math.max(0, Math.min(0.1, fms / 1e3));
   /* never negative: the first frame of a ride can be stamped slightly before the moment it started */ last = t;
   if (!paused) now += dt;
+  padPoll(); /* 2.65: a controller (js/41-gamepad.js) */
   if (run && !paused) {
     perfFrame(fms, t); /* 2.39: frame times and ping for /perf (28-perf.js) */
     let tn = 0,

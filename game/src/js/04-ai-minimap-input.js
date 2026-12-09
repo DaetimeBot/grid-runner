@@ -317,7 +317,7 @@ function loadKeys() {
 }
 loadKeys();
 const boostKey = () => {
-  if (keys.Boost) return true;
+  if (keys.Boost || (PAD && PAD.boost)) return true;
   for (const c of KB.B) if (c && keys[c]) return true;
   return false;
 };
@@ -347,6 +347,7 @@ function kHow() {
   if (b[0]) g2.append(cap(b[0]));
   g2.append(mkEl('i', '', (b[1] ? 'or ' + kLabel(b[1]) + ', ' : '') + 'boost'));
   h.append(g1, g2);
+  padHow(h);
 }
 function kLabels() {
   if (IS_MOBILE) return;

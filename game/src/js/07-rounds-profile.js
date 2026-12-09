@@ -526,6 +526,7 @@ function addKill(name, human) {
   try {
     SET.vib && navigator.vibrate && navigator.vibrate(18);
   } catch (e) {}
+  padRumble(90, 0.2, 0.7); /* 2.65: and gives a short buzz for each derez of yours */
   gKills++;
   gDirty = true;
   const s = P.streak;

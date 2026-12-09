@@ -477,6 +477,7 @@ function sndKill(c, by) {
 }
 function kill(c, by) {
   if (c.kind === 'me') {
+    padRumble(280, 0.9, 0.6); /* 2.65: a controller shakes when you are derezzed */
     P.streak = 0;
     shield = false;
     lifeT = 0;

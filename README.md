@@ -801,6 +801,22 @@ Every rider shows an **emblem** (a small badge) and a **calling card** (a wide b
 - The in-match leaderboard shows each rider's emblem; bots have none.
 - Tests: `test/killcards.cjs` (a real derez between two riders, bots, the setting, the leaderboard, Claude's looks and the duel).
 
+## Controllers (version 2.65)
+
+Xbox, PlayStation and most other controllers work on computers, through the browser's Gamepad API (`game/src/js/41-gamepad.js`). The browser only reports a controller after a button is pressed on it; the game then says "Controller connected", adds a controller line to the key hints under the menu, and lists the buttons in Settings, under Controls.
+
+| | Button |
+|---|---|
+| Turn left / right | D-pad, LB / RB (L1 / R1), or a flick of the left stick |
+| Boost | A (Cross), RT or LT (R2 or L2), held |
+| Use item | X (Square) |
+| Watch a rider, after a derez | Y (Triangle); A rides again |
+| Leaderboard | hold View (Share) |
+| Pause, resume | Menu (Options); on the main menu it starts a ride |
+| Menus | D-pad or stick to move (left and right also move a slider), A to press, B (Circle) to go back |
+
+How it works: `padPoll()` reads the pad once a frame from `loop()`. While riding (`padRiding()`: a ride is on, no pause menu, no end-of-match card) a turn goes to `qTurn` with the moment the pad reported it (`gp.timestamp`), the way a key press keeps its own `timeStamp`, so the corner lands where the bike really was. Boost is `PAD.boost`, read by `boostKey()`. Everywhere else the pad drives the page: `padMove` moves the focus to the nearest button straight that way (or within 45 degrees, else it stays), skipping anything covered by a panel on top (`elementFromPoint`), and shows a cyan ring (`body.padnav`) until the mouse moves; A clicks the focused button and B and Menu send Escape, so every panel closes the way it does from the keyboard. A button pressed in a menu does not boost when the ride starts until it is let go (`PAD.used`). The pad rumbles when you are derezzed and buzzes briefly for each of your derezzes (`padRumble`, Chrome and Edge), switched by **Controller rumble** in Settings (the same setting as Vibration on phones). Unplugging lets go of boost and the leaderboard. Buttons cannot be changed yet. Test: `node test/gamepad.cjs` (a pretend pad; part of `npm run check`).
+
 ## Respawn after watching on phones, and a harder Hard (version 2.64.4)
 
 From two player reports on `/bugs`:

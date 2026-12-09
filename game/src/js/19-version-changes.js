@@ -30,6 +30,14 @@ function verText() {
 }
 const CHANGES = [
   [
+    '2.65.0',
+    'Controller support',
+    [
+      'Play with an Xbox, PlayStation or other controller on a computer: the D-pad, bumpers or left stick turn, A or the triggers boost, X uses your item, Y watches a rider, hold View for the leaderboard, Menu pauses. Menus work too: move with the D-pad, A to press, B to go back. Press any button on the controller to start; Settings lists every button.',
+      'Controllers rumble when you are derezzed and buzz for each derez of yours. Turn it off with Controller rumble in Settings.'
+    ]
+  ],
+  [
     '2.64.4',
     'Respawn fix on phones, a harder Hard',
     [

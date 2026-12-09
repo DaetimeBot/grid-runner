@@ -4055,3 +4055,26 @@ body.garage #ov {
   margin-bottom: 10px;
   border-color: rgba(181, 140, 255, 0.6);
 }
+/* 2.65: controllers. The button a controller has picked gets a clear ring; the mouse takes it away again. */
+body.padnav :focus {
+  outline: 3px solid #19e6ff !important;
+  outline-offset: 2px;
+  box-shadow: 0 0 14px rgba(25, 230, 255, 0.55);
+}
+.padset p {
+  margin: 4px 0 8px;
+}
+.padmap {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 5px 14px;
+  font-size: 12px;
+  margin-bottom: 10px;
+}
+.padmap span {
+  color: #8fdcf0;
+}
+.padmap b {
+  font-weight: 600;
+  color: #fff;
+}
