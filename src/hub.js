@@ -9,6 +9,7 @@ import { idOf, cleanName } from './board.js';
 import { isBad } from './filter.js';
 import { post, on, esc } from './discord.js';
 import { EV, evTimes } from './event.js';
+import { mergeList } from './merge.js';
 
 /* the level curve; the game has the same two lines (a test checks they agree) */
 export const MAXLV = 100;
@@ -128,6 +129,46 @@ export class Hub extends DurableObject {
     this.onlineMs = envInt(env.HUB_ONLINE_MS, ONLINE_MS);
     /* message limits can be shortened with Worker variables so the tests do not have to send hundreds of messages */
     this.dm = { gap: envInt(env.DM_GAP_MS, MSG_GAP_MS), unread: envInt(env.DM_UNREAD_MAX, MSG_UNREAD_MAX) || MSG_UNREAD_MAX, perMin: envInt(env.DM_PER_MIN, MSG_PER_MIN) || MSG_PER_MIN, keep: envInt(env.DM_KEEP, MSG_KEEP) || MSG_KEEP };
+    /* 2.64: riders merged into another account (src/merge.js). id = the rider that went away, dst = the account it went into, bak = a copy of what it had */
+    this.sql.exec('CREATE TABLE IF NOT EXISTS mrg (id TEXT PRIMARY KEY, dst TEXT NOT NULL, t INTEGER NOT NULL, bak TEXT NOT NULL)');
+    /* a merge that fails is rolled back (it is one transaction) and tried again at the next start; it never stops this from starting */
+    for (const m of mergeList(env)) try { this.mergeOne(m.from, m.to); } catch (e) { console.log('merge failed', m.from, String(e)); }
+    this.mv = new Set(this.sql.exec('SELECT id FROM mrg').toArray().map((r) => r.id));
+  }
+
+  /* 2.64: fold rider a into account b, once (see src/merge.js) */
+  mergeOne(a, b) {
+    if (this.one('SELECT 1 AS x FROM mrg WHERE id = ?', a)) return;
+    this.ctx.storage.transactionSync(() => {
+      const A = this.one('SELECT * FROM pl WHERE id = ?', a), B = this.one('SELECT * FROM pl WHERE id = ?', b);
+      const bak = { pl: A, fr: this.sql.exec('SELECT * FROM fr WHERE a = ? OR b = ?', a, a).toArray() };
+      if (A && !B) this.sql.exec('UPDATE pl SET id = ? WHERE id = ?', b, a);
+      else if (A) {
+        const xp = Math.min(MAX_XP, A.xp + B.xp);
+        const st = A.dd > B.dd || (A.dd === B.dd && A.ds > B.ds) ? A : B; /* the better daily streak */
+        const lk = A.lt > B.lt ? A : B; /* the later emblem and card pick */
+        this.sql.exec(
+          'UPDATE pl SET xp = ?, lv = ?, ex = ?, cw = ?, cwt = ?, tw = ?, twt = ?, ds = ?, dd = ?, lb = ?, em = ?, cc = ?, lt = ? WHERE id = ?',
+          xp, lvOf(xp), (A.ex | B.ex) & EX_MASK, Math.min(MAX_CW, A.cw + B.cw), Math.max(A.cwt, B.cwt), Math.min(MAX_TW, A.tw + B.tw), Math.max(A.twt, B.twt),
+          st.ds, st.dd, Math.max(A.lb, B.lb), lk.em, lk.cc, lk.lt, b
+        );
+        this.sql.exec('DELETE FROM pl WHERE id = ?', a);
+      }
+      /* friends and requests move over; where b already has one with the same rider, b's stays (an accepted one wins over a request) */
+      for (const r of bak.fr) {
+        const o = r.a === a ? r.b : r.a;
+        if (o === b) continue;
+        const ex = this.one('SELECT st FROM fr WHERE (a = ? AND b = ?) OR (a = ? AND b = ?)', b, o, o, b);
+        if (!ex) this.sql.exec('INSERT INTO fr (a, b, st, t) VALUES (?, ?, ?, ?)', r.a === a ? b : o, r.a === a ? o : b, r.st, r.t);
+        else if (ex.st !== 1 && r.st === 1) this.sql.exec('UPDATE fr SET st = 1 WHERE (a = ? AND b = ?) OR (a = ? AND b = ?)', b, o, o, b);
+      }
+      this.sql.exec('DELETE FROM fr WHERE a = ? OR b = ?', a, a);
+      this.sql.exec('UPDATE dm SET a = ? WHERE a = ? AND b <> ?', b, a, b);
+      this.sql.exec('UPDATE dm SET b = ? WHERE b = ? AND a <> ?', b, a, b);
+      this.sql.exec('DELETE FROM dm WHERE a = ? OR b = ?', a, a);
+      this.sql.exec('INSERT INTO mrg (id, dst, t, bak) VALUES (?, ?, ?, ?)', a, b, Date.now(), JSON.stringify(bak));
+    });
+    this.n = this.one('SELECT COUNT(*) AS n FROM pl').n;
   }
 
   one(sql, ...a) { return this.sql.exec(sql, ...a).toArray()[0] || null; }
@@ -332,6 +373,7 @@ export class Hub extends DurableObject {
     this.ips.set(ip, b);
     if (this.ips.size > 500) for (const [k, x] of this.ips) if (t - x.t > 60000) this.ips.delete(k);
     if (b.n > IP_PER_MIN) return { code: 429, body: { ok: false, err: 'slow' } };
+    if (this.mv.has(id)) return { code: 410, body: { ok: false, err: 'merged' } }; /* 2.64: this rider was merged into another account */
 
     const hit = d.a === 'hb' ? this.save(id, d) : null;
     if (!this.one('SELECT 1 AS x FROM pl WHERE id = ?', id)) return { code: 200, body: { ok: false, err: 'nohb', ...this.snap(id) } };

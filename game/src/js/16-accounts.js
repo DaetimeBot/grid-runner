@@ -56,6 +56,7 @@ async function acCheck() {
     return;
   }
   AC.on = 1;
+  if (r.j.s === 'merged') return acMerged(q, r.j);
   if (r.j.s === 'mine') {
     q.a = 1;
     proSave();
@@ -85,7 +86,45 @@ async function acSwitch(name, tq) {
     gSync(true);
     return;
   }
+  if (r.j.s === 'merged' && tq) return acMerged(tq, r.j);
   acOpen({ name: clean(name), key, q: tq || null, state: r.j.s, urg: !!(tq && acProg(tq)) }, () => acRevert());
+}
+/* 2.64: this rider was merged into an account (the same person's rider on another device, see src/merge.js). The server hands over that
+   account, and this device switches to it: the rider is replaced by the account, and its counters on this device go with it. It waits
+   for the menu, so a ride in progress is never switched. Without the account's key (none was given) the rider logs in instead. */
+function acMerged(q, j) {
+  const nm = clean(j.nm || '');
+  if (!nm) return;
+  if (!/^[a-z0-9]{24,32}$/.test(j.k || '')) return acOpen({ name: nm, key: q.key, q, state: 'login', urg: true });
+  if (run || AC.open || AC.pend) {
+    clearTimeout(AC.mvT);
+    AC.mvT = setTimeout(() => acMerged(q, j), 2000);
+    return;
+  }
+  const from = q.n || '',
+    fk = nmKey(from),
+    tk = nmKey(nm);
+  svcFlush();
+  if (fk && fk !== tk)
+    try {
+      const o = JSON.parse(ld('gr-svc') || '{}') || {},
+        a = o[fk] || {},
+        b = (o[tk] = o[tk] || {});
+      for (const f in a) b[f] = f === 'bs' ? Math.max(+b[f] || 0, +a[f] || 0) : (+b[f] || 0) + (+a[f] || 0);
+      delete o[fk];
+      sv('gr-svc', JSON.stringify(o));
+      SVC = null;
+    } catch (e) {}
+  acAdopt(nm, j.k, null);
+  if (fk !== tk) {
+    for (const k in PRO.p) if (PRO.p[k] === q) delete PRO.p[k];
+    proSave();
+  }
+  if (window.GR_FR && FR.on) {
+    FR.snap = null;
+    FR.code = '';
+  }
+  acOpen({ name: nm, from, state: 'merged' });
 }
 function acOpen(t, cancel) {
   if (AC.open || AC.pend) return;
@@ -103,7 +142,7 @@ function acPump() {
   AC.cancel = p.cancel;
   AC.hold = p.cancel ? 1 : 0;
   AC.urg = !!t.urg;
-  AC.mode = t.state === 'login' ? 'login' : 'create';
+  AC.mode = t.state === 'login' ? 'login' : t.state === 'merged' ? 'merged' : 'create';
   AC.err = '';
   AC.busy = 0;
   AC.show = 0;
@@ -227,6 +266,34 @@ function acRender() {
   const er = mkEl('p', 'err', AC.err);
   er.setAttribute('role', 'alert');
   if (AC.urg && AC.mode !== 'done') box.append(mkEl('b', 'urgb', 'URGENT'));
+  if (AC.mode === 'merged') {
+    const two = t.from && nmKey(t.from) !== nmKey(t.name);
+    box.append(
+      mkEl('h2', '', 'One account now'),
+      mkEl(
+        'p',
+        '',
+        (two ? 'Your rider "' + t.from + '" on this device' : 'Your rider on this device') +
+          ' was merged into your account "' +
+          t.name +
+          '". Its XP, derezzes and wins were added to it, and this device now rides as ' +
+          t.name +
+          '.'
+      ),
+      mkEl('p', '', 'From now on, everything you earn here or on any other device counts for one account.')
+    );
+    box.append(
+      btn(
+        'Start riding',
+        () => {
+          acClose();
+          say('Welcome, ' + t.name);
+        },
+        'lbtn go'
+      )
+    );
+    return;
+  }
   if (AC.mode === 'done') {
     box.append(
       mkEl('h2', '', 'You are protected'),

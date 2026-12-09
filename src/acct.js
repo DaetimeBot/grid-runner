@@ -79,6 +79,9 @@ export async function acctRoute(request, url, env, originOk) {
     const nameOk = name.length >= 2 && !!u && !reserved(u);
 
     if (d.a === 'chk') {
+      /* 2.64: this rider was merged into an account (src/merge.js): the device is given that account, so it switches over by itself */
+      const mv = id ? await stub.movedTo(id) : null;
+      if (mv) return out({ s: 'merged', nm: mv.nm, ...(mv.k ? { k: mv.k } : {}) });
       if (!nameOk) return out({ s: 'bad', why: reserved(u) ? 'reserved' : 'name' });
       const st = await stub.nameState(u, id);
       return out({ s: st.s, nm: st.nm || name });

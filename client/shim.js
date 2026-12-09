@@ -463,7 +463,7 @@
           body: JSON.stringify({ k: key, kills: v.kills, life: v.life, nm: v.nm, c: v.c, pf: v.pf, rw: v.rw || 0 }) })
           .then(function (r) {
             if (r.status === 429 || r.status >= 500) again();
-            else { LB.last = 0; /* my row changed: the next look must not reuse an older list */ if (r.status === 409) { try { W.dispatchEvent(new Event('gr-taken')); } catch (e) {} /* the name now belongs to somebody else's account */ } }
+            else { LB.last = 0; /* my row changed: the next look must not reuse an older list */ if (r.status === 409 || r.status === 410) { try { W.dispatchEvent(new Event('gr-taken')); } catch (e) {} /* the name now belongs to somebody else's account, or (410, 2.64) this rider was merged into an account */ } }
           }, again);
       } catch (e) { again(); }
     });

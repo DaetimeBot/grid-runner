@@ -30,6 +30,14 @@ function verText() {
 }
 const CHANGES = [
   [
+    '2.64.0',
+    'One account on PC and phone',
+    [
+      'Riders who had one rider on PC and another on their phone now have one account: XP, derezzes, wins, medals and friends were added together. The phone switches to the account by itself the next time it opens the game.',
+      'Playing on more than one device? Log in with the same name and password on each, and everything you earn counts for one account.'
+    ]
+  ],
+  [
     '2.63.0',
     'Moving emblems and cards, and a leaderboard fix',
     [

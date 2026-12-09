@@ -7,6 +7,7 @@
    Somebody determined can still drip-feed numbers. It is a friendly board, not an anti-cheat system. */
 import { DurableObject } from 'cloudflare:workers';
 import { isBad } from './filter.js';
+import { mergeList } from './merge.js';
 
 const TOP_EACH = 100;       /* rows sent: the top 100 by kills plus the top 100 by longest life (shared rows count once) */
 const MAX_ROWS = 1000;      /* the board never holds more than this; the lowest scores drop off */
@@ -215,6 +216,43 @@ export class Board extends DurableObject {
     this.winMax = envInt(env.WIN_MAX, WIN_MAX_EACH);
     this.gap = envInt(env.LB_MIN_MS, GAP_MS);
     this.ipFails = envInt(env.ACCT_IP_FAILS, 100); /* wrong passwords from one address in ten minutes, across all names (a school shares one address) */
+    /* 2.64: riders merged into another account (src/merge.js). id = the rider that went away, dst = the account it went into, bak = a copy of what it had */
+    this.sql.exec('CREATE TABLE IF NOT EXISTS mrg (id TEXT PRIMARY KEY, dst TEXT NOT NULL, t INTEGER NOT NULL, bak TEXT NOT NULL)');
+    /* a merge that fails is rolled back (it is one transaction) and tried again at the next start; it never stops this from starting */
+    for (const m of mergeList(env)) try { this.mergeOne(m.from, m.to); } catch (e) { console.log('merge failed', m.from, String(e)); }
+    this.mv = new Map(this.sql.exec('SELECT id, dst FROM mrg').toArray().map((r) => [r.id, r.dst]));
+  }
+
+  /* 2.64: fold rider a into account b, once (see src/merge.js) */
+  mergeOne(a, b) {
+    if (this.sql.exec('SELECT 1 FROM mrg WHERE id = ?', a).toArray().length) return;
+    const all = (sql) => this.sql.exec(sql, a).toArray();
+    this.ctx.storage.transactionSync(() => {
+      const bak = { lb: all('SELECT * FROM lb WHERE id = ?')[0] || null, rwn: all('SELECT * FROM rwn WHERE id = ?')[0] || null, wct: all('SELECT * FROM wct WHERE id = ?')[0] || null, snap: all('SELECT * FROM snap WHERE id = ?')[0] || null, acct: all('SELECT u, nm, id, t FROM acct WHERE id = ?')[0] || null, win: all('SELECT * FROM win WHERE id = ?') };
+      const A = bak.lb, B = this.sql.exec('SELECT kills, life FROM lb WHERE id = ?', b).toArray()[0];
+      if (A && B) this.sql.exec('UPDATE lb SET kills = ?, life = ? WHERE id = ?', Math.min(MAX_KILLS, A.kills + B.kills), Math.max(A.life, B.life), b);
+      else if (A) {
+        const ac = this.sql.exec('SELECT nm FROM acct WHERE id = ?', b).toArray()[0];
+        this.sql.exec('INSERT INTO lb (id, kills, life, nm, c, pf, t) VALUES (?, ?, ?, ?, ?, ?, ?)', b, A.kills, A.life, ac ? ac.nm : A.nm, A.c, A.pf, A.t);
+      }
+      if (bak.rwn) this.sql.exec('INSERT INTO rwn (id, n, t) VALUES (?, ?, ?) ON CONFLICT(id) DO UPDATE SET n = n + excluded.n, t = MAX(t, excluded.t)', b, bak.rwn.n, bak.rwn.t);
+      if (bak.wct) this.sql.exec('INSERT INTO wct (id, n, t) VALUES (?, ?, ?) ON CONFLICT(id) DO UPDATE SET n = n + excluded.n, t = MAX(t, excluded.t)', b, bak.wct.n, bak.wct.t);
+      /* the weekly post counts what each row gained since the last one: the two together gained what each gained */
+      if (bak.snap) this.sql.exec('INSERT INTO snap (id, kills) VALUES (?, ?) ON CONFLICT(id) DO UPDATE SET kills = kills + excluded.kills', b, bak.snap.kills);
+      this.sql.exec('UPDATE OR IGNORE win SET id = ? WHERE id = ?', b, a);
+      for (const t of ['lb', 'rwn', 'wct', 'snap', 'win', 'acct']) this.sql.exec(`DELETE FROM ${t} WHERE id = ?`, a);
+      this.sql.exec('INSERT INTO mrg (id, dst, t, bak) VALUES (?, ?, ?, ?)', a, b, Date.now(), JSON.stringify(bak));
+    });
+    this.n = this.sql.exec('SELECT COUNT(*) AS n FROM lb').toArray()[0].n;
+  }
+
+  /* 2.64: the account a merged rider went into: its name and private key (handed to the merged rider's device by /acct chk), or null */
+  movedTo(id) {
+    const dst = this.mv.get(id);
+    if (!dst) return null;
+    const a = this.sql.exec('SELECT nm, k FROM acct WHERE id = ?', dst).toArray()[0];
+    const r = this.sql.exec('SELECT nm FROM lb WHERE id = ?', dst).toArray()[0];
+    return { nm: (a && a.nm) || (r && r.nm) || 'Rider', k: a ? a.k : '' };
   }
 
   /* the rows people see: top by kills and top by longest life */
@@ -267,6 +305,7 @@ export class Board extends DurableObject {
 
   winAdd(id, w, p, q, n, ip) {
     const t = Date.now();
+    id = this.mv.get(id) || id; /* 2.64: a win reported by a rider that was merged goes to the account it went into */
     const row = this.sql.exec('SELECT nm, kills FROM lb WHERE id = ?', id).toArray()[0];
     if (!row || row.kills < WIN_MIN_KILLS) return { ok: false, code: 404 }; /* no row on the board yet: the game asks again later */
     if (this.sql.exec('SELECT 1 FROM win WHERE id = ? AND w = ?', id, w).toArray().length) return { ok: true }; /* already known */
@@ -289,6 +328,7 @@ export class Board extends DurableObject {
     this.ips.set(ip, b);
     if (this.ips.size > 500) for (const [k, x] of this.ips) if (t - x.t > 60000) this.ips.delete(k);
     if (b.n > IP_PER_MIN) return { ok: false, code: 429 };
+    if (this.mv.has(id)) return { ok: false, code: 410 }; /* 2.64: this rider was merged into another account */
 
     const taken = this.sql.exec('SELECT id FROM acct WHERE u = ?', nameKey(v.nm)).toArray()[0];
     if (taken && taken.id !== id) return { ok: false, code: 409 }; /* the name belongs to somebody else's account */
@@ -332,6 +372,7 @@ export class Board extends DurableObject {
      free = nobody has it, mine = it is already their account, login = another account has it,
      held = a leaderboard row of somebody else already uses it, so it is not free to claim */
   nameState(u, id) {
+    if (this.mv.has(id)) return { s: 'merged' }; /* 2.64: acct.js asks movedTo() first; this keeps a merged rider from claiming a name */
     const a = this.acctGet(u);
     if (a) return { s: a.id === id ? 'mine' : 'login', nm: a.nm };
     let mine = false, other = false;

@@ -801,6 +801,18 @@ Every rider shows an **emblem** (a small badge) and a **calling card** (a wide b
 - The in-match leaderboard shows each rider's emblem; bots have none.
 - Tests: `test/killcards.cjs` (a real derez between two riders, bots, the setting, the leaderboard, Claude's looks and the duel).
 
+## One account on PC and phone: merged riders (version 2.64)
+
+Some riders had one rider on their PC (with an account) and another on their phone, so their XP and stats were split in two. **Logging in with the same name and password on each device already makes them one account** (since 2.15); a merge brings together what was earned apart before that.
+
+- **The list** is `MERGES` in `src/merge.js`: `from` (the rider that goes away) and `to` (the account it goes into), both public row ids (on `/lb`). 2.64 merges Cook (phone) into Cook, EST x 99 (phone) into Est x 99 and PING (phone) into Pingster. To merge more, add a line and redeploy. `MERGE_EXTRA="<from>:<to>,..."` (a Worker variable) adds more without a code change; the test uses it.
+- **What happens, once**, the first time each Durable Object starts after the deploy (each keeps a table `mrg`, so a restart does nothing twice; a merge that fails is rolled back and never stops the object from starting):
+  - Board (`mergeOne` in `src/board.js`): derezzes, Public Arena wins and tournament wins are added together, the longest ride is the better one, tournament wins and gifts move over, the weekly post's starting point is added too (so the merge is not counted as this week's derezzes), and the rider leaves the leaderboard.
+  - Hub (`mergeOne` in `src/hub.js`): XP is added together (the level follows), medals are combined, Claude wins and tournament wins are added, the later emblem pick and the better daily streak are kept, friends, requests and messages move over (where the account already had one with the same rider, the account's stays, an accepted friendship winning over a request), and the profile goes away.
+  - Both keep a copy of what the merged rider had (`mrg.bak`), so a merge can be undone by hand.
+- **Afterwards** the merged rider can write nothing (the board and the hub answer 410). When its device next checks its account (`/acct` `chk`) it gets `{ s: 'merged', nm, k }`: the account's name and private key, and the game switches to it by itself (`acMerged` in `js/16-accounts.js`, after the ride if one is on): the rider is replaced by the account on that device, its record counters there are added to the account's, and a box says "One account now". The owner chose this over asking for the password: whoever holds the merged rider's key gets into the account. A merged rider's device that was open during the deploy notices at its next score (410 works like 409).
+- Test: `node test/merge.mjs` (starts its own dev servers: sets up a phone rider and a PC account with scores, XP, medals, friends, requests and messages, merges, checks every sum, the phone rider's 410s and the hand-over, a page that switches by itself, and that starting again adds nothing twice).
+
 ## Leaderboard fix, moving emblems and cards, and their info box (version 2.63)
 
 - **Global leaderboard:** the emblem added in 2.60 left too little room in a row, and a rider name with a profile (a button) cannot be shortened letter by letter, so it was swapped for "..." whole (ranks 3 and 4 on the Kills board showed no name). The row's name part is now a flex row where only the name shrinks, letter by letter; the panel is wider on a computer (460 px) and on a phone the friend button is an icon (Add friend, Friends, Requested, Accept keep their words for screen readers and on hover). `gList` also left out `em`, so every row showed the first emblem: fixed.
