@@ -170,7 +170,7 @@ export async function interactions(request, env) {
       if (!c || Date.now() - c.t > CODE_TTL) return say('That code is wrong or expired. In Grid Runner open Settings, press Link Discord, and type /gridlink with the new code within 15 minutes.');
       await st.set('dlc:' + code, '');
       const rider = await riderOf(env, c.id);
-      if (!rider) return say('That rider was not found. Play a round in Grid Runner, then get a new code.');
+      if (!rider) return say('That rider was not found. Play a match in Grid Runner, then get a new code.');
       for (const [id, v] of Object.entries(L)) if (v.d === member && id !== c.id) delete L[id]; /* one rider per Discord member */
       const bo = await boost(env, st, c.id, member);
       if (bo) rider.lv = bo.to;

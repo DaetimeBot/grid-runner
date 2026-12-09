@@ -119,7 +119,7 @@ function showLB(on) {
 const toggleLB = () => showLB($('lb').style.display !== 'block');
 /* mute buttons in the leaderboard (live site): act on pointer-down, because the rows are redrawn every 0.4 s and a slow click would miss */
 if (LIVE) {
-  $('lb').querySelector('p').textContent = "Free for all. First to 30 derezzes wins the round. Mute silences a rider's chat and voice.";
+  $('lb').querySelector('p').textContent = "Free for all. First to 30 derezzes wins the match. Mute silences a rider's chat and voice.";
   $('lbr').addEventListener('pointerdown', e => {
     const b = e.target.closest && e.target.closest('button.lmb');
     if (!b) return;
@@ -168,7 +168,7 @@ function checkWin() {
   showLB(false);
   SND.play(w.me ? 'win' : 'lose');
   if (w.me) {
-    xpAdd(XPV.round, 'round win');
+    xpAdd(XPV.round, 'match win');
     if (room === mainRoom && !lob.started) {
       gRW++;
       gDirty = true;
@@ -176,7 +176,7 @@ function checkWin() {
     }
   }
   $('wb').textContent = '';
-  $('wt').textContent = w.me ? 'You win the round' : w.n + ' wins the round';
+  $('wt').textContent = w.me ? 'You win the match' : w.n + ' wins the match';
   fillRows($('wr'), rs);
   $('win').style.display = 'block';
   fbAsk(); /* 2.40: now and then, how did that ride feel? */
@@ -197,7 +197,7 @@ function checkWin() {
     grace = now + 3;
     $('win').style.display = 'none';
     spawn(P, false);
-    say('New round');
+    say('New match');
   }, 7000);
 }
 /* rider profile: name and color, saved in this browser and shown to other riders */

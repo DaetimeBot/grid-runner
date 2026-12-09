@@ -300,8 +300,8 @@ const GTAB = {
   life: { col: 'Game time', note: 'Your longest single life.', empty: 'No times yet. Ride to get on the board.' },
   rw: {
     col: 'Wins',
-    note: 'Public Arena rounds won (first to 30 derezzes). Bots do not count.',
-    empty: 'No round wins yet. Win a round in the Public Arena to be first.'
+    note: 'Public Arena matches won (first to 30 derezzes). Bots do not count.',
+    empty: 'No match wins yet. Win a match in the Public Arena to be first.'
   },
   tw: {
     col: 'Tourney wins',
@@ -685,7 +685,7 @@ function pfFill(L, id, j) {
     };
   cell('Derezzes', String(j.kills | 0));
   cell('Longest life', j.life > 0 ? fmtT(j.life) : '-');
-  cell('Round wins', String(j.rw | 0));
+  cell('Match wins', String(j.rw | 0));
   cell('Tourney wins', String(j.tw | 0));
   cell('Claude wins', String(j.cw | 0));
   L.append(st, pfBtns(id, nm));

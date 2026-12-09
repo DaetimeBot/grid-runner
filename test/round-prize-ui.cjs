@@ -19,7 +19,7 @@ async function until(f,ms=6000,step=80){const t0=Date.now();while(Date.now()-t0<
   const win=()=>p.evaluate(()=>{grace=-1;over=false;P.score=WIN;checkWin();return{shown:$('win').style.display,rpz:!$('rpz').hidden,txt:$('rpz').innerText,btn:[...$('rpz').querySelectorAll('button')].map(x=>x.textContent)}});
   let w=await win();
   ok(w.shown==='block'&&w.rpz&&w.btn.length===1&&/Collect 500 casino coins/.test(w.btn[0]),tag+': winning a round shows the prize card with a Collect button',w);
-  ok(/before the next round starts/.test(w.txt),tag+': and says to pick before the next round');
+  ok(/before the next match starts/.test(w.txt),tag+': and says to pick before the next match');
   const bx=await p.evaluate(()=>{const r=$('win').getBoundingClientRect(),c=$('rpz').getBoundingClientRect();return{fits:c.bottom<=r.bottom+1&&c.top>=r.top-1,inView:r.bottom<=innerHeight&&r.top>=0,vw:innerWidth}});
   ok(bx.fits,tag+': the card sits inside the win box',bx);
   await p.evaluate(()=>$('rpz').querySelector('button').click());

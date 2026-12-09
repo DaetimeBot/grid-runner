@@ -75,7 +75,7 @@ r = await claim(kA, 'main-1', wA.tok, 'u');
 ok(r.status === 400 && r.j.e === 'kind', 'sportsbook units are not offered yet', r.j);
 r = await claim(kA, 'main-1', wA.tok);
 ok(r.j && r.j.ok && r.j.coins === 500, 'the winner collects 500 casino coins', r.j);
-ok(pays.length === 1 && pays[0].member === 'mA' && pays[0].cash === 500 && pays[0].auth === 'test-unb' && /Public Arena round/.test(pays[0].reason), 'UnbelievaBoat was asked to add 500 cash to the right member', pays);
+ok(pays.length === 1 && pays[0].member === 'mA' && pays[0].cash === 500 && pays[0].auth === 'test-unb' && /Public Arena match/.test(pays[0].reason), 'UnbelievaBoat was asked to add 500 cash to the right member', pays);
 r = await claim(kA, 'main-1', wA.tok);
 ok(r.j && r.j.e === 'done' && pays.length === 1, 'claiming again pays nothing', r.j);
 const pr = await Promise.all([claim(kA, 'main-1', wA.tok), claim(kA, 'main-1', wA.tok)]);

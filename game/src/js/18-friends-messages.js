@@ -54,8 +54,8 @@ function alRender() {
   e.append(h);
   const st = mkEl('div', 'als');
   st.textContent = nx
-    ? 'Round over. Next round starts in ' + Math.ceil(nx / 1000) + 's'
-    : 'Round in progress · first to ' + AL.d.win + ' · leader ' + lead.k + '/' + AL.d.win;
+    ? 'Match over. Next match starts in ' + Math.ceil(nx / 1000) + 's'
+    : 'Match in progress · first to ' + AL.d.win + ' · leader ' + lead.k + '/' + AL.d.win;
   if (nx) st.classList.add('nx');
   e.append(st);
   const L = mkEl('div', 'all');
@@ -72,11 +72,11 @@ function alRender() {
   if (r.riders.length > 6) L.append(mkEl('small', '', 'and ' + (r.riders.length - 6) + ' more'));
   e.append(L);
   const b = btn(
-    AL.q ? 'Queued for the next round · Cancel' : 'Queue for the next round',
+    AL.q ? 'Queued for the next match · Cancel' : 'Queue for the next match',
     () => {
       AL.q = !AL.q;
       AL.re0 = r.re || 0;
-      if (AL.q) say('Queued: you will drop in when the next round starts');
+      if (AL.q) say('Queued: you will drop in when the next match starts');
       alRender();
     },
     'lbtn sm' + (AL.q ? ' go' : '')
@@ -84,7 +84,7 @@ function alRender() {
   e.append(b);
   if (AL.q && ((nx && nx < 1200) || (!nx && r.re && r.re !== AL.re0 && !alNext(r)))) {
     AL.q = false;
-    banner('The new round is starting. Good luck!', 2600);
+    banner('The new match is starting. Good luck!', 2600);
     try {
       SND.play('perk');
     } catch (x) {}

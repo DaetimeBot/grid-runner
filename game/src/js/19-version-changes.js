@@ -30,6 +30,14 @@ function verText() {
 }
 const CHANGES = [
   [
+    '2.62.0',
+    'Matches, not rounds',
+    [
+      'A Public Arena game (first to 30 derezzes) is now called a match everywhere: the win screen, the arena queue, the Match prize, profile cards, challenges, tips and the Discord casino info.',
+      'Duels against Claude still have rounds inside a match: first to 5 rounds wins.'
+    ]
+  ],
+  [
     '2.61.0',
     'Kill cards, and a new Claude every duel',
     [
@@ -173,7 +181,7 @@ const CHANGES = [
     'Rider profiles on the leaderboard',
     [
       'Every rider on the Global leaderboard now shows their level',
-      'Tap the name of a rider with an account to see their profile: level, member since, badges, derezzes, round and tourney wins, and Claude wins',
+      'Tap the name of a rider with an account to see their profile: level, member since, badges, derezzes, match and tourney wins, and Claude wins',
       'The leaderboard has a fresh look to match the menu, with gold, silver and bronze for the top three'
     ]
   ],
@@ -206,11 +214,11 @@ const CHANGES = [
   ],
   [
     '2.44.0',
-    '500 casino coins for every round you win',
+    '500 casino coins for every match you win',
     [
-      "Reminder for every rider: each Public Arena round you win (first to 30 derezzes) pays 500 casino coins into your balance in Daetimeboy's Club. There is no daily limit, so the more rounds you win, the more you stack.",
-      'To get paid, link your rider once: open Progress in the game, press Link Discord, then type /gridlink in Discord with the code. Collect the coins on the win screen, or they are collected for you when the next round starts.',
-      'Spend them on /blackjack, /roulette, the shop and VIP roles. The main menu now shows the round prize up front.'
+      "Reminder for every rider: each Public Arena match you win (first to 30 derezzes) pays 500 casino coins into your balance in Daetimeboy's Club. There is no daily limit, so the more matches you win, the more you stack.",
+      'To get paid, link your rider once: open Progress in the game, press Link Discord, then type /gridlink in Discord with the code. Collect the coins on the win screen, or they are collected for you when the next match starts.',
+      'Spend them on /blackjack, /roulette, the shop and VIP roles. The main menu now shows the match prize up front.'
     ]
   ],
   [
@@ -267,7 +275,7 @@ const CHANGES = [
     '2.40.0',
     'Tell us how it rides',
     [
-      'Now and then, after a round, the game asks how that ride felt: Smooth, Laggy or Buggy. One tap helps us find what to fix (no names are sent).',
+      'Now and then, after a match, the game asks how that ride felt: Smooth, Laggy or Buggy. One tap helps us find what to fix (no names are sent).',
       'Report a bug: a new button in the pause menu and on the main menu. Say what happened, and the game adds its version, your device and how smoothly it ran.'
     ]
   ],
@@ -394,10 +402,10 @@ const CHANGES = [
   ],
   [
     '2.29.0',
-    'Win a Public Arena round, win casino coins',
+    'Win a Public Arena match, win casino coins',
     [
-      "Every Public Arena round you win (first to 30 derezzes) now pays 500 casino coins into your balance in Daetimeboy's Club. Collect it on the win screen before the next round starts; if you do not, it is collected for you when the round starts. Your rider needs to be linked to Discord (Progress, Link Discord).",
-      'Only the rider the server saw reach 30 first gets the prize, once per round, so it cannot be claimed twice or by somebody else.',
+      "Every Public Arena match you win (first to 30 derezzes) now pays 500 casino coins into your balance in Daetimeboy's Club. Collect it on the win screen before the next match starts; if you do not, it is collected for you when the match starts. Your rider needs to be linked to Discord (Progress, Link Discord).",
+      'Only the rider the server saw reach 30 first gets the prize, once per match, so it cannot be claimed twice or by somebody else.',
       'The casino channel in Discord now has a pinned message on how to earn coins on Grid Runner.'
     ]
   ],
@@ -429,7 +437,7 @@ const CHANGES = [
       'Sign up for as many upcoming tournaments as you like. The ones you signed up for show on the main menu with a countdown, and when one starts the game pulls you into its lobby (or tells you, if you are riding).',
       'When the start time comes the host gets the lobby. If the host does not show up within 3 minutes, anyone who signed up can host it.',
       "New scheduled tournaments are announced in Discord with the start time in everyone's own time zone, and again 10 minutes before they start.",
-      'Global leaderboard: the Winners tab is gone. Tourney wins now shows the ranking and, under it, every recent tournament win with its prize. Wins counts Public Arena rounds.'
+      'Global leaderboard: the Winners tab is gone. Tourney wins now shows the ranking and, under it, every recent tournament win with its prize. Wins counts Public Arena matches.'
     ]
   ],
   [
@@ -468,8 +476,8 @@ const CHANGES = [
     '2.24.0',
     'Live arena on the menu, arena Wins board, and a Claude that learns',
     [
-      'The main menu shows the Public Arena live: how many are riding, who, and their round scores. When a round ends it counts down to the next one, and Queue for the next round drops you in right as it starts.',
-      'Every Public Arena round you win now counts on the Global leaderboard: the Wins tab ranks human riders by rounds won (bots do not count). Tournament wins moved to their own Tourney wins tab.',
+      'The main menu shows the Public Arena live: how many are riding, who, and their match scores. When a match ends it counts down to the next one, and Queue for the next match drops you in right as it starts.',
+      'Every Public Arena match you win now counts on the Global leaderboard: the Wins tab ranks human riders by matches won (bots do not count). Tournament wins moved to their own Tourney wins tab.',
       "Claude rides differently now. It learns how humans ride from everyone's games, then studies you during the duel (which way you turn, how close to a wall you wait) to predict your next move and cut you off. It tells you what it noticed between rounds. Easy, Normal and Hard set how much it trusts what it learned and how fast it reacts. Hard is a real challenge.",
       'Beat Claude on Hard for a reward nobody can level into: the Neural glow (orange synapses firing around your rider) and, if you are linked, the Claude Slayer role in Discord.'
     ]
@@ -478,7 +486,7 @@ const CHANGES = [
     '2.23.0',
     'Daily and weekly challenges that pay casino coins',
     [
-      'Challenges: 3 new daily challenges every day and 3 weekly ones every Monday (Alaska time), like derezzing riders, winning rounds, grabbing item boxes or getting a streak. Open them from Progress, Challenges.',
+      'Challenges: 3 new daily challenges every day and 3 weekly ones every Monday (Alaska time), like derezzing riders, winning matches, grabbing item boxes or getting a streak. Open them from Progress, Challenges.',
       "Each finished challenge pays casino coins in Daetimeboy's Club on Discord: 200 to 300 for a daily, 1,500 to 2,500 for a weekly. Press Claim and the coins land in your casino balance for /blackjack, /roulette and the shop.",
       'Link your Discord to get paid: the main menu now shows what linking gives you (your level role, the Blurple color and the coins). Once you are linked it shows how many challenges are ready to claim.'
     ]
@@ -581,8 +589,8 @@ const CHANGES = [
     'Double XP week',
     [
       'Double XP week: all XP is doubled for early beta testers until the end of December 21. A big banner on the main menu counts down the time left.',
-      'Winning a tournament now pays 3x a round win with 2 riders, 4x with 3 or 4, and 5x with 5 or more.',
-      'Every rider who survives a cut and moves on to the next match gets a bonus: 2x a round win in a small tournament, 3x with 5 or more riders.'
+      'Winning a tournament now pays 3x a match win with 2 riders, 4x with 3 or 4, and 5x with 5 or more.',
+      'Every rider who survives a cut and moves on to the next match gets a bonus: 2x a match win in a small tournament, 3x with 5 or more riders.'
     ]
   ],
   [
@@ -726,7 +734,7 @@ const CHANGES = [
     '2.0.0',
     'Levels, rewards, friends and ping',
     [
-      'Levels 1 to 100. Earn XP for every derez, for staying alive, and for winning rounds and duels.',
+      'Levels 1 to 100. Earn XP for every derez, for staying alive, and for winning matches and duels.',
       'Rewards along the way: new rider colors, trail styles (Gradient, Pulse, Rainbow, God), name tag tiers and titles.',
       'Tier effects: the higher your level, the cooler your rider looks. A glow ring from level 10, then pulse rings, orbiting sparks, a spinning halo and bigger derez explosions. Level 100 is God Tier: a golden halo, a light beam everyone can see, a crown on your name tag and a divine burst. Switch effects off in Settings.',
       'Your level shows on your name tag and in the leaderboard for the other riders.',

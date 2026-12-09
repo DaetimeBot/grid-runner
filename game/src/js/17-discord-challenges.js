@@ -162,7 +162,7 @@ function dlSection(L) {
       } else
         DL.err =
           j && j.e === 'norider'
-            ? 'Play a round first so the server knows this rider, then try again.'
+            ? 'Play a match first so the server knows this rider, then try again.'
             : j && j.e === 'slow'
               ? 'Wait a few seconds, then try again.'
               : j && j.off
@@ -527,10 +527,10 @@ const RPK = [['c', 'casino coins']];
 var RP = null;
 const RPERR = {
   link: 'Link Discord in Settings to collect.',
-  notyou: 'The server saw another rider reach 30 first, so no prize this round.',
-  late: "Too late to collect this round's prize.",
+  notyou: 'The server saw another rider reach 30 first, so no prize this match.',
+  late: "Too late to collect this match's prize.",
   done: 'Already collected.',
-  off: 'Round prizes are switched off right now.',
+  off: 'Match prizes are switched off right now.',
   pay: 'The casino bot did not answer. Trying again...',
   down: 'Could not reach the server. Trying again...'
 };
@@ -551,14 +551,14 @@ function rpOffer() {
   if (!n) return;
   if (!CHL.srv.linked) {
     e.append(
-      mkEl('b', '', 'ROUND PRIZE'),
-      mkEl('small', '', 'Link Discord in Settings to win ' + n.toLocaleString() + ' casino coins for every Public Arena round.')
+      mkEl('b', '', 'MATCH PRIZE'),
+      mkEl('small', '', 'Link Discord in Settings to win ' + n.toLocaleString() + ' casino coins for every Public Arena match.')
     );
     return;
   }
   if (off) {
     e.append(
-      mkEl('b', '', 'ROUND PRIZE'),
+      mkEl('b', '', 'MATCH PRIZE'),
       mkEl('small', '', 'Won offline: ' + n.toLocaleString() + ' casino coins go to your Discord balance once you are back online.')
     );
     return;
@@ -571,12 +571,12 @@ function rpRender() {
   if (!e || !RP) return;
   e.textContent = '';
   e.hidden = false;
-  e.append(mkEl('b', '', 'ROUND PRIZE'));
+  e.append(mkEl('b', '', 'MATCH PRIZE'));
   if (RP.st === 'offer') {
     const r = mkEl('div', 'lrow');
     for (const [k, l] of RPK)
       r.append(btn((RPK.length > 1 ? '' : 'Collect ') + RP.n.toLocaleString() + ' ' + l, () => rpClaim(k), 'lbtn go'));
-    e.append(r, mkEl('small', '', 'Pick before the next round starts, or it is collected for you.'));
+    e.append(r, mkEl('small', '', 'Pick before the next match starts, or it is collected for you.'));
   } else e.append(mkEl('small', '', RP.st === 'busy' ? 'Sending...' : RP.msg));
 }
 async function rpClaim(kind, auto) {
@@ -734,16 +734,16 @@ function dlBanner() {
   if (!s.linked) {
     e.className = 'lk';
     e.append(
-      mkEl('b', '', rp ? rp + ' COINS PER ROUND WIN' : 'LINK YOUR DISCORD'),
+      mkEl('b', '', rp ? rp + ' COINS PER MATCH WIN' : 'LINK YOUR DISCORD'),
       /* 2.51: the long text on computers (.flg), a short one on small screens (.fsm), so the menu card box stays low and Play stays in view */
       fdTx(
         rp
-          ? 'Link your Discord and jump up 10 levels right away, and every Public Arena round you win pays ' +
+          ? 'Link your Discord and jump up 10 levels right away, and every Public Arena match you win pays ' +
               rp +
               " casino coins in Daetimeboy's Club, with no daily limit. You also get a level role that climbs with you, the exclusive Blurple color and coins for challenges."
           : "Jump up 10 levels right away, get a level role in Daetimeboy's Club that climbs with you (Copper to God), the exclusive Blurple color, and casino coins for daily and weekly challenges.",
         rp
-          ? 'Link your Discord: jump up 10 levels now, and every Public Arena round you win pays ' + rp + ' casino coins.'
+          ? 'Link your Discord: jump up 10 levels now, and every Public Arena match you win pays ' + rp + ' casino coins.'
           : 'Jump up 10 levels right away, plus a level role, the Blurple color and casino coins.'
       ),
       btn('Link now', () => acctGo(true), 'lbtn sm go')
@@ -759,7 +759,7 @@ function dlBanner() {
         '',
         r
           ? r + ' finished ' + (r === 1 ? 'challenge is' : 'challenges are') + ' ready to claim for casino coins.'
-          : (rp ? 'Every Public Arena round you win pays ' + rp + ' casino coins, no daily limit. ' : '') +
+          : (rp ? 'Every Public Arena match you win pays ' + rp + ' casino coins, no daily limit. ' : '') +
               dd +
               ' of 3 daily challenges done. Each one pays casino coins in Discord.'
       ),
@@ -782,7 +782,7 @@ const DC_WHAT = [
   ['Level roles', 'Linked riders get a role that climbs with them: Grid Rider, then Copper, Silver, Gold, Platinum, Diamond and God.'],
   [
     'Casino coins',
-    'Every Public Arena round you win pays 500 casino coins, with no daily limit, and daily and weekly challenges pay too, once you are linked.'
+    'Every Public Arena match you win pays 500 casino coins, with no daily limit, and daily and weekly challenges pay too, once you are linked.'
   ],
   ['Tournaments', 'Sign-up links before they start, live match results, and who took the crown.'],
   ['Ride together', 'See who is riding right now and get a ping for prime time, so the grid is never empty.'],

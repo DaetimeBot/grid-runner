@@ -49,7 +49,7 @@ const PARTS = ['Your rider names', 'Discord level role', 'Back up this name', 'R
     await sleep(500);
     ok((await shown('stg')) && (await vis('Discord level role')), tag + ': the Discord badge on the menu card opens Settings at the Discord link');
     await p.evaluate(() => [...document.querySelectorAll('#stg button')].find((x) => /Link Discord|New code/.test(x.textContent)).click());
-    ok(await (async () => { for (let i = 0; i < 40; i++) { if (await p.evaluate(() => /Play a round first|gridlink in any channel|Could not get a code|Wait a few seconds/.test($('stg').innerText))) return true; await sleep(150); } return false; })(), tag + ': Link Discord answers right there in Settings');
+    ok(await (async () => { for (let i = 0; i < 40; i++) { if (await p.evaluate(() => /Play a match first|gridlink in any channel|Could not get a code|Wait a few seconds/.test($('stg').innerText))) return true; await sleep(150); } return false; })(), tag + ': Link Discord answers right there in Settings');
 
     await p.evaluate(() => { const i = document.querySelector('#stac input[placeholder="Paste a recovery code"]'); i.value = 'nonsense'; [...document.querySelectorAll('#stac button')].find((x) => x.textContent === 'Restore').click(); });
     await sleep(200);

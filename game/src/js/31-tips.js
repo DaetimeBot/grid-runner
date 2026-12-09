@@ -16,7 +16,7 @@ const TIPS = [
     () =>
       'Link your rider in Settings to jump up 10 levels right away' +
       (CHL.srv && CHL.srv.rp > 0
-        ? ', and every Public Arena round you win pays ' + (CHL.srv.rp | 0).toLocaleString() + ' casino coins'
+        ? ', and every Public Arena match you win pays ' + (CHL.srv.rp | 0).toLocaleString() + ' casino coins'
         : '') +
       '.',
     ['Link now', () => acctGo(true)],
@@ -35,7 +35,7 @@ const TIPS = [
   ['Boxing in', 'Turns are always 90 degrees. Think two turns ahead and trap riders against walls, towers and the edge.'],
   ['Boost', 'Save your boost for the moment it counts: cutting off a rival or getting out of a box before it closes.'],
   ['Streaks', 'Derez riders in a row for streak XP: each derez in a streak is worth more, up to +30 XP extra.'],
-  ['XP', 'A human rider is worth 60 XP, a bot 25. Winning a round (first to 30 derezzes) gives 150 XP.'],
+  ['XP', 'A human rider is worth 60 XP, a bot 25. Winning a match (first to 30 derezzes) gives 150 XP.'],
   ['Nemesis', 'A rider who keeps beating you becomes your Nemesis for the night. Derez them back for bonus revenge XP.'],
   ['Items', 'Boxed in? The Trail Wipe item erases your own wall behind you, so you can ride out.'],
   ['Items', 'Phase lets you ride through light walls for 3 seconds, but not through towers or the edge of the grid.'],

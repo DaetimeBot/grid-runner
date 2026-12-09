@@ -35,7 +35,7 @@ const AK = 9 * 3600000; /* Alaska is UTC-9 (no daylight saving in winter; the da
 export const DAILY = [
   { id: 'd-kill', t: 'kill', n: 15, r: 250, txt: 'Derez 15 riders or bots' },
   { id: 'd-human', t: 'human', n: 5, r: 300, txt: 'Derez 5 real riders' },
-  { id: 'd-round', t: 'round', n: 2, r: 300, txt: 'Win 2 arena rounds' },
+  { id: 'd-round', t: 'round', n: 2, r: 300, txt: 'Win 2 arena matches' },
   { id: 'd-time', t: 'time', n: 1200, r: 200, txt: 'Ride 20 minutes in the arena' },
   { id: 'd-box', t: 'box', n: 10, r: 200, txt: 'Grab 10 item boxes' },
   { id: 'd-streak', t: 'streak', n: 5, r: 250, txt: 'Get a 5-derez streak' },
@@ -44,7 +44,7 @@ export const DAILY = [
 export const WEEKLY = [
   { id: 'w-kill', t: 'kill', n: 150, r: 1500, txt: 'Derez 150 riders or bots' },
   { id: 'w-human', t: 'human', n: 50, r: 2000, txt: 'Derez 50 real riders' },
-  { id: 'w-round', t: 'round', n: 15, r: 2000, txt: 'Win 15 arena rounds' },
+  { id: 'w-round', t: 'round', n: 15, r: 2000, txt: 'Win 15 arena matches' },
   { id: 'w-time', t: 'time', n: 10800, r: 1500, txt: 'Ride 3 hours in the arena' },
   { id: 'w-streak', t: 'streak', n: 10, r: 1500, txt: 'Get a 10-derez streak' },
   { id: 'w-tour', t: 'tour', n: 1, r: 2500, txt: 'Win a tournament' },
@@ -111,7 +111,7 @@ async function roundPrize(env, st, id, d, arenaOf) {
   const before = (await st.get(key)) || '0';
   if (!(await st.mark(key, w.t))) return json({ e: 'done' }, 409);
   const coins = envN(env.ROUND_COINS, ROUND_COINS);
-  const r = await payCoins(env, member, coins, 'Grid Runner: won a Public Arena round');
+  const r = await payCoins(env, member, coins, 'Grid Runner: won a Public Arena match');
   if (!r.ok) { await st.set(key, before); return json({ e: 'pay', s: r.status }, 502); }
   return json({ ok: 1, coins });
 }

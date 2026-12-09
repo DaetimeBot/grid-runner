@@ -196,11 +196,11 @@ function recRender(L) {
         XPV.bot +
         ', and a streak adds up to +' +
         XPV.sMax +
-        ' more. Staying alive earns about +20 a minute for the first 5 minutes of a ride. Win a round +' +
+        ' more. Staying alive earns about +20 a minute for the first 5 minutes of a ride. Win a match +' +
         XPV.round +
         '. Win a duel against Claude +' +
         XPV.duel +
-        '. Win a tournament for 3x to 5x a round win (more riders, more XP), and every rider who moves on to the next match gets 2x to 3x.' +
+        '. Win a tournament for 3x to 5x a match win (more riders, more XP), and every rider who moves on to the next match gets 2x to 3x.' +
         (dxpOn() ? ' Double XP week doubles all of it until the end of December 21.' : '')
     )
   );

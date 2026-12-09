@@ -25,7 +25,7 @@ let fails=0;const ok=(c,m,x)=>{console.log((c?'ok   ':'FAIL ')+m+(!c&&x!==undefi
  const dd=await A.page.evaluate(()=>{localStorage.removeItem('gr-txp');lob.code='ABC123';const a=PROG.xp,t={seq:4};tnXp(t,'a',100,'x');const b=PROG.xp;tnXp(t,'a',100,'x');const c=PROG.xp;tnXp(t,'w',100,'x');tnXp({seq:5},'a',100,'x');return[b-a,c-b,PROG.xp-c]});
  ok(JSON.stringify(dd)==='[200,0,400]','a tournament result pays once, even if the screen sees it again after a reload; a new result pays again',dd);
  await A.page.evaluate(()=>{prgShow(true,'prog')});const hp=await A.page.evaluate(()=>document.getElementById('prg').innerText.replace(/\s+/g,' '));
- ok(/Win a tournament for 3x to 5x a round win/.test(hp)&&/moves on to the next match gets 2x to 3x/.test(hp)&&/Double XP week doubles all of it/.test(hp),'the Earn XP help explains it',hp.slice(hp.indexOf('Earn XP'),hp.indexOf('Earn XP')+420));
+ ok(/Win a tournament for 3x to 5x a match win/.test(hp)&&/moves on to the next match gets 2x to 3x/.test(hp)&&/Double XP week doubles all of it/.test(hp),'the Earn XP help explains it',hp.slice(hp.indexOf('Earn XP'),hp.indexOf('Earn XP')+420));
  const ch=await A.page.evaluate(()=>CHANGES.find(c=>c[0]==='2.14.1')&&CHANGES.find(c=>c[0]==='2.14.1')[1]);ok(ch==='Double XP week','the what is new list has this version',ch);
  /* phone screens */
  /* the Start button must stay on screen with the banner, at the common sizes (the menu scrolls when it cannot) */

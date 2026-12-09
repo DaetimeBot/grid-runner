@@ -801,6 +801,13 @@ Every rider shows an **emblem** (a small badge) and a **calling card** (a wide b
 - The in-match leaderboard shows each rider's emblem; bots have none.
 - Tests: `test/killcards.cjs` (a real derez between two riders, bots, the setting, the leaderboard, Claude's looks and the duel).
 
+## Matches, not rounds (version 2.62)
+
+What players read now calls a Public Arena game (first to 30 derezzes) a **match**: the win screen ("You win the match"), the scoreboard and menu tiles, the arena queue ("Queue for the next match"), the XP pop-up ("match win"), the **Match prize** card, profile cards ("Match wins"), the Wins tab, tips, the Combat Record, the challenges ("Win 2 arena matches"), the Discord casino info (`INFO_V` 8), `/gridlink` replies, the coin payment reason, and the older patch notes.
+
+- **Still "round":** a point inside a Claude duel (a duel is a match of rounds, first to 5: "Round to you"), the ping's "round trip", and round buttons.
+- **Code names did not change**, so saved progress and the server keep working: `XPV.round`, the challenge type `round` and ids `d-round`, `w-round`, the `/chal` action `round`, `roundPrize`, `ROUND_COINS`, `js/07-rounds-profile.js` and the test files named round-prize. This manual still says "round" in older sections.
+
 ## Testing
 
 Run the site on your computer:

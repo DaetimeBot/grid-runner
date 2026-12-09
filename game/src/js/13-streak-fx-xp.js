@@ -297,7 +297,7 @@ function xpAdd(n, why) {
     chAdd('kill', 1);
     chAdd('human', 1);
   } else if (why === 'bot') chAdd('kill', 1);
-  else if (why === 'round win') chAdd('round', 1);
+  else if (why === 'match win') chAdd('round', 1);
   else if (why === 'duel win') chAdd('duel', 1);
   n = Math.round(n * xpMul());
   if (!(n > 0)) return;
