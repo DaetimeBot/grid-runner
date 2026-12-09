@@ -1953,3 +1953,33 @@
     display: none;
   }
 }
+/* 2.47: what the picked duel difficulty means, under the Easy / Normal / Hard buttons */
+#ov .dfi {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.35;
+  color: #bfeaf5;
+}
+#ov .dfi b {
+  color: var(--cy);
+}
+@media (max-height: 520px) {
+  #ov .dfi {
+    display: none;
+  }
+}
+/* on shorter computer screens the difficulty line takes the place of the duel card's description, so Play and Duel stay on screen */
+@media (min-width: 861px) and (max-height: 1000px) {
+  #tdu .mbody > p:not(.dfi) {
+    display: none;
+  }
+}
+/* phones: the compact duel card shows the difficulty line in its own row under the buttons */
+@media (max-width: 860px) and (min-height: 521px) {
+  #ov .mdu .dfi {
+    display: block;
+    grid-row: 3;
+    grid-column: 1/-1;
+    font-size: 12px;
+  }
+}

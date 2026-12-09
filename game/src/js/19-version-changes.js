@@ -30,6 +30,11 @@ function verText() {
 }
 const CHANGES = [
   [
+    '2.47.0',
+    'What each duel difficulty means',
+    ['The 1v1 duel vs Claude card now explains Easy, Normal and Hard: how Claude rides on each, and which rewards a win counts toward.']
+  ],
+  [
     '2.46.0',
     'Tips on the main menu',
     [

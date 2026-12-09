@@ -36,6 +36,22 @@ const w = (ms) => new Promise((r) => setTimeout(r, ms));
   const r = await p.evaluate(async () => { tipNext(0); const a = tipI; tipHold = true; tipShow(0); const before = tipI; tipHold = false; return [a, before]; });
   ok(r[0] === r[1], 'showing again with no step keeps the tip');
   ok(await p.evaluate(() => typeof TIP_MS === 'number' && TIP_MS >= 10000), 'it changes every ' + (await p.evaluate(() => TIP_MS)) / 1000 + ' seconds');
+  /* 2.47: the line under Easy / Normal / Hard on the duel card says what the picked difficulty means */
+  const dd = await p.evaluate(() => {
+    const o = {};
+    for (const k of ['easy', 'normal', 'hard']) {
+      document.querySelector('#tdu .diff button[data-k="' + k + '"]').click();
+      const e = document.querySelector('#tdu .dfi');
+      o[k] = { txt: e.innerText, vis: e.getBoundingClientRect().height > 10, title: document.querySelector('#tdu .diff button[data-k="' + k + '"]').title };
+    }
+    return o;
+  });
+  ok(/^Easy: .*do not count toward the Claude rewards/.test(dd.easy.txt) && dd.easy.vis, 'picking Easy says what it means', dd.easy);
+  ok(/^Normal: .*count toward the Claude rewards/.test(dd.normal.txt), 'Normal too', dd.normal);
+  ok(/^Hard: .*Claude Slayer/.test(dd.hard.txt), 'and Hard', dd.hard);
+  ok(['easy', 'normal', 'hard'].every((k) => dd[k].title.length > 30), 'each button has the same text as a hover title');
+  await p.screenshot({ path: D + 'duel-info.png' });
+  await p.evaluate(() => document.querySelector('#tdu .diff button[data-k="normal"]').click());
   /* phone */
   const c2 = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
   const q = await c2.newPage();
@@ -44,6 +60,11 @@ const w = (ms) => new Promise((r) => setTimeout(r, ms));
   await w(3000);
   const ph = await q.evaluate(() => { const r = $('tip').getBoundingClientRect(); return { w: Math.round(r.width), vis: !$('tip').hidden, over: r.right <= innerWidth + 1 }; });
   ok(ph.vis && ph.w > 330 && ph.over, 'on a phone it is full width and fits the screen', ph);
+  await q.evaluate(() => document.querySelector('#tdu .diff button[data-k="hard"]').click());
+  await q.evaluate(() => $('tdu').scrollIntoView({ block: 'center' }));
+  await w(300);
+  await q.screenshot({ path: D + 'duel-info-phone.png' });
+  await q.evaluate(() => document.querySelector('#tdu .diff button[data-k="normal"]').click());
   await q.evaluate(() => $('tip').scrollIntoView({ block: 'center' }));
   await w(300);
   await q.screenshot({ path: D + 'tips-phone.png' });

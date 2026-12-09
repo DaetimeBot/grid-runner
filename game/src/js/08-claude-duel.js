@@ -628,11 +628,21 @@ const DIFFS = {
 let dname = ld('gr-diff');
 if (!DIFFS[dname]) dname = 'normal';
 let D = DIFFS[dname];
+/* 2.47: what each difficulty means, shown under the buttons for the one picked (and on each button as a hover title). Keep in step with DIFFS. */
+const DINFO = {
+  easy: 'Slower, reacts late and makes mistakes. Good for learning. Wins do not count toward the Claude rewards.',
+  normal: 'Full speed, reads the space around you and learns your habits. Wins count toward the Claude rewards.',
+  hard: 'Faster, looks further ahead, chases hard and almost never slips. Win for Claude Slayer and the Neural glow.'
+};
 function syncDiff() {
   document.querySelectorAll('.diff button').forEach(b => {
     const on = b.dataset.k === dname;
     b.classList.toggle('on', on);
     b.setAttribute('aria-pressed', on);
+  });
+  document.querySelectorAll('.dfi').forEach(e => {
+    e.textContent = '';
+    e.append(mkEl('b', '', dname[0].toUpperCase() + dname.slice(1) + ': '), document.createTextNode(DINFO[dname] || ''));
   });
 }
 function diffUI() {
@@ -648,6 +658,7 @@ function diffUI() {
     b.type = 'button';
     b.textContent = k[0].toUpperCase() + k.slice(1);
     b.dataset.k = k;
+    b.title = DINFO[k] || '';
     b.onclick = () => {
       dname = k;
       D = DIFFS[k];
@@ -659,6 +670,11 @@ function diffUI() {
   return w;
 }
 $('duel').before(diffUI());
+{
+  const i = mkEl('p', 'dfi');
+  i.setAttribute('aria-live', 'polite');
+  $('duel').before(i);
+}
 syncDiff();
 $('duel').onclick = () => {
   startDuel();

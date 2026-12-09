@@ -618,6 +618,10 @@ A **TIP** card on the main menu (`#tip`, `game/src/js/31-tips.js`) shows one tip
 
 The tips are the `TIPS` list: `[label, text or a function giving it, optional [button, action], optional test]`. A test leaves a tip out when it does not fit: the Discord one only for riders not linked, prime time (with the start time on the rider's own clock) and challenges only on the live site, Friends only when friends are on, the phone one only on phones. To add a tip, add a line to `TIPS`; keep it one or two short sentences and true to the game. Test: `SITE=http://localhost:8799 node test/tips.cjs` with `npx wrangler dev --port 8799 --var ACCT_OFF:1`.
 
+## What each duel difficulty means (version 2.47)
+
+Under the Easy / Normal / Hard buttons on the 1v1 duel card, a line (`.dfi`) says what the picked difficulty means, from `DINFO` in `game/src/js/08-claude-duel.js` (each button also has it as a hover title). Keep `DINFO` in step with `DIFFS` when the difficulties change. Easy: slower, reacts late, makes mistakes, wins do not count toward the Claude rewards. Normal: full speed, reads the space, learns your habits, wins count toward the Claude ladder. Hard: faster, looks further ahead, chases hard, almost never slips, a win gives Claude Slayer and the Neural glow. On computer screens up to 1000 px tall the line takes the place of the card description so Play and Duel stay on screen; on phones it has its own row in the compact card; on short landscape screens it is left out. Covered in `test/tips.cjs`.
+
 ## Testing
 
 Run the site on your computer:

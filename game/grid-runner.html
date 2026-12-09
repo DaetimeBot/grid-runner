@@ -6448,6 +6448,36 @@ body.inmenu #bst2 {
     display: none;
   }
 }
+/* 2.47: what the picked duel difficulty means, under the Easy / Normal / Hard buttons */
+#ov .dfi {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.35;
+  color: #bfeaf5;
+}
+#ov .dfi b {
+  color: var(--cy);
+}
+@media (max-height: 520px) {
+  #ov .dfi {
+    display: none;
+  }
+}
+/* on shorter computer screens the difficulty line takes the place of the duel card's description, so Play and Duel stay on screen */
+@media (min-width: 861px) and (max-height: 1000px) {
+  #tdu .mbody > p:not(.dfi) {
+    display: none;
+  }
+}
+/* phones: the compact duel card shows the difficulty line in its own row under the buttons */
+@media (max-width: 860px) and (min-height: 521px) {
+  #ov .mdu .dfi {
+    display: block;
+    grid-row: 3;
+    grid-column: 1/-1;
+    font-size: 12px;
+  }
+}
 </style></head><body>
 <canvas id="c"></canvas>
 <div id="hv"></div><div id="hud"><div class="t" id="kills"><span id="k">0</span><small>Derezzes, first to 30<br><b id="stk"></b><b id="lvl"></b></small></div>
@@ -8403,7 +8433,7 @@ let hostId = null,
   pzKey = '';
 const annT = new Map();
 /* ===== levels, XP and rewards (cosmetic only): the tables and state the rest of the game reads ===== */
-const VER = '2.46.0',
+const VER = '2.47.0',
   MAXLV = 100,
   MAXXP = 2e6;
 function NEEDXP(l) {
@@ -10318,11 +10348,21 @@ const DIFFS = {
 let dname = ld('gr-diff');
 if (!DIFFS[dname]) dname = 'normal';
 let D = DIFFS[dname];
+/* 2.47: what each difficulty means, shown under the buttons for the one picked (and on each button as a hover title). Keep in step with DIFFS. */
+const DINFO = {
+  easy: 'Slower, reacts late and makes mistakes. Good for learning. Wins do not count toward the Claude rewards.',
+  normal: 'Full speed, reads the space around you and learns your habits. Wins count toward the Claude rewards.',
+  hard: 'Faster, looks further ahead, chases hard and almost never slips. Win for Claude Slayer and the Neural glow.'
+};
 function syncDiff() {
   document.querySelectorAll('.diff button').forEach(b => {
     const on = b.dataset.k === dname;
     b.classList.toggle('on', on);
     b.setAttribute('aria-pressed', on);
+  });
+  document.querySelectorAll('.dfi').forEach(e => {
+    e.textContent = '';
+    e.append(mkEl('b', '', dname[0].toUpperCase() + dname.slice(1) + ': '), document.createTextNode(DINFO[dname] || ''));
   });
 }
 function diffUI() {
@@ -10338,6 +10378,7 @@ function diffUI() {
     b.type = 'button';
     b.textContent = k[0].toUpperCase() + k.slice(1);
     b.dataset.k = k;
+    b.title = DINFO[k] || '';
     b.onclick = () => {
       dname = k;
       D = DIFFS[k];
@@ -10349,6 +10390,11 @@ function diffUI() {
   return w;
 }
 $('duel').before(diffUI());
+{
+  const i = mkEl('p', 'dfi');
+  i.setAttribute('aria-live', 'polite');
+  $('duel').before(i);
+}
 syncDiff();
 $('duel').onclick = () => {
   startDuel();
@@ -16904,6 +16950,11 @@ function verText() {
   return 'v' + VER + (b ? ' · ' + b : LIVE ? '' : ' · Claude');
 }
 const CHANGES = [
+  [
+    '2.47.0',
+    'What each duel difficulty means',
+    ['The 1v1 duel vs Claude card now explains Easy, Normal and Hard: how Claude rides on each, and which rewards a win counts toward.']
+  ],
   [
     '2.46.0',
     'Tips on the main menu',
