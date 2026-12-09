@@ -30,6 +30,17 @@ function verText() {
 }
 const CHANGES = [
   [
+    '2.57.0',
+    'Nothing earned offline is lost',
+    [
+      'Challenges you finish while offline now pay their XP and casino coins once you are back online, even after the day or week has ended (up to 7 days for daily challenges, last week for weekly ones).',
+      'Public Arena rounds you win offline pay their 500 casino coins once you are back online (with Discord linked).',
+      'Your daily challenge streak keeps counting the days you played offline.',
+      "The game remembers the coming week's challenges, so you can see and finish them without a connection.",
+      'Finished challenges now send their coins by themselves whenever you are online.'
+    ]
+  ],
+  [
     '2.56.1',
     'Panels close when you click outside them',
     [

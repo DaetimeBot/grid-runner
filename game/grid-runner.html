@@ -9529,7 +9529,7 @@ let hostId = null,
   pzKey = '';
 const annT = new Map();
 /* ===== levels, XP and rewards (cosmetic only): the tables and state the rest of the game reads ===== */
-const VER = '2.56.1',
+const VER = '2.57.0',
   MAXLV = 100,
   MAXXP = 2e6;
 function NEEDXP(l) {
@@ -17618,17 +17618,59 @@ function chMine() {
   let q = CHS[k];
   if (!q || typeof q !== 'object') q = CHS[k] = { day: p.day, week: p.week, dc: {}, wc: {} };
   if (!Array.isArray(q.xp)) q.xp = [];
+  for (const b of ['hd', 'hw']) if (!q[b] || typeof q[b] !== 'object') q[b] = {};
+  /* 2.57: a day or week that ends keeps its counts (hd, hw: what was done, which paid XP, which coins are settled) for chSettle, so
+     challenges finished offline still pay once the server can be reached: daily ones for 7 days, weekly ones the week after */
+  const keep = (box, per, c, pre) => {
+    if (!per || !Object.keys(c).length) return;
+    const s = CHL.srv;
+    box[per] = {
+      c,
+      x: q.xp.filter(i => i[0] === pre),
+      k: s && (s.day === per || s.week === per) ? s.claimed.filter(i => i[0] === pre) : []
+    };
+  };
   if (q.day !== p.day) {
+    keep(q.hd, q.day, q.dc, 'd');
+    for (const d in q.hd) if (d < chAgo(p.day, 8)) delete q.hd[d];
     q.day = p.day;
     q.dc = {};
     q.xp = q.xp.filter(i => i[0] !== 'd');
   }
   if (q.week !== p.week) {
+    keep(q.hw, q.week, q.wc, 'w');
+    for (const w in q.hw) if (w < chAgo(p.week, 14)) delete q.hw[w];
     q.week = p.week;
     q.wc = {};
     q.xp = q.xp.filter(i => i[0] !== 'w');
   }
   return q;
+}
+/* the date n days before day (YYYY-MM-DD) */
+function chAgo(day, n) {
+  return new Date(Date.parse(day + 'T00:00:00Z') - n * 864e5).toISOString().slice(0, 10);
+}
+/* 2.57: the server's list says which challenges run on each day from 7 days back to 7 days ahead (ad) and in the weeks around (aw), with the
+   pool. Kept on the device (gr-chs), so a game started offline, or still open when the day turns, knows the challenges of today. */
+function chCache() {
+  try {
+    const o = JSON.parse(ld('gr-chs') || '{}');
+    return o && typeof o === 'object' && o.pool ? o : null;
+  } catch (e) {
+    return null;
+  }
+}
+function chRebase() {
+  const s = CHL.srv,
+    p = chPer();
+  if (!s || (s.day === p.day && s.week === p.week)) return;
+  const of = ids => (Array.isArray(ids) && Array.isArray(s.pool) ? ids.map(i => s.pool.find(c => c.id === i)).filter(Boolean) : []);
+  s.claimed = (s.claimed || []).filter(i => i[0] === 'w' && s.week === p.week);
+  s.daily = of(s.ad && s.ad[p.day]);
+  if (s.week !== p.week) s.weekly = of(s.aw && s.aw[p.week]);
+  s.day = p.day;
+  s.week = p.week;
+  s.ends = { d: Date.parse(p.day + 'T00:00:00Z') + 864e5 + 9 * 36e5, w: Date.parse(p.week + 'T00:00:00Z') + 7 * 864e5 + 9 * 36e5 };
 }
 /* 2.32: every finished challenge also gives XP, for every rider (no Discord needed). q.xp lists the ones already paid this day and week. */
 const CHXP = { d: 150, w: 600 };
@@ -17659,6 +17701,7 @@ function chDone(ch) {
   return chVal(ch) >= ch.n;
 }
 function chList() {
+  chRebase();
   const s = CHL.srv;
   return s ? [...s.daily, ...s.weekly] : [];
 }
@@ -17725,16 +17768,178 @@ async function chLoad() {
   CHL.busy = true;
   const j = await chCall({ a: 'list' });
   CHL.busy = false;
+  CHL.fail = !(j && Array.isArray(j.daily));
   if (j && Array.isArray(j.daily)) {
     CHL.srv = j;
     DL.linked = !!j.linked;
     dlBadge();
     if (j.linked) exGrant('discord');
     chList().filter(chDone).forEach(chPay);
+    if (j.pool) {
+      const c = chCache() || {},
+        lk = c.lk && typeof c.lk === 'object' ? c.lk : {};
+      lk[exKey()] = j.linked ? 1 : 0;
+      sv('gr-chs', JSON.stringify({ ad: j.ad, aw: j.aw, pool: j.pool, on: j.on, rp: j.rp, lk }));
+    }
+    chSettle();
+  } else if (!CHL.srv) {
+    /* 2.57: no server (offline): the challenges come from the list kept on the device */
+    const c = chCache();
+    if (c) {
+      CHL.srv = {
+        day: '',
+        week: '',
+        daily: [],
+        weekly: [],
+        claimed: [],
+        linked: !!(c.lk && c.lk[exKey()]),
+        on: !!c.on,
+        rp: c.rp | 0,
+        ad: c.ad,
+        aw: c.aw,
+        pool: c.pool,
+        off: 1
+      };
+      chList().filter(chDone).forEach(chPay);
+      chSettle();
+    }
   }
   dlBanner();
   if ($('prg').style.display === 'block') prgRender();
 }
+/* ===== 2.57: nothing earned offline is lost. chSettle pays the XP of challenges finished on a day or week that ended before the game knew
+   them, then (online and linked) claims the coins of every finished challenge not claimed yet, today's and those of the last 7 days and of
+   last week, and the round prizes of Public Arena rounds won without a connection (kept in gr-orw, per rider, for 7 days). ===== */
+const ORW_DAYS = 7;
+function orwLoad() {
+  try {
+    const o = JSON.parse(ld('gr-orw') || '{}'),
+      v = o && o[exKey()];
+    return Array.isArray(v) ? v.filter(t => typeof t === 'number' && t > Date.now() - ORW_DAYS * 864e5) : [];
+  } catch (e) {
+    return [];
+  }
+}
+function orwSave(l) {
+  try {
+    let o = {};
+    try {
+      o = JSON.parse(ld('gr-orw') || '{}') || {};
+    } catch (e) {}
+    if (l.length) o[exKey()] = l.slice(-80);
+    else delete o[exKey()];
+    sv('gr-orw', JSON.stringify(o));
+  } catch (e) {}
+}
+function stkAt(dn) {
+  stkLoad();
+  if (dn <= STK.d) return;
+  STK = { d: dn, n: STK.d === dn - 1 ? STK.n + 1 : 1 };
+  stkSave();
+}
+async function chSettle() {
+  const s = CHL.srv;
+  if (!LIVE || !s || !Array.isArray(s.pool) || CHL.settle) return;
+  const q = chMine(),
+    due = [];
+  let xp = 0,
+    n = 0;
+  for (const [box, ids] of [
+    [q.hd, s.ad],
+    [q.hw, s.aw]
+  ])
+    for (const per of Object.keys(box).sort()) {
+      const h = box[per],
+        list = ids && ids[per];
+      if (!h || !h.c || !Array.isArray(list)) continue;
+      if (!Array.isArray(h.x)) h.x = [];
+      if (!Array.isArray(h.k)) h.k = [];
+      for (const id of list) {
+        const c = s.pool.find(x => x.id === id);
+        if (!c || !((+h.c[c.t] || 0) >= c.n)) continue;
+        if (!h.x.includes(id)) {
+          h.x.push(id);
+          xp += chXpOf(c);
+          n++;
+          if (id[0] === 'd') stkAt(Date.parse(per + 'T00:00:00Z') / 864e5);
+        }
+        if (!h.k.includes(id)) due.push({ c, p: per, h, v: +h.c[c.t] });
+      }
+    }
+  if (n) {
+    CHL.dirty = true;
+    xpAdd(xp, 'challenge');
+    banner(n + (n > 1 ? ' challenges' : ' challenge') + ' finished offline: +' + Math.round(xp * xpMul()) + ' XP', 4200);
+  }
+  if (s.off || !s.linked) return;
+  if (s.on)
+    for (const c of chList())
+      if (chDone(c) && !s.claimed.includes(c.id)) due.push({ c, p: c.id[0] === 'd' ? s.day : s.week, v: chVal(c), cur: 1 });
+  if (!s.on) due.length = 0;
+  let wins = s.rp > 0 ? orwLoad() : [];
+  if (!due.length && !wins.length) return;
+  CHL.settle = true;
+  const wait = () => new Promise(r => setTimeout(r, 3300)),
+    call = async o => {
+      let j = await chCall(o);
+      if (j && j.e === 'slow') {
+        await wait();
+        j = await chCall(o);
+      }
+      return j;
+    };
+  let coins = 0,
+    rc = 0,
+    rn = 0,
+    first = true;
+  try {
+    for (const d of due) {
+      if (!first) await wait();
+      first = false;
+      const j = await call({ a: 'claim', id: d.c.id, v: d.v, p: d.p });
+      if (j && j.ok) coins += +j.coins || d.c.r;
+      if (j && (j.ok || j.e === 'done' || (!d.cur && (j.e === 'old' || j.e === 'goal')))) {
+        if (d.h) d.h.k.push(d.c.id);
+        else if (!s.claimed.includes(d.c.id)) s.claimed.push(d.c.id);
+        CHL.dirty = true;
+      } else if (j && (j.e === 'link' || j.e === 'off')) break;
+    }
+    while (wins.length) {
+      if (!first) await wait();
+      first = false;
+      const ts = wins.slice(0, 16),
+        j = await call({ a: 'orw', ts });
+      if (!j || !j.ok) break;
+      rc += +j.coins || 0;
+      rn += +j.n || 0;
+      wins = orwLoad().filter(t => !ts.includes(t));
+      orwSave(wins);
+    }
+  } finally {
+    CHL.settle = false;
+  }
+  if (coins || rc) {
+    banner(
+      '+' +
+        (coins + rc).toLocaleString() +
+        ' casino coins sent to your Discord balance' +
+        (rn
+          ? ' (' + rn + (rn > 1 ? ' rounds' : ' round') + ' won offline' + (coins ? ', and finished challenges)' : ')')
+          : ' for finished challenges'),
+      4800
+    );
+    try {
+      SND.play('perk');
+    } catch (e) {}
+    shWallet();
+  }
+  dlBanner();
+  if ($('prg').style.display === 'block') prgRender();
+}
+addEventListener('grnet', () => {
+  const s = CHL.srv;
+  if (window.GR_NET && GR_NET.state === 'online' && (CHL.fail || (s && s.off) || orwLoad().length)) setTimeout(chLoad, 1500);
+});
 /* ===== Public Arena round prizes (2.29): win a public round, pick your prize on the win screen before the next round starts (or it is
    taken for you when it starts). The server (src/chal.js) pays only the connection the arena saw reach 30 first. For now the only prize is
    casino coins; RPK lists the kinds so sportsbook units can be added once The Bookie can be paid by a bot. ===== */
@@ -17755,8 +17960,11 @@ function rpCoins() {
 }
 function rpOffer() {
   const n = rpCoins(),
-    e = $('rpz');
+    e = $('rpz'),
+    net = window.GR_NET,
+    off = LIVE && !(net && net.state === 'online' && net.tok);
   RP = null;
+  if (off) orwSave([...orwLoad(), Date.now()]); /* 2.57: the arena could not see this win: paid once back online (chSettle) */
   if (!e) return;
   e.textContent = '';
   e.hidden = !n;
@@ -17765,6 +17973,13 @@ function rpOffer() {
     e.append(
       mkEl('b', '', 'ROUND PRIZE'),
       mkEl('small', '', 'Link Discord in Progress to win ' + n.toLocaleString() + ' casino coins for every Public Arena round.')
+    );
+    return;
+  }
+  if (off) {
+    e.append(
+      mkEl('b', '', 'ROUND PRIZE'),
+      mkEl('small', '', 'Won offline: ' + n.toLocaleString() + ' casino coins go to your Discord balance once you are back online.')
     );
     return;
   }
@@ -18232,7 +18447,8 @@ async function frSync(keep) {
         ex: EXS,
         cw: CWN,
         tw: myTw(),
-        dd: stkLoad().d
+        dd: stkLoad().d,
+        ds: STK.n /* 2.57: the streak, so days played offline count on the server too */
       },
       keep === true
     );
@@ -18941,6 +19157,17 @@ function verText() {
   return 'v' + VER + (b ? ' · ' + b : LIVE ? '' : ' · Claude');
 }
 const CHANGES = [
+  [
+    '2.57.0',
+    'Nothing earned offline is lost',
+    [
+      'Challenges you finish while offline now pay their XP and casino coins once you are back online, even after the day or week has ended (up to 7 days for daily challenges, last week for weekly ones).',
+      'Public Arena rounds you win offline pay their 500 casino coins once you are back online (with Discord linked).',
+      'Your daily challenge streak keeps counting the days you played offline.',
+      "The game remembers the coming week's challenges, so you can see and finish them without a connection.",
+      'Finished challenges now send their coins by themselves whenever you are online.'
+    ]
+  ],
   [
     '2.56.1',
     'Panels close when you click outside them',

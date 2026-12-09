@@ -19,7 +19,7 @@ const html = readFileSync(new URL('../game/grid-runner.html', import.meta.url), 
 const hub = readFileSync(new URL('../src/hub.js', import.meta.url), 'utf8');
 ok(/function chDayN\(t\)\s*\{\s*return Math\.floor\(\(\(t \|\| Date\.now\(\)\) - 9 \* 36e5\) \/ 864e5\);\s*\}/.test(html), 'the game counts days from 09:00 UTC');
 ok(/chDay = \(t\) => Math\.floor\(\(t - 9 \* 3600000\) \/ 86400000\)/.test(hub), 'and so does the hub');
-ok(/tw: myTw\(\),\s*dd: stkLoad\(\)\.d/.test(html), 'the game sends tw and dd with every check-in');
+ok(/tw: myTw\(\),\s*dd: stkLoad\(\)\.d,\s*ds: STK\.n/.test(html), 'the game sends tw, dd and (2.57) its own streak ds with every check-in');
 
 console.log('== tournament wins');
 const A = rnd(32), B = rnd(32), C = rnd(32);
@@ -51,6 +51,23 @@ j = await hb(B, { dd: today - 3 });
 ok(j.me.ds === 0, 'a last challenge day 3 days ago is no streak', j.me);
 j = await hb(B, { dd: today });
 ok(j.me.ds === 1, 'and the next one starts again at 1', j.me);
+
+console.log('== days played offline count (2.57)');
+const SEED_DS = +hub.match(/SEED_DS = (\d+)/)[1];
+const dsNext = new Function('SEED_DS', 'return ' + hub.match(/export const dsNext = (\(ds, dd, ddIn, dsIn\) => [^\n]+);/)[1])(SEED_DS);
+ok(dsNext(3, 100, 101, 0) === 4 && dsNext(3, 100, 104, 0) === 1, 'without the game streak: the next day adds one, a gap starts at 1');
+ok(dsNext(3, 100, 104, 7) === 7, 'the game kept counting 4 offline days: the server takes its 7');
+ok(dsNext(3, 100, 104, 50) === 7, 'but never more than the old streak plus the days since', dsNext(3, 100, 104, 50));
+ok(dsNext(3, 100, 101, 1) === 4, 'a smaller game streak never shortens it');
+ok(dsNext(0, 0, 100, 30) === SEED_DS && dsNext(0, 0, 100, 0) === 1, 'a first report is taken up to ' + SEED_DS + ' days');
+const D = rnd(32), E = rnd(32);
+let x;
+x = await hb(D, { dd: today, ds: 30 });
+ok(x.me.ds === SEED_DS, 'a new rider whose game says 30 days starts at ' + SEED_DS, x.me);
+x = await hb(E, { dd: today - 1, ds: 2 });
+ok(x.me.ds === 2, 'a rider seen first yesterday with a 2-day streak keeps it', x.me);
+x = await hb(E, { dd: today, ds: 9 });
+ok(x.me.ds === 3, 'and the next day it grows by one at most', x.me);
 
 console.log('== friends see the badges');
 const codeB = j.me.code;

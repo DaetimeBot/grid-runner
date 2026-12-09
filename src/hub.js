@@ -36,10 +36,14 @@ const MAX_CW = 100000, SEED_CW = 150, CW_JUMP = 6, CW_SEC = 15000;
 /* Profile badges (2.35). tw: tournaments won (the game reads its own count from the leaderboard). Only goes up, at most one more win per
    TW_SEC (plus one), and a first report is taken up to SEED_TW. ds/dd: the daily challenge streak. The game reports dd, the last challenge
    day (days since 1970, in the challenge clock: UTC minus 9 hours) on which it finished a daily challenge; the server counts the streak itself:
-   the next day adds one, a gap starts again at 1. A streak is shown while its last day is today or yesterday. */
-const MAX_TW = 10000, SEED_TW = 50, TW_SEC = 300000;
+   the next day adds one, a gap starts again at 1. A streak is shown while its last day is today or yesterday.
+   2.57: days played offline count too. The game also reports ds, its own streak; on a new day the server takes it, but never longer than the
+   streak it had plus the days since (SEED_DS for a first report), so it cannot grow faster than real days. */
+const MAX_TW = 10000, SEED_TW = 50, TW_SEC = 300000, SEED_DS = 7;
 export const chDay = (t) => Math.floor((t - 9 * 3600000) / 86400000);
 const dsLive = (ds, dd, today) => (dd >= today - 1 ? ds : 0);
+/* the streak after a check-in that reports a later challenge day ddIn, and (2.57) the game's own streak dsIn */
+export const dsNext = (ds, dd, ddIn, dsIn) => Math.max(dd && ddIn === dd + 1 ? ds + 1 : 1, Math.min(dsIn, dd ? ds + (ddIn - dd) : SEED_DS));
 
 const KEY_RE = /^[a-z0-9]{24,32}$/;
 const ID_RE = /^[a-f0-9]{16}$/;
@@ -188,7 +192,10 @@ export class Hub extends DurableObject {
       let tw = old.tw, twt = old.twt;
       if (twIn > old.tw) { tw = old.twt ? old.tw + Math.min(twIn - old.tw, 1 + Math.floor((t - old.twt) / TW_SEC)) : Math.min(twIn, SEED_TW); twt = t; }
       let ds = old.ds, dd = old.dd;
-      if (ddOk && ddIn > old.dd) { ds = old.dd && ddIn === old.dd + 1 ? old.ds + 1 : 1; dd = ddIn; }
+      if (ddOk && ddIn > old.dd) {
+        ds = dsNext(old.ds, old.dd, ddIn, int(d.ds, 0, 100000));
+        dd = ddIn;
+      }
       this.sql.exec('UPDATE pl SET nm = ?, xp = ?, lv = ?, c = ?, seen = ?, room = ?, hide = ?, t = ?, ex = ?, cw = ?, cwt = ?, tw = ?, twt = ?, ds = ?, dd = ? WHERE id = ?', nm, xp, lvOf(xp), int(d.c, 0, 0xffffff), t, room, hide, t, ex, cw, cwt, tw, twt, ds, dd, id);
       if (evOn) {
         /* Level Rush: the first check-in during the event takes the level the rider had before it as their starting point */
@@ -202,7 +209,7 @@ export class Hub extends DurableObject {
     xp = Math.min(xp, SEED_XP);
     const cw = Math.min(cwIn, SEED_CW);
     const tw = Math.min(twIn, SEED_TW);
-    this.sql.exec('INSERT INTO pl (id, code, nm, xp, lv, c, seen, room, hide, t, ex, cw, cwt, tw, twt, ds, dd) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)', id, code, nm, xp, lvOf(xp), int(d.c, 0, 0xffffff), t, room, hide, t, exIn, cw, cw > 0 ? t : 0, tw, tw > 0 ? t : 0, ddOk && ddIn ? 1 : 0, ddOk ? ddIn : 0);
+    this.sql.exec('INSERT INTO pl (id, code, nm, xp, lv, c, seen, room, hide, t, ex, cw, cwt, tw, twt, ds, dd) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)', id, code, nm, xp, lvOf(xp), int(d.c, 0, 0xffffff), t, room, hide, t, exIn, cw, cw > 0 ? t : 0, tw, tw > 0 ? t : 0, ddOk && ddIn ? dsNext(0, 0, ddIn, int(d.ds, 0, 100000)) : 0, ddOk ? ddIn : 0);
     if (evOn) this.sql.exec('UPDATE pl SET ek = ?, eb = ?, el = ?, en = 0 WHERE id = ?', EV.key, lvOf(xp), lvOf(xp), id);
     this.n++;
     if (this.n > MAX_PLAYERS) { /* the least recently seen riders drop off, with their friend links */

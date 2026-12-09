@@ -751,6 +751,18 @@ Tests:
 - **Private:** the balance is only on the rider's own screen. It is never put in presence or profiles. Riders who are not linked see nothing.
 - Tests: `test/garage-shop.cjs` (the menu card and the Garage show the coins, catch up when they change, and another rider sees none).
 
+## Offline play: nothing earned is lost (version 2.57)
+
+Playing without a connection already kept XP, levels, unlocks, leaderboard totals and Claude duel wins: they are saved on the device and sent when the game is back online (the servers take them within their usual limits). 2.57 closes the gaps that remained:
+
+- **Challenges offline:** the challenge list (`/chal` `list`) now also says which challenges run on each day from 7 days back to 7 days ahead (`ad`) and in the weeks around (`aw`), with the whole pool. The game keeps it (`gr-chs`, with whether each rider is linked), so a game started offline shows today's challenges, counts them and pays their XP as usual (`chCache`, `chRebase`).
+- **A day or week that ended offline:** when the challenge day or week turns, the game keeps what that one counted (`hd`/`hw` in `gr-ch`: the counts, which paid XP, which coins are settled). `chSettle` (after every challenge list load) pays the XP of finished ones the game did not know about yet, and, online and linked, claims their coins. The server accepts a claim with `p`, the day it was for, up to 7 days back for daily challenges and last week for weekly ones.
+- **Coins claimed by themselves:** `chSettle` also claims today's and this week's finished challenges that were not claimed yet, one every 3.3 s (the server takes one claim every 3 s).
+- **Public Arena rounds won offline:** the arena cannot see such a win, so the game keeps it (`gr-orw`, 7 days) and says on the win screen that the prize comes later. Back online it is paid by `/chal` `orw` (500 coins each, linked Discord needed). This is on the honor system like XP, so the server pays no faster than a real rider could win: wins at least 2 minutes apart, at most 40 a day, none older than 7 days, at most 20 a claim. That caps a cheater at 20,000 coins a day.
+- **Daily streak:** the game now also reports its own streak (`ds`) with the profile check-in. On a new day the hub takes it, but never longer than its own streak plus the days since (`dsNext` in `src/hub.js`; a first report up to 7), so days played offline count.
+- **Coming back online** (the connection turns online after a failed list load, an offline start or with offline wins kept): the list is loaded again 1.5 s later, which settles everything.
+- Tests: `test/offline.mjs` (the server: earlier days, last week, offline wins and their limits), `test/offline-ui.cjs` (the game: the kept list, a day that ended, an offline start, an offline win paid on reconnect), `test/badges.mjs` (the streak).
+
 ## Testing
 
 Run the site on your computer:
@@ -767,6 +779,8 @@ Friends and XP tests need short limits too: start the site with `npx wrangler de
 Message tests (`test/dm.mjs`, which uses its own made-up network addresses) need: `npx wrangler dev --port 8799 --var HUB_GAP_MS:300 --var HUB_ONLINE_MS:4000 --var DM_GAP_MS:300 --var DM_UNREAD_MAX:5 --var DM_PER_MIN:12 --var DM_KEEP:8`, then `BASE=http://localhost:8799 node test/dm.mjs`.
 
 Discord feed tests (`test/discord.mjs`, which also covers the tournament posts) start their own stand-in for Discord on port 8791: delete `.wrangler/state`, start the site with `npx wrangler dev --port 8799 --test-scheduled --var TFEED_IP:7 --var DISCORD_TEST_URL:http://localhost:8791/hook --var LB_MIN_MS:300 --var LB_CACHE_MS:0 --var STATUS_EDIT_MS:200 --var DISCORD_BOT_TOKEN:test-token --var DISCORD_API_TEST:http://localhost:8791`, then `BASE=http://localhost:8799 node test/discord.mjs`.
+
+Offline play tests: start the dev server from the header of `test/offline.mjs`, then `BASE=http://localhost:8796 node test/offline.mjs` and `SITE=http://localhost:8796 node test/offline-ui.cjs` (both play Discord and the casino bot on port 8791 themselves).
 
 Account tests need their own server (see "Accounts" above). The browser tests for everything else need accounts switched off: add `--var ACCT_OFF:1` to the dev server they use.
 

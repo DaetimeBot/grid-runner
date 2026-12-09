@@ -159,7 +159,8 @@ async function frSync(keep) {
         ex: EXS,
         cw: CWN,
         tw: myTw(),
-        dd: stkLoad().d
+        dd: stkLoad().d,
+        ds: STK.n /* 2.57: the streak, so days played offline count on the server too */
       },
       keep === true
     );
