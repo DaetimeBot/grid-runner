@@ -30,6 +30,13 @@ function verText() {
 }
 const CHANGES = [
   [
+    '2.64.3',
+    'No more random Overkill',
+    [
+      'Fixed: the announcer could call out Double Kill, Triple Kill or Overkill out of nowhere, for derezzes that came in while the game was in the background or paused. Medals now only count while you are riding with the game on screen. Those derezzes still count.'
+    ]
+  ],
+  [
     '2.64.2',
     'Name editor in the Leaderboard too',
     [

@@ -801,6 +801,10 @@ Every rider shows an **emblem** (a small badge) and a **calling card** (a wide b
 - The in-match leaderboard shows each rider's emblem; bots have none.
 - Tests: `test/killcards.cjs` (a real derez between two riders, bots, the setting, the leaderboard, Claude's looks and the duel).
 
+## Multi-kill medals only while you ride (version 2.64.3)
+
+Riders heard "Overkill" (and Double Kill, Triple Kill) out of nowhere. A medal is called when your derezzes come within 4.5 seconds of each other, and that was measured on the game clock (`now`), which stops while the page is in the background or paused. Derezzes that came in then (mostly bots hitting the wall you left behind on another rider's screen, which count as yours) all landed at one moment and were called out as a chain. `addKill` in `js/07-rounds-profile.js` now measures the chain on the real clock (`performance.now`, `mkT` in seconds) and only while you ride with the game on screen (`run`, not `paused` or `menuOpen`, alive, page visible). Derezzes outside that still count, without a medal, and the next one on screen starts a new chain. Test: `node test/medals.cjs` (runs on the game file; also part of `npm run check`).
+
 ## The name editor (version 2.64.1)
 
 The pencil on the menu's profile card opens a name editor (`#ned`, `nedOpen` in `js/07-rounds-profile.js`) right under the name, the width of the card: the name in a box, a short note, **Save** and **Cancel**. Before, the name itself was the text box and its note opened beside it, squeezed between the color square and the pencil on PC and running under the pencil on phones. Save (or Enter) changes the name the way typing it did (a new name goes through the account screen, `gSync`); Cancel or Esc keeps the old one and goes back to the pencil. Tapping the name opens the editor too. On phones the editor takes the card's grid row under the name (`grid-row: 2`). Tests: `test/menu.cjs` (opens, fits the card, clear of the color square and the pencil, Esc) and `test/accounts.cjs` (renames through the editor).

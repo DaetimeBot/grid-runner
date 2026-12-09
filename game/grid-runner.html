@@ -9847,7 +9847,7 @@ const SND = (() => {
     }
   };
 })();
-/* multi-kill medals: kills of yours within a few seconds of each other */
+/* multi-kill medals: kills of yours within a few seconds of each other (mkT: real seconds, performance.now, since 2.64.3) */
 const MEDAL = ['', '', 'Double Kill', 'Triple Kill', 'Overkill', 'Rampage', 'Unstoppable'];
 let mkN = 0,
   mkT = -1e9;
@@ -10556,7 +10556,7 @@ let hostId = null,
   pzKey = '';
 const annT = new Map();
 /* ===== levels, XP and rewards (cosmetic only): the tables and state the rest of the game reads ===== */
-const VER = '2.64.2',
+const VER = '2.64.3',
   MAXLV = 100,
   MAXXP = 2e6;
 function NEEDXP(l) {
@@ -12161,9 +12161,16 @@ function addKill(name, human) {
     shieldT = 0;
   }
   const pk = PERKS[s] || (s > 12 && (s - 12) % 6 === 0 ? 'Shield ready' : null);
-  mkN = now - mkT <= 4.5 ? mkN + 1 : 1;
-  mkT = now;
-  const md = mkN >= 2 ? MEDAL[Math.min(mkN, 6)] : '';
+  /* 2.64.3: multi-kill medals count on the real clock, and only while you ride with the game on screen. They used the game clock (now),
+     which stops while the page is in the background or paused, so derezzes that came in then (bots hitting the wall you left behind)
+     all landed at one moment and were called out as Double Kill, Triple Kill, Overkill out of nowhere. Those derezzes still count. */
+  const rt = performance.now() / 1000,
+    onRide = run && !paused && !menuOpen && P.alive && !document.hidden;
+  if (onRide) {
+    mkN = rt - mkT <= 4.5 ? mkN + 1 : 1;
+    mkT = rt;
+  } else mkN = 0;
+  const md = onRide && mkN >= 2 ? MEDAL[Math.min(mkN, 6)] : '';
   say(pk ? 'Streak ' + s + ': ' + pk : 'Derezzed ' + name + ' - streak ' + s + ', boost +' + Math.round(KBOOST * 100) + '%');
   if (pk) perkBanner(pk);
   $('k').textContent = P.score;
@@ -20319,6 +20326,13 @@ function verText() {
   return 'v' + VER + (b ? ' · ' + b : LIVE ? '' : ' · Claude');
 }
 const CHANGES = [
+  [
+    '2.64.3',
+    'No more random Overkill',
+    [
+      'Fixed: the announcer could call out Double Kill, Triple Kill or Overkill out of nowhere, for derezzes that came in while the game was in the background or paused. Medals now only count while you are riding with the game on screen. Those derezzes still count.'
+    ]
+  ],
   [
     '2.64.2',
     'Name editor in the Leaderboard too',

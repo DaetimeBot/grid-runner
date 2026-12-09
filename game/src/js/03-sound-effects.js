@@ -451,7 +451,7 @@ const SND = (() => {
     }
   };
 })();
-/* multi-kill medals: kills of yours within a few seconds of each other */
+/* multi-kill medals: kills of yours within a few seconds of each other (mkT: real seconds, performance.now, since 2.64.3) */
 const MEDAL = ['', '', 'Double Kill', 'Triple Kill', 'Overkill', 'Rampage', 'Unstoppable'];
 let mkN = 0,
   mkT = -1e9;

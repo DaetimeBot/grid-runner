@@ -542,9 +542,16 @@ function addKill(name, human) {
     shieldT = 0;
   }
   const pk = PERKS[s] || (s > 12 && (s - 12) % 6 === 0 ? 'Shield ready' : null);
-  mkN = now - mkT <= 4.5 ? mkN + 1 : 1;
-  mkT = now;
-  const md = mkN >= 2 ? MEDAL[Math.min(mkN, 6)] : '';
+  /* 2.64.3: multi-kill medals count on the real clock, and only while you ride with the game on screen. They used the game clock (now),
+     which stops while the page is in the background or paused, so derezzes that came in then (bots hitting the wall you left behind)
+     all landed at one moment and were called out as Double Kill, Triple Kill, Overkill out of nowhere. Those derezzes still count. */
+  const rt = performance.now() / 1000,
+    onRide = run && !paused && !menuOpen && P.alive && !document.hidden;
+  if (onRide) {
+    mkN = rt - mkT <= 4.5 ? mkN + 1 : 1;
+    mkT = rt;
+  } else mkN = 0;
+  const md = onRide && mkN >= 2 ? MEDAL[Math.min(mkN, 6)] : '';
   say(pk ? 'Streak ' + s + ': ' + pk : 'Derezzed ' + name + ' - streak ' + s + ', boost +' + Math.round(KBOOST * 100) + '%');
   if (pk) perkBanner(pk);
   $('k').textContent = P.score;
