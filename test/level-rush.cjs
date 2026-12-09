@@ -59,16 +59,40 @@ async function climb(k, nm, lv) { /* check in with more XP until the server has 
     await w(2500);
     await pg.evaluate(() => document.querySelectorAll('#acg').forEach((e) => (e.style.display = 'none')));
     await w(5000);
+    ok(await pg.evaluate(() => PROG.xp === 0 && (!$('evp') || $('evp').style.display !== 'block')), nm + ': no card for a rider who has not ridden yet (2.65.1)');
+    await pg.evaluate(() => { PROG.xp = 200; PROG.lv = lvOf(PROG.xp); });
+    await w(3600);
     const s = await pg.evaluate(() => ({ card: $('evp') && $('evp').style.display === 'block', t: $('evp') ? $('evp').innerText : '' }));
-    ok(s.card && /LEVEL RUSH/.test(s.t) && /LIVE NOW/.test(s.t) && /Every 15 levels/.test(s.t), nm + ': the announcement card opens by itself on the menu', s);
+    ok(s.card && /LEVEL RUSH/.test(s.t) && /LIVE NOW/.test(s.t) && /Every 15 levels/.test(s.t), nm + ': once they have ridden, the announcement card opens by itself on the menu', s);
     await pg.screenshot({ path: require('os').tmpdir() + '/level-rush-' + nm + '.png' });
-    await pg.keyboard.press('Escape');
-    await w(300);
-    const bn = await pg.evaluate(() => ({ card: $('evp').style.display, vis: !$('evb').hidden && $('evb').getBoundingClientRect().height > 0, t: $('evb').innerText }));
-    ok(bn.card === 'none' && bn.vis && /LEVEL RUSH/.test(bn.t) && /ENDS IN/.test(bn.t), nm + ': Escape closes it, and the banner stays on the menu', bn);
+    if (nm === 'computer') {
+      /* 2.65.1: one click on Play, outside the card, closes it and starts the ride (it used to only close the card) */
+      const g = await pg.evaluate(() => { const r = $('go').getBoundingClientRect(), x = r.x + r.width / 2, y = r.y + r.height / 2; return { x, y, top: document.elementFromPoint(x, y).id }; });
+      await pg.mouse.click(g.x, g.y);
+      await w(600);
+      const pl = await pg.evaluate(() => ({ card: $('evp').style.display, run }));
+      ok(g.top === 'go' && pl.card === 'none' && pl.run, 'computer: one click on Play closes the card that opened by itself and starts the ride', [g, pl]);
+    } else {
+      await pg.keyboard.press('Escape');
+      await w(300);
+      const bn = await pg.evaluate(() => ({ card: $('evp').style.display, vis: !$('evb').hidden && $('evb').getBoundingClientRect().height > 0, t: $('evb').innerText }));
+      ok(bn.card === 'none' && bn.vis && /LEVEL RUSH/.test(bn.t) && /ENDS IN/.test(bn.t), nm + ': Escape closes it, and the banner stays on the menu', bn);
+    }
     await pg.reload();
-    await w(7000);
+    await w(2500);
+    await pg.evaluate(() => { PROG.xp = Math.max(PROG.xp, 200); PROG.lv = lvOf(PROG.xp); });
+    await w(4500);
     ok(await pg.evaluate(() => !$('evp') || $('evp').style.display !== 'block'), nm + ': the card shows only once on a device');
+    if (nm === 'computer') {
+      /* the card opened from the menu (How it works) still keeps a click outside it from pressing what is underneath */
+      await pg.evaluate(() => evOpen());
+      await w(200);
+      const g = await pg.evaluate(() => { const r = $('go').getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; });
+      await pg.mouse.click(g.x, g.y);
+      await w(600);
+      const pl = await pg.evaluate(() => ({ card: $('evp').style.display, run }));
+      ok(pl.card === 'none' && !pl.run, 'computer: when the rider opened the card, a click outside only closes it', pl);
+    }
     if (nm === 'computer') {
       /* earn a reward in the game and redeem it */
       await pg.evaluate(async () => {

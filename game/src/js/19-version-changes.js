@@ -30,6 +30,16 @@ function verText() {
 }
 const CHANGES = [
   [
+    '2.65.1',
+    'A smoother first minute',
+    [
+      'One click on Play now starts your ride when the Level Rush box has popped up (it used to only close the box)',
+      'The Level Rush box no longer pops up before your first ride',
+      'Messages on the main menu, like a new unlock, now sit on their own dark box instead of being printed over the menu',
+      '"Controller connected" now shows on the main menu'
+    ]
+  ],
+  [
     '2.65.0',
     'Controller support',
     [

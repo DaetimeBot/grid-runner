@@ -98,9 +98,13 @@ addEventListener(
     if (!(t instanceof Element) || !t.isConnected || t.closest(PNL_KEEP)) return;
     const o = pnlOpen().filter(id => d.o.includes(id));
     if (!o.length || pnlIn(o, t).length) return;
+    const top = o[o.length - 1];
+    /* 2.65.1: the Level Rush box can open by itself while the rider is reaching for Play: a click outside it then closes it and still
+       does what was clicked (it used to only close the box, so Play needed a second click) */
+    if (top === 'evp' && $('evp').dataset.auto) return PNL.evp();
     e.preventDefault();
     e.stopPropagation();
-    PNL[o[o.length - 1]]();
+    PNL[top]();
   },
   true
 );

@@ -1110,6 +1110,18 @@ body.mmr #perks {
   transition: opacity 0.3s;
   width: 90vw;
 }
+/* 2.65.1: on the main menu a banner lies over the menu's own cards and text, so it gets a solid backing there (it was printed straight
+   on top of them and neither could be read) */
+body.inmenu #pk {
+  width: max-content;
+  max-width: min(90vw, 640px);
+  padding: 10px 18px;
+  border: 1px solid var(--or);
+  border-radius: 10px;
+  background: rgb(4, 10, 18);
+  box-shadow: 0 0 18px rgba(255, 122, 24, 0.35);
+  text-shadow: 0 0 8px rgba(255, 122, 24, 0.5);
+}
 #sc {
   position: fixed;
   left: 50%;
@@ -8677,7 +8689,7 @@ body.padnav :focus {
 </main>
 </div>
 <script src="/vendor/three.min.js"></script>
-<script>window.GR_BUILD='62ead78ce9';
+<script>window.GR_BUILD='41036e7f6f';
 /* Crash reports (2.36): when a JavaScript error happens in a player's browser, tell the site (POST /err, see src/errs.js), so a problem
    on a phone or browser we never tested shows up on the /err page the same day.
    Sent: the game version, the message, the place in the code, phone or computer, browser and system, and whether a ride was on.
@@ -11994,7 +12006,7 @@ let hostId = null,
   pzKey = '';
 const annT = new Map();
 /* ===== levels, XP and rewards (cosmetic only): the tables and state the rest of the game reads ===== */
-const VER = '2.65.0',
+const VER = '2.65.1',
   MAXLV = 100,
   MAXXP = 2e6;
 function NEEDXP(l) {
@@ -21766,6 +21778,16 @@ function verText() {
 }
 const CHANGES = [
   [
+    '2.65.1',
+    'A smoother first minute',
+    [
+      'One click on Play now starts your ride when the Level Rush box has popped up (it used to only close the box)',
+      'The Level Rush box no longer pops up before your first ride',
+      'Messages on the main menu, like a new unlock, now sit on their own dark box instead of being printed over the menu',
+      '"Controller connected" now shows on the main menu'
+    ]
+  ],
+  [
     '2.65.0',
     'Controller support',
     [
@@ -22709,9 +22731,13 @@ addEventListener(
     if (!(t instanceof Element) || !t.isConnected || t.closest(PNL_KEEP)) return;
     const o = pnlOpen().filter(id => d.o.includes(id));
     if (!o.length || pnlIn(o, t).length) return;
+    const top = o[o.length - 1];
+    /* 2.65.1: the Level Rush box can open by itself while the rider is reaching for Play: a click outside it then closes it and still
+       does what was clicked (it used to only close the box, so Play needed a second click) */
+    if (top === 'evp' && $('evp').dataset.auto) return PNL.evp();
     e.preventDefault();
     e.stopPropagation();
-    PNL[o[o.length - 1]]();
+    PNL[top]();
   },
   true
 );
@@ -27790,6 +27816,7 @@ function evOpen() {
     document.body.append(L);
   }
   evFill(L);
+  L.dataset.auto = '';
   L.style.display = 'block';
 }
 function evClose() {
@@ -27908,9 +27935,11 @@ async function evClaim(c) {
   }
 }
 /* the announcement: once per event and phase on this device, when the main menu is showing and nothing else is open.
-   window.GR_NOEV (tests) keeps it closed, so a card popping up cannot take a tap meant for something else. */
+   2.65.1: never before the rider's first ride (no XP yet): a first-time visitor is on the way to Play, and the menu's own card shows the
+   event already. It is marked as opened by itself (data-auto), so a click outside it closes it and still does what was clicked
+   (the panel click handler in js/20). window.GR_NOEV (tests) keeps it closed, so a card popping up cannot take a tap meant for something else. */
 function evAuto() {
-  if (window.GR_NOEV) return;
+  if (window.GR_NOEV || PROG.xp <= 0) return;
   const ph = evPhase();
   if (!ph || (ph === 'redeem' && !evReady())) return;
   const k = EVS.k + ':' + ph;
@@ -27918,6 +27947,7 @@ function evAuto() {
   if (($('acg') && getComputedStyle($('acg')).display !== 'none') || pnlOpen().length) return;
   sv('gr-ev', k);
   evOpen();
+  $('evp').dataset.auto = '1';
 }
 setInterval(evAuto, 3000);
 /* ===== the Garage (2.50): one place to customize your bike. Your bike is parked in the middle of the arena with a stretch of light wall
@@ -30884,7 +30914,10 @@ function padFound(g) {
   PAD.on = true;
   PAD.nm = padName(g);
   PAD.prev = [];
-  say('Controller connected: ' + PAD.nm + '. Settings lists its buttons.');
+  banner(
+    'Controller connected: ' + PAD.nm + '. Settings lists its buttons.',
+    3500
+  ); /* 2.65.1: a banner, as say() cannot be seen on the menu */
   kHow();
   if (padShown('stg')) renderSet();
 }
@@ -30895,7 +30928,7 @@ function padLost() {
     PAD.lb = false;
     showLB(false);
   }
-  say('Controller disconnected');
+  banner('Controller disconnected', 2600);
   kHow();
   if (padShown('stg')) renderSet();
 }

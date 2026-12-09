@@ -96,6 +96,7 @@ function evOpen() {
     document.body.append(L);
   }
   evFill(L);
+  L.dataset.auto = '';
   L.style.display = 'block';
 }
 function evClose() {
@@ -214,9 +215,11 @@ async function evClaim(c) {
   }
 }
 /* the announcement: once per event and phase on this device, when the main menu is showing and nothing else is open.
-   window.GR_NOEV (tests) keeps it closed, so a card popping up cannot take a tap meant for something else. */
+   2.65.1: never before the rider's first ride (no XP yet): a first-time visitor is on the way to Play, and the menu's own card shows the
+   event already. It is marked as opened by itself (data-auto), so a click outside it closes it and still does what was clicked
+   (the panel click handler in js/20). window.GR_NOEV (tests) keeps it closed, so a card popping up cannot take a tap meant for something else. */
 function evAuto() {
-  if (window.GR_NOEV) return;
+  if (window.GR_NOEV || PROG.xp <= 0) return;
   const ph = evPhase();
   if (!ph || (ph === 'redeem' && !evReady())) return;
   const k = EVS.k + ':' + ph;
@@ -224,5 +227,6 @@ function evAuto() {
   if (($('acg') && getComputedStyle($('acg')).display !== 'none') || pnlOpen().length) return;
   sv('gr-ev', k);
   evOpen();
+  $('evp').dataset.auto = '1';
 }
 setInterval(evAuto, 3000);

@@ -48,10 +48,11 @@ const PADJS = `(() => {
   ok(await p.evaluate(() => !PAD.on), 'no controller before one is plugged in');
   await p.evaluate(() => { __plugged = true; });
   await tap(A);
-  const m1 = await p.evaluate(() => ({ on: PAD.on, nm: PAD.nm, act: document.activeElement && document.activeElement.id, ring: document.body.classList.contains('padnav'), run, how: document.getElementById('how').textContent, msg: document.getElementById('msg') ? document.getElementById('msg').textContent : '' }));
+  const m1 = await p.evaluate(() => ({ on: PAD.on, nm: PAD.nm, act: document.activeElement && document.activeElement.id, ring: document.body.classList.contains('padnav'), run, how: document.getElementById('how').textContent, pk: document.getElementById('pk').textContent, pkOn: document.getElementById('pk').style.opacity === '1', pkBg: getComputedStyle(document.getElementById('pk')).backgroundColor }));
   ok(m1.on && m1.nm === 'Xbox Wireless Controller', 'the controller is found, with a short name', m1);
   ok(m1.act === 'go' && m1.ring && !m1.run, 'the first A on the menu picks Play (with a ring) without starting', m1);
   ok(/D-pad/.test(m1.how) && /boost/.test(m1.how), 'the menu hints add the controller', m1.how);
+  ok(/Controller connected: Xbox Wireless Controller/.test(m1.pk) && m1.pkOn && /^rgba?\(4, 10, 18/.test(m1.pkBg), 'the menu shows "Controller connected" as a banner on a solid backing (2.65.1)', m1);
   await tap(RIGHT);
   ok(await p.evaluate(() => document.activeElement.id === 'duel'), 'right moves from Play to Duel', await p.evaluate(() => document.activeElement.id));
   await tap(UP);

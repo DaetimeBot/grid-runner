@@ -241,7 +241,10 @@ function padFound(g) {
   PAD.on = true;
   PAD.nm = padName(g);
   PAD.prev = [];
-  say('Controller connected: ' + PAD.nm + '. Settings lists its buttons.');
+  banner(
+    'Controller connected: ' + PAD.nm + '. Settings lists its buttons.',
+    3500
+  ); /* 2.65.1: a banner, as say() cannot be seen on the menu */
   kHow();
   if (padShown('stg')) renderSet();
 }
@@ -252,7 +255,7 @@ function padLost() {
     PAD.lb = false;
     showLB(false);
   }
-  say('Controller disconnected');
+  banner('Controller disconnected', 2600);
   kHow();
   if (padShown('stg')) renderSet();
 }
