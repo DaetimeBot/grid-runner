@@ -62,7 +62,7 @@ async function dlState() {
     }
   }
   if (Array.isArray(j.bst)) dlBoost(j.bst);
-  if (was !== DL.linked && $('prg').style.display === 'block') prgRender();
+  if (was !== DL.linked) acRefresh();
   if (typeof dlBanner === 'function') dlBanner();
 }
 function dlBadge() {
@@ -88,12 +88,7 @@ function dlBadge() {
   b.title = DL.linked
     ? 'This rider is linked to Discord' + (DL.name ? ' as ' + DL.name : '')
     : 'Link this rider to Discord for your level role and casino coins';
-  b.onclick = () => {
-    prgShow(true, 'prog');
-    setTimeout(() => {
-      if (typeof dlScroll === 'function') dlScroll();
-    }, 60);
-  };
+  b.onclick = () => acctGo(true);
 }
 setTimeout(dlState, 1800);
 addEventListener('visibilitychange', () => {
@@ -173,7 +168,7 @@ function dlSection(L) {
               : j && j.off
                 ? 'Discord linking is switched off right now.'
                 : 'Could not get a code. Try again in a moment.';
-      prgRender();
+      acRefresh();
     },
     'lbtn sm go'
   );
@@ -312,7 +307,7 @@ function chAdd(t, v, max) {
               ? (x ? ', and ' : '') +
                 (CHL.srv.linked
                   ? 'claim +' + c.r + ' casino coins in Progress, Challenges'
-                  : 'link Discord in Progress to claim +' + c.r + ' casino coins')
+                  : 'link Discord in Settings to claim +' + c.r + ' casino coins')
               : ''),
           4200
         );
@@ -507,7 +502,7 @@ async function chSettle() {
         (coins + rc).toLocaleString() +
         ' casino coins sent to your Discord balance' +
         (rn
-          ? ' (' + rn + (rn > 1 ? ' rounds' : ' round') + ' won offline' + (coins ? ', and finished challenges)' : ')')
+          ? ' (' + rn + (rn > 1 ? ' matches' : ' match') + ' won offline' + (coins ? ', and finished challenges)' : ')')
           : ' for finished challenges'),
       4800
     );
@@ -529,7 +524,7 @@ addEventListener('grnet', () => {
 const RPK = [['c', 'casino coins']];
 var RP = null;
 const RPERR = {
-  link: 'Link Discord in Progress to collect.',
+  link: 'Link Discord in Settings to collect.',
   notyou: 'The server saw another rider reach 30 first, so no prize this round.',
   late: "Too late to collect this round's prize.",
   done: 'Already collected.',
@@ -555,7 +550,7 @@ function rpOffer() {
   if (!CHL.srv.linked) {
     e.append(
       mkEl('b', '', 'ROUND PRIZE'),
-      mkEl('small', '', 'Link Discord in Progress to win ' + n.toLocaleString() + ' casino coins for every Public Arena round.')
+      mkEl('small', '', 'Link Discord in Settings to win ' + n.toLocaleString() + ' casino coins for every Public Arena round.')
     );
     return;
   }
@@ -653,15 +648,7 @@ function chRender(L) {
     w.append(
       mkEl('b', '', 'Link Discord for casino coins too'),
       mkEl('span', '', 'You get the XP either way. Link this rider to Discord to also claim the coins.'),
-      btn(
-        'Link Discord',
-        () => {
-          PTAB = 'prog';
-          prgRender();
-          setTimeout(dlScroll, 60);
-        },
-        'lbtn sm go'
-      )
+      btn('Link Discord', () => acctGo(true), 'lbtn sm go')
     );
     L.append(w);
   }
@@ -731,10 +718,6 @@ function chRender(L) {
 }
 /* the main menu alert: link Discord (and what it gives), or, once linked, how many challenges are ready to claim. Since 2.44 it leads with
    the Public Arena round prize (CHL.srv.rp coins per round win, no daily limit) when the server pays one. */
-function dlScroll() {
-  const h = [...document.querySelectorAll('#prg h2')].find(x => /Discord level role/.test(x.textContent));
-  if (h) h.scrollIntoView({ block: 'start' });
-}
 function dlBanner() {
   const e = $('dlk');
   if (!e) return;
@@ -761,14 +744,7 @@ function dlBanner() {
           ? 'Link your Discord: jump up 10 levels now, and every Public Arena round you win pays ' + rp + ' casino coins.'
           : 'Jump up 10 levels right away, plus a level role, the Blurple color and casino coins.'
       ),
-      btn(
-        'Link now',
-        () => {
-          prgShow(true, 'prog');
-          setTimeout(dlScroll, 60);
-        },
-        'lbtn sm go'
-      )
+      btn('Link now', () => acctGo(true), 'lbtn sm go')
     );
   } else {
     const r = chReady(),

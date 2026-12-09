@@ -1,6 +1,6 @@
 /* Discord level roles: a rider links their game account to Discord, and the bot keeps a level role on them.
 
-   How a rider links: in the game, Progress, "Link Discord" asks POST /dlink { a: 'code', k } for a 6-letter code (good for 15 minutes).
+   How a rider links: in the game, Settings (Progress before 2.58), "Link Discord" asks POST /dlink { a: 'code', k } for a 6-letter code (good for 15 minutes).
    In the Discord server they type /gridlink CODE (named so it does not clash with Birthday Bot's /link). Discord sends that to POST /discord/interactions (signed; the signature is checked with
    the app's public key), the code is matched to the rider, and the bot gives the role for the rider's level. /unlink undoes it.
    Levels come from the friends hub (src/hub.js), which already keeps every rider's level with the same sanity limits as the game.
@@ -22,7 +22,7 @@ const ALPH = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const KEY_RE = /^[a-z0-9]{24,32}$/;
 const HDR = { 'Cache-Control': 'no-store', 'Content-Type': 'application/json' };
 const COMMANDS = [
-  { name: 'gridlink', description: 'Link your Grid Runner rider to get your level role', options: [{ type: 3, name: 'code', description: 'The 6-letter code from Progress, Link Discord, in the game', required: true, min_length: 6, max_length: 6 }] },
+  { name: 'gridlink', description: 'Link your Grid Runner rider to get your level role', options: [{ type: 3, name: 'code', description: 'The 6-letter code from Settings, Link Discord, in the game', required: true, min_length: 6, max_length: 6 }] },
   { name: 'gridunlink', description: 'Unlink your Grid Runner rider and remove the level role' },
 ];
 
@@ -167,7 +167,7 @@ export async function interactions(request, env) {
       const code = String(i.data?.options?.find((o) => o.name === 'code')?.value || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
       const raw = /^[A-Z0-9]{6}$/.test(code) ? await st.get('dlc:' + code) : '';
       let c = null; try { c = JSON.parse(raw || 'null'); } catch (e) {}
-      if (!c || Date.now() - c.t > CODE_TTL) return say('That code is wrong or expired. In Grid Runner open Progress, press Link Discord, and type /gridlink with the new code within 15 minutes.');
+      if (!c || Date.now() - c.t > CODE_TTL) return say('That code is wrong or expired. In Grid Runner open Settings, press Link Discord, and type /gridlink with the new code within 15 minutes.');
       await st.set('dlc:' + code, '');
       const rider = await riderOf(env, c.id);
       if (!rider) return say('That rider was not found. Play a round in Grid Runner, then get a new code.');

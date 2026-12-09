@@ -3411,6 +3411,7 @@ body.paused #pzb {
   font-weight: 500;
 }
 #prg p.nx,
+#stg .acct p.nx,
 #wn p.nx,
 #wnp p.nx {
   color: #ffd23f;
@@ -3668,7 +3669,8 @@ body.paused #pzb {
   margin: 3px 0;
 }
 #prg input,
-#frd input {
+#frd input,
+#stg .acct input {
   font:
     500 13px Orbitron,
     sans-serif;
@@ -3683,21 +3685,25 @@ body.paused #pzb {
 }
 #prg input:focus-visible,
 #frd input:focus-visible,
+#stg .acct input:focus-visible,
 #prg .sws button:focus-visible {
   outline: 3px solid var(--or);
   outline-offset: 2px;
 }
 #prg .row,
-#frd .row {
+#frd .row,
+#stg .acct .row {
   gap: 8px;
   align-items: center;
 }
-#prg .row.me {
+#prg .row.me,
+#stg .acct .row.me {
   border-color: var(--cy);
   color: #fff;
 }
 #prg .lbtn:disabled,
-#frd .lbtn:disabled {
+#frd .lbtn:disabled,
+#stg .acct .lbtn:disabled {
   opacity: 0.4;
   cursor: default;
 }
@@ -3973,7 +3979,8 @@ body.nopng #rd .pngv {
   flex: 1;
   min-width: 0;
 }
-#prg input[type='password'] {
+#prg input[type='password'],
+#stg .acct input[type='password'] {
   font:
     500 13px Orbitron,
     sans-serif;

@@ -3428,6 +3428,7 @@ body.paused #pzb {
   font-weight: 500;
 }
 #prg p.nx,
+#stg .acct p.nx,
 #wn p.nx,
 #wnp p.nx {
   color: #ffd23f;
@@ -3685,7 +3686,8 @@ body.paused #pzb {
   margin: 3px 0;
 }
 #prg input,
-#frd input {
+#frd input,
+#stg .acct input {
   font:
     500 13px Orbitron,
     sans-serif;
@@ -3700,21 +3702,25 @@ body.paused #pzb {
 }
 #prg input:focus-visible,
 #frd input:focus-visible,
+#stg .acct input:focus-visible,
 #prg .sws button:focus-visible {
   outline: 3px solid var(--or);
   outline-offset: 2px;
 }
 #prg .row,
-#frd .row {
+#frd .row,
+#stg .acct .row {
   gap: 8px;
   align-items: center;
 }
-#prg .row.me {
+#prg .row.me,
+#stg .acct .row.me {
   border-color: var(--cy);
   color: #fff;
 }
 #prg .lbtn:disabled,
-#frd .lbtn:disabled {
+#frd .lbtn:disabled,
+#stg .acct .lbtn:disabled {
   opacity: 0.4;
   cursor: default;
 }
@@ -3990,7 +3996,8 @@ body.nopng #rd .pngv {
   flex: 1;
   min-width: 0;
 }
-#prg input[type='password'] {
+#prg input[type='password'],
+#stg .acct input[type='password'] {
   font:
     500 13px Orbitron,
     sans-serif;
@@ -7578,6 +7585,41 @@ body.garage #ov {
     letter-spacing: 0;
   }
 }
+
+/* 2.58: the Account part of Settings, and the pointer to it in Progress */
+#stg .acct h2.sub + h2.sub,
+#stg .acct h2.sub ~ h2.sub {
+  border-top: 0;
+  padding-top: 0;
+  margin-top: 14px;
+  font-size: 13px;
+  color: #8fdcf0;
+}
+#stg .acct,
+#stg .acct h2 {
+  scroll-margin-top: 72px;
+}
+#stg .acct .lrow {
+  margin-bottom: 6px;
+}
+#stg .acct .row {
+  margin-bottom: 4px;
+}
+#prg .pacc {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin-top: 16px;
+  padding: 10px 12px;
+  border: 1px solid var(--dim);
+  border-radius: 6px;
+  font-size: 12px;
+  line-height: 1.45;
+  color: #8fdcf0;
+}
+#prg .pacc span {
+  flex: 1;
+}
 </style></head><body>
 <canvas id="c"></canvas>
 <div id="hv"></div><div id="hud"><div class="t" id="kills"><span id="k">0</span><small>Derezzes, first to 30<br><b id="stk"></b><b id="lvl"></b></small></div>
@@ -7613,7 +7655,7 @@ body.garage #ov {
 </main>
 </div>
 <script src="/vendor/three.min.js"></script>
-<script>window.GR_BUILD='e8486e490d';
+<script>window.GR_BUILD='dbbc68a8bb';
 /* Crash reports (2.36): when a JavaScript error happens in a player's browser, tell the site (POST /err, see src/errs.js), so a problem
    on a phone or browser we never tested shows up on the /err page the same day.
    Sent: the game version, the message, the place in the code, phone or computer, browser and system, and whether a ride was on.
@@ -10921,7 +10963,7 @@ let hostId = null,
   pzKey = '';
 const annT = new Map();
 /* ===== levels, XP and rewards (cosmetic only): the tables and state the rest of the game reads ===== */
-const VER = '2.57.0',
+const VER = '2.58.0',
   MAXLV = 100,
   MAXXP = 2e6;
 function NEEDXP(l) {
@@ -17144,7 +17186,7 @@ function rwdShow(R) {
       L.append(r);
     });
   }
-  if (R.hint) L.append(mkEl('p', 'rws', 'Link Discord in Progress to also get casino coins for your challenges.'));
+  if (R.hint) L.append(mkEl('p', 'rws', 'Link Discord in Settings to also get casino coins for your challenges.'));
   if (R.nw.length) {
     L.append(mkEl('h3', '', 'Unlocked'));
     L.append(mkEl('p', 'rws', R.nw.join(', ')));
@@ -18226,7 +18268,7 @@ function acRender() {
     mkEl(
       'p',
       '',
-      'There is no email on file, so your recovery code proves the name is yours. Find it under Progress, then "Back up this name", on a device where you are logged in.' +
+      'There is no email on file, so your recovery code proves the name is yours. Find it in Settings, Account, then "Back up this name", on a device where you are logged in.' +
         (loc ? ' This device has "' + loc.n + '" saved, so you can leave the code empty.' : '')
     )
   );
@@ -18406,13 +18448,14 @@ function acLogout() {
     FR.code = '';
   }
   prgShow(false);
+  showSet(false);
   setTimeout(acCheck, 0);
 }
-/* Progress screen: account status, change password, log out */
+/* Settings, Account (Progress before 2.58): account status, change password, log out */
 function acSection(L) {
   const q = LIVE && PRO.p[PRO.cur];
   if (!q || !AC.on) return;
-  L.append(mkEl('h2', 'sub', 'Account'));
+  L.append(mkEl('h2', 'sub', 'Password'));
   if (!q.a) {
     L.append(mkEl('p', '', '"' + q.n + '" has no password yet.'));
     L.append(
@@ -18420,6 +18463,7 @@ function acSection(L) {
         'Add a password',
         () => {
           prgShow(false);
+          showSet(false);
           acOpen({ name: q.n, key: q.key, q, state: 'free', urg: !!q.n });
         },
         'lbtn sm go'
@@ -18523,6 +18567,131 @@ function progRestore(raw, force) {
   PRO.cur = '';
   useName(n);
   return 'ok';
+}
+/* ===== 2.58: the Account part of Settings (it was at the bottom of Progress): rider names on this device, the Discord link, the password,
+   and the recovery code to back up and restore a name ===== */
+function acctSet(L) {
+  if (!LIVE || !window.GR_LB) return;
+  const A = mkEl('div', 'acct');
+  A.id = 'stac';
+  A.append(mkEl('h2', 'sub', 'Account'));
+  acctBody(A);
+  L.append(A);
+}
+function acctBody(L) {
+  L.append(
+    mkEl('h2', 'sub', 'Your rider names'),
+    mkEl(
+      'p',
+      '',
+      'Each rider name is its own account on this device, with its own level, unlocks, friends and leaderboard record. Change your name on the main menu to switch.'
+    )
+  );
+  Object.keys(PRO.p)
+    .map(k => PRO.p[k])
+    .sort((a, b) => b.x - a.x)
+    .forEach(q => {
+      const cur = nmKey(q.n) === PRO.cur,
+        d = mkEl('div', 'row' + (cur ? ' me' : '')),
+        a = mkEl('span', '', q.n + (cur ? ' (in use)' : ''));
+      a.style.flex = '1';
+      a.prepend(lvBadge(cur ? PROG.lv : lvOf(q.x)));
+      d.append(a, mkEl('span', '', (cur ? gKills : q.k) + ' derezzes'));
+      if (!cur)
+        d.append(
+          btn(
+            'Use',
+            () => {
+              useName(q.n);
+              prgRender();
+            },
+            'lbtn sm'
+          )
+        );
+      L.append(d);
+    });
+  dlSection(L);
+  acSection(L);
+  L.append(
+    mkEl('h2', 'sub', 'Back up this name'),
+    mkEl(
+      'p',
+      '',
+      'Progress is kept in this browser and on the game server. If you clear your browser data or play on another device, this recovery code brings the name back with its level and records. Keep it private: whoever has it can use this name.'
+    )
+  );
+  const rc = recCode(),
+    r1 = mkEl('div', 'lrow'),
+    ri = mkEl('input');
+  ri.readOnly = true;
+  ri.value = rc;
+  ri.setAttribute('aria-label', 'Recovery code for this name');
+  ri.onfocus = () => ri.select();
+  ri.addEventListener('keydown', e => e.stopPropagation());
+  ri.addEventListener('keyup', e => e.stopPropagation());
+  const cb = btn(
+    'Copy',
+    () => {
+      try {
+        navigator.clipboard.writeText(rc);
+      } catch (e) {
+        try {
+          ri.select();
+          document.execCommand('copy');
+        } catch (x) {}
+      }
+      cb.textContent = 'Copied';
+      setTimeout(() => {
+        cb.textContent = 'Copy';
+      }, 1500);
+    },
+    'lbtn sm'
+  );
+  r1.append(ri, cb);
+  L.append(r1);
+  L.append(mkEl('h2', 'sub', 'Restore a name'));
+  const r2 = mkEl('div', 'lrow'),
+    inp = mkEl('input'),
+    msg = mkEl('p', '');
+  inp.placeholder = 'Paste a recovery code';
+  inp.setAttribute('aria-label', 'Recovery code to restore');
+  inp.autocomplete = 'off';
+  inp.addEventListener('keydown', e => {
+    e.stopPropagation();
+    if (e.key === 'Enter') go();
+  });
+  inp.addEventListener('keyup', e => e.stopPropagation());
+  msg.setAttribute('aria-live', 'polite');
+  let force = false;
+  const go = () => {
+    const r = progRestore(inp.value, force);
+    if (r === 'ok') {
+      msg.textContent = 'Restored. Your level and records are loading.';
+      setTimeout(acRefresh, 600);
+    } else if (r.indexOf('confirm:') === 0) {
+      force = true;
+      msg.textContent = 'This device already has a "' + r.slice(8) + '" with progress. Press Restore again to replace it.';
+    } else {
+      force = false;
+      msg.textContent = r;
+    }
+  };
+  r2.append(inp, btn('Restore', go, 'lbtn sm go'));
+  L.append(r2, msg);
+}
+/* redraw whichever panel shows the account parts */
+function acRefresh() {
+  if ($('stg').style.display === 'block') renderSet();
+  prgRender();
+}
+/* open Settings at the Account part (or, with dl, at its Discord link) */
+function acctGo(dl) {
+  prgShow(false);
+  showSet(true);
+  setTimeout(() => {
+    const h = dl ? [...document.querySelectorAll('#stg h2')].find(x => /Discord level role/.test(x.textContent)) : $('stac');
+    if (h) h.scrollIntoView({ block: 'start' });
+  }, 60);
 }
 function prgRender() {
   const L = $('prg');
@@ -18699,105 +18868,12 @@ function prgRender() {
     L.append(d);
   });
   if (LIVE && window.GR_LB) {
-    L.append(
-      mkEl('h2', 'sub', 'Your rider names'),
-      mkEl(
-        'p',
-        '',
-        'Each rider name is its own account on this device, with its own level, unlocks, friends and leaderboard record. Change your name on the main menu to switch.'
-      )
+    const ac = mkEl('div', 'pacc');
+    ac.append(
+      mkEl('span', '', 'Rider names, your backup code, your password and the Discord link are in Settings, under Account.'),
+      btn('Open Account', () => acctGo(), 'lbtn sm')
     );
-    Object.keys(PRO.p)
-      .map(k => PRO.p[k])
-      .sort((a, b) => b.x - a.x)
-      .forEach(q => {
-        const cur = nmKey(q.n) === PRO.cur,
-          d = mkEl('div', 'row' + (cur ? ' me' : '')),
-          a = mkEl('span', '', q.n + (cur ? ' (in use)' : ''));
-        a.style.flex = '1';
-        a.prepend(lvBadge(cur ? PROG.lv : lvOf(q.x)));
-        d.append(a, mkEl('span', '', (cur ? gKills : q.k) + ' derezzes'));
-        if (!cur)
-          d.append(
-            btn(
-              'Use',
-              () => {
-                useName(q.n);
-                prgRender();
-              },
-              'lbtn sm'
-            )
-          );
-        L.append(d);
-      });
-    dlSection(L);
-    acSection(L);
-    L.append(
-      mkEl('h2', 'sub', 'Back up this name'),
-      mkEl(
-        'p',
-        '',
-        'Progress is kept in this browser and on the game server. If you clear your browser data or play on another device, this recovery code brings the name back with its level and records. Keep it private: whoever has it can use this name.'
-      )
-    );
-    const rc = recCode(),
-      r1 = mkEl('div', 'lrow'),
-      ri = mkEl('input');
-    ri.readOnly = true;
-    ri.value = rc;
-    ri.setAttribute('aria-label', 'Recovery code for this name');
-    ri.onfocus = () => ri.select();
-    ri.addEventListener('keydown', e => e.stopPropagation());
-    ri.addEventListener('keyup', e => e.stopPropagation());
-    const cb = btn(
-      'Copy',
-      () => {
-        try {
-          navigator.clipboard.writeText(rc);
-        } catch (e) {
-          try {
-            ri.select();
-            document.execCommand('copy');
-          } catch (x) {}
-        }
-        cb.textContent = 'Copied';
-        setTimeout(() => {
-          cb.textContent = 'Copy';
-        }, 1500);
-      },
-      'lbtn sm'
-    );
-    r1.append(ri, cb);
-    L.append(r1);
-    L.append(mkEl('h2', 'sub', 'Restore a name'));
-    const r2 = mkEl('div', 'lrow'),
-      inp = mkEl('input'),
-      msg = mkEl('p', '');
-    inp.placeholder = 'Paste a recovery code';
-    inp.setAttribute('aria-label', 'Recovery code to restore');
-    inp.autocomplete = 'off';
-    inp.addEventListener('keydown', e => {
-      e.stopPropagation();
-      if (e.key === 'Enter') go();
-    });
-    inp.addEventListener('keyup', e => e.stopPropagation());
-    msg.setAttribute('aria-live', 'polite');
-    let force = false;
-    const go = () => {
-      const r = progRestore(inp.value, force);
-      if (r === 'ok') {
-        msg.textContent = 'Restored. Your level and records are loading.';
-        setTimeout(prgRender, 600);
-      } else if (r.indexOf('confirm:') === 0) {
-        force = true;
-        msg.textContent = 'This device already has a "' + r.slice(8) + '" with progress. Press Restore again to replace it.';
-      } else {
-        force = false;
-        msg.textContent = r;
-      }
-    };
-    r2.append(inp, btn('Restore', go, 'lbtn sm go'));
-    L.append(r2, msg);
+    L.append(ac);
   }
   const x = mkEl('button', 'lbtn go', 'Close');
   x.type = 'button';
@@ -18871,7 +18947,7 @@ async function dlState() {
     }
   }
   if (Array.isArray(j.bst)) dlBoost(j.bst);
-  if (was !== DL.linked && $('prg').style.display === 'block') prgRender();
+  if (was !== DL.linked) acRefresh();
   if (typeof dlBanner === 'function') dlBanner();
 }
 function dlBadge() {
@@ -18897,12 +18973,7 @@ function dlBadge() {
   b.title = DL.linked
     ? 'This rider is linked to Discord' + (DL.name ? ' as ' + DL.name : '')
     : 'Link this rider to Discord for your level role and casino coins';
-  b.onclick = () => {
-    prgShow(true, 'prog');
-    setTimeout(() => {
-      if (typeof dlScroll === 'function') dlScroll();
-    }, 60);
-  };
+  b.onclick = () => acctGo(true);
 }
 setTimeout(dlState, 1800);
 addEventListener('visibilitychange', () => {
@@ -18982,7 +19053,7 @@ function dlSection(L) {
               : j && j.off
                 ? 'Discord linking is switched off right now.'
                 : 'Could not get a code. Try again in a moment.';
-      prgRender();
+      acRefresh();
     },
     'lbtn sm go'
   );
@@ -19121,7 +19192,7 @@ function chAdd(t, v, max) {
               ? (x ? ', and ' : '') +
                 (CHL.srv.linked
                   ? 'claim +' + c.r + ' casino coins in Progress, Challenges'
-                  : 'link Discord in Progress to claim +' + c.r + ' casino coins')
+                  : 'link Discord in Settings to claim +' + c.r + ' casino coins')
               : ''),
           4200
         );
@@ -19316,7 +19387,7 @@ async function chSettle() {
         (coins + rc).toLocaleString() +
         ' casino coins sent to your Discord balance' +
         (rn
-          ? ' (' + rn + (rn > 1 ? ' rounds' : ' round') + ' won offline' + (coins ? ', and finished challenges)' : ')')
+          ? ' (' + rn + (rn > 1 ? ' matches' : ' match') + ' won offline' + (coins ? ', and finished challenges)' : ')')
           : ' for finished challenges'),
       4800
     );
@@ -19338,7 +19409,7 @@ addEventListener('grnet', () => {
 const RPK = [['c', 'casino coins']];
 var RP = null;
 const RPERR = {
-  link: 'Link Discord in Progress to collect.',
+  link: 'Link Discord in Settings to collect.',
   notyou: 'The server saw another rider reach 30 first, so no prize this round.',
   late: "Too late to collect this round's prize.",
   done: 'Already collected.',
@@ -19364,7 +19435,7 @@ function rpOffer() {
   if (!CHL.srv.linked) {
     e.append(
       mkEl('b', '', 'ROUND PRIZE'),
-      mkEl('small', '', 'Link Discord in Progress to win ' + n.toLocaleString() + ' casino coins for every Public Arena round.')
+      mkEl('small', '', 'Link Discord in Settings to win ' + n.toLocaleString() + ' casino coins for every Public Arena round.')
     );
     return;
   }
@@ -19462,15 +19533,7 @@ function chRender(L) {
     w.append(
       mkEl('b', '', 'Link Discord for casino coins too'),
       mkEl('span', '', 'You get the XP either way. Link this rider to Discord to also claim the coins.'),
-      btn(
-        'Link Discord',
-        () => {
-          PTAB = 'prog';
-          prgRender();
-          setTimeout(dlScroll, 60);
-        },
-        'lbtn sm go'
-      )
+      btn('Link Discord', () => acctGo(true), 'lbtn sm go')
     );
     L.append(w);
   }
@@ -19540,10 +19603,6 @@ function chRender(L) {
 }
 /* the main menu alert: link Discord (and what it gives), or, once linked, how many challenges are ready to claim. Since 2.44 it leads with
    the Public Arena round prize (CHL.srv.rp coins per round win, no daily limit) when the server pays one. */
-function dlScroll() {
-  const h = [...document.querySelectorAll('#prg h2')].find(x => /Discord level role/.test(x.textContent));
-  if (h) h.scrollIntoView({ block: 'start' });
-}
 function dlBanner() {
   const e = $('dlk');
   if (!e) return;
@@ -19570,14 +19629,7 @@ function dlBanner() {
           ? 'Link your Discord: jump up 10 levels now, and every Public Arena round you win pays ' + rp + ' casino coins.'
           : 'Jump up 10 levels right away, plus a level role, the Blurple color and casino coins.'
       ),
-      btn(
-        'Link now',
-        () => {
-          prgShow(true, 'prog');
-          setTimeout(dlScroll, 60);
-        },
-        'lbtn sm go'
-      )
+      btn('Link now', () => acctGo(true), 'lbtn sm go')
     );
   } else {
     const r = chReady(),
@@ -20550,11 +20602,19 @@ function verText() {
 }
 const CHANGES = [
   [
+    '2.58.0',
+    'Account moves to Settings',
+    [
+      'Your rider names, the Discord link, your password and the backup code for your name are now in Settings, under Account, instead of at the bottom of Progress.',
+      'Every Link Discord button takes you straight there.'
+    ]
+  ],
+  [
     '2.57.0',
     'Nothing earned offline is lost',
     [
       'Challenges you finish while offline now pay their XP and casino coins once you are back online, even after the day or week has ended (up to 7 days for daily challenges, last week for weekly ones).',
-      'Public Arena rounds you win offline pay their 500 casino coins once you are back online (with Discord linked).',
+      'Public Arena matches you win offline pay their 500 casino coins once you are back online (with Discord linked).',
       'Your daily challenge streak keeps counting the days you played offline.',
       "The game remembers the coming week's challenges, so you can see and finish them without a connection.",
       'Finished challenges now send their coins by themselves whenever you are online.'
@@ -25010,6 +25070,7 @@ function renderSet() {
             : 'Off by default. In Chrome and Edge, turning it on saves about a frame of delay. A few screens or graphics setups may show slight tearing or glitches; turn it off again if you see any. It takes effect the next time you open the page.'
     )
   );
+  acctSet(L);
   L.append(mkEl('p', '', 'Grid Runner ' + verText() + '.'));
   const sn = mkEl(
     'p',
@@ -26253,18 +26314,12 @@ const TIPS = [
   [
     'Link Discord',
     () =>
-      'Link your rider in Progress to jump up 10 levels right away' +
+      'Link your rider in Settings to jump up 10 levels right away' +
       (CHL.srv && CHL.srv.rp > 0
         ? ', and every Public Arena round you win pays ' + (CHL.srv.rp | 0).toLocaleString() + ' casino coins'
         : '') +
       '.',
-    [
-      'Link now',
-      () => {
-        prgShow(true, 'prog');
-        setTimeout(dlScroll, 60);
-      }
-    ],
+    ['Link now', () => acctGo(true)],
     () => LIVE && typeof DL !== 'undefined' && DL.linked === false
   ],
   [
@@ -26298,7 +26353,7 @@ const TIPS = [
   ],
   [
     'Rewards',
-    'New colors, trails, glows and derez bursts unlock as you level up. Equip them in Progress.',
+    'New colors, trails, glows and derez bursts unlock as you level up. Put them on in the Garage.',
     ['Progress', () => prgShow(true, 'prog')]
   ],
   [
@@ -27112,8 +27167,7 @@ function garShop(tab, row, s) {
         'Link Discord to buy',
         () => {
           garShow(false);
-          prgShow(true, 'prog');
-          setTimeout(dlScroll, 60);
+          acctGo(true);
         },
         'lbtn go'
       )

@@ -130,22 +130,22 @@ const api=async(b)=>{const r=await fetch(SITE+'/acct',{method:'POST',headers:{'C
  ok(await waitClosed(F.p),'the right recovery code sets the new password and logs the rider in');
  ok((await api({a:'login',u:nm,p:PW3})).j.ok&&(await api({a:'login',u:nm,p:PW})).s===401,'and the new password is the one that works now');
 
- /* ===== change the password and log out, from Progress ===== */
- await A.p.evaluate(()=>prgShow(true,'prog'));await sleep(300);
- const acc=await A.p.evaluate(()=>document.getElementById('prg').innerText);
- ok(/Account/.test(acc)&&/protected by a password/.test(acc)&&/Change password/.test(acc),'Progress has an Account section',acc.slice(0,60));
- const pws=await A.p.$$('#prg input[type=password]');
+ /* ===== change the password and log out, from Settings, Account (2.58; it was in Progress) ===== */
+ await A.p.evaluate(()=>acctGo());await sleep(300);
+ const acc=await A.p.evaluate(()=>document.getElementById('stg').innerText);
+ ok(/Account/.test(acc)&&/Password/.test(acc)&&/protected by a password/.test(acc)&&/Change password/.test(acc),'Settings has an Account section with the password',acc.slice(0,60));
+ const pws=await A.p.$$('#stg input[type=password]');
  ok(pws.length===3,'with three password boxes');
  await pws[0].fill('wrong-old-pass');await pws[1].fill(PW2);await pws[2].fill(PW2);
- await A.p.evaluate(()=>[...document.querySelectorAll('#prg button')].find(b=>/Change password/.test(b.textContent)).click());await sleep(800);
- ok(/Wrong name or password/.test(await A.p.evaluate(()=>document.getElementById('prg').innerText)),'the wrong current password changes nothing');
- const pw2s=await A.p.$$('#prg input[type=password]');
+ await A.p.evaluate(()=>[...document.querySelectorAll('#stg button')].find(b=>/Change password/.test(b.textContent)).click());await sleep(800);
+ ok(/Wrong name or password/.test(await A.p.evaluate(()=>document.getElementById('stg').innerText)),'the wrong current password changes nothing');
+ const pw2s=await A.p.$$('#stg input[type=password]');
  await pw2s[0].fill(PW3);await pw2s[1].fill(PW2);await pw2s[2].fill(PW2);
- await A.p.evaluate(()=>[...document.querySelectorAll('#prg button')].find(b=>/Change password/.test(b.textContent)).click());await sleep(900);
- ok(/Password changed/.test(await A.p.evaluate(()=>document.getElementById('prg').innerText))&&(await api({a:'login',u:nm,p:PW2})).j.ok,'the right one changes it');
- const lo=async()=>A.p.evaluate(()=>[...document.querySelectorAll('#prg button')].find(b=>/Log out|Press again/.test(b.textContent)).click());
+ await A.p.evaluate(()=>[...document.querySelectorAll('#stg button')].find(b=>/Change password/.test(b.textContent)).click());await sleep(900);
+ ok(/Password changed/.test(await A.p.evaluate(()=>document.getElementById('stg').innerText))&&(await api({a:'login',u:nm,p:PW2})).j.ok,'the right one changes it');
+ const lo=async()=>A.p.evaluate(()=>[...document.querySelectorAll('#stg button')].find(b=>/Log out|Press again/.test(b.textContent)).click());
  await lo();await sleep(150);
- ok(/Press again/.test(await A.p.evaluate(()=>document.getElementById('prg').innerText)),'Log out asks to be pressed twice');
+ ok(/Press again/.test(await A.p.evaluate(()=>document.getElementById('stg').innerText)),'Log out asks to be pressed twice');
  await lo();await sleep(1200);
  const out=await A.p.evaluate(()=>({name:myName,n:Object.keys(PRO.p)}));
  ok(await gate(A.p,3000)&&!/URGENT/.test(await txt(A.p))&&!(await A.p.evaluate(n=>Object.values(PRO.p).some(q=>q.n===n),nm)),'logging out removes the rider from the device and shows Create your account',out);

@@ -3037,3 +3037,38 @@ body.garage #ov {
     letter-spacing: 0;
   }
 }
+
+/* 2.58: the Account part of Settings, and the pointer to it in Progress */
+#stg .acct h2.sub + h2.sub,
+#stg .acct h2.sub ~ h2.sub {
+  border-top: 0;
+  padding-top: 0;
+  margin-top: 14px;
+  font-size: 13px;
+  color: #8fdcf0;
+}
+#stg .acct,
+#stg .acct h2 {
+  scroll-margin-top: 72px;
+}
+#stg .acct .lrow {
+  margin-bottom: 6px;
+}
+#stg .acct .row {
+  margin-bottom: 4px;
+}
+#prg .pacc {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin-top: 16px;
+  padding: 10px 12px;
+  border: 1px solid var(--dim);
+  border-radius: 6px;
+  font-size: 12px;
+  line-height: 1.45;
+  color: #8fdcf0;
+}
+#prg .pacc span {
+  flex: 1;
+}

@@ -160,7 +160,7 @@ async function offlineWins(env, st, id, d) {
   for (const k of Object.keys(days)) if (k < old) delete days[k];
   await st.set(dk, JSON.stringify(days));
   const coins = n * envN(env.ROUND_COINS, ROUND_COINS);
-  const r = await payCoins(env, member, coins, `Grid Runner: won ${n} Public Arena round${n > 1 ? 's' : ''} while offline`);
+  const r = await payCoins(env, member, coins, `Grid Runner: won ${n} Public Arena match${n > 1 ? 'es' : ''} while offline`);
   if (!r.ok) {
     await st.set(tk, String(t0));
     await st.set(dk, d0);

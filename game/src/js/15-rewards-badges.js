@@ -80,7 +80,7 @@ function rwdShow(R) {
       L.append(r);
     });
   }
-  if (R.hint) L.append(mkEl('p', 'rws', 'Link Discord in Progress to also get casino coins for your challenges.'));
+  if (R.hint) L.append(mkEl('p', 'rws', 'Link Discord in Settings to also get casino coins for your challenges.'));
   if (R.nw.length) {
     L.append(mkEl('h3', '', 'Unlocked'));
     L.append(mkEl('p', 'rws', R.nw.join(', ')));

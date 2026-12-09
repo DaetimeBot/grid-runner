@@ -41,7 +41,7 @@ async function until(f,ms=6000,step=80){const t0=Date.now();while(Date.now()-t0<
   await until(()=>p.evaluate(()=>$('win').style.display==='none'),9000);
   /* not linked */
   await p.evaluate(()=>{CHL.srv.linked=false});const n0=await p.evaluate(()=>window.__rp.length);
-  w=await win();ok(w.rpz&&w.btn.length===0&&/Link Discord in Progress to win 500 casino coins/.test(w.txt),tag+': an unlinked rider is told to link Discord, with no button',w.txt);
+  w=await win();ok(w.rpz&&w.btn.length===0&&/Link Discord in Settings to win 500 casino coins/.test(w.txt),tag+': an unlinked rider is told to link Discord, with no button',w.txt);
   await until(()=>p.evaluate(()=>$('win').style.display==='none'),9000);
   ok(await p.evaluate(n=>window.__rp.length===n,n0),tag+': and nothing is claimed for them');
   /* prizes switched off */

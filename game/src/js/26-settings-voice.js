@@ -643,6 +643,7 @@ function renderSet() {
             : 'Off by default. In Chrome and Edge, turning it on saves about a frame of delay. A few screens or graphics setups may show slight tearing or glitches; turn it off again if you see any. It takes effect the next time you open the page.'
     )
   );
+  acctSet(L);
   L.append(mkEl('p', '', 'Grid Runner ' + verText() + '.'));
   const sn = mkEl(
     'p',

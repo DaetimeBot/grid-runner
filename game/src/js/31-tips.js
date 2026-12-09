@@ -14,18 +14,12 @@ const TIPS = [
   [
     'Link Discord',
     () =>
-      'Link your rider in Progress to jump up 10 levels right away' +
+      'Link your rider in Settings to jump up 10 levels right away' +
       (CHL.srv && CHL.srv.rp > 0
         ? ', and every Public Arena round you win pays ' + (CHL.srv.rp | 0).toLocaleString() + ' casino coins'
         : '') +
       '.',
-    [
-      'Link now',
-      () => {
-        prgShow(true, 'prog');
-        setTimeout(dlScroll, 60);
-      }
-    ],
+    ['Link now', () => acctGo(true)],
     () => LIVE && typeof DL !== 'undefined' && DL.linked === false
   ],
   [
@@ -59,7 +53,7 @@ const TIPS = [
   ],
   [
     'Rewards',
-    'New colors, trails, glows and derez bursts unlock as you level up. Equip them in Progress.',
+    'New colors, trails, glows and derez bursts unlock as you level up. Put them on in the Garage.',
     ['Progress', () => prgShow(true, 'prog')]
   ],
   [

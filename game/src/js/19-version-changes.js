@@ -30,11 +30,19 @@ function verText() {
 }
 const CHANGES = [
   [
+    '2.58.0',
+    'Account moves to Settings',
+    [
+      'Your rider names, the Discord link, your password and the backup code for your name are now in Settings, under Account, instead of at the bottom of Progress.',
+      'Every Link Discord button takes you straight there.'
+    ]
+  ],
+  [
     '2.57.0',
     'Nothing earned offline is lost',
     [
       'Challenges you finish while offline now pay their XP and casino coins once you are back online, even after the day or week has ended (up to 7 days for daily challenges, last week for weekly ones).',
-      'Public Arena rounds you win offline pay their 500 casino coins once you are back online (with Discord linked).',
+      'Public Arena matches you win offline pay their 500 casino coins once you are back online (with Discord linked).',
       'Your daily challenge streak keeps counting the days you played offline.',
       "The game remembers the coming week's challenges, so you can see and finish them without a connection.",
       'Finished challenges now send their coins by themselves whenever you are online.'

@@ -111,8 +111,8 @@ const post = async (path, o) => { const r = await fetch(BASE + path, { method: '
   await p.evaluate(() => { GR_NET.state = 'online'; dispatchEvent(new Event('grnet')); });
   ok(await until(() => pays.length === n1 + 2, 15000), 'back online: the challenge finished offline and the round are both paid', pays.slice(n1));
   const rp = pays.slice(n1).find((x) => /while offline/.test(x.reason));
-  ok(rp && rp.cash === 500 && /won 1 Public Arena round while offline/.test(rp.reason), 'the round pays 500 coins', rp);
-  ok(await until(() => p.evaluate(() => /1 round won offline, and finished challenges/.test(document.body.innerText)), 4000), 'with a banner');
+  ok(rp && rp.cash === 500 && /won 1 Public Arena match while offline/.test(rp.reason), 'the round pays 500 coins', rp);
+  ok(await until(() => p.evaluate(() => /1 match won offline, and finished challenges/.test(document.body.innerText)), 4000), 'with a banner');
   ok(await p.evaluate(() => !JSON.parse(localStorage.getItem('gr-orw') || '{}')[exKey()]), 'and the device forgets the paid win');
   ok(await p.evaluate((id) => CHL.srv.claimed.includes(id), t.id), "today's finished challenge shows as claimed");
 

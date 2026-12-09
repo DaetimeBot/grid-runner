@@ -101,7 +101,7 @@ r = await chal({ a: 'orw', k: K2, ts: [now - 30 * MIN] });
 ok(r.j && r.j.e === 'link', 'not linked: nothing is paid', r.j);
 r = await chal({ a: 'orw', k: K, ts: [now - 60 * MIN, now - 59 * MIN, now - 50 * MIN, now - 40 * MIN] });
 ok(r.j && r.j.ok && r.j.n === 3 && r.j.coins === 1500, 'three wins paid; the one a minute after another is not', r.j);
-ok(pays.length === before + 1 && pays.at(-1).cash === 1500 && /3 Public Arena rounds while offline/.test(pays.at(-1).reason), 'in one payment', pays.at(-1));
+ok(pays.length === before + 1 && pays.at(-1).cash === 1500 && /3 Public Arena matches while offline/.test(pays.at(-1).reason), 'in one payment', pays.at(-1));
 r = await chal({ a: 'orw', k: K, ts: [now - 60 * MIN, now - 50 * MIN, now - 45 * MIN] });
 ok(r.j && r.j.ok && r.j.n === 0 && r.j.coins === 0, 'the same wins again (or older ones) pay nothing', r.j);
 r = await chal({ a: 'orw', k: K, ts: [now - 8 * DAY, now + 10 * MIN, 'x'] });

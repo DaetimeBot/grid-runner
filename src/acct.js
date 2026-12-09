@@ -4,7 +4,7 @@
    rider's leaderboard row. Logging in on another device hands that key over, so the rider keeps the same leaderboard row, friends
    and records. The key is the only secret the score route has ever needed, so nothing about how scores are written changes.
    What it does not do: there is no email, so a forgotten password is reset with the rider's recovery code (the code the game shows
-   under Progress), which is the same private key. Changing a password does not sign out other devices.
+   under Settings, Account), which is the same private key. Changing a password does not sign out other devices.
 
    POST /acct  { a: 'chk' | 'new' | 'login' | 'pw' | 'rst', ... }  ->  JSON, { ok: 1, ... } or { e: '<reason>' }.
    Set ACCT_OFF=1 on the Worker to switch accounts off (the game then skips its sign-in screens). */

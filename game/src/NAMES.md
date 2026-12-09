@@ -52,6 +52,8 @@ People and matches
   garHow   how an item is unlocked or what it costs        [33]   garSmall the short line on a Garage card            [33]
   shCoins  this rider's casino coins (cash + bank), or -1   [37]   mcoinShow the coins line on the menu card (#mcoin)  [37]
   PFX      paints that change color as you ride, by color [37]   SHOPD/SHOPG shop items' lines and paint swatches  [37]
+  acctSet  the Account part of Settings (#stac)          [16]   acctBody what it holds: names, Discord, backup     [16]
+  acctGo   open Settings at Account (true: at Discord)    [16]   acRefresh redraw Settings and Progress after a change [16]
   chCache  the challenge lists kept for offline play     [17]   chRebase turn a kept list into today's challenges  [17]
   chSettle pay what was earned offline, once online       [17]   chAgo  the date n days before a day                 [17]
   orwLoad/orwSave Public Arena rounds won offline, unpaid [17]   stkAt  count a past day in the daily streak         [17]

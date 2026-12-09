@@ -80,7 +80,7 @@ export async function degenTick(env) {
 
 /* The casino channel's "earn coins on Grid Runner" message (2.29): posted once, pinned if the bot may, and edited in place when what it
    says changes (INFO_V). Runs from the every-minute cron; after it is done it costs one lookup per Worker instance. CASINO_INFO=0 turns it off. */
-const INFO_V = '6'; /* 4 (2.53): spending coins on wheels in the Garage; 5 (2.54): and on bodies, paint, trails, glows and bursts; 6 (2.55): level rewards early */
+const INFO_V = '7'; /* 4 (2.53): spending coins on wheels in the Garage; 5 (2.54): and on bodies, paint, trails, glows and bursts; 6 (2.55): level rewards early; 7 (2.58): Link Discord is in Settings */
 let infoDone = false;
 export async function casinoInfo(env) {
   if (infoDone || String(env.CASINO_INFO ?? '1') === '0' || !env.DISCORD_BOT_TOKEN || !env.STATUS) return;
@@ -104,7 +104,7 @@ export async function casinoInfo(env) {
       '• **500 coins** for every Public Arena round you win (first to 30 derezzes), with **no daily limit**. Collect it on the win screen.',
       '• **200 to 300 coins** for each daily challenge and **1,500 to 2,500** for each weekly one (in the game: Progress, Challenges).',
       '• **Spend them in the Garage**: wheels, bodies, paint, trails, glows and derez bursts for your bike, **1,000 to 50,000 coins** (taken from cash first, then bank). Level rewards can be bought early too.',
-      'To get paid, link your rider once: in the game open **Progress**, press **Link Discord**, then type **/gridlink** here with the code. The same link lets you shop in the Garage.',
+      'To get paid, link your rider once: in the game open **Settings**, press **Link Discord**, then type **/gridlink** here with the code. The same link lets you shop in the Garage.',
     ].join('\n');
     const body = JSON.stringify({ content, allowed_mentions: { parse: [] }, flags: 4 });
     const old = await store.get('casinoInfoMsg');

@@ -393,7 +393,7 @@ function acRender() {
     mkEl(
       'p',
       '',
-      'There is no email on file, so your recovery code proves the name is yours. Find it under Progress, then "Back up this name", on a device where you are logged in.' +
+      'There is no email on file, so your recovery code proves the name is yours. Find it in Settings, Account, then "Back up this name", on a device where you are logged in.' +
         (loc ? ' This device has "' + loc.n + '" saved, so you can leave the code empty.' : '')
     )
   );
@@ -573,13 +573,14 @@ function acLogout() {
     FR.code = '';
   }
   prgShow(false);
+  showSet(false);
   setTimeout(acCheck, 0);
 }
-/* Progress screen: account status, change password, log out */
+/* Settings, Account (Progress before 2.58): account status, change password, log out */
 function acSection(L) {
   const q = LIVE && PRO.p[PRO.cur];
   if (!q || !AC.on) return;
-  L.append(mkEl('h2', 'sub', 'Account'));
+  L.append(mkEl('h2', 'sub', 'Password'));
   if (!q.a) {
     L.append(mkEl('p', '', '"' + q.n + '" has no password yet.'));
     L.append(
@@ -587,6 +588,7 @@ function acSection(L) {
         'Add a password',
         () => {
           prgShow(false);
+          showSet(false);
           acOpen({ name: q.n, key: q.key, q, state: 'free', urg: !!q.n });
         },
         'lbtn sm go'
@@ -690,6 +692,131 @@ function progRestore(raw, force) {
   PRO.cur = '';
   useName(n);
   return 'ok';
+}
+/* ===== 2.58: the Account part of Settings (it was at the bottom of Progress): rider names on this device, the Discord link, the password,
+   and the recovery code to back up and restore a name ===== */
+function acctSet(L) {
+  if (!LIVE || !window.GR_LB) return;
+  const A = mkEl('div', 'acct');
+  A.id = 'stac';
+  A.append(mkEl('h2', 'sub', 'Account'));
+  acctBody(A);
+  L.append(A);
+}
+function acctBody(L) {
+  L.append(
+    mkEl('h2', 'sub', 'Your rider names'),
+    mkEl(
+      'p',
+      '',
+      'Each rider name is its own account on this device, with its own level, unlocks, friends and leaderboard record. Change your name on the main menu to switch.'
+    )
+  );
+  Object.keys(PRO.p)
+    .map(k => PRO.p[k])
+    .sort((a, b) => b.x - a.x)
+    .forEach(q => {
+      const cur = nmKey(q.n) === PRO.cur,
+        d = mkEl('div', 'row' + (cur ? ' me' : '')),
+        a = mkEl('span', '', q.n + (cur ? ' (in use)' : ''));
+      a.style.flex = '1';
+      a.prepend(lvBadge(cur ? PROG.lv : lvOf(q.x)));
+      d.append(a, mkEl('span', '', (cur ? gKills : q.k) + ' derezzes'));
+      if (!cur)
+        d.append(
+          btn(
+            'Use',
+            () => {
+              useName(q.n);
+              prgRender();
+            },
+            'lbtn sm'
+          )
+        );
+      L.append(d);
+    });
+  dlSection(L);
+  acSection(L);
+  L.append(
+    mkEl('h2', 'sub', 'Back up this name'),
+    mkEl(
+      'p',
+      '',
+      'Progress is kept in this browser and on the game server. If you clear your browser data or play on another device, this recovery code brings the name back with its level and records. Keep it private: whoever has it can use this name.'
+    )
+  );
+  const rc = recCode(),
+    r1 = mkEl('div', 'lrow'),
+    ri = mkEl('input');
+  ri.readOnly = true;
+  ri.value = rc;
+  ri.setAttribute('aria-label', 'Recovery code for this name');
+  ri.onfocus = () => ri.select();
+  ri.addEventListener('keydown', e => e.stopPropagation());
+  ri.addEventListener('keyup', e => e.stopPropagation());
+  const cb = btn(
+    'Copy',
+    () => {
+      try {
+        navigator.clipboard.writeText(rc);
+      } catch (e) {
+        try {
+          ri.select();
+          document.execCommand('copy');
+        } catch (x) {}
+      }
+      cb.textContent = 'Copied';
+      setTimeout(() => {
+        cb.textContent = 'Copy';
+      }, 1500);
+    },
+    'lbtn sm'
+  );
+  r1.append(ri, cb);
+  L.append(r1);
+  L.append(mkEl('h2', 'sub', 'Restore a name'));
+  const r2 = mkEl('div', 'lrow'),
+    inp = mkEl('input'),
+    msg = mkEl('p', '');
+  inp.placeholder = 'Paste a recovery code';
+  inp.setAttribute('aria-label', 'Recovery code to restore');
+  inp.autocomplete = 'off';
+  inp.addEventListener('keydown', e => {
+    e.stopPropagation();
+    if (e.key === 'Enter') go();
+  });
+  inp.addEventListener('keyup', e => e.stopPropagation());
+  msg.setAttribute('aria-live', 'polite');
+  let force = false;
+  const go = () => {
+    const r = progRestore(inp.value, force);
+    if (r === 'ok') {
+      msg.textContent = 'Restored. Your level and records are loading.';
+      setTimeout(acRefresh, 600);
+    } else if (r.indexOf('confirm:') === 0) {
+      force = true;
+      msg.textContent = 'This device already has a "' + r.slice(8) + '" with progress. Press Restore again to replace it.';
+    } else {
+      force = false;
+      msg.textContent = r;
+    }
+  };
+  r2.append(inp, btn('Restore', go, 'lbtn sm go'));
+  L.append(r2, msg);
+}
+/* redraw whichever panel shows the account parts */
+function acRefresh() {
+  if ($('stg').style.display === 'block') renderSet();
+  prgRender();
+}
+/* open Settings at the Account part (or, with dl, at its Discord link) */
+function acctGo(dl) {
+  prgShow(false);
+  showSet(true);
+  setTimeout(() => {
+    const h = dl ? [...document.querySelectorAll('#stg h2')].find(x => /Discord level role/.test(x.textContent)) : $('stac');
+    if (h) h.scrollIntoView({ block: 'start' });
+  }, 60);
 }
 function prgRender() {
   const L = $('prg');
@@ -866,105 +993,12 @@ function prgRender() {
     L.append(d);
   });
   if (LIVE && window.GR_LB) {
-    L.append(
-      mkEl('h2', 'sub', 'Your rider names'),
-      mkEl(
-        'p',
-        '',
-        'Each rider name is its own account on this device, with its own level, unlocks, friends and leaderboard record. Change your name on the main menu to switch.'
-      )
+    const ac = mkEl('div', 'pacc');
+    ac.append(
+      mkEl('span', '', 'Rider names, your backup code, your password and the Discord link are in Settings, under Account.'),
+      btn('Open Account', () => acctGo(), 'lbtn sm')
     );
-    Object.keys(PRO.p)
-      .map(k => PRO.p[k])
-      .sort((a, b) => b.x - a.x)
-      .forEach(q => {
-        const cur = nmKey(q.n) === PRO.cur,
-          d = mkEl('div', 'row' + (cur ? ' me' : '')),
-          a = mkEl('span', '', q.n + (cur ? ' (in use)' : ''));
-        a.style.flex = '1';
-        a.prepend(lvBadge(cur ? PROG.lv : lvOf(q.x)));
-        d.append(a, mkEl('span', '', (cur ? gKills : q.k) + ' derezzes'));
-        if (!cur)
-          d.append(
-            btn(
-              'Use',
-              () => {
-                useName(q.n);
-                prgRender();
-              },
-              'lbtn sm'
-            )
-          );
-        L.append(d);
-      });
-    dlSection(L);
-    acSection(L);
-    L.append(
-      mkEl('h2', 'sub', 'Back up this name'),
-      mkEl(
-        'p',
-        '',
-        'Progress is kept in this browser and on the game server. If you clear your browser data or play on another device, this recovery code brings the name back with its level and records. Keep it private: whoever has it can use this name.'
-      )
-    );
-    const rc = recCode(),
-      r1 = mkEl('div', 'lrow'),
-      ri = mkEl('input');
-    ri.readOnly = true;
-    ri.value = rc;
-    ri.setAttribute('aria-label', 'Recovery code for this name');
-    ri.onfocus = () => ri.select();
-    ri.addEventListener('keydown', e => e.stopPropagation());
-    ri.addEventListener('keyup', e => e.stopPropagation());
-    const cb = btn(
-      'Copy',
-      () => {
-        try {
-          navigator.clipboard.writeText(rc);
-        } catch (e) {
-          try {
-            ri.select();
-            document.execCommand('copy');
-          } catch (x) {}
-        }
-        cb.textContent = 'Copied';
-        setTimeout(() => {
-          cb.textContent = 'Copy';
-        }, 1500);
-      },
-      'lbtn sm'
-    );
-    r1.append(ri, cb);
-    L.append(r1);
-    L.append(mkEl('h2', 'sub', 'Restore a name'));
-    const r2 = mkEl('div', 'lrow'),
-      inp = mkEl('input'),
-      msg = mkEl('p', '');
-    inp.placeholder = 'Paste a recovery code';
-    inp.setAttribute('aria-label', 'Recovery code to restore');
-    inp.autocomplete = 'off';
-    inp.addEventListener('keydown', e => {
-      e.stopPropagation();
-      if (e.key === 'Enter') go();
-    });
-    inp.addEventListener('keyup', e => e.stopPropagation());
-    msg.setAttribute('aria-live', 'polite');
-    let force = false;
-    const go = () => {
-      const r = progRestore(inp.value, force);
-      if (r === 'ok') {
-        msg.textContent = 'Restored. Your level and records are loading.';
-        setTimeout(prgRender, 600);
-      } else if (r.indexOf('confirm:') === 0) {
-        force = true;
-        msg.textContent = 'This device already has a "' + r.slice(8) + '" with progress. Press Restore again to replace it.';
-      } else {
-        force = false;
-        msg.textContent = r;
-      }
-    };
-    r2.append(inp, btn('Restore', go, 'lbtn sm go'));
-    L.append(r2, msg);
+    L.append(ac);
   }
   const x = mkEl('button', 'lbtn go', 'Close');
   x.type = 'button';

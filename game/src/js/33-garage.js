@@ -514,8 +514,7 @@ function garShop(tab, row, s) {
         'Link Discord to buy',
         () => {
           garShow(false);
-          prgShow(true, 'prog');
-          setTimeout(dlScroll, 60);
+          acctGo(true);
         },
         'lbtn go'
       )
