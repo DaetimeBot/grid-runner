@@ -30,6 +30,14 @@ function verText() {
 }
 const CHANGES = [
   [
+    '2.66.1',
+    'Game alerts move to #gr-updates',
+    [
+      "Who's riding right now, derez streaks, prime time, Call riders and the live riders-online board now post in #gr-updates in Daetimeboy's Club, so #grid-runner-chat is just for talking",
+      'The Discord box in the game now says to link your rider from Settings, Account (it still said Progress)'
+    ]
+  ],
+  [
     '2.66.0',
     'Ride first, account later',
     [

@@ -778,7 +778,7 @@ setInterval(() => {
 const DC_INV = 'https://discord.gg/vQZ5Vnk9sD';
 const DC_ON = LIVE; /* a permanent invite (never expires, no use limit), checked 2026-12-08 */
 const DC_WHAT = [
-  ['+10 levels', 'Link your rider from Progress and jump up 10 levels right away.'],
+  ['+10 levels', 'Link your rider from Settings, Account and jump up 10 levels right away.'],
   ['Level roles', 'Linked riders get a role that climbs with them: Grid Rider, then Copper, Silver, Gold, Platinum, Diamond and God.'],
   [
     'Casino coins',

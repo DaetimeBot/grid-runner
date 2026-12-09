@@ -1,5 +1,6 @@
 /* Live "riders online" board for Discord: one Durable Object that every arena tells who is in it,
    and that keeps ONE Discord message up to date with the total (src/discord.js upsert). Pin that message in the channel.
+   Since 2.66.1, with the bot set up, the board is in #gr-updates and the bot pins it itself (it needs Pin Messages there).
 
    - each arena reports its riders' names when someone joins or leaves, and again every 15 seconds while it has riders
    - an arena that has not reported for 90 seconds counts as empty (it was redeployed, or it crashed)

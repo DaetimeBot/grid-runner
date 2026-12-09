@@ -10672,7 +10672,7 @@ let hostId = null,
   pzKey = '';
 const annT = new Map();
 /* ===== levels, XP and rewards (cosmetic only): the tables and state the rest of the game reads ===== */
-const VER = '2.66.0',
+const VER = '2.66.1',
   MAXLV = 100,
   MAXXP = 2e6;
 function NEEDXP(l) {
@@ -19626,7 +19626,7 @@ setInterval(() => {
 const DC_INV = 'https://discord.gg/vQZ5Vnk9sD';
 const DC_ON = LIVE; /* a permanent invite (never expires, no use limit), checked 2026-12-08 */
 const DC_WHAT = [
-  ['+10 levels', 'Link your rider from Progress and jump up 10 levels right away.'],
+  ['+10 levels', 'Link your rider from Settings, Account and jump up 10 levels right away.'],
   ['Level roles', 'Linked riders get a role that climbs with them: Grid Rider, then Copper, Silver, Gold, Platinum, Diamond and God.'],
   [
     'Casino coins',
@@ -20568,6 +20568,14 @@ function verText() {
   return 'v' + VER + (b ? ' · ' + b : LIVE ? '' : ' · Claude');
 }
 const CHANGES = [
+  [
+    '2.66.1',
+    'Game alerts move to #gr-updates',
+    [
+      "Who's riding right now, derez streaks, prime time, Call riders and the live riders-online board now post in #gr-updates in Daetimeboy's Club, so #grid-runner-chat is just for talking",
+      'The Discord box in the game now says to link your rider from Settings, Account (it still said Progress)'
+    ]
+  ],
   [
     '2.66.0',
     'Ride first, account later',

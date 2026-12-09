@@ -35,6 +35,9 @@ const PADJS = `(() => {
   await p.route('**/fonts.*/**', r => r.abort());
   await p.goto('file://' + FILE);
   await p.waitForTimeout(700);
+  /* the first exclusives check runs 1.5 s after the page starts; during the beta it hands a new rider Founder with a banner of its own,
+     which on a slow machine landed right after "Controller connected" and covered it. Let it go first. */
+  await p.waitForFunction(() => Date.now() >= DXP_END || EXS !== 0, null, { timeout: 5000 }).catch(() => {});
   const W = ms => p.waitForTimeout(ms || 120);
   const tap = async (i, ms) => {
     await p.evaluate(i => __set(i, true), i);

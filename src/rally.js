@@ -51,7 +51,7 @@ export async function primeTick(env) {
   const msg = due.k === 'pre'
     ? `⚡ **Prime time** starts <t:${unix(due.w.s)}:R>: **Double XP** for everyone for an hour, until <t:${unix(due.w.e)}:t>. Jump in when it starts${site ? `: ${site}` : '!'}`
     : `⚡ **Prime time is on!** Double XP for everyone until <t:${unix(due.w.e)}:t>. Ride now${site ? `: ${site}` : '!'}`;
-  await post(env, msg, site ? { site } : {});
+  await post(env, msg, { ...(site ? { site } : {}), ch: 'updates' });
 }
 
 /* POST /ride { nm, room } */
@@ -69,7 +69,7 @@ export async function rideRoute(request, env) {
   if (!r.ok) return json(r);
   const site = await st.get('site'), arena = room === 'main-1' ? 'the arena' : 'arena ' + room.slice(5);
   const w = primeWin(t), prime = t >= w.s ? ` It's prime time: Double XP until <t:${unix(w.e)}:t>.` : '';
-  const sent = await post(env, `📣 **${esc(nm)}** is riding in ${arena} right now and wants company!${prime} Jump in${site ? `: ${site}` : '!'}`, site ? { site } : {});
+  const sent = await post(env, `📣 **${esc(nm)}** is riding in ${arena} right now and wants company!${prime} Jump in${site ? `: ${site}` : '!'}`, { ...(site ? { site } : {}), ch: 'updates' });
   if (!sent) { await st.rideUndo(nm, ip); return json({ e: 'discord' }); }
   return json({ ok: 1 });
 }

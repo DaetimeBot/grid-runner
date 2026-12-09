@@ -621,7 +621,7 @@ export class Arena extends DurableObject {
       if (who.length < 2) return;
       this.livePosting = mine = true;
       const msg = `🟢 ${names(who)} are riding the grid right now. Jump in${this.site ? `: ${this.site}` : '!'}`;
-      if (await post(this.env, msg, this.site ? { site: this.site } : {})) await this.ctx.storage.put('liveAt', t); /* a failed post can be tried again by the next rider */
+      if (await post(this.env, msg, { ...(this.site ? { site: this.site } : {}), ch: 'updates' })) await this.ctx.storage.put('liveAt', t); /* a failed post can be tried again by the next rider */
     } catch (e) {
     } finally {
       if (mine) this.livePosting = false;
@@ -643,7 +643,7 @@ export class Arena extends DurableObject {
       if (n % STREAK_STEP === 0) out.push(`🔥 **${esc(d.k)}** is on a **${n}-derez streak**${n >= 15 ? '. Somebody stop them!' : ''}`);
     }
     for (const [id] of this.streak) if (!peers.has(id)) this.streak.delete(id);
-    for (const msg of out) this.ctx.waitUntil(post(this.env, msg, this.site ? { site: this.site } : {}));
+    for (const msg of out) this.ctx.waitUntil(post(this.env, msg, { ...(this.site ? { site: this.site } : {}), ch: 'updates' }));
   }
 
   /* Discord: tournaments. The host of a private match publishes the tournament in its presence (tn = [stage, match, counter, kills], tr riders,
