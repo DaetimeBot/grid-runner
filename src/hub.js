@@ -118,6 +118,21 @@ export class Hub extends DurableObject {
 
   one(sql, ...a) { return this.sql.exec(sql, ...a).toArray()[0] || null; }
 
+  /* 2.48: levels for the leaderboard rows (src/board.js), and the public part of a rider's progress for their profile card */
+  levels(ids) {
+    const out = {};
+    for (let i = 0; i < ids.length; i += 90) {
+      const ch = ids.slice(i, i + 90);
+      for (const r of this.sql.exec(`SELECT id, lv FROM pl WHERE id IN (${ch.map(() => '?').join(',')})`, ...ch).toArray()) out[r.id] = r.lv;
+    }
+    return out;
+  }
+  pub(id) {
+    const r = this.one('SELECT lv, ex, cw, ds, dd FROM pl WHERE id = ?', id);
+    if (!r) return null;
+    return { lv: r.lv, ex: r.ex | 0, cw: r.cw | 0, ds: dsLive(r.ds, r.dd, chDay(Date.now())) };
+  }
+
   /* 2.45: the Discord link bonus, +LINK_LEVELS levels of XP (progress into the current level is kept), once per rider: lb is when it was given.
      Called by src/link.js, which also allows it only once per Discord member. Returns { from, to, xp } or null (given before, or no record). */
   linkBoost(id) {

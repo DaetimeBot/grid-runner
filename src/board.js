@@ -77,9 +77,22 @@ async function top(stub, env) {
   const t = Date.now();
   if (cache && cache.until > t) return cache;
   const v = await stub.view();
+  await addLv(env, [v.rows, v.champs || [], v.rws || []]);
   cache = { rows: v.rows, wins: v.wins, champs: v.champs || [], rws: v.rws || [], until: t + envInt(env.LB_CACHE_MS, CACHE_MS) };
   return cache;
 }
+/* 2.48: every rider's current level (lv) on the board rows, from the friends hub, which keeps it with sanity limits */
+const hubOf = (env) => (env.HUB ? env.HUB.get(env.HUB.idFromName('global')) : null);
+async function addLv(env, lists) {
+  const hub = hubOf(env);
+  if (!hub) return;
+  const ids = [...new Set(lists.flat().map((r) => r && r.id).filter(Boolean))];
+  if (!ids.length) return;
+  let m = {};
+  try { m = (await hub.levels(ids)) || {}; } catch (e) { return; }
+  for (const L of lists) for (const r of L) if (r && m[r.id] > 0) r.lv = m[r.id];
+}
+const pfCache = new Map(); /* id -> { until, j }: a profile is looked up at most every 30 seconds */
 
 /* GET /lb[?me=<row id>]  ->  { rows, mine }      POST /lb  { k, kills, life, nm, c, pf }  ->  204 */
 export async function boardRoute(request, url, env, originOk) {
@@ -89,9 +102,28 @@ export async function boardRoute(request, url, env, originOk) {
   const stub = env.BOARD.get(env.BOARD.idFromName('global'));
   try {
     if (request.method === 'GET') {
+      /* 2.48: GET /lb?p=<row id> -> a rider's public profile, only for riders with an account (404 for anyone else) */
+      if (url.searchParams.has('p')) {
+        const id = url.searchParams.get('p') || '';
+        if (!ID_RE.test(id)) return new Response(JSON.stringify({ e: 'bad' }), { status: 400, headers: HDR });
+        const t = Date.now(), hit = pfCache.get(id);
+        if (hit && hit.until > t) return new Response(hit.j, { status: hit.s, headers: HDR });
+        const b = await stub.profile(id);
+        let j, s = 200;
+        if (!b) { j = JSON.stringify({ e: 'none' }); s = 404; }
+        else {
+          let h = null;
+          try { const hub = hubOf(env); h = hub ? await hub.pub(id) : null; } catch (e) {}
+          j = JSON.stringify({ ...b, lv: (h && h.lv) || 1, ex: (h && h.ex) | 0, cw: (h && h.cw) | 0, ds: (h && h.ds) | 0 });
+        }
+        if (pfCache.size > 500) pfCache.clear();
+        pfCache.set(id, { until: t + 30000, j, s });
+        return new Response(j, { status: s, headers: HDR });
+      }
       const me = url.searchParams.get('me') || '';
       const { rows, wins, champs, rws } = await top(stub, env);
       const mine = ID_RE.test(me) ? await stub.one(me) : null; /* always fresh, so a rider sees their own latest score even while the list is cached */
+      if (mine) await addLv(env, [[mine]]);
       const gifts = ID_RE.test(me) ? await stub.gifts(me) : []; /* prizes waiting for this rider to collect (private: only their key can claim them) */
       return new Response(JSON.stringify({ rows, mine, wins, champs, rws, gifts }), { headers: HDR });
     }
@@ -133,8 +165,9 @@ export async function boardRoute(request, url, env, originOk) {
 }
 
 /* a board row, with how many tournaments the rider has won (tw). Gifted prizes are not wins and do not count (2.33.1), except the earlier wins marked in GIFTS (2.41.1) */
-const COLS = "id, kills, life, nm, c, pf, (SELECT n FROM rwn WHERE rwn.id = lb.id) AS rw, (SELECT n FROM wct WHERE wct.id = lb.id) AS tw";
-const tidy = (r) => { if (!r.rw) delete r.rw; if (!r.tw) delete r.tw; return r; };
+/* ac (2.48): the rider has an account with a password, so the game lets people open their profile from the board */
+const COLS = "id, kills, life, nm, c, pf, (SELECT n FROM rwn WHERE rwn.id = lb.id) AS rw, (SELECT n FROM wct WHERE wct.id = lb.id) AS tw, (SELECT 1 FROM acct WHERE acct.id = lb.id) AS ac";
+const tidy = (r) => { if (!r.rw) delete r.rw; if (!r.tw) delete r.tw; if (!r.ac) delete r.ac; return r; };
 
 export class Board extends DurableObject {
   constructor(ctx, env) {
@@ -202,13 +235,24 @@ export class Board extends DurableObject {
       .map((r) => { const o = { id: r.id, nm: r.nm }; if (r.p) o.p = r.p; if (r.q > 0) o.q = r.q; if (r.n > 1) o.n = r.n; if (r.t > 1e12) o.t = r.t; if (r.s > 0) o.g = 1; return o; });
     const champs = this.sql.exec(
       `SELECT wct.id AS id, COALESCE(lb.nm, (SELECT nm FROM win WHERE win.id = wct.id LIMIT 1), 'Rider') AS nm, COALESCE(lb.c, 0) AS c, wct.n AS n, wct.t AS t,
+        (SELECT 1 FROM acct WHERE acct.id = wct.id) AS ac,
         (SELECT p FROM win WHERE win.id = wct.id AND win.p <> '' ORDER BY win.t DESC LIMIT 1) AS p
        FROM wct LEFT JOIN lb ON lb.id = wct.id ORDER BY wct.n DESC, wct.t ASC LIMIT 50`).toArray()
-      .map((r) => { const o = { id: r.id, nm: r.nm, c: r.c, n: r.n }; if (r.p) o.p = r.p; return o; });
+      .map((r) => { const o = { id: r.id, nm: r.nm, c: r.c, n: r.n }; if (r.p) o.p = r.p; if (r.ac) o.ac = 1; return o; });
     const rws = this.sql.exec(
-      `SELECT rwn.id AS id, COALESCE(lb.nm, 'Rider') AS nm, COALESCE(lb.pf, '') AS pf, rwn.n AS n FROM rwn LEFT JOIN lb ON lb.id = rwn.id
-       WHERE rwn.n > 0 ORDER BY rwn.n DESC, rwn.t ASC LIMIT 50`).toArray();
+      `SELECT rwn.id AS id, COALESCE(lb.nm, 'Rider') AS nm, COALESCE(lb.pf, '') AS pf, rwn.n AS n, (SELECT 1 FROM acct WHERE acct.id = rwn.id) AS ac
+       FROM rwn LEFT JOIN lb ON lb.id = rwn.id WHERE rwn.n > 0 ORDER BY rwn.n DESC, rwn.t ASC LIMIT 50`).toArray()
+      .map((r) => { if (!r.ac) delete r.ac; return r; });
     return { rows: this.top(), wins, champs, rws };
+  }
+
+  /* 2.48: the public profile of a rider with an account (null for anyone without one): the account name and when it was made, and the board
+     numbers. src/hub.js adds the level, badges and Claude wins. Nothing private: no keys, codes or login details. */
+  profile(id) {
+    const a = this.sql.exec('SELECT nm, t FROM acct WHERE id = ?', id).toArray()[0];
+    if (!a) return null;
+    const r = this.one(id) || {};
+    return { id, nm: r.nm || a.nm, since: a.t, c: r.c | 0, pf: r.pf || '', kills: r.kills | 0, life: r.life || 0, rw: r.rw | 0, tw: r.tw | 0 };
   }
 
   /* gifts this rider has not collected yet */

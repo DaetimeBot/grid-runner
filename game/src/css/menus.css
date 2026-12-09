@@ -1983,3 +1983,233 @@
     font-size: 12px;
   }
 }
+/* ===== 2.48: the Global leaderboard in the main menu's look (dark navy, cyan, rounded cards) instead of the purple of the round
+   leaderboard, with gold, silver and bronze for the top three, levels on every row and names you can open (riders with an account) ===== */
+#glb {
+  width: min(420px, 90vw);
+  background: rgba(2, 8, 15, 0.97);
+  border: 1px solid rgba(25, 230, 255, 0.5);
+  border-radius: 14px;
+  box-shadow: 0 0 34px rgba(25, 230, 255, 0.2);
+  color: #e6fbff;
+}
+#glb h2 {
+  font:
+    800 19px/1.2 Orbitron,
+    sans-serif;
+  letter-spacing: 0.04em;
+  color: var(--cy);
+}
+#glb p {
+  color: #9fc9d6;
+}
+#glb .tabs button {
+  color: #bfeaf5;
+  border-color: rgba(25, 230, 255, 0.35);
+  border-radius: 8px;
+}
+#glb .tabs button.on {
+  background: var(--cy);
+  border-color: var(--cy);
+  color: var(--void);
+}
+#glb .pfl {
+  border-color: rgba(25, 230, 255, 0.25);
+}
+#glb #glx {
+  background: var(--cy);
+  color: var(--void);
+}
+#glb .row {
+  background: rgba(25, 230, 255, 0.05);
+  border-color: rgba(25, 230, 255, 0.16);
+  border-radius: 10px;
+  color: #e6fbff;
+}
+#glb .row.me {
+  background: rgba(255, 210, 63, 0.1);
+  border-color: #ffd23f;
+}
+#glr .row.ghd {
+  color: #6fb7c8;
+}
+#glr .row.gempty {
+  background: rgba(25, 230, 255, 0.02);
+  border-color: rgba(25, 230, 255, 0.07);
+}
+#glr .gk {
+  color: #6fb7c8;
+}
+#glr .row.r1 .gk,
+#glr .row.r2 .gk,
+#glr .row.r3 .gk {
+  font-weight: 800;
+  font-size: 12px;
+}
+#glr .row.r1 .gk {
+  color: #ffd23f;
+}
+#glr .row.r2 .gk {
+  color: #dfe8ee;
+}
+#glr .row.r3 .gk {
+  color: #e0925a;
+}
+#glr .row.r1:not(.me) {
+  border-color: rgba(255, 210, 63, 0.55);
+  box-shadow: inset 3px 0 0 #ffd23f;
+}
+#glr .row.r2:not(.me) {
+  border-color: rgba(223, 232, 238, 0.4);
+  box-shadow: inset 3px 0 0 #dfe8ee;
+}
+#glr .row.r3:not(.me) {
+  border-color: rgba(224, 146, 90, 0.45);
+  box-shadow: inset 3px 0 0 #e0925a;
+}
+#glr .lvb {
+  margin-left: 4px;
+  vertical-align: middle;
+}
+#glr .lvx {
+  display: inline-block;
+  min-width: 24px;
+  visibility: hidden;
+}
+#glr .gnm {
+  margin-left: 6px;
+}
+#glr .gpl {
+  height: auto;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  font: inherit;
+  font-weight: 700;
+  color: #fff;
+  cursor: pointer;
+  text-decoration: underline dotted rgba(25, 230, 255, 0.7);
+  text-underline-offset: 4px;
+}
+#glr .gpl:hover,
+#glr .gpl:focus-visible {
+  color: var(--cy);
+}
+/* the profile card */
+#pfd {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: min(380px, 90vw);
+  max-height: 86vh;
+  overflow: auto;
+  padding: 18px;
+  background: rgba(2, 8, 15, 0.98);
+  border: 1px solid var(--cy);
+  border-radius: 14px;
+  box-shadow:
+    0 0 0 100vmax rgba(0, 0, 0, 0.45),
+    0 0 34px rgba(25, 230, 255, 0.3);
+  z-index: 6;
+  display: none;
+  text-align: left;
+  color: #e6fbff;
+}
+#pfd h2 {
+  margin: 0;
+  font:
+    800 19px/1.2 Orbitron,
+    sans-serif;
+  color: #fff;
+  overflow-wrap: anywhere;
+}
+#pfd h2 .gch {
+  display: inline-flex;
+  margin-left: 6px;
+  vertical-align: middle;
+}
+#pfd h2 .gch svg {
+  width: 16px;
+  height: 16px;
+  fill: #ffd23f;
+  stroke: #ffd23f;
+}
+#pfd .pfw {
+  margin: 10px 0;
+  font-size: 13px;
+  color: #9fc9d6;
+}
+#pfd .pfh {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  margin-bottom: 12px;
+}
+#pfd .pfav {
+  flex: none;
+  width: 54px;
+  height: 54px;
+  border-radius: 12px;
+  box-shadow: 0 0 18px rgba(255, 255, 255, 0.15);
+}
+#pfd .pfn {
+  min-width: 0;
+}
+#pfd .pflv {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #bfeaf5;
+}
+#pfd .pfs {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+  color: #9fc9d6;
+}
+#pfd .bdr {
+  margin: 0 0 12px;
+}
+#pfd .pfst {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 14px;
+}
+#pfd .pfc {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 10px 4px;
+  border: 1px solid rgba(25, 230, 255, 0.18);
+  border-radius: 10px;
+  background: rgba(25, 230, 255, 0.05);
+  text-align: center;
+}
+#pfd .pfc b {
+  font:
+    800 16px/1 Orbitron,
+    sans-serif;
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+}
+#pfd .pfc span {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #9fc9d6;
+}
+#pfd .pfbt {
+  justify-content: flex-end;
+  gap: 8px;
+  margin: 0;
+}

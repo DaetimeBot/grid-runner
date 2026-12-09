@@ -17,6 +17,7 @@ addEventListener(
   e => {
     if (e.code !== 'Escape') return;
     const cl = {
+      pfd: () => pfHide() /* 2.48: the profile card sits above the leaderboard, so it closes first */,
       dmn: () => dmnShow(false),
       wnp: () => wnAsk(false),
       wn: () => wnShow(false),
@@ -26,7 +27,7 @@ addEventListener(
       lb: () => showLB(false)
     };
     for (const id in cl) {
-      if ($(id).style.display === 'block') {
+      if ($(id) && $(id).style.display === 'block') {
         e.preventDefault();
         e.stopImmediatePropagation();
         cl[id]();
@@ -44,7 +45,8 @@ const PNL = {
     prg: () => prgShow(false),
     frd: () => frShow(false),
     wn: () => wnShow(false),
-    wnp: () => wnAsk(false)
+    wnp: () => wnAsk(false),
+    pfd: () => pfHide() /* 2.48: last, so a tap outside the profile card closes the card before the leaderboard under it */
   },
   PNL_KEEP = '#acg,#lobby,#upd,#tnp,#win,#chf,#qc,#dmn';
 let pnlDn = null;

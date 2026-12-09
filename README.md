@@ -622,6 +622,18 @@ The tips are the `TIPS` list: `[label, text or a function giving it, optional [b
 
 Under the Easy / Normal / Hard buttons on the 1v1 duel card, a line (`.dfi`) says what the picked difficulty means, from `DINFO` in `game/src/js/08-claude-duel.js` (each button also has it as a hover title). Keep `DINFO` in step with `DIFFS` when the difficulties change. Easy: slower, reacts late, makes mistakes, wins do not count toward the Claude rewards. Normal: full speed, reads the space, learns your habits, wins count toward the Claude ladder. Hard: faster, looks further ahead, chases hard, almost never slips, a win gives Claude Slayer and the Neural glow. On computer screens up to 1000 px tall the line takes the place of the card description so Play and Duel stay on screen; on phones it has its own row in the compact card; on short landscape screens it is left out. Covered in `test/tips.cjs`.
 
+## Levels and rider profiles on the Global leaderboard (version 2.48)
+
+Every row on the Global leaderboard shows the rider's current level: `src/board.js` asks the friends hub (`levels(ids)` in `src/hub.js`) for the levels of the rows each time it refreshes its cached list, and adds `lv` to them. Rows of riders with an account with a password also carry `ac: 1`. Only those names can be tapped; this opens a profile card (`pfShow` in `game/src/js/09-leaderboards.js`). The card shows:
+
+- the rider's color, name (with the crown for the reigning champion), level, rank and tier, and "Member since" (the day the account was made)
+- their badges and stats: derezzes, longest life, round wins, tourney wins and Claude wins
+- Add friend and Close buttons
+
+The card gets its data from `GET /lb?p=<row id>`. That route answers only for riders with an account (404 otherwise) and gives only public things: no keys, password hashes, friend codes or XP. It caches each profile for 30 seconds. Escape or a tap outside closes the card first and leaves the leaderboard open.
+
+The leaderboard itself now uses the main menu's look: dark navy and cyan with rounded cards, and gold, silver and bronze marks on the top three. Test: `SITE=http://localhost:8799 node test/leaderboard-profiles.cjs` on a fresh `npx wrangler dev --port 8799 --var LB_CACHE_MS:0 --var LB_MIN_MS:300 --var HUB_GAP_MS:300 --persist-to <new folder>`.
+
 ## Testing
 
 Run the site on your computer:

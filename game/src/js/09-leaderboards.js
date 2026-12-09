@@ -318,25 +318,52 @@ function gList(tab) {
   };
   if (tab === 'rw') {
     const L = window.GR_LB && GR_LB.rws ? GR_LB.rws() : [];
-    return L.map(r => ({ id: r.id, nm: r.nm, pf: r.pf, txt: String(r.n | 0), tw: twOf(r.id) }));
+    return L.map(r => ({ id: r.id, nm: r.nm, pf: r.pf, txt: String(r.n | 0), tw: twOf(r.id), lv: r.lv, ac: r.ac }));
   }
   if (tab === 'tw') {
     const L = window.GR_LB && GR_LB.champs ? GR_LB.champs() : [];
-    return L.map(r => ({ id: r.id, nm: r.nm, pf: (byId(r.id) || {}).pf || r.pf || '', txt: String(r.n | 0), tw: 0, p: r.p || '' }));
+    return L.map(r => ({
+      id: r.id,
+      nm: r.nm,
+      pf: (byId(r.id) || {}).pf || r.pf || '',
+      txt: String(r.n | 0),
+      tw: 0,
+      p: r.p || '',
+      lv: r.lv,
+      ac: r.ac
+    }));
   }
   const key = tab === 'life' ? 'life' : 'kills';
   return gRows
     .filter(r => (+r[key] || 0) > 0)
     .sort((a, b) => (+b[key] || 0) - (+a[key] || 0))
-    .map(r => ({ id: r.id, nm: r.nm, pf: r.pf, txt: key === 'life' ? fmtT(r.life) : String(r.kills | 0), tw: r.tw | 0 }));
+    .map(r => ({
+      id: r.id,
+      nm: r.nm,
+      pf: r.pf,
+      txt: key === 'life' ? fmtT(r.life) : String(r.kills | 0),
+      tw: r.tw | 0,
+      lv: r.lv,
+      ac: r.ac
+    }));
 }
 function gRowEl(r, i) {
-  const d = mkEl('div', 'row gr' + (r.id === gMe ? ' me' : '') + (FR.on ? '' : ' na')),
+  const d = mkEl('div', 'row gr' + (r.id === gMe ? ' me' : '') + (FR.on ? '' : ' na') + (i < 3 ? ' r' + (i + 1) : '')),
     a = mkEl('span', 'gn'),
     b = mkEl('span', 'gv', r.txt);
   a.append(mkEl('span', 'gk', i + 1 + '. '));
   a.append(pfIcon(r.pf) || mkEl('span', 'pf pfx')); /* an empty slot keeps the names lined up */
-  a.append(mkEl('span', 'gnm', clean(r.nm) || names.get(r.id) || 'Rider'));
+  /* 2.48: every rider's level, and riders with an account have a name you can open for their profile */
+  const lv = r.id === gMe && LIVE ? PROG.lv : r.lv | 0;
+  a.append(lv > 0 ? lvBadge(lv) : mkEl('span', 'lvb lvx'));
+  const shown = clean(r.nm) || names.get(r.id) || 'Rider';
+  if (r.ac && LIVE && window.GR_LB && GR_LB.profile) {
+    const nb = mkEl('button', 'gnm gpl', shown);
+    nb.type = 'button';
+    nb.title = 'Open the profile of ' + shown;
+    nb.onclick = () => pfShow(r.id, shown);
+    a.append(nb);
+  } else a.append(mkEl('span', 'gnm', shown));
   if (champIs(r.nm)) {
     const k = mkEl('span', 'gch');
     k.append(bdSvg(BDI.crown));
@@ -564,3 +591,95 @@ if (LIVE)
     gState = 'off';
   }
 })();
+
+/* ===== 2.48: a rider's profile, opened from their name on the Global leaderboard (riders with an account only). The server (/lb?p=) gives
+   the account name, when the account was made, the board numbers, and from the friends hub the level, badges and Claude wins. ===== */
+let pfFor = '';
+function pfShow(id, nm) {
+  let L = $('pfd');
+  if (!L) {
+    L = mkEl('div', 'ui');
+    L.id = 'pfd';
+    L.setAttribute('role', 'dialog');
+    L.setAttribute('aria-modal', 'true');
+    L.setAttribute('aria-label', 'Rider profile');
+    document.body.append(L);
+  }
+  pfFor = id;
+  L.textContent = '';
+  L.append(mkEl('h2', '', clean(nm) || 'Rider'), mkEl('p', 'pfw', 'Loading the profile...'));
+  L.style.display = 'block';
+  GR_LB.profile(id)
+    .then(j => {
+      if (pfFor !== id || L.style.display !== 'block') return;
+      if (!j || !j.nm) {
+        L.textContent = '';
+        L.append(mkEl('h2', '', clean(nm) || 'Rider'), mkEl('p', 'pfw', 'This profile cannot be shown right now.'), pfBtns(id, nm));
+        return;
+      }
+      pfFill(L, id, j);
+    })
+    .catch(() => {
+      if (pfFor === id)
+        L.querySelector('.pfw') && (L.querySelector('.pfw').textContent = 'Cannot reach the site right now. Try again in a moment.');
+    });
+}
+function pfHide() {
+  pfFor = '';
+  if ($('pfd')) $('pfd').style.display = 'none';
+}
+function pfBtns(id, nm) {
+  const r = mkEl('div', 'lrow pfbt');
+  if (FR.on && id !== gMe) {
+    const rel = frRel(id);
+    if (rel === 'friend') r.append(mkEl('span', 'frs', 'Friends'));
+    else if (rel === 'out') r.append(mkEl('span', 'frs', 'Friend request sent'));
+    else if (rel === 'in') r.append(btn('Accept friend request', () => (frAct('acc', id), pfHide()), 'lbtn go'));
+    else r.append(btn('Add friend', () => (frAddId(id, clean(nm) || 'that rider'), pfHide()), 'lbtn go'));
+  }
+  r.append(btn('Close', pfHide, 'lbtn'));
+  return r;
+}
+function pfFill(L, id, j) {
+  const nm = clean(j.nm) || 'Rider',
+    lv = Math.max(1, Math.min(MAXLV, j.lv | 0 || 1)),
+    t = tierOf(lv);
+  L.textContent = '';
+  const hd = mkEl('div', 'pfh'),
+    av = mkEl('span', 'pfav');
+  av.style.background = '#' + (j.c | 0 || 0x19e6ff).toString(16).padStart(6, '0');
+  const nb = mkEl('div', 'pfn');
+  const h = mkEl('h2', '', nm);
+  if (champIs(nm)) {
+    const k = mkEl('span', 'gch');
+    k.append(bdSvg(BDI.crown));
+    k.title = 'Reigning champion: won the latest tournament';
+    h.append(k);
+  }
+  const lvl = mkEl('div', 'pflv');
+  lvl.append(lvBadge(lv), mkEl('span', '', 'Level ' + lv + '  ' + lvRank(lv) + (t ? '  -  ' + t[1] + ' tier' : '')));
+  nb.append(h, lvl);
+  if (j.since > 0) {
+    let d = '';
+    try {
+      d = new Date(j.since).toLocaleDateString([], { year: 'numeric', month: 'long', day: 'numeric' });
+    } catch (e) {}
+    if (d) nb.append(mkEl('small', 'pfs', 'Member since ' + d));
+  }
+  hd.append(av, nb);
+  L.append(hd);
+  const br = bdRow({ tw: j.tw | 0, ex: j.ex | 0, cw: j.cw | 0, ds: j.ds | 0, ch: champIs(nm) }, true);
+  if (br) L.append(br);
+  const st = mkEl('div', 'pfst'),
+    cell = (k, v) => {
+      const c = mkEl('div', 'pfc');
+      c.append(mkEl('b', '', v), mkEl('span', '', k));
+      st.append(c);
+    };
+  cell('Derezzes', String(j.kills | 0));
+  cell('Longest life', j.life > 0 ? fmtT(j.life) : '-');
+  cell('Round wins', String(j.rw | 0));
+  cell('Tourney wins', String(j.tw | 0));
+  cell('Claude wins', String(j.cw | 0));
+  L.append(st, pfBtns(id, nm));
+}

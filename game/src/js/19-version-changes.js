@@ -30,6 +30,15 @@ function verText() {
 }
 const CHANGES = [
   [
+    '2.48.0',
+    'Rider profiles on the leaderboard',
+    [
+      'Every rider on the Global leaderboard now shows their level',
+      'Tap the name of a rider with an account to see their profile: level, member since, badges, derezzes, round and tourney wins, and Claude wins',
+      'The leaderboard has a fresh look to match the menu, with gold, silver and bronze for the top three'
+    ]
+  ],
+  [
     '2.47.0',
     'What each duel difficulty means',
     ['The 1v1 duel vs Claude card now explains Easy, Normal and Hard: how Claude rides on each, and which rewards a win counts toward.']

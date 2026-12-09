@@ -6489,6 +6489,236 @@ body.inmenu #bst2 {
     font-size: 12px;
   }
 }
+/* ===== 2.48: the Global leaderboard in the main menu's look (dark navy, cyan, rounded cards) instead of the purple of the round
+   leaderboard, with gold, silver and bronze for the top three, levels on every row and names you can open (riders with an account) ===== */
+#glb {
+  width: min(420px, 90vw);
+  background: rgba(2, 8, 15, 0.97);
+  border: 1px solid rgba(25, 230, 255, 0.5);
+  border-radius: 14px;
+  box-shadow: 0 0 34px rgba(25, 230, 255, 0.2);
+  color: #e6fbff;
+}
+#glb h2 {
+  font:
+    800 19px/1.2 Orbitron,
+    sans-serif;
+  letter-spacing: 0.04em;
+  color: var(--cy);
+}
+#glb p {
+  color: #9fc9d6;
+}
+#glb .tabs button {
+  color: #bfeaf5;
+  border-color: rgba(25, 230, 255, 0.35);
+  border-radius: 8px;
+}
+#glb .tabs button.on {
+  background: var(--cy);
+  border-color: var(--cy);
+  color: var(--void);
+}
+#glb .pfl {
+  border-color: rgba(25, 230, 255, 0.25);
+}
+#glb #glx {
+  background: var(--cy);
+  color: var(--void);
+}
+#glb .row {
+  background: rgba(25, 230, 255, 0.05);
+  border-color: rgba(25, 230, 255, 0.16);
+  border-radius: 10px;
+  color: #e6fbff;
+}
+#glb .row.me {
+  background: rgba(255, 210, 63, 0.1);
+  border-color: #ffd23f;
+}
+#glr .row.ghd {
+  color: #6fb7c8;
+}
+#glr .row.gempty {
+  background: rgba(25, 230, 255, 0.02);
+  border-color: rgba(25, 230, 255, 0.07);
+}
+#glr .gk {
+  color: #6fb7c8;
+}
+#glr .row.r1 .gk,
+#glr .row.r2 .gk,
+#glr .row.r3 .gk {
+  font-weight: 800;
+  font-size: 12px;
+}
+#glr .row.r1 .gk {
+  color: #ffd23f;
+}
+#glr .row.r2 .gk {
+  color: #dfe8ee;
+}
+#glr .row.r3 .gk {
+  color: #e0925a;
+}
+#glr .row.r1:not(.me) {
+  border-color: rgba(255, 210, 63, 0.55);
+  box-shadow: inset 3px 0 0 #ffd23f;
+}
+#glr .row.r2:not(.me) {
+  border-color: rgba(223, 232, 238, 0.4);
+  box-shadow: inset 3px 0 0 #dfe8ee;
+}
+#glr .row.r3:not(.me) {
+  border-color: rgba(224, 146, 90, 0.45);
+  box-shadow: inset 3px 0 0 #e0925a;
+}
+#glr .lvb {
+  margin-left: 4px;
+  vertical-align: middle;
+}
+#glr .lvx {
+  display: inline-block;
+  min-width: 24px;
+  visibility: hidden;
+}
+#glr .gnm {
+  margin-left: 6px;
+}
+#glr .gpl {
+  height: auto;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  font: inherit;
+  font-weight: 700;
+  color: #fff;
+  cursor: pointer;
+  text-decoration: underline dotted rgba(25, 230, 255, 0.7);
+  text-underline-offset: 4px;
+}
+#glr .gpl:hover,
+#glr .gpl:focus-visible {
+  color: var(--cy);
+}
+/* the profile card */
+#pfd {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: min(380px, 90vw);
+  max-height: 86vh;
+  overflow: auto;
+  padding: 18px;
+  background: rgba(2, 8, 15, 0.98);
+  border: 1px solid var(--cy);
+  border-radius: 14px;
+  box-shadow:
+    0 0 0 100vmax rgba(0, 0, 0, 0.45),
+    0 0 34px rgba(25, 230, 255, 0.3);
+  z-index: 6;
+  display: none;
+  text-align: left;
+  color: #e6fbff;
+}
+#pfd h2 {
+  margin: 0;
+  font:
+    800 19px/1.2 Orbitron,
+    sans-serif;
+  color: #fff;
+  overflow-wrap: anywhere;
+}
+#pfd h2 .gch {
+  display: inline-flex;
+  margin-left: 6px;
+  vertical-align: middle;
+}
+#pfd h2 .gch svg {
+  width: 16px;
+  height: 16px;
+  fill: #ffd23f;
+  stroke: #ffd23f;
+}
+#pfd .pfw {
+  margin: 10px 0;
+  font-size: 13px;
+  color: #9fc9d6;
+}
+#pfd .pfh {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  margin-bottom: 12px;
+}
+#pfd .pfav {
+  flex: none;
+  width: 54px;
+  height: 54px;
+  border-radius: 12px;
+  box-shadow: 0 0 18px rgba(255, 255, 255, 0.15);
+}
+#pfd .pfn {
+  min-width: 0;
+}
+#pfd .pflv {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #bfeaf5;
+}
+#pfd .pfs {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+  color: #9fc9d6;
+}
+#pfd .bdr {
+  margin: 0 0 12px;
+}
+#pfd .pfst {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 14px;
+}
+#pfd .pfc {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 10px 4px;
+  border: 1px solid rgba(25, 230, 255, 0.18);
+  border-radius: 10px;
+  background: rgba(25, 230, 255, 0.05);
+  text-align: center;
+}
+#pfd .pfc b {
+  font:
+    800 16px/1 Orbitron,
+    sans-serif;
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+}
+#pfd .pfc span {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #9fc9d6;
+}
+#pfd .pfbt {
+  justify-content: flex-end;
+  gap: 8px;
+  margin: 0;
+}
 </style></head><body>
 <canvas id="c"></canvas>
 <div id="hv"></div><div id="hud"><div class="t" id="kills"><span id="k">0</span><small>Derezzes, first to 30<br><b id="stk"></b><b id="lvl"></b></small></div>
@@ -6524,7 +6754,7 @@ body.inmenu #bst2 {
 </main>
 </div>
 <script src="/vendor/three.min.js"></script>
-<script>window.GR_BUILD='3d653a4cbc';
+<script>window.GR_BUILD='1cf611fb43';
 /* Crash reports (2.36): when a JavaScript error happens in a player's browser, tell the site (POST /err, see src/errs.js), so a problem
    on a phone or browser we never tested shows up on the /err page the same day.
    Sent: the game version, the message, the place in the code, phone or computer, browser and system, and whether a ride was on.
@@ -7190,7 +7420,9 @@ window.GR_BAD=isBad;window.GR_MASK=mask;})();
     if (Object.keys(LB.pend).length) { if (LB.timer) { clearTimeout(LB.timer); LB.timer = 0; } lbSend(); } /* the name left behind gets its latest score sent now */
   }
   W.GR_LB = { refresh: lbRefresh, use: lbUse, legacy: function () { return lbKey; }, newKey: function () { return rand(32); },
-    win: lbWin, claim: lbClaim, wins: function () { return LB.wins.slice(); }, champs: function () { return (LB.champs || []).slice(); }, rws: function () { return (LB.rws || []).slice(); }, gifts: function () { return LB.gifts.slice(); } };
+    win: lbWin, claim: lbClaim, wins: function () { return LB.wins.slice(); }, champs: function () { return (LB.champs || []).slice(); },
+    /* 2.48: a rider's public profile (riders with an account only; resolves null otherwise). My own row carries my uid, so it is swapped for my row id. */
+    profile: function (id) { return (id === uid ? lbId() : Promise.resolve(id)).then(function (x) { return fetch('/lb?p=' + encodeURIComponent(x), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }); }); }, rws: function () { return (LB.rws || []).slice(); }, gifts: function () { return LB.gifts.slice(); } };
   /* accounts: the game's sign-in screens talk to /acct through this. Resolves { s: HTTP status, j: the JSON answer }; rejects when the site cannot be reached. */
   W.GR_ACCT = {
     call: function (body, keep) {
@@ -9823,7 +10055,7 @@ let hostId = null,
   pzKey = '';
 const annT = new Map();
 /* ===== levels, XP and rewards (cosmetic only): the tables and state the rest of the game reads ===== */
-const VER = '2.47.0',
+const VER = '2.48.0',
   MAXLV = 100,
   MAXXP = 2e6;
 function NEEDXP(l) {
@@ -12111,25 +12343,52 @@ function gList(tab) {
   };
   if (tab === 'rw') {
     const L = window.GR_LB && GR_LB.rws ? GR_LB.rws() : [];
-    return L.map(r => ({ id: r.id, nm: r.nm, pf: r.pf, txt: String(r.n | 0), tw: twOf(r.id) }));
+    return L.map(r => ({ id: r.id, nm: r.nm, pf: r.pf, txt: String(r.n | 0), tw: twOf(r.id), lv: r.lv, ac: r.ac }));
   }
   if (tab === 'tw') {
     const L = window.GR_LB && GR_LB.champs ? GR_LB.champs() : [];
-    return L.map(r => ({ id: r.id, nm: r.nm, pf: (byId(r.id) || {}).pf || r.pf || '', txt: String(r.n | 0), tw: 0, p: r.p || '' }));
+    return L.map(r => ({
+      id: r.id,
+      nm: r.nm,
+      pf: (byId(r.id) || {}).pf || r.pf || '',
+      txt: String(r.n | 0),
+      tw: 0,
+      p: r.p || '',
+      lv: r.lv,
+      ac: r.ac
+    }));
   }
   const key = tab === 'life' ? 'life' : 'kills';
   return gRows
     .filter(r => (+r[key] || 0) > 0)
     .sort((a, b) => (+b[key] || 0) - (+a[key] || 0))
-    .map(r => ({ id: r.id, nm: r.nm, pf: r.pf, txt: key === 'life' ? fmtT(r.life) : String(r.kills | 0), tw: r.tw | 0 }));
+    .map(r => ({
+      id: r.id,
+      nm: r.nm,
+      pf: r.pf,
+      txt: key === 'life' ? fmtT(r.life) : String(r.kills | 0),
+      tw: r.tw | 0,
+      lv: r.lv,
+      ac: r.ac
+    }));
 }
 function gRowEl(r, i) {
-  const d = mkEl('div', 'row gr' + (r.id === gMe ? ' me' : '') + (FR.on ? '' : ' na')),
+  const d = mkEl('div', 'row gr' + (r.id === gMe ? ' me' : '') + (FR.on ? '' : ' na') + (i < 3 ? ' r' + (i + 1) : '')),
     a = mkEl('span', 'gn'),
     b = mkEl('span', 'gv', r.txt);
   a.append(mkEl('span', 'gk', i + 1 + '. '));
   a.append(pfIcon(r.pf) || mkEl('span', 'pf pfx')); /* an empty slot keeps the names lined up */
-  a.append(mkEl('span', 'gnm', clean(r.nm) || names.get(r.id) || 'Rider'));
+  /* 2.48: every rider's level, and riders with an account have a name you can open for their profile */
+  const lv = r.id === gMe && LIVE ? PROG.lv : r.lv | 0;
+  a.append(lv > 0 ? lvBadge(lv) : mkEl('span', 'lvb lvx'));
+  const shown = clean(r.nm) || names.get(r.id) || 'Rider';
+  if (r.ac && LIVE && window.GR_LB && GR_LB.profile) {
+    const nb = mkEl('button', 'gnm gpl', shown);
+    nb.type = 'button';
+    nb.title = 'Open the profile of ' + shown;
+    nb.onclick = () => pfShow(r.id, shown);
+    a.append(nb);
+  } else a.append(mkEl('span', 'gnm', shown));
   if (champIs(r.nm)) {
     const k = mkEl('span', 'gch');
     k.append(bdSvg(BDI.crown));
@@ -12357,6 +12616,98 @@ if (LIVE)
     gState = 'off';
   }
 })();
+
+/* ===== 2.48: a rider's profile, opened from their name on the Global leaderboard (riders with an account only). The server (/lb?p=) gives
+   the account name, when the account was made, the board numbers, and from the friends hub the level, badges and Claude wins. ===== */
+let pfFor = '';
+function pfShow(id, nm) {
+  let L = $('pfd');
+  if (!L) {
+    L = mkEl('div', 'ui');
+    L.id = 'pfd';
+    L.setAttribute('role', 'dialog');
+    L.setAttribute('aria-modal', 'true');
+    L.setAttribute('aria-label', 'Rider profile');
+    document.body.append(L);
+  }
+  pfFor = id;
+  L.textContent = '';
+  L.append(mkEl('h2', '', clean(nm) || 'Rider'), mkEl('p', 'pfw', 'Loading the profile...'));
+  L.style.display = 'block';
+  GR_LB.profile(id)
+    .then(j => {
+      if (pfFor !== id || L.style.display !== 'block') return;
+      if (!j || !j.nm) {
+        L.textContent = '';
+        L.append(mkEl('h2', '', clean(nm) || 'Rider'), mkEl('p', 'pfw', 'This profile cannot be shown right now.'), pfBtns(id, nm));
+        return;
+      }
+      pfFill(L, id, j);
+    })
+    .catch(() => {
+      if (pfFor === id)
+        L.querySelector('.pfw') && (L.querySelector('.pfw').textContent = 'Cannot reach the site right now. Try again in a moment.');
+    });
+}
+function pfHide() {
+  pfFor = '';
+  if ($('pfd')) $('pfd').style.display = 'none';
+}
+function pfBtns(id, nm) {
+  const r = mkEl('div', 'lrow pfbt');
+  if (FR.on && id !== gMe) {
+    const rel = frRel(id);
+    if (rel === 'friend') r.append(mkEl('span', 'frs', 'Friends'));
+    else if (rel === 'out') r.append(mkEl('span', 'frs', 'Friend request sent'));
+    else if (rel === 'in') r.append(btn('Accept friend request', () => (frAct('acc', id), pfHide()), 'lbtn go'));
+    else r.append(btn('Add friend', () => (frAddId(id, clean(nm) || 'that rider'), pfHide()), 'lbtn go'));
+  }
+  r.append(btn('Close', pfHide, 'lbtn'));
+  return r;
+}
+function pfFill(L, id, j) {
+  const nm = clean(j.nm) || 'Rider',
+    lv = Math.max(1, Math.min(MAXLV, j.lv | 0 || 1)),
+    t = tierOf(lv);
+  L.textContent = '';
+  const hd = mkEl('div', 'pfh'),
+    av = mkEl('span', 'pfav');
+  av.style.background = '#' + (j.c | 0 || 0x19e6ff).toString(16).padStart(6, '0');
+  const nb = mkEl('div', 'pfn');
+  const h = mkEl('h2', '', nm);
+  if (champIs(nm)) {
+    const k = mkEl('span', 'gch');
+    k.append(bdSvg(BDI.crown));
+    k.title = 'Reigning champion: won the latest tournament';
+    h.append(k);
+  }
+  const lvl = mkEl('div', 'pflv');
+  lvl.append(lvBadge(lv), mkEl('span', '', 'Level ' + lv + '  ' + lvRank(lv) + (t ? '  -  ' + t[1] + ' tier' : '')));
+  nb.append(h, lvl);
+  if (j.since > 0) {
+    let d = '';
+    try {
+      d = new Date(j.since).toLocaleDateString([], { year: 'numeric', month: 'long', day: 'numeric' });
+    } catch (e) {}
+    if (d) nb.append(mkEl('small', 'pfs', 'Member since ' + d));
+  }
+  hd.append(av, nb);
+  L.append(hd);
+  const br = bdRow({ tw: j.tw | 0, ex: j.ex | 0, cw: j.cw | 0, ds: j.ds | 0, ch: champIs(nm) }, true);
+  if (br) L.append(br);
+  const st = mkEl('div', 'pfst'),
+    cell = (k, v) => {
+      const c = mkEl('div', 'pfc');
+      c.append(mkEl('b', '', v), mkEl('span', '', k));
+      st.append(c);
+    };
+  cell('Derezzes', String(j.kills | 0));
+  cell('Longest life', j.life > 0 ? fmtT(j.life) : '-');
+  cell('Round wins', String(j.rw | 0));
+  cell('Tourney wins', String(j.tw | 0));
+  cell('Claude wins', String(j.cw | 0));
+  L.append(st, pfBtns(id, nm));
+}
 /* ===== progress: levels, XP, rewards, friends, version box and ping =====
    On the live site every rider name is its own account: its level, XP, unlocks, friends and leaderboard row are saved per name. */
 function lvRank(l) {
@@ -18341,6 +18692,15 @@ function verText() {
 }
 const CHANGES = [
   [
+    '2.48.0',
+    'Rider profiles on the leaderboard',
+    [
+      'Every rider on the Global leaderboard now shows their level',
+      'Tap the name of a rider with an account to see their profile: level, member since, badges, derezzes, round and tourney wins, and Claude wins',
+      'The leaderboard has a fresh look to match the menu, with gold, silver and bronze for the top three'
+    ]
+  ],
+  [
     '2.47.0',
     'What each duel difficulty means',
     ['The 1v1 duel vs Claude card now explains Easy, Normal and Hard: how Claude rides on each, and which rewards a win counts toward.']
@@ -18993,6 +19353,7 @@ addEventListener(
   e => {
     if (e.code !== 'Escape') return;
     const cl = {
+      pfd: () => pfHide() /* 2.48: the profile card sits above the leaderboard, so it closes first */,
       dmn: () => dmnShow(false),
       wnp: () => wnAsk(false),
       wn: () => wnShow(false),
@@ -19002,7 +19363,7 @@ addEventListener(
       lb: () => showLB(false)
     };
     for (const id in cl) {
-      if ($(id).style.display === 'block') {
+      if ($(id) && $(id).style.display === 'block') {
         e.preventDefault();
         e.stopImmediatePropagation();
         cl[id]();
@@ -19020,7 +19381,8 @@ const PNL = {
     prg: () => prgShow(false),
     frd: () => frShow(false),
     wn: () => wnShow(false),
-    wnp: () => wnAsk(false)
+    wnp: () => wnAsk(false),
+    pfd: () => pfHide() /* 2.48: last, so a tap outside the profile card closes the card before the leaderboard under it */
   },
   PNL_KEEP = '#acg,#lobby,#upd,#tnp,#win,#chf,#qc,#dmn';
 let pnlDn = null;
