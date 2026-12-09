@@ -3951,8 +3951,8 @@ body.garage #ov {
   font-variant-numeric: tabular-nums;
 }
 
-/* 2.64.1: the name editor the pencil opens (#ned), under the name and the width of the card */
-#ned {
+/* 2.64.1: the name editor (.ned): under the name on the menu card (.ned), and in the Leaderboard panel (#lned, 2.64.2) */
+.ned {
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -3961,17 +3961,17 @@ body.garage #ov {
   border-radius: 8px;
   background: rgba(2, 6, 13, 0.7);
 }
-#ned[hidden] {
+.ned[hidden] {
   display: none;
 }
-#ned label {
+.ned label {
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--mp);
 }
-#ned input {
+.ned input {
   box-sizing: border-box;
   width: 100%;
   min-width: 0;
@@ -3984,32 +3984,74 @@ body.garage #ov {
   border: 1px solid var(--cy);
   border-radius: 6px;
 }
-#ned input:focus {
+.ned input:focus {
   outline: none;
   box-shadow: 0 0 0 3px rgba(25, 230, 255, 0.28);
 }
-#ned .neh {
+.ned .neh {
   margin: 0;
   font-size: 11px;
   line-height: 1.45;
   color: #c9b3f5;
 }
-#ned .nee {
+.ned .nee {
   margin: 0;
   font-size: 12px;
   color: #ff6b81;
 }
-#ned .nee:empty {
+.ned .nee:empty {
   display: none;
 }
-#ned .neb {
+.ned .neb {
   display: flex;
   gap: 8px;
 }
-#ned .neb .lbtn {
+.ned .neb .lbtn {
   flex: 1;
   min-width: 0;
   min-height: 38px;
   margin: 0;
   padding: 6px 8px;
+}
+/* 2.64.2: "Your name" in the Leaderboard panel, with its Change button */
+#lb .lnm {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 10px 0 8px;
+  padding: 8px 10px;
+  border: 1px solid rgba(181, 140, 255, 0.45);
+  border-radius: 8px;
+  background: rgba(20, 9, 42, 0.6);
+}
+#lb .lnl {
+  flex: none;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #c8b3f2;
+}
+#lb .lnn {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 15px;
+  color: #fff;
+}
+#lb .lnp {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 6px 12px;
+  min-height: 34px;
+  font-size: 12px;
+}
+#lb .ned {
+  margin-bottom: 10px;
+  border-color: rgba(181, 140, 255, 0.6);
 }

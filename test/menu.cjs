@@ -39,6 +39,17 @@ const noScrollX=page=>page.evaluate(()=>{const o=document.getElementById('ov');r
     const o={f:document.activeElement===i,sel:i.selectionEnd-i.selectionStart===i.value.length&&i.value===myName,open:!w.hidden&&r.height>0,inCard:r.left>=c.left-1&&r.right<=c.right+1,help:h.height>0&&h.height<90,clear:!(r.top<av.bottom-1&&r.left<av.right)&&!(r.top<pr.bottom-1&&r.right>pr.left),wide:r.width>=Math.min(190,c.width-40),exp:pen.getAttribute('aria-expanded'),lvl:document.getElementById('plv').textContent};
     i.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));o.shut=w.hidden&&document.activeElement===pen&&pen.getAttribute('aria-expanded')==='false';return o});
   ok(pr.f&&pr.sel&&pr.open&&pr.exp==='true','the pencil opens the name editor with the name selected',pr);ok(pr.inCard&&pr.wide&&pr.clear&&pr.help,'the editor sits under the name, inside the card and clear of the color square and the pencil, with its note',pr);ok(pr.shut,'Esc closes it and goes back to the pencil',pr);
+  /* 2.64.2: the name in the Leaderboard panel: "Your name" with Change, which opens the same editor; nothing is sent until Save */
+  const lp=await page.evaluate(()=>{showLB(true);const L=document.getElementById('lb'),row=L.querySelector('.lnm'),b=L.querySelector('.lnp'),w=document.getElementById('lned'),n0=myName;
+    const o={row:!!row&&row.querySelector('.lnn').textContent===(myName||'Rider'),old:!L.querySelector('.prof')};b.click();const i=document.getElementById('lnedi'),r=w.getBoundingClientRect(),lr=L.getBoundingClientRect();
+    o.open=!w.hidden&&document.activeElement===i&&r.left>=lr.left&&r.right<=lr.right&&b.getAttribute('aria-expanded')==='true';
+    i.value='Typed';i.dispatchEvent(new Event('input',{bubbles:true}));o.notYet=myName===n0;
+    i.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));o.esc=w.hidden&&myName===n0&&document.activeElement===b;
+    b.click();i.value='';L.querySelector('#lned .lbtn.go').click();o.empty=!w.hidden&&/Type a name/.test(w.querySelector('.nee').textContent);
+    i.value='Newname';i.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}));o.saved=w.hidden&&myName==='Newname'&&row.querySelector('.lnn').textContent==='Newname';
+    b.click();showLB(false);o.shutWithPanel=w.hidden;myName=n0;syncProf();return o});
+  ok(lp.row&&lp.old,'the Leaderboard panel shows "Your name" with a Change button, not a bare text box',lp);ok(lp.open,'Change opens the editor inside the panel with the cursor in it',lp);
+  ok(lp.notYet&&lp.esc,'typing sends nothing until Save, and Esc keeps the old name',lp);ok(lp.empty&&lp.saved,'an empty name is refused; Enter saves and the row shows the new name',lp);ok(lp.shutWithPanel,'closing the panel closes the editor',lp);
   ok(/LEVEL\s*\d+/i.test(pr.lvl),'the level card shows the level',pr.lvl);
   await page.evaluate(()=>{setCol(PAL[PAL.length>1?1:0]);syncProf()});const bg=await page.evaluate(()=>getComputedStyle(document.getElementById('mav')).backgroundColor);
   ok(bg==='rgb('+[(await page.evaluate(()=>(myCol>>16)&255)),(await page.evaluate(()=>(myCol>>8)&255)),(await page.evaluate(()=>myCol&255))].join(', ')+')','the avatar square shows your color',bg);

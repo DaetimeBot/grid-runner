@@ -30,6 +30,13 @@ function verText() {
 }
 const CHANGES = [
   [
+    '2.64.2',
+    'Name editor in the Leaderboard too',
+    [
+      'The Leaderboard panel (Tab or the pause menu) now shows Your name with a Change button that opens the same tidy editor as the menu. Before, it was a bare text box with a long note, and every letter you typed was sent to the other riders straight away.'
+    ]
+  ],
+  [
     '2.64.1',
     'A proper name editor',
     [

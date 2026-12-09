@@ -110,6 +110,7 @@ function fillRows(el, rs, den = WIN) {
 let lbT = 0;
 function showLB(on) {
   $('lb').style.display = on ? 'block' : 'none';
+  if (!on && LNED) LNED.close(); /* 2.64.2: the name editor in it */
   clearInterval(lbT);
   if (on) {
     fillRows($('lbr'), rows());
@@ -235,6 +236,7 @@ function syncProf() {
     av.style.background = h;
     av.style.boxShadow = '0 0 14px ' + h + '99';
   }
+  document.querySelectorAll('.lnn').forEach(e => (e.textContent = myName || 'Rider'));
   document.querySelectorAll('.prof').forEach(w => {
     const i = w.querySelector('input');
     if (document.activeElement !== i) i.value = myName;
@@ -267,49 +269,89 @@ function profileUI() {
   return w;
 }
 $('mrow').insertBefore(profileUI(), $('mpen'));
-/* 2.64.1: the pencil opens a name editor under the name, the width of the card. Before, the name itself was the text box and its help text
-   opened beside it, squeezed between the color square and the pencil on PC and running under the pencil on phones. Save (or Enter) changes
-   the name the way typing it did (a new name goes through the account screen); Cancel or Esc keeps the old one. */
-const NED = { w: null, i: null, e: null };
-{
-  const row = $('mrow').querySelector('.prof input');
-  row.readOnly = true;
-  row.tabIndex = -1;
-  row.addEventListener('click', () => nedOpen());
-  const w = mkEl('div', 'ui');
-  w.id = 'ned';
+/* The name editor (2.64.1, the leaderboard's in 2.64.2): a box with the name, a short note, Save and Cancel, opened by a button. One sits under
+   the name on the menu card (the pencil, #ned) and one in the Leaderboard panel (Change, #lned). Before, the name itself was a text box whose
+   note squeezed in beside the color square on PC and ran under the pencil on phones, and in the Leaderboard every letter typed went to the
+   other riders straight away. Save (or Enter) changes the name the way typing it did (a new name goes through the account screen); Cancel
+   or Esc keeps the old one and goes back to the button. */
+function nedMake(id, pen, place) {
+  const w = mkEl('div', 'ned ui'),
+    l = mkEl('label', '', 'Rider name'),
+    i = mkEl('input'),
+    e = mkEl('p', 'nee'),
+    bs = mkEl('div', 'neb');
+  w.id = id;
   w.hidden = true;
   w.setAttribute('role', 'group');
   w.setAttribute('aria-label', 'Change rider name');
-  const l = mkEl('label', '', 'Rider name'),
-    i = mkEl('input');
-  i.id = 'nedi';
-  l.htmlFor = 'nedi';
+  i.id = id + 'i';
+  l.htmlFor = i.id;
   i.maxLength = 16;
   i.autocomplete = 'off';
   i.spellcheck = false;
   i.setAttribute('autocapitalize', 'off');
   i.setAttribute('enterkeyhint', 'done');
-  i.addEventListener('keydown', e => {
-    if (e.key === 'Enter') {
-      e.preventDefault();
-      nedSave();
-    } else if (e.key === 'Escape') {
-      e.preventDefault();
-      nedClose(true);
-    }
-    e.stopPropagation();
-  });
-  i.addEventListener('keyup', e => e.stopPropagation());
-  i.addEventListener('input', () => {
-    NED.e.textContent = '';
-  });
-  const e = mkEl('p', 'nee');
   e.setAttribute('role', 'alert');
-  const bs = mkEl('div', 'neb');
+  const E = {
+    w,
+    i,
+    open() {
+      if (!w.hidden) return i.focus();
+      if (place) place(w);
+      w.hidden = false;
+      i.value = myName;
+      e.textContent = '';
+      pen.setAttribute('aria-expanded', 'true');
+      i.focus({ preventScroll: true });
+      i.select();
+      try {
+        w.scrollIntoView({ block: 'nearest' }); /* Save and Cancel too, in a short panel that scrolls (a phone on its side) */
+      } catch (x) {}
+    },
+    close(back) {
+      if (w.hidden) return;
+      w.hidden = true;
+      pen.setAttribute('aria-expanded', 'false');
+      if (back)
+        try {
+          pen.focus({ preventScroll: true });
+        } catch (x) {}
+    },
+    save() {
+      const raw = i.value.trim(),
+        v = clean(raw);
+      if (!v) {
+        e.textContent = raw ? 'That name cannot be used. Use letters and numbers.' : 'Type a name.';
+        i.focus();
+        return;
+      }
+      E.close(true);
+      if (v === myName) return;
+      myName = v;
+      sv('gr-name', myName);
+      gDirty = true;
+      if (lob.r) lob.r.presence({ nm: myName }).catch(() => {});
+      syncProf();
+      gSync(true);
+    }
+  };
+  i.addEventListener('keydown', x => {
+    if (x.key === 'Enter') {
+      x.preventDefault();
+      E.save();
+    } else if (x.key === 'Escape') {
+      x.preventDefault();
+      E.close(true);
+    }
+    x.stopPropagation();
+  });
+  i.addEventListener('keyup', x => x.stopPropagation());
+  i.addEventListener('input', () => {
+    e.textContent = '';
+  });
   bs.append(
-    btn('Save', nedSave, 'lbtn go'),
-    btn('Cancel', () => nedClose(true), 'lbtn')
+    btn('Save', E.save, 'lbtn go'),
+    btn('Cancel', () => E.close(true), 'lbtn')
   );
   w.append(
     l,
@@ -324,49 +366,34 @@ const NED = { w: null, i: null, e: null };
     e,
     bs
   );
-  $('mrow').after(w);
-  Object.assign(NED, { w, i, e });
-  $('mpen').setAttribute('aria-controls', 'ned');
-  $('mpen').setAttribute('aria-expanded', 'false');
+  pen.setAttribute('aria-controls', id);
+  pen.setAttribute('aria-expanded', 'false');
+  pen.addEventListener('click', () => (w.hidden ? E.open() : E.close(true)));
+  return E;
 }
-function nedOpen() {
-  if (!NED.w.hidden) return NED.i.focus();
-  $('mrow').after(NED.w); /* right under the name (the level lines are put after the name row later, at start-up) */
-  NED.w.hidden = false;
-  NED.i.value = myName;
-  NED.e.textContent = '';
-  $('mpen').setAttribute('aria-expanded', 'true');
-  NED.i.focus();
-  NED.i.select();
+/* the menu card: the pencil, and a tap on the name; the editor goes right under the name (the level lines are put after the name row later) */
+const NED = nedMake('ned', $('mpen'), w => $('mrow').after(w));
+{
+  const row = $('mrow').querySelector('.prof input');
+  row.readOnly = true;
+  row.tabIndex = -1;
+  row.addEventListener('click', () => NED.open());
+  $('mrow').after(NED.w);
 }
-function nedClose(back) {
-  if (NED.w.hidden) return;
-  NED.w.hidden = true;
-  $('mpen').setAttribute('aria-expanded', 'false');
-  if (back)
-    try {
-      $('mpen').focus({ preventScroll: true });
-    } catch (e) {}
+/* the Leaderboard panel (2.64.2): "Your name" with a Change button above Close; the editor opens under it. var: showLB() can run before this line. */
+var LNED = null;
+{
+  const r = mkEl('div', 'lnm'),
+    b = mkEl('button', 'lbtn lnp');
+  b.type = 'button';
+  b.innerHTML =
+    '<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19l1-4 9-9 3 3-9 9z"/></svg><span>Change</span>';
+  b.setAttribute('aria-label', 'Change rider name');
+  r.append(mkEl('span', 'lnl', 'Your name'), mkEl('b', 'lnn'), b);
+  LNED = nedMake('lned', b);
+  $('lb').insertBefore(r, $('lbx'));
+  $('lb').insertBefore(LNED.w, $('lbx'));
 }
-function nedSave() {
-  const raw = NED.i.value.trim(),
-    v = clean(raw);
-  if (!v) {
-    NED.e.textContent = raw ? 'That name cannot be used. Use letters and numbers.' : 'Type a name.';
-    NED.i.focus();
-    return;
-  }
-  nedClose(true);
-  if (v === myName) return;
-  myName = v;
-  sv('gr-name', myName);
-  gDirty = true;
-  if (lob.r) lob.r.presence({ nm: myName }).catch(() => {});
-  syncProf();
-  gSync(true);
-}
-$('mpen').onclick = () => (NED.w.hidden ? nedOpen() : nedClose(true));
-$('lb').insertBefore(profileUI(), $('lbx'));
 syncProf();
 /* killstreak perks: reset on death */
 P.streak = 0;
