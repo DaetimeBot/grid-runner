@@ -123,6 +123,15 @@ const noScrollX=page=>page.evaluate(()=>{const o=document.getElementById('ov');r
   ok((await noScrollX(page)).ov<=0,'landscape '+w+'x'+h+': no sideways scroll');
   if(w===844&&SHOTS)await page.screenshot({path:SH+'phone-landscape-844x390.png'});
   ok(!errs.length,'landscape '+w+'x'+h+': no errors',errs);await ctx.close()}
+ /* ---- short messages on the menu (2.65.2): the riding screen's message line is hidden there, so they show as a boxed banner ---- */
+ {const {page,ctx,errs}=await open(browser,1280,800);
+  const m=await page.evaluate(()=>{frShow(true);say('Friend request sent to Tester');const pk=document.getElementById('pk'),c=getComputedStyle(pk);return{t:pk.textContent,on:pk.style.opacity,bg:c.backgroundColor,z:+c.zIndex,fz:+getComputedStyle(document.getElementById('frd')).zIndex,msg:document.getElementById('msg').style.opacity}});
+  ok(m.t==='Friend request sent to Tester'&&m.on==='1'&&m.bg==='rgb(4, 10, 18)'&&m.z>m.fz&&m.z>7&&m.msg!=='1','a message on the menu shows as a boxed banner, above an open panel and the Level Rush box',m);
+  if(SHOTS)await page.screenshot({path:SH+'menu-message.png'});
+  await page.evaluate(()=>{frShow(false);document.getElementById('go').click()});await page.waitForTimeout(600);
+  const r=await page.evaluate(()=>{say('Derezzed by Tester');return{run,inm:document.body.classList.contains('inmenu'),msg:document.getElementById('msg').textContent,mo:document.getElementById('msg').style.opacity,pk:document.getElementById('pk').textContent}});
+  ok(r.run&&!r.inm&&r.msg==='Derezzed by Tester'&&r.mo==='1'&&r.pk!=='Derezzed by Tester','while riding, messages stay on the riding screen as before',r);
+  ok(!errs.length,'menu messages: no errors',errs);await ctx.close()}
  /* ---- double XP banner ends: the menu closes up ---- */
  {const {page,ctx,errs}=await open(browser,1280,800);
   const h=await page.evaluate(()=>{const had=!!document.getElementById('dxp'),real=Date.now;Date.now=()=>real()+60*864e5;dxpUi();return{had,gone:!document.getElementById('dxp'),cls:document.getElementById('ov').classList.contains('dx'),go:document.getElementById('go').getBoundingClientRect().bottom}});

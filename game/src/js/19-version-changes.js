@@ -30,6 +30,13 @@ function verText() {
 }
 const CHANGES = [
   [
+    '2.65.2',
+    'Messages you can see on the menu',
+    [
+      "Messages that come while you're on the main menu now show there in their own box: Welcome, Logged in, Level Rush rewards, friend requests, tournament winnings and more. Before, they were hidden until you started riding."
+    ]
+  ],
+  [
     '2.65.1',
     'A smoother first minute',
     [

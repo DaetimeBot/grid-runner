@@ -1100,8 +1100,10 @@ body.mmr #perks {
   width: 90vw;
 }
 /* 2.65.1: on the main menu a banner lies over the menu's own cards and text, so it gets a solid backing there (it was printed straight
-   on top of them and neither could be read) */
+   on top of them and neither could be read). 2.65.2: and it sits above the menu's panels and boxes (up to the Level Rush box, 7), as
+   a message often comes from one of them; never above the account screen or the update box. */
 body.inmenu #pk {
+  z-index: 9;
   width: max-content;
   max-width: min(90vw, 640px);
   padding: 10px 18px;
@@ -9441,6 +9443,12 @@ function showHint() {
 function say(t, ms) {
   const m = $('msg');
   m.textContent = t;
+  /* 2.65.2: this line is part of the riding screen, which is hidden while the main menu is open, so messages there ("Welcome", a reward,
+     "Friend request sent") were never seen. On the menu the message is a banner on its own box instead, up longer for long ones. */
+  if (document.body.classList.contains('inmenu')) {
+    m.style.opacity = 0;
+    return banner(t, ms || Math.max(2600, t.length * 60));
+  }
   m.style.opacity = 1;
   clearTimeout(mt);
   mt = setTimeout(() => (m.style.opacity = 0), ms || 2200);
@@ -10614,7 +10622,7 @@ let hostId = null,
   pzKey = '';
 const annT = new Map();
 /* ===== levels, XP and rewards (cosmetic only): the tables and state the rest of the game reads ===== */
-const VER = '2.65.1',
+const VER = '2.65.2',
   MAXLV = 100,
   MAXXP = 2e6;
 function NEEDXP(l) {
@@ -20385,6 +20393,13 @@ function verText() {
   return 'v' + VER + (b ? ' · ' + b : LIVE ? '' : ' · Claude');
 }
 const CHANGES = [
+  [
+    '2.65.2',
+    'Messages you can see on the menu',
+    [
+      "Messages that come while you're on the main menu now show there in their own box: Welcome, Logged in, Level Rush rewards, friend requests, tournament winnings and more. Before, they were hidden until you started riding."
+    ]
+  ],
   [
     '2.65.1',
     'A smoother first minute',

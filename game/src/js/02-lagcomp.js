@@ -185,6 +185,12 @@ function showHint() {
 function say(t, ms) {
   const m = $('msg');
   m.textContent = t;
+  /* 2.65.2: this line is part of the riding screen, which is hidden while the main menu is open, so messages there ("Welcome", a reward,
+     "Friend request sent") were never seen. On the menu the message is a banner on its own box instead, up longer for long ones. */
+  if (document.body.classList.contains('inmenu')) {
+    m.style.opacity = 0;
+    return banner(t, ms || Math.max(2600, t.length * 60));
+  }
   m.style.opacity = 1;
   clearTimeout(mt);
   mt = setTimeout(() => (m.style.opacity = 0), ms || 2200);

@@ -801,12 +801,13 @@ Every rider shows an **emblem** (a small badge) and a **calling card** (a wide b
 - The in-match leaderboard shows each rider's emblem; bots have none.
 - Tests: `test/killcards.cjs` (a real derez between two riders, bots, the setting, the leaderboard, Claude's looks and the duel).
 
-## A smoother first minute (version 2.65.1)
+## A smoother first minute (versions 2.65.1 and 2.65.2)
 
 - **The Level Rush box waits for the first ride.** It opened by itself 3 seconds after the menu appeared, even for a first-time visitor on their way to Play; on phones it covered Play. `evAuto` (in `js/32-level-rush.js`) now waits until the rider has some XP. The menu's own Level Rush card still shows the event from the start.
 - **One click on Play is enough.** A click outside an open box closes it and is swallowed, so it cannot also press a button underneath (`PNL` in `js/20-wire-up-lobbies.js`). For the Level Rush box that meant clicking Play only closed the box, and the ride needed a second click. When the box opened by itself (`data-auto` on `#evp`), a click outside it now closes it and still does what was clicked. When the rider opened it (How it works), a click outside only closes it, as before.
 - **Menu messages can be read.** A banner such as "Exclusive unlocked: Founder" was printed straight over the menu's own cards, and neither could be read. On the main menu (`body.inmenu #pk`) it now sits on a solid dark box with an orange edge. In the arena it looks as before.
 - **"Controller connected" shows on the menu.** It was a short message (`say`), and those are hidden while the menu is open; it is now a banner.
+- **Every short message shows on the menu (2.65.2).** The same was true of every short message (`say`, in `js/02-lagcomp.js`): "Welcome" after making an account, "Logged in as", a Level Rush reward, "Friend request sent", tournament winnings and more were never seen when they came while the menu was open. On the menu `say` now shows them as the boxed banner instead, kept up longer for long messages, and the banner sits above the menu's panels and boxes (but under the account screen and the update box). While riding nothing changed. `test/menu.cjs` checks both.
 - Tests: `test/level-rush.cjs` (no box before the first ride, one click on Play closes it and starts the ride, a box the rider opened still swallows the click) and `test/gamepad.cjs` (the "Controller connected" banner on its dark box).
 
 ## Controllers (version 2.65)
