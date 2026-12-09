@@ -224,17 +224,18 @@ function xpbShow(on) {
 function levelUp(o, n) {
   const un = [];
   for (let l = o + 1; l <= n; l++) {
+    /* (not what the rider already bought before reaching the level, 2.55) */
     XCOL.forEach(x => {
-      if (x[0] === l) un.push(x[2] + ' color');
+      if (x[0] === l && !shEarly(x[3])) un.push(x[2] + ' color');
     });
     STY.forEach(s => {
-      if (s[1] === l && l > 1) un.push(s[0] + ' trail');
+      if (s[1] === l && l > 1 && !shEarly(s[2])) un.push(s[0] + ' trail');
     });
     GLOW.forEach(s => {
-      if (s[1] === l && l > 1) un.push(s[0] + ' glow');
+      if (s[1] === l && l > 1 && !shEarly(s[3])) un.push(s[0] + ' glow');
     });
     DBR.forEach(s => {
-      if (s[1] === l && l > 1) un.push(s[0] + ' derez burst');
+      if (s[1] === l && l > 1 && !shEarly(s[3])) un.push(s[0] + ' derez burst');
     });
     TIER.forEach((t, k) => {
       if (t[0] === l) un.push(t[1] + ' tier: ' + TIERFX[k]);

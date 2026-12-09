@@ -1,5 +1,5 @@
 /* ===== levels, XP and rewards (cosmetic only): the tables and state the rest of the game reads ===== */
-const VER = '2.54.0',
+const VER = '2.55.0',
   MAXLV = 100,
   MAXXP = 2e6;
 function NEEDXP(l) {
@@ -25,30 +25,30 @@ const BASEPAL = [0x19e6ff, 0x39ff7a, 0xff3b4e],
   ]; /* the three starter colors (Tron Cyan, Volt Green, Laser Red); every other color is earned */
 /* rider colors unlocked by level: [level, color, name]. 2.25: a new neon palette, every color easy to tell apart on the grid */
 const XCOL = [
-  [2, 0x1478ff, 'Electric Blue'],
-  [3, 0x5effd2, 'Seafoam'],
-  [4, 0xff8fe0, 'Bubblegum'],
-  [5, 0xc8ff1e, 'Toxic Lime'],
-  [6, 0xff6a1a, 'Tangerine'],
-  [8, 0xf6fbff, 'Ghost White'],
-  [9, 0xff2bd6, 'Synthwave'],
-  [12, 0x9b4dff, 'Plasma Violet'],
-  [16, 0xff9500, 'Solar Flare'],
-  [20, 0x6a3bff, 'Ultraviolet'],
-  [26, 0x00a8a0, 'Deep Lagoon'],
-  [32, 0xe0103a, 'Blood Moon'],
-  [40, 0xeaff70, 'Acid Rain'],
-  [50, 0xb8c7e0, 'Moonstone'],
-  [65, 0xff3d8f, 'Hot Rose'],
-  [80, 0xffe25c, 'Molten Gold'],
-  [7, 0xa8ecff, 'Glacier'],
-  [22, 0xffb08a, 'Peach Fizz'],
-  [30, 0x8dff00, 'Radioactive'],
-  [36, 0xc9a6ff, 'Lavender Haze'],
-  [44, 0xff6f7d, 'Neon Coral'],
-  [55, 0x00d68f, 'Emerald'],
-  [72, 0xb000e8, 'Royal Amethyst'],
-  [90, 0xffc2dc, 'Sakura'],
+  [2, 0x1478ff, 'Electric Blue', '~lc_electricblue'],
+  [3, 0x5effd2, 'Seafoam', '~lc_seafoam'],
+  [4, 0xff8fe0, 'Bubblegum', '~lc_bubblegum'],
+  [5, 0xc8ff1e, 'Toxic Lime', '~lc_toxiclime'],
+  [6, 0xff6a1a, 'Tangerine', '~lc_tangerine'],
+  [8, 0xf6fbff, 'Ghost White', '~lc_ghostwhite'],
+  [9, 0xff2bd6, 'Synthwave', '~lc_synthwave'],
+  [12, 0x9b4dff, 'Plasma Violet', '~lc_plasmaviolet'],
+  [16, 0xff9500, 'Solar Flare', '~lc_solarflare'],
+  [20, 0x6a3bff, 'Ultraviolet', '~lc_ultraviolet'],
+  [26, 0x00a8a0, 'Deep Lagoon', '~lc_deeplagoon'],
+  [32, 0xe0103a, 'Blood Moon', '~lc_bloodmoon'],
+  [40, 0xeaff70, 'Acid Rain', '~lc_acidrain'],
+  [50, 0xb8c7e0, 'Moonstone', '~lc_moonstone'],
+  [65, 0xff3d8f, 'Hot Rose', '~lc_hotrose'],
+  [80, 0xffe25c, 'Molten Gold', '~lc_moltengold'],
+  [7, 0xa8ecff, 'Glacier', '~lc_glacier'],
+  [22, 0xffb08a, 'Peach Fizz', '~lc_peachfizz'],
+  [30, 0x8dff00, 'Radioactive', '~lc_radioactive'],
+  [36, 0xc9a6ff, 'Lavender Haze', '~lc_lavenderhaze'],
+  [44, 0xff6f7d, 'Neon Coral', '~lc_neoncoral'],
+  [55, 0x00d68f, 'Emerald', '~lc_emerald'],
+  [72, 0xb000e8, 'Royal Amethyst', '~lc_royalamethyst'],
+  [90, 0xffc2dc, 'Sakura', '~lc_sakura'],
   [999, 0x5865f2, 'Blurple', 'discord'],
   [999, 0xffb300, 'Champion', 'champ'],
   [999, 0xd97757, 'Claude Orange', 'duelist'],
@@ -66,40 +66,61 @@ const XCOL = [
   [999, 0x1aa3c8, 'Deep Sea', '$c_deepsea'],
   [999, 0xff40a0, 'Prism', '$c_prism'],
   [999, 0x00ffe1, 'Glitch', '$c_glitch'],
-  [999, 0x4d7cff, 'Storm', '$c_storm']
+  [999, 0x4d7cff, 'Storm', '$c_storm'],
+  /* 2.55: more paints from the shop; Chrome to Cosmic change color as you ride */
+  [999, 0xa0ffb4, 'Mint', '$c_mint'],
+  [999, 0x8c9eff, 'Periwinkle', '$c_peri'],
+  [999, 0xc8d6e5, 'Chrome', '$c_chrome'],
+  [999, 0xffbe3b, 'Gold Rush', '$c_gold'],
+  [999, 0xff2e63, 'Siren', '$c_siren'],
+  [999, 0x7a3cff, 'Cosmic', '$c_cosmic']
 ]; /* 2.20: more colors, and exclusives ([999, color, name, how it is earned]) */
 /* trail styles: [name, level]. Solid is the standard wall. */
 const STY = [
   ['Solid', 1],
-  ['Gradient', 15],
-  ['Pulse', 35],
-  ['Rainbow', 60],
-  ['God', 100],
-  ['Scanline', 45],
-  ['Circuit', 85],
+  ['Gradient', 15, '~lt_gradient'],
+  ['Pulse', 35, '~lt_pulse'],
+  ['Rainbow', 60, '~lt_rainbow'],
+  ['God', 100, '~lt_god'],
+  ['Scanline', 45, '~lt_scanline'],
+  ['Circuit', 85, '~lt_circuit'],
   ['Holo', 999, 'founder'],
   ['Synapse', 999, 'cl10'],
   ['Duotone', 999, '$t_duotone'] /* 2.54: trails from the Garage shop */,
   ['Magma', 999, '$t_magma'],
-  ['Nebula', 999, '$t_nebula']
+  ['Nebula', 999, '$t_nebula'],
+  ['Sunset', 999, '$t_sunset'] /* 2.55: more trails from the shop */,
+  ['Candy', 999, '$t_candy'],
+  ['Arctic', 999, '$t_arctic'],
+  ['Ocean', 999, '$t_ocean'],
+  ['Venom', 999, '$t_venom'],
+  ['Borealis', 999, '$t_borealis']
 ]; /* 2.20: Scanline, Circuit, and the Founder-only Holo */
+/* trail styles that do not move: their colors are set once, as the wall is laid (the others are redrawn as you ride) */
+const STY_STILL = new Set([0, 1, 9, 12, 13]);
 /* glows around the bike and derez bursts, unlocked by level (2.7): [name, level, what it looks like] */
 const GLOW = [
   ['Standard', 1, 'No extra glow'],
-  ['Underglow', 6, 'A pool of light in your color under the rider'],
-  ['Flame', 14, 'Fire licks off the back of the rider'],
-  ['Electric', 24, 'Crackling bolts jump around the rider'],
-  ['Frost', 34, 'Ice crystals drift off the rider'],
-  ['Stardust', 46, 'Twinkling gold and pink stars trail behind'],
-  ['Plasma', 60, 'Glowing orbs spin around the rider and smear into ribbons'],
-  ['Aurora', 76, 'Color-shifting light swirls up from the ground'],
-  ['Vortex', 88, 'A funnel of light spins up around the rider'],
+  ['Underglow', 6, 'A pool of light in your color under the rider', '~lg_underglow'],
+  ['Flame', 14, 'Fire licks off the back of the rider', '~lg_flame'],
+  ['Electric', 24, 'Crackling bolts jump around the rider', '~lg_electric'],
+  ['Frost', 34, 'Ice crystals drift off the rider', '~lg_frost'],
+  ['Stardust', 46, 'Twinkling gold and pink stars trail behind', '~lg_stardust'],
+  ['Plasma', 60, 'Glowing orbs spin around the rider and smear into ribbons', '~lg_plasma'],
+  ['Aurora', 76, 'Color-shifting light swirls up from the ground', '~lg_aurora'],
+  ['Vortex', 88, 'A funnel of light spins up around the rider', '~lg_vortex'],
   ['Crown', 999, 'A crown of golden light spins above your head', 'champ'],
   ['Neural', 999, "Claude's own glow: orange synapses fire between nodes that circle you", 'slayer'],
   ['Token Stream', 999, 'A stream of orange and white tokens pours up off the rider', 'cl50'],
   ['Sonar', 999, 'Rings of light ripple out along the ground around you', '$g_sonar'] /* 2.54: glows from the Garage shop */,
   ['Prism Wake', 999, 'A ribbon of rainbow sparks streams out behind you', '$g_wake'],
-  ['Galaxy', 999, 'A spiral galaxy of stars turns slowly beneath you', '$g_galaxy']
+  ['Galaxy', 999, 'A spiral galaxy of stars turns slowly beneath you', '$g_galaxy'],
+  ['Fireflies', 999, 'Little lights drift and blink around you', '$g_fireflies'] /* 2.55: more glows from the shop */,
+  ['Bubbles', 999, 'Bubbles rise and wobble up around you', '$g_bubbles'],
+  ['Snowfall', 999, 'Snow drifts down around you wherever you ride', '$g_snow'],
+  ['Code Rain', 999, 'Green code pours down around you', '$g_code'],
+  ['Thundercloud', 999, 'A storm cloud follows you, with rain and lightning', '$g_thunder'],
+  ['Orbit', 999, 'Three orbs of light circle you, leaving trails', '$g_orbit']
 ];
 /* item boxes (2.8): [name, color, what it does] */
 const SHIELD_S = 8; /* the Shield item only lasts this long, so nobody can hide behind it */
@@ -124,18 +145,24 @@ const ITM = [
 ];
 const DBR = [
   ['Standard', 1, 'The usual burst, bigger with your tier'],
-  ['Confetti', 11, 'A pop of party colors'],
-  ['Shatter', 28, 'A spray of big shards'],
-  ['Glitch', 44, 'Flickering pixels in cyan and magenta'],
-  ['Supernova', 68, 'A white flash, rings and a column of light'],
-  ['Prism', 56, 'Rays of every color fan out, then fall'],
-  ['Black Hole', 92, 'Everything is sucked into a dark core, then a blinding flash'],
+  ['Confetti', 11, 'A pop of party colors', '~ld_confetti'],
+  ['Shatter', 28, 'A spray of big shards', '~ld_shatter'],
+  ['Glitch', 44, 'Flickering pixels in cyan and magenta', '~ld_glitch'],
+  ['Supernova', 68, 'A white flash, rings and a column of light', '~ld_supernova'],
+  ['Prism', 56, 'Rays of every color fan out, then fall', '~ld_prism'],
+  ['Black Hole', 92, 'Everything is sucked into a dark core, then a blinding flash', '~ld_blackhole'],
   ['Inferno', 999, 'A pillar of fire and a ring of flames', 'streak15'],
   ['Segfault', 999, 'The rider freezes into glitching blocks, then crashes apart', 'cl25'],
   ['Singularity', 999, 'Everything collapses into one orange point, then it detonates', 'cl100'],
   ['Fireworks', 999, 'Rockets shoot up and burst into stars of every color', '$d_fireworks'] /* 2.54: bursts from the Garage shop */,
   ['Upload', 999, 'You are beamed up into the sky in a column of pixels', '$d_upload'],
-  ['Warp', 999, 'Streaks of light shoot out in every direction, then a ring of light', '$d_warp']
+  ['Warp', 999, 'Streaks of light shoot out in every direction, then a ring of light', '$d_warp'],
+  ['Blossom', 999, 'You burst into a cloud of drifting pink petals', '$d_blossom'] /* 2.55: more bursts from the shop */,
+  ['Voxels', 999, 'You break into glowing cubes that tumble and bounce', '$d_voxels'],
+  ['Tornado', 999, 'A whirlwind of light spins up into the sky', '$d_tornado'],
+  ['Disco', 999, 'A disco ball flashes and spins beams of every color', '$d_disco'],
+  ['Lightning', 999, 'Bolts of lightning strike from the sky', '$d_lightning'],
+  ['Meteor', 999, 'A meteor streaks down from the sky and hits you', '$d_meteor']
 ];
 /* the Garage shop (2.53, 2.54): prices in casino coins, by shop id. The wheels (35-wheels.js), the bodies (36-bodies.js) and the table
    entries marked with a shop id are not unlocked by level: they are bought in the Garage (37-shop.js). src/shop.js has the same prices. */
@@ -172,7 +199,78 @@ const SHOPP = {
   g_galaxy: 20000,
   d_fireworks: 2500,
   d_upload: 7500,
-  d_warp: 20000
+  d_warp: 20000,
+  /* 2.55 */
+  c_mint: 1000,
+  c_peri: 1000,
+  c_chrome: 2500,
+  c_gold: 2500,
+  c_siren: 5000,
+  c_cosmic: 5000,
+  t_sunset: 2500,
+  t_candy: 2500,
+  t_arctic: 7500,
+  t_ocean: 7500,
+  t_venom: 20000,
+  t_borealis: 20000,
+  g_fireflies: 2500,
+  g_bubbles: 2500,
+  g_snow: 7500,
+  g_code: 7500,
+  g_thunder: 20000,
+  g_orbit: 20000,
+  d_blossom: 2500,
+  d_voxels: 2500,
+  d_tornado: 7500,
+  d_disco: 7500,
+  d_lightning: 20000,
+  d_meteor: 20000,
+  /* 2.55: level rewards, also sold for coins (still free at their level); priced by level: paint 1,000 / 2,500 / 5,000, the rest
+     2,500 / 7,500 / 20,000 (levels up to 33, up to 66, above) */
+  lc_electricblue: 1000,
+  lc_seafoam: 1000,
+  lc_bubblegum: 1000,
+  lc_toxiclime: 1000,
+  lc_tangerine: 1000,
+  lc_ghostwhite: 1000,
+  lc_synthwave: 1000,
+  lc_plasmaviolet: 1000,
+  lc_solarflare: 1000,
+  lc_ultraviolet: 1000,
+  lc_deeplagoon: 1000,
+  lc_bloodmoon: 1000,
+  lc_acidrain: 2500,
+  lc_moonstone: 2500,
+  lc_hotrose: 2500,
+  lc_moltengold: 5000,
+  lc_glacier: 1000,
+  lc_peachfizz: 1000,
+  lc_radioactive: 1000,
+  lc_lavenderhaze: 2500,
+  lc_neoncoral: 2500,
+  lc_emerald: 2500,
+  lc_royalamethyst: 5000,
+  lc_sakura: 5000,
+  lt_gradient: 2500,
+  lt_pulse: 7500,
+  lt_rainbow: 7500,
+  lt_god: 20000,
+  lt_scanline: 7500,
+  lt_circuit: 20000,
+  lg_underglow: 2500,
+  lg_flame: 2500,
+  lg_electric: 2500,
+  lg_frost: 7500,
+  lg_stardust: 7500,
+  lg_plasma: 7500,
+  lg_aurora: 20000,
+  lg_vortex: 20000,
+  ld_confetti: 2500,
+  ld_shatter: 2500,
+  ld_glitch: 7500,
+  ld_supernova: 20000,
+  ld_prism: 7500,
+  ld_blackhole: 20000
 };
 /* the Garage shop (2.53): what this rider owns (o: shop ids) and which wheels (e) and body (b) are on, kept per rider on this device
    (gr-whl) and refreshed from the server whenever the Garage asks for the wallet (37-shop.js). Anything not for sale counts as owned.
@@ -203,6 +301,10 @@ function shSave() {
   } catch (e) {}
   o[SH.k] = SH.m;
   sv('gr-whl', JSON.stringify(o));
+}
+/* a level reward this rider bought before reaching its level (2.55) */
+function shEarly(ex) {
+  return !!ex && ex[0] === '~' && shCur().o.includes(ex.slice(1));
 }
 function shOwn(id) {
   return !SHOPP[id] || shCur().o.includes(id);

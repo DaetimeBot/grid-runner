@@ -1,6 +1,6 @@
 /* The Garage shop in the browser. Wheels (2.53): the Wheels tab, previews, the camera turning to the side, buying with casino coins (two
    taps, not linked, not enough coins, the casino failing), the Decoy copy. Bodies, paint, trails, glows and bursts (2.54): the Body tab,
-   prices in every tab, buying one of each, a paint that changes color, everything staying after a reload, and another rider seeing it all.
+   prices in every tab, buying one of each, a level reward bought early and an exclusive not for sale (2.55), a paint that changes color, everything staying after a reload, and another rider seeing it all.
    Needs Playwright, Node 22, and a dev server talking to a stand-in for Discord and UnbelievaBoat that this test runs on 8791:
      npx wrangler dev --port 8796 --var DISCORD_TEST_URL:http://localhost:8791/hook --var DISCORD_API_TEST:http://localhost:8791 \
        --var DISCORD_INTERACTIONS_TEST:1 --var DISCORD_BOT_TOKEN:test-token --var UNB_TOKEN:test-unb --var HUB_GAP_MS:300 --var ACCT_OFF:1
@@ -167,29 +167,35 @@ const press = (pg, label) => pg.evaluate((l) => { const b = [...document.querySe
   const pc = await pg.evaluate(() =>
     [...document.querySelectorAll('#gar .gi')].map((x) => x.getAttribute('aria-label').split(',')[0] + (x.style.backgroundImage ? '~' : '') + (x.querySelector('.glk') ? x.querySelector('.glk').textContent : ''))
   );
-  const sp = pc.slice(pc.indexOf('Cobalt Sky\u{1FA99}'), pc.indexOf('Cobalt Sky\u{1FA99}') + 9);
-  ok(sp.join() === 'Cobalt Sky\u{1FA99},Lemon Drop\u{1FA99},Orchid\u{1FA99},Pearl~\u{1FA99},Ember~\u{1FA99},Deep Sea~\u{1FA99},Prism~\u{1FA99},Glitch~\u{1FA99},Storm~\u{1FA99}', 'nine paints for coins, the six that change color shown with their colors', sp);
+  const sp = pc.slice(pc.indexOf('Cobalt Sky\u{1FA99}'), pc.indexOf('Cobalt Sky\u{1FA99}') + 15);
+  ok(
+    sp.join() === 'Cobalt Sky\u{1FA99},Lemon Drop\u{1FA99},Orchid\u{1FA99},Pearl~\u{1FA99},Ember~\u{1FA99},Deep Sea~\u{1FA99},Prism~\u{1FA99},Glitch~\u{1FA99},Storm~\u{1FA99},Mint\u{1FA99},Periwinkle\u{1FA99},Chrome~\u{1FA99},Gold Rush~\u{1FA99},Siren~\u{1FA99},Cosmic~\u{1FA99}',
+    'fifteen paints only for coins, the ten that change color shown with their colors (2.55: six more)',
+    sp
+  );
+  ok(pc.includes('Sakura\u{1FA99}') && pc.includes('Plasma Violet\u{1FA99}') && pc.includes('Parchment\u{1F512}'), 'level colors can be bought too (2.55); exclusives stay locked', pc);
   const ord = await pg.evaluate(() => {
     const L = [...document.querySelectorAll('#gar .gi')].map((x) => x.getAttribute('aria-label').split(',')[0]),
-      lv = XCOL.filter((x) => !x[3]).map((x) => L.indexOf(x[2])),
-      ex = XCOL.filter((x) => x[3] && x[3][0] !== '$').map((x) => L.indexOf(x[2]));
-    return { cobalt: L.indexOf('Cobalt Sky'), storm: L.indexOf('Storm'), lastLevel: Math.max(...lv), firstEx: Math.min(...ex) };
+      lv = XCOL.filter((x) => !x[3] || x[3][0] === '~').map((x) => L.indexOf(x[2])),
+      ex = XCOL.filter((x) => x[3] && x[3][0] !== '$' && x[3][0] !== '~').map((x) => L.indexOf(x[2]));
+    return { cobalt: L.indexOf('Cobalt Sky'), cosmic: L.indexOf('Cosmic'), lastLevel: Math.max(...lv), firstEx: Math.min(...ex), n: lv.length };
   });
-  ok(ord.cobalt > ord.lastLevel && ord.storm < ord.firstEx, 'after the level colors and before the exclusives', ord);
+  ok(ord.n === 24 && ord.cobalt > ord.lastLevel && ord.cosmic < ord.firstEx, 'after the level colors and before the exclusives', ord);
   const items = [
     ['paint', 'Prism', '5,000', 'Prism paint', () => myCol === 0xff40a0],
     ['trail', 'Nebula', '20,000', 'Nebula trail', () => PROG.sty === 11],
     ['glow', 'Sonar', '2,500', 'Sonar glow', () => PROG.gfx === 12],
+    ['derez', 'Supernova', '20,000', 'Supernova derez burst', () => PROG.bfx === 4, 'Level 68 · '] /* 2.55: a level reward, bought early */,
     ['derez', 'Warp', '20,000', 'Warp derez burst', () => PROG.bfx === 12]
   ];
-  for (const [tab, nm, price, what, on] of items) {
+  for (const [tab, nm, price, what, on, lvl = ''] of items) {
     await pg.click('#gar .gtab[data-k="' + tab + '"]');
     await w(2200);
     await pick(pg, nm);
     await w(200);
     ft = await foot(pg);
     const card = tab === 'paint' ? '' : await pg.evaluate((n) => [...document.querySelectorAll('#gar .gi')].find((e) => e.querySelector('b').textContent === n).innerText.replace(/\n/g, ' '), nm);
-    ok(new RegExp(price + ' casino coins').test(ft) && (tab === 'paint' || card === nm + ' \u{1FA99} ' + price), what + ': for ' + price + ' coins', { ft, card });
+    ok(new RegExp(price + ' casino coins').test(ft) && (tab === 'paint' || card === nm + ' ' + lvl + '\u{1FA99}' + (lvl ? ' ' : ' ') + price) && (!lvl || /or free at level 68/.test(ft)), what + ': for ' + price + ' coins' + (lvl ? ', or free at level 68' : ''), { ft, card });
     await press(pg, 'Buy');
     await press(pg, 'Yes, buy for ' + price);
     ok(await until(() => pg.evaluate(on)), what + ' bought and put on');
@@ -204,6 +210,21 @@ const press = (pg, label) => pg.evaluate((l) => { const b = [...document.querySe
   }
   ok(new Set(ph).size >= 3 && !ph.includes(0xff40a0), 'Prism paint changes color as the bike sits there', ph.map((x) => x.toString(16)));
   ok(await pg.evaluate(() => !colOK(0x3d9bff) && colOK(0xff40a0)), 'a paint not bought stays locked');
+  s = await pg.evaluate(() => ({ lv: PROG.lv, ok: okL(68, '~ld_supernova'), card: [...document.querySelectorAll('#gar .gi')].find((e) => e.querySelector('b').textContent === 'Supernova').innerText.replace(/\n/g, ' ') }));
+  ok(s.lv < 68 && s.ok && s.card === 'Supernova Owned', 'Supernova stays yours below level 68, shown as Owned', s);
+  await pick(pg, 'Singularity');
+  await w(200);
+  ft = await foot(pg);
+  const exc = await pg.evaluate(() => [...document.querySelectorAll('#gar .gi')].find((e) => e.querySelector('b').textContent === 'Singularity').innerText.replace(/\n/g, ' '));
+  ok(exc === 'Singularity Exclusive' && /Exclusive: Beat Claude 100 times/.test(ft) && !/casino coins|Buy/.test(ft), 'an exclusive is not for sale: it says how to earn it', { exc, ft });
+  await w(4000); /* its preview has played */
+  ok(await pg.evaluate(() => GAR.pv.bfx === 9 && PROG.bfx === 12), 'previewing it does not equip it');
+  ph.length = 0;
+  for (let i = 0; i < 6; i++) {
+    ph.push(await pg.evaluate(() => P.wmat.color.getHex()));
+    await w(250);
+  }
+  ok(new Set(ph).size >= 3, 'and the paint changes color again once the preview is over', ph.map((x) => x.toString(16)));
   await pg.click('#gar .gback');
   await w(300);
   ok(await pg.evaluate(() => (() => { const k = (g) => { let n = 0; g.traverse((o) => { if (o.isMesh) n++; }); return n; }; return k(decoyMk(0xffffff, 0, 5)) === k(decoyMk(0xffffff, 0, 0)) + 2; })()), 'a Decoy copy gets the same body');

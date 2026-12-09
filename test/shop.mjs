@@ -56,19 +56,27 @@ const ITEMS = Object.fromEntries([...fs.readFileSync(new URL('../src/shop.js', i
 const game = fs.readFileSync(new URL('../game/grid-runner.html', import.meta.url), 'utf8');
 const p0 = game.indexOf('const SHOPP = {');
 const SHOPP = Object.fromEntries([...game.slice(p0, game.indexOf('};', p0)).matchAll(/^\s+(\w+): (\d+),?$/gm)].map((x) => [x[1], +x[2]]));
-/* the name the game shows: wheels and bodies are listed as ['id', 'Name', ...]; paint, trails, glows and bursts carry '$id' on their line */
+/* the name the game shows: wheels and bodies are listed as ['id', 'Name', ...]; paint, trails, glows and bursts carry '$id' (shop only) or
+   '~id' (a level reward, also sold: 2.55) on their line */
+const lineOf = (id) => game.split('\n').find((l) => l.includes("'$" + id + "'") || l.includes("'~" + id + "'")) || '';
 const gname = (id) => {
-  const m = game.match(new RegExp("\\[\\s*'" + id + "',\\s*'([^']+)'")) || (game.split('\n').find((l) => l.includes("'$" + id + "'")) || '').match(/'([^']+)'/);
+  const m = game.match(new RegExp("\\[\\s*'" + id + "',\\s*'([^']+)'")) || lineOf(id).match(/'([^']+)'/);
   return m ? m[1] : null;
 };
 const ids = Object.keys(ITEMS);
-ok(ids.length === 33 && ids.length === Object.keys(SHOPP).length, '33 items on sale, in the game and on the server', { server: ids.length, game: Object.keys(SHOPP).length });
+ok(ids.length === 101 && ids.length === Object.keys(SHOPP).length, '101 items on sale, in the game and on the server', { server: ids.length, game: Object.keys(SHOPP).length });
 const off = ids.filter((id) => SHOPP[id] !== ITEMS[id][1] || gname(id) !== ITEMS[id][0]);
 ok(!off.length, 'the same names and prices on both sides', off.map((id) => [id, ITEMS[id], SHOPP[id], gname(id)]));
 const tiers = { wheels: [2500, 7500, 20000], body: [5000, 15000, 50000], paint: [1000, 2500, 5000], trail: [2500, 7500, 20000], glow: [2500, 7500, 20000], 'derez burst': [2500, 7500, 20000] };
 ok(ids.every((id) => tiers[ITEMS[id][2]] && tiers[ITEMS[id][2]].includes(ITEMS[id][1])), 'each kind at its three prices (paint 1,000 to 5,000, bodies 5,000 to 50,000, the rest 2,500 to 20,000)');
 const marked = [...game.matchAll(/'\$(\w+)'/g)].map((x) => x[1]);
-ok(marked.length === 18 && marked.every((id) => SHOPP[id]), 'every shop-marked paint, trail, glow and burst has a price', marked);
+ok(marked.length === 42 && marked.every((id) => SHOPP[id]), '42 shop-only paints, trails, glows and bursts, each with a price', marked.length);
+/* level rewards (2.55): every one is sold, priced by its level: up to 33, up to 66, above (paint 1,000 / 2,500 / 5,000, the rest 2,500 / 7,500 / 20,000) */
+const lv = [...game.matchAll(/'~(\w+)'/g)].map((x) => x[1]);
+const lvl = (id) => +((lineOf(id).match(/^\s*\[(\d+),/) || lineOf(id).match(/^\s*\['[^']+', (\d+)/) || [])[1]);
+const want = (id) => (ITEMS[id][2] === 'paint' ? [1000, 2500, 5000] : [2500, 7500, 20000])[lvl(id) <= 33 ? 0 : lvl(id) <= 66 ? 1 : 2];
+ok(lv.length === 44 && lv.every((id) => ITEMS[id] && ITEMS[id][1] === want(id)), '44 level rewards for sale, priced by their level', lv.filter((id) => !ITEMS[id] || ITEMS[id][1] !== want(id)).map((id) => [id, lvl(id), ITEMS[id]]));
+ok(!/'[$~](founder|cl\d+|slayer|champ|sw\d)'/.test(game) && !['holo', 'synapse', 'crown', 'singularity'].some((n) => ITEMS['lt_' + n] || ITEMS['lg_' + n] || ITEMS['ld_' + n]), 'exclusives are not sold');
 
 console.log('== not linked');
 const kA = rnd(32), kB = rnd(32);
@@ -139,20 +147,22 @@ ok(r.j.linked && r.j.own.join() === 'hex,spoke', 'sees the same wheels', r.j);
 r = await shop({ a: 'wallet', k: kA });
 ok(!r.j.linked && r.j.own.length === 0, 'the first rider, no longer linked, sees none', r.j);
 
-console.log('== bodies, paint, trails, glows and bursts (2.54)');
+console.log('== bodies, paint, trails, glows and bursts (2.54), and level rewards (2.55)');
 bal.mBuy = { cash: 0, bank: 100000 };
 const buys = [['b_phantom', 50000, 'Phantom body'], ['c_prism', 5000, 'Prism paint'], ['t_nebula', 20000, 'Nebula trail'], ['g_sonar', 2500, 'Sonar glow'], ['d_warp', 20000, 'Warp derez burst']];
+bal.mBuy.bank += 27500; /* 2.55: also a new item and a level reward */
+buys.push(['d_meteor', 20000, 'Meteor derez burst'], ['lg_flame', 2500, 'Flame glow'], ['lc_sakura', 5000, 'Sakura paint']);
 for (const [id, price, what] of buys) {
   await sleep(2100);
   r = await shop({ a: 'buy', k: kB, id });
   const p = patches[patches.length - 1];
   ok(r.j && r.j.ok && r.j.price === price && r.j.own.includes(id) && p.bank === -price && p.reason === 'Grid Runner Garage: ' + what, what + ' bought for ' + price.toLocaleString(), [r.j, p]);
 }
-ok(bal.mBuy.bank === 100000 - 97500, 'the bank paid 97,500 in all', bal.mBuy);
+ok(bal.mBuy.bank === 2500, 'the bank paid 125,000 in all', bal.mBuy);
 await sleep(2100);
 r = await shop({ a: 'buy', k: kB, id: 'b_crystal' });
 ok(r.status === 402 && r.j.e === 'poor' && r.j.price === 50000, 'a 50,000 body with 2,500 left: refused, nothing taken', r.j);
-for (const id of ['classic', '$c_prism', 'c_prism ', 'BUY']) {
+for (const id of ['classic', '$c_prism', 'c_prism ', 'BUY', 'lt_holo', 'ld_singularity', 'lt_solid']) {
   r = await shop({ a: 'buy', k: kB, id });
   ok(r.status === 400 && r.j.e === 'item', 'not for sale: ' + JSON.stringify(id), r.j);
 }

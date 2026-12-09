@@ -111,7 +111,17 @@ const PFX = new Map([
       const h = pfHash(Math.floor(t * 14) + k * 541);
       return h < 45 ? 0xffffff : h < 90 ? 0xbfe0ff : pfMix(0x3a5cff, 0x6a9dff, 0.5 + 0.5 * Math.sin(t * 3));
     }
-  ] /* Storm: electric blue with flashes of lightning */
+  ] /* Storm: electric blue with flashes of lightning */,
+  [0xc8d6e5, t => pfMix(0x8fa3b8, 0xffffff, 0.5 + 0.5 * Math.sin(t * 2.6))] /* Chrome (2.55): polished silver that catches the light */,
+  [
+    0xffbe3b,
+    (t, k) => (pfHash(Math.floor(t * 10) + k * 313) < 60 ? 0xffffff : pfMix(0xd9930f, 0xfff0a0, 0.5 + 0.5 * Math.sin(t * 3)))
+  ] /* Gold Rush: shining gold that glints white */,
+  [0xff2e63, t => (Math.floor(t * 2.5) % 2 ? 0xff2040 : 0x2a5bff)] /* Siren: flashes red and blue */,
+  [
+    0x7a3cff,
+    (t, k) => (pfHash(Math.floor(t * 9) + k * 733) < 50 ? 0xffffff : _pa.setHSL(0.72 + 0.08 * Math.sin(t * 0.9), 1, 0.55).getHex())
+  ] /* Cosmic: deep space purple and blue, with stars that flash */
 ]);
 function paintTick(c, t) {
   const f = PFX.get(c.col);
@@ -141,7 +151,19 @@ const SHOPD = {
   c_storm: 'Electric blue with flashes of lightning.',
   t_duotone: 'Your color along the bottom, the opposite color along the top.',
   t_magma: 'Molten bands flow along the wall under a dark crust.',
-  t_nebula: 'Violet, pink and blue clouds drift along the wall, with stars that twinkle.'
+  t_nebula: 'Violet, pink and blue clouds drift along the wall, with stars that twinkle.',
+  c_mint: 'A cool, fresh mint green.',
+  c_peri: 'A soft periwinkle blue.',
+  c_chrome: 'Polished silver that catches the light as you ride.',
+  c_gold: 'Shining gold that glints as you ride.',
+  c_siren: 'Flashes red and blue, like a siren.',
+  c_cosmic: 'Deep space purple, with stars that flash.',
+  t_sunset: 'Warm orange along the bottom, fading to purple at the top.',
+  t_candy: 'Candy stripes of pink, blue and white.',
+  t_arctic: 'Ice blue that shimmers, with glints of white.',
+  t_ocean: 'Deep blue water, with white foam where the waves crest.',
+  t_venom: 'Dark purple below, acid green above that bubbles.',
+  t_borealis: 'Green curtains of the northern lights fold and drift along the wall.'
 };
 const SHOPG = {
   c_pearl: 'linear-gradient(135deg, #ffd6f0, #ffffff 50%, #cfe3ff)',
@@ -149,7 +171,11 @@ const SHOPG = {
   c_deepsea: 'linear-gradient(135deg, #0a5cff, #00e0c0)',
   c_prism: 'linear-gradient(135deg, #ff3b4e, #ffd23f, #39ff7a, #19e6ff, #9b4dff, #ff40a0)',
   c_glitch: 'linear-gradient(135deg, #00ffe1 45%, #ff2bd6 45%, #ff2bd6 58%, #00ffe1 58%)',
-  c_storm: 'linear-gradient(135deg, #3a5cff, #6a9dff 45%, #ffffff 50%, #6a9dff 55%, #3a5cff)'
+  c_storm: 'linear-gradient(135deg, #3a5cff, #6a9dff 45%, #ffffff 50%, #6a9dff 55%, #3a5cff)',
+  c_chrome: 'linear-gradient(135deg, #8fa3b8, #ffffff 50%, #8fa3b8)',
+  c_gold: 'linear-gradient(135deg, #d9930f, #fff0a0 50%, #d9930f)',
+  c_siren: 'linear-gradient(90deg, #ff2040 50%, #2a5bff 50%)',
+  c_cosmic: 'radial-gradient(circle at 35% 35%, #ffffff 0 6%, transparent 7%), linear-gradient(135deg, #3a1aa8, #a040ff)'
 };
 var SH_READY = true;
 shCur();

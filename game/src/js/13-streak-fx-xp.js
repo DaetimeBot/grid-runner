@@ -171,7 +171,7 @@ function fxTick(ts) {
   if (upd) fxLast = t;
   for (const c of C) {
     if (c.aura && c.g.visible) auraTick(c, t);
-    if (upd && c.sty >= 2 && c.sty !== 9 && c.pts.length > 1) trailFill(c); /* 9, Duotone, does not move */
+    if (upd && !STY_STILL.has(c.sty) && c.pts.length > 1) trailFill(c);
     arcTick(c, t);
     glowTick(c, t, dt);
     whTick(c, t, dt);

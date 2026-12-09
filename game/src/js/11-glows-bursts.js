@@ -593,7 +593,7 @@ function glowTick(c, t, dt) {
     /* Galaxy (2.54): three spiral arms of stars turn slowly under the bike, around a bright core */
     mat.color.setHex(0x8a5cff);
     mat.opacity = 0.55 + 0.1 * Math.sin(t * 1.5 + c.k);
-    for (let n = em(170); n > 0; n--) {
+    for (let n = em(120); n > 0; n--) {
       const arm = (R_() * 3) | 0,
         r = 0.4 + R_() * 2.8,
         a = t * 0.9 + (arm * 6.283) / 3 + r * 1.15 + (R_() - 0.5) * 0.35,
@@ -616,6 +616,123 @@ function glowTick(c, t, dt) {
       );
     }
     if (R_() < dt * 6) fxp(px, 0.2, pz, ix, 0.4, iz, 0.6, 1.6, 0.4, 0xffffff, 0xb18cff, 0, 0);
+  } else if (want === 15) {
+    /* Fireflies (2.55): little yellow-green lights drift around the bike, each one glowing up and fading */
+    mat.color.setHex(0xb8ff4a);
+    mat.opacity = 0.3;
+    for (let n = em(22); n > 0; n--) {
+      const a = R_() * 6.283,
+        r = 0.8 + R_() * 1.9;
+      fxp(
+        px + Math.cos(a) * r,
+        0.4 + R_() * 1.8,
+        pz + Math.sin(a) * r,
+        ix + (R_() - 0.5) * 1.6,
+        (R_() - 0.5) * 0.8,
+        iz + (R_() - 0.5) * 1.6,
+        1.4 + R_() * 0.8,
+        0.15,
+        0.75,
+        0xf4ff9a,
+        0x7dff3a,
+        0,
+        1
+      );
+    }
+  } else if (want === 16) {
+    /* Bubbles (2.55): bubbles rise from the ground and wobble up around the bike, growing as they go */
+    mat.color.setHex(0x5fd7ff);
+    mat.opacity = 0.35;
+    for (let n = em(20); n > 0; n--) {
+      const a = R_() * 6.283,
+        r = 0.5 + R_() * 1.2;
+      fxp(
+        px + Math.cos(a) * r,
+        0.3,
+        pz + Math.sin(a) * r,
+        ix + (R_() - 0.5) * 0.8,
+        1.2 + R_() * 1.3,
+        iz + (R_() - 0.5) * 0.8,
+        1.6 + R_() * 0.8,
+        0.2,
+        0.7,
+        R_() < 0.5 ? 0x6fe6ff : 0xff8fe0,
+        0x3f8fff,
+        -0.4,
+        0.6
+      );
+    }
+  } else if (want === 17) {
+    /* Snowfall (2.55): snow drifts down around the bike from above */
+    mat.color.setHex(0xdff6ff);
+    mat.opacity = 0.35;
+    for (let n = em(36); n > 0; n--) {
+      const a = R_() * 6.283,
+        r = R_() * 3;
+      fxp(
+        px + Math.cos(a) * r,
+        4 + R_() * 2,
+        pz + Math.sin(a) * r,
+        ix + (R_() - 0.5) * 1.2,
+        -1.5,
+        iz + (R_() - 0.5) * 1.2,
+        2.2 + R_() * 0.8,
+        0.35,
+        0.3,
+        0xffffff,
+        0xbfe8ff,
+        0.3,
+        0.5
+      );
+    }
+  } else if (want === 18) {
+    /* Code Rain (2.55): green code pours down in columns around the bike, a bright digit leading each one */
+    mat.color.setHex(0x00ff41);
+    mat.opacity = 0.35;
+    for (let n = em(60); n > 0; n--) {
+      const a = Math.round(R_() * 24) * 0.2618,
+        r = 1.2 + Math.round(R_() * 3) * 0.35,
+        hd = R_() < 0.2;
+      fxp(px + Math.cos(a) * r, 3.4, pz + Math.sin(a) * r, ix, -6, iz, 0.65, hd ? 0.6 : 0.4, 0.2, hd ? 0xeaffea : 0x7dff8a, 0x00b82e, 0, 0);
+    }
+  } else if (want === 19) {
+    /* Thundercloud (2.55): a storm cloud rides above the bike, with rain, and now and then a bolt of lightning */
+    mat.color.setHex(0x9db6ff);
+    mat.opacity = t - (c.gtl || 0) < 0.15 ? 0.95 : 0.3;
+    for (let n = em(10); n > 0; n--) {
+      const a = R_() * 6.283,
+        r = R_() * 1.8;
+      fxp(px + Math.cos(a) * r, 2.9 + R_() * 0.4, pz + Math.sin(a) * r, ix, 0, iz, 0.8, 1.2, 1.5, 0x161e30, 0x0c111c, 0, 0);
+    }
+    for (let n = em(60); n > 0; n--) {
+      const a = R_() * 6.283,
+        r = R_() * 1.2;
+      fxp(px + Math.cos(a) * r, 2.8, pz + Math.sin(a) * r, ix, -12, iz, 0.25, 0.18, 0.15, 0xbfe4ff, 0x6fa8ff, 0, 0);
+    }
+    if (R_() < dt * 0.6) {
+      /* a bolt: a jagged line from the cloud to the ground beside the bike */
+      c.gtl = t;
+      let bx = px + (R_() - 0.5) * 1.4,
+        bz = pz + (R_() - 0.5) * 1.4;
+      for (let y = 2.9; y > 0; y -= 0.25) {
+        bx += (R_() - 0.5) * 0.6;
+        bz += (R_() - 0.5) * 0.6;
+        fxp(bx, y, bz, ix, 0, iz, 0.18, 0.55, 0.3, 0xffffff, 0x9db6ff, 0, 0);
+      }
+    }
+  } else if (want === 20) {
+    /* Orbit (2.55): three orbs of light circle the bike on tilted paths, each leaving a trail */
+    mat.color.setHex(c.col);
+    mat.opacity = 0.45;
+    const OC = [c.col, 0xffffff, 0xffd23f];
+    for (let k = 0; k < 3; k++) {
+      const a = t * 3 + k * 2.094,
+        ox = px + Math.cos(a) * 1.7,
+        oy = 1 + Math.sin(a + k * 1.3) * 0.7,
+        oz = pz + Math.sin(a) * 1.7;
+      fxp(ox, oy, oz, ix, 0, iz, Math.max(0.05, dt * 2), 0.9, 0.9, 0xffffff, OC[k], 0, 0);
+      for (let n = em(40); n > 0; n--) fxp(ox, oy, oz, ix * 0.9, 0, iz * 0.9, 0.4, 0.5, 0.1, OC[k], OC[k], 0, 0);
+    }
   }
 }
 /* level up and exclusive unlock (2.20): a pillar of light and two rings at the rider */
@@ -654,7 +771,19 @@ function lvCelebrate(c, col, big) {
   }
 }
 /* derez bursts */
-var BEAMG = null; /* the Upload burst's beam, made once and shared (2.54) */
+var BEAMG = null /* the Upload burst's beam, made once and shared (2.54) */,
+  VOXG = null; /* the Voxels burst's cube (2.55) */
+/* a flash of light: a ball that swells and fades (sh = how much it grows, l = how long it lasts) */
+function burstBall(x, y, z, col, sh, l, o) {
+  const f = new T.Mesh(
+    SPG,
+    new T.MeshBasicMaterial({ color: col, transparent: true, opacity: o, blending: T.AdditiveBlending, depthWrite: false })
+  );
+  f.position.set(x, y, z);
+  f.userData = { v: new T.Vector3(), l, sh, o };
+  S.add(f);
+  PR.push(f);
+}
 function burstFx(st, p, col) {
   const R_ = Math.random,
     x = p.x,
@@ -940,6 +1069,202 @@ function burstFx(st, p, col) {
         fxp(x, 0.9, z, Math.cos(a) * sp, 2 + R_() * 4, Math.sin(a) * sp, 0.8 + R_() * 0.4, 1.2, 0.2, 0xffffff, col, 6, 1.4);
       }
     }, 260);
+  } else if (st === 13) {
+    /* Blossom (2.55): the rider bursts into pink petals that drift slowly down */
+    const PC = [0xd9508f, 0xff5aa8, 0xc23f80, 0xffa0cf];
+    for (let i = 0; i < 90; i++) {
+      const a = R_() * 6.283,
+        sp = 2 + R_() * 4;
+      fxp(
+        x + Math.cos(a) * R_() * 1.2,
+        0.5 + R_() * 1.3,
+        z + Math.sin(a) * R_() * 1.2,
+        Math.cos(a) * sp,
+        3 + R_() * 3,
+        Math.sin(a) * sp,
+        2.4 + R_() * 1,
+        0.55,
+        0.4,
+        PC[(R_() * PC.length) | 0],
+        0xff4f9a,
+        1.2,
+        0.9
+      );
+    }
+    shock(p, 0xff8ac4, 16);
+    burstBall(x, 1, z, 0xffc0e0, 3, 0.5, 0.4);
+  } else if (st === 14) {
+    /* Voxels (2.55): the rider breaks into glowing cubes that fly up, tumble down and bounce */
+    if (!VOXG) VOXG = new T.BoxGeometry(0.5, 0.5, 0.5);
+    for (let i = 0; i < 36; i++) {
+      const m = new T.Mesh(VOXG, new T.MeshBasicMaterial({ color: i % 4 ? col : 0xffffff, transparent: true, opacity: 1 }));
+      m.position.set(x + (R_() - 0.5) * 0.6, 0.8 + R_() * 0.6, z + (R_() - 0.5) * 2);
+      m.rotation.set(R_() * 3, R_() * 3, R_() * 3);
+      m.userData = { v: new T.Vector3((R_() - 0.5) * 14, 8 + R_() * 12, (R_() - 0.5) * 14), l: 1.6 + R_() * 0.6, o: 1 };
+      S.add(m);
+      PR.push(m);
+    }
+    shock(p, col, 14);
+  } else if (st === 15) {
+    /* Tornado (2.55): a whirlwind of light spins up from the rider into the sky, then flings everything out */
+    for (let w = 0; w < 17; w++)
+      setTimeout(() => {
+        for (let i = 0; i < 16; i++) {
+          const h = (i / 16) * 8 + R_() * 0.4,
+            r = 0.3 + h * 0.28,
+            a = w * 0.9 + h * 0.8 + i * 0.39;
+          fxp(
+            x + Math.cos(a) * r,
+            h,
+            z + Math.sin(a) * r,
+            -Math.sin(a) * r * 5,
+            2,
+            Math.cos(a) * r * 5,
+            0.45,
+            0.7,
+            0.2,
+            i % 3 ? col : 0xffffff,
+            col,
+            0,
+            0
+          );
+        }
+      }, w * 70);
+    setTimeout(() => {
+      for (let i = 0; i < 60; i++) {
+        const a = R_() * 6.283,
+          h = R_() * 8,
+          sp = 8 + R_() * 8;
+        fxp(
+          x + Math.cos(a) * (0.3 + h * 0.28),
+          h,
+          z + Math.sin(a) * (0.3 + h * 0.28),
+          Math.cos(a) * sp,
+          2,
+          Math.sin(a) * sp,
+          1 + R_() * 0.5,
+          0.7,
+          0.2,
+          0xffffff,
+          col,
+          6,
+          1
+        );
+      }
+    }, 1200);
+    shock(p, col, 12);
+  } else if (st === 16) {
+    /* Disco (2.55): a disco ball lights up over the rider and spins beams of every color across the floor */
+    const DC = [0xff4d6d, 0xffd23f, 0x57ff7a, 0x19e6ff, 0xe040fb, 0xffffff];
+    burstBall(x, 3, z, 0xffffff, 0.15, 1.6, 0.8);
+    for (let w = 0; w < 16; w++)
+      setTimeout(() => {
+        for (let k = 0; k < 8; k++) {
+          const a = w * 0.35 + k * 0.785,
+            cc = DC[(k + w) % DC.length];
+          for (let s2 = 1; s2 <= 10; s2++) {
+            const d = s2 * 0.9;
+            fxp(x + Math.cos(a) * d, Math.max(0.1, 3 - d * 0.32), z + Math.sin(a) * d, 0, 0, 0, 0.14, 0.7, 0.5, cc, cc, 0, 0);
+          }
+          fxp(x + Math.cos(a) * 9.5, 0.1, z + Math.sin(a) * 9.5, 0, 0, 0, 0.25, 1.4, 1.2, cc, cc, 0, 0);
+        }
+      }, w * 90);
+    shock(p, 0xffffff, 12);
+  } else if (st === 17) {
+    /* Lightning (2.55): four bolts strike from the sky, the first one on the rider, each throwing sparks */
+    const at = { x, z };
+    for (let s2 = 0; s2 < 4; s2++)
+      setTimeout(() => {
+        let bx = x + (s2 ? (R_() - 0.5) * 5 : 0),
+          bz = z + (s2 ? (R_() - 0.5) * 5 : 0);
+        const gx = bx,
+          gz = bz;
+        bx += (R_() - 0.5) * 6;
+        bz += (R_() - 0.5) * 6;
+        const n = 32,
+          br = 8 + ((R_() * 14) | 0);
+        for (let k = 0; k <= n; k++) {
+          const f = k / n,
+            y = 28 * (1 - f),
+            px2 = bx + (gx - bx) * f + (k && k < n ? (R_() - 0.5) * 1.6 : 0),
+            pz2 = bz + (gz - bz) * f + (k && k < n ? (R_() - 0.5) * 1.6 : 0);
+          fxp(px2, y, pz2, 0, 0, 0, 0.22, 0.9, 0.4, 0xffffff, 0xb4d2ff, 0, 0);
+          fxp(px2, y, pz2, 0, 0, 0, 0.3, 2, 1.2, 0x9db6ff, 0x4a6bff, 0, 0);
+          if (k === br)
+            for (let b = 1, qx = px2, qz = pz2, qy = y; b <= 6; b++) {
+              qx += (R_() - 0.5) * 1.8 + 0.6;
+              qz += (R_() - 0.5) * 1.8;
+              qy -= 0.9;
+              fxp(qx, qy, qz, 0, 0, 0, 0.18, 0.6, 0.3, 0xffffff, 0xb4d2ff, 0, 0);
+            }
+        }
+        shock({ x: gx, z: gz }, 0xb4d2ff, s2 === 3 ? 30 : 14);
+        for (let i = 0; i < 25; i++) {
+          const a = R_() * 6.283,
+            sp = 4 + R_() * 8;
+          fxp(gx, 0.3, gz, Math.cos(a) * sp, 4 + R_() * 8, Math.sin(a) * sp, 0.6 + R_() * 0.4, 0.5, 0.15, 0xffffff, col, 20, 0.5);
+        }
+        if (s2 === 3) burstBall(at.x, 1, at.z, col, 6, 0.6, 0.5);
+      }, [0, 140, 300, 480][s2]);
+  } else if (st === 18) {
+    /* Meteor (2.55): a flaming meteor streaks down from the sky and hits the rider in a fiery blast */
+    const sx2 = x + 22,
+      sy = 30,
+      sz2 = z - 14;
+    for (let k = 0; k <= 9; k++)
+      setTimeout(() => {
+        const f = k / 9,
+          mx = sx2 + (x - sx2) * f,
+          my = sy + (0.5 - sy) * f,
+          mz = sz2 + (z - sz2) * f;
+        fxp(mx, my, mz, 0, 0, 0, 0.12, 2.4, 1.8, 0xffffff, 0xfff0a0, 0, 0);
+        for (let i = 0; i < 14; i++)
+          fxp(
+            mx + (R_() - 0.5) * 0.8,
+            my + (R_() - 0.5) * 0.8,
+            mz + (R_() - 0.5) * 0.8,
+            (sx2 - x) * 0.05 + (R_() - 0.5) * 2,
+            (sy - 0.5) * 0.05 + (R_() - 0.5) * 2,
+            (sz2 - z) * 0.05 + (R_() - 0.5) * 2,
+            0.5 + R_() * 0.3,
+            1.4,
+            0.3,
+            R_() < 0.4 ? 0xfff0a0 : 0xffa040,
+            0xff3a00,
+            -1,
+            0.5
+          );
+      }, k * 45);
+    setTimeout(() => {
+      const at = { x, z };
+      shock(at, 0xffffff, 40);
+      shock(at, 0xff7a00, 26);
+      burstBall(x, 0.8, z, 0xff8a2a, 6, 0.7, 0.6);
+      for (let i = 0; i < 130; i++) {
+        const a = R_() * 6.283,
+          sp = 8 + R_() * 12;
+        fxp(
+          x,
+          0.6,
+          z,
+          Math.cos(a) * sp,
+          6 + R_() * 10,
+          Math.sin(a) * sp,
+          1 + R_() * 0.8,
+          0.8,
+          0.3,
+          R_() < 0.3 ? 0xffd27a : 0xff7a1a,
+          0xff3a00,
+          22,
+          0.4
+        );
+      }
+      for (let i = 0; i < 40; i++) {
+        const a = R_() * 6.283,
+          sp = 3 + R_() * 5;
+        fxp(x, 0.3, z, Math.cos(a) * sp, 0.5 + R_() * 1.5, Math.sin(a) * sp, 1.8 + R_() * 0.8, 0.5, 0.2, 0xffa040, 0xff2200, 0, 1.4);
+      }
+    }, 450);
   } else if (st === 9) {
     for (let i = 0; i < 120; i++) {
       const a = R_() * 6.283,

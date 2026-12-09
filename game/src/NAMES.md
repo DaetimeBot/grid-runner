@@ -46,8 +46,10 @@ People and matches
   WHL      the wheels: id, name, line, builder             [35]   whSet put wheel style i on a bike (c.wl, c.whi)    [35]
   whNet    the wheels' index sent in presence (wh)         [35]   bdNet the body's index sent in presence (bd)        [36]
   BODY     the bike bodies: id, name, line, builder        [36]   bdSet put body i on a bike (c.bl, c.bdi)           [36]
-  SHOPP    the shop's prices in casino coins, by shop id  [05]   SH  what this rider owns and has on, the shop's answer [10]
-  shOwn    owned (or not for sale); shCur/shSave SH's record [10] shBuy/shWallet buy, ask for coins and what is owned [37]
+  SHOPP    the shop's prices in casino coins, by shop id  [05]   SH  what this rider owns and has on, the shop's answer [05]
+  shOwn    owned (or not for sale); shCur/shSave SH's record [05] shBuy/shWallet buy, ask for coins and what is owned [37]
+  shEarly  a level reward the rider bought before its level [05]  STY_STILL trail styles that do not move          [05]
+  garHow   how an item is unlocked or what it costs        [33]   garSmall the short line on a Garage card            [33]
   PFX      paints that change color as you ride, by color [37]   SHOPD/SHOPG shop items' lines and paint swatches  [37]
   VC/VCX   proximity voice chat (null where unsupported)  [01]   AIN/K0/W0  original AI names / HUD text, for restoring  [27]
 All the js files are one <script> on the page, so a name made in one file can be used in any other (after its file has run).

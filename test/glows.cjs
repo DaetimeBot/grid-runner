@@ -42,7 +42,7 @@ const SH=SHOTS?SHOTS.replace(/\/?$/,'/'):'';if(SHOTS)fs.mkdirSync(SHOTS,{recursi
   /* level-up toast names the new rewards */
   const t=document.createElement('div');return o});
  console.log(JSON.stringify(T1));
- ok(T1.inc&&T1.glow.split(',').length===15&&T1.dbr.split(',').length===13,'15 glows and 13 bursts (2.27 added Token Stream, Segfault and Singularity as exclusives, 2.54 three of each from the shop), the original unlock levels rise',T1);
+ ok(T1.inc&&T1.glow.split(',').length===21&&T1.dbr.split(',').length===19,'21 glows and 19 bursts (2.27 added Token Stream, Segfault and Singularity as exclusives, 2.54 three of each from the shop, 2.55 six more), the original unlock levels rise',T1);
  ok(T1.rw,'rewards list names every glow and burst');
  ok(T1.low.join()==='0,0','a rider below the unlock level falls back to Standard',T1.low);
  ok(T1.mid.join()==='3,0'&&T1.mid3.join()==='3,2'&&T1.mid2===0&&T1.mid4===0,'unlocking happens exactly at the level (Electric 24, Shatter 28)',[T1.mid,T1.mid2,T1.mid3,T1.mid4]);
@@ -133,12 +133,14 @@ const SH=SHOTS?SHOTS.replace(/\/?$/,'/'):'';if(SHOTS)fs.mkdirSync(SHOTS,{recursi
  /* ---------- the Garage (2.50; the Progress panel before) ---------- */
  await S.page.reload();await S.page.waitForTimeout(900);
  const UI=await S.page.evaluate(()=>{PROG.xp=10;PROG.lv=lvOf(PROG.xp);PROG.gfx=0;PROG.bfx=0;garShow(true);const o={};
-  const cards=t=>{garTab(t);return [...document.querySelectorAll('#gar .gi')].map(x=>x.querySelector('b').textContent+(x.classList.contains('lk')?'!':''))};
+  const cards=t=>{garTab(t);return [...document.querySelectorAll('#gar .gi')].map(x=>x.querySelector('b').textContent+(x.classList.contains('lk')?'!':x.classList.contains('shp')?'$':''))};
   o.on=GAR.on;o.g=cards('glow');o.b=cards('derez');o.gl=garItems('glow')[1].lk;garShow(false);return o});
  console.log(JSON.stringify(UI));
- ok(UI.on&&UI.g.length===15&&UI.b.length===13&&UI.g.slice(12).join()==='Sonar,Prism Wake,Galaxy'&&UI.b.slice(10).join()==='Fireworks,Upload,Warp','the Garage lists 15 glows and 13 bursts, the last three of each from the shop',UI);
- ok(UI.g[0]==='Standard'&&UI.g[1]==='Underglow!'&&UI.g[7]==='Aurora!'&&UI.gl==='Reach level 6','locked glows are marked and say the level they unlock at',UI);
- ok(UI.b[1]==='Confetti!'&&UI.b[4]==='Supernova!','locked bursts are marked',UI.b);
+ const nm=a=>a.map(x=>x.replace(/[!$]$/,'')).join();
+ ok(UI.on&&UI.g.length===21&&UI.b.length===19&&nm(UI.g.slice(12,15))==='Sonar,Prism Wake,Galaxy'&&nm(UI.g.slice(15))==='Fireflies,Bubbles,Snowfall,Code Rain,Thundercloud,Orbit'&&nm(UI.b.slice(10,13))==='Fireworks,Upload,Warp'&&nm(UI.b.slice(13))==='Blossom,Voxels,Tornado,Disco,Lightning,Meteor','the Garage lists 21 glows and 19 bursts: 9 from the shop in each',UI);
+ ok(UI.g[0]==='Standard'&&UI.g[1]==='Underglow$'&&UI.g[7]==='Aurora$'&&UI.gl==='🪙 2,500 casino coins, or free at level 6','glows above your level are for sale and say the level they come free at (2.55)',UI);
+ ok(UI.g[9]==='Crown!'&&UI.b[9]==='Singularity!'&&UI.g.slice(15).every(x=>/$$/.test(x)),'exclusives stay locked (not for sale); shop items are for sale',UI);
+ ok(UI.b[1]==='Confetti$'&&UI.b[4]==='Supernova$','bursts above your level are for sale',UI.b);
  const UI2=await S.page.evaluate(async()=>{PROG.xp=500000;PROG.lv=lvOf(PROG.xp);garShow(true);const o={};
   const card=t=>[...document.querySelectorAll('#gar .gi')].find(x=>x.querySelector('b').textContent===t),eqb=()=>[...document.querySelectorAll('#gar .gfb button')].find(b=>b.textContent==='Equip');
   garTab('glow');card('Flame').click();o.pv=GAR.pv.gfx;o.g0=PROG.gfx;o.d=$('gar').querySelector('.gfd').textContent;

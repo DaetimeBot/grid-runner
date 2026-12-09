@@ -107,7 +107,7 @@ const inside = (v) => v.bike[0] >= v.open[0] - 2 && v.bike[2] <= v.open[2] + 2 &
       [...document.querySelectorAll('#gar .gsw .gi')].find((e) => e.style.getPropertyValue('--c') === hx(x.v)).click();
       return { want: x.v, bike: P.col, mine: myCol, foot: $('gar').querySelector('.gfoot').innerText, eqb: !![...document.querySelectorAll('#gar .gfb button')].find((e) => e.textContent === 'Equip') };
     });
-    ok(lk.bike === lk.want && lk.mine !== lk.want && /Reach level \d+\. Preview only/.test(lk.foot) && !lk.eqb, nm + ': a locked color shows on the bike, says how to unlock it, and has no Equip', lk);
+    ok(lk.bike === lk.want && lk.mine !== lk.want && /or free at level \d+/.test(lk.foot) && !lk.eqb, nm + ': a locked color shows on the bike, says how to unlock it (or buy it: 2.55), and has no Equip', lk);
     /* an unlocked color: Equip */
     const eq = await pg.evaluate(() => {
       const x = garItems('paint').find((i) => i.ok && i.v !== myCol);

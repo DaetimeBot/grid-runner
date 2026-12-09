@@ -116,9 +116,13 @@ function exHas(k) {
     return false;
   }
 }
-/* unlocked: by level, by an exclusive reward, or (ex = '$' and a shop id, 2.54) bought in the Garage shop */
+/* unlocked: by level; by an exclusive reward (ex = its key); bought in the Garage shop (ex = '$' and a shop id, 2.54); or either reaching
+   the level or buying it sooner (ex = '~' and a shop id, 2.55) */
 function okL(l, ex) {
-  return ex ? (ex[0] === '$' ? shOwn(ex.slice(1)) : exHas(ex)) : PROG.lv >= l;
+  if (!ex) return PROG.lv >= l;
+  if (ex[0] === '$') return shOwn(ex.slice(1));
+  if (ex[0] === '~') return PROG.lv >= l || shOwn(ex.slice(1));
+  return exHas(ex);
 }
 function exRewards(k) {
   const r = [];
@@ -336,6 +340,80 @@ function styFill(c, i, cl, o) {
       r2 = Math.min(1, _z[0] * 0.9 + st);
       g2 = Math.min(1, _z[1] * 0.9 + st);
       b2 = Math.min(1, _z[2] * 0.9 + st);
+      break;
+    }
+    case 12: {
+      /* Sunset (2.55): warm orange along the bottom fading to purple at the top; it does not move */
+      R = 1;
+      G = 0.42;
+      B = 0.12;
+      r2 = 0.62;
+      g2 = 0.2;
+      b2 = 0.85;
+      break;
+    }
+    case 13: {
+      /* Candy (2.55): pink and white stripes below, blue and white above; it does not move */
+      const st = ((i / 3) | 0) % 2;
+      R = st ? 1 : 0.62;
+      G = st ? 0.2 : 0.62;
+      B = st ? 0.62 : 0.66;
+      r2 = st ? 0.62 : 0.3;
+      g2 = st ? 0.62 : 0.62;
+      b2 = st ? 0.66 : 1;
+      break;
+    }
+    case 14: {
+      /* Arctic (2.55): ice blue that shimmers, with glints that flash white */
+      const s2 = Math.sin(i * 0.21 + fxT * 1.4) * 0.5 + 0.5,
+        k = (Math.imul(i, 2654435761) >>> 0) % 89,
+        sp = k < 6 ? Math.max(0, Math.sin(fxT * 6 + k * 1.7)) : 0;
+      R = Math.min(1, 0.08 + 0.2 * s2 + sp);
+      G = Math.min(1, 0.45 + 0.25 * s2 + sp);
+      B = Math.min(1, 0.85 + 0.15 * s2);
+      r2 = Math.min(1, 0.5 + sp);
+      g2 = Math.min(1, 0.85 + sp);
+      b2 = 1;
+      break;
+    }
+    case 15: {
+      /* Ocean (2.55): deep blue water, with white foam where the waves crest along the top */
+      const wv = Math.sin(i * 0.32 - fxT * 3) * 0.5 + 0.5,
+        f = wv * wv * wv * wv,
+        d = Math.sin(i * 0.11 + fxT * 0.8) * 0.5 + 0.5;
+      R = 0.02;
+      G = 0.2 + 0.2 * d;
+      B = 0.6 + 0.3 * d;
+      r2 = 0.1 + 0.9 * f;
+      g2 = 0.55 + 0.45 * f;
+      b2 = 1;
+      break;
+    }
+    case 16: {
+      /* Venom (2.55): dark purple below, acid green above that bubbles, with bright blips */
+      const n = Math.sin(i * 0.5 + fxT * 4) * Math.sin(i * 0.17 - fxT * 2.3),
+        k = (Math.imul(i + Math.floor(fxT * 8), 2654435761) >>> 0) % 61,
+        bl = k < 3 ? 1 : 0;
+      R = 0.4 + 0.15 * n;
+      G = 0.05;
+      B = 0.55 + 0.2 * n;
+      r2 = Math.min(1, 0.45 + 0.2 * n + 0.55 * bl);
+      g2 = 1;
+      b2 = Math.min(1, 0.1 + 0.85 * bl);
+      break;
+    }
+    case 17: {
+      /* Borealis (2.55): green curtains of the northern lights fold and drift, purple along the top */
+      const h = 140 + 25 * Math.sin(i * 0.05 + fxT * 0.6) + 15 * Math.sin(i * 0.13 - fxT * 0.9),
+        f = 0.6 + 0.4 * Math.sin(i * 0.4 + Math.sin(fxT * 0.8 + i * 0.07) * 3);
+      hsl2(h, _a);
+      hsl2(285 + 25 * Math.sin(i * 0.08 - fxT * 0.7), _z);
+      R = _a[0] * f;
+      G = _a[1] * f;
+      B = _a[2] * f;
+      r2 = _z[0] * 0.75;
+      g2 = _z[1] * 0.75;
+      b2 = _z[2] * 0.75;
       break;
     }
     case 4: {

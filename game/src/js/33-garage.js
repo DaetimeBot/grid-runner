@@ -27,10 +27,19 @@ const exHow = k =>
 /* for sale in the shop (2.53): the shop id, the price, and the price as lk. Free items (Light Rings, Classic body) have price 0. */
 const garSale = sid =>
   SHOPP[sid] ? { sid, price: SHOPP[sid], lk: '🪙 ' + SHOPP[sid].toLocaleString() + ' casino coins' } : { sid: '', price: 0, lk: '' };
-/* a table entry's ex: '$' and a shop id for items from the shop (2.54), else an exclusive reward's key */
-const garEx = ex => (ex && ex[0] === '$' ? garSale(ex.slice(1)) : null);
+/* how a table entry (level l, ex) is had: ex '$' and a shop id = only from the shop (2.54); '~' and a shop id = free at level l or bought
+   sooner (2.55; lv says the level); any other ex = an exclusive reward's key (earned only, never sold); none = by level */
+function garHow(l, ex) {
+  if (ex && (ex[0] === '$' || ex[0] === '~')) {
+    const s = garSale(ex.slice(1));
+    if (ex[0] === '~') Object.assign(s, { lv: l, lk: s.lk + ', or free at level ' + l });
+    else s.only = true;
+    return s;
+  }
+  return { lk: ex ? exHow(ex) : 'Reach level ' + l };
+}
 /* paint order: starter colors, then by level, then the shop's, then exclusives */
-const garOrd = x => (x[3] ? (x[3][0] === '$' ? 500 : 999) : x[0]);
+const garOrd = x => (x[3] && x[3][0] !== '~' ? (x[3][0] === '$' ? 500 : 999) : x[0]);
 /* every item of a tab: n = name, ok = unlocked or owned, lk = how to get it, d = description, nw = marked NEW; shop items also have sid and
    price, and paints that change color have g (a picture of their colors for the swatch) */
 function garItems(tab) {
@@ -42,44 +51,49 @@ function garItems(tab) {
     ).map(c => {
       const x = XCOL.find(y => y[1] === c),
         n = x ? x[2] : BASEN[BASEPAL.indexOf(c)],
-        sh = x && garEx(x[3]);
+        h = x ? garHow(x[0], x[3]) : { lk: '' };
       return {
         v: c,
         n,
         ok: colOK(c),
-        ...(sh || {}),
-        g: sh ? SHOPG[sh.sid] : '',
-        lk: sh ? sh.lk : !x ? '' : x[3] ? exHow(x[3]) : 'Reach level ' + x[0],
-        d: sh ? SHOPD[sh.sid] : x ? (x[3] ? 'An exclusive color.' : 'Unlocks at level ' + x[0] + '.') : 'A starter color.',
-        nw: !!x && !sh && nwHas(x[2] + ' color')
+        ...h,
+        g: h.only ? SHOPG[h.sid] : '',
+        d: !x
+          ? 'A starter color.'
+          : h.only
+            ? SHOPD[h.sid]
+            : h.lv
+              ? 'Unlocks at level ' + h.lv + ', or buy it now.'
+              : x[3]
+                ? 'An exclusive color.'
+                : 'Unlocks at level ' + x[0] + '.',
+        nw: !!x && !h.only && nwHas(x[2] + ' color')
       };
     });
   if (tab === 'wheels' || tab === 'body')
     return (tab === 'body' ? BODY : WHL).map(([v, n, d]) => ({ v, n, d, ...garSale(v), ok: shOwn(v), nw: false }));
   if (tab === 'trail')
     return STY.map(([n, l, ex], k) => {
-      const sh = garEx(ex);
+      const h = garHow(l, ex);
       return {
         v: k,
         n,
         ok: okL(l, ex),
-        ...(sh || {}),
-        lk: sh ? sh.lk : ex ? exHow(ex) : 'Reach level ' + l,
-        d: sh ? SHOPD[sh.sid] : k ? 'Watch it run along the light wall behind your bike.' : 'One clean line of your color.',
-        nw: !sh && nwHas(n + ' trail')
+        ...h,
+        d: h.only ? SHOPD[h.sid] : k ? 'Watch it run along the light wall behind your bike.' : 'One clean line of your color.',
+        nw: !h.only && nwHas(n + ' trail')
       };
     });
   const T = tab === 'glow' ? GLOW : DBR;
   return T.map(([n, l, d, ex], k) => {
-    const sh = garEx(ex);
+    const h = garHow(l, ex);
     return {
       v: k,
       n,
       ok: okL(l, ex),
-      ...(sh || {}),
-      lk: sh ? sh.lk : ex ? exHow(ex) : 'Reach level ' + l,
+      ...h,
       d,
-      nw: !sh && nwHas(n + (tab === 'glow' ? ' glow' : ' derez burst'))
+      nw: !h.only && nwHas(n + (tab === 'glow' ? ' glow' : ' derez burst'))
     };
   });
 }
@@ -395,6 +409,17 @@ function garEquip(tab, v) {
   refreshSw();
   garRender();
 }
+/* the small line on an item's card (not equipped): owned, free or unlocked; else its price, level or "Exclusive" */
+function garSmall(x) {
+  if (x.ok) {
+    if (x.lv) return PROG.lv < x.lv ? 'Owned' : x.nw ? 'New' : 'Unlocked'; /* bought before its level, or reached it */
+    if (x.price !== undefined) return x.price ? 'Owned' : 'Free';
+    return x.nw ? 'New' : 'Unlocked';
+  }
+  /* a level reward: on a narrow card the line breaks after the level, never between the coin and its price */
+  if (x.price) return x.lv ? 'Level ' + x.lv + ' · 🪙 ' + x.price.toLocaleString() : '🪙 ' + x.price.toLocaleString();
+  return x.lk.replace('Reach level ', 'Level ').replace(/^Exclusive:.*/, 'Exclusive');
+}
 function garRender() {
   const g = $('gar');
   if (!g || !GAR.on) return;
@@ -436,26 +461,7 @@ function garRender() {
       if (x.g) b.style.backgroundImage = x.g;
       if (!x.ok) b.append(mkEl('span', 'glk', x.price ? '🪙' : '\u{1F512}'));
     } else {
-      b.append(
-        mkEl('b', '', x.n),
-        mkEl(
-          'small',
-          '',
-          x.v === eq
-            ? 'Equipped'
-            : x.price !== undefined
-              ? x.ok
-                ? x.price
-                  ? 'Owned'
-                  : 'Free'
-                : '🪙 ' + x.price.toLocaleString()
-              : x.ok
-                ? x.nw
-                  ? 'New'
-                  : 'Unlocked'
-                : x.lk.replace('Reach level ', 'Level ').replace(/^Exclusive:.*/, 'Exclusive')
-        )
-      );
+      b.append(mkEl('b', '', x.n), mkEl('small', '', x.v === eq ? 'Equipped' : garSmall(x)));
     }
     b.onclick = () => garPick(tab, x.v);
     it.append(b);

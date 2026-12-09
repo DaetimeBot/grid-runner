@@ -30,6 +30,15 @@ function verText() {
 }
 const CHANGES = [
   [
+    '2.55.0',
+    'Everything in the Garage for coins',
+    [
+      '24 new items for casino coins: six paints (Chrome, Gold Rush, Siren, Cosmic and more), six trails (Sunset to Borealis), six glows (Fireflies, Snowfall, Thundercloud, Orbit and more) and six derez bursts (Blossom, Voxels, Tornado, Disco, Lightning and Meteor)',
+      'Level rewards can now be bought early with coins: every level color, trail, glow and burst. You still get them free when you reach their level',
+      'Exclusives stay earned: the Garage still shows them, and how to unlock them'
+    ]
+  ],
+  [
     '2.54.0',
     'The Garage shop: bodies, paint, trails, glows and bursts',
     [

@@ -703,7 +703,7 @@ The **Wheels** tab holds the first bike parts (`game/src/js/35-wheels.js`). The 
 - **No double charges:** the wheel is marked as owned in one step before any coins move (`listAdd`), so a double tap cannot pay twice. If the casino refuses, the mark is taken back. If the casino never answers the payment, the rider keeps the wheel rather than risk losing coins for nothing.
 - **Setup:** it needs `UNB_TOKEN` (already set for challenges). `SHOP=0` turns buying off.
 - **Prices** live in both `ITEMS` (`src/shop.js`) and `SHOPP` (the game, `05-reward-tables.js`); `test/shop.mjs` checks they agree.
-- **Casino channel:** the pinned "how to earn coins" post there now also mentions the Garage (`INFO_V` 4 makes the game edit it; 5 since 2.54).
+- **Casino channel:** the pinned "how to earn coins" post there now also mentions the Garage (`INFO_V` 4 makes the game edit it; 5 since 2.54, 6 since 2.55).
 
 ### Bodies, paint, trails, glows and bursts for coins (version 2.54)
 
@@ -716,13 +716,30 @@ The shop now sells something in every Garage tab. Items bought with coins are **
 - **Start-up:** the ownership record (`SH`, `shCur`, `shOwn`) is made in `05-reward-tables.js`, since a rider's profile is applied (`progBind`) before the later files have run. The same order problem used to drop exclusive trails, glows and bursts (like Holo) on every reload; `exKey` is now a function, which fixes it.
 
 Tests:
-- `BASE=http://localhost:8796 node test/shop.mjs` (the server: the same 33 items and prices as the game, not linked, too poor, cash then bank, a double tap, the casino failing, ownership following the Discord member, one of each kind)
+- `BASE=http://localhost:8796 node test/shop.mjs` (the server: the same items and prices as the game, not linked, too poor, cash then bank, a double tap, the casino failing, ownership following the Discord member, one of each kind)
 - `SITE=http://localhost:8796 node test/garage-shop.cjs` (in the browser: the Wheels and Body tabs, prices in every tab, buying in two taps, a paint that changes color, everything staying after a reload, the Decoy copy, another rider seeing it all)
 - Both run their own stand-in casino on 8791, against `npx wrangler dev --port 8796 --var DISCORD_TEST_URL:http://localhost:8791/hook --var DISCORD_API_TEST:http://localhost:8791 --var DISCORD_INTERACTIONS_TEST:1 --var DISCORD_BOT_TOKEN:test-token --var UNB_TOKEN:test-unb --var HUB_GAP_MS:300 --var ACCT_OFF:1` with a fresh local state.
 
+### Everything in the Garage for coins (version 2.55)
+
+Every Garage item can now be bought with casino coins, except exclusives.
+- **Six more of each, coin only:**
+  - **Paint:** Mint and Periwinkle (1,000); Chrome and Gold Rush (2,500); Siren (flashes red and blue) and Cosmic (purple with flashing stars) (5,000). The last four change color as you ride.
+  - **Trails:** Sunset and Candy (2,500); Arctic and Ocean (7,500); Venom and Borealis (20,000). Sunset and Candy stay still, so they are in `STY_STILL` (the trail is not repainted every frame for them).
+  - **Glows:** Fireflies and Bubbles (2,500); Snowfall and Code Rain (7,500); Thundercloud (a dark cloud with rain and lightning) and Orbit (three orbs circling the bike) (20,000).
+  - **Derez bursts:** Blossom and Voxels (2,500); Tornado and Disco (7,500); Lightning and Meteor (20,000). Voxels uses real cubes (one shared `VOXG` shape); `burstBall` makes the flash of light several bursts share.
+- **Level rewards are for sale too:** a rider who does not want to wait can buy any level color, trail, glow or burst early. Reaching the level still unlocks it for free. Prices go by the level it unlocks at: up to level 33, up to 66, or higher. Paint costs 1,000 / 2,500 / 5,000; trails, glows and bursts cost 2,500 / 7,500 / 20,000. Their ids start with `lc_`, `lt_`, `lg_` and `ld_`.
+  - In the tables they are marked `'~id'` (the shop-only ones `'$id'`). `okL` lets a `'~'` item through at its level, or when it is owned (`shOwn`).
+  - The Garage card shows "Level 68 · 🪙 20,000" until then, and "Owned" after buying. The footer says "🪙 20,000 casino coins, or free at level 68". `garHow` and `garSmall` (33-garage.js) write these.
+  - A level-up does not announce a reward the rider already bought (`shEarly`).
+- **Exclusives are never sold:** they stay locked in the Garage, and still say how to earn them. The server has no price for them, so it would refuse even a made-up request.
+- **Casino channel:** `INFO_V` 6 updates the pinned post to say level rewards can be bought early.
+- The server now lists 101 items (`ITEMS` in `src/shop.js`).
+
 Tests:
 - `SITE=http://localhost:8799 node test/garage.cjs` with `npx wrangler dev --port 8799 --var ACCT_OFF:1`
-- `node test/glows.cjs` (glows and bursts in the Garage, and its layout on phones)
+- `node test/glows.cjs` (glows and bursts in the Garage, which can be bought and which stay exclusive, and the layout on phones)
+- `test/shop.mjs` checks all 101 prices against the game, the level-based prices, and that no exclusive is sold. `test/garage-shop.cjs` buys a level reward early (Supernova) and checks that an exclusive (Singularity) has no Buy button.
 
 ## Testing
 

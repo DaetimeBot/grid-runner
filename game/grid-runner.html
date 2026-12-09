@@ -9486,7 +9486,7 @@ let hostId = null,
   pzKey = '';
 const annT = new Map();
 /* ===== levels, XP and rewards (cosmetic only): the tables and state the rest of the game reads ===== */
-const VER = '2.54.0',
+const VER = '2.55.0',
   MAXLV = 100,
   MAXXP = 2e6;
 function NEEDXP(l) {
@@ -9512,30 +9512,30 @@ const BASEPAL = [0x19e6ff, 0x39ff7a, 0xff3b4e],
   ]; /* the three starter colors (Tron Cyan, Volt Green, Laser Red); every other color is earned */
 /* rider colors unlocked by level: [level, color, name]. 2.25: a new neon palette, every color easy to tell apart on the grid */
 const XCOL = [
-  [2, 0x1478ff, 'Electric Blue'],
-  [3, 0x5effd2, 'Seafoam'],
-  [4, 0xff8fe0, 'Bubblegum'],
-  [5, 0xc8ff1e, 'Toxic Lime'],
-  [6, 0xff6a1a, 'Tangerine'],
-  [8, 0xf6fbff, 'Ghost White'],
-  [9, 0xff2bd6, 'Synthwave'],
-  [12, 0x9b4dff, 'Plasma Violet'],
-  [16, 0xff9500, 'Solar Flare'],
-  [20, 0x6a3bff, 'Ultraviolet'],
-  [26, 0x00a8a0, 'Deep Lagoon'],
-  [32, 0xe0103a, 'Blood Moon'],
-  [40, 0xeaff70, 'Acid Rain'],
-  [50, 0xb8c7e0, 'Moonstone'],
-  [65, 0xff3d8f, 'Hot Rose'],
-  [80, 0xffe25c, 'Molten Gold'],
-  [7, 0xa8ecff, 'Glacier'],
-  [22, 0xffb08a, 'Peach Fizz'],
-  [30, 0x8dff00, 'Radioactive'],
-  [36, 0xc9a6ff, 'Lavender Haze'],
-  [44, 0xff6f7d, 'Neon Coral'],
-  [55, 0x00d68f, 'Emerald'],
-  [72, 0xb000e8, 'Royal Amethyst'],
-  [90, 0xffc2dc, 'Sakura'],
+  [2, 0x1478ff, 'Electric Blue', '~lc_electricblue'],
+  [3, 0x5effd2, 'Seafoam', '~lc_seafoam'],
+  [4, 0xff8fe0, 'Bubblegum', '~lc_bubblegum'],
+  [5, 0xc8ff1e, 'Toxic Lime', '~lc_toxiclime'],
+  [6, 0xff6a1a, 'Tangerine', '~lc_tangerine'],
+  [8, 0xf6fbff, 'Ghost White', '~lc_ghostwhite'],
+  [9, 0xff2bd6, 'Synthwave', '~lc_synthwave'],
+  [12, 0x9b4dff, 'Plasma Violet', '~lc_plasmaviolet'],
+  [16, 0xff9500, 'Solar Flare', '~lc_solarflare'],
+  [20, 0x6a3bff, 'Ultraviolet', '~lc_ultraviolet'],
+  [26, 0x00a8a0, 'Deep Lagoon', '~lc_deeplagoon'],
+  [32, 0xe0103a, 'Blood Moon', '~lc_bloodmoon'],
+  [40, 0xeaff70, 'Acid Rain', '~lc_acidrain'],
+  [50, 0xb8c7e0, 'Moonstone', '~lc_moonstone'],
+  [65, 0xff3d8f, 'Hot Rose', '~lc_hotrose'],
+  [80, 0xffe25c, 'Molten Gold', '~lc_moltengold'],
+  [7, 0xa8ecff, 'Glacier', '~lc_glacier'],
+  [22, 0xffb08a, 'Peach Fizz', '~lc_peachfizz'],
+  [30, 0x8dff00, 'Radioactive', '~lc_radioactive'],
+  [36, 0xc9a6ff, 'Lavender Haze', '~lc_lavenderhaze'],
+  [44, 0xff6f7d, 'Neon Coral', '~lc_neoncoral'],
+  [55, 0x00d68f, 'Emerald', '~lc_emerald'],
+  [72, 0xb000e8, 'Royal Amethyst', '~lc_royalamethyst'],
+  [90, 0xffc2dc, 'Sakura', '~lc_sakura'],
   [999, 0x5865f2, 'Blurple', 'discord'],
   [999, 0xffb300, 'Champion', 'champ'],
   [999, 0xd97757, 'Claude Orange', 'duelist'],
@@ -9553,40 +9553,61 @@ const XCOL = [
   [999, 0x1aa3c8, 'Deep Sea', '$c_deepsea'],
   [999, 0xff40a0, 'Prism', '$c_prism'],
   [999, 0x00ffe1, 'Glitch', '$c_glitch'],
-  [999, 0x4d7cff, 'Storm', '$c_storm']
+  [999, 0x4d7cff, 'Storm', '$c_storm'],
+  /* 2.55: more paints from the shop; Chrome to Cosmic change color as you ride */
+  [999, 0xa0ffb4, 'Mint', '$c_mint'],
+  [999, 0x8c9eff, 'Periwinkle', '$c_peri'],
+  [999, 0xc8d6e5, 'Chrome', '$c_chrome'],
+  [999, 0xffbe3b, 'Gold Rush', '$c_gold'],
+  [999, 0xff2e63, 'Siren', '$c_siren'],
+  [999, 0x7a3cff, 'Cosmic', '$c_cosmic']
 ]; /* 2.20: more colors, and exclusives ([999, color, name, how it is earned]) */
 /* trail styles: [name, level]. Solid is the standard wall. */
 const STY = [
   ['Solid', 1],
-  ['Gradient', 15],
-  ['Pulse', 35],
-  ['Rainbow', 60],
-  ['God', 100],
-  ['Scanline', 45],
-  ['Circuit', 85],
+  ['Gradient', 15, '~lt_gradient'],
+  ['Pulse', 35, '~lt_pulse'],
+  ['Rainbow', 60, '~lt_rainbow'],
+  ['God', 100, '~lt_god'],
+  ['Scanline', 45, '~lt_scanline'],
+  ['Circuit', 85, '~lt_circuit'],
   ['Holo', 999, 'founder'],
   ['Synapse', 999, 'cl10'],
   ['Duotone', 999, '$t_duotone'] /* 2.54: trails from the Garage shop */,
   ['Magma', 999, '$t_magma'],
-  ['Nebula', 999, '$t_nebula']
+  ['Nebula', 999, '$t_nebula'],
+  ['Sunset', 999, '$t_sunset'] /* 2.55: more trails from the shop */,
+  ['Candy', 999, '$t_candy'],
+  ['Arctic', 999, '$t_arctic'],
+  ['Ocean', 999, '$t_ocean'],
+  ['Venom', 999, '$t_venom'],
+  ['Borealis', 999, '$t_borealis']
 ]; /* 2.20: Scanline, Circuit, and the Founder-only Holo */
+/* trail styles that do not move: their colors are set once, as the wall is laid (the others are redrawn as you ride) */
+const STY_STILL = new Set([0, 1, 9, 12, 13]);
 /* glows around the bike and derez bursts, unlocked by level (2.7): [name, level, what it looks like] */
 const GLOW = [
   ['Standard', 1, 'No extra glow'],
-  ['Underglow', 6, 'A pool of light in your color under the rider'],
-  ['Flame', 14, 'Fire licks off the back of the rider'],
-  ['Electric', 24, 'Crackling bolts jump around the rider'],
-  ['Frost', 34, 'Ice crystals drift off the rider'],
-  ['Stardust', 46, 'Twinkling gold and pink stars trail behind'],
-  ['Plasma', 60, 'Glowing orbs spin around the rider and smear into ribbons'],
-  ['Aurora', 76, 'Color-shifting light swirls up from the ground'],
-  ['Vortex', 88, 'A funnel of light spins up around the rider'],
+  ['Underglow', 6, 'A pool of light in your color under the rider', '~lg_underglow'],
+  ['Flame', 14, 'Fire licks off the back of the rider', '~lg_flame'],
+  ['Electric', 24, 'Crackling bolts jump around the rider', '~lg_electric'],
+  ['Frost', 34, 'Ice crystals drift off the rider', '~lg_frost'],
+  ['Stardust', 46, 'Twinkling gold and pink stars trail behind', '~lg_stardust'],
+  ['Plasma', 60, 'Glowing orbs spin around the rider and smear into ribbons', '~lg_plasma'],
+  ['Aurora', 76, 'Color-shifting light swirls up from the ground', '~lg_aurora'],
+  ['Vortex', 88, 'A funnel of light spins up around the rider', '~lg_vortex'],
   ['Crown', 999, 'A crown of golden light spins above your head', 'champ'],
   ['Neural', 999, "Claude's own glow: orange synapses fire between nodes that circle you", 'slayer'],
   ['Token Stream', 999, 'A stream of orange and white tokens pours up off the rider', 'cl50'],
   ['Sonar', 999, 'Rings of light ripple out along the ground around you', '$g_sonar'] /* 2.54: glows from the Garage shop */,
   ['Prism Wake', 999, 'A ribbon of rainbow sparks streams out behind you', '$g_wake'],
-  ['Galaxy', 999, 'A spiral galaxy of stars turns slowly beneath you', '$g_galaxy']
+  ['Galaxy', 999, 'A spiral galaxy of stars turns slowly beneath you', '$g_galaxy'],
+  ['Fireflies', 999, 'Little lights drift and blink around you', '$g_fireflies'] /* 2.55: more glows from the shop */,
+  ['Bubbles', 999, 'Bubbles rise and wobble up around you', '$g_bubbles'],
+  ['Snowfall', 999, 'Snow drifts down around you wherever you ride', '$g_snow'],
+  ['Code Rain', 999, 'Green code pours down around you', '$g_code'],
+  ['Thundercloud', 999, 'A storm cloud follows you, with rain and lightning', '$g_thunder'],
+  ['Orbit', 999, 'Three orbs of light circle you, leaving trails', '$g_orbit']
 ];
 /* item boxes (2.8): [name, color, what it does] */
 const SHIELD_S = 8; /* the Shield item only lasts this long, so nobody can hide behind it */
@@ -9611,18 +9632,24 @@ const ITM = [
 ];
 const DBR = [
   ['Standard', 1, 'The usual burst, bigger with your tier'],
-  ['Confetti', 11, 'A pop of party colors'],
-  ['Shatter', 28, 'A spray of big shards'],
-  ['Glitch', 44, 'Flickering pixels in cyan and magenta'],
-  ['Supernova', 68, 'A white flash, rings and a column of light'],
-  ['Prism', 56, 'Rays of every color fan out, then fall'],
-  ['Black Hole', 92, 'Everything is sucked into a dark core, then a blinding flash'],
+  ['Confetti', 11, 'A pop of party colors', '~ld_confetti'],
+  ['Shatter', 28, 'A spray of big shards', '~ld_shatter'],
+  ['Glitch', 44, 'Flickering pixels in cyan and magenta', '~ld_glitch'],
+  ['Supernova', 68, 'A white flash, rings and a column of light', '~ld_supernova'],
+  ['Prism', 56, 'Rays of every color fan out, then fall', '~ld_prism'],
+  ['Black Hole', 92, 'Everything is sucked into a dark core, then a blinding flash', '~ld_blackhole'],
   ['Inferno', 999, 'A pillar of fire and a ring of flames', 'streak15'],
   ['Segfault', 999, 'The rider freezes into glitching blocks, then crashes apart', 'cl25'],
   ['Singularity', 999, 'Everything collapses into one orange point, then it detonates', 'cl100'],
   ['Fireworks', 999, 'Rockets shoot up and burst into stars of every color', '$d_fireworks'] /* 2.54: bursts from the Garage shop */,
   ['Upload', 999, 'You are beamed up into the sky in a column of pixels', '$d_upload'],
-  ['Warp', 999, 'Streaks of light shoot out in every direction, then a ring of light', '$d_warp']
+  ['Warp', 999, 'Streaks of light shoot out in every direction, then a ring of light', '$d_warp'],
+  ['Blossom', 999, 'You burst into a cloud of drifting pink petals', '$d_blossom'] /* 2.55: more bursts from the shop */,
+  ['Voxels', 999, 'You break into glowing cubes that tumble and bounce', '$d_voxels'],
+  ['Tornado', 999, 'A whirlwind of light spins up into the sky', '$d_tornado'],
+  ['Disco', 999, 'A disco ball flashes and spins beams of every color', '$d_disco'],
+  ['Lightning', 999, 'Bolts of lightning strike from the sky', '$d_lightning'],
+  ['Meteor', 999, 'A meteor streaks down from the sky and hits you', '$d_meteor']
 ];
 /* the Garage shop (2.53, 2.54): prices in casino coins, by shop id. The wheels (35-wheels.js), the bodies (36-bodies.js) and the table
    entries marked with a shop id are not unlocked by level: they are bought in the Garage (37-shop.js). src/shop.js has the same prices. */
@@ -9659,7 +9686,78 @@ const SHOPP = {
   g_galaxy: 20000,
   d_fireworks: 2500,
   d_upload: 7500,
-  d_warp: 20000
+  d_warp: 20000,
+  /* 2.55 */
+  c_mint: 1000,
+  c_peri: 1000,
+  c_chrome: 2500,
+  c_gold: 2500,
+  c_siren: 5000,
+  c_cosmic: 5000,
+  t_sunset: 2500,
+  t_candy: 2500,
+  t_arctic: 7500,
+  t_ocean: 7500,
+  t_venom: 20000,
+  t_borealis: 20000,
+  g_fireflies: 2500,
+  g_bubbles: 2500,
+  g_snow: 7500,
+  g_code: 7500,
+  g_thunder: 20000,
+  g_orbit: 20000,
+  d_blossom: 2500,
+  d_voxels: 2500,
+  d_tornado: 7500,
+  d_disco: 7500,
+  d_lightning: 20000,
+  d_meteor: 20000,
+  /* 2.55: level rewards, also sold for coins (still free at their level); priced by level: paint 1,000 / 2,500 / 5,000, the rest
+     2,500 / 7,500 / 20,000 (levels up to 33, up to 66, above) */
+  lc_electricblue: 1000,
+  lc_seafoam: 1000,
+  lc_bubblegum: 1000,
+  lc_toxiclime: 1000,
+  lc_tangerine: 1000,
+  lc_ghostwhite: 1000,
+  lc_synthwave: 1000,
+  lc_plasmaviolet: 1000,
+  lc_solarflare: 1000,
+  lc_ultraviolet: 1000,
+  lc_deeplagoon: 1000,
+  lc_bloodmoon: 1000,
+  lc_acidrain: 2500,
+  lc_moonstone: 2500,
+  lc_hotrose: 2500,
+  lc_moltengold: 5000,
+  lc_glacier: 1000,
+  lc_peachfizz: 1000,
+  lc_radioactive: 1000,
+  lc_lavenderhaze: 2500,
+  lc_neoncoral: 2500,
+  lc_emerald: 2500,
+  lc_royalamethyst: 5000,
+  lc_sakura: 5000,
+  lt_gradient: 2500,
+  lt_pulse: 7500,
+  lt_rainbow: 7500,
+  lt_god: 20000,
+  lt_scanline: 7500,
+  lt_circuit: 20000,
+  lg_underglow: 2500,
+  lg_flame: 2500,
+  lg_electric: 2500,
+  lg_frost: 7500,
+  lg_stardust: 7500,
+  lg_plasma: 7500,
+  lg_aurora: 20000,
+  lg_vortex: 20000,
+  ld_confetti: 2500,
+  ld_shatter: 2500,
+  ld_glitch: 7500,
+  ld_supernova: 20000,
+  ld_prism: 7500,
+  ld_blackhole: 20000
 };
 /* the Garage shop (2.53): what this rider owns (o: shop ids) and which wheels (e) and body (b) are on, kept per rider on this device
    (gr-whl) and refreshed from the server whenever the Garage asks for the wallet (37-shop.js). Anything not for sale counts as owned.
@@ -9690,6 +9788,10 @@ function shSave() {
   } catch (e) {}
   o[SH.k] = SH.m;
   sv('gr-whl', JSON.stringify(o));
+}
+/* a level reward this rider bought before reaching its level (2.55) */
+function shEarly(ex) {
+  return !!ex && ex[0] === '~' && shCur().o.includes(ex.slice(1));
 }
 function shOwn(id) {
   return !SHOPP[id] || shCur().o.includes(id);
@@ -12351,9 +12453,13 @@ function exHas(k) {
     return false;
   }
 }
-/* unlocked: by level, by an exclusive reward, or (ex = '$' and a shop id, 2.54) bought in the Garage shop */
+/* unlocked: by level; by an exclusive reward (ex = its key); bought in the Garage shop (ex = '$' and a shop id, 2.54); or either reaching
+   the level or buying it sooner (ex = '~' and a shop id, 2.55) */
 function okL(l, ex) {
-  return ex ? (ex[0] === '$' ? shOwn(ex.slice(1)) : exHas(ex)) : PROG.lv >= l;
+  if (!ex) return PROG.lv >= l;
+  if (ex[0] === '$') return shOwn(ex.slice(1));
+  if (ex[0] === '~') return PROG.lv >= l || shOwn(ex.slice(1));
+  return exHas(ex);
 }
 function exRewards(k) {
   const r = [];
@@ -12571,6 +12677,80 @@ function styFill(c, i, cl, o) {
       r2 = Math.min(1, _z[0] * 0.9 + st);
       g2 = Math.min(1, _z[1] * 0.9 + st);
       b2 = Math.min(1, _z[2] * 0.9 + st);
+      break;
+    }
+    case 12: {
+      /* Sunset (2.55): warm orange along the bottom fading to purple at the top; it does not move */
+      R = 1;
+      G = 0.42;
+      B = 0.12;
+      r2 = 0.62;
+      g2 = 0.2;
+      b2 = 0.85;
+      break;
+    }
+    case 13: {
+      /* Candy (2.55): pink and white stripes below, blue and white above; it does not move */
+      const st = ((i / 3) | 0) % 2;
+      R = st ? 1 : 0.62;
+      G = st ? 0.2 : 0.62;
+      B = st ? 0.62 : 0.66;
+      r2 = st ? 0.62 : 0.3;
+      g2 = st ? 0.62 : 0.62;
+      b2 = st ? 0.66 : 1;
+      break;
+    }
+    case 14: {
+      /* Arctic (2.55): ice blue that shimmers, with glints that flash white */
+      const s2 = Math.sin(i * 0.21 + fxT * 1.4) * 0.5 + 0.5,
+        k = (Math.imul(i, 2654435761) >>> 0) % 89,
+        sp = k < 6 ? Math.max(0, Math.sin(fxT * 6 + k * 1.7)) : 0;
+      R = Math.min(1, 0.08 + 0.2 * s2 + sp);
+      G = Math.min(1, 0.45 + 0.25 * s2 + sp);
+      B = Math.min(1, 0.85 + 0.15 * s2);
+      r2 = Math.min(1, 0.5 + sp);
+      g2 = Math.min(1, 0.85 + sp);
+      b2 = 1;
+      break;
+    }
+    case 15: {
+      /* Ocean (2.55): deep blue water, with white foam where the waves crest along the top */
+      const wv = Math.sin(i * 0.32 - fxT * 3) * 0.5 + 0.5,
+        f = wv * wv * wv * wv,
+        d = Math.sin(i * 0.11 + fxT * 0.8) * 0.5 + 0.5;
+      R = 0.02;
+      G = 0.2 + 0.2 * d;
+      B = 0.6 + 0.3 * d;
+      r2 = 0.1 + 0.9 * f;
+      g2 = 0.55 + 0.45 * f;
+      b2 = 1;
+      break;
+    }
+    case 16: {
+      /* Venom (2.55): dark purple below, acid green above that bubbles, with bright blips */
+      const n = Math.sin(i * 0.5 + fxT * 4) * Math.sin(i * 0.17 - fxT * 2.3),
+        k = (Math.imul(i + Math.floor(fxT * 8), 2654435761) >>> 0) % 61,
+        bl = k < 3 ? 1 : 0;
+      R = 0.4 + 0.15 * n;
+      G = 0.05;
+      B = 0.55 + 0.2 * n;
+      r2 = Math.min(1, 0.45 + 0.2 * n + 0.55 * bl);
+      g2 = 1;
+      b2 = Math.min(1, 0.1 + 0.85 * bl);
+      break;
+    }
+    case 17: {
+      /* Borealis (2.55): green curtains of the northern lights fold and drift, purple along the top */
+      const h = 140 + 25 * Math.sin(i * 0.05 + fxT * 0.6) + 15 * Math.sin(i * 0.13 - fxT * 0.9),
+        f = 0.6 + 0.4 * Math.sin(i * 0.4 + Math.sin(fxT * 0.8 + i * 0.07) * 3);
+      hsl2(h, _a);
+      hsl2(285 + 25 * Math.sin(i * 0.08 - fxT * 0.7), _z);
+      R = _a[0] * f;
+      G = _a[1] * f;
+      B = _a[2] * f;
+      r2 = _z[0] * 0.75;
+      g2 = _z[1] * 0.75;
+      b2 = _z[2] * 0.75;
       break;
     }
     case 4: {
@@ -13305,7 +13485,7 @@ function glowTick(c, t, dt) {
     /* Galaxy (2.54): three spiral arms of stars turn slowly under the bike, around a bright core */
     mat.color.setHex(0x8a5cff);
     mat.opacity = 0.55 + 0.1 * Math.sin(t * 1.5 + c.k);
-    for (let n = em(170); n > 0; n--) {
+    for (let n = em(120); n > 0; n--) {
       const arm = (R_() * 3) | 0,
         r = 0.4 + R_() * 2.8,
         a = t * 0.9 + (arm * 6.283) / 3 + r * 1.15 + (R_() - 0.5) * 0.35,
@@ -13328,6 +13508,123 @@ function glowTick(c, t, dt) {
       );
     }
     if (R_() < dt * 6) fxp(px, 0.2, pz, ix, 0.4, iz, 0.6, 1.6, 0.4, 0xffffff, 0xb18cff, 0, 0);
+  } else if (want === 15) {
+    /* Fireflies (2.55): little yellow-green lights drift around the bike, each one glowing up and fading */
+    mat.color.setHex(0xb8ff4a);
+    mat.opacity = 0.3;
+    for (let n = em(22); n > 0; n--) {
+      const a = R_() * 6.283,
+        r = 0.8 + R_() * 1.9;
+      fxp(
+        px + Math.cos(a) * r,
+        0.4 + R_() * 1.8,
+        pz + Math.sin(a) * r,
+        ix + (R_() - 0.5) * 1.6,
+        (R_() - 0.5) * 0.8,
+        iz + (R_() - 0.5) * 1.6,
+        1.4 + R_() * 0.8,
+        0.15,
+        0.75,
+        0xf4ff9a,
+        0x7dff3a,
+        0,
+        1
+      );
+    }
+  } else if (want === 16) {
+    /* Bubbles (2.55): bubbles rise from the ground and wobble up around the bike, growing as they go */
+    mat.color.setHex(0x5fd7ff);
+    mat.opacity = 0.35;
+    for (let n = em(20); n > 0; n--) {
+      const a = R_() * 6.283,
+        r = 0.5 + R_() * 1.2;
+      fxp(
+        px + Math.cos(a) * r,
+        0.3,
+        pz + Math.sin(a) * r,
+        ix + (R_() - 0.5) * 0.8,
+        1.2 + R_() * 1.3,
+        iz + (R_() - 0.5) * 0.8,
+        1.6 + R_() * 0.8,
+        0.2,
+        0.7,
+        R_() < 0.5 ? 0x6fe6ff : 0xff8fe0,
+        0x3f8fff,
+        -0.4,
+        0.6
+      );
+    }
+  } else if (want === 17) {
+    /* Snowfall (2.55): snow drifts down around the bike from above */
+    mat.color.setHex(0xdff6ff);
+    mat.opacity = 0.35;
+    for (let n = em(36); n > 0; n--) {
+      const a = R_() * 6.283,
+        r = R_() * 3;
+      fxp(
+        px + Math.cos(a) * r,
+        4 + R_() * 2,
+        pz + Math.sin(a) * r,
+        ix + (R_() - 0.5) * 1.2,
+        -1.5,
+        iz + (R_() - 0.5) * 1.2,
+        2.2 + R_() * 0.8,
+        0.35,
+        0.3,
+        0xffffff,
+        0xbfe8ff,
+        0.3,
+        0.5
+      );
+    }
+  } else if (want === 18) {
+    /* Code Rain (2.55): green code pours down in columns around the bike, a bright digit leading each one */
+    mat.color.setHex(0x00ff41);
+    mat.opacity = 0.35;
+    for (let n = em(60); n > 0; n--) {
+      const a = Math.round(R_() * 24) * 0.2618,
+        r = 1.2 + Math.round(R_() * 3) * 0.35,
+        hd = R_() < 0.2;
+      fxp(px + Math.cos(a) * r, 3.4, pz + Math.sin(a) * r, ix, -6, iz, 0.65, hd ? 0.6 : 0.4, 0.2, hd ? 0xeaffea : 0x7dff8a, 0x00b82e, 0, 0);
+    }
+  } else if (want === 19) {
+    /* Thundercloud (2.55): a storm cloud rides above the bike, with rain, and now and then a bolt of lightning */
+    mat.color.setHex(0x9db6ff);
+    mat.opacity = t - (c.gtl || 0) < 0.15 ? 0.95 : 0.3;
+    for (let n = em(10); n > 0; n--) {
+      const a = R_() * 6.283,
+        r = R_() * 1.8;
+      fxp(px + Math.cos(a) * r, 2.9 + R_() * 0.4, pz + Math.sin(a) * r, ix, 0, iz, 0.8, 1.2, 1.5, 0x161e30, 0x0c111c, 0, 0);
+    }
+    for (let n = em(60); n > 0; n--) {
+      const a = R_() * 6.283,
+        r = R_() * 1.2;
+      fxp(px + Math.cos(a) * r, 2.8, pz + Math.sin(a) * r, ix, -12, iz, 0.25, 0.18, 0.15, 0xbfe4ff, 0x6fa8ff, 0, 0);
+    }
+    if (R_() < dt * 0.6) {
+      /* a bolt: a jagged line from the cloud to the ground beside the bike */
+      c.gtl = t;
+      let bx = px + (R_() - 0.5) * 1.4,
+        bz = pz + (R_() - 0.5) * 1.4;
+      for (let y = 2.9; y > 0; y -= 0.25) {
+        bx += (R_() - 0.5) * 0.6;
+        bz += (R_() - 0.5) * 0.6;
+        fxp(bx, y, bz, ix, 0, iz, 0.18, 0.55, 0.3, 0xffffff, 0x9db6ff, 0, 0);
+      }
+    }
+  } else if (want === 20) {
+    /* Orbit (2.55): three orbs of light circle the bike on tilted paths, each leaving a trail */
+    mat.color.setHex(c.col);
+    mat.opacity = 0.45;
+    const OC = [c.col, 0xffffff, 0xffd23f];
+    for (let k = 0; k < 3; k++) {
+      const a = t * 3 + k * 2.094,
+        ox = px + Math.cos(a) * 1.7,
+        oy = 1 + Math.sin(a + k * 1.3) * 0.7,
+        oz = pz + Math.sin(a) * 1.7;
+      fxp(ox, oy, oz, ix, 0, iz, Math.max(0.05, dt * 2), 0.9, 0.9, 0xffffff, OC[k], 0, 0);
+      for (let n = em(40); n > 0; n--) fxp(ox, oy, oz, ix * 0.9, 0, iz * 0.9, 0.4, 0.5, 0.1, OC[k], OC[k], 0, 0);
+    }
   }
 }
 /* level up and exclusive unlock (2.20): a pillar of light and two rings at the rider */
@@ -13366,7 +13663,19 @@ function lvCelebrate(c, col, big) {
   }
 }
 /* derez bursts */
-var BEAMG = null; /* the Upload burst's beam, made once and shared (2.54) */
+var BEAMG = null /* the Upload burst's beam, made once and shared (2.54) */,
+  VOXG = null; /* the Voxels burst's cube (2.55) */
+/* a flash of light: a ball that swells and fades (sh = how much it grows, l = how long it lasts) */
+function burstBall(x, y, z, col, sh, l, o) {
+  const f = new T.Mesh(
+    SPG,
+    new T.MeshBasicMaterial({ color: col, transparent: true, opacity: o, blending: T.AdditiveBlending, depthWrite: false })
+  );
+  f.position.set(x, y, z);
+  f.userData = { v: new T.Vector3(), l, sh, o };
+  S.add(f);
+  PR.push(f);
+}
 function burstFx(st, p, col) {
   const R_ = Math.random,
     x = p.x,
@@ -13652,6 +13961,202 @@ function burstFx(st, p, col) {
         fxp(x, 0.9, z, Math.cos(a) * sp, 2 + R_() * 4, Math.sin(a) * sp, 0.8 + R_() * 0.4, 1.2, 0.2, 0xffffff, col, 6, 1.4);
       }
     }, 260);
+  } else if (st === 13) {
+    /* Blossom (2.55): the rider bursts into pink petals that drift slowly down */
+    const PC = [0xd9508f, 0xff5aa8, 0xc23f80, 0xffa0cf];
+    for (let i = 0; i < 90; i++) {
+      const a = R_() * 6.283,
+        sp = 2 + R_() * 4;
+      fxp(
+        x + Math.cos(a) * R_() * 1.2,
+        0.5 + R_() * 1.3,
+        z + Math.sin(a) * R_() * 1.2,
+        Math.cos(a) * sp,
+        3 + R_() * 3,
+        Math.sin(a) * sp,
+        2.4 + R_() * 1,
+        0.55,
+        0.4,
+        PC[(R_() * PC.length) | 0],
+        0xff4f9a,
+        1.2,
+        0.9
+      );
+    }
+    shock(p, 0xff8ac4, 16);
+    burstBall(x, 1, z, 0xffc0e0, 3, 0.5, 0.4);
+  } else if (st === 14) {
+    /* Voxels (2.55): the rider breaks into glowing cubes that fly up, tumble down and bounce */
+    if (!VOXG) VOXG = new T.BoxGeometry(0.5, 0.5, 0.5);
+    for (let i = 0; i < 36; i++) {
+      const m = new T.Mesh(VOXG, new T.MeshBasicMaterial({ color: i % 4 ? col : 0xffffff, transparent: true, opacity: 1 }));
+      m.position.set(x + (R_() - 0.5) * 0.6, 0.8 + R_() * 0.6, z + (R_() - 0.5) * 2);
+      m.rotation.set(R_() * 3, R_() * 3, R_() * 3);
+      m.userData = { v: new T.Vector3((R_() - 0.5) * 14, 8 + R_() * 12, (R_() - 0.5) * 14), l: 1.6 + R_() * 0.6, o: 1 };
+      S.add(m);
+      PR.push(m);
+    }
+    shock(p, col, 14);
+  } else if (st === 15) {
+    /* Tornado (2.55): a whirlwind of light spins up from the rider into the sky, then flings everything out */
+    for (let w = 0; w < 17; w++)
+      setTimeout(() => {
+        for (let i = 0; i < 16; i++) {
+          const h = (i / 16) * 8 + R_() * 0.4,
+            r = 0.3 + h * 0.28,
+            a = w * 0.9 + h * 0.8 + i * 0.39;
+          fxp(
+            x + Math.cos(a) * r,
+            h,
+            z + Math.sin(a) * r,
+            -Math.sin(a) * r * 5,
+            2,
+            Math.cos(a) * r * 5,
+            0.45,
+            0.7,
+            0.2,
+            i % 3 ? col : 0xffffff,
+            col,
+            0,
+            0
+          );
+        }
+      }, w * 70);
+    setTimeout(() => {
+      for (let i = 0; i < 60; i++) {
+        const a = R_() * 6.283,
+          h = R_() * 8,
+          sp = 8 + R_() * 8;
+        fxp(
+          x + Math.cos(a) * (0.3 + h * 0.28),
+          h,
+          z + Math.sin(a) * (0.3 + h * 0.28),
+          Math.cos(a) * sp,
+          2,
+          Math.sin(a) * sp,
+          1 + R_() * 0.5,
+          0.7,
+          0.2,
+          0xffffff,
+          col,
+          6,
+          1
+        );
+      }
+    }, 1200);
+    shock(p, col, 12);
+  } else if (st === 16) {
+    /* Disco (2.55): a disco ball lights up over the rider and spins beams of every color across the floor */
+    const DC = [0xff4d6d, 0xffd23f, 0x57ff7a, 0x19e6ff, 0xe040fb, 0xffffff];
+    burstBall(x, 3, z, 0xffffff, 0.15, 1.6, 0.8);
+    for (let w = 0; w < 16; w++)
+      setTimeout(() => {
+        for (let k = 0; k < 8; k++) {
+          const a = w * 0.35 + k * 0.785,
+            cc = DC[(k + w) % DC.length];
+          for (let s2 = 1; s2 <= 10; s2++) {
+            const d = s2 * 0.9;
+            fxp(x + Math.cos(a) * d, Math.max(0.1, 3 - d * 0.32), z + Math.sin(a) * d, 0, 0, 0, 0.14, 0.7, 0.5, cc, cc, 0, 0);
+          }
+          fxp(x + Math.cos(a) * 9.5, 0.1, z + Math.sin(a) * 9.5, 0, 0, 0, 0.25, 1.4, 1.2, cc, cc, 0, 0);
+        }
+      }, w * 90);
+    shock(p, 0xffffff, 12);
+  } else if (st === 17) {
+    /* Lightning (2.55): four bolts strike from the sky, the first one on the rider, each throwing sparks */
+    const at = { x, z };
+    for (let s2 = 0; s2 < 4; s2++)
+      setTimeout(() => {
+        let bx = x + (s2 ? (R_() - 0.5) * 5 : 0),
+          bz = z + (s2 ? (R_() - 0.5) * 5 : 0);
+        const gx = bx,
+          gz = bz;
+        bx += (R_() - 0.5) * 6;
+        bz += (R_() - 0.5) * 6;
+        const n = 32,
+          br = 8 + ((R_() * 14) | 0);
+        for (let k = 0; k <= n; k++) {
+          const f = k / n,
+            y = 28 * (1 - f),
+            px2 = bx + (gx - bx) * f + (k && k < n ? (R_() - 0.5) * 1.6 : 0),
+            pz2 = bz + (gz - bz) * f + (k && k < n ? (R_() - 0.5) * 1.6 : 0);
+          fxp(px2, y, pz2, 0, 0, 0, 0.22, 0.9, 0.4, 0xffffff, 0xb4d2ff, 0, 0);
+          fxp(px2, y, pz2, 0, 0, 0, 0.3, 2, 1.2, 0x9db6ff, 0x4a6bff, 0, 0);
+          if (k === br)
+            for (let b = 1, qx = px2, qz = pz2, qy = y; b <= 6; b++) {
+              qx += (R_() - 0.5) * 1.8 + 0.6;
+              qz += (R_() - 0.5) * 1.8;
+              qy -= 0.9;
+              fxp(qx, qy, qz, 0, 0, 0, 0.18, 0.6, 0.3, 0xffffff, 0xb4d2ff, 0, 0);
+            }
+        }
+        shock({ x: gx, z: gz }, 0xb4d2ff, s2 === 3 ? 30 : 14);
+        for (let i = 0; i < 25; i++) {
+          const a = R_() * 6.283,
+            sp = 4 + R_() * 8;
+          fxp(gx, 0.3, gz, Math.cos(a) * sp, 4 + R_() * 8, Math.sin(a) * sp, 0.6 + R_() * 0.4, 0.5, 0.15, 0xffffff, col, 20, 0.5);
+        }
+        if (s2 === 3) burstBall(at.x, 1, at.z, col, 6, 0.6, 0.5);
+      }, [0, 140, 300, 480][s2]);
+  } else if (st === 18) {
+    /* Meteor (2.55): a flaming meteor streaks down from the sky and hits the rider in a fiery blast */
+    const sx2 = x + 22,
+      sy = 30,
+      sz2 = z - 14;
+    for (let k = 0; k <= 9; k++)
+      setTimeout(() => {
+        const f = k / 9,
+          mx = sx2 + (x - sx2) * f,
+          my = sy + (0.5 - sy) * f,
+          mz = sz2 + (z - sz2) * f;
+        fxp(mx, my, mz, 0, 0, 0, 0.12, 2.4, 1.8, 0xffffff, 0xfff0a0, 0, 0);
+        for (let i = 0; i < 14; i++)
+          fxp(
+            mx + (R_() - 0.5) * 0.8,
+            my + (R_() - 0.5) * 0.8,
+            mz + (R_() - 0.5) * 0.8,
+            (sx2 - x) * 0.05 + (R_() - 0.5) * 2,
+            (sy - 0.5) * 0.05 + (R_() - 0.5) * 2,
+            (sz2 - z) * 0.05 + (R_() - 0.5) * 2,
+            0.5 + R_() * 0.3,
+            1.4,
+            0.3,
+            R_() < 0.4 ? 0xfff0a0 : 0xffa040,
+            0xff3a00,
+            -1,
+            0.5
+          );
+      }, k * 45);
+    setTimeout(() => {
+      const at = { x, z };
+      shock(at, 0xffffff, 40);
+      shock(at, 0xff7a00, 26);
+      burstBall(x, 0.8, z, 0xff8a2a, 6, 0.7, 0.6);
+      for (let i = 0; i < 130; i++) {
+        const a = R_() * 6.283,
+          sp = 8 + R_() * 12;
+        fxp(
+          x,
+          0.6,
+          z,
+          Math.cos(a) * sp,
+          6 + R_() * 10,
+          Math.sin(a) * sp,
+          1 + R_() * 0.8,
+          0.8,
+          0.3,
+          R_() < 0.3 ? 0xffd27a : 0xff7a1a,
+          0xff3a00,
+          22,
+          0.4
+        );
+      }
+      for (let i = 0; i < 40; i++) {
+        const a = R_() * 6.283,
+          sp = 3 + R_() * 5;
+        fxp(x, 0.3, z, Math.cos(a) * sp, 0.5 + R_() * 1.5, Math.sin(a) * sp, 1.8 + R_() * 0.8, 0.5, 0.2, 0xffa040, 0xff2200, 0, 1.4);
+      }
+    }, 450);
   } else if (st === 9) {
     for (let i = 0; i < 120; i++) {
       const a = R_() * 6.283,
@@ -14706,7 +15211,7 @@ function fxTick(ts) {
   if (upd) fxLast = t;
   for (const c of C) {
     if (c.aura && c.g.visible) auraTick(c, t);
-    if (upd && c.sty >= 2 && c.sty !== 9 && c.pts.length > 1) trailFill(c); /* 9, Duotone, does not move */
+    if (upd && !STY_STILL.has(c.sty) && c.pts.length > 1) trailFill(c);
     arcTick(c, t);
     glowTick(c, t, dt);
     whTick(c, t, dt);
@@ -15071,17 +15576,18 @@ function xpbShow(on) {
 function levelUp(o, n) {
   const un = [];
   for (let l = o + 1; l <= n; l++) {
+    /* (not what the rider already bought before reaching the level, 2.55) */
     XCOL.forEach(x => {
-      if (x[0] === l) un.push(x[2] + ' color');
+      if (x[0] === l && !shEarly(x[3])) un.push(x[2] + ' color');
     });
     STY.forEach(s => {
-      if (s[1] === l && l > 1) un.push(s[0] + ' trail');
+      if (s[1] === l && l > 1 && !shEarly(s[2])) un.push(s[0] + ' trail');
     });
     GLOW.forEach(s => {
-      if (s[1] === l && l > 1) un.push(s[0] + ' glow');
+      if (s[1] === l && l > 1 && !shEarly(s[3])) un.push(s[0] + ' glow');
     });
     DBR.forEach(s => {
-      if (s[1] === l && l > 1) un.push(s[0] + ' derez burst');
+      if (s[1] === l && l > 1 && !shEarly(s[3])) un.push(s[0] + ' derez burst');
     });
     TIER.forEach((t, k) => {
       if (t[0] === l) un.push(t[1] + ' tier: ' + TIERFX[k]);
@@ -18393,6 +18899,15 @@ function verText() {
   return 'v' + VER + (b ? ' · ' + b : LIVE ? '' : ' · Claude');
 }
 const CHANGES = [
+  [
+    '2.55.0',
+    'Everything in the Garage for coins',
+    [
+      '24 new items for casino coins: six paints (Chrome, Gold Rush, Siren, Cosmic and more), six trails (Sunset to Borealis), six glows (Fireflies, Snowfall, Thundercloud, Orbit and more) and six derez bursts (Blossom, Voxels, Tornado, Disco, Lightning and Meteor)',
+      'Level rewards can now be bought early with coins: every level color, trail, glow and burst. You still get them free when you reach their level',
+      'Exclusives stay earned: the Garage still shows them, and how to unlock them'
+    ]
+  ],
   [
     '2.54.0',
     'The Garage shop: bodies, paint, trails, glows and bursts',
@@ -24429,10 +24944,19 @@ const exHow = k =>
 /* for sale in the shop (2.53): the shop id, the price, and the price as lk. Free items (Light Rings, Classic body) have price 0. */
 const garSale = sid =>
   SHOPP[sid] ? { sid, price: SHOPP[sid], lk: '🪙 ' + SHOPP[sid].toLocaleString() + ' casino coins' } : { sid: '', price: 0, lk: '' };
-/* a table entry's ex: '$' and a shop id for items from the shop (2.54), else an exclusive reward's key */
-const garEx = ex => (ex && ex[0] === '$' ? garSale(ex.slice(1)) : null);
+/* how a table entry (level l, ex) is had: ex '$' and a shop id = only from the shop (2.54); '~' and a shop id = free at level l or bought
+   sooner (2.55; lv says the level); any other ex = an exclusive reward's key (earned only, never sold); none = by level */
+function garHow(l, ex) {
+  if (ex && (ex[0] === '$' || ex[0] === '~')) {
+    const s = garSale(ex.slice(1));
+    if (ex[0] === '~') Object.assign(s, { lv: l, lk: s.lk + ', or free at level ' + l });
+    else s.only = true;
+    return s;
+  }
+  return { lk: ex ? exHow(ex) : 'Reach level ' + l };
+}
 /* paint order: starter colors, then by level, then the shop's, then exclusives */
-const garOrd = x => (x[3] ? (x[3][0] === '$' ? 500 : 999) : x[0]);
+const garOrd = x => (x[3] && x[3][0] !== '~' ? (x[3][0] === '$' ? 500 : 999) : x[0]);
 /* every item of a tab: n = name, ok = unlocked or owned, lk = how to get it, d = description, nw = marked NEW; shop items also have sid and
    price, and paints that change color have g (a picture of their colors for the swatch) */
 function garItems(tab) {
@@ -24444,44 +24968,49 @@ function garItems(tab) {
     ).map(c => {
       const x = XCOL.find(y => y[1] === c),
         n = x ? x[2] : BASEN[BASEPAL.indexOf(c)],
-        sh = x && garEx(x[3]);
+        h = x ? garHow(x[0], x[3]) : { lk: '' };
       return {
         v: c,
         n,
         ok: colOK(c),
-        ...(sh || {}),
-        g: sh ? SHOPG[sh.sid] : '',
-        lk: sh ? sh.lk : !x ? '' : x[3] ? exHow(x[3]) : 'Reach level ' + x[0],
-        d: sh ? SHOPD[sh.sid] : x ? (x[3] ? 'An exclusive color.' : 'Unlocks at level ' + x[0] + '.') : 'A starter color.',
-        nw: !!x && !sh && nwHas(x[2] + ' color')
+        ...h,
+        g: h.only ? SHOPG[h.sid] : '',
+        d: !x
+          ? 'A starter color.'
+          : h.only
+            ? SHOPD[h.sid]
+            : h.lv
+              ? 'Unlocks at level ' + h.lv + ', or buy it now.'
+              : x[3]
+                ? 'An exclusive color.'
+                : 'Unlocks at level ' + x[0] + '.',
+        nw: !!x && !h.only && nwHas(x[2] + ' color')
       };
     });
   if (tab === 'wheels' || tab === 'body')
     return (tab === 'body' ? BODY : WHL).map(([v, n, d]) => ({ v, n, d, ...garSale(v), ok: shOwn(v), nw: false }));
   if (tab === 'trail')
     return STY.map(([n, l, ex], k) => {
-      const sh = garEx(ex);
+      const h = garHow(l, ex);
       return {
         v: k,
         n,
         ok: okL(l, ex),
-        ...(sh || {}),
-        lk: sh ? sh.lk : ex ? exHow(ex) : 'Reach level ' + l,
-        d: sh ? SHOPD[sh.sid] : k ? 'Watch it run along the light wall behind your bike.' : 'One clean line of your color.',
-        nw: !sh && nwHas(n + ' trail')
+        ...h,
+        d: h.only ? SHOPD[h.sid] : k ? 'Watch it run along the light wall behind your bike.' : 'One clean line of your color.',
+        nw: !h.only && nwHas(n + ' trail')
       };
     });
   const T = tab === 'glow' ? GLOW : DBR;
   return T.map(([n, l, d, ex], k) => {
-    const sh = garEx(ex);
+    const h = garHow(l, ex);
     return {
       v: k,
       n,
       ok: okL(l, ex),
-      ...(sh || {}),
-      lk: sh ? sh.lk : ex ? exHow(ex) : 'Reach level ' + l,
+      ...h,
       d,
-      nw: !sh && nwHas(n + (tab === 'glow' ? ' glow' : ' derez burst'))
+      nw: !h.only && nwHas(n + (tab === 'glow' ? ' glow' : ' derez burst'))
     };
   });
 }
@@ -24797,6 +25326,17 @@ function garEquip(tab, v) {
   refreshSw();
   garRender();
 }
+/* the small line on an item's card (not equipped): owned, free or unlocked; else its price, level or "Exclusive" */
+function garSmall(x) {
+  if (x.ok) {
+    if (x.lv) return PROG.lv < x.lv ? 'Owned' : x.nw ? 'New' : 'Unlocked'; /* bought before its level, or reached it */
+    if (x.price !== undefined) return x.price ? 'Owned' : 'Free';
+    return x.nw ? 'New' : 'Unlocked';
+  }
+  /* a level reward: on a narrow card the line breaks after the level, never between the coin and its price */
+  if (x.price) return x.lv ? 'Level ' + x.lv + ' · 🪙 ' + x.price.toLocaleString() : '🪙 ' + x.price.toLocaleString();
+  return x.lk.replace('Reach level ', 'Level ').replace(/^Exclusive:.*/, 'Exclusive');
+}
 function garRender() {
   const g = $('gar');
   if (!g || !GAR.on) return;
@@ -24838,26 +25378,7 @@ function garRender() {
       if (x.g) b.style.backgroundImage = x.g;
       if (!x.ok) b.append(mkEl('span', 'glk', x.price ? '🪙' : '\u{1F512}'));
     } else {
-      b.append(
-        mkEl('b', '', x.n),
-        mkEl(
-          'small',
-          '',
-          x.v === eq
-            ? 'Equipped'
-            : x.price !== undefined
-              ? x.ok
-                ? x.price
-                  ? 'Owned'
-                  : 'Free'
-                : '🪙 ' + x.price.toLocaleString()
-              : x.ok
-                ? x.nw
-                  ? 'New'
-                  : 'Unlocked'
-                : x.lk.replace('Reach level ', 'Level ').replace(/^Exclusive:.*/, 'Exclusive')
-        )
-      );
+      b.append(mkEl('b', '', x.n), mkEl('small', '', x.v === eq ? 'Equipped' : garSmall(x)));
     }
     b.onclick = () => garPick(tab, x.v);
     it.append(b);
@@ -25700,7 +26221,17 @@ const PFX = new Map([
       const h = pfHash(Math.floor(t * 14) + k * 541);
       return h < 45 ? 0xffffff : h < 90 ? 0xbfe0ff : pfMix(0x3a5cff, 0x6a9dff, 0.5 + 0.5 * Math.sin(t * 3));
     }
-  ] /* Storm: electric blue with flashes of lightning */
+  ] /* Storm: electric blue with flashes of lightning */,
+  [0xc8d6e5, t => pfMix(0x8fa3b8, 0xffffff, 0.5 + 0.5 * Math.sin(t * 2.6))] /* Chrome (2.55): polished silver that catches the light */,
+  [
+    0xffbe3b,
+    (t, k) => (pfHash(Math.floor(t * 10) + k * 313) < 60 ? 0xffffff : pfMix(0xd9930f, 0xfff0a0, 0.5 + 0.5 * Math.sin(t * 3)))
+  ] /* Gold Rush: shining gold that glints white */,
+  [0xff2e63, t => (Math.floor(t * 2.5) % 2 ? 0xff2040 : 0x2a5bff)] /* Siren: flashes red and blue */,
+  [
+    0x7a3cff,
+    (t, k) => (pfHash(Math.floor(t * 9) + k * 733) < 50 ? 0xffffff : _pa.setHSL(0.72 + 0.08 * Math.sin(t * 0.9), 1, 0.55).getHex())
+  ] /* Cosmic: deep space purple and blue, with stars that flash */
 ]);
 function paintTick(c, t) {
   const f = PFX.get(c.col);
@@ -25730,7 +26261,19 @@ const SHOPD = {
   c_storm: 'Electric blue with flashes of lightning.',
   t_duotone: 'Your color along the bottom, the opposite color along the top.',
   t_magma: 'Molten bands flow along the wall under a dark crust.',
-  t_nebula: 'Violet, pink and blue clouds drift along the wall, with stars that twinkle.'
+  t_nebula: 'Violet, pink and blue clouds drift along the wall, with stars that twinkle.',
+  c_mint: 'A cool, fresh mint green.',
+  c_peri: 'A soft periwinkle blue.',
+  c_chrome: 'Polished silver that catches the light as you ride.',
+  c_gold: 'Shining gold that glints as you ride.',
+  c_siren: 'Flashes red and blue, like a siren.',
+  c_cosmic: 'Deep space purple, with stars that flash.',
+  t_sunset: 'Warm orange along the bottom, fading to purple at the top.',
+  t_candy: 'Candy stripes of pink, blue and white.',
+  t_arctic: 'Ice blue that shimmers, with glints of white.',
+  t_ocean: 'Deep blue water, with white foam where the waves crest.',
+  t_venom: 'Dark purple below, acid green above that bubbles.',
+  t_borealis: 'Green curtains of the northern lights fold and drift along the wall.'
 };
 const SHOPG = {
   c_pearl: 'linear-gradient(135deg, #ffd6f0, #ffffff 50%, #cfe3ff)',
@@ -25738,7 +26281,11 @@ const SHOPG = {
   c_deepsea: 'linear-gradient(135deg, #0a5cff, #00e0c0)',
   c_prism: 'linear-gradient(135deg, #ff3b4e, #ffd23f, #39ff7a, #19e6ff, #9b4dff, #ff40a0)',
   c_glitch: 'linear-gradient(135deg, #00ffe1 45%, #ff2bd6 45%, #ff2bd6 58%, #00ffe1 58%)',
-  c_storm: 'linear-gradient(135deg, #3a5cff, #6a9dff 45%, #ffffff 50%, #6a9dff 55%, #3a5cff)'
+  c_storm: 'linear-gradient(135deg, #3a5cff, #6a9dff 45%, #ffffff 50%, #6a9dff 55%, #3a5cff)',
+  c_chrome: 'linear-gradient(135deg, #8fa3b8, #ffffff 50%, #8fa3b8)',
+  c_gold: 'linear-gradient(135deg, #d9930f, #fff0a0 50%, #d9930f)',
+  c_siren: 'linear-gradient(90deg, #ff2040 50%, #2a5bff 50%)',
+  c_cosmic: 'radial-gradient(circle at 35% 35%, #ffffff 0 6%, transparent 7%), linear-gradient(135deg, #3a1aa8, #a040ff)'
 };
 var SH_READY = true;
 shCur();
