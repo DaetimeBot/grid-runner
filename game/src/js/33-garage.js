@@ -431,6 +431,8 @@ function garRender() {
   const t = g.querySelector('.gttl');
   t.textContent = '';
   t.append(mkEl('b', '', 'GARAGE'), mkEl('span', '', (clean(gDisp || myName) || 'Rider') + ' · Level ' + PROG.lv));
+  const coins = shCoins(); /* 2.56: the rider's casino coins, always in view (only on their own screen) */
+  if (coins >= 0) t.append(mkEl('i', 'gcoin', '🪙 ' + coins.toLocaleString() + ' casino coins'));
   g.querySelectorAll('.gtab').forEach(b => {
     const on = b.dataset.k === tab;
     b.classList.toggle('on', on);
@@ -490,8 +492,6 @@ function garRender() {
   else if (s.price) garShop(tab, row, s);
   else row.append(mkEl('span', 'glkt', '\u{1F512} ' + s.lk + (GAR.pv[garKey[tab]] !== eq ? '. Preview only.' : '')));
   if (tab === 'derez') row.append(btn('Play again', garBoom, 'lbtn'));
-  if ((s.sid || tab === 'wheels' || tab === 'body') && SH.srv && SH.srv.linked && SH.srv.cash !== null)
-    f.append(mkEl('p', 'gfd gwal', 'Your casino coins: ' + Math.max(0, SH.srv.cash + SH.srv.bank).toLocaleString()));
   if (SH.msg) f.append(mkEl('p', 'gfd gerr', SH.msg));
   if (tab === 'glow' && !SET.fx) f.append(mkEl('p', 'gfd', 'Rider effects are off in Settings, so glows are hidden.'));
   f.append(row);

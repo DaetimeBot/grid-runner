@@ -47,6 +47,8 @@ async function dlState() {
   DL.linked = !!j.linked;
   DL.name = j.name || '';
   dlBadge();
+  if (DL.linked) shWallet(); /* 2.56: the coins on the menu card (at most every 8 s) */
+  else mcoinShow();
   if (DL.linked && was === false) {
     DL.code = '';
     banner('Discord linked' + (DL.name ? ' as ' + DL.name : '') + '. Your level role is on its way.', 4200);

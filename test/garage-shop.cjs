@@ -13,6 +13,7 @@ const GUILD = '1376703290284179476';
 let n = 0, f = 0;
 const ok = (c, m, x) => { n++; if (!c) f++; console.log((c ? 'ok   ' : 'FAIL ') + m + (c || x === undefined ? '' : ' ' + JSON.stringify(x))); };
 const w = (ms) => new Promise((r) => setTimeout(r, ms));
+const coins = (pg) => pg.evaluate(() => (document.querySelector('#gar .gcoin') || {}).textContent || '');
 async function until(fn, ms = 8000) { const t0 = Date.now(); while (Date.now() - t0 < ms) { try { if (await fn()) return true; } catch (e) {} await w(100); } return false; }
 
 /* the stand-in casino */
@@ -78,6 +79,7 @@ const press = (pg, label) => pg.evaluate((l) => { const b = [...document.querySe
   ok(t.side > 0.97, 'the camera turns to the side, where wheels show best', t.side);
   ok(!t.others, 'only your bike is on the stand');
   ok(t.srv && t.srv.on && t.srv.linked === false, 'the shop says this rider is not linked yet', t.srv);
+  ok(await pg.evaluate(() => !document.querySelector('#gar .gcoin') && $('mcoin').hidden), 'not linked: no coins shown, in the Garage or on the menu card (2.56)');
   await pick(pg, 'Spokes');
   await w(300);
   let s = await pg.evaluate(() => ({ whi: P.whi, eq: whEq(), net: whNet(), parts: P.wl[0].userData.sp.children.length }));
@@ -96,7 +98,7 @@ const press = (pg, label) => pg.evaluate((l) => { const b = [...document.querySe
   await pg.evaluate(() => shWallet(true));
   await w(800);
   ft = await foot(pg);
-  ok(/Your casino coins: 3,500/.test(ft) && /\| Buy$/.test(ft), 'the Garage shows the coins (cash and bank) and a Buy button', ft);
+  ok((await coins(pg)) === '\u{1FA99} 3,500 casino coins' && /\| Buy$/.test(ft), 'the Garage shows the coins (cash and bank) under the rider name, and a Buy button', [await coins(pg), ft]);
   await pick(pg, 'Atom');
   await w(200);
   ft = await foot(pg);
@@ -114,7 +116,7 @@ const press = (pg, label) => pg.evaluate((l) => { const b = [...document.querySe
   s = await pg.evaluate(() => ({ whi: P.whi, net: whNet(), own: shCur().o, save: localStorage.getItem('gr-whl'), card: [...document.querySelectorAll('#gar .gi')][2].innerText.replace(/\n/g, ' ') }));
   ft = await foot(pg);
   ok(patches.length === 1 && patches[0].member === 'mWheel' && patches[0].cash === -2000 && patches[0].bank === -500, 'the casino took 2,000 cash and 500 bank', patches);
-  ok(s.whi === 2 && s.net === 2 && s.own.join() === 'spoke' && /spoke/.test(s.save) && s.card === 'Spokes Equipped' && /Equipped/.test(ft) && /Your casino coins: 1,000/.test(ft), 'they are yours and on: saved, shown as Equipped, coins down to 1,000', { s, ft });
+  ok(s.whi === 2 && s.net === 2 && s.own.join() === 'spoke' && /spoke/.test(s.save) && s.card === 'Spokes Equipped' && /Equipped/.test(ft) && (await coins(pg)) === '\u{1FA99} 1,000 casino coins', 'they are yours and on: saved, shown as Equipped, coins down to 1,000', { s, ft });
   await pick(pg, 'Light Rings');
   await w(200);
   ok(/\| Equip$/.test(await foot(pg)), 'the free Light Rings can be put back on any time');
@@ -135,6 +137,23 @@ const press = (pg, label) => pg.evaluate((l) => { const b = [...document.querySe
   await pg.click('#gar .gback');
   await w(300);
   ok(await pg.evaluate(() => P.whi === 2 && whNet() === 2), 'leaving the Garage keeps the wheels you own on');
+  /* 2.56: the coins on the rider's own menu card */
+  await pg.evaluate(() => shWallet(true));
+  await w(800);
+  s = await pg.evaluate(() => ({ hid: $('mcoin').hidden, txt: $('mcoin').innerText.replace(/\n/g, ' '), vis: $('mcoin').getBoundingClientRect().height > 0 }));
+  const tot = (bal.mWheel.cash + bal.mWheel.bank).toLocaleString('en-US');
+  ok(!s.hid && s.vis && s.txt === '\u{1FA99} ' + tot + ' casino coins', 'the menu card shows the coins (' + tot + ')', s);
+  bal.mWheel.bank += 500; /* a round prize, paid on Discord */
+  await pg.evaluate(() => {
+    SH.at = 0;
+    dlState();
+  });
+  ok(await until(() => pg.evaluate((t) => $('mcoin').innerText.includes(t), (bal.mWheel.cash + bal.mWheel.bank).toLocaleString('en-US'))), 'and catches up when the coins change');
+  await pg.click('#mcoin');
+  await w(500);
+  ok(await pg.evaluate(() => GAR.on), 'tapping it opens the Garage');
+  await pg.click('#gar .gback');
+  await w(300);
   ok(await pg.evaluate(() => (() => { const k = (g) => { let n = 0; g.traverse((o) => { if (o.isMesh) n++; }); return n; }; return k(decoyMk(0xffffff, 2, 0)) === k(decoyMk(0xffffff, 0, 0)) + 8; })()), 'a Decoy copy gets the same wheels');
 
   console.log('== bodies (2.54)');
@@ -242,6 +261,7 @@ const press = (pg, label) => pg.evaluate((l) => { const b = [...document.querySe
   ok(await pb.evaluate(() => { const c = [...remotes.values()].find((x) => x.nm === 'Wheelie'); return !!c && c.wl[0].userData.sp.children.length === 5 && c.bl.length === 4; }), 'built with spokes and the Phantom shell on their screen');
   s = await pb.evaluate(() => { const c = [...remotes.values()].find((x) => x.nm === 'Wheelie'); return c && { col: c.col, sty: c.sty, gfx: c.gfx, bfx: c.bfx }; });
   ok(s && s.col === 0xff40a0 && s.sty === 11 && s.gfx === 12 && s.bfx === 12, 'and the Prism paint, Nebula trail, Sonar glow and Warp burst', s);
+  ok(await pb.evaluate(() => $('mcoin').hidden && !JSON.stringify([...remotes.values()].map((c) => c.presence || {})).includes('cash')), 'no one else sees the coins: not on their menu, not in what riders send (2.56)');
 
   ok(errs.length === 0, 'no page errors', errs);
   await ca.close(); await cb.close(); await b.close(); srv.close();

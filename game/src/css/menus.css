@@ -869,8 +869,10 @@
   #ov #plv {
     grid-column: 2/4;
   }
-  #mcar {
-    grid-column: 2/4;
+  #mcar,
+  #mdl,
+  #mcoin {
+    grid-column: 2/4; /* 2.56: the Discord badge and the coins each get their own row */
   }
   #mrow .prof input {
     font-size: 16px;
@@ -2653,9 +2655,15 @@ body.garage #ov {
   color: #ffd23f;
   font-weight: 700;
 }
-#gar .gwal {
-  margin: 8px 0 0;
+/* 2.56: the rider's casino coins under their name */
+#gar .gttl .gcoin {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 700;
   color: #ffd23f;
+  text-shadow: 0 1px 4px #000;
 }
 #gar .gerr {
   margin: 8px 0 0;

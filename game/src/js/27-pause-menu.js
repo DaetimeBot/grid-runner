@@ -492,6 +492,7 @@ function toMenu(keep) {
   xpbShow(false);
   $('lvup').classList.remove('show');
   frSoon(1500);
+  setTimeout(() => shWallet(), 2500); /* 2.56: the coins on the menu card, after any round prize was paid */
   $('ov').style.display = '';
   $('ov').scrollTop = 0;
   applyMm();

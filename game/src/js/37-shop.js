@@ -30,7 +30,24 @@ async function shWallet(force) {
     shCur().o = j.own.filter(x => SHOPP[x]);
     shSave();
   }
+  mcoinShow();
   if (GAR.on) garRender();
+}
+/* the rider's casino coins, cash and bank together (2.56), or -1 when not known (not linked, offline, or the casino did not answer).
+   Shown only on this rider's own screen (the menu card and the Garage), and never sent to other riders. */
+function shCoins() {
+  shCur();
+  const w = SH.srv;
+  return LIVE && w && w.linked && typeof w.cash === 'number' && typeof w.bank === 'number' ? Math.max(0, w.cash + w.bank) : -1;
+}
+function mcoinShow() {
+  const b = $('mcoin'),
+    n = shCoins();
+  if (!b) return;
+  b.hidden = n < 0;
+  if (n < 0) return;
+  b.textContent = '';
+  b.append(mkEl('span', 'mci', '🪙'), mkEl('span', '', n.toLocaleString() + ' casino coins'));
 }
 const SHERR = {
   link: 'Link your Discord first: the coins come from your casino balance.',
@@ -56,6 +73,7 @@ async function shBuy(tab, s) {
     shSave();
   }
   if (j && SH.srv && j.cash !== undefined && j.cash !== null) Object.assign(SH.srv, { cash: j.cash, bank: j.bank, own: j.own });
+  mcoinShow();
   if (j && j.ok) {
     if (GAR.on) {
       GAR.pv[garKey[tab]] = s.v;
@@ -177,6 +195,10 @@ const SHOPG = {
   c_siren: 'linear-gradient(90deg, #ff2040 50%, #2a5bff 50%)',
   c_cosmic: 'radial-gradient(circle at 35% 35%, #ffffff 0 6%, transparent 7%), linear-gradient(135deg, #3a1aa8, #a040ff)'
 };
+if ($('mcoin')) {
+  $('mcoin').onclick = () => garShow(true);
+  $('mcoin').title = 'Your casino coins (cash and bank). Only you can see this. Tap to spend them in the Garage.';
+}
 var SH_READY = true;
 shCur();
 shLook();

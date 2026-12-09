@@ -30,6 +30,14 @@ function verText() {
 }
 const CHANGES = [
   [
+    '2.56.0',
+    'Your casino coins, always in view',
+    [
+      'Your casino coin balance now shows on your profile card in the menu (only you can see it). Tap it to open the Garage',
+      'The Garage shows your balance under your name, in every tab'
+    ]
+  ],
+  [
     '2.55.0',
     'Everything in the Garage for coins',
     [

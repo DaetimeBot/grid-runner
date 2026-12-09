@@ -741,6 +741,14 @@ Tests:
 - `node test/glows.cjs` (glows and bursts in the Garage, which can be bought and which stay exclusive, and the layout on phones)
 - `test/shop.mjs` checks all 101 prices against the game, the level-based prices, and that no exclusive is sold. `test/garage-shop.cjs` buys a level reward early (Supernova) and checks that an exclusive (Singularity) has no Buy button.
 
+### Your casino coins on the menu and in the Garage (version 2.56)
+
+- **Menu card:** a linked rider sees their casino coins (cash and bank together) in gold under the Discord badge (`#mcoin`, `mcoinShow`). Tapping it opens the Garage.
+- **Garage:** the same total sits under the rider's name at the top, in every tab. It replaced the "Your casino coins" line that was only in the footer.
+- **When it updates:** at start and when the tab comes back (with the Discord link check, `dlState`), 2.5 s after returning to the menu (after any round prize), and after a buy. The server is asked at most every 8 s (`shWallet`).
+- **Private:** the balance is only on the rider's own screen. It is never put in presence or profiles. Riders who are not linked see nothing.
+- Tests: `test/garage-shop.cjs` (the menu card and the Garage show the coins, catch up when they change, and another rider sees none).
+
 ## Testing
 
 Run the site on your computer:

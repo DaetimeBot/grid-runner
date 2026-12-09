@@ -50,6 +50,7 @@ People and matches
   shOwn    owned (or not for sale); shCur/shSave SH's record [05] shBuy/shWallet buy, ask for coins and what is owned [37]
   shEarly  a level reward the rider bought before its level [05]  STY_STILL trail styles that do not move          [05]
   garHow   how an item is unlocked or what it costs        [33]   garSmall the short line on a Garage card            [33]
+  shCoins  this rider's casino coins (cash + bank), or -1   [37]   mcoinShow the coins line on the menu card (#mcoin)  [37]
   PFX      paints that change color as you ride, by color [37]   SHOPD/SHOPG shop items' lines and paint swatches  [37]
   VC/VCX   proximity voice chat (null where unsupported)  [01]   AIN/K0/W0  original AI names / HUD text, for restoring  [27]
 All the js files are one <script> on the page, so a name made in one file can be used in any other (after its file has run).

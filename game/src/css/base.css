@@ -2756,6 +2756,41 @@ body.paused #pzb {
   border-color: #5865f2;
   background: rgba(88, 101, 242, 0.18);
 }
+/* 2.56: the rider's casino coins on their own menu card */
+#mcoin {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 6px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 210, 63, 0.55);
+  background: rgba(255, 210, 63, 0.1);
+  color: #ffd23f;
+  font:
+    700 12px Orbitron,
+    sans-serif;
+  cursor: pointer;
+  width: 100%;
+  text-align: left;
+}
+#mcoin[hidden] {
+  display: none;
+}
+#mcoin:hover {
+  background: rgba(255, 210, 63, 0.18);
+}
+#mcoin .mci {
+  flex: none;
+  font-size: 15px;
+  line-height: 1;
+}
+#mcoin span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 #mdl.off {
   color: #8fc2d3;
   border-color: var(--dim);

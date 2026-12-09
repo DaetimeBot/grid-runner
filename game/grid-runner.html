@@ -2762,6 +2762,41 @@ body.paused #pzb {
   border-color: #5865f2;
   background: rgba(88, 101, 242, 0.18);
 }
+/* 2.56: the rider's casino coins on their own menu card */
+#mcoin {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 6px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 210, 63, 0.55);
+  background: rgba(255, 210, 63, 0.1);
+  color: #ffd23f;
+  font:
+    700 12px Orbitron,
+    sans-serif;
+  cursor: pointer;
+  width: 100%;
+  text-align: left;
+}
+#mcoin[hidden] {
+  display: none;
+}
+#mcoin:hover {
+  background: rgba(255, 210, 63, 0.18);
+}
+#mcoin .mci {
+  flex: none;
+  font-size: 15px;
+  line-height: 1;
+}
+#mcoin span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 #mdl.off {
   color: #8fc2d3;
   border-color: var(--dim);
@@ -5364,8 +5399,10 @@ body.inmenu #bst2 {
   #ov #plv {
     grid-column: 2/4;
   }
-  #mcar {
-    grid-column: 2/4;
+  #mcar,
+  #mdl,
+  #mcoin {
+    grid-column: 2/4; /* 2.56: the Discord badge and the coins each get their own row */
   }
   #mrow .prof input {
     font-size: 16px;
@@ -7148,9 +7185,15 @@ body.garage #ov {
   color: #ffd23f;
   font-weight: 700;
 }
-#gar .gwal {
-  margin: 8px 0 0;
+/* 2.56: the rider's casino coins under their name */
+#gar .gttl .gcoin {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 700;
   color: #ffd23f;
+  text-shadow: 0 1px 4px #000;
 }
 #gar .gerr {
   margin: 8px 0 0;
@@ -7541,7 +7584,7 @@ body.garage #ov {
 <div id="ov" class="dx">
 <aside id="mside">
 <div id="mbrand"><h1>Grid Runner</h1><div id="tag">Neon light-wall arena</div></div>
-<div id="mcard"><div id="mrow"><span id="mav" aria-hidden="true"></span><button id="mpen" type="button" aria-label="Change rider name"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19l1-4 9-9 3 3-9 9z"/></svg></button></div><div id="mcar"></div><button id="mdl" type="button" hidden></button></div>
+<div id="mcard"><div id="mrow"><span id="mav" aria-hidden="true"></span><button id="mpen" type="button" aria-label="Change rider name"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19l1-4 9-9 3 3-9 9z"/></svg></button></div><div id="mcar"></div><button id="mdl" type="button" hidden></button><button id="mcoin" type="button" hidden></button></div>
 <nav id="mnav" aria-label="Menu"><button id="glm" type="button"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffd23f" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 5H5v1.5A3 3 0 0 0 8 9.5M16 5h3v1.5a3 3 0 0 1-3 3"/><path d="M12 13v4M8.5 20h7M10 17h4"/></svg><span class="mnl">Leaderboard</span></button><button id="prgm" type="button"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#b88cff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19v-6M12 19V8M19 19V4"/></svg><span class="mnl">Progress</span></button><button id="garm" type="button"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ff9cf6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10l9-6 9 6"/><path d="M5 9v11h14V9"/><circle cx="9" cy="16.5" r="1.8"/><circle cx="15" cy="16.5" r="1.8"/><path d="M9 16.5h6"/></svg><span class="mnl">Garage</span></button><button id="frm" type="button" class="frb"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#19e6ff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c.6-3.3 3-5 6-5s5.4 1.7 6 5"/><circle cx="17" cy="9" r="2.4"/><path d="M16.5 14.2c2.5.2 4 1.7 4.5 4.3"/></svg><span class="mnl">Friends</span></button><button id="stgm" type="button"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#8fc2d3" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg><span class="mnl">Settings</span></button><button id="dcm" type="button" hidden><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#8f9bff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-7l-5 4v-4H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/><circle cx="9" cy="11" r="1"/><circle cx="15" cy="11" r="1"/></svg><span class="mnl">Discord</span></button></nav>
 <div id="mfoot"><div id="mst"></div><button id="mutm" class="ui mutbtn"></button></div>
 <button id="ver" type="button" aria-label="Game version and what is new"></button>
@@ -9486,7 +9529,7 @@ let hostId = null,
   pzKey = '';
 const annT = new Map();
 /* ===== levels, XP and rewards (cosmetic only): the tables and state the rest of the game reads ===== */
-const VER = '2.55.0',
+const VER = '2.56.0',
   MAXLV = 100,
   MAXXP = 2e6;
 function NEEDXP(l) {
@@ -17421,6 +17464,8 @@ async function dlState() {
   DL.linked = !!j.linked;
   DL.name = j.name || '';
   dlBadge();
+  if (DL.linked) shWallet(); /* 2.56: the coins on the menu card (at most every 8 s) */
+  else mcoinShow();
   if (DL.linked && was === false) {
     DL.code = '';
     banner('Discord linked' + (DL.name ? ' as ' + DL.name : '') + '. Your level role is on its way.', 4200);
@@ -18899,6 +18944,14 @@ function verText() {
   return 'v' + VER + (b ? ' · ' + b : LIVE ? '' : ' · Claude');
 }
 const CHANGES = [
+  [
+    '2.56.0',
+    'Your casino coins, always in view',
+    [
+      'Your casino coin balance now shows on your profile card in the menu (only you can see it). Tap it to open the Garage',
+      'The Garage shows your balance under your name, in every tab'
+    ]
+  ],
   [
     '2.55.0',
     'Everything in the Garage for coins',
@@ -23885,6 +23938,7 @@ function toMenu(keep) {
   xpbShow(false);
   $('lvup').classList.remove('show');
   frSoon(1500);
+  setTimeout(() => shWallet(), 2500); /* 2.56: the coins on the menu card, after any round prize was paid */
   $('ov').style.display = '';
   $('ov').scrollTop = 0;
   applyMm();
@@ -25348,6 +25402,8 @@ function garRender() {
   const t = g.querySelector('.gttl');
   t.textContent = '';
   t.append(mkEl('b', '', 'GARAGE'), mkEl('span', '', (clean(gDisp || myName) || 'Rider') + ' · Level ' + PROG.lv));
+  const coins = shCoins(); /* 2.56: the rider's casino coins, always in view (only on their own screen) */
+  if (coins >= 0) t.append(mkEl('i', 'gcoin', '🪙 ' + coins.toLocaleString() + ' casino coins'));
   g.querySelectorAll('.gtab').forEach(b => {
     const on = b.dataset.k === tab;
     b.classList.toggle('on', on);
@@ -25407,8 +25463,6 @@ function garRender() {
   else if (s.price) garShop(tab, row, s);
   else row.append(mkEl('span', 'glkt', '\u{1F512} ' + s.lk + (GAR.pv[garKey[tab]] !== eq ? '. Preview only.' : '')));
   if (tab === 'derez') row.append(btn('Play again', garBoom, 'lbtn'));
-  if ((s.sid || tab === 'wheels' || tab === 'body') && SH.srv && SH.srv.linked && SH.srv.cash !== null)
-    f.append(mkEl('p', 'gfd gwal', 'Your casino coins: ' + Math.max(0, SH.srv.cash + SH.srv.bank).toLocaleString()));
   if (SH.msg) f.append(mkEl('p', 'gfd gerr', SH.msg));
   if (tab === 'glow' && !SET.fx) f.append(mkEl('p', 'gfd', 'Rider effects are off in Settings, so glows are hidden.'));
   f.append(row);
@@ -26140,7 +26194,24 @@ async function shWallet(force) {
     shCur().o = j.own.filter(x => SHOPP[x]);
     shSave();
   }
+  mcoinShow();
   if (GAR.on) garRender();
+}
+/* the rider's casino coins, cash and bank together (2.56), or -1 when not known (not linked, offline, or the casino did not answer).
+   Shown only on this rider's own screen (the menu card and the Garage), and never sent to other riders. */
+function shCoins() {
+  shCur();
+  const w = SH.srv;
+  return LIVE && w && w.linked && typeof w.cash === 'number' && typeof w.bank === 'number' ? Math.max(0, w.cash + w.bank) : -1;
+}
+function mcoinShow() {
+  const b = $('mcoin'),
+    n = shCoins();
+  if (!b) return;
+  b.hidden = n < 0;
+  if (n < 0) return;
+  b.textContent = '';
+  b.append(mkEl('span', 'mci', '🪙'), mkEl('span', '', n.toLocaleString() + ' casino coins'));
 }
 const SHERR = {
   link: 'Link your Discord first: the coins come from your casino balance.',
@@ -26166,6 +26237,7 @@ async function shBuy(tab, s) {
     shSave();
   }
   if (j && SH.srv && j.cash !== undefined && j.cash !== null) Object.assign(SH.srv, { cash: j.cash, bank: j.bank, own: j.own });
+  mcoinShow();
   if (j && j.ok) {
     if (GAR.on) {
       GAR.pv[garKey[tab]] = s.v;
@@ -26287,6 +26359,10 @@ const SHOPG = {
   c_siren: 'linear-gradient(90deg, #ff2040 50%, #2a5bff 50%)',
   c_cosmic: 'radial-gradient(circle at 35% 35%, #ffffff 0 6%, transparent 7%), linear-gradient(135deg, #3a1aa8, #a040ff)'
 };
+if ($('mcoin')) {
+  $('mcoin').onclick = () => garShow(true);
+  $('mcoin').title = 'Your casino coins (cash and bank). Only you can see this. Tap to spend them in the Garage.';
+}
 var SH_READY = true;
 shCur();
 shLook();
