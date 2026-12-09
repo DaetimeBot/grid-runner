@@ -403,6 +403,21 @@ function hbOpen(o) {
   t.textContent = o ? 'Close' : 'Menu';
 }
 $('hbt').onclick = () => hbOpen(!$('hb').classList.contains('open'));
+/* 2.66.3: on PC the menu buttons at top left (Leaderboard, Global leaderboard, Settings, Tournament, Chat) fade out of the view while
+   you ride (body.hbq). They come back as soon as the mouse moves, while it is over them, and whenever you are derezzed, watching or
+   paused. Their keys work as always; the Tournament button stays while you are queued (it shows the queue). Phones keep their Menu button. */
+let hbMv = -1e9;
+addEventListener(
+  'mousemove',
+  e => {
+    if (e.movementX || e.movementY) hbMv = performance.now();
+  },
+  { passive: true }
+);
+setInterval(() => {
+  const q = !IS_MOBILE && run && P.alive && !paused && performance.now() - hbMv > 2500 && !$('hb').matches(':hover, :focus-within');
+  if (document.body.classList.contains('hbq') !== q) document.body.classList.toggle('hbq', q);
+}, 200);
 $('hb').addEventListener('click', e => {
   const b = e.target.closest && e.target.closest('button');
   if (b && b.id !== 'hbt' && b.id !== 'mutb') hbOpen(false);

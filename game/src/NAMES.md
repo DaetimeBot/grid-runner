@@ -73,6 +73,7 @@ People and matches
   acGuestNow the rider in use is a guest                 [16]  acNeed  a guest wanting a tournament: account screen [16]
   tnWatcher a lobby member who watches (guest/no Discord)[21]  tnRoster who a tournament's bracket takes            [21]
   tnMay    may ride in (host) a tournament               [21]  dlMissing tournaments need Discord, not linked     [17]
+  hbMv     when the mouse last moved (body.hbq fades the PC ride buttons)  [04]
   tsMay    may sign up / schedule (account + Discord)    [22]
   nedMake  makes a name editor (box, note, Save, Cancel) [07]   NED/LNED the menu card's (#ned), the Leaderboard's (#lned) [07]
   PAD      the controller: connected, its name, buttons held [41]   PB  the standard button numbers (A 0, B 1 ... RIGHT 15) [41]

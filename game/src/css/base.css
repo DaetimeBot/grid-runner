@@ -236,6 +236,16 @@ canvas {
   border: 1px solid rgba(25, 230, 255, 0.45);
   box-shadow: none;
 }
+/* 2.66.3: PC riders: the menu buttons fade while you ride (body.hbq, set in js/04-ai-minimap-input.js) */
+#hb > :is(#lbb, #glbb, #stgb, #tqb, #chb, #qcb) {
+  transition: opacity 0.3s;
+}
+@media not (pointer: coarse) {
+  body.hbq #hb > :is(#lbb, #glbb, #stgb, #tqb:not(.on), #chb, #qcb) {
+    opacity: 0;
+    pointer-events: none;
+  }
+}
 #hb {
   position: fixed;
   left: calc(var(--sal) + 18px);

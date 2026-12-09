@@ -345,7 +345,9 @@ function progUI() {
   const i = lvInfo(PROG.xp),
     e = $('lvl');
   if (e && !e.classList.contains('g')) {
-    const t = i.need ? 'LV ' + i.lv + '   ' + i.into + ' / ' + i.need + ' XP' : 'LV ' + i.lv + ' MAX';
+    const t = i.need
+      ? 'LV ' + i.lv + ' \u00b7 ' + i.into + ' / ' + i.need + ' XP'
+      : 'LV ' + i.lv + ' \u00b7 MAX'; /* 2.66.3: the dot, as "LV 1 0 / 150" read like level 10 */
     if (e.textContent !== t) e.textContent = t;
   }
   const xb = $('xpb');

@@ -809,6 +809,13 @@ Every rider shows an **emblem** (a small badge) and a **calling card** (a wide b
 - The in-match leaderboard shows each rider's emblem; bots have none.
 - Tests: `test/killcards.cjs` (a real derez between two riders, bots, the setting, the leaderboard, Claude's looks and the duel).
 
+## A cleaner ride screen on PC (version 2.66.3)
+
+- **The menu buttons step out of the way.** On PC the Leaderboard, Global leaderboard, Settings, Tournament and Chat buttons stood in a column at top left for the whole ride. They now fade out while you ride with the mouse still (`body.hbq`, set every 200 ms in `js/04-ai-minimap-input.js` from `hbMv`, when the mouse last moved) and come back at once when the mouse moves, while it is over them, and whenever you are derezzed, watching or paused. Their keys (Tab, Enter, T, Q) work as always, the Tournament button stays while you are queued (it shows the queue), and phones keep their Menu button (the rule is for `pointer: fine` only). The first-ride tip says "Menu buttons: move the mouse".
+- **The perk list shows what matters now.** PC listed all four perks from the start; it now shows the perks you have and the next one, with the kills still to go ("3 kills to go"), like phones show the next one (`perksPanel` in `js/07-rounds-profile.js`).
+- **The level line has a dot.** "LV 1   0 / 150 XP" lost its spaces in the page and read "LV 1 0 / 150", like level 10; it is now "LV 1 · 0 / 150 XP".
+- Tests: `test/mobile.cjs` (desktop: one perk card on a fresh ride, then the ones you have and the next, the dot, the buttons fading with the mouse still, coming back with the mouse and clickable, and staying while derezzed).
+
 ## Ride first, account later; tournaments need an account and Discord (versions 2.66 and 2.66.2)
 
 - **New riders ride as guests.** Before, a first visit opened the account screen before anything else. Now a rider with no account and an automatic name (`Rider1234`) is a guest (`acGuest` in `js/16-accounts.js`) and gets no screen at all: they press Play. Their level, rewards and records are kept on the device under its private key, and an account made later takes that same key (`acAdopt`), so nothing is lost.

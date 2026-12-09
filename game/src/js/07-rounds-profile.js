@@ -487,10 +487,18 @@ function perksPanel() {
     el.append(d);
     return;
   }
+  /* 2.66.3: PC shows the perks you have and the next one to earn (all four were always on screen), with the kills still to go */
+  let nx = false;
   PKL.forEach(([n, t]) => {
-    const on = s >= n,
-      d = mkEl('div', 'pkc' + (on ? ' on' : '')),
-      b = mkEl('small', '', on ? (n === 12 ? (shield ? 'ready' : 'used') : 'active') : n + ' kills');
+    const on = s >= n;
+    if (!on && nx) return;
+    if (!on) nx = true;
+    const d = mkEl('div', 'pkc' + (on ? ' on' : '')),
+      b = mkEl(
+        'small',
+        '',
+        on ? (n === 12 ? (shield ? 'ready' : 'used') : 'active') : n - s + (n - s === 1 ? ' kill to go' : ' kills to go')
+      );
     d.append(mkEl('span', '', t), b);
     el.append(d);
   });

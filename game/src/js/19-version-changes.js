@@ -30,6 +30,15 @@ function verText() {
 }
 const CHANGES = [
   [
+    '2.66.3',
+    'A cleaner screen while you ride on PC',
+    [
+      'The Leaderboard, Settings, Tournament and Chat buttons at top left fade away while you ride and come back as soon as you move the mouse, or when you are derezzed. Their keys work as always.',
+      'The perk list shows the perks you have and the next one to earn, with the kills still to go, instead of all four from the start.',
+      'Your level reads LV 1 · 0 / 150 XP, so it no longer looks like level 10.'
+    ]
+  ],
+  [
     '2.66.2',
     'Discord to ride in tournaments',
     [

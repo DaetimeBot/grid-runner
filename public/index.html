@@ -253,6 +253,16 @@ canvas {
   border: 1px solid rgba(25, 230, 255, 0.45);
   box-shadow: none;
 }
+/* 2.66.3: PC riders: the menu buttons fade while you ride (body.hbq, set in js/04-ai-minimap-input.js) */
+#hb > :is(#lbb, #glbb, #stgb, #tqb, #chb, #qcb) {
+  transition: opacity 0.3s;
+}
+@media not (pointer: coarse) {
+  body.hbq #hb > :is(#lbb, #glbb, #stgb, #tqb:not(.on), #chb, #qcb) {
+    opacity: 0;
+    pointer-events: none;
+  }
+}
 #hb {
   position: fixed;
   left: calc(var(--sal) + 18px);
@@ -8741,7 +8751,7 @@ body.padnav :focus {
 </main>
 </div>
 <script src="/vendor/three.min.js"></script>
-<script>window.GR_BUILD='29f0610512';
+<script>window.GR_BUILD='f9783b2609';
 /* Crash reports (2.36): when a JavaScript error happens in a player's browser, tell the site (POST /err, see src/errs.js), so a problem
    on a phone or browser we never tested shows up on the /err page the same day.
    Sent: the game version, the message, the place in the code, phone or computer, browser and system, and whether a ride was on.
@@ -10861,12 +10871,12 @@ function showHint() {
     (duel
       ? LIVE
         ? 'Menu: use the button at top right'
-        : 'Global leaderboard: use the button at top left'
+        : 'Global leaderboard: move the mouse for the button at top left'
       : IS_MOBILE
         ? 'Leaderboards, chat and settings: tap Menu at top left'
         : KB.LB.find(Boolean)
-          ? LBW + ': hold <kbd>' + kLabel(KB.LB.find(Boolean)) + '</kbd>, or use the ' + BW + ' at top left'
-          : LBW + ': use the ' + BW + ' at top left') +
+          ? LBW + ': hold <kbd>' + kLabel(KB.LB.find(Boolean)) + '</kbd>'
+          : LBW + ': move the mouse for the ' + BW + ' at top left') +
     (IS_MOBILE
       ? ''
       : (KB.CH.some(Boolean)
@@ -10875,7 +10885,9 @@ function showHint() {
               .map(c => '<kbd>' + kLabel(c) + '</kbd>')
               .join(' or ')
           : '<br>Chat: use the Chat button') +
-        (!IS_MOBILE && KB.QC.some(Boolean) ? '<br>Quick chat: press <kbd>' + kLabel(KB.QC.find(Boolean)) + '</kbd>' : ''));
+        (!IS_MOBILE && KB.QC.some(Boolean) ? '<br>Quick chat: press <kbd>' + kLabel(KB.QC.find(Boolean)) + '</kbd>' : '') +
+        /* 2.66.3: the menu buttons fade while you ride and come back with the mouse */
+        (!duel && KB.LB.find(Boolean) ? '<br>Menu buttons: move the mouse' : ''));
   h.style.opacity = 1;
   clearTimeout(hintT);
   hintT = setTimeout(() => {
@@ -11922,6 +11934,21 @@ function hbOpen(o) {
   t.textContent = o ? 'Close' : 'Menu';
 }
 $('hbt').onclick = () => hbOpen(!$('hb').classList.contains('open'));
+/* 2.66.3: on PC the menu buttons at top left (Leaderboard, Global leaderboard, Settings, Tournament, Chat) fade out of the view while
+   you ride (body.hbq). They come back as soon as the mouse moves, while it is over them, and whenever you are derezzed, watching or
+   paused. Their keys work as always; the Tournament button stays while you are queued (it shows the queue). Phones keep their Menu button. */
+let hbMv = -1e9;
+addEventListener(
+  'mousemove',
+  e => {
+    if (e.movementX || e.movementY) hbMv = performance.now();
+  },
+  { passive: true }
+);
+setInterval(() => {
+  const q = !IS_MOBILE && run && P.alive && !paused && performance.now() - hbMv > 2500 && !$('hb').matches(':hover, :focus-within');
+  if (document.body.classList.contains('hbq') !== q) document.body.classList.toggle('hbq', q);
+}, 200);
 $('hb').addEventListener('click', e => {
   const b = e.target.closest && e.target.closest('button');
   if (b && b.id !== 'hbt' && b.id !== 'mutb') hbOpen(false);
@@ -12064,7 +12091,7 @@ let hostId = null,
   pzKey = '';
 const annT = new Map();
 /* ===== levels, XP and rewards (cosmetic only): the tables and state the rest of the game reads ===== */
-const VER = '2.66.2',
+const VER = '2.66.3',
   MAXLV = 100,
   MAXXP = 2e6;
 function NEEDXP(l) {
@@ -13614,10 +13641,18 @@ function perksPanel() {
     el.append(d);
     return;
   }
+  /* 2.66.3: PC shows the perks you have and the next one to earn (all four were always on screen), with the kills still to go */
+  let nx = false;
   PKL.forEach(([n, t]) => {
-    const on = s >= n,
-      d = mkEl('div', 'pkc' + (on ? ' on' : '')),
-      b = mkEl('small', '', on ? (n === 12 ? (shield ? 'ready' : 'used') : 'active') : n + ' kills');
+    const on = s >= n;
+    if (!on && nx) return;
+    if (!on) nx = true;
+    const d = mkEl('div', 'pkc' + (on ? ' on' : '')),
+      b = mkEl(
+        'small',
+        '',
+        on ? (n === 12 ? (shield ? 'ready' : 'used') : 'active') : n - s + (n - s === 1 ? ' kill to go' : ' kills to go')
+      );
     d.append(mkEl('span', '', t), b);
     el.append(d);
   });
@@ -18746,7 +18781,9 @@ function progUI() {
   const i = lvInfo(PROG.xp),
     e = $('lvl');
   if (e && !e.classList.contains('g')) {
-    const t = i.need ? 'LV ' + i.lv + '   ' + i.into + ' / ' + i.need + ' XP' : 'LV ' + i.lv + ' MAX';
+    const t = i.need
+      ? 'LV ' + i.lv + ' \u00b7 ' + i.into + ' / ' + i.need + ' XP'
+      : 'LV ' + i.lv + ' \u00b7 MAX'; /* 2.66.3: the dot, as "LV 1 0 / 150" read like level 10 */
     if (e.textContent !== t) e.textContent = t;
   }
   const xb = $('xpb');
@@ -21971,6 +22008,15 @@ function verText() {
   return 'v' + VER + (b ? ' · ' + b : LIVE ? '' : ' · Claude');
 }
 const CHANGES = [
+  [
+    '2.66.3',
+    'A cleaner screen while you ride on PC',
+    [
+      'The Leaderboard, Settings, Tournament and Chat buttons at top left fade away while you ride and come back as soon as you move the mouse, or when you are derezzed. Their keys work as always.',
+      'The perk list shows the perks you have and the next one to earn, with the kills still to go, instead of all four from the start.',
+      'Your level reads LV 1 · 0 / 150 XP, so it no longer looks like level 10.'
+    ]
+  ],
   [
     '2.66.2',
     'Discord to ride in tournaments',

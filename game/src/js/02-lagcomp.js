@@ -161,12 +161,12 @@ function showHint() {
     (duel
       ? LIVE
         ? 'Menu: use the button at top right'
-        : 'Global leaderboard: use the button at top left'
+        : 'Global leaderboard: move the mouse for the button at top left'
       : IS_MOBILE
         ? 'Leaderboards, chat and settings: tap Menu at top left'
         : KB.LB.find(Boolean)
-          ? LBW + ': hold <kbd>' + kLabel(KB.LB.find(Boolean)) + '</kbd>, or use the ' + BW + ' at top left'
-          : LBW + ': use the ' + BW + ' at top left') +
+          ? LBW + ': hold <kbd>' + kLabel(KB.LB.find(Boolean)) + '</kbd>'
+          : LBW + ': move the mouse for the ' + BW + ' at top left') +
     (IS_MOBILE
       ? ''
       : (KB.CH.some(Boolean)
@@ -175,7 +175,9 @@ function showHint() {
               .map(c => '<kbd>' + kLabel(c) + '</kbd>')
               .join(' or ')
           : '<br>Chat: use the Chat button') +
-        (!IS_MOBILE && KB.QC.some(Boolean) ? '<br>Quick chat: press <kbd>' + kLabel(KB.QC.find(Boolean)) + '</kbd>' : ''));
+        (!IS_MOBILE && KB.QC.some(Boolean) ? '<br>Quick chat: press <kbd>' + kLabel(KB.QC.find(Boolean)) + '</kbd>' : '') +
+        /* 2.66.3: the menu buttons fade while you ride and come back with the mouse */
+        (!duel && KB.LB.find(Boolean) ? '<br>Menu buttons: move the mouse' : ''));
   h.style.opacity = 1;
   clearTimeout(hintT);
   hintT = setTimeout(() => {

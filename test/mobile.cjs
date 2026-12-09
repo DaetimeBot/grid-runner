@@ -84,6 +84,23 @@ async function open(browser,opts){const ctx=await browser.newContext(opts);const
   await page.click('#go');await page.waitForTimeout(900);
   const t=await rect(page,'#hbt'),l=await rect(page,'#lbb');
   ok(t&&t.disp==='none','desktop: no Menu button',t);ok(l&&l.disp!=='none'&&l.h>0,'desktop: the HUD buttons stay where they were',l);
-  const n=await page.evaluate(()=>{P.streak=0;pkKey='';perksPanel();return document.getElementById('perks').children.length});ok(n===4,'desktop: the full perk list stays',n);
+  /* 2.66.3: the perks you have and the next one, not all four */
+  const pkd=async s=>page.evaluate(n=>{P.streak=n;pkKey='';perksPanel();const e=document.getElementById('perks');return{n:e.children.length,on:e.querySelectorAll('.pkc.on').length,t:e.textContent}},s);
+  let pd=await pkd(0);ok(pd.n===1&&pd.on===0&&/Longer boost/.test(pd.t)&&/3 kills to go/.test(pd.t),'desktop: a fresh ride shows only the next perk, with the kills to go',pd);
+  pd=await pkd(5);ok(pd.n===3&&pd.on===2&&/3 kills to go/.test(pd.t),'desktop: then the perks you have and the next one',pd);
+  pd=await pkd(12);ok(pd.n===4&&pd.on===4,'desktop: all four once you have them all',pd);
+  await page.evaluate(()=>{P.streak=0;pkKey='';perksPanel()});
+  ok(/LV \d+ \u00b7 \d+ \/ \d+ XP/.test(await page.evaluate(()=>document.getElementById('lvl').textContent)),'desktop: the level line has a dot between the level and the XP',await page.evaluate(()=>document.getElementById('lvl').textContent));
+  /* 2.66.3: the menu buttons fade while you ride, and come back with the mouse */
+  const op=()=>page.evaluate(()=>({q:document.body.classList.contains('hbq'),o:+getComputedStyle(document.getElementById('lbb')).opacity,pe:getComputedStyle(document.getElementById('lbb')).pointerEvents,alive:P.alive,run}));
+  await page.evaluate(()=>{kill=()=>{};P.alive=true});await page.waitForTimeout(3300);
+  let o=await op();ok(o.q&&o.o<0.05&&o.pe==='none','desktop: riding with the mouse still, the menu buttons fade out of the view',o);
+  await page.mouse.move(400,300);await page.mouse.move(420,320);await page.waitForTimeout(600);
+  o=await op();ok(!o.q&&o.o>0.95,'desktop: moving the mouse brings them back',o);
+  await page.click('#lbb');await page.waitForTimeout(300);
+  ok(await page.evaluate(()=>getComputedStyle(document.getElementById('lb')).display!=='none'),'desktop: and they can be clicked');
+  await page.keyboard.press('Escape');await page.waitForTimeout(200);
+  await page.evaluate(()=>{P.alive=false});await page.waitForTimeout(3300);
+  o=await op();ok(!o.q&&o.o>0.95,'desktop: derezzed, they stay in view',o);
   ok(!errs.length,'desktop: no errors',errs);await ctx.close()}
  await browser.close();console.log(fails?'FAILED '+fails:'ALL OK');process.exit(fails?1:0)})();
