@@ -641,10 +641,12 @@ The leaderboard itself now uses the main menu's look: dark navy and cyan with ro
 - **Linking Discord counts:** its +10 levels count toward the event too.
 - **The report:** every redemption is written down, and **`/ev`** shows the event: how many riders took part, each rider who earned a reward (levels, earned, redeemed, tokens or credits), and every redemption, newest first. `?f=json` gives JSON. The report has names only, no keys or ids.
 - **In the game** (`game/src/js/32-level-rush.js`):
-  - a glowing banner on the main menu (`#evb`) with the time left, the rider's progress and a **Redeem** button
+  - a glowing banner on the main menu (`#evb`) with the time left, the rider's progress and a **Redeem** button. On phones (2.50.1) it drops the explanation and "3-day event" (the `.evx` parts) so it fits in two short lines and Play stays above the bottom bar
   - a big announcement card (`#evp`) that opens by itself once per device when the event goes live, and again when it ends if rewards are waiting
   - a message when a reward becomes ready
 - **On Discord** (`DISCORD_EVENT`, on by default when the feed is on), one post each: a big "LEVEL RUSH IS LIVE" post with an embed when the event starts, "24 hours left", and "it's over". They post with mentions off; post @everyone yourself if you want to ping everyone. Discord shows the times in each reader's own time zone.
+
+Tests that tap around the menu set `window.GR_NOEV = 1` before the page loads, so the announcement card cannot pop up over what they tap.
 
 To run another event later, change `EV` (a new `key` makes everyone's progress start over). Tests can move the event with `EV_START`, `EV_LEN_MS` and `EV_REDEEM_MS`.
 

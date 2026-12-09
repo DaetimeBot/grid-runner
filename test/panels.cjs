@@ -10,7 +10,7 @@ const UA='Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605
 const errs=[];
 async function until(f,ms=4000,step=60){const t0=Date.now();while(Date.now()-t0<ms){try{if(await f())return true}catch(e){}await sleep(step)}return false}
 async function open(b,mobile){const ctx=await b.newContext(mobile?{viewport:{width:390,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true,userAgent:UA}:{viewport:{width:1100,height:700}});
- await ctx.addInitScript(()=>{try{localStorage.setItem('gr-name','Panel');localStorage.setItem('gr-voice','{"on":0}')}catch(e){}});
+ await ctx.addInitScript(()=>{try{window.GR_NOEV=1;localStorage.setItem('gr-name','Panel');localStorage.setItem('gr-voice','{"on":0}')}catch(e){}});
  const p=await ctx.newPage();p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error')errs.push('console: '+m.text())});await p.goto(BASE+'/');await sleep(600);return{ctx,p}}
 const shown=(p,id)=>p.evaluate(id=>getComputedStyle(document.getElementById(id)).display!=='none',id);
 const box=(p,id)=>p.evaluate(id=>{const r=document.getElementById(id).getBoundingClientRect();return{x:r.x,y:r.y,w:r.width,h:r.height,vw:innerWidth,vh:innerHeight}},id);
@@ -33,7 +33,9 @@ async function press(p,mobile,x,y){if(mobile)await p.touchscreen.tap(x,y);else a
    await press(p,mobile,bx.x+bx.w/2,bx.y+24);await sleep(150);
    ok(await shown(p,id),tag+': '+name+' stays open when you tap inside it');
    /* outside the panel: closes, and the click does nothing else (the Start riding tile under it must not start a ride) */
-   const t=await p.evaluate(()=>{const r=document.getElementById('go').getBoundingClientRect();return{x:r.x+r.width/2,y:r.y+r.height/2,ok:r.width>0}});
+   /* scroll Play into view and tap it only if it is really what is under that spot: with event and reward cards on the menu it can sit
+      below the screen or under the phone's bottom bar, and a tap there would land on nothing or on another button (2.50.1) */
+   const t=await p.evaluate(()=>{const g=document.getElementById('go');g.scrollIntoView({block:'center',behavior:'instant'});const r=g.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2,e=document.elementFromPoint(x,y);return{x,y,ok:r.width>0&&!!e&&!!e.closest('#go')}});
    const outside=!(bx.x<t.x&&t.x<bx.x+bx.w&&bx.y<t.y&&t.y<bx.y+bx.h);
    if(t.ok&&outside){await press(p,mobile,t.x,t.y);ok(await until(async()=>!(await shown(p,id))),tag+': '+name+' closes when you tap outside it (on the Start riding tile)');await sleep(300);ok(!(await p.evaluate(()=>run)),tag+': and that tap did not also start a ride')}
    else{await press(p,mobile,Math.max(4,bx.x-20),Math.max(4,bx.y-20));ok(await until(async()=>!(await shown(p,id))),tag+': '+name+' closes when you tap outside it')}

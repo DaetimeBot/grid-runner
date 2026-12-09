@@ -63,28 +63,17 @@ function evUi() {
   const g = evGain(),
     nx = EVS.st - (g % EVS.st);
   const tt = mkEl('b', '', ph === 'on' ? 'LEVEL RUSH' : 'LEVEL RUSH IS OVER');
-  const tg = mkEl(
-    'span',
-    'evtag',
-    ph === 'on' ? '3-DAY EVENT · ENDS IN ' + evLeft(EVS.e - evNow()) : 'REDEEM BY ' + new Date(EVS.r).toLocaleDateString()
-  );
-  const sm = mkEl(
-    'small',
-    '',
-    ph === 'on'
-      ? 'Every ' +
-          EVS.st +
-          ' levels you gain earns ' +
-          evPrize() +
-          '. You: +' +
-          g +
-          ' level' +
-          (g === 1 ? '' : 's') +
-          ', next reward in ' +
-          nx +
-          '.'
-      : 'You have ' + rdy + ' reward' + (rdy === 1 ? '' : 's') + ' to redeem: ' + evPrize() + ' each.'
-  );
+  /* 2.50.1: the .evx parts are hidden on phones, so the banner takes two short lines and Play stays above the bottom bar */
+  const tg = mkEl('span', 'evtag');
+  if (ph === 'on') tg.append(mkEl('span', 'evx', '3-DAY EVENT · '), 'ENDS IN ' + evLeft(EVS.e - evNow()));
+  else tg.textContent = 'REDEEM BY ' + new Date(EVS.r).toLocaleDateString();
+  const sm = mkEl('small');
+  if (ph === 'on')
+    sm.append(
+      mkEl('span', 'evx', 'Every ' + EVS.st + ' levels you gain earns ' + evPrize() + '. '),
+      'You: +' + g + ' level' + (g === 1 ? '' : 's') + ', next reward in ' + nx + '.'
+    );
+  else sm.textContent = 'You have ' + rdy + ' reward' + (rdy === 1 ? '' : 's') + ' to redeem: ' + evPrize() + ' each.';
   e.append(
     tt,
     tg,
@@ -224,8 +213,10 @@ async function evClaim(c) {
     if ($('evp') && $('evp').style.display === 'block') evFill($('evp'));
   }
 }
-/* the announcement: once per event and phase on this device, when the main menu is showing and nothing else is open */
+/* the announcement: once per event and phase on this device, when the main menu is showing and nothing else is open.
+   window.GR_NOEV (tests) keeps it closed, so a card popping up cannot take a tap meant for something else. */
 function evAuto() {
+  if (window.GR_NOEV) return;
   const ph = evPhase();
   if (!ph || (ph === 'redeem' && !evReady())) return;
   const k = EVS.k + ':' + ph;

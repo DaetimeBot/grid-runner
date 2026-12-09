@@ -2287,6 +2287,18 @@
     flex-basis: 100%;
   }
 }
+/* 2.50.1: on phones the banner keeps the countdown and your progress, and How it works explains the rest */
+@media (max-width: 560px) {
+  #ov #evb .evx {
+    display: none;
+  }
+  #ov #evb small {
+    flex: 1 1 150px;
+  }
+  #ov #evb .lbtn {
+    margin-left: 0;
+  }
+}
 #evp {
   position: fixed;
   left: 50%;

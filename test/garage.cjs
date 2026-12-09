@@ -13,7 +13,7 @@ const w = (ms) => new Promise((r) => setTimeout(r, ms));
     const c = await b.newContext({ viewport: vp, isMobile: nm === 'phone', hasTouch: nm === 'phone' });
     const pg = await c.newPage();
     pg.on('pageerror', (e) => errs.push(e.message));
-    await pg.addInitScript(() => localStorage.setItem('gr-ev', '1:on'));
+    await pg.addInitScript(() => (window.GR_NOEV = 1)); /* no event card popping up over the menu */
     await pg.goto(SITE + '/');
     await w(3000);
     /* a level 20 rider with one new reward waiting */

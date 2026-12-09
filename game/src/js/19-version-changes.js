@@ -30,6 +30,11 @@ function verText() {
 }
 const CHANGES = [
   [
+    '2.50.1',
+    'Play stays in view on phones',
+    ['On phones the Level Rush banner is shorter, so the Play button no longer sits under the bottom bar']
+  ],
+  [
     '2.50.0',
     'The Garage',
     [
