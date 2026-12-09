@@ -41,6 +41,7 @@ People and matches
   QCP      quick-chat phrases                             [25]   PNL   how to close each panel                           [20]
   TK       tokens: balance in tenths, paid tournaments   [15]   EVS   Level Rush state from the server (evSet)          [32]
   GAR      the Garage: open, tab, what the bike shows    [33]   GX/GZ where the bike is parked in the Garage       [33]
+  FD       the menu card box: card on top, the list, timers [34]   fdShow/fdGo/fdSync pick, flip and refresh it  [34]
   VC/VCX   proximity voice chat (null where unsupported)  [01]   AIN/K0/W0  original AI names / HUD text, for restoring  [27]
 All the js files are one <script> on the page, so a name made in one file can be used in any other (after its file has run).
 ```

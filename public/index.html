@@ -7225,6 +7225,163 @@ body.garage #ov {
 #mnav #garm.nw {
   color: #ffd23f;
 }
+/* 2.51: the menu cards share one box and show one at a time (js/34-menu-feed.js). Every card sits in the same grid cell, so the box is as
+   tall as its tallest card; the one on top has data-fon, the rest are see-through and inert. Dots and arrows under it. */
+#ov #mfeed {
+  flex: none;
+  align-self: stretch;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: 6px;
+  min-width: 0;
+}
+#ov #mfeed[hidden] {
+  display: none;
+}
+#ov #mfeed > :not(.fnav) {
+  grid-area: 1 / 1 / 2 / 2;
+  min-width: 0;
+  margin: 0;
+  align-content: center;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+#ov #mfeed > [data-fon] {
+  opacity: 1;
+  z-index: 1;
+}
+#ov #mfeed .fnav {
+  grid-area: 2 / 1 / 3 / 2;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 2px;
+  min-height: 24px;
+}
+#ov #mfeed.one .fnav {
+  display: none;
+}
+#ov #mfeed .fdots {
+  display: flex;
+  align-items: center;
+}
+#ov #mfeed .fpv,
+#ov #mfeed .fnx,
+#ov #mfeed .fdot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #8fc2d3;
+  cursor: pointer;
+}
+#ov #mfeed .fpv,
+#ov #mfeed .fnx {
+  width: 30px;
+  height: 24px;
+  border-radius: 6px;
+}
+#ov #mfeed .fpv svg,
+#ov #mfeed .fnx svg {
+  width: 14px;
+  height: 14px;
+}
+#ov #mfeed .fpv:hover,
+#ov #mfeed .fnx:hover {
+  color: var(--cy);
+}
+#ov #mfeed .fdot {
+  width: 22px;
+  height: 24px;
+}
+#ov #mfeed .fdot::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  box-sizing: border-box;
+  border: 1.5px solid var(--c, #8fc2d3);
+  border-radius: 5px;
+  transition:
+    width 0.25s ease,
+    background 0.25s ease;
+}
+#ov #mfeed .fdot.on::before {
+  width: 18px;
+  background: var(--c, #8fc2d3);
+}
+#ov #mfeed .fpv:focus-visible,
+#ov #mfeed .fnx:focus-visible,
+#ov #mfeed .fdot:focus-visible {
+  outline: 2px solid var(--or);
+  outline-offset: 1px;
+}
+/* each dot in its card's color */
+#ov #mfeed .fdot[data-k='tsa'] {
+  --c: #b88cff;
+}
+#ov #mfeed .fdot[data-k='evb'] {
+  --c: #ff3df2;
+}
+#ov #mfeed .fdot[data-k='prm'] {
+  --c: #c49bff;
+}
+#ov #mfeed .fdot[data-k='dcw'],
+#ov #mfeed .fdot[data-k='dlk'] {
+  --c: #7d88ff;
+}
+#ov #mfeed .fdot[data-k='nwr'],
+#ov #mfeed .fdot[data-k='dxp'] {
+  --c: #ffd23f;
+}
+#ov #mfeed .fdot[data-k='tip'] {
+  --c: #19e6ff;
+}
+@media (pointer: coarse) {
+  #ov #mfeed .fpv,
+  #ov #mfeed .fnx {
+    width: 44px;
+    height: 32px;
+  }
+  #ov #mfeed .fdot {
+    width: 24px;
+    height: 32px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #ov #mfeed > :not(.fnav),
+  #ov #mfeed .fdot::before {
+    transition: none;
+  }
+}
+@media (max-width: 860px) and (min-height: 521px) {
+  #ov #mfeed {
+    order: 4;
+    grid-column: 1/-1;
+  }
+}
+@media (max-height: 520px) {
+  #ov #mfeed {
+    row-gap: 2px;
+  }
+  #ov #mfeed .fnav {
+    min-height: 20px;
+  }
+}
+/* 2.51: cards with two lengths of text (fdTx): the short one on small screens */
+#ov #mfeed .fsm {
+  display: none;
+}
+@media (max-width: 560px), (max-height: 520px) {
+  #ov #mfeed .flg {
+    display: none;
+  }
+  #ov #mfeed .fsm {
+    display: inline;
+  }
+}
 </style></head><body>
 <canvas id="c"></canvas>
 <div id="hv"></div><div id="hud"><div class="t" id="kills"><span id="k">0</span><small>Derezzes, first to 30<br><b id="stk"></b><b id="lvl"></b></small></div>
@@ -7248,9 +7405,9 @@ body.garage #ov {
 <button id="ver" type="button" aria-label="Game version and what is new"></button>
 </aside>
 <main id="mmain">
-<div id="evb" role="status" hidden></div><div id="dxp" role="status"><b>DOUBLE XP WEEK</b><small>All early beta testers earn 2x XP on everything. <i id="dxpt"></i></small></div><div id="prm" role="status" hidden></div><div id="dcw" role="status" hidden></div><div id="dlk" role="status" hidden></div><div id="nwr" role="status" hidden></div><div id="tsa" role="status" hidden></div>
+<div id="mfeed" role="region" aria-roledescription="carousel" aria-label="News"><div id="evb" role="status" hidden></div><div id="dxp" role="status"><b>DOUBLE XP WEEK</b><small>All early beta testers earn 2x XP on everything. <i id="dxpt"></i></small></div><div id="prm" role="status" hidden></div><div id="dcw" role="status" hidden></div><div id="dlk" role="status" hidden></div><div id="nwr" role="status" hidden></div><div id="tsa" role="status" hidden></div><div id="tip" role="note" aria-label="Tip" hidden></div><div class="fnav"></div></div>
 <p id="intro">Ride the open grid and trap rivals behind your solid light wall. First to 30 derezzes wins the round, and walls and towers end your run too. Ride close beside a rival's wall to slipstream for a speed boost. Anyone who opens this page joins your arena, on PC or phone. Want a quieter fight? Duel Claude one on one, or start a private match with friends.</p>
-<div id="tip" role="note" aria-label="Tip" hidden></div><h2 id="mhd">Choose how to ride</h2>
+<h2 id="mhd">Choose how to ride</h2>
 <div id="mtiles">
 <section id="tgo" class="mtile mgo"><div class="mimg"><svg aria-hidden="true" viewBox="0 0 220 120"><path d="M12 108V64h80V18h116" fill="none" stroke="#19e6ff" stroke-width="4" stroke-linejoin="round"/><path d="M208 108h-60V70h50V40" fill="none" stroke="#ff7a18" stroke-width="4" stroke-linejoin="round"/><circle cx="208" cy="18" r="6" fill="#19e6ff"/><circle cx="198" cy="40" r="6" fill="#ff7a18"/></svg></div><div class="mbody"><span class="mk">Public arena</span><h3>Start riding</h3><p>Jump into the live arena with riders on PC and phone. First to 30 derezzes wins the round.</p><span id="mnow"></span><div id="alive" hidden></div><button id="go" type="button">Play</button></div></section>
 <section id="tdu" class="mtile mdu"><div class="mimg"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4l9 9M13 13l-3 3M5 19l5-5M20 4l-9 9M11 13l3 3M19 19l-5-5"/></svg></div><div class="mbody"><span class="mk">One on one</span><h3>1v1 duel vs Claude</h3><p>Claude learns how humans ride and studies your moves as you play. Beat it on Hard for the Claude Slayer reward.</p><button id="duel" type="button">Duel</button></div></section>
@@ -7260,7 +7417,7 @@ body.garage #ov {
 </main>
 </div>
 <script src="/vendor/three.min.js"></script>
-<script>window.GR_BUILD='8099398fe3';
+<script>window.GR_BUILD='cbc29ce87b';
 /* Crash reports (2.36): when a JavaScript error happens in a player's browser, tell the site (POST /err, see src/errs.js), so a problem
    on a phone or browser we never tested shows up on the /err page the same day.
    Sent: the game version, the message, the place in the code, phone or computer, browser and system, and whether a ride was on.
@@ -10561,7 +10718,7 @@ let hostId = null,
   pzKey = '';
 const annT = new Map();
 /* ===== levels, XP and rewards (cosmetic only): the tables and state the rest of the game reads ===== */
-const VER = '2.50.1',
+const VER = '2.51.0',
   MAXLV = 100,
   MAXXP = 2e6;
 function NEEDXP(l) {
@@ -18151,14 +18308,16 @@ function dlBanner() {
     e.className = 'lk';
     e.append(
       mkEl('b', '', rp ? rp + ' COINS PER ROUND WIN' : 'LINK YOUR DISCORD'),
-      mkEl(
-        'small',
-        '',
+      /* 2.51: the long text on computers (.flg), a short one on small screens (.fsm), so the menu card box stays low and Play stays in view */
+      fdTx(
         rp
           ? 'Link your Discord and jump up 10 levels right away, and every Public Arena round you win pays ' +
               rp +
               " casino coins in Daetimeboy's Club, with no daily limit. You also get a level role that climbs with you, the exclusive Blurple color and coins for challenges."
-          : "Jump up 10 levels right away, get a level role in Daetimeboy's Club that climbs with you (Copper to God), the exclusive Blurple color, and casino coins for daily and weekly challenges."
+          : "Jump up 10 levels right away, get a level role in Daetimeboy's Club that climbs with you (Copper to God), the exclusive Blurple color, and casino coins for daily and weekly challenges.",
+        rp
+          ? 'Link your Discord: jump up 10 levels now, and every Public Arena round you win pays ' + rp + ' casino coins.'
+          : 'Jump up 10 levels right away, plus a level role, the Blurple color and casino coins.'
       ),
       btn(
         'Link now',
@@ -19141,6 +19300,15 @@ function verText() {
   return 'v' + VER + (b ? ' · ' + b : LIVE ? '' : ' · Claude');
 }
 const CHANGES = [
+  [
+    '2.51.0',
+    'One box for the menu news',
+    [
+      'Level Rush, Double XP, prime time, Discord, new rewards and tips now share one box on the main menu and show one at a time',
+      'Flip through them with the dots and arrows, or swipe on a phone; they also turn slowly on their own, and stop while you point at them',
+      'The ride buttons are back on the first screen, on computers and phones'
+    ]
+  ],
   [
     '2.50.1',
     'Play stays in view on phones',
@@ -25377,5 +25545,195 @@ function garRender() {
   if (tab === 'derez') row.append(btn('Play again', garBoom, 'lbtn'));
   if (tab === 'glow' && !SET.fx) f.append(mkEl('p', 'gfd', 'Rider effects are off in Settings, so glows are hidden.'));
   f.append(row);
+}
+/* ===== the menu card box (2.51): the info cards on the main menu (Level Rush, Double XP week, prime time, Discord, new rewards,
+   tournaments starting, the welcome card, tips) share one box and show one at a time, with dots and arrows, a swipe on phones, and a slow
+   turn on their own. Each card keeps its own code and its hidden attribute; this only picks which one is on top. The others stay in place,
+   see-through and inert, so the box is as tall as its tallest card and the Play button under it never jumps. ===== */
+var FD = { i: '', ids: [], urg: [], key: '', at: 0, hold: 0, menu: false, sx: null, sy: 0 };
+const FD_MS = 9000; /* each card stays this long before the next one */
+/* a card's text in two lengths: the long one on computers, the short one on small screens (see .flg / .fsm in menus.css) */
+function fdTx(long, short) {
+  const s = mkEl('small');
+  s.append(mkEl('span', 'flg', long), mkEl('span', 'fsm', short));
+  return s;
+}
+/* which card comes first, lowest first. Urgent ones (3 or less) also come to the front the moment they appear. */
+function fdRank(e) {
+  switch (e.id) {
+    case 'tsa':
+      return 0; /* a tournament you are in starts soon */
+    case 'evb':
+      return e.classList.contains('rdy') ? 1 : 4; /* Level Rush: a reward to redeem, or the event */
+    case 'prm':
+      return e.classList.contains('on') ? 1.5 : 8; /* prime time now, or when it is */
+    case 'dcw':
+      return 2; /* a new rider who came on a friend's link */
+    case 'nwr':
+      return 3; /* new rewards */
+    case 'dlk':
+      return 5; /* link Discord, or challenges */
+    case 'dxp':
+      return 7;
+    default:
+      return 9; /* tips */
+  }
+}
+const fdCards = () => {
+  const f = $('mfeed');
+  return f ? [...f.children].filter(e => !e.classList.contains('fnav')) : [];
+};
+const fdList = () =>
+  fdCards()
+    .filter(e => !e.hidden && getComputedStyle(e).display !== 'none')
+    .sort((a, b) => fdRank(a) - fdRank(b));
+const fdName = e => {
+  const b = e.querySelector('b');
+  const t = ((b || e).textContent || '').trim().toLowerCase();
+  return t ? t[0].toUpperCase() + t.slice(1) : 'Card';
+};
+/* put a card on top: only it can be seen, tapped or read by a screen reader */
+function fdMark(id) {
+  for (const e of fdCards()) {
+    const on = e.id === id;
+    e.toggleAttribute('data-fon', on);
+    e.inert = !on;
+  }
+  const f = $('mfeed');
+  if (f)
+    f.querySelectorAll('.fdot').forEach(d => {
+      const on = d.dataset.k === id;
+      d.classList.toggle('on', on);
+      d.setAttribute('aria-current', on ? 'true' : 'false');
+    });
+}
+function fdShow(id) {
+  if (id && !FD.ids.includes(id)) return; /* not in the box (hidden, or the tip on a phone) */
+  FD.i = id;
+  FD.at = Date.now();
+  fdMark(id);
+}
+function fdGo(step, user) {
+  const n = FD.ids.length;
+  if (n < 2) return;
+  const k = Math.max(0, FD.ids.indexOf(FD.i));
+  fdShow(FD.ids[(k + step + n) % n]);
+  if (user) FD.hold = Date.now() + 30000; /* someone flipping by hand: no turning on its own for a while */
+}
+const FD_ARW = d =>
+  '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' +
+  d +
+  '"/></svg>';
+/* refresh after a card shows, hides or changes. top: start again from the most important card (the menu just came back). */
+function fdSync(top) {
+  const f = $('mfeed');
+  if (!f) return;
+  const L = fdList(),
+    ids = L.map(e => e.id),
+    urg = L.filter(e => fdRank(e) <= 3).map(e => e.id),
+    nu = urg.find(id => !FD.urg.includes(id));
+  let cur = FD.i;
+  if (top || !ids.includes(cur)) cur = ids[0] || '';
+  else if (nu) cur = nu;
+  FD.urg = urg;
+  FD.ids = ids;
+  f.hidden = !ids.length;
+  f.classList.toggle('one', ids.length < 2);
+  const nav = f.querySelector('.fnav'),
+    key = ids.join();
+  if (nav && key !== FD.key) {
+    FD.key = key;
+    nav.textContent = '';
+    const pv = btn('', () => fdGo(-1, true), 'fpv'),
+      nx = btn('', () => fdGo(1, true), 'fnx'),
+      dots = mkEl('span', 'fdots');
+    pv.setAttribute('aria-label', 'Previous card');
+    nx.setAttribute('aria-label', 'Next card');
+    pv.innerHTML = FD_ARW('M10 3L5 8l5 5');
+    nx.innerHTML = FD_ARW('M6 3l5 5-5 5');
+    for (const e of L) {
+      const d = btn(
+        '',
+        () => {
+          fdShow(e.id);
+          FD.hold = Date.now() + 30000;
+        },
+        'fdot'
+      );
+      d.dataset.k = e.id;
+      d.setAttribute('aria-label', fdName(e));
+      d.title = fdName(e);
+      dots.append(d);
+    }
+    nav.append(pv, dots, nx);
+  }
+  if (cur !== FD.i) fdShow(cur);
+  else fdMark(cur);
+}
+/* phones held upright: the tip stays under the ride cards (as in 2.46), out of the box. Tips change length every few seconds, and on a
+   small phone the longest is the tallest card, so in the box it would make Play move. */
+const FD_PH = matchMedia('(max-width: 860px) and (min-height: 521px)');
+function fdTip() {
+  const t = $('tip'),
+    f = $('mfeed'),
+    h = $('mhd');
+  if (!t || !f || !h) return;
+  if (FD_PH.matches && t.parentElement === f) {
+    h.before(t);
+    t.inert = false;
+    t.removeAttribute('data-fon');
+  } else if (!FD_PH.matches && t.parentElement !== f) f.insertBefore(t, f.querySelector('.fnav'));
+}
+{
+  const f = $('mfeed');
+  if (f) {
+    /* a card shown, hidden, restyled, added or removed: refresh (changes inside a card or to the dots do not count) */
+    new MutationObserver(ms => {
+      if (ms.some(m => (m.type === 'childList' ? m.target === f : m.target.parentElement === f && !m.target.classList.contains('fnav'))))
+        fdSync();
+    }).observe(f, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'class'] });
+    /* a sideways swipe flips cards on phones; an up or down swipe still scrolls the menu */
+    f.addEventListener('pointerdown', e => {
+      if (e.pointerType === 'mouse') return;
+      FD.sx = e.clientX;
+      FD.sy = e.clientY;
+      FD.hold = Date.now() + 30000;
+    });
+    f.addEventListener('pointerup', e => {
+      if (FD.sx == null) return;
+      const dx = e.clientX - FD.sx,
+        dy = e.clientY - FD.sy;
+      FD.sx = null;
+      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5) fdGo(dx < 0 ? 1 : -1, true);
+    });
+    f.addEventListener('pointercancel', () => (FD.sx = null));
+    f.querySelector('.fnav').addEventListener('keydown', e => {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      e.preventDefault();
+      fdGo(e.key === 'ArrowLeft' ? -1 : 1, true);
+    });
+    /* turn to the next card now and then, but not while the pointer is on the box, a key has focus in it, someone just flipped it,
+       the menu is not showing, or the rider asked for less motion */
+    setInterval(() => {
+      const ov = $('ov'),
+        on = !!ov && ov.style.display !== 'none' && !run,
+        now = Date.now();
+      if (on && !FD.menu) fdSync(true);
+      FD.menu = on;
+      if (f.matches(':hover') || f.querySelector(':focus-visible')) {
+        FD.at = now;
+        return;
+      }
+      if (!on || document.hidden || FD.ids.length < 2 || now < FD.hold) return;
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      if (now - FD.at >= FD_MS) fdGo(1);
+    }, 1000);
+    FD_PH.addEventListener('change', () => {
+      fdTip();
+      fdSync();
+    });
+    fdTip();
+    fdSync(true);
+  }
 }
 </script></body></html>

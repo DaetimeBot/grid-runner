@@ -2719,3 +2719,160 @@ body.garage #ov {
 #mnav #garm.nw {
   color: #ffd23f;
 }
+/* 2.51: the menu cards share one box and show one at a time (js/34-menu-feed.js). Every card sits in the same grid cell, so the box is as
+   tall as its tallest card; the one on top has data-fon, the rest are see-through and inert. Dots and arrows under it. */
+#ov #mfeed {
+  flex: none;
+  align-self: stretch;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: 6px;
+  min-width: 0;
+}
+#ov #mfeed[hidden] {
+  display: none;
+}
+#ov #mfeed > :not(.fnav) {
+  grid-area: 1 / 1 / 2 / 2;
+  min-width: 0;
+  margin: 0;
+  align-content: center;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+#ov #mfeed > [data-fon] {
+  opacity: 1;
+  z-index: 1;
+}
+#ov #mfeed .fnav {
+  grid-area: 2 / 1 / 3 / 2;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 2px;
+  min-height: 24px;
+}
+#ov #mfeed.one .fnav {
+  display: none;
+}
+#ov #mfeed .fdots {
+  display: flex;
+  align-items: center;
+}
+#ov #mfeed .fpv,
+#ov #mfeed .fnx,
+#ov #mfeed .fdot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #8fc2d3;
+  cursor: pointer;
+}
+#ov #mfeed .fpv,
+#ov #mfeed .fnx {
+  width: 30px;
+  height: 24px;
+  border-radius: 6px;
+}
+#ov #mfeed .fpv svg,
+#ov #mfeed .fnx svg {
+  width: 14px;
+  height: 14px;
+}
+#ov #mfeed .fpv:hover,
+#ov #mfeed .fnx:hover {
+  color: var(--cy);
+}
+#ov #mfeed .fdot {
+  width: 22px;
+  height: 24px;
+}
+#ov #mfeed .fdot::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  box-sizing: border-box;
+  border: 1.5px solid var(--c, #8fc2d3);
+  border-radius: 5px;
+  transition:
+    width 0.25s ease,
+    background 0.25s ease;
+}
+#ov #mfeed .fdot.on::before {
+  width: 18px;
+  background: var(--c, #8fc2d3);
+}
+#ov #mfeed .fpv:focus-visible,
+#ov #mfeed .fnx:focus-visible,
+#ov #mfeed .fdot:focus-visible {
+  outline: 2px solid var(--or);
+  outline-offset: 1px;
+}
+/* each dot in its card's color */
+#ov #mfeed .fdot[data-k='tsa'] {
+  --c: #b88cff;
+}
+#ov #mfeed .fdot[data-k='evb'] {
+  --c: #ff3df2;
+}
+#ov #mfeed .fdot[data-k='prm'] {
+  --c: #c49bff;
+}
+#ov #mfeed .fdot[data-k='dcw'],
+#ov #mfeed .fdot[data-k='dlk'] {
+  --c: #7d88ff;
+}
+#ov #mfeed .fdot[data-k='nwr'],
+#ov #mfeed .fdot[data-k='dxp'] {
+  --c: #ffd23f;
+}
+#ov #mfeed .fdot[data-k='tip'] {
+  --c: #19e6ff;
+}
+@media (pointer: coarse) {
+  #ov #mfeed .fpv,
+  #ov #mfeed .fnx {
+    width: 44px;
+    height: 32px;
+  }
+  #ov #mfeed .fdot {
+    width: 24px;
+    height: 32px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #ov #mfeed > :not(.fnav),
+  #ov #mfeed .fdot::before {
+    transition: none;
+  }
+}
+@media (max-width: 860px) and (min-height: 521px) {
+  #ov #mfeed {
+    order: 4;
+    grid-column: 1/-1;
+  }
+}
+@media (max-height: 520px) {
+  #ov #mfeed {
+    row-gap: 2px;
+  }
+  #ov #mfeed .fnav {
+    min-height: 20px;
+  }
+}
+/* 2.51: cards with two lengths of text (fdTx): the short one on small screens */
+#ov #mfeed .fsm {
+  display: none;
+}
+@media (max-width: 560px), (max-height: 520px) {
+  #ov #mfeed .flg {
+    display: none;
+  }
+  #ov #mfeed .fsm {
+    display: inline;
+  }
+}

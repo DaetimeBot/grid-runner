@@ -30,6 +30,15 @@ function verText() {
 }
 const CHANGES = [
   [
+    '2.51.0',
+    'One box for the menu news',
+    [
+      'Level Rush, Double XP, prime time, Discord, new rewards and tips now share one box on the main menu and show one at a time',
+      'Flip through them with the dots and arrows, or swipe on a phone; they also turn slowly on their own, and stop while you point at them',
+      'The ride buttons are back on the first screen, on computers and phones'
+    ]
+  ],
+  [
     '2.50.1',
     'Play stays in view on phones',
     ['On phones the Level Rush banner is shorter, so the Play button no longer sits under the bottom bar']

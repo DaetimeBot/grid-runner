@@ -533,14 +533,16 @@ function dlBanner() {
     e.className = 'lk';
     e.append(
       mkEl('b', '', rp ? rp + ' COINS PER ROUND WIN' : 'LINK YOUR DISCORD'),
-      mkEl(
-        'small',
-        '',
+      /* 2.51: the long text on computers (.flg), a short one on small screens (.fsm), so the menu card box stays low and Play stays in view */
+      fdTx(
         rp
           ? 'Link your Discord and jump up 10 levels right away, and every Public Arena round you win pays ' +
               rp +
               " casino coins in Daetimeboy's Club, with no daily limit. You also get a level role that climbs with you, the exclusive Blurple color and coins for challenges."
-          : "Jump up 10 levels right away, get a level role in Daetimeboy's Club that climbs with you (Copper to God), the exclusive Blurple color, and casino coins for daily and weekly challenges."
+          : "Jump up 10 levels right away, get a level role in Daetimeboy's Club that climbs with you (Copper to God), the exclusive Blurple color, and casino coins for daily and weekly challenges.",
+        rp
+          ? 'Link your Discord: jump up 10 levels now, and every Public Arena round you win pays ' + rp + ' casino coins.'
+          : 'Jump up 10 levels right away, plus a level role, the Blurple color and casino coins.'
       ),
       btn(
         'Link now',

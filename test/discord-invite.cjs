@@ -4,7 +4,8 @@
 const {chromium}=require('playwright');const SITE=process.env.SITE||'http://localhost:8799',D=require('os').tmpdir()+'/';
 let n=0,f=0;const ok=(c,m)=>{n++;if(!c)f++;console.log((c?'ok   ':'FAIL ')+m)};const w=ms=>new Promise(r=>setTimeout(r,ms));
 (async()=>{const b=await chromium.launch();const errs=[];
-const pg=async(url,ctx)=>{const c=ctx||await b.newContext({viewport:{width:1280,height:850}});const p=await c.newPage();p.on('pageerror',e=>errs.push(e.message));await p.goto(url);await w(2500);return [p,c]};
+/* window.GR_NOEV (2.50.1): no Level Rush card popping up over the menu, where it would take the first tap */
+const pg=async(url,ctx)=>{const c=ctx||await b.newContext({viewport:{width:1280,height:850}});if(!c.__noev){c.__noev=1;await c.addInitScript(()=>{window.GR_NOEV=1})}const p=await c.newPage();p.on('pageerror',e=>errs.push(e.message));await p.goto(url);await w(2500);return [p,c]};
 // 1 plain new visitor
 let [p,c]=await pg(SITE+'/');
 ok(await p.evaluate(()=>!$('dcm').hidden&&$('dcm').offsetParent!==null),'the Discord button is on the main menu');
@@ -22,7 +23,7 @@ ok(await p.evaluate(()=>!$('dcw').hidden&&/A friend brought you here/.test($('dc
 await p.screenshot({path:D+'dcw.png'});
 await p.reload();await w(2500);
 ok(await p.evaluate(()=>!$('dcw').hidden),'it stays until they act on it');
-await p.click('#dcw .dcx');await w(200);
+await p.evaluate(()=>fdShow('dcw'));/* 2.51: one card at a time in the menu box */await p.click('#dcw .dcx');await w(200);
 ok(await p.evaluate(()=>$('dcw').hidden),'closing it hides it');
 await p.reload();await w(2500);
 ok(await p.evaluate(()=>$('dcw').hidden&&!$('dcm').hidden),'and it stays closed, while the menu button stays');

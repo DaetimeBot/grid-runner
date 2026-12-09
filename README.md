@@ -657,6 +657,16 @@ Tests:
 - `SITE=http://localhost:8799 node test/level-rush.cjs` on a fresh `npx wrangler dev --port 8799 --var ACCT_OFF:1 --var HUB_GAP_MS:300 --var EV_START:<now in ms minus a minute> --persist-to <new folder>`
 - the token prize is covered in `test/tournament.cjs`
 
+## The menu card box (version 2.51)
+
+The main menu's info cards share one box and show one at a time (`#mfeed`, `game/src/js/34-menu-feed.js`): Level Rush (`#evb`), Double XP week (`#dxp`), prime time (`#prm`), the Discord card (`#dlk`), the welcome card (`#dcw`), new rewards (`#nwr`), a tournament starting soon (`#tsa`) and the tip (`#tip`). Before, they stacked up and pushed the ride buttons off the first screen.
+- **Each card keeps its own code** and shows or hides itself as before. The box only picks which one is on top (`data-fon`). The others stay in the same grid cell, see-through and `inert`, so the box is as tall as its tallest card and Play below it never moves. Their text can still be read by code and tests (`innerText`), but only the card on top can be tapped.
+- **Order** (`fdRank`): a tournament starting, a Level Rush reward to redeem, prime time running, the welcome card, new rewards, Level Rush, Discord, Double XP, prime time later, tips. The first five are urgent: they come to the front as soon as they appear. Each time the menu comes back after a ride, the box starts again from the top.
+- **Flipping:** dots (one per card, in its color) and arrows under the box, a sideways swipe on phones, and Left/Right keys on the dots. Each card stays 9 seconds (`FD_MS`), then the next comes up. That pauses while the pointer is on the box or a key has focus in it, for 30 seconds after someone flips by hand, and entirely for riders who asked for less motion.
+- **Small screens:** cards can carry two lengths of text (`fdTx`: `.flg` long, `.fsm` short, the short one under 561px wide or 521px tall). The Discord card uses it. On phones held upright the tip stays under the ride cards (`fdTip` moves it out of the box), because tips change length and on a small phone the longest one would be the tallest card.
+
+Test: `SITE=http://localhost:8799 node test/menu-feed.cjs` with `npx wrangler dev --port 8799 --var ACCT_OFF:1`.
+
 ## The Garage (version 2.50)
 
 The **Garage** (a menu button, `game/src/js/33-garage.js`) is where riders customize their bike. Opening it hides the menu (`body.garage`). Your bike is parked in the middle of the arena, where there is never a tower, with a light wall curving behind it, and the camera circles it (`garCam`, called by the main loop in place of the menu camera).
