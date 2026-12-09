@@ -38,4 +38,5 @@ js/28-perf.js                 # frame times and ping while riding, sent to /perf
 js/29-feedback.js             # after-round question and the Report a bug form, sent to /bugs
 js/30-main-loop.js            # the main loop (loop) and start-up
 js/31-tips.js                 # tips on the main menu
+js/32-level-rush.js           # Level Rush, the 3-day event (2.49): banner, announcement card, redeeming rewards
 page-end.html                 # closing </script></body></html>

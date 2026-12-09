@@ -78,9 +78,10 @@ const wf=async(page,fn,arg,ms=15000)=>{try{await page.waitForFunction(fn,arg,{ti
  await A.page.evaluate(()=>{[...document.querySelectorAll('#lobby .row')].find(r=>r.textContent.includes('Eve')).querySelectorAll('button').forEach(b=>/bench/i.test(b.textContent)&&b.click())});await sleep(500);
  ok(await A.page.evaluate(()=>TS.r.length===5&&TS.bench.size===0),'Eve and Bob are back in the queue (5 riders)');
  /* ---------- the prize pool (2.14): the host and riders put credits in, the prize is worth credits ---------- */
- await all(()=>{CR.x=null;CR.p=[]});
+ await all(()=>{CR.x=null;CR.p=[];TK.b=0;TK.p=[]});
  for(const [i,v] of [[0,200],[1,100],[2,50],[3,40],[4,60]])await pg[i].evaluate(x=>{CR.b=x},v);
- await A.page.evaluate(()=>{TS.v=100;tnPush()});
+ await A.page.evaluate(()=>{TS.v=100;TS.tk=tkOk(55);tnPush()});
+ ok(await A.page.evaluate(()=>[tkOk(5),tkOk(10),tkOk(280),tkOk(999),tkOk('x')].join())==='0,10,280,280,0','a token prize is 1.0 to 28.0 (0 = none)');
  const bad=await pg[4].evaluate(()=>[crPledge(61),crPledge(0),crPledge('x'),crPledge(-3),CR.b,CR.x]);
  ok(bad[0]===false&&bad[1]===false&&bad[2]===false&&bad[3]===false&&bad[4]===60&&bad[5]===null,'a pledge of more than you have, zero, text or a negative number is refused',bad);
  for(const [i,v] of [[0,100],[1,50],[2,30],[3,20]])await pg[i].evaluate(x=>crPledge(x),v);
@@ -89,6 +90,7 @@ const wf=async(page,fn,arg,ms=15000)=>{try{await page.waitForFunction(fn,arg,{ti
  ok(PL.map(x=>x.b).join()==='100,50,20,20,60'&&PL.map(x=>x.m).join()==='100,50,30,20,0','the pledges leave each balance: Alice 100, Bob 50, Cara 30, Dan 20, Eve nothing',PL.map(x=>[x.b,x.m]));
  ok(PL.every(x=>x.pool===200),'every screen counts 200 credits in the pool',PL.map(x=>x.pool));
  ok(/200 credits in the pool/.test(PL[0].t)&&/200 credits in the pool/.test(PL[4].t)&&/The winner can cash the prize in for 100 credits/.test(PL[4].t),'the lobby shows the pool and what the prize is worth, on the host and a rider',[PL[0].t.slice(0,60),PL[4].t.length]);
+ ok(/The winner also gets 5.5 tokens/.test(PL[4].t),'a rider\'s lobby shows the 5.5 token prize the host added',PL[4].t.slice(0,400));
  await pg[3].evaluate(()=>crTake());await sleep(700);
  const TK=await all(()=>({b:CR.b,pool:crList().reduce((s,x)=>s+x[1],0)}));
  ok(TK[3].b===40&&TK.every(x=>x.pool===180),'Dan takes his 20 back before the start: the pool drops to 180 everywhere',TK);
@@ -195,7 +197,10 @@ const wf=async(page,fn,arg,ms=15000)=>{try{await page.waitForFunction(fn,arg,{ti
   ok(JSON.stringify(C2[1].v)==='[["w",100]]'&&JSON.stringify(C2[0].v)==='[["o",100]]','Bob\'s winnings entry and Alice\'s owe entry both carry the 100 credit value',C2.map(x=>x.v));
   const cash=await B.page.evaluate(()=>{const e=WNG.l[0],r=[crCash(e),CR.b,e.cv,e.c,crCash(e),CR.b];return r});
   ok(JSON.stringify(cash)==='[true,350,1,1,false,350]','Bob cashes the prize in for 100 credits once: 350, and a second try does nothing',cash);
-  const pay=await B.page.evaluate(()=>{const t=TN;const b=CR.b;crFinal(t);return[b,CR.b]});
+  const TKS=await all(()=>TK.b);
+  ok(TKS.join()==='0,55,0,0,0'&&/Token prize: 5.5 tokens. Added/.test(C2[1].p)&&/Token prize: 5.5 tokens, won by Bob/.test(C2[0].p),'only Bob, the champion, gets the 5.5 tokens, and the champion screen says so',TKS);
+  const pay=await B.page.evaluate(()=>{const t=TN;const b=CR.b,k=TK.b;crFinal(t);return[b,CR.b,k,TK.b]});
+  ok(pay[2]===pay[3],'the token prize is never paid twice either',pay);
   ok(pay[0]===pay[1],'the pool is never paid out twice for the same tournament',pay)}
  ok(/god/.test(F[1].fl)&&F[1].xp>xp0,'the champion gets the gold flash and bonus XP',[F[1].fl,xp0,F[1].xp]);
  ok(F[1].xp-xp0>=1500,'the champion of a 5 rider tournament gets 5x a round win, doubled in Double XP week (1500)',F[1].xp-xp0);

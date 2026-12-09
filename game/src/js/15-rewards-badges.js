@@ -515,6 +515,26 @@ if (CR.x && (!CR.x.s || Date.now() - CR.x.t > 3 * 3600 * 1000)) {
   if (!CR.x.s) CR.b = Math.min(1e9, CR.b + CR.x.a);
   CR.x = null;
 }
+/* tokens (2.49): a second play-money balance, counted in tenths (20 = 2.0), kept on this device like credits. They come from Level Rush
+   rewards and from tournaments whose host added a token prize (1.0 to 28.0). p = tournaments already paid out. */
+const TK = { b: 0, p: [] };
+try {
+  const j = JSON.parse(ld('gr-tok') || '{}');
+  if (j && typeof j === 'object') {
+    TK.b = Math.max(0, Math.min(1e7, j.b | 0));
+    if (Array.isArray(j.p))
+      TK.p = j.p
+        .filter(q => typeof q === 'string')
+        .slice(0, 30)
+        .map(q => q.slice(0, 60));
+  }
+} catch (e) {}
+const tkFmt = n => ((n | 0) / 10).toFixed(1);
+function tkAdd(n) {
+  TK.b = Math.max(0, Math.min(1e7, TK.b + (n | 0)));
+  sv('gr-tok', JSON.stringify({ b: TK.b, p: TK.p }));
+  if ($('prg') && $('prg').style.display === 'block') prgRender();
+}
 function crSave() {
   sv('gr-crd', JSON.stringify({ b: CR.b, x: CR.x, p: CR.p }));
 }
@@ -619,6 +639,12 @@ function crFinal(t) {
     CR.b = Math.min(1e9, CR.b + t.q);
     say('You won the prize pool: ' + t.q + ' credits');
   }
+  if (t.w === myUid() && t.tk > 0 && !TK.p.includes(id)) {
+    TK.p.unshift(id);
+    TK.p.length = Math.min(TK.p.length, 30);
+    tkAdd(t.tk);
+    setTimeout(() => say('You won ' + tkFmt(t.tk) + ' tokens'), 1500);
+  }
   if (CR.x && CR.x.c === lob.code) CR.x = null;
   crSave();
 }
@@ -655,13 +681,14 @@ function wngBody(L) {
   L.append(mkEl('h2', '', 'Winnings'));
   const cb0 = mkEl('div', 'crd');
   cb0.append(mkEl('b', '', CR.b + ' credits'));
+  cb0.append(mkEl('b', 'tkb', tkFmt(TK.b) + ' tokens'));
   cb0.append(mkEl('span', '', CR.x && CR.x.a ? CR.x.a + ' in the prize pool' : ''));
   L.append(cb0);
   L.append(
     mkEl(
       'p',
       '',
-      'Credits are play money with no cash value. You earn them by winning a tournament (the winner takes the prize pool) or by cashing in a prize below. Put them in the prize pool of the next tournament to win more.'
+      'Credits and tokens are play money with no cash value. You earn credits by winning a tournament (the winner takes the prize pool) or by cashing in a prize below, and tokens from tournaments with a token prize and from events like Level Rush. Put credits in the prize pool of the next tournament to win more.'
     )
   );
   const w = WNG.l.filter(e => e.k === 'w' && !e.c).length,

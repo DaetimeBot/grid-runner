@@ -131,6 +131,7 @@ function tnRead() {
       w: TS.w,
       p: TS.p,
       v: TS.v | 0,
+      tk: TS.tk | 0,
       q: TS.q | 0,
       j: TS.j || [],
       l: TS.gl || [],
@@ -161,6 +162,7 @@ function tnRead() {
     w: typeof pr.tw === 'string' ? pr.tw : '',
     p: tnTxt(pr.tp),
     v: Math.max(0, Math.min(1000, pr.tv | 0)),
+    tk: tkOk(pr.tt),
     q: Math.max(0, Math.min(12e6, pr.tq | 0)),
     j,
     l: ids(pr.tl),
@@ -184,6 +186,7 @@ function tnPush() {
       tw: TS.w,
       tp: TS.p,
       tv: TS.v | 0,
+      tt: TS.tk | 0,
       tq: TS.q | 0,
       tj,
       tl: TS.gl || [],
@@ -206,6 +209,7 @@ function tnNew() {
     w: '',
     p: tnTxt(ld('gr-tprize') || ''),
     v: Math.max(0, Math.min(1000, +ld('gr-tval') | 0)),
+    tk: tkOk(+ld('gr-ttk')),
     q: 0,
     j: [],
     bench: new Set(),
@@ -471,6 +475,7 @@ function tnTakeover(had) {
     w: had.w,
     p: had.p,
     v: had.v | 0,
+    tk: had.tk | 0,
     q: had.q | 0,
     j: (had.j || []).map(x => x.slice()),
     bench: new Set(),
@@ -646,6 +651,14 @@ function tnPanel(force) {
         'Prize pool: ' + t.q + ' credits' + (t.w === me ? '. It is yours, added to your balance.' : ', won by ' + tnNm(t, t.w))
       )
     );
+  if (fin && t.tk > 0)
+    E.append(
+      mkEl(
+        'p',
+        'prz tkp',
+        'Token prize: ' + tkFmt(t.tk) + ' tokens' + (t.w === me ? '. Added to your balance.' : ', won by ' + tnNm(t, t.w))
+      )
+    );
   if (fin && t.p) {
     E.append(mkEl('p', 'prz', 'Prize: ' + t.p + (t.v > 0 ? ' (worth ' + t.v + ' credits)' : '')));
     const wi = WNG.l.find(x => x.i === tnWid(t));
@@ -713,6 +726,11 @@ function tnStat(p) {
   if (TN && TN.st >= 1) return TN.e.includes(u) ? 'out' : TN.r.includes(u) ? 'in' : 'watching';
   return TN && TN.r.includes(u) ? 'queued' : 'benched';
 }
+/* 2.49: a token prize the host adds, 1.0 to 28.0 tokens (in tenths, 10 to 280; 0 = none). The winner gets it on top of the pool. */
+const tkOk = v => {
+  v = Math.round(+v || 0);
+  return v >= 10 ? Math.min(280, v) : 0;
+};
 function tnLobbyBox(L, imHost, riding) {
   const t = TN,
     n = new Set(lob.members.map(p => p.by || p.peer).filter(u => u && !(TS && TS.bench.has(u)))).size;
@@ -756,6 +774,28 @@ function tnLobbyBox(L, imHost, riding) {
     vr.append(mkEl('span', '', 'Prize is worth'), vi, mkEl('span', '', 'credits'));
     L.append(vr, mkEl('p', 'nx', 'The winner can cash the prize in for this many credits. At 0 it cannot be cashed in.'));
   } else if (t && t.v > 0) L.append(mkEl('p', '', 'The winner can cash the prize in for ' + t.v + ' credits.'));
+  if (imHost && TS && TS.st === 0) {
+    const ti = mkEl('input');
+    ti.type = 'number';
+    ti.min = '0';
+    ti.max = '28';
+    ti.step = '0.1';
+    ti.value = TS.tk ? tkFmt(TS.tk) : '';
+    ti.placeholder = '0.0';
+    ti.setAttribute('aria-label', 'Token prize, 1.0 to 28.0');
+    ti.addEventListener('keydown', e => e.stopPropagation());
+    ti.addEventListener('keyup', e => e.stopPropagation());
+    ti.oninput = () => {
+      TS.tk = tkOk((+ti.value || 0) * 10);
+      sv('gr-ttk', String(TS.tk));
+      clearTimeout(tnPT);
+      tnPT = setTimeout(tnPush, 300);
+    };
+    ti.onchange = () => (ti.value = TS.tk ? tkFmt(TS.tk) : '');
+    const tr = mkEl('div', 'pool');
+    tr.append(mkEl('span', '', 'Token prize'), ti, mkEl('span', '', 'tokens'));
+    L.append(tr, mkEl('p', 'nx', 'Optional: 1.0 to 28.0 tokens for the winner, on top of the prize pool. Leave it empty for none.'));
+  } else if (t && t.tk > 0) L.append(mkEl('p', 'prz tkp', 'The winner also gets ' + tkFmt(t.tk) + ' tokens'));
   const pl = crList(),
     pt = t && t.st >= 1 ? t.q : pl.reduce((s, x) => s + x[1], 0);
   L.append(mkEl('p', 'prz', pt + ' credits in the pool' + (pl.length ? '' : '. Nobody has added any yet.')));

@@ -30,6 +30,15 @@ function verText() {
 }
 const CHANGES = [
   [
+    '2.49.0',
+    'LEVEL RUSH: a 3-day event',
+    [
+      'Level Rush is live for 3 days: every 15 levels you gain earns a reward',
+      'Redeem each reward for 2.0 tokens or 80 credits, from the banner on the main menu',
+      'Tokens are a new balance, shown in Winnings. Tournament hosts can add a token prize of 1.0 to 28.0 for the winner'
+    ]
+  ],
+  [
     '2.48.0',
     'Rider profiles on the leaderboard',
     [

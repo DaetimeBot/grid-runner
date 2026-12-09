@@ -6719,6 +6719,229 @@ body.inmenu #bst2 {
   gap: 8px;
   margin: 0;
 }
+/* ===== 2.49 Level Rush: the main-menu banner and the big event card ===== */
+#ov #evb:not([hidden]) {
+  align-self: stretch;
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  padding: 14px 20px;
+  border: 2px solid #ffd23f;
+  border-radius: 12px;
+  background: linear-gradient(100deg, rgba(255, 210, 63, 0.16), rgba(255, 61, 242, 0.14));
+  box-shadow:
+    0 0 26px rgba(255, 210, 63, 0.3),
+    inset 0 0 22px rgba(255, 61, 242, 0.12);
+  animation: evGlow 2.4s ease-in-out infinite;
+}
+@keyframes evGlow {
+  50% {
+    box-shadow:
+      0 0 40px rgba(255, 61, 242, 0.45),
+      inset 0 0 22px rgba(255, 210, 63, 0.18);
+    border-color: #ff3df2;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #ov #evb:not([hidden]) {
+    animation: none;
+  }
+}
+#ov #evb b {
+  font:
+    900 18px/1 Orbitron,
+    sans-serif;
+  letter-spacing: 0.14em;
+  color: #ffd23f;
+  text-shadow: 0 0 14px rgba(255, 210, 63, 0.7);
+}
+#ov #evb .evtag {
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: #ff3df2;
+  color: #1a0420;
+  font:
+    800 11px/1.2 Orbitron,
+    sans-serif;
+  letter-spacing: 0.08em;
+}
+#ov #evb small {
+  flex: 1 1 260px;
+  font-size: 14px;
+  line-height: 1.35;
+  color: #fff6d6;
+}
+#ov #evb .lbtn {
+  margin-left: auto;
+}
+@media (max-width: 860px) and (min-height: 521px) {
+  #ov #evb:not([hidden]) {
+    order: 4;
+    grid-column: 1/-1;
+    padding: 10px 14px;
+    gap: 4px 10px;
+  }
+  #ov #evb b {
+    font-size: 15px;
+  }
+  #ov #evb small {
+    font-size: 12px;
+    flex-basis: 100%;
+  }
+}
+#evp {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: min(560px, 92vw);
+  max-height: 90vh;
+  overflow: auto;
+  padding: 0 0 18px;
+  background: rgba(6, 4, 18, 0.98);
+  border: 2px solid #ffd23f;
+  border-radius: 16px;
+  box-shadow:
+    0 0 0 100vmax rgba(0, 0, 0, 0.55),
+    0 0 50px rgba(255, 61, 242, 0.45);
+  z-index: 7;
+  display: none;
+  color: #f4ecff;
+  text-align: left;
+}
+#evp .evhd {
+  padding: 22px 20px 16px;
+  text-align: center;
+  background:
+    radial-gradient(circle at 50% 0, rgba(255, 210, 63, 0.35), transparent 70%),
+    linear-gradient(180deg, rgba(255, 61, 242, 0.22), transparent);
+  border-bottom: 1px solid rgba(255, 210, 63, 0.35);
+}
+#evp .evk {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: #ff3df2;
+  color: #1a0420;
+  font:
+    800 11px/1.2 Orbitron,
+    sans-serif;
+  letter-spacing: 0.12em;
+}
+#evp h2 {
+  margin: 10px 0 4px;
+  font:
+    900 clamp(30px, 8vw, 46px) / 1 Orbitron,
+    sans-serif;
+  letter-spacing: 0.08em;
+  color: #ffd23f;
+  text-shadow:
+    0 0 18px rgba(255, 210, 63, 0.8),
+    0 0 40px rgba(255, 61, 242, 0.6);
+}
+#evp .evt {
+  margin: 0;
+  font:
+    700 14px/1.3 Orbitron,
+    sans-serif;
+  color: #fff;
+}
+#evp .evst {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  padding: 16px 18px 6px;
+}
+#evp .evs {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 10px;
+  border: 1px solid rgba(255, 210, 63, 0.3);
+  border-radius: 10px;
+  background: rgba(255, 210, 63, 0.06);
+}
+#evp .evs b {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #ffd23f;
+  color: #1a0420;
+  font:
+    800 12px Orbitron,
+    sans-serif;
+}
+#evp .evs strong {
+  font-size: 13px;
+  color: #fff;
+}
+#evp .evs span {
+  font-size: 12px;
+  line-height: 1.35;
+  color: #d9c6ff;
+}
+#evp .evpr,
+#evp .evrd,
+#evp .evw,
+#evp .evbal,
+#evp .evbt {
+  margin: 12px 18px 0;
+}
+#evp .evpl {
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+#evp .evpr small {
+  display: block;
+  margin-top: 6px;
+  color: #c8b3f2;
+}
+#evp .xpbar i {
+  background: linear-gradient(90deg, #ffd23f, #ff3df2);
+}
+#evp .evrd {
+  padding: 12px;
+  border: 1px solid #ff3df2;
+  border-radius: 10px;
+  background: rgba(255, 61, 242, 0.1);
+  text-align: center;
+}
+#evp .evrd h3 {
+  margin: 0 0 10px;
+  font:
+    800 15px Orbitron,
+    sans-serif;
+  color: #ff9cf6;
+}
+#evp .evrd .lrow {
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0;
+}
+#evp .evbal {
+  font-size: 12px;
+  color: #a99ccc;
+}
+#evp .evbt {
+  justify-content: flex-end;
+  gap: 8px;
+}
+@media (max-width: 480px) {
+  #evp .evst {
+    grid-template-columns: 1fr;
+  }
+}
+#prg .crd .tkb {
+  color: #ff9cf6;
+}
+.tkp {
+  color: #ff9cf6;
+}
 </style></head><body>
 <canvas id="c"></canvas>
 <div id="hv"></div><div id="hud"><div class="t" id="kills"><span id="k">0</span><small>Derezzes, first to 30<br><b id="stk"></b><b id="lvl"></b></small></div>
@@ -6742,7 +6965,7 @@ body.inmenu #bst2 {
 <button id="ver" type="button" aria-label="Game version and what is new"></button>
 </aside>
 <main id="mmain">
-<div id="dxp" role="status"><b>DOUBLE XP WEEK</b><small>All early beta testers earn 2x XP on everything. <i id="dxpt"></i></small></div><div id="prm" role="status" hidden></div><div id="dcw" role="status" hidden></div><div id="dlk" role="status" hidden></div><div id="nwr" role="status" hidden></div><div id="tsa" role="status" hidden></div>
+<div id="evb" role="status" hidden></div><div id="dxp" role="status"><b>DOUBLE XP WEEK</b><small>All early beta testers earn 2x XP on everything. <i id="dxpt"></i></small></div><div id="prm" role="status" hidden></div><div id="dcw" role="status" hidden></div><div id="dlk" role="status" hidden></div><div id="nwr" role="status" hidden></div><div id="tsa" role="status" hidden></div>
 <p id="intro">Ride the open grid and trap rivals behind your solid light wall. First to 30 derezzes wins the round, and walls and towers end your run too. Ride close beside a rival's wall to slipstream for a speed boost. Anyone who opens this page joins your arena, on PC or phone. Want a quieter fight? Duel Claude one on one, or start a private match with friends.</p>
 <div id="tip" role="note" aria-label="Tip" hidden></div><h2 id="mhd">Choose how to ride</h2>
 <div id="mtiles">
@@ -6754,7 +6977,7 @@ body.inmenu #bst2 {
 </main>
 </div>
 <script src="/vendor/three.min.js"></script>
-<script>window.GR_BUILD='1cf611fb43';
+<script>window.GR_BUILD='1c8acf2ee8';
 /* Crash reports (2.36): when a JavaScript error happens in a player's browser, tell the site (POST /err, see src/errs.js), so a problem
    on a phone or browser we never tested shows up on the /err page the same day.
    Sent: the game version, the message, the place in the code, phone or computer, browser and system, and whether a ride was on.
@@ -10055,7 +10278,7 @@ let hostId = null,
   pzKey = '';
 const annT = new Map();
 /* ===== levels, XP and rewards (cosmetic only): the tables and state the rest of the game reads ===== */
-const VER = '2.48.0',
+const VER = '2.49.0',
   MAXLV = 100,
   MAXXP = 2e6;
 function NEEDXP(l) {
@@ -15883,6 +16106,26 @@ if (CR.x && (!CR.x.s || Date.now() - CR.x.t > 3 * 3600 * 1000)) {
   if (!CR.x.s) CR.b = Math.min(1e9, CR.b + CR.x.a);
   CR.x = null;
 }
+/* tokens (2.49): a second play-money balance, counted in tenths (20 = 2.0), kept on this device like credits. They come from Level Rush
+   rewards and from tournaments whose host added a token prize (1.0 to 28.0). p = tournaments already paid out. */
+const TK = { b: 0, p: [] };
+try {
+  const j = JSON.parse(ld('gr-tok') || '{}');
+  if (j && typeof j === 'object') {
+    TK.b = Math.max(0, Math.min(1e7, j.b | 0));
+    if (Array.isArray(j.p))
+      TK.p = j.p
+        .filter(q => typeof q === 'string')
+        .slice(0, 30)
+        .map(q => q.slice(0, 60));
+  }
+} catch (e) {}
+const tkFmt = n => ((n | 0) / 10).toFixed(1);
+function tkAdd(n) {
+  TK.b = Math.max(0, Math.min(1e7, TK.b + (n | 0)));
+  sv('gr-tok', JSON.stringify({ b: TK.b, p: TK.p }));
+  if ($('prg') && $('prg').style.display === 'block') prgRender();
+}
 function crSave() {
   sv('gr-crd', JSON.stringify({ b: CR.b, x: CR.x, p: CR.p }));
 }
@@ -15987,6 +16230,12 @@ function crFinal(t) {
     CR.b = Math.min(1e9, CR.b + t.q);
     say('You won the prize pool: ' + t.q + ' credits');
   }
+  if (t.w === myUid() && t.tk > 0 && !TK.p.includes(id)) {
+    TK.p.unshift(id);
+    TK.p.length = Math.min(TK.p.length, 30);
+    tkAdd(t.tk);
+    setTimeout(() => say('You won ' + tkFmt(t.tk) + ' tokens'), 1500);
+  }
   if (CR.x && CR.x.c === lob.code) CR.x = null;
   crSave();
 }
@@ -16023,13 +16272,14 @@ function wngBody(L) {
   L.append(mkEl('h2', '', 'Winnings'));
   const cb0 = mkEl('div', 'crd');
   cb0.append(mkEl('b', '', CR.b + ' credits'));
+  cb0.append(mkEl('b', 'tkb', tkFmt(TK.b) + ' tokens'));
   cb0.append(mkEl('span', '', CR.x && CR.x.a ? CR.x.a + ' in the prize pool' : ''));
   L.append(cb0);
   L.append(
     mkEl(
       'p',
       '',
-      'Credits are play money with no cash value. You earn them by winning a tournament (the winner takes the prize pool) or by cashing in a prize below. Put them in the prize pool of the next tournament to win more.'
+      'Credits and tokens are play money with no cash value. You earn credits by winning a tournament (the winner takes the prize pool) or by cashing in a prize below, and tokens from tournaments with a token prize and from events like Level Rush. Put credits in the prize pool of the next tournament to win more.'
     )
   );
   const w = WNG.l.filter(e => e.k === 'w' && !e.c).length,
@@ -18014,6 +18264,7 @@ function frApply(j) {
     exMerge(+j.me.ex | 0, +j.me.cw | 0);
     FR.twS = Math.max(0, +j.me.tw | 0);
     stkMerge(Math.max(0, +j.me.ds | 0), Math.max(0, +j.me.dd | 0));
+    evSet(j.me.ev || null);
     try {
       progUI();
     } catch (e) {}
@@ -18692,6 +18943,15 @@ function verText() {
 }
 const CHANGES = [
   [
+    '2.49.0',
+    'LEVEL RUSH: a 3-day event',
+    [
+      'Level Rush is live for 3 days: every 15 levels you gain earns a reward',
+      'Redeem each reward for 2.0 tokens or 80 credits, from the banner on the main menu',
+      'Tokens are a new balance, shown in Winnings. Tournament hosts can add a token prize of 1.0 to 28.0 for the winner'
+    ]
+  ],
+  [
     '2.48.0',
     'Rider profiles on the leaderboard',
     [
@@ -19354,6 +19614,7 @@ addEventListener(
     if (e.code !== 'Escape') return;
     const cl = {
       pfd: () => pfHide() /* 2.48: the profile card sits above the leaderboard, so it closes first */,
+      evp: () => evClose(),
       dmn: () => dmnShow(false),
       wnp: () => wnAsk(false),
       wn: () => wnShow(false),
@@ -19382,6 +19643,7 @@ const PNL = {
     frd: () => frShow(false),
     wn: () => wnShow(false),
     wnp: () => wnAsk(false),
+    evp: () => evClose(),
     pfd: () => pfHide() /* 2.48: last, so a tap outside the profile card closes the card before the leaderboard under it */
   },
   PNL_KEEP = '#acg,#lobby,#upd,#tnp,#win,#chf,#qc,#dmn';
@@ -20163,6 +20425,7 @@ function tnRead() {
       w: TS.w,
       p: TS.p,
       v: TS.v | 0,
+      tk: TS.tk | 0,
       q: TS.q | 0,
       j: TS.j || [],
       l: TS.gl || [],
@@ -20193,6 +20456,7 @@ function tnRead() {
     w: typeof pr.tw === 'string' ? pr.tw : '',
     p: tnTxt(pr.tp),
     v: Math.max(0, Math.min(1000, pr.tv | 0)),
+    tk: tkOk(pr.tt),
     q: Math.max(0, Math.min(12e6, pr.tq | 0)),
     j,
     l: ids(pr.tl),
@@ -20216,6 +20480,7 @@ function tnPush() {
       tw: TS.w,
       tp: TS.p,
       tv: TS.v | 0,
+      tt: TS.tk | 0,
       tq: TS.q | 0,
       tj,
       tl: TS.gl || [],
@@ -20238,6 +20503,7 @@ function tnNew() {
     w: '',
     p: tnTxt(ld('gr-tprize') || ''),
     v: Math.max(0, Math.min(1000, +ld('gr-tval') | 0)),
+    tk: tkOk(+ld('gr-ttk')),
     q: 0,
     j: [],
     bench: new Set(),
@@ -20503,6 +20769,7 @@ function tnTakeover(had) {
     w: had.w,
     p: had.p,
     v: had.v | 0,
+    tk: had.tk | 0,
     q: had.q | 0,
     j: (had.j || []).map(x => x.slice()),
     bench: new Set(),
@@ -20678,6 +20945,14 @@ function tnPanel(force) {
         'Prize pool: ' + t.q + ' credits' + (t.w === me ? '. It is yours, added to your balance.' : ', won by ' + tnNm(t, t.w))
       )
     );
+  if (fin && t.tk > 0)
+    E.append(
+      mkEl(
+        'p',
+        'prz tkp',
+        'Token prize: ' + tkFmt(t.tk) + ' tokens' + (t.w === me ? '. Added to your balance.' : ', won by ' + tnNm(t, t.w))
+      )
+    );
   if (fin && t.p) {
     E.append(mkEl('p', 'prz', 'Prize: ' + t.p + (t.v > 0 ? ' (worth ' + t.v + ' credits)' : '')));
     const wi = WNG.l.find(x => x.i === tnWid(t));
@@ -20745,6 +21020,11 @@ function tnStat(p) {
   if (TN && TN.st >= 1) return TN.e.includes(u) ? 'out' : TN.r.includes(u) ? 'in' : 'watching';
   return TN && TN.r.includes(u) ? 'queued' : 'benched';
 }
+/* 2.49: a token prize the host adds, 1.0 to 28.0 tokens (in tenths, 10 to 280; 0 = none). The winner gets it on top of the pool. */
+const tkOk = v => {
+  v = Math.round(+v || 0);
+  return v >= 10 ? Math.min(280, v) : 0;
+};
 function tnLobbyBox(L, imHost, riding) {
   const t = TN,
     n = new Set(lob.members.map(p => p.by || p.peer).filter(u => u && !(TS && TS.bench.has(u)))).size;
@@ -20788,6 +21068,28 @@ function tnLobbyBox(L, imHost, riding) {
     vr.append(mkEl('span', '', 'Prize is worth'), vi, mkEl('span', '', 'credits'));
     L.append(vr, mkEl('p', 'nx', 'The winner can cash the prize in for this many credits. At 0 it cannot be cashed in.'));
   } else if (t && t.v > 0) L.append(mkEl('p', '', 'The winner can cash the prize in for ' + t.v + ' credits.'));
+  if (imHost && TS && TS.st === 0) {
+    const ti = mkEl('input');
+    ti.type = 'number';
+    ti.min = '0';
+    ti.max = '28';
+    ti.step = '0.1';
+    ti.value = TS.tk ? tkFmt(TS.tk) : '';
+    ti.placeholder = '0.0';
+    ti.setAttribute('aria-label', 'Token prize, 1.0 to 28.0');
+    ti.addEventListener('keydown', e => e.stopPropagation());
+    ti.addEventListener('keyup', e => e.stopPropagation());
+    ti.oninput = () => {
+      TS.tk = tkOk((+ti.value || 0) * 10);
+      sv('gr-ttk', String(TS.tk));
+      clearTimeout(tnPT);
+      tnPT = setTimeout(tnPush, 300);
+    };
+    ti.onchange = () => (ti.value = TS.tk ? tkFmt(TS.tk) : '');
+    const tr = mkEl('div', 'pool');
+    tr.append(mkEl('span', '', 'Token prize'), ti, mkEl('span', '', 'tokens'));
+    L.append(tr, mkEl('p', 'nx', 'Optional: 1.0 to 28.0 tokens for the winner, on top of the prize pool. Leave it empty for none.'));
+  } else if (t && t.tk > 0) L.append(mkEl('p', 'prz tkp', 'The winner also gets ' + tkFmt(t.tk) + ' tokens'));
   const pl = crList(),
     pt = t && t.st >= 1 ? t.q : pl.reduce((s, x) => s + x[1], 0);
   L.append(mkEl('p', 'prz', pt + ' credits in the pool' + (pl.length ? '' : '. Nobody has added any yet.')));
@@ -24347,4 +24649,241 @@ function tipNext(step) {
     tipNext(0);
   }
 }
+/* ===== Level Rush (2.49): a 3-day event. Every 15 levels a rider gains during it earns one reward, redeemed for 2.0 tokens or 80 credits.
+   The server (src/event.js, src/hub.js) keeps the event times, each rider's starting level and how many rewards they redeemed, and sends
+   them with every friends check-in (j.me.ev), so a reward is redeemed only once on any device. Here: the main-menu banner (#evb), the big
+   announcement card (#evp, shown once per phase on each device, and from the banner), and redeeming. ===== */
+var EVS = null,
+  evRdy0 = -1,
+  evBusy = false;
+function evSet(e) {
+  EVS =
+    e && typeof e === 'object' && e.s > 0 && e.e > e.s
+      ? {
+          k: e.k | 0,
+          s: +e.s,
+          e: +e.e,
+          r: +e.r,
+          st: Math.max(1, e.st | 0),
+          tk: e.tk | 0,
+          cr: e.cr | 0,
+          b: e.b | 0,
+          l: e.l | 0,
+          n: e.n | 0,
+          off: e.now > 0 ? e.now - Date.now() : 0
+        }
+      : null;
+  const r = evReady();
+  if (evRdy0 >= 0 && r > evRdy0) {
+    say('LEVEL RUSH: a reward is ready! Redeem it from the main menu.', 6000);
+    try {
+      SND.play('ding');
+    } catch (e) {}
+  }
+  evRdy0 = r;
+  evUi();
+}
+const evNow = () => Date.now() + (EVS ? EVS.off : 0);
+function evPhase() {
+  if (!EVS) return '';
+  const t = evNow();
+  return t < EVS.s ? 'soon' : t < EVS.e ? 'on' : t < EVS.r ? 'redeem' : '';
+}
+/* levels gained: the server's count, or this screen's level when it is ahead between check-ins (only while the event is on) */
+const evGain = () => (EVS && EVS.b > 0 ? Math.max(0, (evPhase() === 'on' ? Math.max(EVS.l, PROG.lv) : EVS.l) - EVS.b) : 0);
+const evReady = () => (EVS && EVS.b > 0 ? Math.max(0, Math.floor((EVS.l - EVS.b) / EVS.st) - EVS.n) : 0);
+function evLeft(ms) {
+  ms = Math.max(0, ms);
+  const d = Math.floor(ms / 864e5),
+    h = Math.floor((ms % 864e5) / 36e5),
+    m = Math.floor((ms % 36e5) / 6e4);
+  return (d ? d + 'd ' : '') + (d || h ? h + 'h ' : '') + m + 'm';
+}
+const evPrize = () => tkFmt(EVS.tk) + ' tokens or ' + EVS.cr + ' credits';
+function evUi() {
+  const e = $('evb');
+  if (!e) return;
+  const ph = evPhase(),
+    rdy = evReady();
+  if (!ph || ph === 'soon' || (ph === 'redeem' && !rdy)) {
+    e.hidden = true;
+    return;
+  }
+  e.hidden = false;
+  e.textContent = '';
+  const g = evGain(),
+    nx = EVS.st - (g % EVS.st);
+  const tt = mkEl('b', '', ph === 'on' ? 'LEVEL RUSH' : 'LEVEL RUSH IS OVER');
+  const tg = mkEl(
+    'span',
+    'evtag',
+    ph === 'on' ? '3-DAY EVENT · ENDS IN ' + evLeft(EVS.e - evNow()) : 'REDEEM BY ' + new Date(EVS.r).toLocaleDateString()
+  );
+  const sm = mkEl(
+    'small',
+    '',
+    ph === 'on'
+      ? 'Every ' +
+          EVS.st +
+          ' levels you gain earns ' +
+          evPrize() +
+          '. You: +' +
+          g +
+          ' level' +
+          (g === 1 ? '' : 's') +
+          ', next reward in ' +
+          nx +
+          '.'
+      : 'You have ' + rdy + ' reward' + (rdy === 1 ? '' : 's') + ' to redeem: ' + evPrize() + ' each.'
+  );
+  e.append(
+    tt,
+    tg,
+    sm,
+    btn(rdy ? 'Redeem ' + rdy : 'How it works', () => evOpen(), 'lbtn sm go')
+  );
+  e.classList.toggle('rdy', rdy > 0);
+}
+setInterval(evUi, 30000);
+/* the big card: what the event is, the rider's progress, and a redeem choice for each reward ready */
+function evOpen() {
+  if (!EVS) return;
+  let L = $('evp');
+  if (!L) {
+    L = mkEl('div', 'ui');
+    L.id = 'evp';
+    L.setAttribute('role', 'dialog');
+    L.setAttribute('aria-modal', 'true');
+    L.setAttribute('aria-label', 'Level Rush event');
+    document.body.append(L);
+  }
+  evFill(L);
+  L.style.display = 'block';
+}
+function evClose() {
+  if ($('evp')) $('evp').style.display = 'none';
+}
+function evFill(L) {
+  const ph = evPhase(),
+    g = evGain(),
+    rdy = evReady(),
+    got = Math.floor(g / EVS.st);
+  L.textContent = '';
+  const hd = mkEl('div', 'evhd');
+  hd.append(
+    mkEl('span', 'evk', ph === 'on' ? 'LIVE NOW · 3-DAY EVENT' : ph === 'soon' ? 'COMING SOON' : 'EVENT OVER'),
+    mkEl('h2', '', 'LEVEL RUSH'),
+    mkEl(
+      'p',
+      'evt',
+      ph === 'on'
+        ? 'Ends in ' + evLeft(EVS.e - evNow())
+        : ph === 'soon'
+          ? 'Starts in ' + evLeft(EVS.s - evNow())
+          : 'Redeem your rewards by ' +
+            new Date(EVS.r).toLocaleString([], { month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit' })
+    )
+  );
+  L.append(hd);
+  const st = mkEl('div', 'evst');
+  [
+    ['1', 'Ride and level up', 'Public Arena, duels, tournaments: all XP counts. Double XP week stacks with it.'],
+    ['2', 'Every ' + EVS.st + ' levels = 1 reward', 'Gain 30 levels, get 2 rewards, and so on.'],
+    ['3', 'Pick your prize', tkFmt(EVS.tk) + ' tokens or ' + EVS.cr + ' credits for each reward.']
+  ].forEach(x => {
+    const c = mkEl('div', 'evs');
+    c.append(mkEl('b', '', x[0]), mkEl('strong', '', x[1]), mkEl('span', '', x[2]));
+    st.append(c);
+  });
+  L.append(st);
+  if (EVS.b > 0) {
+    const pr = mkEl('div', 'evpr'),
+      bar = mkEl('div', 'xpbar'),
+      f = mkEl('i');
+    f.style.width = ((g % EVS.st) / EVS.st) * 100 + '%';
+    bar.append(f);
+    pr.append(
+      mkEl('div', 'evpl', 'Your Level Rush: level ' + EVS.b + ' → ' + Math.max(EVS.b, EVS.b + g) + '  (+' + g + ')'),
+      bar,
+      mkEl(
+        'small',
+        '',
+        (ph === 'on' ? EVS.st - (g % EVS.st) + ' more level' + (EVS.st - (g % EVS.st) === 1 ? '' : 's') + ' to the next reward · ' : '') +
+          got +
+          ' earned · ' +
+          EVS.n +
+          ' redeemed'
+      )
+    );
+    L.append(pr);
+  } else if (ph === 'on') L.append(mkEl('p', 'evw', 'Ride once and your Level Rush starts counting from the level you are at.'));
+  if (rdy > 0) {
+    const r = mkEl('div', 'evrd');
+    r.append(mkEl('h3', '', rdy === 1 ? '1 reward ready' : rdy + ' rewards ready'));
+    const row = mkEl('div', 'lrow');
+    row.append(
+      btn('Take ' + tkFmt(EVS.tk) + ' tokens', () => evClaim('tk'), 'lbtn go'),
+      btn('Take ' + EVS.cr + ' credits', () => evClaim('cr'), 'lbtn go')
+    );
+    r.append(row);
+    L.append(r);
+  }
+  L.append(
+    mkEl(
+      'p',
+      'evbal',
+      'You have ' + tkFmt(TK.b) + ' tokens and ' + CR.b + ' credits. Tokens and credits are play money with no cash value.'
+    )
+  );
+  const b = mkEl('div', 'lrow evbt');
+  if (ph === 'on' && !run)
+    b.append(
+      btn(
+        "Let's ride",
+        () => {
+          evClose();
+          if ($('go')) $('go').click();
+        },
+        'lbtn go'
+      )
+    );
+  b.append(btn('Close', evClose, 'lbtn'));
+  L.append(b);
+}
+async function evClaim(c) {
+  if (evBusy || !window.GR_FR || !FR.on) return;
+  evBusy = true;
+  try {
+    const j = await GR_FR.call({ a: 'evc', c });
+    if (j && j.evg && j.evg.v > 0) {
+      if (j.evg.c === 'tk') tkAdd(j.evg.v);
+      else {
+        CR.b = Math.min(1e9, CR.b + (j.evg.v | 0));
+        crSave();
+        crUi();
+      }
+      say('Level Rush reward: +' + (j.evg.c === 'tk' ? tkFmt(j.evg.v) + ' tokens' : j.evg.v + ' credits'));
+      try {
+        SND.play('ding');
+      } catch (e) {}
+    } else say(j && j.err === 'noev' ? 'Level Rush is over.' : 'That reward was already redeemed.');
+    if (j) frApply(j);
+  } catch (e) {
+    say('Cannot reach the site right now. Try again in a moment.');
+  } finally {
+    evBusy = false;
+    if ($('evp') && $('evp').style.display === 'block') evFill($('evp'));
+  }
+}
+/* the announcement: once per event and phase on this device, when the main menu is showing and nothing else is open */
+function evAuto() {
+  const ph = evPhase();
+  if (!ph || (ph === 'redeem' && !evReady())) return;
+  const k = EVS.k + ':' + ph;
+  if (ld('gr-ev') === k || run || !document.body.classList.contains('inmenu')) return;
+  if (($('acg') && getComputedStyle($('acg')).display !== 'none') || pnlOpen().length) return;
+  sv('gr-ev', k);
+  evOpen();
+}
+setInterval(evAuto, 3000);
 </script></body></html>

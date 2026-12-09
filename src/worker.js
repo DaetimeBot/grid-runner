@@ -17,6 +17,8 @@ import { acctRoute } from './acct.js';
 import { hubRoute, Hub } from './hub.js';
 import { post, on, names, esc } from './discord.js';
 import release from './release.js';
+import { eventTick } from './event.js';
+import { evRoute } from './evpage.js';
 const DEGEN_CRON = '0 */2 * * *'; /* must match the cron in wrangler.jsonc */
 const MINUTE_CRON = '* * * * *';  /* scheduled-tournament reminders (src/tsched.js); also in wrangler.jsonc */
 import { Status } from './status.js';
@@ -64,6 +66,7 @@ export default {
     if (url.pathname === '/arena' && request.method === 'GET') return arenaLive(env);
     if (url.pathname === '/dlink/setup' && request.method === 'GET') return setupNow(env);
     if (url.pathname === '/discord/interactions' && request.method === 'POST') return interactions(request, env);
+    if (url.pathname === '/ev') return evRoute(request, env, url);
     if (url.pathname === '/fr') return hubRoute(request, url, env, originOk, ctx);
     if (url.pathname === '/ride') { const o = request.headers.get('Origin'); if (o && !originOk(o, url, env)) return new Response('Forbidden', { status: 403 }); return rideRoute(request, env); }
     if (url.pathname === '/bugs') { const o = request.headers.get('Origin'); if (o && !originOk(o, url, env)) return new Response('Forbidden', { status: 403 }); return bugsRoute(request, env, url); }
@@ -85,7 +88,7 @@ export default {
 
   /* scheduled jobs; the schedules are in wrangler.jsonc (triggers, crons): the weekly Discord post, and Live Degen every 2 hours */
   async scheduled(event, env, ctx) {
-    if (event.cron === MINUTE_CRON) { ctx.waitUntil(tschedTick(env)); ctx.waitUntil(casinoInfo(env)); ctx.waitUntil(primeTick(env)); }
+    if (event.cron === MINUTE_CRON) { ctx.waitUntil(eventTick(env)); ctx.waitUntil(tschedTick(env)); ctx.waitUntil(casinoInfo(env)); ctx.waitUntil(primeTick(env)); }
     else if (event.cron === DEGEN_CRON) { ctx.waitUntil(degenTick(env)); ctx.waitUntil(linkTick(env)); }
     else if (on(env, 'DISCORD_WEEKLY')) ctx.waitUntil(weeklyPost(env));
   },

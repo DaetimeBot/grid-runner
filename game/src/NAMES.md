@@ -39,6 +39,7 @@ People and matches
   TCDV     seconds between Start and the tournament move  [21]   TSC   scheduled tournaments list and form             [22]
   BR/CM/VG Claude's duel brain, moods, and its look-ahead [08]   RP    Public Arena round prizes                         [17]
   QCP      quick-chat phrases                             [25]   PNL   how to close each panel                           [20]
+  TK       tokens: balance in tenths, paid tournaments   [15]   EVS   Level Rush state from the server (evSet)          [32]
   VC/VCX   proximity voice chat (null where unsupported)  [01]   AIN/K0/W0  original AI names / HUD text, for restoring  [27]
 All the js files are one <script> on the page, so a name made in one file can be used in any other (after its file has run).
 ```

@@ -190,6 +190,7 @@ function frApply(j) {
     exMerge(+j.me.ex | 0, +j.me.cw | 0);
     FR.twS = Math.max(0, +j.me.tw | 0);
     stkMerge(Math.max(0, +j.me.ds | 0), Math.max(0, +j.me.dd | 0));
+    evSet(j.me.ev || null);
     try {
       progUI();
     } catch (e) {}

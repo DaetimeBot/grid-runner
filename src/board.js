@@ -380,6 +380,14 @@ export class Board extends DurableObject {
   site() { return (this.sql.exec("SELECT v FROM meta WHERE k = 'site'").toArray()[0] || {}).v || ''; }
 
   /* Discord: true the first time a version is seen, so "new version is live" is posted once per version */
+  /* true the first time a key is seen (for one-off Discord posts, src/event.js): returns the site address, or null if it was seen before */
+  once(k) {
+    if (this.sql.exec('SELECT v FROM meta WHERE k = ?', 'once:' + k).toArray()[0]) return null;
+    this.sql.exec('INSERT INTO meta (k, v) VALUES (?, ?)', 'once:' + k, String(Date.now()));
+    const s = this.sql.exec("SELECT v FROM meta WHERE k = 'site'").toArray()[0];
+    return s ? s.v : '';
+  }
+
   claimRelease(ver, site) {
     if (typeof site === 'string' && /^https:\/\/[a-z0-9.-]+$/i.test(site)) this.sql.exec("INSERT INTO meta (k, v) VALUES ('site', ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v", site);
     const old = this.sql.exec("SELECT v FROM meta WHERE k = 'release'").toArray()[0];

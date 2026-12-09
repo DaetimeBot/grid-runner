@@ -18,6 +18,7 @@ addEventListener(
     if (e.code !== 'Escape') return;
     const cl = {
       pfd: () => pfHide() /* 2.48: the profile card sits above the leaderboard, so it closes first */,
+      evp: () => evClose(),
       dmn: () => dmnShow(false),
       wnp: () => wnAsk(false),
       wn: () => wnShow(false),
@@ -46,6 +47,7 @@ const PNL = {
     frd: () => frShow(false),
     wn: () => wnShow(false),
     wnp: () => wnAsk(false),
+    evp: () => evClose(),
     pfd: () => pfHide() /* 2.48: last, so a tap outside the profile card closes the card before the leaderboard under it */
   },
   PNL_KEEP = '#acg,#lobby,#upd,#tnp,#win,#chf,#qc,#dmn';

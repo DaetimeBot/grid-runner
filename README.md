@@ -634,6 +634,26 @@ The card gets its data from `GET /lb?p=<row id>`. That route answers only for ri
 
 The leaderboard itself now uses the main menu's look: dark navy and cyan with rounded cards, and gold, silver and bronze marks on the top three. Test: `SITE=http://localhost:8799 node test/leaderboard-profiles.cjs` on a fresh `npx wrangler dev --port 8799 --var LB_CACHE_MS:0 --var LB_MIN_MS:300 --var HUB_GAP_MS:300 --persist-to <new folder>`.
 
+## Level Rush, tokens and token prizes (version 2.49)
+
+**Level Rush** is a 3-day event that starts when 2.49.0 goes live (`EV` in `src/event.js`: `start`, 72 hours long). Every 15 levels a rider gains during it earns one reward. The rider redeems each reward in the game for **2.0 tokens or 80 credits**. Rewards can still be redeemed for a week after the event ends.
+- **The server keeps count**, so a reward can be redeemed only once on any device. The friends hub (`src/hub.js`, columns `ek`, `eb`, `el`, `en`) takes a rider's level at their first check-in during the event as their starting level, and follows their level from there. Every check-in sends the event back to the game (`me.ev`). `{a:'evc', c:'tk'|'cr'}` redeems one reward.
+- **Linking Discord counts:** its +10 levels count toward the event too.
+- **The report:** every redemption is written down, and **`/ev`** shows the event: how many riders took part, each rider who earned a reward (levels, earned, redeemed, tokens or credits), and every redemption, newest first. `?f=json` gives JSON. The report has names only, no keys or ids.
+- **In the game** (`game/src/js/32-level-rush.js`):
+  - a glowing banner on the main menu (`#evb`) with the time left, the rider's progress and a **Redeem** button
+  - a big announcement card (`#evp`) that opens by itself once per device when the event goes live, and again when it ends if rewards are waiting
+  - a message when a reward becomes ready
+- **On Discord** (`DISCORD_EVENT`, on by default when the feed is on), one post each: a big "LEVEL RUSH IS LIVE" post with an embed when the event starts, "24 hours left", and "it's over". They post with mentions off; post @everyone yourself if you want to ping everyone. Discord shows the times in each reader's own time zone.
+
+To run another event later, change `EV` (a new `key` makes everyone's progress start over). Tests can move the event with `EV_START`, `EV_LEN_MS` and `EV_REDEEM_MS`.
+
+**Tokens** are a new play-money balance, counted in tenths and kept on the device like credits (`TK`, `tkAdd`, `tkFmt` in `game/src/js/15-rewards-badges.js`). The Winnings tab shows it. They come from Level Rush and from **token prizes**: a tournament host can add 1.0 to 28.0 tokens for the winner, under "Token prize" in the lobby (`TS.tk`, sent as `tt`; `tkOk` keeps it in range). The winner gets them on top of the prize pool, once (`crFinal`), and the champion screen says so. Like the credit value of a typed prize, a token prize is not taken from the host's balance.
+
+Tests:
+- `SITE=http://localhost:8799 node test/level-rush.cjs` on a fresh `npx wrangler dev --port 8799 --var ACCT_OFF:1 --var HUB_GAP_MS:300 --var EV_START:<now in ms minus a minute> --persist-to <new folder>`
+- the token prize is covered in `test/tournament.cjs`
+
 ## Testing
 
 Run the site on your computer:
