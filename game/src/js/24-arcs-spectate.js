@@ -239,10 +239,14 @@ function specUi(dt) {
     }
   }
   const L = specOn ? null : specList(),
-    key = specOn ? 'o' + (tg ? specIdOf(tg) + ':' + (tg.streak | 0) : '-') : 'c' + (P.t > 0 && L.length ? 1 : 0);
+    chip =
+      P.t > 0 &&
+      P.t < 1.5 &&
+      L.length /* 2.64.4: not in the first half second after a crash, when a thumb still taps to turn and landed on it */,
+    key = specOn ? 'o' + (tg ? specIdOf(tg) + ':' + (tg.streak | 0) : '-') : 'c' + (chip ? 1 : 0);
   if (key === specKey) return;
   specKey = key;
-  if (!specOn && !(P.t > 0 && L.length)) {
+  if (!specOn && !chip) {
     el.style.display = 'none';
     return;
   }
@@ -266,7 +270,7 @@ function specUi(dt) {
   const n = mkEl('span', 'spn'),
     nm = mkEl('b', '', tg ? specNm(tg) : '');
   nm.style.color = tg && KFC.includes(tg.col) ? hx(tg.col) : '#fff';
-  n.append('Watching ', nm);
+  n.append(mkEl('span', 'spw', 'Watching '), nm);
   if (tg) {
     const bits = [];
     if (fr) bits.push('friend');
@@ -278,6 +282,14 @@ function specUi(dt) {
     mkb('\u2039', () => specStep(-1), '', 'Previous rider'),
     n,
     mkb('\u203a', () => specStep(1), '', 'Next rider'),
-    ...(tnSpec() ? [] : [mkb('Respawn', specStop, 'go')])
+    ...(tnSpec()
+      ? []
+      : [
+          mkb(
+            IS_MOBILE ? 'Respawn (or BOOST)' : 'Respawn' + (KB.B && KB.B.find(Boolean) ? ' (' + kLabel(KB.B.find(Boolean)) + ')' : ''),
+            specStop,
+            'go'
+          )
+        ])
   );
 }

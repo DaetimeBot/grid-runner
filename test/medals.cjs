@@ -33,6 +33,9 @@ const ok = (c, m, x) => { console.log((c ? 'ok   ' : 'FAIL ') + m + (!c && x !==
     mkT = -1e9;
     invT = now + 999;
   };
+  /* 2.64.4: a browser run by a test never speaks (the announcer uses the computer's own voice, which test pages do not mute) */
+  const spoke = await p.evaluate(() => { let n = 0; const o = speechSynthesis.speak.bind(speechSynthesis); speechSynthesis.speak = () => n++; SNS.ann = 1; SNS.mute = 0; SND.say('Overkill'); speechSynthesis.speak = o; return { n, webdriver: navigator.webdriver }; });
+  ok(spoke.webdriver && spoke.n === 0, 'a test browser never says the announcer lines out loud', spoke);
   await p.evaluate(setup);
 
   const quick = await p.evaluate(() => { __said.length = 0; for (let i = 0; i < 4; i++) { addKill('Bot', false); __off += 1000; } return __said.slice(); });

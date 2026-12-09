@@ -418,6 +418,7 @@ const SND = (() => {
     say(t) {
       if (
         !SNS.ann ||
+        navigator.webdriver /* 2.64.4: never in a browser run by a test (Playwright): its pages are muted, but the spoken announcer goes through the computer's own voice and was heard out loud on the developer's PC */ ||
         SNS.mute ||
         SNS.vol === 0 ||
         typeof window === 'undefined' ||

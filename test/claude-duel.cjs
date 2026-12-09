@@ -96,8 +96,15 @@ async function open(browser,ctx){const page=await ctx.newPage();const errs=[];
     if(duelOver)duelNew();rt++;if(rt>6000&&duelRound==null){duelRound={l:'me',draw:true};duelT=now+.01;rt=0}}
    toMenu();return Math.round(100*w.bot/(w.me+w.bot))},{base,over,rounds});
   const N=120,hard=await play('hard',{},N),hard24=await play('hard',{vor:0},N),normal=await play('normal',{},N),easy=await play('easy',{},N);
+  /* 2.64.4: the new Hard (reads the board on every move) against the Hard before it (vor .6) riding as the player */
+  const vsOld=await page.evaluate(rounds=>{const CD=DIFFS.hard,PD=Object.assign({},DIFFS.hard,{vor:.6});dname='hard';D=CD;$('duel').onclick();let T=1000,w={me:0,bot:0},ticks=0,rt=0,rd=0;const B=AIs[0];BR.rounds=2;
+   while(rd<rounds&&ticks<3e6){ticks++;T+=1000/60;if(!duelOver&&P.alive){const sv=D;D=PD;let tn=0;try{tn=duelBrain(P,B)}finally{D=sv}if(tn)turnQ.push({d:tn,ts:T})}
+    const a=dw.me,b=dw.bot;loop(T);if(dw.me!==a||dw.bot!==b){rd++;if(dw.me>a)w.me++;else w.bot++;rt=0}if(duelOver)duelNew();rt++;if(rt>6000&&duelRound==null){duelRound={l:'me',draw:true};duelT=now+.01;rt=0}}
+   toMenu();return Math.round(100*w.bot/(w.me+w.bot))},N);
+  console.log('     Hard against the Hard before 2.64.4 riding as the player: '+vsOld+'% (the old Hard against itself: about 60%)');
+  ok(await page.evaluate(()=>DIFFS.hard.vor)===1,'Hard reads the board on every move');ok(vsOld>=72,'the new Hard beats the old Hard in at least 72% of rounds ('+vsOld+'%)');
   console.log('     Claude round wins vs the scripted rider ('+N+' rounds each): Easy '+easy+'%, Normal '+normal+'%, Hard '+hard+'%, Hard with the 2.24 brain '+hard24+'%');
-  ok(hard>=68,'Hard wins at least 68% of rounds ('+hard+'%)');
+  ok(hard>=85,'Hard wins at least 85% of rounds ('+hard+'%)');
   ok(hard24<=66,'the 2.24 brain stays at or under 66% on the same setup ('+hard24+'%), so the new brain is the difference');
   ok(hard-hard24>=10,'the new Hard is at least 10 points stronger than the 2.24 Hard ('+(hard-hard24)+')');
   ok(normal>=60&&normal<=85,'Normal is solid but beatable: 60 to 85% ('+normal+'%)');

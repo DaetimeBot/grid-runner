@@ -30,6 +30,14 @@ function verText() {
 }
 const CHANGES = [
   [
+    '2.64.4',
+    'Respawn fix on phones, a harder Hard',
+    [
+      'Fixed: on phones, after tapping Watch a rider you could get stuck watching. BOOST now brings you back, Respawn is a big button of its own, and Watch a rider no longer pops up the moment you crash, where your thumb is still tapping.',
+      'Claude on Hard now reads the whole arena on every move. Before, it only did on 6 moves in 10, and a sharp rider could lead it into a dead end. Expect a real fight.'
+    ]
+  ],
+  [
     '2.64.3',
     'No more random Overkill',
     [

@@ -73,7 +73,7 @@ const SH=SHOTS?SHOTS.replace(/\/?$/,'/'):'';if(SHOTS)fs.mkdirSync(SHOTS,{recursi
   /* nobody alive to watch: no chip */
   const rem=window.__fake.map(c=>{c.alive=false;return c});kill(P,'w');P.t=2;specKey='';specUi(.016);out.chipNone=$('spb').style.display;
   specStart();out.noneOn=specOn;out.noneMsg=$('msg').textContent;
-  rem.forEach(c=>c.alive=true);specKey='';specUi(.016);out.chip=$('spb').textContent;out.chipCls=$('spb').className;
+  rem.forEach(c=>c.alive=true);specKey='';specUi(.016);out.chip0=$('spb').style.display;P.t=1.4;specKey='';specUi(.016);out.chip=$('spb').textContent;out.chipCls=$('spb').className;
   out.order=specList().map(specNm);
   specStart();out.on=specOn;out.t=P.t;specUi(.016);out.bar=$('spb').textContent;out.target=specNm(specTarget());
   specStep(1);out.step1=specNm(specTarget());specStep(1);out.step2=specNm(specTarget());specStep(1);out.step3=specNm(specTarget());
@@ -81,7 +81,9 @@ const SH=SHOTS?SHOTS.replace(/\/?$/,'/'):'';if(SHOTS)fs.mkdirSync(SHOTS,{recursi
   return out});
  console.log(JSON.stringify(SP));
  ok(SP.chipNone==='none'&&!SP.noneOn&&/Nobody else/.test(SP.noneMsg),'nobody to watch: no button, and Watch says so',SP);
- ok(/^Watch a rider \(E\)$/.test(SP.chip)&&SP.chipCls==='chip','the Watch button shows during the countdown',SP.chip);
+ ok(SP.chip0==='none','2.64.4: not in the first half second after the crash, when a thumb still taps to turn',SP.chip0);
+ ok(/^Watch a rider \(E\)$/.test(SP.chip)&&SP.chipCls==='chip','the Watch button shows during the rest of the countdown',SP.chip);
+ ok(/Respawn \(Space\)/.test(SP.bar),'the Respawn button names the boost key',SP.bar);
  ok(JSON.stringify(SP.order)==='["Amy","Bob","Zed"]','friends first, then by name',SP.order);
  ok(SP.on&&SP.t>1e6&&SP.target==='Amy'&&/Watching Amy/.test(SP.bar)&&/friend/.test(SP.bar),'Watch starts on the friend and holds the respawn',SP);
  ok(SP.step1==='Bob'&&SP.step2==='Zed'&&SP.step3==='Amy','next cycles through riders',[SP.step1,SP.step2,SP.step3]);
@@ -112,6 +114,10 @@ const SH=SHOTS?SHOTS.replace(/\/?$/,'/'):'';if(SHOTS)fs.mkdirSync(SHOTS,{recursi
  ok(await S.page.evaluate(()=>specOn),'E after a derez starts watching');
  await S.page.click('#spb button.go');await S.page.waitForTimeout(700);
  ok(await S.page.evaluate(()=>!specOn&&P.alive),'the Respawn button goes back in');
+ /* 2.64.4: the on-screen BOOST button (phones) rides again too; it did nothing while watching */
+ await S.page.evaluate(()=>{kill(P,'w');P.t=1.4;specStart();$('bst').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,pointerId:7}))});
+ const bq=await S.page.evaluate(()=>({on:specOn,t:P.t,boost:keys.Boost}));await S.page.waitForTimeout(700);
+ ok(!bq.on&&bq.t===0&&!bq.boost&&await S.page.evaluate(()=>P.alive),'BOOST while watching rides again (and does not hold boost on)',bq);
  /* nobody left for 1.5 s: you respawn on your own */
  await S.page.evaluate(()=>{kill(P,'w');specStart();window.__fake.forEach(c=>c.alive=false)});await S.page.waitForTimeout(2600);
  ok(await S.page.evaluate(()=>!specOn&&P.alive),'if every rider you could watch is gone you respawn by yourself');

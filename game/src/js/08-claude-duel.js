@@ -626,8 +626,8 @@ function startDuel() {
 const DIFFS = {
   easy: { sp: 0.85, look: 0.6, chase: 0.5, boostR: 0.6, react: 0.2, err: 0.1, lead: 0.45, learn: 0.3, vor: 0, think: 0.3, mg: 30 },
   normal: { sp: 1, look: 1, chase: 1, boostR: 1, react: 0.05, err: 0.02, lead: 0.75, learn: 0.7, vor: 0.25, think: 0.5, mg: 60 },
-  hard: { sp: 1.04, look: 1.5, chase: 1.7, boostR: 1.6, react: 0.025, err: 0, lead: 1.05, learn: 1, vor: 0.6, think: 0.08, mg: 10 }
-};
+  hard: { sp: 1.04, look: 1.5, chase: 1.7, boostR: 1.6, react: 0.025, err: 0, lead: 1.05, learn: 1, vor: 1, think: 0.08, mg: 10 }
+}; /* 2.64.4: Hard reads the board on every move (vor 1; it was 0.6, so 4 moves in 10 fell back on the simple chase and a rider could lead it into a dead end). In the strength harness it wins 90 to 95% of rounds against the scripted rider (78% before) and about 80% against the old Hard. */
 let dname = ld('gr-diff');
 if (!DIFFS[dname]) dname = 'normal';
 let D = DIFFS[dname];
@@ -635,7 +635,7 @@ let D = DIFFS[dname];
 const DINFO = {
   easy: 'Slower, reacts late and makes mistakes. Good for learning. Wins do not count toward the Claude rewards.',
   normal: 'Full speed, reads the space around you and learns your habits. Wins count toward the Claude rewards.',
-  hard: 'Faster, looks further ahead, chases hard and almost never slips. Win for Claude Slayer and the Neural glow.'
+  hard: 'Faster, reads the whole arena on every move, chases hard and never slips. Win for Claude Slayer and the Neural glow.'
 };
 function syncDiff() {
   document.querySelectorAll('.diff button').forEach(b => {

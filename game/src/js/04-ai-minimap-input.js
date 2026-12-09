@@ -433,6 +433,10 @@ addEventListener(
 const bps = new Set(); /* either boost button holds boost; it stays on until every finger on a boost button has lifted */
 ['bst', 'bst2'].forEach(i =>
   $(i).addEventListener('pointerdown', e => {
+    if (specOn && !P.alive) {
+      specStop(); /* 2.64.4: BOOST rides again while you watch a rider, like the boost key on a computer (it did nothing on phones) */
+      return;
+    }
     bps.add(e.pointerId);
     keys.Boost = 1;
   })

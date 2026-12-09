@@ -2109,6 +2109,17 @@ kbd {
     left: 140px;
     transform: none;
     max-width: calc(100vw - 150px);
+    flex-wrap: wrap; /* 2.64.4: Respawn on its own row: it was squeezed to 38 px on small phones */
+  }
+  #spb:not(.chip) {
+    width: calc(100vw - 150px);
+  }
+  #spb button.go {
+    flex: 1 0 100%;
+    min-height: 44px;
+  }
+  #spb .spn {
+    flex-basis: 0; /* the name shortens (...) and stays between the arrows */
   }
   #spb .spn small {
     display: none;
@@ -4528,4 +4539,9 @@ body.inmenu #bst2 {
   line-height: 1;
   cursor: pointer;
   padding: 2px 6px;
+}
+@media (max-aspect-ratio: 1/1) and (max-width: 359px) {
+  #spb .spw {
+    display: none; /* 2.64.4: the smallest phones show just the name of the rider you watch */
+  }
 }
