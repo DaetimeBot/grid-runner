@@ -89,7 +89,10 @@ function loop(t) {
       } else {
         const d = Math.hypot(P.p.x - c.p.x, P.p.z - c.p.z),
           s = c.streak | 0,
-          want = (duel && D.vor ? !!c.bw && d > 10 : d < 60 * D.boostR && d > 15) && c.e > 0.02 && !(now < (c.stun || 0));
+          want =
+            (duel && D.vor ? !!c.bw && d > 10 : d < 60 * D.boostR && d > 15 && !rkOf(P)) /* 2.66.4: not at a new rider */ &&
+            c.e > 0.02 &&
+            !(now < (c.stun || 0));
         c.e = Math.max(0, Math.min(1, c.e + (want ? (s >= 3 ? -0.2 : -0.3) : s >= 5 ? 0.2 : 0.1) * dt));
         tnn = duel ? duelTurn(c) : aiTurn(c);
         bz = want;

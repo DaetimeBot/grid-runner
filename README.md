@@ -535,7 +535,7 @@ A rider's own bike is still simulated on their own screen, and kills are still d
 
 - **Crash reports:** `client/errs.js` runs before the game's own script. When a JavaScript error happens in a player's browser, it sends the game version, the message, the place in the code, phone or computer, browser and system, and whether a ride was on to `POST /err`. It never sends names, ids or anything typed. Each distinct error goes once per page load, at most 5 per page load; failed network calls and errors from browser extensions or other sites are skipped.
 - **Seeing them:** open **https://grid-runner.daelan-morris.workers.dev/err**. It lists the last 14 days, the most common first, with how many phones and computers hit each one (`/err?f=json` gives the same as JSON). The server (`src/errs.js`, stored in the `Status` object, table `cerr`) counts the same error from many players as one row, keeps at most 400 rows, and accepts 20 reports a minute per address. The page holds no personal data, so it is not password protected.
-- **Before every push:** `npm run check` builds the game, bundles the Worker without uploading, starts a throwaway dev server on port 8780, opens the game in two browser tabs (both ride in the same arena; the menu, Progress, Friends, Settings and the leaderboard open; back to the main menu), fails on any error in the page, and runs the relay and lag compensation tests. About a minute; `npm run check -- --full` adds the Claude duel, items and minimap tests. It needs Playwright once: `npm i --no-save playwright && npx playwright install chromium` (kept out of `package.json` so Cloudflare's build does not change).
+- **Before every push:** `npm run check` builds the game, bundles the Worker without uploading, starts a throwaway dev server on port 8780, opens the game in two browser tabs (both ride in the same arena; the menu, Progress, Friends, Settings and the leaderboard open; back to the main menu), fails on any error in the page, and runs the relay and lag compensation tests. About a minute; `npm run check -- --full` adds the Claude duel, items, minimap and new-rider tests. It needs Playwright once: `npm i --no-save playwright && npx playwright install chromium` (kept out of `package.json` so Cloudflare's build does not change).
 - Test: `test/crash-report.cjs` (header has the dev-server line).
 
 ## Nightly prime time and Call riders (version 2.37)
@@ -808,6 +808,18 @@ Every rider shows an **emblem** (a small badge) and a **calling card** (a wide b
 - **Claude's look:** every duel (and every rematch) Claude gets a new emblem and calling card drawn from a random seed (`cldNew`, `CLK`): a sigil (one of three frames, 5 to 9 arms of rays, petals or links, a core), a neural-net card with its strongest path lit, one of six warm or violet color sets, a title such as "The Patient Architect" and a sigil number. The duel opens with his card ("Your opponent"), and it shows when he derezzes you or you derez him.
 - The in-match leaderboard shows each rider's emblem; bots have none.
 - Tests: `test/killcards.cjs` (a real derez between two riders, bots, the setting, the leaderboard, Claude's looks and the duel).
+
+## An easier start for new riders (version 2.66.4)
+
+New riders were often derezzed by a bot within seconds of pressing Play (one test ride: 2.5 seconds). Until level 3 (`RKLV`; about 10 to 15 minutes of riding), the public arena now goes easy on them (`rkOf` in `js/04-ai-minimap-input.js`):
+
+- **The bots do not hunt them.** `target()` skips new riders, so a bot never chases one (with nobody else to chase it wanders, `TG0`), and a bot does not boost at a new rider (`js/30-main-loop.js`).
+- **The bots steer clear.** A bot heading toward a new rider within 70 units turns away instead of cutting across their path, at most every 1.2 seconds (`aiTurn`).
+- **3 seconds of spawn protection** instead of 1.1 after every respawn (`spawn` in `js/02-lagcomp.js`); the bike blinks while it lasts, as before. It covers light walls, not the arena edge.
+- The first ride says "New rider: the bots go easy on you until level 3", and reaching level 3 says "Level 3: the bots now ride at full strength".
+- In a shared arena the bots run in one rider's game; it reads every rider's level from their presence (`lv`, which every version already sends), so a new rider is left alone whoever runs the bots. Private matches, tournaments and Claude duels are unchanged.
+- Measured with an autopilot beginner (it dodges only what is straight ahead, 0.35 s reactions) in the solo arena, 12 minutes of riding per run: bot derezzes went from 0.49 to 0.66 a minute to 0.33, no life ended in under 10 seconds (3 of 16 under 5 seconds before), and the typical life went from about 26 to about 60 seconds. A level 10 rider is unchanged (0.66 a minute).
+- Tests: `test/new-riders.cjs` (no server; part of `npm run check -- --full`): no bot targets a new rider, 3 seconds of protection, level 5 unchanged, the level 3 line, other riders by their presence level, duels and private matches unchanged, the first-ride message.
 
 ## A cleaner ride screen on PC (version 2.66.3)
 

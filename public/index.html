@@ -8751,7 +8751,7 @@ body.padnav :focus {
 </main>
 </div>
 <script src="/vendor/three.min.js"></script>
-<script>window.GR_BUILD='f9783b2609';
+<script>window.GR_BUILD='4060a447dc';
 /* Crash reports (2.36): when a JavaScript error happens in a player's browser, tell the site (POST /err, see src/errs.js), so a problem
    on a phone or browser we never tested shows up on the /err page the same day.
    Sent: the game version, the message, the place in the code, phone or computer, browser and system, and whether a ride was on.
@@ -10805,7 +10805,7 @@ function spawn(c, first) {
   if (c.isP) {
     PH.length = 0;
     specOn = false;
-    invT = Math.max(invT, now + 1.1);
+    invT = Math.max(invT, now + (rkOf(P) ? 3 : 1.1)); /* 2.66.4: 3 seconds for a new rider */
     SND.play('spawn');
   } else c.inv = now + 1.1;
 }
@@ -11546,6 +11546,24 @@ function aiTurn(c) {
     if (Math.random() < D.err && f > 10) t = 0;
     return t;
   }
+  /* 2.66.4: keep clear of new riders: a bot heading toward one close by turns away instead of cutting across their path
+     (at most every 1.2 seconds, so it does not turn back into its own wall) */
+  if (!duel && now > (c.av || 0))
+    for (const o of C) {
+      if (o.kind === 'ai' || !o.alive || !rkOf(o)) continue;
+      const dx = o.p.x - c.p.x,
+        dz = o.p.z - c.p.z;
+      if (dx * dx + dz * dz > 4900) continue;
+      const fv = dx * Math.sin(c.a) + dz * Math.cos(c.a),
+        lt = dx * Math.cos(c.a) - dz * Math.sin(c.a);
+      if (fv > -5 && Math.abs(lt) < 45) {
+        const w = lt > 0 ? -1 : 1;
+        if ((w > 0 ? l : r) > 30) {
+          c.av = now + 1.2;
+          return w;
+        }
+      }
+    }
   const tg = target(c);
   if (tg.alive && now > (c.pt || 0)) {
     const dx = tg.p.x - c.p.x,
@@ -11572,11 +11590,20 @@ function aiTurn(c) {
   return t;
 }
 let now = 0;
+/* 2.66.4: new riders (below level RKLV) get an easier public arena: the bots do not hunt them or boost at them, and they have 3 seconds
+   of spawn protection instead of 1.1. The game that runs the bots reads every rider's level from their presence (lv). Private matches,
+   tournaments and duels are unchanged. */
+const RKLV = 3,
+  TG0 = { alive: false, p: { x: 0, z: 0 }, a: 0, v: 0 }; /* nobody to chase */
+function rkOf(o) {
+  if (duel || (lob.started && lob.r && room === lob.r)) return false;
+  return (o === P ? PROG.lv : o.lv | 0 || 1) < RKLV;
+}
 function target(c) {
-  let b = P,
+  let b = TG0,
     bd = 1e9;
   for (const o of C) {
-    if (o.kind === 'ai' || !o.alive) continue;
+    if (o.kind === 'ai' || !o.alive || rkOf(o)) continue;
     const d = Math.hypot(o.p.x - c.p.x, o.p.z - c.p.z);
     if (d < bd) {
       bd = d;
@@ -12075,9 +12102,16 @@ $('go').onclick = () => {
   });
   last = performance.now();
   elect();
+  if (rkOf(P) && !rkSaid) {
+    rkSaid = 1; /* 2.66.4 */
+    setTimeout(() => {
+      if (run && rkOf(P)) say('New rider: the bots go easy on you until level ' + RKLV, 4000);
+    }, 7600);
+  }
 };
 /* multiplayer: room presence carries each rider; the lowest rider id also drives the AI bikes */
-let room = null,
+let rkSaid = 0,
+  room = null,
   myPeer = null,
   isHost = true,
   lastSend = 0,
@@ -12091,7 +12125,7 @@ let hostId = null,
   pzKey = '';
 const annT = new Map();
 /* ===== levels, XP and rewards (cosmetic only): the tables and state the rest of the game reads ===== */
-const VER = '2.66.3',
+const VER = '2.66.4',
   MAXLV = 100,
   MAXXP = 2e6;
 function NEEDXP(l) {
@@ -18153,6 +18187,8 @@ function xpAdd(n, why) {
   if (why) xpFlash(n, why);
   progUI();
   if (PROG.lv > o) levelUp(o, PROG.lv);
+  if (o < RKLV && PROG.lv >= RKLV && run && !duel)
+    setTimeout(() => say('Level ' + RKLV + ': the bots now ride at full strength', 4000), 2600); /* 2.66.4 */
 }
 /* double XP week (2.14.1): every XP gain is doubled until DXP_END (the end of December 21 in Alaska), and the main menu says so */
 const DXP_END = Date.UTC(2026, 11, 22, 9, 0, 0),
@@ -22008,6 +22044,13 @@ function verText() {
   return 'v' + VER + (b ? ' · ' + b : LIVE ? '' : ' · Claude');
 }
 const CHANGES = [
+  [
+    '2.66.4',
+    'An easier start for new riders',
+    [
+      'Until level 3, the bots in the public arena go easy on you: they do not hunt you or boost at you, they steer away instead of cutting across your path, and you get 3 seconds of protection after every respawn (your bike blinks). From level 3 they ride at full strength. Private matches, tournaments and Claude duels are unchanged.'
+    ]
+  ],
   [
     '2.66.3',
     'A cleaner screen while you ride on PC',
@@ -27801,7 +27844,10 @@ function loop(t) {
       } else {
         const d = Math.hypot(P.p.x - c.p.x, P.p.z - c.p.z),
           s = c.streak | 0,
-          want = (duel && D.vor ? !!c.bw && d > 10 : d < 60 * D.boostR && d > 15) && c.e > 0.02 && !(now < (c.stun || 0));
+          want =
+            (duel && D.vor ? !!c.bw && d > 10 : d < 60 * D.boostR && d > 15 && !rkOf(P)) /* 2.66.4: not at a new rider */ &&
+            c.e > 0.02 &&
+            !(now < (c.stun || 0));
         c.e = Math.max(0, Math.min(1, c.e + (want ? (s >= 3 ? -0.2 : -0.3) : s >= 5 ? 0.2 : 0.1) * dt));
         tnn = duel ? duelTurn(c) : aiTurn(c);
         bz = want;

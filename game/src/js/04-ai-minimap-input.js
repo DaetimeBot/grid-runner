@@ -15,6 +15,24 @@ function aiTurn(c) {
     if (Math.random() < D.err && f > 10) t = 0;
     return t;
   }
+  /* 2.66.4: keep clear of new riders: a bot heading toward one close by turns away instead of cutting across their path
+     (at most every 1.2 seconds, so it does not turn back into its own wall) */
+  if (!duel && now > (c.av || 0))
+    for (const o of C) {
+      if (o.kind === 'ai' || !o.alive || !rkOf(o)) continue;
+      const dx = o.p.x - c.p.x,
+        dz = o.p.z - c.p.z;
+      if (dx * dx + dz * dz > 4900) continue;
+      const fv = dx * Math.sin(c.a) + dz * Math.cos(c.a),
+        lt = dx * Math.cos(c.a) - dz * Math.sin(c.a);
+      if (fv > -5 && Math.abs(lt) < 45) {
+        const w = lt > 0 ? -1 : 1;
+        if ((w > 0 ? l : r) > 30) {
+          c.av = now + 1.2;
+          return w;
+        }
+      }
+    }
   const tg = target(c);
   if (tg.alive && now > (c.pt || 0)) {
     const dx = tg.p.x - c.p.x,
@@ -41,11 +59,20 @@ function aiTurn(c) {
   return t;
 }
 let now = 0;
+/* 2.66.4: new riders (below level RKLV) get an easier public arena: the bots do not hunt them or boost at them, and they have 3 seconds
+   of spawn protection instead of 1.1. The game that runs the bots reads every rider's level from their presence (lv). Private matches,
+   tournaments and duels are unchanged. */
+const RKLV = 3,
+  TG0 = { alive: false, p: { x: 0, z: 0 }, a: 0, v: 0 }; /* nobody to chase */
+function rkOf(o) {
+  if (duel || (lob.started && lob.r && room === lob.r)) return false;
+  return (o === P ? PROG.lv : o.lv | 0 || 1) < RKLV;
+}
 function target(c) {
-  let b = P,
+  let b = TG0,
     bd = 1e9;
   for (const o of C) {
-    if (o.kind === 'ai' || !o.alive) continue;
+    if (o.kind === 'ai' || !o.alive || rkOf(o)) continue;
     const d = Math.hypot(o.p.x - c.p.x, o.p.z - c.p.z);
     if (d < bd) {
       bd = d;
@@ -544,9 +571,16 @@ $('go').onclick = () => {
   });
   last = performance.now();
   elect();
+  if (rkOf(P) && !rkSaid) {
+    rkSaid = 1; /* 2.66.4 */
+    setTimeout(() => {
+      if (run && rkOf(P)) say('New rider: the bots go easy on you until level ' + RKLV, 4000);
+    }, 7600);
+  }
 };
 /* multiplayer: room presence carries each rider; the lowest rider id also drives the AI bikes */
-let room = null,
+let rkSaid = 0,
+  room = null,
   myPeer = null,
   isHost = true,
   lastSend = 0,

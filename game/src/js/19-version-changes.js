@@ -30,6 +30,13 @@ function verText() {
 }
 const CHANGES = [
   [
+    '2.66.4',
+    'An easier start for new riders',
+    [
+      'Until level 3, the bots in the public arena go easy on you: they do not hunt you or boost at you, they steer away instead of cutting across your path, and you get 3 seconds of protection after every respawn (your bike blinks). From level 3 they ride at full strength. Private matches, tournaments and Claude duels are unchanged.'
+    ]
+  ],
+  [
     '2.66.3',
     'A cleaner screen while you ride on PC',
     [

@@ -308,6 +308,8 @@ function xpAdd(n, why) {
   if (why) xpFlash(n, why);
   progUI();
   if (PROG.lv > o) levelUp(o, PROG.lv);
+  if (o < RKLV && PROG.lv >= RKLV && run && !duel)
+    setTimeout(() => say('Level ' + RKLV + ': the bots now ride at full strength', 4000), 2600); /* 2.66.4 */
 }
 /* double XP week (2.14.1): every XP gain is doubled until DXP_END (the end of December 21 in Alaska), and the main menu says so */
 const DXP_END = Date.UTC(2026, 11, 22, 9, 0, 0),

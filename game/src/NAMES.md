@@ -74,6 +74,8 @@ People and matches
   tnWatcher a lobby member who watches (guest/no Discord)[21]  tnRoster who a tournament's bracket takes            [21]
   tnMay    may ride in (host) a tournament               [21]  dlMissing tournaments need Discord, not linked     [17]
   hbMv     when the mouse last moved (body.hbq fades the PC ride buttons)  [04]
+  RKLV     the level a rider stops being new (3)         [04]  rkOf    is this rider new (bots go easy)            [04]
+  TG0      "nobody to chase" for the bots                [04]  rkSaid  the new-rider message was shown          [04]
   tsMay    may sign up / schedule (account + Discord)    [22]
   nedMake  makes a name editor (box, note, Save, Cancel) [07]   NED/LNED the menu card's (#ned), the Leaderboard's (#lned) [07]
   PAD      the controller: connected, its name, buttons held [41]   PB  the standard button numbers (A 0, B 1 ... RIGHT 15) [41]

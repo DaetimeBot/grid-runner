@@ -95,7 +95,7 @@ function spawn(c, first) {
   if (c.isP) {
     PH.length = 0;
     specOn = false;
-    invT = Math.max(invT, now + 1.1);
+    invT = Math.max(invT, now + (rkOf(P) ? 3 : 1.1)); /* 2.66.4: 3 seconds for a new rider */
     SND.play('spawn');
   } else c.inv = now + 1.1;
 }
