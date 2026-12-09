@@ -10672,7 +10672,7 @@ let hostId = null,
   pzKey = '';
 const annT = new Map();
 /* ===== levels, XP and rewards (cosmetic only): the tables and state the rest of the game reads ===== */
-const VER = '2.66.1',
+const VER = '2.66.2',
   MAXLV = 100,
   MAXXP = 2e6;
 function NEEDXP(l) {
@@ -18847,7 +18847,7 @@ function prgRender() {
   L.scrollTop = top;
 }
 /* ===== Discord level roles (live site): a code from here, typed as /link CODE in the Discord server, gives a level role that moves up as you level ===== */
-var DL = { code: '', exp: 0, err: '', busy: false, linked: null, name: '' };
+var DL = { code: '', exp: 0, err: '', busy: false, linked: null, name: '', req: false, nd: 0 }; /* req, nd: 2.66.2, see dlMissing */
 async function dlCall(a) {
   const q = PRO.p[PRO.cur];
   if (!q || !q.key) return { e: 'nokey' };
@@ -18911,6 +18911,13 @@ async function dlState() {
   }
   if (Array.isArray(j.bst)) dlBoost(j.bst);
   if (was !== DL.linked) acRefresh();
+  DL.req = !!j.tr;
+  const nd = dlMissing() ? 1 : 0;
+  if (nd !== DL.nd) {
+    DL.nd = nd;
+    if (lob.r) lob.r.presence({ nd }).catch(() => {}); /* a tournament lobby leaves riders without Discord out of the bracket */
+    renderLobby();
+  }
   if (typeof dlBanner === 'function') dlBanner();
 }
 function dlBadge() {
@@ -18937,6 +18944,10 @@ function dlBadge() {
     ? 'This rider is linked to Discord' + (DL.name ? ' as ' + DL.name : '')
     : 'Link this rider to Discord for your level role and casino coins';
   b.onclick = () => acctGo(true);
+}
+/* 2.66.2: riding in a tournament (hosting, joining, signing up or scheduling) needs a linked Discord, where the server can link one */
+function dlMissing() {
+  return !!(LIVE && DL.req && !DL.linked);
 }
 setTimeout(dlState, 1800);
 addEventListener('visibilitychange', () => {
@@ -20569,6 +20580,13 @@ function verText() {
 }
 const CHANGES = [
   [
+    '2.66.2',
+    'Discord to ride in tournaments',
+    [
+      'Riding in a tournament now needs your Discord linked too, not only signing up for a scheduled one: hosting, joining with a code or a link, and signing up. Without it you can still watch, and the tournament panel has a Link Discord button.'
+    ]
+  ],
+  [
     '2.66.1',
     'Game alerts move to #gr-updates',
     [
@@ -21807,7 +21825,17 @@ async function enterLobby(code, host, tour) {
     lob.r = nr;
     lob.code = code;
     lobMsgT = '';
-    nr.presence({ nm: myName, col: myCol, hs: host ? 1 : 0, rd: 0, pl: 0, cfg: [0, 1], pf: PF, gu: acGuestNow() ? 1 : 0 }).catch(() => {});
+    nr.presence({
+      nm: myName,
+      col: myCol,
+      hs: host ? 1 : 0,
+      rd: 0,
+      pl: 0,
+      cfg: [0, 1],
+      pf: PF,
+      gu: acGuestNow() ? 1 : 0,
+      nd: dlMissing() ? 1 : 0
+    }).catch(() => {});
     lob.unsubs = [
       nr.onPeers(ch => {
         lob.members = ch.peers.filter(p => p.kind === 'viewer');
@@ -21882,8 +21910,22 @@ function renderLobby() {
         'Host a tournament: riders queue in your lobby, and can keep riding the main arena while they wait. You start each match when you are ready, and the bracket fits the number of riders (2 to 8). The last rider standing wins the prize. Or enter a code to join one.'
       )
     );
+    if (dlMissing()) {
+      /* 2.66.2 */
+      const w = mkEl('div', 'chlk');
+      w.append(
+        mkEl('b', '', 'Link Discord to ride in tournaments'),
+        mkEl(
+          'span',
+          '',
+          'Hosting, joining, signing up for or scheduling a tournament needs an account and a linked Discord. Without it you can still watch.'
+        ),
+        btn('Link Discord', () => acctGo(true), 'lbtn sm go')
+      );
+      L.append(w);
+    }
     const row = mkEl('div', 'lrow');
-    row.append(btn('Host a tournament', () => enterLobby(genCode(), true, true), 'lbtn go'));
+    row.append(btn('Host a tournament', () => tnMay() && enterLobby(genCode(), true, true), 'lbtn go'));
     L.append(row);
     L.append(mkEl('h2', 'sub', 'Join with a code'));
     const jr = mkEl('div', 'lrow'),
@@ -21898,7 +21940,7 @@ function renderLobby() {
     inp.addEventListener('keyup', e => e.stopPropagation());
     jr.append(
       inp,
-      btn('Join', () => enterLobby(inp.value, false))
+      btn(dlMissing() ? 'Watch' : 'Join', () => enterLobby(inp.value, false)) /* 2.66.2: without Discord, a tournament is watched */
     );
     L.append(jr);
     tsSection(L);
@@ -22242,10 +22284,19 @@ function myUid() {
   return me ? me.by || me.peer || '' : '';
 }
 const tnUid = c => (c === P ? myUid() : c.by || c.peer || '');
-/* 2.66: a guest (no account) in a tournament lobby watches: they are never in the bracket */
-const tnGu = p => !!(p && p.presence && p.presence.gu);
+/* 2.66: a guest (no account) in a tournament lobby watches: they are never in the bracket. 2.66.2: so does a rider without Discord linked (nd). */
+const tnWatcher = p => !!(p && p.presence && (p.presence.gu || p.presence.nd));
+/* 2.66.2: may I ride in a tournament (host one)? A guest gets the account screen, a rider without Discord is told to link it */
+function tnMay() {
+  if (acNeed('tour')) return false;
+  if (dlMissing()) {
+    lobMsg('Link your Discord to ride in tournaments: Settings, Link Discord. You can still watch.');
+    return false;
+  }
+  return true;
+}
 function tnRoster() {
-  return [...new Set(lob.members.filter(p => !tnGu(p)).map(p => p.by || p.peer))].filter(u => u && !(TS && TS.bench.has(u)));
+  return [...new Set(lob.members.filter(p => !tnWatcher(p)).map(p => p.by || p.peer))].filter(u => u && !(TS && TS.bench.has(u)));
 }
 const tnIn = u => !!TN && TN.r.includes(u) && !TN.e.includes(u);
 const tnSpec = () => tnOn() && TN.st >= 1 && !tnIn(myUid());
@@ -22409,7 +22460,9 @@ function tnStart() {
   const ids = tnRoster();
   if (ids.length < 2) {
     lobMsg(
-      lob.members.some(tnGu) ? 'You need at least 2 riders with an account to start. Guests watch.' : 'You need at least 2 riders to start.'
+      lob.members.some(tnWatcher)
+        ? 'You need at least 2 riders with an account and Discord linked to start. The others watch.'
+        : 'You need at least 2 riders to start.'
     );
     return;
   }
@@ -22890,7 +22943,8 @@ const crNm = u => {
 };
 function tnStat(p) {
   const u = p.by || p.peer;
-  if (tnGu(p) && !(TN && TN.r.includes(u))) return TN && TN.st >= 1 ? 'watching' : 'guest, watches';
+  if (tnWatcher(p) && !(TN && TN.r.includes(u)))
+    return TN && TN.st >= 1 ? 'watching' : p.presence.gu ? 'guest, watches' : 'no Discord, watches';
   if (TN && TN.st >= 1) return TN.e.includes(u) ? 'out' : TN.r.includes(u) ? 'in' : 'watching';
   return TN && TN.r.includes(u) ? 'queued' : 'benched';
 }
@@ -22909,6 +22963,15 @@ function tnLobbyBox(L, imHost, riding) {
       mkEl('b', '', 'You will watch this one'),
       mkEl('span', '', 'Tournaments are for riders with an account, and you are riding as a guest. Save your rider to be in the bracket.'),
       btn('Save your rider', () => acNeed('tour'), 'lbtn sm go')
+    );
+    L.append(w);
+  } else if (dlMissing() && (!t || t.st === 0)) {
+    /* 2.66.2 */
+    const w = mkEl('div', 'chlk');
+    w.append(
+      mkEl('b', '', 'You will watch this one'),
+      mkEl('span', '', 'Riding in a tournament needs your Discord linked. Link it to be in the bracket.'),
+      btn('Link Discord', () => acctGo(true), 'lbtn sm go')
     );
     L.append(w);
   }
@@ -23177,7 +23240,7 @@ const TSERR = {
    both; this only spares a guest the round trip and points them the right way. */
 function tsMay() {
   if (acNeed('ts')) return false;
-  if (DL.linked === false) {
+  if (dlMissing()) {
     TSC.msg = TSERR.discord;
     renderLobby();
     setTimeout(() => {
@@ -23191,7 +23254,10 @@ function tsMay() {
 async function tsDo(o, ok) {
   if ((o.a === 'join' || o.a === 'make') && !tsMay()) return null;
   const j = await tsCall(o);
-  if (j && j.e === 'discord') DL.linked = false;
+  if (j && j.e === 'discord') {
+    DL.linked = false;
+    DL.req = true;
+  }
   if (j && j.ok) {
     if (ok) say(ok);
     await tsLoad();
@@ -23257,20 +23323,6 @@ function tsSection(L) {
     )
   );
   if (TSC.msg) L.append(mkEl('p', 'warn', TSC.msg));
-  if (DL.linked === false) {
-    /* 2.66 */
-    const w = mkEl('div', 'chlk');
-    w.append(
-      mkEl('b', '', 'Link Discord to sign up'),
-      mkEl(
-        'span',
-        '',
-        'Signing up for a tournament, or scheduling one, needs an account and a linked Discord. You can still join a lobby that is open.'
-      ),
-      btn('Link Discord', () => acctGo(true), 'lbtn sm go')
-    );
-    L.append(w);
-  }
   const f = TSC.f,
     ti = mkEl('input');
   ti.placeholder = 'Name (optional), like Friday Night Finals';

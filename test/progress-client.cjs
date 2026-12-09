@@ -59,6 +59,11 @@ async function open(b,url,store){const ctx=await b.newContext({viewport:{width:1
  ok(await until(()=>C.p.evaluate(id=>!!document.querySelector('#lobby .tsr.foc')&&/Link Cup/.test(document.querySelector('#lobby .tsr.foc').textContent),mk.id)),'with that tournament highlighted');
  ok(await C.p.evaluate(()=>!location.search),'and the address is cleaned up');
  ok(await C.p.evaluate(()=>!![...document.querySelectorAll('#lobby .tsr.foc button')].find(x=>/Sign up/.test(x.textContent))),'with its Sign up button ready');
+ /* 2.66.2: this rider has not linked Discord (and the server can link): they can watch, not ride */
+ ok(await until(()=>C.p.evaluate(()=>dlMissing()&&/Link Discord to ride in tournaments/.test(document.getElementById('lobby').textContent))),'a rider without Discord sees Link Discord to ride in tournaments (2.66.2)');
+ ok(await C.p.evaluate(()=>!![...document.querySelectorAll('#lobby button')].find(x=>x.textContent==='Watch')),'and the code box offers Watch instead of Join');
+ await C.p.evaluate(()=>[...document.querySelectorAll('#lobby button')].find(x=>/Host a tournament/.test(x.textContent)).click());await sleep(800);
+ ok(await C.p.evaluate(()=>!lob.r&&/Link your Discord/.test(document.getElementById('lobby').textContent)),'Host a tournament asks them to link Discord instead of opening a lobby');
  const D=await open(b,BASE+'/?s=ZZZZZ');
  ok(await until(()=>D.p.evaluate(()=>/no longer on the list/.test(document.getElementById('lobby').textContent))),'a link to a tournament that is gone says so');
  ok(errs.length===0,'no page errors',errs);

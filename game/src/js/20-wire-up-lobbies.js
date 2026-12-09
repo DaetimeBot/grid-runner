@@ -359,7 +359,17 @@ async function enterLobby(code, host, tour) {
     lob.r = nr;
     lob.code = code;
     lobMsgT = '';
-    nr.presence({ nm: myName, col: myCol, hs: host ? 1 : 0, rd: 0, pl: 0, cfg: [0, 1], pf: PF, gu: acGuestNow() ? 1 : 0 }).catch(() => {});
+    nr.presence({
+      nm: myName,
+      col: myCol,
+      hs: host ? 1 : 0,
+      rd: 0,
+      pl: 0,
+      cfg: [0, 1],
+      pf: PF,
+      gu: acGuestNow() ? 1 : 0,
+      nd: dlMissing() ? 1 : 0
+    }).catch(() => {});
     lob.unsubs = [
       nr.onPeers(ch => {
         lob.members = ch.peers.filter(p => p.kind === 'viewer');
@@ -434,8 +444,22 @@ function renderLobby() {
         'Host a tournament: riders queue in your lobby, and can keep riding the main arena while they wait. You start each match when you are ready, and the bracket fits the number of riders (2 to 8). The last rider standing wins the prize. Or enter a code to join one.'
       )
     );
+    if (dlMissing()) {
+      /* 2.66.2 */
+      const w = mkEl('div', 'chlk');
+      w.append(
+        mkEl('b', '', 'Link Discord to ride in tournaments'),
+        mkEl(
+          'span',
+          '',
+          'Hosting, joining, signing up for or scheduling a tournament needs an account and a linked Discord. Without it you can still watch.'
+        ),
+        btn('Link Discord', () => acctGo(true), 'lbtn sm go')
+      );
+      L.append(w);
+    }
     const row = mkEl('div', 'lrow');
-    row.append(btn('Host a tournament', () => enterLobby(genCode(), true, true), 'lbtn go'));
+    row.append(btn('Host a tournament', () => tnMay() && enterLobby(genCode(), true, true), 'lbtn go'));
     L.append(row);
     L.append(mkEl('h2', 'sub', 'Join with a code'));
     const jr = mkEl('div', 'lrow'),
@@ -450,7 +474,7 @@ function renderLobby() {
     inp.addEventListener('keyup', e => e.stopPropagation());
     jr.append(
       inp,
-      btn('Join', () => enterLobby(inp.value, false))
+      btn(dlMissing() ? 'Watch' : 'Join', () => enterLobby(inp.value, false)) /* 2.66.2: without Discord, a tournament is watched */
     );
     L.append(jr);
     tsSection(L);

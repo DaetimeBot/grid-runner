@@ -1,5 +1,5 @@
 /* ===== Discord level roles (live site): a code from here, typed as /link CODE in the Discord server, gives a level role that moves up as you level ===== */
-var DL = { code: '', exp: 0, err: '', busy: false, linked: null, name: '' };
+var DL = { code: '', exp: 0, err: '', busy: false, linked: null, name: '', req: false, nd: 0 }; /* req, nd: 2.66.2, see dlMissing */
 async function dlCall(a) {
   const q = PRO.p[PRO.cur];
   if (!q || !q.key) return { e: 'nokey' };
@@ -63,6 +63,13 @@ async function dlState() {
   }
   if (Array.isArray(j.bst)) dlBoost(j.bst);
   if (was !== DL.linked) acRefresh();
+  DL.req = !!j.tr;
+  const nd = dlMissing() ? 1 : 0;
+  if (nd !== DL.nd) {
+    DL.nd = nd;
+    if (lob.r) lob.r.presence({ nd }).catch(() => {}); /* a tournament lobby leaves riders without Discord out of the bracket */
+    renderLobby();
+  }
   if (typeof dlBanner === 'function') dlBanner();
 }
 function dlBadge() {
@@ -89,6 +96,10 @@ function dlBadge() {
     ? 'This rider is linked to Discord' + (DL.name ? ' as ' + DL.name : '')
     : 'Link this rider to Discord for your level role and casino coins';
   b.onclick = () => acctGo(true);
+}
+/* 2.66.2: riding in a tournament (hosting, joining, signing up or scheduling) needs a linked Discord, where the server can link one */
+function dlMissing() {
+  return !!(LIVE && DL.req && !DL.linked);
 }
 setTimeout(dlState, 1800);
 addEventListener('visibilitychange', () => {

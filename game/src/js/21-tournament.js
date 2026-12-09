@@ -82,10 +82,19 @@ function myUid() {
   return me ? me.by || me.peer || '' : '';
 }
 const tnUid = c => (c === P ? myUid() : c.by || c.peer || '');
-/* 2.66: a guest (no account) in a tournament lobby watches: they are never in the bracket */
-const tnGu = p => !!(p && p.presence && p.presence.gu);
+/* 2.66: a guest (no account) in a tournament lobby watches: they are never in the bracket. 2.66.2: so does a rider without Discord linked (nd). */
+const tnWatcher = p => !!(p && p.presence && (p.presence.gu || p.presence.nd));
+/* 2.66.2: may I ride in a tournament (host one)? A guest gets the account screen, a rider without Discord is told to link it */
+function tnMay() {
+  if (acNeed('tour')) return false;
+  if (dlMissing()) {
+    lobMsg('Link your Discord to ride in tournaments: Settings, Link Discord. You can still watch.');
+    return false;
+  }
+  return true;
+}
 function tnRoster() {
-  return [...new Set(lob.members.filter(p => !tnGu(p)).map(p => p.by || p.peer))].filter(u => u && !(TS && TS.bench.has(u)));
+  return [...new Set(lob.members.filter(p => !tnWatcher(p)).map(p => p.by || p.peer))].filter(u => u && !(TS && TS.bench.has(u)));
 }
 const tnIn = u => !!TN && TN.r.includes(u) && !TN.e.includes(u);
 const tnSpec = () => tnOn() && TN.st >= 1 && !tnIn(myUid());
@@ -249,7 +258,9 @@ function tnStart() {
   const ids = tnRoster();
   if (ids.length < 2) {
     lobMsg(
-      lob.members.some(tnGu) ? 'You need at least 2 riders with an account to start. Guests watch.' : 'You need at least 2 riders to start.'
+      lob.members.some(tnWatcher)
+        ? 'You need at least 2 riders with an account and Discord linked to start. The others watch.'
+        : 'You need at least 2 riders to start.'
     );
     return;
   }
@@ -730,7 +741,8 @@ const crNm = u => {
 };
 function tnStat(p) {
   const u = p.by || p.peer;
-  if (tnGu(p) && !(TN && TN.r.includes(u))) return TN && TN.st >= 1 ? 'watching' : 'guest, watches';
+  if (tnWatcher(p) && !(TN && TN.r.includes(u)))
+    return TN && TN.st >= 1 ? 'watching' : p.presence.gu ? 'guest, watches' : 'no Discord, watches';
   if (TN && TN.st >= 1) return TN.e.includes(u) ? 'out' : TN.r.includes(u) ? 'in' : 'watching';
   return TN && TN.r.includes(u) ? 'queued' : 'benched';
 }
@@ -749,6 +761,15 @@ function tnLobbyBox(L, imHost, riding) {
       mkEl('b', '', 'You will watch this one'),
       mkEl('span', '', 'Tournaments are for riders with an account, and you are riding as a guest. Save your rider to be in the bracket.'),
       btn('Save your rider', () => acNeed('tour'), 'lbtn sm go')
+    );
+    L.append(w);
+  } else if (dlMissing() && (!t || t.st === 0)) {
+    /* 2.66.2 */
+    const w = mkEl('div', 'chlk');
+    w.append(
+      mkEl('b', '', 'You will watch this one'),
+      mkEl('span', '', 'Riding in a tournament needs your Discord linked. Link it to be in the bracket.'),
+      btn('Link Discord', () => acctGo(true), 'lbtn sm go')
     );
     L.append(w);
   }

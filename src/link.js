@@ -109,7 +109,8 @@ export async function dlinkRoute(request, env, originOk, url) {
       let bst = null;
       try { bst = JSON.parse((await st.get('dlbs:' + id)) || 'null'); } catch (e) {}
       if (bst) await st.set('dlbs:' + id, '');
-      return json({ linked: !!L[id], name: L[id] ? L[id].n || '' : '', ...(Array.isArray(bst) ? { bst } : {}) });
+      /* tr (2.66.2): tournaments need a linked Discord here (the same test as mayEnter in tsched.js: linking can be done) */
+      return json({ linked: !!L[id], name: L[id] ? L[id].n || '' : '', tr: env.DISCORD_BOT_TOKEN ? 1 : 0, ...(Array.isArray(bst) ? { bst } : {}) });
     }
     if (d.a === 'slayer') { /* beat Claude on Hard (reported by the game, honor system): the Claude Slayer role, made the first time */
       if (!L[id] || !env.DISCORD_BOT_TOKEN) return json({ e: 'link' });

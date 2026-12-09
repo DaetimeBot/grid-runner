@@ -30,6 +30,13 @@ function verText() {
 }
 const CHANGES = [
   [
+    '2.66.2',
+    'Discord to ride in tournaments',
+    [
+      'Riding in a tournament now needs your Discord linked too, not only signing up for a scheduled one: hosting, joining with a code or a link, and signing up. Without it you can still watch, and the tournament panel has a Link Discord button.'
+    ]
+  ],
+  [
     '2.66.1',
     'Game alerts move to #gr-updates',
     [

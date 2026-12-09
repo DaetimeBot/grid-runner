@@ -1,5 +1,5 @@
 /* Offline cache for the installed app. The version below changes on every build, so a new release replaces the old cache. */
-const V = '9057a4b5af';
+const V = '29f0610512';
 const CACHE = 'gr-' + V;
 const CORE = ['/', '/vendor/three.min.js', '/fonts/orbitron-500.woff2', '/fonts/orbitron-800.woff2', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png', '/icons/apple-touch-icon.png'];
 

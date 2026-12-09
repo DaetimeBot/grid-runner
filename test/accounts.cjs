@@ -135,7 +135,8 @@ const api=async(b)=>{const r=await fetch(SITE+'/acct',{method:'POST',headers:{'C
 
  /* ===== a name already on the leaderboard under somebody else ===== */
  const held='Hold '+tag,hk=rnd(32);
- await fetch(SITE+'/lb',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({k:hk,kills:9,life:12,nm:held,c:1,pf:''})});
+ /* the leaderboard takes 30 writes a minute from one address, and this test (with runs just before it) can use them up: retry until it is taken */
+ for(let i=0;i<45;i++){const r=await fetch(SITE+'/lb',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({k:hk,kills:9,life:12,nm:held,c:1,pf:''})});if(r.status===204)break;await sleep(2000)}
  const H=await mk('H',{name:held,k:5,b:5,key:rnd(32),x:100});
  ok(await gate(H.p),'a rider whose name is on the leaderboard under someone else gets the screen');
  t=await txt(H.p);
@@ -209,10 +210,10 @@ const api=async(b)=>{const r=await fetch(SITE+'/acct',{method:'POST',headers:{'C
   await sleep(1600);
   tj=await tsc({a:'join',k:tgKey,n:'Guesty',id:mkd.id});
   ok(tj.e==='acct','and a guest cannot sign up for it',tj);
-  const ro=await TG.p.evaluate(()=>{const m=lob.members;lob.members=[{by:'a1',presence:{nm:'A'}},{by:'g1',presence:{nm:'G',gu:1}},{by:'b1',presence:{nm:'B'}}];const r=tnRoster(),s=tnStat(lob.members[1]);lob.members=m;return{r,s}});
-  ok(ro.r.join()==='a1,b1'&&/guest/.test(ro.s),'in a tournament lobby a guest is left out of the bracket and shown as a guest who watches',ro);
+  const ro=await TG.p.evaluate(()=>{const m=lob.members;lob.members=[{by:'a1',presence:{nm:'A'}},{by:'g1',presence:{nm:'G',gu:1}},{by:'n1',presence:{nm:'N',nd:1}},{by:'b1',presence:{nm:'B'}}];const r=tnRoster(),s=tnStat(lob.members[1]),s2=tnStat(lob.members[2]);lob.members=m;return{r,s,s2}});
+  ok(ro.r.join()==='a1,b1'&&/guest/.test(ro.s)&&/Discord/.test(ro.s2),'in a tournament lobby guests and riders without Discord (2.66.2) are left out of the bracket and shown as watching',ro);
   await TG.p.evaluate(()=>document.getElementById('tnm').click());await gate(TG.p,3000);
-  await fill(TG.p,{name:'Tg'+tag,pw:PW,pw2:PW});await press(TG.p,/Create account/);await sleep(1200);await press(TG.p,/Start riding/);
+  await fill(TG.p,{name:'Tg'+tag,pw:PW,pw2:PW});await press(TG.p,/Create account/);await TG.p.waitForFunction(()=>[...document.querySelectorAll('#acg button')].some(x=>/Start riding/.test(x.textContent)),null,{timeout:8000});await press(TG.p,/Start riding/);
   let lo=false;for(let i=0;i<20&&!lo;i++){await sleep(150);lo=await TG.p.evaluate(()=>document.getElementById('lobby').style.display==='block'&&/Upcoming tournaments|Host a tournament/.test(document.getElementById('lobby').textContent))}
   ok(lo,'after making the account there, the tournament panel opens');
   await sleep(1600);

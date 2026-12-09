@@ -81,7 +81,7 @@ const TSERR = {
    both; this only spares a guest the round trip and points them the right way. */
 function tsMay() {
   if (acNeed('ts')) return false;
-  if (DL.linked === false) {
+  if (dlMissing()) {
     TSC.msg = TSERR.discord;
     renderLobby();
     setTimeout(() => {
@@ -95,7 +95,10 @@ function tsMay() {
 async function tsDo(o, ok) {
   if ((o.a === 'join' || o.a === 'make') && !tsMay()) return null;
   const j = await tsCall(o);
-  if (j && j.e === 'discord') DL.linked = false;
+  if (j && j.e === 'discord') {
+    DL.linked = false;
+    DL.req = true;
+  }
   if (j && j.ok) {
     if (ok) say(ok);
     await tsLoad();
@@ -161,20 +164,6 @@ function tsSection(L) {
     )
   );
   if (TSC.msg) L.append(mkEl('p', 'warn', TSC.msg));
-  if (DL.linked === false) {
-    /* 2.66 */
-    const w = mkEl('div', 'chlk');
-    w.append(
-      mkEl('b', '', 'Link Discord to sign up'),
-      mkEl(
-        'span',
-        '',
-        'Signing up for a tournament, or scheduling one, needs an account and a linked Discord. You can still join a lobby that is open.'
-      ),
-      btn('Link Discord', () => acctGo(true), 'lbtn sm go')
-    );
-    L.append(w);
-  }
   const f = TSC.f,
     ti = mkEl('input');
   ti.placeholder = 'Name (optional), like Friday Night Finals';
