@@ -171,7 +171,9 @@ function loop(t) {
   } else if (paused) SND.tick(false, 0, false, 0, dt);
   const fw = { x: Math.sin(P.va), z: Math.cos(P.va) };
   const pa = cam.aspect < 1 ? Math.min(0.6, 1 - cam.aspect) : 0;
-  if (P.alive) {
+  if (GAR.on && run) garShow(false); /* a ride started (a tournament move): leave the Garage */
+  if (GAR.on) garCam(dt);
+  else if (P.alive) {
     const cm = CAMM[SET.cam];
     tp.set(P.p.x - fw.x * (10 + pa * 9) * cm[0], (4.4 + pa * 3.5) * cm[1], P.p.z - fw.z * (10 + pa * 9) * cm[0]);
     cam.position.lerp(tp, 1 - Math.exp(-dt * 8));

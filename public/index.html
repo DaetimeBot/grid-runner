@@ -5210,7 +5210,9 @@ body.inmenu #bst2 {
     padding-left: 10px;
   }
   #mnav {
-    grid-template-columns: repeat(5, 1fr);
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
     gap: 2px;
   }
   #mnav button {
@@ -6942,6 +6944,275 @@ body.inmenu #bst2 {
 .tkp {
   color: #ff9cf6;
 }
+/* ===== 2.50 the Garage: the menu steps aside and the 3D view shows your bike; a panel on the right (wide screens) or at the bottom
+   (phones held upright) holds the tabs. The side/bottom switch matches garCam in 33-garage.js. ===== */
+body.garage #ov {
+  visibility: hidden;
+}
+#gar {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  display: none;
+  pointer-events: none;
+  color: #e6fbff;
+}
+#gar > * {
+  pointer-events: auto;
+}
+#gar .gtop {
+  position: absolute;
+  top: max(14px, env(safe-area-inset-top, 0px));
+  left: max(14px, var(--sal));
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+#gar .gttl b {
+  display: block;
+  font:
+    900 22px/1 Orbitron,
+    sans-serif;
+  letter-spacing: 0.16em;
+  color: #ff9cf6;
+  text-shadow: 0 0 16px rgba(255, 61, 242, 0.6);
+}
+#gar .gttl span {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #bfeaf5;
+  text-shadow: 0 1px 4px #000;
+}
+#gar .gpan {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: rgba(2, 8, 15, 0.94);
+  box-shadow: 0 0 30px rgba(0, 0, 0, 0.6);
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 58vh;
+  padding: 12px 14px calc(12px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid rgba(255, 61, 242, 0.45);
+  border-radius: 16px 16px 0 0;
+}
+@media (min-aspect-ratio: 21/20) and (min-width: 701px) {
+  #gar .gpan {
+    left: auto;
+    top: 0;
+    height: auto;
+    width: min(430px, 42vw);
+    padding: 18px 18px 18px;
+    padding-right: max(18px, var(--sar));
+    border-top: 0;
+    border-left: 1px solid rgba(255, 61, 242, 0.45);
+    border-radius: 0;
+  }
+}
+#gar .gtabs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  flex: none;
+}
+#gar .gtab {
+  position: relative;
+  height: 38px;
+  min-height: 0;
+  padding: 0 4px;
+  border: 1px solid rgba(25, 230, 255, 0.3);
+  border-radius: 9px;
+  background: transparent;
+  color: #bfeaf5;
+  font:
+    700 12px Orbitron,
+    sans-serif;
+  letter-spacing: 0.04em;
+}
+#gar .gtab.on {
+  background: #ff3df2;
+  border-color: #ff3df2;
+  color: #1a0420;
+}
+#gar .gtab.nwt::after,
+#gar .gi.nw::after {
+  content: '';
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ffd23f;
+  box-shadow: 0 0 8px #ffd23f;
+}
+#gar .gitems {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  margin: 12px 0;
+  padding: 2px;
+  display: grid;
+  align-content: start;
+  touch-action: pan-y;
+}
+#gar .gitems.gsw {
+  grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
+  gap: 10px;
+}
+#gar .gitems.gcards {
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+#gar .gi {
+  position: relative;
+  min-height: 0;
+  height: auto;
+  margin: 0;
+  font: inherit;
+  cursor: pointer;
+}
+#gar .gsw .gi {
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.15);
+  background: var(--c);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--c) 50%, transparent);
+  padding: 0;
+}
+#gar .gsw .gi.lk {
+  opacity: 0.38;
+  box-shadow: none;
+}
+#gar .gsw .gi .glk {
+  font-size: 14px;
+  filter: grayscale(1);
+}
+#gar .gsw .gi.sel {
+  border-color: #fff;
+  box-shadow:
+    0 0 0 3px #ff3df2,
+    0 0 16px var(--c);
+}
+#gar .gsw .gi.eq::before {
+  content: '\2713';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  font-weight: 900;
+  font-size: 16px;
+  color: #000;
+  text-shadow: 0 0 3px #fff;
+}
+#gar .gcards .gi {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 10px 12px;
+  border: 1px solid rgba(25, 230, 255, 0.22);
+  border-radius: 10px;
+  background: rgba(25, 230, 255, 0.05);
+  color: #e6fbff;
+  text-align: left;
+}
+#gar .gcards .gi b {
+  font:
+    700 13px/1.2 Orbitron,
+    sans-serif;
+}
+#gar .gcards .gi small {
+  font-size: 11px;
+  color: #8fc2d3;
+}
+#gar .gcards .gi.eq {
+  border-color: rgba(255, 210, 63, 0.7);
+}
+#gar .gcards .gi.eq small {
+  color: #ffd23f;
+  font-weight: 700;
+}
+#gar .gcards .gi.lk {
+  opacity: 0.55;
+}
+#gar .gcards .gi.sel {
+  border-color: #ff3df2;
+  background: rgba(255, 61, 242, 0.12);
+  box-shadow: 0 0 14px rgba(255, 61, 242, 0.35);
+  opacity: 1;
+}
+#gar .gfoot {
+  flex: none;
+  padding-top: 12px;
+  border-top: 1px solid rgba(25, 230, 255, 0.18);
+}
+#gar .gfn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+#gar .gfn b {
+  font:
+    800 16px/1.2 Orbitron,
+    sans-serif;
+  color: #fff;
+}
+#gar .gfc {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+}
+#gar .gfd {
+  margin: 6px 0 10px;
+  font-size: 13px;
+  line-height: 1.35;
+  color: #9fc9d6;
+}
+#gar .gfb {
+  margin: 0;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+#gar .geq {
+  font-weight: 800;
+  color: #ffd23f;
+}
+#gar .glkt {
+  font-size: 13px;
+  color: #ffb3f8;
+}
+#prg .pgar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  margin: 14px 0;
+  padding: 12px 14px;
+  border: 1px solid rgba(255, 61, 242, 0.5);
+  border-radius: 10px;
+  background: rgba(255, 61, 242, 0.08);
+}
+#prg .pgar b {
+  font:
+    800 14px Orbitron,
+    sans-serif;
+  color: #ff9cf6;
+}
+#prg .pgar span {
+  flex: 1 1 220px;
+  font-size: 13px;
+}
+#mnav #garm.nw .mnl,
+#mnav #garm.nw {
+  color: #ffd23f;
+}
 </style></head><body>
 <canvas id="c"></canvas>
 <div id="hv"></div><div id="hud"><div class="t" id="kills"><span id="k">0</span><small>Derezzes, first to 30<br><b id="stk"></b><b id="lvl"></b></small></div>
@@ -6960,7 +7231,7 @@ body.inmenu #bst2 {
 <aside id="mside">
 <div id="mbrand"><h1>Grid Runner</h1><div id="tag">Neon light-wall arena</div></div>
 <div id="mcard"><div id="mrow"><span id="mav" aria-hidden="true"></span><button id="mpen" type="button" aria-label="Change rider name"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19l1-4 9-9 3 3-9 9z"/></svg></button></div><div id="mcar"></div><button id="mdl" type="button" hidden></button></div>
-<nav id="mnav" aria-label="Menu"><button id="glm" type="button"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffd23f" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 5H5v1.5A3 3 0 0 0 8 9.5M16 5h3v1.5a3 3 0 0 1-3 3"/><path d="M12 13v4M8.5 20h7M10 17h4"/></svg><span class="mnl">Leaderboard</span></button><button id="prgm" type="button"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#b88cff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19v-6M12 19V8M19 19V4"/></svg><span class="mnl">Progress</span></button><button id="frm" type="button" class="frb"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#19e6ff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c.6-3.3 3-5 6-5s5.4 1.7 6 5"/><circle cx="17" cy="9" r="2.4"/><path d="M16.5 14.2c2.5.2 4 1.7 4.5 4.3"/></svg><span class="mnl">Friends</span></button><button id="stgm" type="button"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#8fc2d3" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg><span class="mnl">Settings</span></button><button id="dcm" type="button" hidden><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#8f9bff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-7l-5 4v-4H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/><circle cx="9" cy="11" r="1"/><circle cx="15" cy="11" r="1"/></svg><span class="mnl">Discord</span></button></nav>
+<nav id="mnav" aria-label="Menu"><button id="glm" type="button"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffd23f" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 5H5v1.5A3 3 0 0 0 8 9.5M16 5h3v1.5a3 3 0 0 1-3 3"/><path d="M12 13v4M8.5 20h7M10 17h4"/></svg><span class="mnl">Leaderboard</span></button><button id="prgm" type="button"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#b88cff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19v-6M12 19V8M19 19V4"/></svg><span class="mnl">Progress</span></button><button id="garm" type="button"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ff9cf6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10l9-6 9 6"/><path d="M5 9v11h14V9"/><circle cx="9" cy="16.5" r="1.8"/><circle cx="15" cy="16.5" r="1.8"/><path d="M9 16.5h6"/></svg><span class="mnl">Garage</span></button><button id="frm" type="button" class="frb"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#19e6ff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c.6-3.3 3-5 6-5s5.4 1.7 6 5"/><circle cx="17" cy="9" r="2.4"/><path d="M16.5 14.2c2.5.2 4 1.7 4.5 4.3"/></svg><span class="mnl">Friends</span></button><button id="stgm" type="button"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#8fc2d3" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg><span class="mnl">Settings</span></button><button id="dcm" type="button" hidden><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#8f9bff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-7l-5 4v-4H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/><circle cx="9" cy="11" r="1"/><circle cx="15" cy="11" r="1"/></svg><span class="mnl">Discord</span></button></nav>
 <div id="mfoot"><div id="mst"></div><button id="mutm" class="ui mutbtn"></button></div>
 <button id="ver" type="button" aria-label="Game version and what is new"></button>
 </aside>
@@ -6977,7 +7248,7 @@ body.inmenu #bst2 {
 </main>
 </div>
 <script src="/vendor/three.min.js"></script>
-<script>window.GR_BUILD='90b474f438';
+<script>window.GR_BUILD='545884c9d0';
 /* Crash reports (2.36): when a JavaScript error happens in a player's browser, tell the site (POST /err, see src/errs.js), so a problem
    on a phone or browser we never tested shows up on the /err page the same day.
    Sent: the game version, the message, the place in the code, phone or computer, browser and system, and whether a ride was on.
@@ -10278,7 +10549,7 @@ let hostId = null,
   pzKey = '';
 const annT = new Map();
 /* ===== levels, XP and rewards (cosmetic only): the tables and state the rest of the game reads ===== */
-const VER = '2.49.1',
+const VER = '2.50.0',
   MAXLV = 100,
   MAXXP = 2e6;
 function NEEDXP(l) {
@@ -13569,7 +13840,7 @@ function zapBolt(b, c) {
   b.core.material.opacity = 0.7 + R_() * 0.3;
   return true;
 }
-const gOf = c => (c === P ? PROG.gfx : c.gfx | 0);
+const gOf = c => (c === P ? (GAR.on ? GAR.pv.gfx : PROG.gfx) : c.gfx | 0);
 function glowTick(c, t, dt) {
   const R_ = Math.random,
     want = gOf(c);
@@ -13580,8 +13851,7 @@ function glowTick(c, t, dt) {
   const on =
     want > 0 &&
     SET.fx &&
-    run &&
-    c.alive &&
+    (run ? c.alive : c === P && GAR.on) /* 2.50: the bike parked in the Garage glows too */ &&
     c.g.visible &&
     !c.off &&
     (c === P || Math.hypot(c.p.x - cam.position.x, c.p.z - cam.position.z) < 230);
@@ -16018,12 +16288,12 @@ function nwClear() {
 function nwUI() {
   const l = nwList(),
     n = l.length,
-    b = $('prgm');
+    b = $('garm'); /* 2.50: new rewards are equipped in the Garage */
   if (b) {
     b.classList.toggle('nw', n > 0);
     const t = b.querySelector('.mnl');
-    if (t) t.textContent = 'Progress' + (n ? ' (' + n + ')' : '');
-    b.setAttribute('aria-label', n ? 'Progress, ' + n + ' new ' + (n === 1 ? 'reward' : 'rewards') : 'Progress');
+    if (t) t.textContent = 'Garage' + (n ? ' (' + n + ')' : '');
+    b.setAttribute('aria-label', n ? 'Garage, ' + n + ' new ' + (n === 1 ? 'reward' : 'rewards') : 'Garage');
   }
   const e = $('nwr');
   if (!e) return;
@@ -16035,12 +16305,8 @@ function nwUI() {
   e.textContent = '';
   e.append(
     mkEl('b', '', n === 1 ? 'NEW REWARD UNLOCKED' : n + ' NEW REWARDS UNLOCKED'),
-    mkEl(
-      'small',
-      '',
-      l.slice(0, 4).join(', ') + (n > 4 ? ' and ' + (n - 4) + ' more' : '') + '. Check them out in Progress and equip them.'
-    ),
-    btn('Check them out', () => prgShow(true, 'prog'), 'lbtn sm go')
+    mkEl('small', '', l.slice(0, 4).join(', ') + (n > 4 ? ' and ' + (n - 4) + ' more' : '') + '. Try them on in the Garage.'),
+    btn('Open the Garage', () => garShow(true), 'lbtn sm go')
   );
 }
 /* winnings (2.13): the prize a tournament host typed goes on the winner's list, and on the host's list as something owed. Each entry: i = id, t = time, p = prize, k = w (won) or o (owe), n = the other rider, c = collected or paid. Kept on this device. */
@@ -17111,7 +17377,7 @@ function prgRender() {
       d.append(
         mkEl('b', '', nl.length === 1 ? 'New reward' : 'New rewards'),
         mkEl('span', '', nl.join(', ')),
-        mkEl('small', '', 'Marked NEW below. Pick one to equip it.')
+        mkEl('small', '', 'Try them on and equip them in the Garage.')
       );
       L.append(d);
     }
@@ -17206,102 +17472,23 @@ function prgRender() {
         (dxpOn() ? ' Double XP week doubles all of it until the end of December 21.' : '')
     )
   );
-  L.append(mkEl('h2', 'sub', 'Trail style'));
-  const ts = mkEl('div', 'lrow');
-  STY.forEach(([n, l, ex], k) => {
-    const ok = okL(l, ex),
-      b = btn(
-        ok ? n : n + (ex ? ' (Exclusive)' : ' (Lv ' + l + ')'),
+  /* 2.50: paint, trail, glow and derez burst are picked in the Garage now */
+  {
+    const gc = mkEl('div', 'pgar');
+    gc.append(
+      mkEl('b', '', 'Garage'),
+      mkEl('span', '', 'Paint, trail style, bike glow and derez burst: try them on your bike and equip them in the Garage.'),
+      btn(
+        'Open the Garage',
         () => {
-          PROG.sty = k;
-          setSty(P, k);
-          prgRender();
+          prgShow(false);
+          garShow(true);
         },
-        'lbtn sm' + (PROG.sty === k ? ' go' : '') + (ok && nwHas(n + ' trail') ? ' nwb' : '')
-      );
-    b.disabled = !ok;
-    b.setAttribute('aria-pressed', PROG.sty === k);
-    ts.append(b);
-  });
-  L.append(ts);
-  L.append(
-    mkEl('h2', 'sub', 'Bike glow'),
-    mkEl(
-      'p',
-      '',
-      'Glows and sparks around your rider that everyone in the match can see. They unlock as you level up. Rider effects in Settings turns them off.'
-    )
-  );
-  const gr = mkEl('div', 'lrow');
-  GLOW.forEach(([n, l, , ex], k) => {
-    const ok = okL(l, ex),
-      b = btn(
-        ok ? n : n + (ex ? ' (Exclusive)' : ' (Lv ' + l + ')'),
-        () => {
-          PROG.gfx = k;
-          prgRender();
-        },
-        'lbtn sm' + (PROG.gfx === k ? ' go' : '') + (ok && nwHas(n + ' glow') ? ' nwb' : '')
-      );
-    b.disabled = !ok;
-    b.setAttribute('aria-pressed', PROG.gfx === k);
-    gr.append(b);
-  });
-  L.append(gr, mkEl('p', 'nx', GLOW[PROG.gfx][2]));
-  L.append(mkEl('h2', 'sub', 'Derez burst'), mkEl('p', '', 'How your rider blows up when you derez.'));
-  const br = mkEl('div', 'lrow');
-  DBR.forEach(([n, l, , ex], k) => {
-    const ok = okL(l, ex),
-      b = btn(
-        ok ? n : n + (ex ? ' (Exclusive)' : ' (Lv ' + l + ')'),
-        () => {
-          PROG.bfx = k;
-          prgRender();
-          burst(P.p, myCol, tix(PROG.lv), k);
-        },
-        'lbtn sm' + (PROG.bfx === k ? ' go' : '') + (ok && nwHas(n + ' derez burst') ? ' nwb' : '')
-      );
-    b.disabled = !ok;
-    b.setAttribute('aria-pressed', PROG.bfx === k);
-    br.append(b);
-  });
-  L.append(br, mkEl('p', 'nx', DBR[PROG.bfx][2]));
-  L.append(
-    mkEl('h2', 'sub', 'Your rider color'),
-    mkEl(
-      'p',
-      '',
-      'Other riders see this color. Starter colors are free; the rest unlock as you level up. Locked colors show the level they unlock at.'
-    )
-  );
-  const sw = mkEl('div', 'sws');
-  BASEPAL.concat(
-    XCOL.slice()
-      .sort((a, b) => a[0] - b[0])
-      .map(x => x[1])
-  ).forEach(c => {
-    const x = XCOL.find(y => y[1] === c),
-      bn = BASEN[BASEPAL.indexOf(c)],
-      ok = colOK(c),
-      b = document.createElement('button');
-    b.type = 'button';
-    b.style.background = hx(c);
-    b.setAttribute('aria-label', (x ? x[2] + ' ' : bn + ' ') + hx(c) + (ok ? '' : x[3] ? ', exclusive' : ', unlocks at level ' + x[0]));
-    b.title = x ? x[2] + (ok ? '' : x[3] ? ', exclusive' : ', level ' + x[0]) : bn + ' (starter)';
-    if (!ok) {
-      b.classList.add('lk');
-      b.textContent = x[3] ? '\u2605' : x[0];
-    } else {
-      b.onclick = () => {
-        setCol(c);
-        prgRender();
-      };
-      if (c === myCol) b.classList.add('on');
-      if (x && nwHas(x[2] + ' color')) b.classList.add('nwc');
-    }
-    sw.append(b);
-  });
-  L.append(sw);
+        'lbtn go'
+      )
+    );
+    L.append(gc);
+  }
   L.append(mkEl('h2', 'sub', 'All rewards'));
   rewardMap().forEach(([l, r]) => {
     const d = mkEl('div', 'rw' + (PROG.lv >= l ? ' on' : '') + (r.some(nwHas) ? ' nwr' : ''));
@@ -18943,6 +19130,15 @@ function verText() {
 }
 const CHANGES = [
   [
+    '2.50.0',
+    'The Garage',
+    [
+      "New Garage button: customize your bike's paint, trail, glow and derez burst on your own bike as it turns on its stand",
+      'Tap anything to see it on your bike first, even rewards you have not unlocked yet, then Equip to keep it',
+      'New rewards are marked in the Garage, and the Garage button counts them'
+    ]
+  ],
+  [
     '2.49.1',
     'Grid Runner has its own Discord category',
     [
@@ -19604,6 +19800,7 @@ setInterval(() => {
 }, 1500);
 /* ===== wire up ===== */
 $('prgm').onclick = () => prgShow(true, 'prog');
+$('garm').onclick = () => garShow(true);
 if (FR.on) $('frm').onclick = () => frShow(true);
 else $('frm').style.display = 'none';
 $('ver').textContent = verText();
@@ -19620,6 +19817,12 @@ addEventListener(
   'keydown',
   e => {
     if (e.code !== 'Escape') return;
+    if (GAR.on) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      garShow(false);
+      return;
+    }
     const cl = {
       pfd: () => pfHide() /* 2.48: the profile card sits above the leaderboard, so it closes first */,
       evp: () => evClose(),
@@ -24463,7 +24666,9 @@ function loop(t) {
   } else if (paused) SND.tick(false, 0, false, 0, dt);
   const fw = { x: Math.sin(P.va), z: Math.cos(P.va) };
   const pa = cam.aspect < 1 ? Math.min(0.6, 1 - cam.aspect) : 0;
-  if (P.alive) {
+  if (GAR.on && run) garShow(false); /* a ride started (a tournament move): leave the Garage */
+  if (GAR.on) garCam(dt);
+  else if (P.alive) {
     const cm = CAMM[SET.cam];
     tp.set(P.p.x - fw.x * (10 + pa * 9) * cm[0], (4.4 + pa * 3.5) * cm[1], P.p.z - fw.z * (10 + pa * 9) * cm[0]);
     cam.position.lerp(tp, 1 - Math.exp(-dt * 8));
@@ -24888,10 +25093,281 @@ function evAuto() {
   const ph = evPhase();
   if (!ph || (ph === 'redeem' && !evReady())) return;
   const k = EVS.k + ':' + ph;
-  if (ld('gr-ev') === k || run || !document.body.classList.contains('inmenu')) return;
+  if (ld('gr-ev') === k || run || GAR.on || !document.body.classList.contains('inmenu')) return;
   if (($('acg') && getComputedStyle($('acg')).display !== 'none') || pnlOpen().length) return;
   sv('gr-ev', k);
   evOpen();
 }
 setInterval(evAuto, 3000);
+/* ===== the Garage (2.50): one place to customize your bike. Your bike is parked in the middle of the arena with a stretch of light wall
+   behind it, and the camera circles it (garCam, from the main loop) while a panel shows the tabs: Paint, Trail, Glow and Derez. Tapping
+   an item shows it on the bike right away, even a locked one; Equip keeps it. Nothing new goes over the network: the color, trail style,
+   glow and derez burst already reach other riders when you ride. GAR.pv is what the bike shows while the Garage is open. ===== */
+var GAR = { on: false, tab: 'paint', pv: null, a: 0, bt: 0, seen: false };
+const GX = 0,
+  GZ = 0; /* the middle of the arena never has a tower */
+const GTABS = [
+  ['paint', 'Paint'],
+  ['trail', 'Trail'],
+  ['glow', 'Glow'],
+  ['derez', 'Derez']
+];
+const exHow = k =>
+  EX_RETIRED.has(k) ? 'Exclusive: no longer available' : 'Exclusive: ' + ((EXR.find(e => e[0] === k) || [])[2] || 'a special reward');
+/* every item of a tab: n = name, ok = unlocked, lk = how to unlock it, d = description, nw = marked NEW */
+function garItems(tab) {
+  if (tab === 'paint')
+    return BASEPAL.concat(
+      XCOL.slice()
+        .sort((a, b) => a[0] - b[0])
+        .map(x => x[1])
+    ).map(c => {
+      const x = XCOL.find(y => y[1] === c),
+        n = x ? x[2] : BASEN[BASEPAL.indexOf(c)];
+      return {
+        v: c,
+        n,
+        ok: colOK(c),
+        lk: !x ? '' : x[3] ? exHow(x[3]) : 'Reach level ' + x[0],
+        d: x ? (x[3] ? 'An exclusive color.' : 'Unlocks at level ' + x[0] + '.') : 'A starter color.',
+        nw: !!x && nwHas(x[2] + ' color')
+      };
+    });
+  if (tab === 'trail')
+    return STY.map(([n, l, ex], k) => ({
+      v: k,
+      n,
+      ok: okL(l, ex),
+      lk: ex ? exHow(ex) : 'Reach level ' + l,
+      d: k ? 'Watch it run along the light wall behind your bike.' : 'One clean line of your color.',
+      nw: nwHas(n + ' trail')
+    }));
+  const T = tab === 'glow' ? GLOW : DBR;
+  return T.map(([n, l, d, ex], k) => ({
+    v: k,
+    n,
+    ok: okL(l, ex),
+    lk: ex ? exHow(ex) : 'Reach level ' + l,
+    d,
+    nw: nwHas(n + (tab === 'glow' ? ' glow' : ' derez burst'))
+  }));
+}
+const garKey = { paint: 'col', trail: 'sty', glow: 'gfx', derez: 'bfx' };
+const garEq = tab => (tab === 'paint' ? myCol : tab === 'trail' ? PROG.sty : tab === 'glow' ? PROG.gfx : PROG.bfx);
+function garShow(on) {
+  if (on === GAR.on) return;
+  if (on && (run || !document.body.classList.contains('inmenu'))) return;
+  if (on) {
+    ['prg', 'glb', 'frd', 'stg', 'pfd', 'evp'].forEach(id => $(id) && $(id).style.display === 'block' && (PNL[id] || (() => {}))());
+    if ($('evp')) $('evp').style.display = 'none';
+    GAR.on = true;
+    GAR.pv = { col: myCol, sty: PROG.sty, gfx: PROG.gfx, bfx: PROG.bfx };
+    GAR.a = 0.6;
+    garBuild();
+    garStage(true);
+    garRender();
+    document.body.classList.add('garage');
+    $('gar').style.display = 'flex';
+    const f = $('gar').querySelector('.gtab.on');
+    if (f) f.focus({ preventScroll: true });
+  } else {
+    GAR.on = false;
+    document.body.classList.remove('garage');
+    if ($('gar')) $('gar').style.display = 'none';
+    garStage(false);
+    cam.clearViewOffset();
+    if (NWS) {
+      NWS = false;
+      nwClear();
+    }
+    progUI();
+    if ($('garm')) $('garm').focus({ preventScroll: true });
+  }
+}
+/* the bike on its stand, with a gentle S of light wall behind it */
+function garStage(on) {
+  clearTimeout(GAR.bt);
+  if (!on && run) {
+    /* a ride started while the Garage was open: the ride has already placed the bike, so only put the real look back */
+    recolor(P, myCol);
+    setSty(P, PROG.sty);
+    return;
+  }
+  clearTrail(P);
+  if (on) {
+    P.p.set(GX, 0, GZ);
+    P.a = P.va = 0;
+    P.lean = 0;
+    P.v = 0;
+    P.g.position.copy(P.p);
+    P.g.rotation.y = 0;
+    P.inner.rotation.z = 0;
+    P.g.visible = true;
+    for (let z = -46; z <= -0.5; z += 1) addPt(P, GX + Math.sin((z + 46) / 9) * 2.2 * Math.min(1, -z / 12), GZ + z);
+    garApply();
+  } else {
+    P.g.visible = false;
+    P.v = 52;
+    recolor(P, myCol);
+    setSty(P, PROG.sty);
+  }
+}
+function garApply() {
+  recolor(P, GAR.pv.col);
+  setSty(P, GAR.pv.sty);
+  trailFill(P);
+}
+/* the camera circles the bike; the panel covers part of the screen, so the picture is shifted to keep the bike in the open part */
+function garCam(dt) {
+  GAR.a += dt * 0.32;
+  const W = innerWidth,
+    H = innerHeight,
+    pn = $('gar') && $('gar').querySelector('.gpan'),
+    r = pn ? pn.getBoundingClientRect() : { width: 0, height: 0 },
+    side = W > H * 1.05 && W > 700,
+    far = performance.now() < (GAR.far || 0); /* a derez burst is playing: step back so it fits */
+  GAR.z = (GAR.z || 1) + ((far ? 2.4 : 1) - (GAR.z || 1)) * Math.min(1, dt * 4);
+  const d = (side ? 7.6 : 6.8) * GAR.z;
+  cam.position.set(GX + Math.sin(GAR.a) * d, (side ? 2.9 : 2.7) * GAR.z, GZ + Math.cos(GAR.a) * d);
+  cam.lookAt(GX, 0.95, GZ);
+  if (side) cam.setViewOffset(W, H, Math.round(r.width / 2), 0, W, H);
+  else cam.setViewOffset(W, H, 0, Math.round(Math.min(r.height, H * 0.62) / 2) - 10, W, H);
+}
+function garBuild() {
+  if ($('gar')) return;
+  const g = mkEl('div', 'ui');
+  g.id = 'gar';
+  g.setAttribute('role', 'dialog');
+  g.setAttribute('aria-modal', 'true');
+  g.setAttribute('aria-label', 'Garage');
+  const top = mkEl('div', 'gtop');
+  top.append(
+    btn('← Back', () => garShow(false), 'lbtn gback'),
+    mkEl('div', 'gttl')
+  );
+  const pan = mkEl('div', 'gpan'),
+    tabs = mkEl('div', 'gtabs');
+  tabs.setAttribute('role', 'tablist');
+  tabs.setAttribute('aria-label', 'What to customize');
+  GTABS.forEach(([k, n]) => {
+    const b = btn(n, () => garTab(k), 'gtab');
+    b.dataset.k = k;
+    b.setAttribute('role', 'tab');
+    tabs.append(b);
+  });
+  const items = mkEl('div', 'gitems'),
+    foot = mkEl('div', 'gfoot');
+  pan.append(tabs, items, foot);
+  g.append(top, pan);
+  document.body.append(g);
+}
+function garTab(k) {
+  GAR.tab = k;
+  garRender();
+  const it = $('gar').querySelector('.gitems');
+  if (it) it.scrollTop = 0;
+}
+/* tapping an item: show it on the bike */
+function garPick(tab, v) {
+  GAR.pv[garKey[tab]] = v;
+  if (tab === 'paint' || tab === 'trail') garApply();
+  if (tab === 'derez') garBoom();
+  garRender();
+}
+function garBoom() {
+  if (!GAR.on) return;
+  clearTimeout(GAR.bt);
+  P.g.visible = true;
+  const k = GAR.pv.bfx;
+  GAR.far = performance.now() + 3000;
+  /* the camera steps back first, then the bike blows up, then it is rebuilt */
+  GAR.bt = setTimeout(() => {
+    if (!GAR.on) return;
+    burst(P.p, GAR.pv.col, tix(PROG.lv), k);
+    P.g.visible = false;
+    GAR.bt = setTimeout(() => {
+      if (GAR.on) P.g.visible = true;
+    }, 1600);
+  }, 450);
+}
+function garEquip(tab, v) {
+  if (tab === 'paint') setCol(v);
+  else if (tab === 'trail') PROG.sty = v;
+  else if (tab === 'glow') PROG.gfx = v;
+  else PROG.bfx = v;
+  SND.play('ding');
+  refreshSw();
+  garRender();
+}
+function garRender() {
+  const g = $('gar');
+  if (!g || !GAR.on) return;
+  const tab = GAR.tab,
+    L = garItems(tab),
+    eq = garEq(tab),
+    pv = GAR.pv[garKey[tab]];
+  if (L.some(x => x.nw)) NWS = true;
+  const t = g.querySelector('.gttl');
+  t.textContent = '';
+  t.append(mkEl('b', '', 'GARAGE'), mkEl('span', '', (clean(gDisp || myName) || 'Rider') + ' · Level ' + PROG.lv));
+  g.querySelectorAll('.gtab').forEach(b => {
+    const on = b.dataset.k === tab;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-selected', on);
+    b.classList.toggle(
+      'nwt',
+      garItems(b.dataset.k).some(x => x.nw)
+    );
+  });
+  const it = g.querySelector('.gitems');
+  it.textContent = '';
+  it.className = 'gitems ' + (tab === 'paint' ? 'gsw' : 'gcards');
+  it.setAttribute('role', 'tabpanel');
+  for (const x of L) {
+    const b = mkEl('button', 'gi' + (x.v === pv ? ' sel' : '') + (x.v === eq ? ' eq' : '') + (x.ok ? '' : ' lk') + (x.nw ? ' nw' : ''));
+    b.type = 'button';
+    b.setAttribute('aria-pressed', x.v === pv);
+    b.setAttribute('aria-label', x.n + (x.v === eq ? ', equipped' : '') + (x.ok ? '' : ', locked. ' + x.lk) + (x.nw ? ', new' : ''));
+    b.title = x.n + (x.ok ? '' : ' (' + x.lk + ')');
+    if (tab === 'paint') {
+      b.style.setProperty('--c', hx(x.v));
+      if (!x.ok) b.append(mkEl('span', 'glk', '\u{1F512}'));
+    } else {
+      b.append(
+        mkEl('b', '', x.n),
+        mkEl(
+          'small',
+          '',
+          x.v === eq
+            ? 'Equipped'
+            : x.ok
+              ? x.nw
+                ? 'New'
+                : 'Unlocked'
+              : x.lk.replace('Reach level ', 'Level ').replace(/^Exclusive:.*/, 'Exclusive')
+        )
+      );
+    }
+    b.onclick = () => garPick(tab, x.v);
+    it.append(b);
+  }
+  const s = L.find(x => x.v === pv) || L[0],
+    f = g.querySelector('.gfoot');
+  f.textContent = '';
+  const nm = mkEl('div', 'gfn');
+  if (tab === 'paint') {
+    const sw = mkEl('span', 'gfc');
+    sw.style.background = hx(s.v);
+    nm.append(sw);
+  }
+  nm.append(mkEl('b', '', s.n + (tab === 'trail' ? ' trail' : tab === 'glow' ? ' glow' : tab === 'derez' ? ' derez burst' : '')));
+  f.append(nm, mkEl('p', 'gfd', s.d));
+  const row = mkEl('div', 'lrow gfb');
+  if (s.v === eq) row.append(mkEl('span', 'geq', '✓ Equipped'));
+  else if (s.ok) row.append(btn('Equip', () => garEquip(tab, s.v), 'lbtn go'));
+  else row.append(mkEl('span', 'glkt', '\u{1F512} ' + s.lk + (GAR.pv[garKey[tab]] !== eq ? '. Preview only.' : '')));
+  if (tab === 'derez') row.append(btn('Play again', garBoom, 'lbtn'));
+  if (tab === 'glow' && !SET.fx) f.append(mkEl('p', 'gfd', 'Rider effects are off in Settings, so glows are hidden.'));
+  f.append(row);
+}
 </script></body></html>

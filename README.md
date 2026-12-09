@@ -654,6 +654,22 @@ Tests:
 - `SITE=http://localhost:8799 node test/level-rush.cjs` on a fresh `npx wrangler dev --port 8799 --var ACCT_OFF:1 --var HUB_GAP_MS:300 --var EV_START:<now in ms minus a minute> --persist-to <new folder>`
 - the token prize is covered in `test/tournament.cjs`
 
+## The Garage (version 2.50)
+
+The **Garage** (a menu button, `game/src/js/33-garage.js`) is where riders customize their bike. Opening it hides the menu (`body.garage`). Your bike is parked in the middle of the arena, where there is never a tower, with a light wall curving behind it, and the camera circles it (`garCam`, called by the main loop in place of the menu camera).
+- **The panel** sits on the right on wide screens and at the bottom on phones held upright. `garCam` shifts the picture so the bike stays in the open part of the screen.
+- **The tabs:** Paint, Trail, Glow and Derez.
+- **Previews:** tapping an item shows it on the bike right away (`GAR.pv`), even one that is still locked. The footer then says how to unlock it ("Reach level 46", or the exclusive's requirement). **Equip** keeps an unlocked item. A Derez item steps the camera back and blows the bike up, with **Play again**.
+- **Leaving:** Back or Escape puts your real look back. Starting a ride (a tournament move) also leaves the Garage.
+- **New rewards:** they are marked in the Garage (a dot on the tab and the item). The Garage button counts them, the "new reward" banner opens the Garage, and leaving the Garage clears the marks.
+- **Progress** keeps the level, XP and the full rewards list, with a card that opens the Garage. Paint, trail, glow and burst are no longer picked there.
+
+Nothing new goes over the network: the color, trail style, glow and derez burst already reach other riders. A later step can add bike parts (body, wheels, rider) to the Garage.
+
+Tests:
+- `SITE=http://localhost:8799 node test/garage.cjs` with `npx wrangler dev --port 8799 --var ACCT_OFF:1`
+- `node test/glows.cjs` (glows and bursts in the Garage, and its layout on phones)
+
 ## Testing
 
 Run the site on your computer:

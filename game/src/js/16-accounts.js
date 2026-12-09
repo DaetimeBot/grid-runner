@@ -747,7 +747,7 @@ function prgRender() {
       d.append(
         mkEl('b', '', nl.length === 1 ? 'New reward' : 'New rewards'),
         mkEl('span', '', nl.join(', ')),
-        mkEl('small', '', 'Marked NEW below. Pick one to equip it.')
+        mkEl('small', '', 'Try them on and equip them in the Garage.')
       );
       L.append(d);
     }
@@ -842,102 +842,23 @@ function prgRender() {
         (dxpOn() ? ' Double XP week doubles all of it until the end of December 21.' : '')
     )
   );
-  L.append(mkEl('h2', 'sub', 'Trail style'));
-  const ts = mkEl('div', 'lrow');
-  STY.forEach(([n, l, ex], k) => {
-    const ok = okL(l, ex),
-      b = btn(
-        ok ? n : n + (ex ? ' (Exclusive)' : ' (Lv ' + l + ')'),
+  /* 2.50: paint, trail, glow and derez burst are picked in the Garage now */
+  {
+    const gc = mkEl('div', 'pgar');
+    gc.append(
+      mkEl('b', '', 'Garage'),
+      mkEl('span', '', 'Paint, trail style, bike glow and derez burst: try them on your bike and equip them in the Garage.'),
+      btn(
+        'Open the Garage',
         () => {
-          PROG.sty = k;
-          setSty(P, k);
-          prgRender();
+          prgShow(false);
+          garShow(true);
         },
-        'lbtn sm' + (PROG.sty === k ? ' go' : '') + (ok && nwHas(n + ' trail') ? ' nwb' : '')
-      );
-    b.disabled = !ok;
-    b.setAttribute('aria-pressed', PROG.sty === k);
-    ts.append(b);
-  });
-  L.append(ts);
-  L.append(
-    mkEl('h2', 'sub', 'Bike glow'),
-    mkEl(
-      'p',
-      '',
-      'Glows and sparks around your rider that everyone in the match can see. They unlock as you level up. Rider effects in Settings turns them off.'
-    )
-  );
-  const gr = mkEl('div', 'lrow');
-  GLOW.forEach(([n, l, , ex], k) => {
-    const ok = okL(l, ex),
-      b = btn(
-        ok ? n : n + (ex ? ' (Exclusive)' : ' (Lv ' + l + ')'),
-        () => {
-          PROG.gfx = k;
-          prgRender();
-        },
-        'lbtn sm' + (PROG.gfx === k ? ' go' : '') + (ok && nwHas(n + ' glow') ? ' nwb' : '')
-      );
-    b.disabled = !ok;
-    b.setAttribute('aria-pressed', PROG.gfx === k);
-    gr.append(b);
-  });
-  L.append(gr, mkEl('p', 'nx', GLOW[PROG.gfx][2]));
-  L.append(mkEl('h2', 'sub', 'Derez burst'), mkEl('p', '', 'How your rider blows up when you derez.'));
-  const br = mkEl('div', 'lrow');
-  DBR.forEach(([n, l, , ex], k) => {
-    const ok = okL(l, ex),
-      b = btn(
-        ok ? n : n + (ex ? ' (Exclusive)' : ' (Lv ' + l + ')'),
-        () => {
-          PROG.bfx = k;
-          prgRender();
-          burst(P.p, myCol, tix(PROG.lv), k);
-        },
-        'lbtn sm' + (PROG.bfx === k ? ' go' : '') + (ok && nwHas(n + ' derez burst') ? ' nwb' : '')
-      );
-    b.disabled = !ok;
-    b.setAttribute('aria-pressed', PROG.bfx === k);
-    br.append(b);
-  });
-  L.append(br, mkEl('p', 'nx', DBR[PROG.bfx][2]));
-  L.append(
-    mkEl('h2', 'sub', 'Your rider color'),
-    mkEl(
-      'p',
-      '',
-      'Other riders see this color. Starter colors are free; the rest unlock as you level up. Locked colors show the level they unlock at.'
-    )
-  );
-  const sw = mkEl('div', 'sws');
-  BASEPAL.concat(
-    XCOL.slice()
-      .sort((a, b) => a[0] - b[0])
-      .map(x => x[1])
-  ).forEach(c => {
-    const x = XCOL.find(y => y[1] === c),
-      bn = BASEN[BASEPAL.indexOf(c)],
-      ok = colOK(c),
-      b = document.createElement('button');
-    b.type = 'button';
-    b.style.background = hx(c);
-    b.setAttribute('aria-label', (x ? x[2] + ' ' : bn + ' ') + hx(c) + (ok ? '' : x[3] ? ', exclusive' : ', unlocks at level ' + x[0]));
-    b.title = x ? x[2] + (ok ? '' : x[3] ? ', exclusive' : ', level ' + x[0]) : bn + ' (starter)';
-    if (!ok) {
-      b.classList.add('lk');
-      b.textContent = x[3] ? '\u2605' : x[0];
-    } else {
-      b.onclick = () => {
-        setCol(c);
-        prgRender();
-      };
-      if (c === myCol) b.classList.add('on');
-      if (x && nwHas(x[2] + ' color')) b.classList.add('nwc');
-    }
-    sw.append(b);
-  });
-  L.append(sw);
+        'lbtn go'
+      )
+    );
+    L.append(gc);
+  }
   L.append(mkEl('h2', 'sub', 'All rewards'));
   rewardMap().forEach(([l, r]) => {
     const d = mkEl('div', 'rw' + (PROG.lv >= l ? ' on' : '') + (r.some(nwHas) ? ' nwr' : ''));

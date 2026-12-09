@@ -30,6 +30,15 @@ function verText() {
 }
 const CHANGES = [
   [
+    '2.50.0',
+    'The Garage',
+    [
+      "New Garage button: customize your bike's paint, trail, glow and derez burst on your own bike as it turns on its stand",
+      'Tap anything to see it on your bike first, even rewards you have not unlocked yet, then Equip to keep it',
+      'New rewards are marked in the Garage, and the Garage button counts them'
+    ]
+  ],
+  [
     '2.49.1',
     'Grid Runner has its own Discord category',
     [

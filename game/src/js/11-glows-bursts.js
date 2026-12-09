@@ -199,7 +199,7 @@ function zapBolt(b, c) {
   b.core.material.opacity = 0.7 + R_() * 0.3;
   return true;
 }
-const gOf = c => (c === P ? PROG.gfx : c.gfx | 0);
+const gOf = c => (c === P ? (GAR.on ? GAR.pv.gfx : PROG.gfx) : c.gfx | 0);
 function glowTick(c, t, dt) {
   const R_ = Math.random,
     want = gOf(c);
@@ -210,8 +210,7 @@ function glowTick(c, t, dt) {
   const on =
     want > 0 &&
     SET.fx &&
-    run &&
-    c.alive &&
+    (run ? c.alive : c === P && GAR.on) /* 2.50: the bike parked in the Garage glows too */ &&
     c.g.visible &&
     !c.off &&
     (c === P || Math.hypot(c.p.x - cam.position.x, c.p.z - cam.position.z) < 230);

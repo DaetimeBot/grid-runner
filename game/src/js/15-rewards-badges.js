@@ -427,12 +427,12 @@ function nwClear() {
 function nwUI() {
   const l = nwList(),
     n = l.length,
-    b = $('prgm');
+    b = $('garm'); /* 2.50: new rewards are equipped in the Garage */
   if (b) {
     b.classList.toggle('nw', n > 0);
     const t = b.querySelector('.mnl');
-    if (t) t.textContent = 'Progress' + (n ? ' (' + n + ')' : '');
-    b.setAttribute('aria-label', n ? 'Progress, ' + n + ' new ' + (n === 1 ? 'reward' : 'rewards') : 'Progress');
+    if (t) t.textContent = 'Garage' + (n ? ' (' + n + ')' : '');
+    b.setAttribute('aria-label', n ? 'Garage, ' + n + ' new ' + (n === 1 ? 'reward' : 'rewards') : 'Garage');
   }
   const e = $('nwr');
   if (!e) return;
@@ -444,12 +444,8 @@ function nwUI() {
   e.textContent = '';
   e.append(
     mkEl('b', '', n === 1 ? 'NEW REWARD UNLOCKED' : n + ' NEW REWARDS UNLOCKED'),
-    mkEl(
-      'small',
-      '',
-      l.slice(0, 4).join(', ') + (n > 4 ? ' and ' + (n - 4) + ' more' : '') + '. Check them out in Progress and equip them.'
-    ),
-    btn('Check them out', () => prgShow(true, 'prog'), 'lbtn sm go')
+    mkEl('small', '', l.slice(0, 4).join(', ') + (n > 4 ? ' and ' + (n - 4) + ' more' : '') + '. Try them on in the Garage.'),
+    btn('Open the Garage', () => garShow(true), 'lbtn sm go')
   );
 }
 /* winnings (2.13): the prize a tournament host typed goes on the winner's list, and on the host's list as something owed. Each entry: i = id, t = time, p = prize, k = w (won) or o (owe), n = the other rider, c = collected or paid. Kept on this device. */

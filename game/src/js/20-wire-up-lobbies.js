@@ -1,5 +1,6 @@
 /* ===== wire up ===== */
 $('prgm').onclick = () => prgShow(true, 'prog');
+$('garm').onclick = () => garShow(true);
 if (FR.on) $('frm').onclick = () => frShow(true);
 else $('frm').style.display = 'none';
 $('ver').textContent = verText();
@@ -16,6 +17,12 @@ addEventListener(
   'keydown',
   e => {
     if (e.code !== 'Escape') return;
+    if (GAR.on) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      garShow(false);
+      return;
+    }
     const cl = {
       pfd: () => pfHide() /* 2.48: the profile card sits above the leaderboard, so it closes first */,
       evp: () => evClose(),

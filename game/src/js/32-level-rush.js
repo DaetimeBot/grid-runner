@@ -229,7 +229,7 @@ function evAuto() {
   const ph = evPhase();
   if (!ph || (ph === 'redeem' && !evReady())) return;
   const k = EVS.k + ':' + ph;
-  if (ld('gr-ev') === k || run || !document.body.classList.contains('inmenu')) return;
+  if (ld('gr-ev') === k || run || GAR.on || !document.body.classList.contains('inmenu')) return;
   if (($('acg') && getComputedStyle($('acg')).display !== 'none') || pnlOpen().length) return;
   sv('gr-ev', k);
   evOpen();

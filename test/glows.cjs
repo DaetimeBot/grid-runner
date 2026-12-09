@@ -130,33 +130,38 @@ const SH=SHOTS?SHOTS.replace(/\/?$/,'/'):'';if(SHOTS)fs.mkdirSync(SHOTS,{recursi
  await p2.route('**/three.min.js',r=>r.fulfill({contentType:'application/javascript',body:THREE}));await p2.route('**/fonts.*/**',r=>r.abort());await p2.goto('file://'+FILE);await p2.waitForTimeout(900);
  const lo=await p2.evaluate(()=>({g:PROG.gfx,b:PROG.bfx,l:PROG.lv}));await ctx2.close();ok(lo.g===0&&lo.b===0,'a saved choice above your level is dropped on load',lo);
  await S.page.evaluate(()=>{localStorage.removeItem('gr-xp')});
- /* ---------- Progress panel ---------- */
+ /* ---------- the Garage (2.50; the Progress panel before) ---------- */
  await S.page.reload();await S.page.waitForTimeout(900);
- const UI=await S.page.evaluate(()=>{const o={};PROG.xp=10;PROG.lv=lvOf(PROG.xp);PROG.gfx=0;PROG.bfx=0;prgShow(true,'prog');
-  const sec=t=>{const h=[...document.querySelectorAll('#prg h2.sub')].find(x=>x.textContent===t);if(!h)return null;const row=h.nextElementSibling.nextElementSibling;return row&&row.classList.contains('lrow')?[...row.querySelectorAll('button')]:null};
-  const g=sec('Bike glow'),b=sec('Derez burst');o.g=g&&g.map(x=>x.textContent+(x.disabled?'!':''));o.b=b&&b.map(x=>x.textContent+(x.disabled?'!':''));return o});
+ const UI=await S.page.evaluate(()=>{PROG.xp=10;PROG.lv=lvOf(PROG.xp);PROG.gfx=0;PROG.bfx=0;garShow(true);const o={};
+  const cards=t=>{garTab(t);return [...document.querySelectorAll('#gar .gi')].map(x=>x.querySelector('b').textContent+(x.classList.contains('lk')?'!':''))};
+  o.on=GAR.on;o.g=cards('glow');o.b=cards('derez');o.gl=garItems('glow')[1].lk;garShow(false);return o});
  console.log(JSON.stringify(UI));
- ok(UI.g&&UI.g.length===12&&UI.b&&UI.b.length===10,'Progress panel lists 12 glows and 10 bursts',UI);
- ok(UI.g[0]==='Standard'&&UI.g[1]==='Underglow (Lv 6)!'&&UI.g[7]==='Aurora (Lv 76)!','locked glows show the level and cannot be picked',UI.g);
- ok(UI.b[1]==='Confetti (Lv 11)!'&&UI.b[4]==='Supernova (Lv 68)!','locked bursts show the level',UI.b);
- const UI2=await S.page.evaluate(()=>{PROG.xp=500000;PROG.lv=lvOf(PROG.xp);prgRender();const btn=t=>[...document.querySelectorAll('#prg .lrow button')].find(x=>x.textContent===t);
-  const o={};btn('Flame').click();o.g=PROG.gfx;o.pressed=btn('Flame').getAttribute('aria-pressed');o.txt=[...document.querySelectorAll('#prg p.nx')].map(x=>x.textContent);
-  const pr0=PR.length;btn('Shatter').click();o.b=PROG.bfx;o.prev=PR.length>pr0;[...document.querySelectorAll('#prg .lrow button')].filter(x=>x.textContent==='Standard').forEach(x=>x.click());o.std=PROG.gfx===0&&PROG.bfx===0;
-  const nb=[...document.querySelectorAll('#prg .lrow button')].filter(x=>x.disabled&&!/Exclusive/.test(x.textContent)).length;o.locked=nb;PROG.gfx=0;PROG.bfx=0;
-  const all=[...document.querySelectorAll('#prg .rw')].map(x=>x.textContent).join('|');o.all=/Underglow glow/.test(all)&&/Supernova derez burst/.test(all);prgShow(false);return o});
- ok(UI2.g===2&&UI2.pressed==='true'&&UI2.txt.some(t=>/Fire licks/.test(t)),'picking Flame equips it and shows its description',UI2);
- ok(UI2.b===2&&UI2.prev,'picking a burst equips it and plays a preview',UI2);ok(UI2.std&&UI2.locked===0&&UI2.all,'at the top level nothing is locked and the rewards list has them',UI2);
+ ok(UI.on&&UI.g.length===12&&UI.b.length===10,'the Garage lists 12 glows and 10 bursts',UI);
+ ok(UI.g[0]==='Standard'&&UI.g[1]==='Underglow!'&&UI.g[7]==='Aurora!'&&UI.gl==='Reach level 6','locked glows are marked and say the level they unlock at',UI);
+ ok(UI.b[1]==='Confetti!'&&UI.b[4]==='Supernova!','locked bursts are marked',UI.b);
+ const UI2=await S.page.evaluate(async()=>{PROG.xp=500000;PROG.lv=lvOf(PROG.xp);garShow(true);const o={};
+  const card=t=>[...document.querySelectorAll('#gar .gi')].find(x=>x.querySelector('b').textContent===t),eqb=()=>[...document.querySelectorAll('#gar .gfb button')].find(b=>b.textContent==='Equip');
+  garTab('glow');card('Flame').click();o.pv=GAR.pv.gfx;o.g0=PROG.gfx;o.d=$('gar').querySelector('.gfd').textContent;
+  eqb().click();o.g=PROG.gfx;o.eq=card('Flame').classList.contains('eq');
+  garTab('derez');const pr0=PR.length;card('Shatter').click();await new Promise(r=>setTimeout(r,800));o.prev=PR.length>pr0;eqb().click();o.b=PROG.bfx;
+  o.locked=['paint','trail','glow','derez'].reduce((n,t)=>n+garItems(t).filter(x=>!x.ok&&!/Exclusive/.test(x.lk)).length,0);
+  garShow(false);PROG.gfx=0;PROG.bfx=0;prgShow(true,'prog');const all=[...document.querySelectorAll('#prg .rw')].map(x=>x.textContent).join('|');
+  o.all=/Underglow glow/.test(all)&&/Supernova derez burst/.test(all);o.card=!!document.querySelector('#prg .pgar');prgShow(false);return o});
+ ok(UI2.pv===2&&UI2.g0===0&&/Fire licks/.test(UI2.d),'tapping Flame shows it on the bike with its description, without equipping it yet',UI2);
+ ok(UI2.g===2&&UI2.eq,'Equip keeps it',UI2);
+ ok(UI2.b===2&&UI2.prev,'tapping a burst plays it on the bike, and Equip keeps it',UI2);
+ ok(UI2.locked===0&&UI2.all&&UI2.card,'at the top level nothing is locked, Progress still lists the rewards and points to the Garage',UI2);
  /* the toast names new unlocks */
  const LU=await S.page.evaluate(()=>{run=true;levelUp(5,6);const a=$('lvup').textContent;levelUp(13,14);const b=$('lvup').textContent;levelUp(10,11);const c=$('lvup').textContent;return[a,b,c]});
  ok(/Underglow glow/.test(LU[0])&&/Flame glow/.test(LU[1])&&/Confetti derez burst/.test(LU[2]),'the level-up message names the new glow or burst',LU);
  ok(!S.errs.length,'solo page: no errors',S.errs);
- /* ---------- layout of the new panel on small screens ---------- */
+ /* ---------- the Garage on small screens ---------- */
  for(const [nm,dev] of [['phone_portrait',{viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:2}],['small',{viewport:{width:360,height:640},isMobile:true,hasTouch:true}]]){
   const M=await mk(browser,'p'+nm,'u'+nm,'Mob',dev,true);
-  const L=await M.page.evaluate(()=>{PROG.xp=500000;PROG.lv=lvOf(PROG.xp);prgShow(true,'prog');const p=$('prg');const h=[...p.querySelectorAll('h2.sub')].find(x=>x.textContent==='Bike glow');p.scrollTop=h.offsetTop-20;
-   const bs=[...p.querySelectorAll('.lrow button')],r=p.getBoundingClientRect();let out=0;for(const b of bs){const q=b.getBoundingClientRect();if(q.right>r.right+1||q.left<r.left-1)out++}return{out,sw:p.scrollWidth,cw:p.clientWidth}});
-  ok(L.out===0&&L.sw<=L.cw+1,nm+': glow and burst buttons wrap inside the panel',L);
-  if(SHOTS)await M.page.screenshot({path:SH+'v27_prg_'+nm+'.png'});ok(!M.errs.length,nm+': no errors',M.errs);await M.ctx.close()}
+  const L=await M.page.evaluate(()=>{PROG.xp=500000;PROG.lv=lvOf(PROG.xp);garShow(true);garTab('glow');const p=$('gar').querySelector('.gpan'),r=p.getBoundingClientRect();let out=0;
+   for(const b of p.querySelectorAll('.gi,.gtab,.gfb button')){const q=b.getBoundingClientRect();if(q.right>r.right+1||q.left<r.left-1)out++}const it=p.querySelector('.gitems');return{on:GAR.on,out,sw:it.scrollWidth,cw:it.clientWidth,fit:r.bottom<=innerHeight+1&&r.top>=0}});
+  ok(L.on&&L.out===0&&L.sw<=L.cw+1&&L.fit,nm+': the Garage panel and its buttons fit the screen',L);
+  if(SHOTS)await M.page.screenshot({path:SH+'v250_garage_'+nm+'.png'});await M.page.evaluate(()=>garShow(false));ok(!M.errs.length,nm+': no errors',M.errs);await M.ctx.close()}
  /* ---------- two real pages ---------- */
  const Al=await mk(browser,'pA','uA','Alice',{viewport:{width:800,height:450}}),Bo=await mk(browser,'pB','uB','Bob',{viewport:{width:800,height:450}});
  await Promise.all([Al,Bo].map(async c=>{await c.page.click('#go');await c.page.waitForTimeout(500)}));

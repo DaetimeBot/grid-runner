@@ -704,7 +704,9 @@
     padding-left: 10px;
   }
   #mnav {
-    grid-template-columns: repeat(5, 1fr);
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
     gap: 2px;
   }
   #mnav button {
@@ -2435,4 +2437,273 @@
 }
 .tkp {
   color: #ff9cf6;
+}
+/* ===== 2.50 the Garage: the menu steps aside and the 3D view shows your bike; a panel on the right (wide screens) or at the bottom
+   (phones held upright) holds the tabs. The side/bottom switch matches garCam in 33-garage.js. ===== */
+body.garage #ov {
+  visibility: hidden;
+}
+#gar {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  display: none;
+  pointer-events: none;
+  color: #e6fbff;
+}
+#gar > * {
+  pointer-events: auto;
+}
+#gar .gtop {
+  position: absolute;
+  top: max(14px, env(safe-area-inset-top, 0px));
+  left: max(14px, var(--sal));
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+#gar .gttl b {
+  display: block;
+  font:
+    900 22px/1 Orbitron,
+    sans-serif;
+  letter-spacing: 0.16em;
+  color: #ff9cf6;
+  text-shadow: 0 0 16px rgba(255, 61, 242, 0.6);
+}
+#gar .gttl span {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #bfeaf5;
+  text-shadow: 0 1px 4px #000;
+}
+#gar .gpan {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: rgba(2, 8, 15, 0.94);
+  box-shadow: 0 0 30px rgba(0, 0, 0, 0.6);
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 58vh;
+  padding: 12px 14px calc(12px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid rgba(255, 61, 242, 0.45);
+  border-radius: 16px 16px 0 0;
+}
+@media (min-aspect-ratio: 21/20) and (min-width: 701px) {
+  #gar .gpan {
+    left: auto;
+    top: 0;
+    height: auto;
+    width: min(430px, 42vw);
+    padding: 18px 18px 18px;
+    padding-right: max(18px, var(--sar));
+    border-top: 0;
+    border-left: 1px solid rgba(255, 61, 242, 0.45);
+    border-radius: 0;
+  }
+}
+#gar .gtabs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  flex: none;
+}
+#gar .gtab {
+  position: relative;
+  height: 38px;
+  min-height: 0;
+  padding: 0 4px;
+  border: 1px solid rgba(25, 230, 255, 0.3);
+  border-radius: 9px;
+  background: transparent;
+  color: #bfeaf5;
+  font:
+    700 12px Orbitron,
+    sans-serif;
+  letter-spacing: 0.04em;
+}
+#gar .gtab.on {
+  background: #ff3df2;
+  border-color: #ff3df2;
+  color: #1a0420;
+}
+#gar .gtab.nwt::after,
+#gar .gi.nw::after {
+  content: '';
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ffd23f;
+  box-shadow: 0 0 8px #ffd23f;
+}
+#gar .gitems {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  margin: 12px 0;
+  padding: 2px;
+  display: grid;
+  align-content: start;
+  touch-action: pan-y;
+}
+#gar .gitems.gsw {
+  grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
+  gap: 10px;
+}
+#gar .gitems.gcards {
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+#gar .gi {
+  position: relative;
+  min-height: 0;
+  height: auto;
+  margin: 0;
+  font: inherit;
+  cursor: pointer;
+}
+#gar .gsw .gi {
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.15);
+  background: var(--c);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--c) 50%, transparent);
+  padding: 0;
+}
+#gar .gsw .gi.lk {
+  opacity: 0.38;
+  box-shadow: none;
+}
+#gar .gsw .gi .glk {
+  font-size: 14px;
+  filter: grayscale(1);
+}
+#gar .gsw .gi.sel {
+  border-color: #fff;
+  box-shadow:
+    0 0 0 3px #ff3df2,
+    0 0 16px var(--c);
+}
+#gar .gsw .gi.eq::before {
+  content: '\2713';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  font-weight: 900;
+  font-size: 16px;
+  color: #000;
+  text-shadow: 0 0 3px #fff;
+}
+#gar .gcards .gi {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 10px 12px;
+  border: 1px solid rgba(25, 230, 255, 0.22);
+  border-radius: 10px;
+  background: rgba(25, 230, 255, 0.05);
+  color: #e6fbff;
+  text-align: left;
+}
+#gar .gcards .gi b {
+  font:
+    700 13px/1.2 Orbitron,
+    sans-serif;
+}
+#gar .gcards .gi small {
+  font-size: 11px;
+  color: #8fc2d3;
+}
+#gar .gcards .gi.eq {
+  border-color: rgba(255, 210, 63, 0.7);
+}
+#gar .gcards .gi.eq small {
+  color: #ffd23f;
+  font-weight: 700;
+}
+#gar .gcards .gi.lk {
+  opacity: 0.55;
+}
+#gar .gcards .gi.sel {
+  border-color: #ff3df2;
+  background: rgba(255, 61, 242, 0.12);
+  box-shadow: 0 0 14px rgba(255, 61, 242, 0.35);
+  opacity: 1;
+}
+#gar .gfoot {
+  flex: none;
+  padding-top: 12px;
+  border-top: 1px solid rgba(25, 230, 255, 0.18);
+}
+#gar .gfn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+#gar .gfn b {
+  font:
+    800 16px/1.2 Orbitron,
+    sans-serif;
+  color: #fff;
+}
+#gar .gfc {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+}
+#gar .gfd {
+  margin: 6px 0 10px;
+  font-size: 13px;
+  line-height: 1.35;
+  color: #9fc9d6;
+}
+#gar .gfb {
+  margin: 0;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+#gar .geq {
+  font-weight: 800;
+  color: #ffd23f;
+}
+#gar .glkt {
+  font-size: 13px;
+  color: #ffb3f8;
+}
+#prg .pgar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  margin: 14px 0;
+  padding: 12px 14px;
+  border: 1px solid rgba(255, 61, 242, 0.5);
+  border-radius: 10px;
+  background: rgba(255, 61, 242, 0.08);
+}
+#prg .pgar b {
+  font:
+    800 14px Orbitron,
+    sans-serif;
+  color: #ff9cf6;
+}
+#prg .pgar span {
+  flex: 1 1 220px;
+  font-size: 13px;
+}
+#mnav #garm.nw .mnl,
+#mnav #garm.nw {
+  color: #ffd23f;
 }
