@@ -52,6 +52,8 @@ People and matches
   garHow   how an item is unlocked or what it costs        [33]   garSmall the short line on a Garage card            [33]
   shCoins  this rider's casino coins (cash + bank), or -1   [37]   mcoinShow the coins line on the menu card (#mcoin)  [37]
   PFX      paints that change color as you ride, by color [37]   SHOPD/SHOPG shop items' lines and paint swatches  [37]
+  SVC/svc  the service record counters of this rider    [38]   svcAdd/svcFlush count one, save them (gr-svc)    [38]
+  recRender the Combat Record tab of Progress            [38]   recStats its numbers: [value, label, note]          [38]
   acctSet  the Account part of Settings (#stac)          [16]   acctBody what it holds: names, Discord, backup     [16]
   acctGo   open Settings at Account (true: at Discord)    [16]   acRefresh redraw Settings and Progress after a change [16]
   chCache  the challenge lists kept for offline play     [17]   chRebase turn a kept list into today's challenges  [17]

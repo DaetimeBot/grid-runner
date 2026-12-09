@@ -550,6 +550,7 @@ function duelWinRewards() {
   if (dname === 'hard') g('slayer');
   if (dname !== 'easy') cwWin(g);
   if (dname === 'hard') slayerWin(true);
+  if (dname === 'hard') svcAdd('ch', 1);
   if (got.length) {
     const nm = k => {
       const e = EXR.find(x => x[0] === k);

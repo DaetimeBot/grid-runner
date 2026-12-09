@@ -30,6 +30,15 @@ function verText() {
 }
 const CHANGES = [
   [
+    '2.59.0',
+    'The Combat Record',
+    [
+      'Progress opens on your Combat Record: your dog tag with name, rank and level, and your service record in numbers: derezzes, real riders derezzed, Public Arena wins, longest ride, Claude duels won, tournaments won, daily streak, best derez streak, challenges done and medals.',
+      'Real riders derezzed, best derez streak, challenges done and Claude wins on Hard are counted from this version on.',
+      'Your medals (exclusive rewards) and next promotions are on the record too; the full list of level rewards folds away at the bottom.'
+    ]
+  ],
+  [
     '2.58.0',
     'Account moves to Settings',
     [

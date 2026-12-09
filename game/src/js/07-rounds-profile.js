@@ -395,6 +395,8 @@ function addKill(name, human) {
   gKills++;
   gDirty = true;
   const s = P.streak;
+  if (human) svcAdd('hk', 1);
+  svcAdd('bs', s, true);
   streakCall(P, s - 1, s);
   chAdd('streak', s, true);
   if (s >= 15) exGrant('streak15');

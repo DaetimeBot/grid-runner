@@ -826,7 +826,7 @@ function prgRender() {
   const i = lvInfo(PROG.xp);
   const tb = mkEl('div', 'lrow tl');
   [
-    ['prog', 'Progress'],
+    ['prog', 'Record'],
     ['ch', 'Challenges' + (chReady() ? ' ' + chReady() : '')],
     ['win', 'Winnings' + (wngOpen() ? ' ' + wngOpen() : '')]
   ].forEach(([k, n]) => {
@@ -862,136 +862,7 @@ function prgRender() {
     L.scrollTop = top;
     return;
   }
-  L.append(mkEl('h2', '', 'Progress' + (LIVE && (gDisp || myName) ? ' - ' + (gDisp || myName) : '')));
-  const t = mkEl('div', 'prgt');
-  t.append(mkEl('b', '', 'Level ' + PROG.lv), mkEl('span', '', lvRank(PROG.lv)));
-  L.append(t);
-  {
-    const nl = nwList();
-    if (nl.length) {
-      NWS = true;
-      const d = mkEl('div', 'nwbox');
-      d.append(
-        mkEl('b', '', nl.length === 1 ? 'New reward' : 'New rewards'),
-        mkEl('span', '', nl.join(', ')),
-        mkEl('small', '', 'Try them on and equip them in the Garage.')
-      );
-      L.append(d);
-    }
-  }
-  const bar = mkEl('div', 'xpbar'),
-    f = mkEl('i');
-  f.id = 'prgf';
-  bar.append(f);
-  L.append(bar);
-  const xt = mkEl('p', '');
-  xt.id = 'prgx';
-  xt.style.marginTop = '6px';
-  L.append(xt);
-  {
-    const up = rewardMap()
-      .filter(r => r[0] > PROG.lv)
-      .slice(0, 3);
-    if (up.length) {
-      const w = mkEl('div', 'rtk');
-      up.forEach(([l, r]) => {
-        const d = mkEl('div', 'rtc');
-        d.append(
-          mkEl('b', '', 'Lv ' + l),
-          mkEl('span', '', r.join(', ')),
-          mkEl('small', '', l - PROG.lv + (l - PROG.lv === 1 ? ' level away' : ' levels away'))
-        );
-        w.append(d);
-      });
-      L.append(mkEl('h2', 'sub', 'Coming up'), w);
-    }
-  }
-  {
-    L.append(
-      mkEl('h2', 'sub', 'Exclusive rewards'),
-      mkEl('p', '', 'You cannot level into these. Earn them by doing something, and show them off: everyone in the match sees them.')
-    );
-    {
-      const cl = mkEl(
-        'p',
-        '',
-        'Claude duels won on Normal or Hard: ' +
-          CWN +
-          (cwNext() ? '. Next reward at ' + cwNext() + ' wins.' : '. Every Claude reward is yours.')
-      );
-      cl.id = 'cld';
-      cl.style.color = '#ffb084';
-      L.append(cl);
-    }
-    EXR.forEach(([k, n, how]) => {
-      if (EX_RETIRED.has(k) && !exHas(k)) return; /* seasons are over (2.39.1) */
-      const on = exHas(k),
-        d = mkEl('div', 'rw ex' + (on ? ' on' : '') + (on && exRewards(k).some(nwHas) ? ' nwr' : ''));
-      d.append(
-        mkEl('b', '', (on ? '\u2605 ' : '\u2606 ') + n),
-        mkEl(
-          'span',
-          '',
-          exRewards(k).join(', ') + (on ? '  -  earned' : '  -  ' + how + (CLN[k] ? ' (' + Math.min(CWN, CLN[k]) + '/' + CLN[k] + ')' : ''))
-        )
-      );
-      L.append(d);
-    });
-  }
-  const tk = tix(PROG.lv);
-  L.append(
-    mkEl(
-      'p',
-      '',
-      tk >= 0
-        ? TIER[tk][1] + ' tier: ' + TIERFX[tk] + '. Rider effects can be switched off in Settings.'
-        : 'Tier effects start at level ' +
-            TIER[0][0] +
-            ': a glow around your rider that gets stronger with every tier, up to God Tier at level 100.'
-    )
-  );
-  L.append(
-    mkEl('h2', 'sub', 'Earn XP'),
-    mkEl(
-      'p',
-      '',
-      'Derez a rider +' +
-        XPV.human +
-        ', a bot +' +
-        XPV.bot +
-        ', and a streak adds up to +' +
-        XPV.sMax +
-        ' more. Staying alive earns about +20 a minute for the first 5 minutes of a ride. Win a round +' +
-        XPV.round +
-        '. Win a duel against Claude +' +
-        XPV.duel +
-        '. Win a tournament for 3x to 5x a round win (more riders, more XP), and every rider who moves on to the next match gets 2x to 3x.' +
-        (dxpOn() ? ' Double XP week doubles all of it until the end of December 21.' : '')
-    )
-  );
-  /* 2.50: paint, trail, glow and derez burst are picked in the Garage now */
-  {
-    const gc = mkEl('div', 'pgar');
-    gc.append(
-      mkEl('b', '', 'Garage'),
-      mkEl('span', '', 'Paint, trail style, bike glow and derez burst: try them on your bike and equip them in the Garage.'),
-      btn(
-        'Open the Garage',
-        () => {
-          prgShow(false);
-          garShow(true);
-        },
-        'lbtn go'
-      )
-    );
-    L.append(gc);
-  }
-  L.append(mkEl('h2', 'sub', 'All rewards'));
-  rewardMap().forEach(([l, r]) => {
-    const d = mkEl('div', 'rw' + (PROG.lv >= l ? ' on' : '') + (r.some(nwHas) ? ' nwr' : ''));
-    d.append(mkEl('b', '', 'Lv ' + l), mkEl('span', '', r.join(', ')));
-    L.append(d);
-  });
+  recRender(L); /* 2.59: the Combat Record (js/38-record.js) */
   if (LIVE && window.GR_LB) {
     const ac = mkEl('div', 'pacc');
     ac.append(

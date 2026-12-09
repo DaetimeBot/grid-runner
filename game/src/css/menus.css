@@ -3072,3 +3072,125 @@ body.garage #ov {
 #prg .pacc span {
   flex: 1;
 }
+
+/* 2.59: the Combat Record (the first tab of Progress) */
+#prg h2.rech {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 8px 0 10px;
+  font-size: 13px;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: #ffd23f;
+}
+#prg h2.rech::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(255, 210, 63, 0.6), transparent);
+}
+#prg .rtag {
+  position: relative;
+  margin-bottom: 10px;
+  padding: 12px 14px 8px 32px;
+  border: 1px solid rgba(25, 230, 255, 0.55);
+  background:
+    linear-gradient(135deg, rgba(25, 230, 255, 0.12), rgba(2, 6, 13, 0.4) 65%),
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.025) 0 2px, transparent 2px 7px);
+  clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px);
+}
+#prg .rtag::before {
+  content: '';
+  position: absolute;
+  left: 11px;
+  top: 50%;
+  width: 9px;
+  height: 9px;
+  margin-top: -6px;
+  border-radius: 50%;
+  border: 2px solid rgba(25, 230, 255, 0.6);
+  background: rgba(2, 6, 13, 0.95);
+}
+#prg .rtop {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+#prg .rnm {
+  font-size: 18px;
+  font-weight: 800;
+  color: #fff;
+  letter-spacing: 0.04em;
+  overflow-wrap: anywhere;
+}
+#prg .rtag .prgt {
+  margin: 4px 0 0;
+}
+#prg .rtag .prgt span {
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  font-size: 11px;
+}
+#prg p.rxp {
+  margin: 2px 0 0;
+  font-size: 11px;
+}
+#prg .rgrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+#prg .rst {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 7px 10px;
+  border: 1px solid rgba(15, 111, 138, 0.6);
+  border-left: 3px solid var(--cy);
+  border-radius: 3px;
+  background: rgba(25, 230, 255, 0.04);
+}
+#prg .rst:nth-child(4n + 2),
+#prg .rst:nth-child(4n + 3) {
+  border-left-color: #ffd23f;
+}
+#prg .rst b {
+  font-size: 19px;
+  font-weight: 800;
+  line-height: 1.15;
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+#prg .rst span {
+  margin-top: 2px;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #8fdcf0;
+}
+#prg .rst small {
+  margin-top: 1px;
+  font-size: 10px;
+  color: #5f8fa0;
+}
+#prg p.rtier {
+  margin-top: 10px;
+  color: #b9a6ff;
+}
+#prg .rall {
+  margin-top: 14px;
+}
+#prg .rall summary {
+  padding: 6px 0;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--cy);
+  cursor: pointer;
+}
+#prg .rall summary:focus-visible {
+  outline: 3px solid var(--or);
+  outline-offset: 2px;
+}

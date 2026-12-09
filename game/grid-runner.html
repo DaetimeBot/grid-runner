@@ -7609,6 +7609,128 @@ body.garage #ov {
 #prg .pacc span {
   flex: 1;
 }
+
+/* 2.59: the Combat Record (the first tab of Progress) */
+#prg h2.rech {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 8px 0 10px;
+  font-size: 13px;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: #ffd23f;
+}
+#prg h2.rech::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(255, 210, 63, 0.6), transparent);
+}
+#prg .rtag {
+  position: relative;
+  margin-bottom: 10px;
+  padding: 12px 14px 8px 32px;
+  border: 1px solid rgba(25, 230, 255, 0.55);
+  background:
+    linear-gradient(135deg, rgba(25, 230, 255, 0.12), rgba(2, 6, 13, 0.4) 65%),
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.025) 0 2px, transparent 2px 7px);
+  clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px);
+}
+#prg .rtag::before {
+  content: '';
+  position: absolute;
+  left: 11px;
+  top: 50%;
+  width: 9px;
+  height: 9px;
+  margin-top: -6px;
+  border-radius: 50%;
+  border: 2px solid rgba(25, 230, 255, 0.6);
+  background: rgba(2, 6, 13, 0.95);
+}
+#prg .rtop {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+#prg .rnm {
+  font-size: 18px;
+  font-weight: 800;
+  color: #fff;
+  letter-spacing: 0.04em;
+  overflow-wrap: anywhere;
+}
+#prg .rtag .prgt {
+  margin: 4px 0 0;
+}
+#prg .rtag .prgt span {
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  font-size: 11px;
+}
+#prg p.rxp {
+  margin: 2px 0 0;
+  font-size: 11px;
+}
+#prg .rgrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+#prg .rst {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 7px 10px;
+  border: 1px solid rgba(15, 111, 138, 0.6);
+  border-left: 3px solid var(--cy);
+  border-radius: 3px;
+  background: rgba(25, 230, 255, 0.04);
+}
+#prg .rst:nth-child(4n + 2),
+#prg .rst:nth-child(4n + 3) {
+  border-left-color: #ffd23f;
+}
+#prg .rst b {
+  font-size: 19px;
+  font-weight: 800;
+  line-height: 1.15;
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+#prg .rst span {
+  margin-top: 2px;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #8fdcf0;
+}
+#prg .rst small {
+  margin-top: 1px;
+  font-size: 10px;
+  color: #5f8fa0;
+}
+#prg p.rtier {
+  margin-top: 10px;
+  color: #b9a6ff;
+}
+#prg .rall {
+  margin-top: 14px;
+}
+#prg .rall summary {
+  padding: 6px 0;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--cy);
+  cursor: pointer;
+}
+#prg .rall summary:focus-visible {
+  outline: 3px solid var(--or);
+  outline-offset: 2px;
+}
 </style></head><body>
 <canvas id="c"></canvas>
 <div id="hv"></div><div id="hud"><div class="t" id="kills"><span id="k">0</span><small>Derezzes, first to 30<br><b id="stk"></b><b id="lvl"></b></small></div>
@@ -9571,7 +9693,7 @@ let hostId = null,
   pzKey = '';
 const annT = new Map();
 /* ===== levels, XP and rewards (cosmetic only): the tables and state the rest of the game reads ===== */
-const VER = '2.58.0',
+const VER = '2.59.0',
   MAXLV = 100,
   MAXXP = 2e6;
 function NEEDXP(l) {
@@ -11024,6 +11146,8 @@ function addKill(name, human) {
   gKills++;
   gDirty = true;
   const s = P.streak;
+  if (human) svcAdd('hk', 1);
+  svcAdd('bs', s, true);
   streakCall(P, s - 1, s);
   chAdd('streak', s, true);
   if (s >= 15) exGrant('streak15');
@@ -11604,6 +11728,7 @@ function duelWinRewards() {
   if (dname === 'hard') g('slayer');
   if (dname !== 'easy') cwWin(g);
   if (dname === 'hard') slayerWin(true);
+  if (dname === 'hard') svcAdd('ch', 1);
   if (got.length) {
     const nm = k => {
       const e = EXR.find(x => x[0] === k);
@@ -17309,7 +17434,7 @@ function prgRender() {
   const i = lvInfo(PROG.xp);
   const tb = mkEl('div', 'lrow tl');
   [
-    ['prog', 'Progress'],
+    ['prog', 'Record'],
     ['ch', 'Challenges' + (chReady() ? ' ' + chReady() : '')],
     ['win', 'Winnings' + (wngOpen() ? ' ' + wngOpen() : '')]
   ].forEach(([k, n]) => {
@@ -17345,136 +17470,7 @@ function prgRender() {
     L.scrollTop = top;
     return;
   }
-  L.append(mkEl('h2', '', 'Progress' + (LIVE && (gDisp || myName) ? ' - ' + (gDisp || myName) : '')));
-  const t = mkEl('div', 'prgt');
-  t.append(mkEl('b', '', 'Level ' + PROG.lv), mkEl('span', '', lvRank(PROG.lv)));
-  L.append(t);
-  {
-    const nl = nwList();
-    if (nl.length) {
-      NWS = true;
-      const d = mkEl('div', 'nwbox');
-      d.append(
-        mkEl('b', '', nl.length === 1 ? 'New reward' : 'New rewards'),
-        mkEl('span', '', nl.join(', ')),
-        mkEl('small', '', 'Try them on and equip them in the Garage.')
-      );
-      L.append(d);
-    }
-  }
-  const bar = mkEl('div', 'xpbar'),
-    f = mkEl('i');
-  f.id = 'prgf';
-  bar.append(f);
-  L.append(bar);
-  const xt = mkEl('p', '');
-  xt.id = 'prgx';
-  xt.style.marginTop = '6px';
-  L.append(xt);
-  {
-    const up = rewardMap()
-      .filter(r => r[0] > PROG.lv)
-      .slice(0, 3);
-    if (up.length) {
-      const w = mkEl('div', 'rtk');
-      up.forEach(([l, r]) => {
-        const d = mkEl('div', 'rtc');
-        d.append(
-          mkEl('b', '', 'Lv ' + l),
-          mkEl('span', '', r.join(', ')),
-          mkEl('small', '', l - PROG.lv + (l - PROG.lv === 1 ? ' level away' : ' levels away'))
-        );
-        w.append(d);
-      });
-      L.append(mkEl('h2', 'sub', 'Coming up'), w);
-    }
-  }
-  {
-    L.append(
-      mkEl('h2', 'sub', 'Exclusive rewards'),
-      mkEl('p', '', 'You cannot level into these. Earn them by doing something, and show them off: everyone in the match sees them.')
-    );
-    {
-      const cl = mkEl(
-        'p',
-        '',
-        'Claude duels won on Normal or Hard: ' +
-          CWN +
-          (cwNext() ? '. Next reward at ' + cwNext() + ' wins.' : '. Every Claude reward is yours.')
-      );
-      cl.id = 'cld';
-      cl.style.color = '#ffb084';
-      L.append(cl);
-    }
-    EXR.forEach(([k, n, how]) => {
-      if (EX_RETIRED.has(k) && !exHas(k)) return; /* seasons are over (2.39.1) */
-      const on = exHas(k),
-        d = mkEl('div', 'rw ex' + (on ? ' on' : '') + (on && exRewards(k).some(nwHas) ? ' nwr' : ''));
-      d.append(
-        mkEl('b', '', (on ? '\u2605 ' : '\u2606 ') + n),
-        mkEl(
-          'span',
-          '',
-          exRewards(k).join(', ') + (on ? '  -  earned' : '  -  ' + how + (CLN[k] ? ' (' + Math.min(CWN, CLN[k]) + '/' + CLN[k] + ')' : ''))
-        )
-      );
-      L.append(d);
-    });
-  }
-  const tk = tix(PROG.lv);
-  L.append(
-    mkEl(
-      'p',
-      '',
-      tk >= 0
-        ? TIER[tk][1] + ' tier: ' + TIERFX[tk] + '. Rider effects can be switched off in Settings.'
-        : 'Tier effects start at level ' +
-            TIER[0][0] +
-            ': a glow around your rider that gets stronger with every tier, up to God Tier at level 100.'
-    )
-  );
-  L.append(
-    mkEl('h2', 'sub', 'Earn XP'),
-    mkEl(
-      'p',
-      '',
-      'Derez a rider +' +
-        XPV.human +
-        ', a bot +' +
-        XPV.bot +
-        ', and a streak adds up to +' +
-        XPV.sMax +
-        ' more. Staying alive earns about +20 a minute for the first 5 minutes of a ride. Win a round +' +
-        XPV.round +
-        '. Win a duel against Claude +' +
-        XPV.duel +
-        '. Win a tournament for 3x to 5x a round win (more riders, more XP), and every rider who moves on to the next match gets 2x to 3x.' +
-        (dxpOn() ? ' Double XP week doubles all of it until the end of December 21.' : '')
-    )
-  );
-  /* 2.50: paint, trail, glow and derez burst are picked in the Garage now */
-  {
-    const gc = mkEl('div', 'pgar');
-    gc.append(
-      mkEl('b', '', 'Garage'),
-      mkEl('span', '', 'Paint, trail style, bike glow and derez burst: try them on your bike and equip them in the Garage.'),
-      btn(
-        'Open the Garage',
-        () => {
-          prgShow(false);
-          garShow(true);
-        },
-        'lbtn go'
-      )
-    );
-    L.append(gc);
-  }
-  L.append(mkEl('h2', 'sub', 'All rewards'));
-  rewardMap().forEach(([l, r]) => {
-    const d = mkEl('div', 'rw' + (PROG.lv >= l ? ' on' : '') + (r.some(nwHas) ? ' nwr' : ''));
-    d.append(mkEl('b', '', 'Lv ' + l), mkEl('span', '', r.join(', ')));
-    L.append(d);
-  });
+  recRender(L); /* 2.59: the Combat Record (js/38-record.js) */
   if (LIVE && window.GR_LB) {
     const ac = mkEl('div', 'pacc');
     ac.append(
@@ -17754,6 +17750,7 @@ function chPay(c) {
     const q = chMine();
     if (q.xp.includes(c.id)) return 0;
     q.xp.push(c.id);
+    svcAdd('cd', 1);
     if (c.id[0] === 'd') stkHit();
     CHL.dirty = true;
     xpAdd(chXpOf(c), 'challenge');
@@ -17939,6 +17936,7 @@ async function chSettle() {
     }
   if (n) {
     CHL.dirty = true;
+    svcAdd('cd', n);
     xpAdd(xp, 'challenge');
     banner(n + (n > 1 ? ' challenges' : ' challenge') + ' finished offline: +' + Math.round(xp * xpMul()) + ' XP', 4200);
   }
@@ -19209,6 +19207,15 @@ function verText() {
   return 'v' + VER + (b ? ' · ' + b : LIVE ? '' : ' · Claude');
 }
 const CHANGES = [
+  [
+    '2.59.0',
+    'The Combat Record',
+    [
+      'Progress opens on your Combat Record: your dog tag with name, rank and level, and your service record in numbers: derezzes, real riders derezzed, Public Arena wins, longest ride, Claude duels won, tournaments won, daily streak, best derez streak, challenges done and medals.',
+      'Real riders derezzed, best derez streak, challenges done and Claude wins on Hard are counted from this version on.',
+      'Your medals (exclusive rewards) and next promotions are on the record too; the full list of level rewards folds away at the bottom.'
+    ]
+  ],
   [
     '2.58.0',
     'Account moves to Settings',
@@ -26655,4 +26662,221 @@ if ($('mcoin')) {
 var SH_READY = true;
 shCur();
 shLook();
+/* ===== 2.59: the Combat Record, the first tab of Progress: a rider's dog tag (name, rank, level, XP), their service record in numbers,
+   their medals (the exclusive rewards), the next promotions, and the rest of what Progress showed before.
+   SVC keeps the new service record counters per rider name on this device (gr-svc), counted from 2.59 on: real riders derezzed (hk), the
+   best derez streak in one ride (bs), challenges done (cd) and Claude duels won on Hard (ch). ===== */
+var SVC = null;
+function svc() {
+  const k = exKey();
+  if (SVC && SVC.k !== k && SVC.dirty) svcFlush();
+  if (!SVC || SVC.k !== k) {
+    let o = {};
+    try {
+      o = JSON.parse(ld('gr-svc') || '{}') || {};
+    } catch (e) {}
+    const v = o[k];
+    SVC = { k, v: v && typeof v === 'object' ? v : {}, dirty: false };
+  }
+  return SVC.v;
+}
+/* add n to counter f (or, with max, raise it to n) */
+function svcAdd(f, n, max) {
+  try {
+    const v = svc();
+    v[f] = max ? Math.max(+v[f] || 0, n) : (+v[f] || 0) + n;
+    SVC.dirty = true;
+  } catch (e) {}
+}
+function svcFlush() {
+  if (!SVC || !SVC.dirty) return;
+  SVC.dirty = false;
+  let o = {};
+  try {
+    o = JSON.parse(ld('gr-svc') || '{}') || {};
+  } catch (e) {}
+  o[SVC.k] = SVC.v;
+  sv('gr-svc', JSON.stringify(o));
+}
+setInterval(svcFlush, 5000);
+addEventListener('pagehide', svcFlush);
+
+/* the numbers on the record: [value, label, note] */
+function recStats() {
+  const v = svc(),
+    n = x => (+x || 0).toLocaleString(),
+    ex = EXR.filter(([k]) => exHas(k)).length,
+    stk = stkNow();
+  return [
+    [n(gKills), 'Derezzes', 'riders and bots, every ride'],
+    [n(v.hk), 'Real riders derezzed', 'counted from 2.59'],
+    [n(gRW), 'Public Arena wins', 'first to 30 derezzes'],
+    [fmtT(gBest), 'Longest ride', 'minutes : seconds alive'],
+    [n(CWN), 'Claude duels won', 'Normal or Hard' + (v.ch ? ', ' + n(v.ch) + ' on Hard' : '')],
+    [n(myTw()), 'Tournaments won', ''],
+    [n(stk), 'Daily streak', stk === 1 ? 'day' : 'days in a row'],
+    [n(v.bs), 'Best derez streak', 'in one ride, from 2.59'],
+    [n(v.cd), 'Challenges done', 'counted from 2.59'],
+    [ex + ' / ' + EXR.filter(([k]) => !EX_RETIRED.has(k) || exHas(k)).length, 'Medals', 'exclusive rewards earned']
+  ];
+}
+
+function recRender(L) {
+  const nm = LIVE && (gDisp || myName) ? gDisp || myName : 'Rider';
+  L.append(mkEl('h2', 'rech', 'Combat Record'));
+  /* the dog tag */
+  {
+    const tag = mkEl('div', 'rtag'),
+      top = mkEl('div', 'rtop'),
+      bar = mkEl('div', 'xpbar'),
+      f = mkEl('i'),
+      xt = mkEl('p', 'rxp');
+    top.append(lvBadge(PROG.lv), mkEl('b', 'rnm', nm));
+    const t = mkEl('div', 'prgt');
+    t.append(mkEl('b', '', 'Level ' + PROG.lv), mkEl('span', '', lvRank(PROG.lv)));
+    f.id = 'prgf';
+    xt.id = 'prgx';
+    bar.append(f);
+    tag.append(top, t, bar, xt);
+    L.append(tag);
+  }
+  {
+    const nl = nwList();
+    if (nl.length) {
+      NWS = true;
+      const d = mkEl('div', 'nwbox');
+      d.append(
+        mkEl('b', '', nl.length === 1 ? 'New reward' : 'New rewards'),
+        mkEl('span', '', nl.join(', ')),
+        mkEl('small', '', 'Try them on and equip them in the Garage.')
+      );
+      L.append(d);
+    }
+  }
+  /* the service record */
+  L.append(mkEl('h2', 'sub', 'Service record'));
+  {
+    const g = mkEl('div', 'rgrid');
+    for (const [v, l, s] of recStats()) {
+      const c = mkEl('div', 'rst');
+      c.append(mkEl('b', '', v), mkEl('span', '', l));
+      if (s) c.append(mkEl('small', '', s));
+      g.append(c);
+    }
+    L.append(g);
+  }
+  /* next promotions */
+  {
+    const up = rewardMap()
+      .filter(r => r[0] > PROG.lv)
+      .slice(0, 3);
+    if (up.length) {
+      const w = mkEl('div', 'rtk');
+      up.forEach(([l, r]) => {
+        const d = mkEl('div', 'rtc');
+        d.append(
+          mkEl('b', '', 'Lv ' + l),
+          mkEl('span', '', r.join(', ')),
+          mkEl('small', '', l - PROG.lv + (l - PROG.lv === 1 ? ' level away' : ' levels away'))
+        );
+        w.append(d);
+      });
+      L.append(mkEl('h2', 'sub', 'Next promotions'), w);
+    }
+  }
+  /* medals: the exclusive rewards */
+  {
+    L.append(
+      mkEl('h2', 'sub', 'Medals'),
+      mkEl('p', '', 'You cannot level into these. Earn them by doing something, and show them off: everyone in the match sees them.')
+    );
+    const cl = mkEl(
+      'p',
+      '',
+      'Claude duels won on Normal or Hard: ' +
+        CWN +
+        (cwNext() ? '. Next reward at ' + cwNext() + ' wins.' : '. Every Claude reward is yours.')
+    );
+    cl.id = 'cld';
+    cl.style.color = '#ffb084';
+    L.append(cl);
+    const box = mkEl('div', 'rmed');
+    EXR.forEach(([k, n, how]) => {
+      if (EX_RETIRED.has(k) && !exHas(k)) return; /* seasons are over (2.39.1) */
+      const on = exHas(k),
+        d = mkEl('div', 'rw ex' + (on ? ' on' : '') + (on && exRewards(k).some(nwHas) ? ' nwr' : ''));
+      d.append(
+        mkEl('b', '', (on ? '★ ' : '☆ ') + n),
+        mkEl(
+          'span',
+          '',
+          exRewards(k).join(', ') + (on ? '  -  earned' : '  -  ' + how + (CLN[k] ? ' (' + Math.min(CWN, CLN[k]) + '/' + CLN[k] + ')' : ''))
+        )
+      );
+      box.append(d);
+    });
+    L.append(box);
+  }
+  const tk = tix(PROG.lv);
+  L.append(
+    mkEl(
+      'p',
+      'rtier',
+      tk >= 0
+        ? TIER[tk][1] + ' tier: ' + TIERFX[tk] + '. Rider effects can be switched off in Settings.'
+        : 'Tier effects start at level ' +
+            TIER[0][0] +
+            ': a glow around your rider that gets stronger with every tier, up to God Tier at level 100.'
+    )
+  );
+  /* 2.50: paint, trail, glow and derez burst are picked in the Garage */
+  {
+    const gc = mkEl('div', 'pgar');
+    gc.append(
+      mkEl('b', '', 'Garage'),
+      mkEl('span', '', 'Paint, trail style, bike glow and derez burst: try them on your bike and equip them in the Garage.'),
+      btn(
+        'Open the Garage',
+        () => {
+          prgShow(false);
+          garShow(true);
+        },
+        'lbtn go'
+      )
+    );
+    L.append(gc);
+  }
+  L.append(
+    mkEl('h2', 'sub', 'Earn XP'),
+    mkEl(
+      'p',
+      '',
+      'Derez a rider +' +
+        XPV.human +
+        ', a bot +' +
+        XPV.bot +
+        ', and a streak adds up to +' +
+        XPV.sMax +
+        ' more. Staying alive earns about +20 a minute for the first 5 minutes of a ride. Win a round +' +
+        XPV.round +
+        '. Win a duel against Claude +' +
+        XPV.duel +
+        '. Win a tournament for 3x to 5x a round win (more riders, more XP), and every rider who moves on to the next match gets 2x to 3x.' +
+        (dxpOn() ? ' Double XP week doubles all of it until the end of December 21.' : '')
+    )
+  );
+  /* every level reward, folded away */
+  {
+    const d = mkEl('details', 'rall'),
+      s = mkEl('summary', '', 'All level rewards');
+    d.append(s);
+    rewardMap().forEach(([l, r]) => {
+      const x = mkEl('div', 'rw' + (PROG.lv >= l ? ' on' : '') + (r.some(nwHas) ? ' nwr' : ''));
+      x.append(mkEl('b', '', 'Lv ' + l), mkEl('span', '', r.join(', ')));
+      d.append(x);
+    });
+    if (rewardMap().some(([, r]) => r.some(nwHas))) d.open = true;
+    L.append(d);
+  }
+}
 </script></body></html>

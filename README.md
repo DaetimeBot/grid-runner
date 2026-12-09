@@ -773,6 +773,16 @@ The bottom of Progress held the rider's account parts. They now sit in **Setting
 - The 2.57.0 notes now say Public Arena **matches**, as do the offline-win banner and the casino payment note.
 - Tests: `test/settings-account.cjs` (what moved, the buttons that lead there, phone layout), `test/accounts.cjs` (the password part, now in Settings).
 
+## The Combat Record (version 2.59)
+
+Progress opens on a new first tab, **Record**, laid out like a soldier's service record (`recRender` in `js/38-record.js`):
+
+- **Dog tag:** the rider's name, level badge, rank, level and the XP bar.
+- **Service record:** ten numbers in two columns: derezzes, real riders derezzed, Public Arena wins, longest ride, Claude duels won (and how many on Hard), tournaments won, daily streak, best derez streak in one ride, challenges done, and medals earned (`recStats`).
+- **Next promotions** (the next three level rewards), **Medals** (the exclusive rewards, as before), the tier note, the Garage card and **Earn XP**. **All level rewards** is folded away at the bottom and opens by itself when one is new.
+- **New counters** (`SVC`, per rider name on the device in `gr-svc`, counted from 2.59 on): real riders derezzed (`hk`, in `addKill`), best derez streak (`bs`), challenges done (`cd`, in `chPay` and `chSettle`) and Claude duels won on Hard (`ch`, in `duelWinRewards`). The emblems and calling cards that come next will use them as goals.
+- Tests: `test/record.cjs` (the record, the counters, per rider name, phones).
+
 ## Testing
 
 Run the site on your computer:

@@ -261,6 +261,7 @@ function chPay(c) {
     const q = chMine();
     if (q.xp.includes(c.id)) return 0;
     q.xp.push(c.id);
+    svcAdd('cd', 1);
     if (c.id[0] === 'd') stkHit();
     CHL.dirty = true;
     xpAdd(chXpOf(c), 'challenge');
@@ -446,6 +447,7 @@ async function chSettle() {
     }
   if (n) {
     CHL.dirty = true;
+    svcAdd('cd', n);
     xpAdd(xp, 'challenge');
     banner(n + (n > 1 ? ' challenges' : ' challenge') + ' finished offline: +' + Math.round(xp * xpMul()) + ' XP', 4200);
   }
