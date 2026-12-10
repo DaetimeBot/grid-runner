@@ -9137,16 +9137,24 @@ function blApply() {
   if (BL.p) BL.p.strength = BL.str[GFX.bl] || 0;
 }
 function frame() {
-  if (LKREADY) lkPre();
-  if (BL.c && GFX.bl && !BL.fail && !(GFX.q === 4 && autoK < 0.7)) {
-    /* Auto quality that has had to drop far also drops the glow */ try {
-      BL.c.render();
-      return;
-    } catch (e) {
-      blFail();
+  /* 2.71.7: drawing the floor's reflection (lkPre) has already worked out where every object in the scene is this frame, so the
+     picture itself does not do it all again (S.autoUpdate off for that one drawing): a few hundred objects, a noticeable part of a
+     slower phone's frame */
+  const once = LKREADY && lkPre() === true;
+  if (once) S.autoUpdate = false;
+  try {
+    if (BL.c && GFX.bl && !BL.fail && !(GFX.q === 4 && autoK < 0.7)) {
+      /* Auto quality that has had to drop far also drops the glow */ try {
+        BL.c.render();
+        return;
+      } catch (e) {
+        blFail();
+      }
     }
+    R.render(S, cam);
+  } finally {
+    S.autoUpdate = true;
   }
-  R.render(S, cam);
 }
 addEventListener('resize', rs);
 addEventListener('orientationchange', () => {
@@ -10535,7 +10543,9 @@ function drawMM() {
     mc.strokeStyle = hx(c.col);
     mc.beginPath();
     let pen = 0;
-    for (const q of c.pts) {
+    /* 2.71.7: counted through rather than for...of, which left a small object behind for every trail point */
+    for (let i = 0, a = c.pts, n = a.length; i < n; i++) {
+      const q = a[i];
       if (Math.abs(q.x - P.p.x) > RNG * 1.5 || Math.abs(q.z - P.p.z) > RNG * 1.5) {
         pen = 0;
         continue;
@@ -10977,7 +10987,7 @@ let hostId = null,
   pzKey = '';
 const annT = new Map();
 /* ===== levels, XP and rewards (cosmetic only): the tables and state the rest of the game reads ===== */
-const VER = '2.71.6',
+const VER = '2.71.7',
   MAXLV = 100,
   MAXXP = 2e6;
 function NEEDXP(l) {
@@ -21244,6 +21254,14 @@ function verText() {
 }
 const CHANGES = [
   [
+    '2.71.7',
+    'Smoother on Android',
+    [
+      'Android phones get the same lighter drawing as iPhones, and the game now works out where everything in the scene is once a frame instead of twice, which matters most on phones with slower processors.',
+      'The minimap leaves far less throwaway memory behind.'
+    ]
+  ],
+  [
     '2.71.6',
     'Smoother on iPhone',
     [
@@ -26939,7 +26957,7 @@ function perfSend() {
     kinds = Object.entries(PERF.k).sort((x, y) => y[1] - x[1]);
   const rec = {
     v: VER,
-    d: IS_MOBILE ? 'phone' : 'computer',
+    d: perfDev(),
     q: GFX.q,
     pr: Math.round(prFor() * 10) / 10,
     cap: GFX.cap | 0,
@@ -26959,6 +26977,13 @@ function perfSend() {
     if (!(navigator.sendBeacon && navigator.sendBeacon('/perf', body)))
       fetch('/perf', { method: 'POST', body, keepalive: true, headers: { 'Content-Type': 'text/plain' } }).catch(() => {});
   } catch (e) {}
+}
+/* 2.71.7: which kind of device, so the /perf page shows iPhones (and iPads) and Android phones apart; before, both were 'phone' */
+function perfDev() {
+  if (!IS_MOBILE) return 'computer';
+  const u = navigator.userAgent || '';
+  if (/iPhone|iPad|iPod/i.test(u) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) return 'ios';
+  return /Android/i.test(u) ? 'android' : 'phone';
 }
 /* closing or leaving the page: send what there is, if it is at least 30 s of riding */
 addEventListener('pagehide', () => perfSend());
@@ -31419,6 +31444,7 @@ function lkPre() {
     R.setClearColor(_lkCC, ca);
     S.background = bg;
     LK.rk.value = 0.55;
+    return true; /* 2.71.7: the scene's positions are worked out for this frame (frame() uses this) */
   } catch (e) {
     LK.fail = true;
     LK.rk.value = 0;

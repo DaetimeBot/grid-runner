@@ -30,6 +30,14 @@ function verText() {
 }
 const CHANGES = [
   [
+    '2.71.7',
+    'Smoother on Android',
+    [
+      'Android phones get the same lighter drawing as iPhones, and the game now works out where everything in the scene is once a frame instead of twice, which matters most on phones with slower processors.',
+      'The minimap leaves far less throwaway memory behind.'
+    ]
+  ],
+  [
     '2.71.6',
     'Smoother on iPhone',
     [

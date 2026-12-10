@@ -94,7 +94,7 @@ function perfSend() {
     kinds = Object.entries(PERF.k).sort((x, y) => y[1] - x[1]);
   const rec = {
     v: VER,
-    d: IS_MOBILE ? 'phone' : 'computer',
+    d: perfDev(),
     q: GFX.q,
     pr: Math.round(prFor() * 10) / 10,
     cap: GFX.cap | 0,
@@ -114,6 +114,13 @@ function perfSend() {
     if (!(navigator.sendBeacon && navigator.sendBeacon('/perf', body)))
       fetch('/perf', { method: 'POST', body, keepalive: true, headers: { 'Content-Type': 'text/plain' } }).catch(() => {});
   } catch (e) {}
+}
+/* 2.71.7: which kind of device, so the /perf page shows iPhones (and iPads) and Android phones apart; before, both were 'phone' */
+function perfDev() {
+  if (!IS_MOBILE) return 'computer';
+  const u = navigator.userAgent || '';
+  if (/iPhone|iPad|iPod/i.test(u) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) return 'ios';
+  return /Android/i.test(u) ? 'android' : 'phone';
 }
 /* closing or leaving the page: send what there is, if it is at least 30 s of riding */
 addEventListener('pagehide', () => perfSend());

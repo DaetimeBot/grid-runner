@@ -46,6 +46,14 @@ async function ride(p,touch){
   ok(s.towers>0&&s.bar>0&&s.barl>0,'towers have lit windows and bands, the arena barrier glows and its edge lines fade far off',s);
   ok(s.wall,'your light wall has the white-hot core and shimmer',s);
   ok(/^(\d+)\/\1$/.test(s.bots)&&s.stars>100,'every bot bike has the new parts too, and there are stars',s);
+  /* 2.71.7: the scene's positions are worked out once a frame (by the reflection's drawing), not again for the picture, and every object
+     is still where it should be when the picture is drawn */
+  const mw=await p.evaluate(async()=>{let ups=0,frames=0,stale=0,checked=0,between=0;
+   const U=S.updateMatrixWorld.bind(S);S.updateMatrixWorld=function(f){ups++;return U(f)};
+   const OR=R.render.bind(R);R.render=function(sc,c){if(sc===S&&c===cam){const m=[];S.traverse(x=>m.push([x,x.matrixWorld.clone()]));U(true);for(const [x,w] of m){checked++;if(!x.matrixWorld.equals(w))stale++}}return OR(sc,c)};
+   const t0=performance.now();await new Promise(d=>{const f=()=>{frames++;if(S.autoUpdate)between++;if(performance.now()-t0>1500)return d();requestAnimationFrame(f)};requestAnimationFrame(f)});
+   R.render=OR;delete S.updateMatrixWorld;return{frames,ups:+(ups/frames).toFixed(2),checked,stale,between:between===frames}});
+  ok(mw.frames>5&&mw.ups<=1.1&&mw.checked>100&&mw.stale===0&&mw.between,'the scene\'s positions are worked out once a frame, and are up to date for the picture',mw);
   /* the reflection really has something in it */
   const lit=await p.evaluate(()=>{const w=LK.rt.width,h=LK.rt.height,px=new Uint8Array(w*h*4);R.readRenderTargetPixels(LK.rt,0,0,w,h,px);let n=0;for(let i=0;i<px.length;i+=4)if(px[i]+px[i+1]+px[i+2]>40)n++;return n});
   ok(lit>50,'the reflection picture is not empty',lit);

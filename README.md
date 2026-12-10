@@ -566,7 +566,7 @@ A rider's own bike is still simulated on their own screen, and kills are still d
 
 **How the game runs for players (`/perf`).** While someone rides, the page keeps a tally of how long each frame takes and samples the ping once a second (`game/src/js/28-perf.js`). Every 2 minutes of riding, or when the page closes after at least 30 seconds, it sends one short summary: frames per second, the share of slow frames (over 33 ms, which feels like a hitch), the 99th-percentile frame, ping and how much it varies, phone or computer, the graphics setting, the room kind and how many riders were in it. No name and no id are sent, and the address is not stored. The Worker adds the country and the Cloudflare data center the rider came through, so ping can be split by region. At most 15 summaries per page load.
 
-Open `https://<your site>/perf` to see the totals for the last day, 7 days or 14 days: frame rate by device and by graphics setting, ping by country and by place, and the same by room kind and by version (to compare before and after an update). `?f=json` gives the numbers as JSON. Reports are kept 14 days, at most 30,000 (`src/perf.js`, table `perf` in the Status Durable Object); one address can send 6 a minute.
+Open `https://<your site>/perf` to see the totals for the last day, 7 days or 14 days: frame rate by device (since 2.71.7 iPhones and iPads, Android phones and computers apart; other phones, and all phones before 2.71.7, as "phone") and by graphics setting, ping by country and by place, and the same by room kind and by version (to compare before and after an update). `?f=json` gives the numbers as JSON. Reports are kept 14 days, at most 30,000 (`src/perf.js`, table `perf` in the Status Durable Object); one address can send 6 a minute.
 
 Test: `npx wrangler dev --port 8784 --var ACCT_OFF:1 --var PERF_MIN_SEC:2 --persist-to <new folder>`, then `SITE=http://localhost:8784 node test/perf-report.cjs` (it also checks the quicker double turn).
 
@@ -813,6 +813,15 @@ Every rider shows an **emblem** (a small badge) and a **calling card** (a wide b
 - **Claude's look:** every duel (and every rematch) Claude gets a new emblem and calling card drawn from a random seed (`cldNew`, `CLK`): a sigil (one of three frames, 5 to 9 arms of rays, petals or links, a core), a neural-net card with its strongest path lit, one of six warm or violet color sets, a title such as "The Patient Architect" and a sigil number. The duel opens with his card ("Your opponent"), and it shows when he derezzes you or you derez him.
 - The in-match leaderboard shows each rider's emblem; bots have none.
 - Tests: `test/killcards.cjs` (a real derez between two riders, bots, the setting, the leaderboard, Claude's looks and the duel).
+
+## Smoother on Android (version 2.71.7)
+
+Android phones got the same saving as iPhones in 2.71.6: with the glow on, a typical Android canvas went from about 1081 x 2202 pixels to 618 x 1258, roughly three times fewer to fill each frame. Many Android phones have slower processors than iPhones, so this version cuts processor work too. Profiling a ride on an emulated Pixel 7 with the processor slowed to a quarter (a stand-in for a mid-range phone) put most of the frame's script time into three.js preparing the scene, not the game's own code.
+
+- **Positions worked out once a frame.** Before drawing, three.js works out where each of the scene's roughly 370 objects is, all of them, every frame. The floor reflection is drawn first and the picture second, so this happened twice a frame. `frame()` now turns it off (`S.autoUpdate`) for the picture when the reflection's drawing (`lkPre`, which now returns true) has just done it. Nothing moves between the two drawings, so the picture is the same. That work fell by about 40% (about 0.9 to 0.5 ms a frame on the slowed processor). With the floor reflection off, nothing changes.
+- **The minimap's leftover throwaway memory.** 2.71.6 removed the arrays the minimap made for its points, but most of the throwaway memory remained: walking a trail's points with `for...of` left a small object behind for each one. It now counts through them, roughly halving what the minimap leaves for the browser to clear up.
+- **iPhone and Android apart in `/perf`.** The frame-rate reports said only "phone". Now the page sends `ios` (iPhones and iPads), `android` or `phone` (anything else), via `perfDev`. The `/perf` page shows them as separate rows, so the real Android frame rates can be read and compared after each update. Older reports stay "phone".
+- **Tests:** `test/look.cjs` (the scene's positions are worked out once a frame, and every object is up to date when the picture is drawn). `test/perf-report.cjs` (the three phone kinds are kept and shown apart, also by graphics setting; an emulated iPhone, iPad, Android phone and computer each name the right kind).
 
 ## Smoother on iPhone (version 2.71.6)
 

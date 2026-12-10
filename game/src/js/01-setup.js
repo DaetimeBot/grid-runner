@@ -270,16 +270,24 @@ function blApply() {
   if (BL.p) BL.p.strength = BL.str[GFX.bl] || 0;
 }
 function frame() {
-  if (LKREADY) lkPre();
-  if (BL.c && GFX.bl && !BL.fail && !(GFX.q === 4 && autoK < 0.7)) {
-    /* Auto quality that has had to drop far also drops the glow */ try {
-      BL.c.render();
-      return;
-    } catch (e) {
-      blFail();
+  /* 2.71.7: drawing the floor's reflection (lkPre) has already worked out where every object in the scene is this frame, so the
+     picture itself does not do it all again (S.autoUpdate off for that one drawing): a few hundred objects, a noticeable part of a
+     slower phone's frame */
+  const once = LKREADY && lkPre() === true;
+  if (once) S.autoUpdate = false;
+  try {
+    if (BL.c && GFX.bl && !BL.fail && !(GFX.q === 4 && autoK < 0.7)) {
+      /* Auto quality that has had to drop far also drops the glow */ try {
+        BL.c.render();
+        return;
+      } catch (e) {
+        blFail();
+      }
     }
+    R.render(S, cam);
+  } finally {
+    S.autoUpdate = true;
   }
-  R.render(S, cam);
 }
 addEventListener('resize', rs);
 addEventListener('orientationchange', () => {

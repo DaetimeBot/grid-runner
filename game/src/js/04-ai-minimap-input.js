@@ -206,7 +206,9 @@ function drawMM() {
     mc.strokeStyle = hx(c.col);
     mc.beginPath();
     let pen = 0;
-    for (const q of c.pts) {
+    /* 2.71.7: counted through rather than for...of, which left a small object behind for every trail point */
+    for (let i = 0, a = c.pts, n = a.length; i < n; i++) {
+      const q = a[i];
       if (Math.abs(q.x - P.p.x) > RNG * 1.5 || Math.abs(q.z - P.p.z) > RNG * 1.5) {
         pen = 0;
         continue;

@@ -525,6 +525,7 @@ function lkPre() {
     R.setClearColor(_lkCC, ca);
     S.background = bg;
     LK.rk.value = 0.55;
+    return true; /* 2.71.7: the scene's positions are worked out for this frame (frame() uses this) */
   } catch (e) {
     LK.fail = true;
     LK.rk.value = 0;

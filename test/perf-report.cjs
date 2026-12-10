@@ -25,6 +25,12 @@ const post = (body, h = {}) => fetch(SITE + '/perf', { method: 'POST', headers: 
   ok((await post({ ...good, f: 99999, p: -5, k: 'nonsense', d: 'toaster' })).status === 204, 'a report with silly numbers is accepted but tidied');
   let S = await sum();
   ok(S.n === 1 && S.devices[0].k === 'computer' && S.devices[0].fps === 1000 && S.kinds[0].k === 'solo', 'out-of-range numbers are clamped, unknown kinds become solo', S.devices);
+  /* 2.71.7: iPhones (and iPads) and Android phones are kept apart; other phones, and every phone before, stay 'phone' */
+  for (const d of ['ios', 'android', 'phone']) await post({ ...good, d }, { 'CF-Connecting-IP': '10.5.5.' + d.length });
+  S = await sum();
+  const dk = S.devices.map((x) => x.k).sort().join('|');
+  ok(S.n === 4 && dk === 'Android|computer|iPhone or iPad|phone (other, or before 2.71.7)', 'iPhones, Android phones and other phones are shown apart', S.devices);
+  ok(S.gfx.some((x) => x.k === 'Android, High') && S.gfx.some((x) => x.k === 'iPhone or iPad, High'), 'and by graphics setting too', S.gfx.map((x) => x.k));
   const codes = []; for (let i = 0; i < 7; i++) codes.push((await post(good, { 'CF-Connecting-IP': '10.4.4.4' })).status);
   ok(codes.filter((c) => c === 204).length === 6 && codes[6] === 429, 'one address can send 6 a minute', codes);
 
@@ -63,6 +69,14 @@ const post = (body, h = {}) => fetch(SITE + '/perf', { method: 'POST', headers: 
   ok(dbl.gap === 0.035, 'the shortest time between turns is 35 ms', dbl.gap);
   ok(dbl.back < 0.01 && dbl.alive, 'two quick taps turn the bike right round, and it lives', dbl);
   ok(Math.abs(dbl.side - dbl.want) < 0.6 && dbl.side < dbl.v * 0.05 - 0.3, 'the two lines are speed x 35 ms apart, closer than the old 50 ms', dbl);
+  console.log('== which kind of device a page names');
+  for (const [name, dev, want] of [['an iPhone', 'iPhone 13', 'ios'], ['an iPad', 'iPad Pro 11', 'ios'], ['an Android phone', 'Pixel 7', 'android'], ['a computer', null, 'computer']]) {
+    const dc = await b.newContext(dev ? { ...require('playwright').devices[dev] } : { viewport: { width: 1000, height: 700 } });
+    const dp = await dc.newPage(); await dp.goto(SITE + '/'); await until(() => dp.evaluate(() => typeof perfDev === 'function'));
+    const got = await dp.evaluate(() => perfDev());
+    ok(got === want, name + ' sends ' + want, got);
+    await dc.close();
+  }
   ok(errs.length === 0, 'no page errors', errs);
   await b.close();
   console.log(fails ? `\n${fails} FAILED` : '\nall passed');

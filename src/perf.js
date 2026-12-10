@@ -1,5 +1,6 @@
 /* How the game runs for players (2.39). While riding, the page (game/src/js/28-perf.js) sends a short summary every 2 minutes:
-   frames per second, the share of slow frames (over 33 ms), the 99th-percentile frame, ping and how much it varies, phone or computer,
+   frames per second, the share of slow frames (over 33 ms), the 99th-percentile frame, ping and how much it varies, the kind of device
+   (computer, or since 2.71.7 ios or android; phone for other phones and every phone before 2.71.7),
    the graphics setting, the room kind and how many riders were in it. No names, no ids, no addresses are kept. The Worker adds the
    country and the Cloudflare data center the rider came through (a three-letter airport code such as IAD or LHR), so ping can be told
    apart by region. Rows are kept in the Status Durable Object (table perf) for 14 days, 30,000 at most.
@@ -12,6 +13,8 @@ const HDR = { 'Cache-Control': 'no-store' };
 const store = (env) => env.STATUS.get(env.STATUS.idFromName('global'));
 const IP_PER_MIN = 6;
 const KINDS = ['arena', 'private', 'tour', 'duel', 'solo'];
+const DEVS = ['ios', 'android', 'phone', 'computer'];
+const DEVN = { ios: 'iPhone or iPad', android: 'Android', phone: 'phone (other, or before 2.71.7)', computer: 'computer' };
 const ipN = new Map();
 let ipT = 0;
 const num = (v, lo, hi) => { const n = +v; return Number.isFinite(n) ? Math.max(lo, Math.min(hi, n)) : lo; };
@@ -25,7 +28,7 @@ export function perfClean(d, cf, minSec = 30) {
   if (!v || sec < minSec || !f) return null;
   const up = (s, n) => String(s || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, n);
   return {
-    v, d: d.d === 'phone' ? 'phone' : 'computer', q: Math.round(num(d.q, 0, 4)), pr: Math.round(num(d.pr, 0, 4) * 10) / 10,
+    v, d: DEVS.includes(d.d) ? d.d : 'computer', q: Math.round(num(d.q, 0, 4)), pr: Math.round(num(d.pr, 0, 4) * 10) / 10,
     cap: Math.round(num(d.cap, 0, 1000)), f, s: Math.round(num(d.s, 0, 100) * 10) / 10, w: Math.round(num(d.w, 0, 250)),
     p: Math.round(num(d.p, 0, 5000)), j: Math.round(num(d.j, 0, 5000)), n: Math.round(num(d.n, 1, 200)),
     k: KINDS.includes(d.k) ? d.k : 'solo', sec, cc: up(cf && cf.country, 2) || '??', co: up(cf && cf.colo, 3) || '???',
@@ -51,8 +54,8 @@ export function perfSummary(rows) {
   const pingRow = (k, L) => ({ k, n: L.length, ping: med(L.map((r) => r.p)), p90: pct(L.map((r) => r.p), 0.9), jit: med(L.map((r) => r.j)) });
   return {
     n: rows.length,
-    devices: group(rows, (r) => r.d).map(([k, L]) => fpsRow(k, L)),
-    gfx: group(rows, (r) => r.d + ', ' + (QN[r.q] || r.q)).map(([k, L]) => fpsRow(k, L)),
+    devices: group(rows, (r) => DEVN[r.d] || r.d).map(([k, L]) => fpsRow(k, L)),
+    gfx: group(rows, (r) => (DEVN[r.d] || r.d) + ', ' + (QN[r.q] || r.q)).map(([k, L]) => fpsRow(k, L)),
     kinds: group(rows, (r) => r.k).map(([k, L]) => ({ ...fpsRow(k, L), ping: med(L.filter((r) => r.p > 0).map((r) => r.p)), riders: med(L.map((r) => r.n)) })),
     versions: group(rows, (r) => r.v).slice(0, 8).map(([k, L]) => ({ ...fpsRow(k, L), ping: med(L.filter((r) => r.p > 0).map((r) => r.p)) })),
     countries: group(net, (r) => r.cc).slice(0, 20).map(([k, L]) => pingRow(k, L)),

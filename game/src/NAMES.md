@@ -51,6 +51,7 @@ Items and effects
   rsPB        prBase as of the last size check, for stars and the floor reflection (2.71.6)  [01]
   blFail      the glow gave up: back to full sharpness (2.71.6)  [01]
   MP          the minimap point w2m just worked out, x and y (2.71.6)  [04]
+  perfDev     the kind of device a /perf summary names: ios, android, phone or computer (2.71.7)  [28]
   tagDot/tagLt a rider's dot / lighter name color (tags) [06]   farDot  the dot over a far rider (c.fd); FDPX its px; TGMB phone tag scale [06]
   aiItemClear clears a bot's items (new round)           [12]   aiShb  a bot's Shield bubble                        [13]
   FXN/GLT  the particle pool size / glow light             [11]   PG/PH/PR  particle geometry and lists                  [02]
