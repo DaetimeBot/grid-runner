@@ -627,3 +627,105 @@ function autoTick(t) {
     acLow = acHigh = 0;
   }
 }
+/* 2.71.8: a phone on a fixed graphics setting (everyone starts on Ultra, which never lowers itself) that keeps drawing fewer than 45
+   frames a second while riding (fewer than 75% of its frame cap, if that is lower) has its floor reflection switched off for the rest
+   of the visit: after the glow, the costliest extra, a whole second drawing of the scene. Phones that keep up never notice. Auto quality
+   has its own way down (autoTick). The saved setting is not changed.
+   rfHist: one bit a second, set when that second was slow; 6 slow of the last 8 switch it off for a 5-second try (rfChk). If most of
+   the try is smooth, or its slow seconds are clearly faster than the slow seconds before (by a tenth and at least 3 frames; slow
+   against slow, so a few fast seconds either side cannot tip it), it stays off and a note says so. If not, the reflection was not
+   what held the phone back (an iPhone in Low Power Mode is held at 30 by the system), so it comes back and is not tried again this
+   visit (rfOwn). A graphics change during the try gives it up. Choosing On under Floor reflections in Settings also brings it back
+   and keeps it this visit. */
+const RF_CHK = 5;
+let rfDrop = false,
+  rfOwn = false,
+  rfN = 0,
+  rfT = 0,
+  rfHist = 0,
+  rfChk = 0 /* seconds of the try left */,
+  rfF0 = 0 /* the slow seconds' frame rate, before */,
+  rfF1 = 0 /* the slow seconds' frame rates added up during the try */,
+  rfM1 = 0; /* and how many there were */
+const rfFs = []; /* the last 8 seconds' frame rates */
+function rfTick(t) {
+  if (!IS_MOBILE || GFX.q === 4 || !GFX.rf || rfOwn) {
+    if (rfChk) rfUndo(false); /* the settings changed under a try */
+    return;
+  }
+  if (rfDrop && !rfChk) return;
+  rfN++;
+  if (!rfT) {
+    rfT = t;
+    rfN = 0;
+    return;
+  }
+  const el = t - rfT;
+  if (el < 1e3) return;
+  const f = (rfN * 1e3) / el,
+    lo = Math.min(45, GFX.cap ? GFX.cap * 0.75 : 45);
+  rfN = 0;
+  rfT = t;
+  if (rfChk) {
+    if (el > 2500) return rfUndo(false); /* the try was interrupted: back on, another time */
+    if (f < lo) {
+      rfF1 += f;
+      rfM1++;
+    }
+    if (--rfChk) return;
+    if (rfM1 < 3 || rfF1 / rfM1 >= rfF0 + Math.max(3, rfF0 * 0.1)) {
+      banner('Floor reflections are off to keep the game smooth on this phone. Settings, Graphics brings them back.', 5000);
+      rfShow();
+    } else rfUndo(true);
+    return;
+  }
+  if (el > 2500) {
+    rfHist = 0; /* a long gap (a hidden page, a hitch while loading): start again */
+    rfFs.length = 0;
+    return;
+  }
+  rfHist = ((rfHist << 1) | (f < lo ? 1 : 0)) & 255;
+  rfFs.push(f);
+  if (rfFs.length > 8) rfFs.shift();
+  let n = 0;
+  for (let b = rfHist; b; b >>= 1) n += b & 1;
+  if (n < 6) return;
+  let a = 0,
+    m = 0;
+  for (const x of rfFs)
+    if (x < lo) {
+      a += x;
+      m++;
+    }
+  rfF0 = m ? a / m : f;
+  rfF1 = 0;
+  rfM1 = 0;
+  rfChk = RF_CHK;
+  rfDrop = true;
+  rfHist = 0;
+  rfFs.length = 0;
+  rfShow();
+}
+/* the reflection back on; own: and not tried again this visit */
+function rfUndo(own) {
+  rfDrop = false;
+  rfChk = 0;
+  rfT = 0; /* the next second starts afresh, not half before the change */
+  if (own) rfOwn = true;
+  rfHist = 0;
+  rfFs.length = 0;
+  rfShow();
+}
+/* an open Settings panel shows the change, unless the rider is typing in it (a password, a code) */
+function rfShow() {
+  const L = $('stg'),
+    a = document.activeElement;
+  if (L.style.display === 'block' && !(a && a.tagName === 'INPUT' && L.contains(a))) renderSet();
+}
+/* not riding (menus, pause): the next ride starts its count afresh, and a try under way is given up */
+function rfRest() {
+  if (rfChk) rfUndo(false);
+  rfT = 0;
+  rfHist = 0;
+  rfFs.length = 0;
+}

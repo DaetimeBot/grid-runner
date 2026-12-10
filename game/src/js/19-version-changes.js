@@ -30,6 +30,14 @@ function verText() {
 }
 const CHANGES = [
   [
+    '2.71.8',
+    'Slow phones lose the floor reflection',
+    [
+      'On a phone that keeps running slowly, the game tries switching the floor reflection off. If that makes it clearly smoother, it stays off for the visit, with a note. Settings, Graphics brings it back.',
+      'Phones that keep up, and phones the system itself holds at 30 frames a second (such as an iPhone in Low Power Mode), keep their reflection.'
+    ]
+  ],
+  [
     '2.71.7',
     'Smoother on Android',
     [

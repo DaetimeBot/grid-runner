@@ -75,12 +75,18 @@ export class Status extends DurableObject {
   perfTable() {
     this.sql.exec('CREATE TABLE IF NOT EXISTS perf (t INTEGER NOT NULL, v TEXT NOT NULL, d TEXT NOT NULL, q INTEGER NOT NULL, pr REAL NOT NULL, cap INTEGER NOT NULL, f INTEGER NOT NULL, s REAL NOT NULL, w INTEGER NOT NULL, p INTEGER NOT NULL, j INTEGER NOT NULL, n INTEGER NOT NULL, k TEXT NOT NULL, sec INTEGER NOT NULL, cc TEXT NOT NULL, co TEXT NOT NULL)');
     this.sql.exec('CREATE INDEX IF NOT EXISTS perf_t ON perf (t)');
+    /* 2.71.8: rd, 1 when a slow phone's floor reflection was switched off; tables made before it get the column once */
+    if (!this.perfRd) {
+      const have = new Set(this.sql.exec('PRAGMA table_info(perf)').toArray().map((r) => r.name));
+      if (!have.has('rd')) this.sql.exec('ALTER TABLE perf ADD COLUMN rd INTEGER NOT NULL DEFAULT 0');
+      this.perfRd = true;
+    }
   }
   perfAdd(r) {
     this.perfTable();
     const t = Date.now();
-    this.sql.exec('INSERT INTO perf (t, v, d, q, pr, cap, f, s, w, p, j, n, k, sec, cc, co) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
-      t, r.v, r.d, r.q, r.pr, r.cap, r.f, r.s, r.w, r.p, r.j, r.n, r.k, r.sec, r.cc, r.co);
+    this.sql.exec('INSERT INTO perf (t, v, d, q, pr, cap, f, s, w, p, j, n, k, sec, cc, co, rd) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+      t, r.v, r.d, r.q, r.pr, r.cap, r.f, r.s, r.w, r.p, r.j, r.n, r.k, r.sec, r.cc, r.co, r.rd ? 1 : 0);
     if (Math.random() < 0.05) { /* tidy now and then, not on every report */
       this.sql.exec('DELETE FROM perf WHERE t < ?', t - 14 * 86400000);
       this.sql.exec('DELETE FROM perf WHERE rowid IN (SELECT rowid FROM perf ORDER BY t DESC LIMIT -1 OFFSET 30000)');
@@ -88,7 +94,7 @@ export class Status extends DurableObject {
   }
   perfReport(days) {
     this.perfTable();
-    const rows = this.sql.exec('SELECT v, d, q, pr, f, s, w, p, j, n, k, sec, cc, co FROM perf WHERE t > ? ORDER BY t DESC LIMIT 30000', Date.now() - days * 86400000).toArray();
+    const rows = this.sql.exec('SELECT v, d, q, pr, f, s, w, p, j, n, k, sec, cc, co, rd FROM perf WHERE t > ? ORDER BY t DESC LIMIT 30000', Date.now() - days * 86400000).toArray();
     return perfSummary(rows);
   }
 

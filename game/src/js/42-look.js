@@ -479,8 +479,9 @@ function lkPre() {
       rsPB; /* 2.71.6: not the canvas's (a phone's is lower with the glow on), so stars keep their size */
     lkStreaks(dt);
     /* the floor's reflection: the scene seen from under the floor, drawn small into a picture the floor shader samples */
-    /* off when switched off, and when automatic quality has had to lower the resolution (the glow goes then too) */
-    if (!GFX.rf || (GFX.q === 4 && autoK < 0.7)) {
+    /* off when switched off, when automatic quality has had to lower the resolution (the glow goes then too), and on a phone that kept
+       running slowly (rfDrop, 2.71.8) */
+    if (!GFX.rf || rfDrop || (GFX.q === 4 && autoK < 0.7)) {
       LK.rk.value = 0;
       return;
     }

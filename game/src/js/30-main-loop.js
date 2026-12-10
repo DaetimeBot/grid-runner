@@ -8,6 +8,8 @@ function loop(t) {
   }
   const fms = t - last;
   if (GFX.q === 4 && run) autoTick(t);
+  if (run && !paused) rfTick(t);
+  else if (rfT) rfRest(); /* 2.71.8: a slow phone's floor reflection (27-pause-menu.js) */
   if (GFX.fps) {
     fpsN++;
     if (fms > fpsW && fms < 1e3) fpsW = fms;

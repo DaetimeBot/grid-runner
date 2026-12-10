@@ -98,6 +98,7 @@ function perfSend() {
     q: GFX.q,
     pr: Math.round(prFor() * 10) / 10,
     cap: GFX.cap | 0,
+    rd: rfDrop && !rfChk ? 1 : 0 /* 2.71.8: the floor reflection was switched off for a slow phone (not just being tried) */,
     f: Math.round((PERF.n * 1000) / PERF.ms),
     s: Math.round((PERF.slow * 1000) / PERF.n) / 10,
     w: p99,

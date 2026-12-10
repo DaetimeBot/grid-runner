@@ -5,7 +5,8 @@
    country and the Cloudflare data center the rider came through (a three-letter airport code such as IAD or LHR), so ping can be told
    apart by region. Rows are kept in the Status Durable Object (table perf) for 14 days, 30,000 at most.
 
-   POST /perf  { v, d, q, pr, cap, f, s, w, p, j, n, k, sec }  ->  204
+   POST /perf  { v, d, q, pr, cap, f, s, w, p, j, n, k, sec, rd }  ->  204   (rd, 2.71.8: 1 when a slow phone's floor reflection was
+                                                                                switched off)
    GET  /perf[?days=1|7|14]                                      ->  a page with the totals (?f=json for JSON)
 
    Limits: 1 KB per report, 6 reports a minute per address. */
@@ -31,7 +32,7 @@ export function perfClean(d, cf, minSec = 30) {
     v, d: DEVS.includes(d.d) ? d.d : 'computer', q: Math.round(num(d.q, 0, 4)), pr: Math.round(num(d.pr, 0, 4) * 10) / 10,
     cap: Math.round(num(d.cap, 0, 1000)), f, s: Math.round(num(d.s, 0, 100) * 10) / 10, w: Math.round(num(d.w, 0, 250)),
     p: Math.round(num(d.p, 0, 5000)), j: Math.round(num(d.j, 0, 5000)), n: Math.round(num(d.n, 1, 200)),
-    k: KINDS.includes(d.k) ? d.k : 'solo', sec, cc: up(cf && cf.country, 2) || '??', co: up(cf && cf.colo, 3) || '???',
+    k: KINDS.includes(d.k) ? d.k : 'solo', sec, rd: d.rd === 1 ? 1 : 0, cc: up(cf && cf.country, 2) || '??', co: up(cf && cf.colo, 3) || '???',
   };
 }
 
@@ -43,12 +44,17 @@ function group(rows, key) {
   return [...m.entries()].sort((a, b) => b[1].length - a[1].length);
 }
 const QN = ['Low', 'Medium', 'High', 'Ultra', 'Auto'];
+/* 2.71.8: the share of reports whose floor reflection was switched off for a slow phone, out of those from versions that can say so
+   (null when there are none yet) */
+const rdOk = (v) => { const [a, b, c] = String(v).split('.').map(Number); return a > 2 || (a === 2 && (b > 71 || (b === 71 && (c || 0) >= 8))); };
+const rdShare = (L) => { const R = L.filter((r) => rdOk(r.v)); return R.length ? Math.round((R.filter((r) => r.rd).length * 100) / R.length) : null; };
 
 /* the totals the page shows, from the stored rows */
 export function perfSummary(rows) {
   const fpsRow = (k, L) => ({
     k, n: L.length, min: Math.round(L.reduce((s, r) => s + r.sec, 0) / 60), fps: med(L.map((r) => r.f)), low: pct(L.map((r) => r.f), 0.1),
     under50: Math.round((L.filter((r) => r.f < 50).length * 100) / L.length), slow: med(L.map((r) => r.s)), p99: med(L.map((r) => r.w)),
+    rd: rdShare(L),
   });
   const net = rows.filter((r) => r.p > 0 && r.k !== 'solo' && r.k !== 'duel');
   const pingRow = (k, L) => ({ k, n: L.length, ping: med(L.map((r) => r.p)), p90: pct(L.map((r) => r.p), 0.9), jit: med(L.map((r) => r.j)) });
@@ -89,7 +95,7 @@ export async function perfRoute(request, env, url) {
   const fpsCols = [['Samples', (r) => r.n], ['Minutes', (r) => r.min], ['Typical FPS', (r) => r.fps], ['Worst 10% FPS', (r) => r.low], ['Under 50 FPS', (r) => r.under50 + '%'], ['Slow frames', (r) => r.slow + '%'], ['Long frame (99th)', (r) => r.p99 + ' ms']];
   const pingCols = [['Samples', (r) => r.n], ['Typical ping', (r) => r.ping + ' ms'], ['Worst 10% ping', (r) => r.p90 + ' ms'], ['Varies by', (r) => r.jit + ' ms']];
   const body = !S.n ? '<p>No reports yet. They arrive after a rider has ridden for 2 minutes (or at least 30 seconds before closing the page).</p>'
-    : table('Frames by device', 'How smoothly the game draws. 60 FPS is smooth; "slow frames" are ones over 33 ms, which riders feel as a hitch.', [['Device', (r) => r.k], ...fpsCols], S.devices)
+    : table('Frames by device', 'How smoothly the game draws. 60 FPS is smooth; "slow frames" are ones over 33 ms, which riders feel as a hitch. "Reflections off" is the share of reports (from 2.71.8 on) from riders whose floor reflection the game switched off because the phone kept running below 45 FPS (or 75% of a lower FPS limit) and was clearly smoother without it.', [['Device', (r) => r.k], ...fpsCols, ['Reflections off', (r) => (r.rd == null ? '-' : r.rd + '%')]], S.devices)
     + table('Frames by graphics setting', 'Since 2.41 everyone starts on Ultra; riders can pick another setting in Settings.', [['Device and setting', (r) => r.k], ...fpsCols], S.gfx)
     + table('Ping by country', 'Round trip to the arena server (western North America) in public arenas, private matches and tournaments.', [['Country', (r) => r.k], ...pingCols], S.countries)
     + table('Ping by place', 'The country and the Cloudflare data center the rider came through (an airport code: IAD Washington, LAX Los Angeles, LHR London, FRA Frankfurt, SIN Singapore...).', [['Place', (r) => r.k], ...pingCols], S.places)

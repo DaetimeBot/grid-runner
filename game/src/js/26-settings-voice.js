@@ -492,6 +492,7 @@ function renderSet() {
     renderSet();
   };
   const set = (k, v) => {
+    if (rfChk) rfUndo(false); /* 2.71.8: a graphics change during a slow phone's try without the reflection gives the try up */
     kCap = null;
     GFX[k] = v;
     sv('gr-gfx', JSON.stringify(GFX));
@@ -685,8 +686,17 @@ function renderSet() {
         ? 'Glow could not load on this device, so the game is drawn without it.'
         : 'A soft halo of light around walls, riders and effects. Strong is the full light-cycle look. Turn it off if the game runs slowly.'
     ),
-    row('Floor reflections', oo, GFX.rf ? 1 : 0, v => set('rf', v ? 1 : 0)),
-    mkEl('p', '', 'The glossy floor mirrors the light walls, bikes and towers. Turn it off if the game runs slowly.'),
+    row('Floor reflections', oo, GFX.rf && !rfDrop ? 1 : 0, v => {
+      if (v && rfDrop) rfUndo(true); /* 2.71.8: chosen again after it was switched off for a slow phone: back, and kept this visit */
+      set('rf', v ? 1 : 0);
+    }),
+    mkEl(
+      'p',
+      '',
+      GFX.rf && rfDrop
+        ? 'Switched off because the game was running slowly on this phone. Choose On to bring it back.'
+        : 'The glossy floor mirrors the light walls, bikes and towers. Turn it off if the game runs slowly.'
+    ),
     row('Speed streaks', oo, GFX.st ? 1 : 0, v => set('st', v ? 1 : 0)),
     mkEl('p', '', 'Lines of light rush past while you boost.'),
     row('FPS counter', oo, GFX.fps ? 1 : 0, v => set('fps', !!v)),

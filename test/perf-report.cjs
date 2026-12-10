@@ -30,6 +30,15 @@ const post = (body, h = {}) => fetch(SITE + '/perf', { method: 'POST', headers: 
   S = await sum();
   const dk = S.devices.map((x) => x.k).sort().join('|');
   ok(S.n === 4 && dk === 'Android|computer|iPhone or iPad|phone (other, or before 2.71.7)', 'iPhones, Android phones and other phones are shown apart', S.devices);
+  /* 2.71.8: rd, the floor reflection switched off for a slow phone; only 1 counts */
+  await post({ ...good, d: 'android', rd: 1 }, { 'CF-Connecting-IP': '10.6.6.1' });
+  await post({ ...good, d: 'android', rd: 'yes' }, { 'CF-Connecting-IP': '10.6.6.2' });
+  await post({ ...good, v: '2.71.7', d: 'android' }, { 'CF-Connecting-IP': '10.6.6.3' }); /* too old to say: left out of the share */
+  S = await sum();
+  const an = S.devices.find((x) => x.k === 'Android') || {}, cp = S.devices.find((x) => x.k === 'computer') || {};
+  ok(an.n === 4 && an.rd === 33 && cp.rd === 0, 'the share of reports with the reflection switched off, per device (only rd 1 counts, only versions that can say)', S.devices);
+  const ph = await (await fetch(SITE + '/perf')).text();
+  ok(/<th>Reflections off<\/th>/.test(ph) && /<td>33%<\/td>/.test(ph), 'the /perf page has a Reflections off column', ph.slice(0, 0));
   ok(S.gfx.some((x) => x.k === 'Android, High') && S.gfx.some((x) => x.k === 'iPhone or iPad, High'), 'and by graphics setting too', S.gfx.map((x) => x.k));
   const codes = []; for (let i = 0; i < 7; i++) codes.push((await post(good, { 'CF-Connecting-IP': '10.4.4.4' })).status);
   ok(codes.filter((c) => c === 204).length === 6 && codes[6] === 429, 'one address can send 6 a minute', codes);
@@ -48,7 +57,7 @@ const post = (body, h = {}) => fetch(SITE + '/perf', { method: 'POST', headers: 
   ok(await until(async () => (await sum()).n > before, 15000), 'after a few seconds of riding a report arrives');
   const rec = sent.length ? JSON.parse(sent[0]) : {};
   const ver = await p.evaluate(() => VER);
-  ok(rec.v === ver && rec.d === 'computer' && rec.f > 0 && rec.sec >= 2 && rec.k === 'arena' && rec.n >= 1 && rec.w > 0, 'it has the version, device, frame rate, room and riders', rec);
+  ok(rec.v === ver && rec.d === 'computer' && rec.rd === 0 && rec.f > 0 && rec.sec >= 2 && rec.k === 'arena' && rec.n >= 1 && rec.w > 0, 'it has the version, device, frame rate, room and riders', rec);
   ok(!/Speedy|localhost|gr-/.test(sent[0] || ''), 'with no rider name or address in it', sent[0]);
   S = await sum();
   ok(S.versions.some((v) => v.k === ver) && S.kinds.some((k) => k.k === 'arena'), 'the totals list this version and the arena', S.versions.map((v) => v.k));
@@ -72,9 +81,20 @@ const post = (body, h = {}) => fetch(SITE + '/perf', { method: 'POST', headers: 
   console.log('== which kind of device a page names');
   for (const [name, dev, want] of [['an iPhone', 'iPhone 13', 'ios'], ['an iPad', 'iPad Pro 11', 'ios'], ['an Android phone', 'Pixel 7', 'android'], ['a computer', null, 'computer']]) {
     const dc = await b.newContext(dev ? { ...require('playwright').devices[dev] } : { viewport: { width: 1000, height: 700 } });
+    await dc.addInitScript(() => { window.GR_PERF_MS = 3000; window.GR_PERF_MIN = 1500; try { localStorage.setItem('gr-name', 'Speedy'); } catch (e) {} });
     const dp = await dc.newPage(); await dp.goto(SITE + '/'); await until(() => dp.evaluate(() => typeof perfDev === 'function'));
     const got = await dp.evaluate(() => perfDev());
     ok(got === want, name + ' sends ' + want, got);
+    if (want === 'android') {
+      /* 2.71.8: a phone whose floor reflection was switched off says so in its report */
+      const ps = []; dp.on('request', (r) => { if (r.url().endsWith('/perf') && r.method() === 'POST') ps.push(r.postData()); });
+      await dp.evaluate(() => { for (const id of ['wnp', 'rwd']) { const e = document.getElementById(id); if (e) e.style.display = 'none'; } document.getElementById('go').click(); });
+      await until(() => dp.evaluate(() => run === true && P.alive));
+      await dp.evaluate(() => { rfDrop = true; const k = window.kill; window.kill = function (c) { if (c === P) return; return k.apply(this, arguments); }; });
+      await until(() => ps.length > 0, 15000);
+      const pr = ps.length ? JSON.parse(ps[0]) : {};
+      ok(pr.d === 'android' && pr.rd === 1, 'its report says the floor reflection was switched off', pr);
+    }
     await dc.close();
   }
   ok(errs.length === 0, 'no page errors', errs);
