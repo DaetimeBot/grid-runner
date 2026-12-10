@@ -268,11 +268,14 @@ function farDot(c, lead) {
   }
   return sp;
 }
+/* 2.71.2: on phones name tags are drawn TGMB times bigger, never past a computer's size: upright they were at 0.7 of it (a bot's
+   name about 9 px tall), now 0.875; sideways 0.71 to 0.81 depending on the phone, now 0.89 to 1. Tablets were full size already */
+const TGMB = IS_MOBILE ? 1.25 : 1;
 function tagsUpdate() {
   const on = run && !duel && SET.nt,
     lead = on ? streakLeader() : null,
     k = (2 * Math.tan((cam.fov * Math.PI) / 360)) / (rsH || innerHeight),
-    sc = Math.max(0.7, Math.min(1, Math.min(rsW || innerWidth, (rsH || innerHeight) * 1.5) / 720));
+    sc = Math.min(1, TGMB * Math.max(0.7, Math.min(1, Math.min(rsW || innerWidth, (rsH || innerHeight) * 1.5) / 720)));
   for (const c of C) {
     if (c === P || c.isP) continue;
     const human = c.kind === 'remote';

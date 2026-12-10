@@ -1,4 +1,4 @@
-/* Name tags and far-rider dots (2.71; bigger far dots on phones in 2.71.1): names in the rider's color with a dot like the minimap's under them, and a dot of one size on
+/* Name tags and far-rider dots (2.71; bigger far dots on phones in 2.71.1, bigger tags on phones in 2.71.2): names in the rider's color with a dot like the minimap's under them, and a dot of one size on
    the screen over riders far away (gold ring for the streak leader, as on the minimap). Runs on the game file, no server:
      node test/tags.cjs [path to grid-runner.html]      (needs Playwright) */
 const { chromium, devices } = require('playwright');
@@ -42,7 +42,7 @@ const ok = (c, m, x) => {
     h.alive = false;
     px(bot, 60); o.bNear = st(bot);
     const lined = c => Math.abs(c.fd.position.y - (c.tag.position.y + (c.tag.scale.y * 22) / 96)) < 0.01;
-    px(bot, 60); o.bNearY = bot.tag.position.y;
+    px(bot, 60); o.bNearY = bot.tag.position.y; o.bNearPx = Math.round((bot.tag.scale.y / (60 * k)) * 10) / 10;
     px(bot, 160); o.bMid = st(bot); o.bMidLined = lined(bot);
     px(bot, 300); o.bFar = st(bot); o.bFarPx = onScreen(bot, 300);
     px(bot, 600); o.bFarPx2 = onScreen(bot, 600);
@@ -100,6 +100,7 @@ const ok = (c, m, x) => {
   ok(R.bDotY, 'it sits above the bike, where the tag\'s dot is');
   ok(R.bMidLined && R.hLined.every(Boolean), 'while both show, the far dot covers the tag\'s own dot exactly (no double dot)', [R.bMidLined, R.hLined]);
   ok(R.bNearY === 3, 'a tag close by sits right on its bike, as before', R.bNearY);
+  ok(R.bNearPx === 46, 'a bot\'s tag close by is 46 px tall on a computer, as before', R.bNearPx);
   ok(R.floor.every(y => y >= 3), 'and its bottom stays above the bike, so the floor never hides part of it', R.floor);
   ok(R.bDot && R.bName > 80, 'the bot\'s tag: its name in its color (it was grey) and a dot in its color', [R.bDot, R.bName]);
   ok(R.hNear.tag === 1 && R.hNear.fd === 0 && R.hMid.tag > 0.55 && R.hMid.fd > 0.6 && R.hFar.tag === 0.45 && R.hFar.fd === 1, 'a person: the tag to 300, then it fades to half while the far dot comes in', [R.hNear, R.hMid, R.hFar]);
@@ -128,13 +129,24 @@ const ok = (c, m, x) => {
       const k = (2 * Math.tan((cam.fov * Math.PI) / 360)) / (rsH || innerHeight);
       const px = d => { bot.p.set(cam.position.x, 0, cam.position.z + d); bot.g.position.copy(bot.p); tagsUpdate(); return Math.round((bot.fd.scale.y / (d * k)) * 10) / 10; };
       const low = d => (px(d), Math.round((bot.fd.position.y - bot.fd.scale.y / 2) * 100) / 100);
+      const tagPx = d => (px(d), Math.round((bot.tag.scale.y / (d * k)) * 10) / 10);
+      const near = tagPx(60);
+      const h = mk(0x7f5cff, false, 'Rider');
+      h.kind = 'remote'; h.peer = 'zz'; h.nm = 'Nova'; h.alive = true; h.g.visible = true;
+      remotes.set('zz', h);
+      h.p.set(cam.position.x + 20, 0, cam.position.z + 60); h.g.position.copy(h.p); tagsUpdate();
+      const hNear = Math.round((h.tag.scale.y / (Math.hypot(20, 60) * k)) * 10) / 10;
+      dropRemote('zz');
       px(150);
       const lined = Math.abs(bot.fd.position.y - (bot.tag.position.y + (bot.tag.scale.y * 22) / 96)) < 0.01;
-      return { mob: IS_MOBILE, at300: px(300), at700: px(700), vis: bot.fd.visible, floor: [low(200), low(336), low(1000)], lined };
+      return { mob: IS_MOBILE, at300: px(300), at700: px(700), vis: bot.fd.visible, floor: [low(200), low(336), low(1000)], lined, near, hNear, was: Math.max(0.7, Math.min(1, Math.min(rsW || innerWidth, (rsH || innerHeight) * 1.5) / 720)) };
     });
     ok(m.mob && m.at300 === 22 && m.at700 === 22 && m.vis, dev + ': the far dot is 22 px (it was about 13 upright)', m);
     ok(m.floor.every(y => y >= 3), dev + ': its bottom stays above the bike, clear of the floor', m.floor);
     ok(m.lined, dev + ': while the tag fades, the far dot covers the tag\'s own dot exactly');
+    /* the tag scale for this screen before 2.71.2 (0.7 upright, 0.71 to 0.81 sideways) is now a quarter bigger, at most 1 */
+    const want = Math.min(1, 1.25 * m.was);
+    ok(Math.abs(m.near - 46 * want) < 0.2 && Math.abs(m.hNear - 56 * want) < 0.2, dev + ': name tags are a quarter bigger (' + Math.round(46 * want) + ' px for a bot close by, ' + Math.round(56 * want) + ' for a person)', m);
     ok(!pe.length, dev + ': no page errors', pe);
     await ctx.close();
   }

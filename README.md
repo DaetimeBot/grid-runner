@@ -814,6 +814,11 @@ Every rider shows an **emblem** (a small badge) and a **calling card** (a wide b
 - The in-match leaderboard shows each rider's emblem; bots have none.
 - Tests: `test/killcards.cjs` (a real derez between two riders, bots, the setting, the leaderboard, Claude's looks and the duel).
 
+## Bigger name tags on phones (version 2.71.2)
+
+- **Phones:** name tags are drawn a quarter bigger on phones (`TGMB` in `js/06-network.js`), never past a computer's size. Before, a phone held upright drew them at 0.7 of a computer's size, so a bot's name was about 9 px tall; now they are at 0.875. Sideways a phone drew them at 0.71 to 0.81, depending on its screen; now 0.89 to 1. Tablets and computers are unchanged.
+- **Tests:** `node test/tags.cjs` also checks tag heights on a computer (46 px for a bot close by, as before) and on a phone held upright and sideways.
+
 ## Bigger far-rider dots on phones (version 2.71.1)
 
 - **Phones:** the dot over far riders (2.71.0) is 22 px on a phone, upright or sideways (`FDPX` in `js/06-network.js`). It was 18 px shrunk with the name tags on small screens, about 13 px on a phone held upright. On a computer it stays 18 px.

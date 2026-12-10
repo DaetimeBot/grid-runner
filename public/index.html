@@ -8835,7 +8835,7 @@ body.padnav :focus {
 </main>
 </div>
 <script src="/vendor/three.min.js"></script>
-<script>window.GR_BUILD='7f540f6ace';
+<script>window.GR_BUILD='3334618443';
 /* Crash reports (2.36): when a JavaScript error happens in a player's browser, tell the site (POST /err, see src/errs.js), so a problem
    on a phone or browser we never tested shows up on the /err page the same day.
    Sent: the game version, the message, the place in the code, phone or computer, browser and system, and whether a ride was on.
@@ -12311,7 +12311,7 @@ let hostId = null,
   pzKey = '';
 const annT = new Map();
 /* ===== levels, XP and rewards (cosmetic only): the tables and state the rest of the game reads ===== */
-const VER = '2.71.1',
+const VER = '2.71.2',
   MAXLV = 100,
   MAXXP = 2e6;
 function NEEDXP(l) {
@@ -13069,11 +13069,14 @@ function farDot(c, lead) {
   }
   return sp;
 }
+/* 2.71.2: on phones name tags are drawn TGMB times bigger, never past a computer's size: upright they were at 0.7 of it (a bot's
+   name about 9 px tall), now 0.875; sideways 0.71 to 0.81 depending on the phone, now 0.89 to 1. Tablets were full size already */
+const TGMB = IS_MOBILE ? 1.25 : 1;
 function tagsUpdate() {
   const on = run && !duel && SET.nt,
     lead = on ? streakLeader() : null,
     k = (2 * Math.tan((cam.fov * Math.PI) / 360)) / (rsH || innerHeight),
-    sc = Math.max(0.7, Math.min(1, Math.min(rsW || innerWidth, (rsH || innerHeight) * 1.5) / 720));
+    sc = Math.min(1, TGMB * Math.max(0.7, Math.min(1, Math.min(rsW || innerWidth, (rsH || innerHeight) * 1.5) / 720)));
   for (const c of C) {
     if (c === P || c.isP) continue;
     const human = c.kind === 'remote';
@@ -22533,6 +22536,11 @@ function verText() {
   return 'v' + VER + (b ? ' · ' + b : LIVE ? '' : ' · Claude');
 }
 const CHANGES = [
+  [
+    '2.71.2',
+    'Bigger name tags on phones',
+    ["On phones, riders' name tags are a quarter bigger, so names are easier to read on a small screen."]
+  ],
   [
     '2.71.1',
     'Bigger far dots on phones',

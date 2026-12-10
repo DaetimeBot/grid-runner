@@ -30,6 +30,11 @@ function verText() {
 }
 const CHANGES = [
   [
+    '2.71.2',
+    'Bigger name tags on phones',
+    ["On phones, riders' name tags are a quarter bigger, so names are easier to read on a small screen."]
+  ],
+  [
     '2.71.1',
     'Bigger far dots on phones',
     [
