@@ -1106,6 +1106,11 @@ body.mmr #perks {
 /* 2.65.1: on the main menu a banner lies over the menu's own cards and text, so it gets a solid backing there (it was printed straight
    on top of them and neither could be read). 2.65.2: and it sits above the menu's panels and boxes (up to the Level Rush box, 7), as
    a message often comes from one of them; never above the account screen or the update box. */
+/* 2.66.5: a banner draws above the ride buttons (5 vs 3), so while the phone Menu is open it waits, and comes back when Menu closes
+   for whatever is left of its time */
+#hb.open ~ #pk {
+  opacity: 0 !important;
+}
 body.inmenu #pk {
   z-index: 9;
   width: max-content;
@@ -2154,7 +2159,7 @@ kbd {
     width: calc(100vw - 20px);
   }
   #pk {
-    top: calc(env(safe-area-inset-top, 0px) + 126px);
+    top: calc(env(safe-area-inset-top, 0px) + 142px); /* 2.66.5: 12 px under the Menu button (126 touched it) */
   }
   #hint {
     top: calc(env(safe-area-inset-top, 0px) + 158px);
@@ -2220,6 +2225,13 @@ kbd {
   #slip {
     font-size: 10px;
     letter-spacing: 0.08em;
+  }
+}
+/* 2.66.5: on a short landscape phone a long banner ran over "Derezzes, first to 30" at top left: it now wraps between the score corner and the
+   round buttons at top right */
+@media (max-height: 520px) and (min-aspect-ratio: 1/1) {
+  #pk {
+    width: calc(100vw - 2 * max(var(--sal), var(--sar)) - 340px);
   }
 }
 @media (max-height: 720px) and (min-height: 521px) and (min-aspect-ratio: 1/1) {

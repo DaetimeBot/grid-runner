@@ -153,7 +153,8 @@ let mt;
 let hintT = 0;
 function showHint() {
   const h = $('hint');
-  if (!SET.tips || $('chl').childElementCount) {
+  /* 2.66.5: not under a banner that is already showing (a banner hides the tip; the other way round they lay on top of each other) */
+  if (!SET.tips || $('chl').childElementCount || $('pk').style.opacity === '1') {
     h.style.opacity = 0;
     return;
   }

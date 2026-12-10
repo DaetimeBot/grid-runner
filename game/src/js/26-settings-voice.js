@@ -225,7 +225,7 @@ function micBtn() {
         'Voice chat is on, mic ' +
           (s === 'live' ? 'open' : 'muted') +
           '. ' +
-          (IS_MOBILE ? 'Tap the mic button' : 'Press ' + kLabel((KB.MC || []).find(Boolean) || 'KeyV')) +
+          (IS_MOBILE ? 'Tap the mic button at top right' : 'Press ' + kLabel((KB.MC || []).find(Boolean) || 'KeyV')) +
           ' to ' +
           (s === 'live' ? 'mute.' : 'open it.'),
         6500

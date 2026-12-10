@@ -7,6 +7,9 @@ let fails=0;const ok=(c,m,x)=>{console.log((c?'ok   ':'FAIL ')+m+(!c&&x!==undefi
 const UA='Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1';
 const SH=SHOTS?SHOTS.replace(/\/?$/,'/'):'';if(SHOTS)fs.mkdirSync(SHOTS,{recursive:true});
 const rect=(page,sel)=>page.evaluate(s=>{const e=document.querySelector(s);if(!e)return null;const r=e.getBoundingClientRect();return{l:Math.round(r.left),t:Math.round(r.top),r:Math.round(r.right),b:Math.round(r.bottom),w:Math.round(r.width),h:Math.round(r.height),disp:getComputedStyle(e).display,vis:getComputedStyle(e).visibility}},sel);
+const pkBox=page=>page.evaluate(()=>{const g=document.createRange();g.selectNodeContents(document.getElementById('pk'));const rs=[...g.getClientRects()];if(!rs.length)return null;return{l:Math.round(Math.min(...rs.map(r=>r.left))),t:Math.round(Math.min(...rs.map(r=>r.top))),r:Math.round(Math.max(...rs.map(r=>r.right))),b:Math.round(Math.max(...rs.map(r=>r.bottom)))}});
+const meet=(a,b)=>!!(a&&b&&a.l<b.r&&a.r>b.l&&a.t<b.b&&a.b>b.t);
+const VMSG='Voice chat is on, mic muted. Tap the mic button at top right to open it.';
 async function open(browser,opts){const ctx=await browser.newContext(opts);const page=await ctx.newPage();const errs=[];
  page.on('pageerror',e=>errs.push('PAGEERROR '+e.message));page.on('console',m=>{if(m.type()==='error'&&!/fonts|net::ERR|favicon/i.test(m.text()))errs.push('CONSOLE '+m.text())});
  await page.route('**/three.min.js',r=>r.fulfill({contentType:'application/javascript',body:THREE}));await page.route('**/fonts.*/**',r=>r.abort());
@@ -39,6 +42,17 @@ async function open(browser,opts){const ctx=await browser.newContext(opts);const
   await page.touchscreen.tap(330,520);await page.waitForTimeout(350);
   ok(!(await page.evaluate(()=>document.getElementById('hb').classList.contains('open'))),'tapping the game closes the menu');
   ok(JSON.stringify(await tq())==='[1,-1]','...and that tap still turns the rider',await tq());
+  /* 2.66.5: a banner (the voice chat one on the first ride) sits clear under Menu, waits while Menu is open, and the ride tip does not show under it */
+  await page.evaluate(m=>{kill=()=>{};banner(m,60000)},VMSG);await page.waitForTimeout(400);
+  {const t=await pkBox(page),m=await rect(page,'#hbt');ok(t&&t.t>=m.b+8,'phone: a banner starts at least 8px under the Menu button',{t,m})}
+  const pkOp=()=>page.evaluate(()=>getComputedStyle(document.getElementById('pk')).opacity);
+  await page.evaluate(()=>hbOpen(true));await page.waitForTimeout(400);
+  ok(await pkOp()==='0','phone: the banner waits while Menu is open, so the buttons can be read',await pkOp());
+  await page.evaluate(()=>hbOpen(false));await page.waitForTimeout(400);
+  ok(await pkOp()==='1','...and comes back when Menu closes',await pkOp());
+  await page.evaluate(()=>showHint());await page.waitForTimeout(400);
+  ok(await page.evaluate(()=>getComputedStyle(document.getElementById('hint')).opacity==='0'),'phone: the ride tip does not show under a banner');
+  await page.evaluate(()=>{document.getElementById('pk').style.opacity=0});
   /* a menu button closes the sheet and opens its panel */
   await page.tap('#hbt');await page.waitForTimeout(250);await page.tap('#stgb');await page.waitForTimeout(500);
   ok(!(await page.evaluate(()=>document.getElementById('hb').classList.contains('open'))),'choosing Settings closes the menu');
@@ -67,7 +81,7 @@ async function open(browser,opts){const ctx=await browser.newContext(opts);const
   ok(!errs.length,'phone portrait: no errors',errs);await ctx.close()}
  /* ---- phone, landscape with a notch ---- */
  {const {page,ctx,errs}=await open(browser,{viewport:{width:844,height:390},deviceScaleFactor:2,isMobile:true,hasTouch:true,userAgent:UA});
-  await page.addStyleTag({content:':root{--sal:47px!important;--sar:47px!important}'});await page.tap('#go');await page.waitForTimeout(1200);
+  const notch=await page.addStyleTag({content:':root{--sal:47px!important;--sar:47px!important}'});await page.tap('#go');await page.waitForTimeout(1200);
   const W=844,N=47,R={};for(const s of ['#hbt','#mm','#bst','#bst2','#mutb','#pzb','#lcol','#perks','#kills'])R[s]=await rect(page,s);
   const sh=s=>R[s]&&R[s].disp!=='none';
   ok(R['#hbt'].l>=N,'notch: Menu button clears the left notch',R['#hbt']);
@@ -77,6 +91,11 @@ async function open(browser,opts){const ctx=await browser.newContext(opts);const
   ok(!sh('#lcol')||R['#lcol'].l>=N,'notch: kill feed clears the left notch',R['#lcol']);
   ok(R['#kills'].l>=N,'notch: level and XP line clear the left notch',R['#kills']);
   if(SHOTS)await page.screenshot({path:SH+'phone-landscape-notch.png'});
+  /* 2.66.5: a long banner wraps between the score corner and the round buttons (it ran over "Derezzes, first to 30" on small landscape phones) */
+  await page.evaluate(m=>{kill=()=>{};banner(m,60000)},VMSG);await page.waitForTimeout(400);
+  {const t=await pkBox(page);ok(t&&!meet(t,R['#kills'])&&!meet(t,R['#hbt'])&&t.r<=R['#pzb'].l,'landscape: a long banner clears the score corner, Menu and the round buttons',{t,k:R['#kills']})}
+  await notch.evaluate(e=>e.remove());await page.setViewportSize({width:667,height:375});await page.waitForTimeout(500);
+  {const t=await pkBox(page),k=await rect(page,'#kills'),m=await rect(page,'#hbt'),z=await rect(page,'#pzb');ok(t&&t.l>=0&&!meet(t,k)&&!meet(t,m)&&t.r<=z.l,'small landscape phone (667x375): the banner clears them too',{t,k,m,z})}
   ok(!errs.length,'phone landscape: no errors',errs);await ctx.close()}
  /* ---- desktop is unchanged ---- */
  {const {page,ctx,errs}=await open(browser,{viewport:{width:1280,height:720}});

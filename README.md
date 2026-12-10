@@ -809,6 +809,17 @@ Every rider shows an **emblem** (a small badge) and a **calling card** (a wide b
 - The in-match leaderboard shows each rider's emblem; bots have none.
 - Tests: `test/killcards.cjs` (a real derez between two riders, bots, the setting, the leaderboard, Claude's looks and the duel).
 
+## Messages clear of the phone Menu (version 2.66.5)
+
+The big orange messages (`banner()`, `#pk`: "Voice chat is on...", perks, levels) sat on top of the phone HUD:
+
+- **Portrait phones:** the message started at 126 px from the top and the Menu button ends at 130, so its first line and glow lay over Menu. It now starts at 142 px (`base.css`, the portrait phone rule).
+- **Landscape phones up to 520 px tall:** a long message ran across "Derezzes, first to 30" at top left (on a notched iPhone and on small phones such as 667 x 375). It now wraps within `100vw - 340px` (minus the notch), between the score corner and the round buttons at top right.
+- **While the phone Menu is open** a message waits (`#hb.open ~ #pk`), since it is drawn above the Menu's buttons; it comes back when Menu closes, for whatever is left of its time.
+- The ride tip ("tap Menu at top left") is not shown while a message is already up (`showHint`); a message that comes later already hid the tip.
+- The voice message on a phone says where the mic button is: "Tap the mic button at top right".
+- Tests: `test/mobile.cjs` (the gap under Menu, waiting while Menu is open, the tip, and the landscape sizes 844 x 390 with a notch and 667 x 375).
+
 ## An easier start for new riders (version 2.66.4)
 
 New riders were often derezzed by a bot within seconds of pressing Play (one test ride: 2.5 seconds). Until level 3 (`RKLV`; about 10 to 15 minutes of riding), the public arena now goes easy on them (`rkOf` in `js/04-ai-minimap-input.js`):

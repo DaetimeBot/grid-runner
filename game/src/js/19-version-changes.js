@@ -30,6 +30,13 @@ function verText() {
 }
 const CHANGES = [
   [
+    '2.66.5',
+    'Messages clear of the phone Menu',
+    [
+      'On phones, messages such as "Voice chat is on" now sit clear below the Menu button instead of touching it, and on a landscape phone they wrap instead of running over your score. While the Menu is open they wait, so its buttons can be read.'
+    ]
+  ],
+  [
     '2.66.4',
     'An easier start for new riders',
     [
