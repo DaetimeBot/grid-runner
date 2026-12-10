@@ -111,7 +111,7 @@ function padStart(cs) {
     })[0]
   );
 }
-function padMove(d) {
+function padMove(d, kb) {
   const cur = document.activeElement;
   if (cur && cur.type === 'range' && (d === 'l' || d === 'r') && document.body.classList.contains('padnav')) {
     d === 'r' ? cur.stepUp() : cur.stepDown();
@@ -122,7 +122,8 @@ function padMove(d) {
   const cs = padCands();
   if (!cs.length) return;
   if (!cur || cur === document.body || !cs.includes(cur) || !document.body.classList.contains('padnav')) {
-    padFocus(padStart(cs));
+    /* the keyboard (2.69): a button the mouse or Tab already picked just gets the ring, so the next press moves on from there */
+    padFocus(kb && cur && cs.includes(cur) ? cur : padStart(cs));
     return;
   }
   /* like a console menu: the nearest button straight that way (overlapping across), else the nearest within 45 degrees, else stay */
@@ -161,6 +162,42 @@ function padPress() {
   if (cur.tagName === 'INPUT' && /^(text|search|password|email|number)$/.test(cur.type)) return;
   cur.click();
 }
+/* ---- the keyboard in menus (2.69), the same way: the arrow keys or W A S D move between buttons (left and right move a slider),
+   Enter or Space presses the one with the ring. The first press shows the ring on Play (or on the button already picked). While you
+   ride the keys stay with the bike; a key set in Settings for something that works in menus (chat, mute...) keeps doing that. ---- */
+const KNAV = { ArrowUp: 'u', KeyW: 'u', ArrowDown: 'd', KeyS: 'd', ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r' };
+const kText = t =>
+  !!t &&
+  (t.isContentEditable ||
+    t.tagName === 'TEXTAREA' ||
+    t.tagName === 'SELECT' ||
+    (t.tagName === 'INPUT' && !/^(range|checkbox|radio|button|submit|reset|color)$/.test(t.type)));
+/* the end-of-match card stays up for 7 seconds while the bikes ride on, so a living bike keeps the keys */
+const kRiding = () => padRiding() || (run && P.alive && !menuOpen && !paused && !GAR.on && !padShown('acg') && !padShown('upd'));
+addEventListener('keydown', e => {
+  if (kCap || e.metaKey || e.ctrlKey || e.altKey || kText(e.target) || kRiding()) return;
+  const d = KNAV[e.code],
+    a = KM[nk(e.code)],
+    cur = document.activeElement,
+    ring = document.body.classList.contains('padnav');
+  if (d) {
+    if (a && !/^(L|R|B|IT)$/.test(a)) return;
+    /* a slider the mouse picked keeps the arrows for itself; the news box's dots flip its cards */
+    if ((d === 'l' || d === 'r') && cur && (cur.type === 'range' ? !ring : !!(cur.closest && cur.closest('.fnav')))) return;
+    e.preventDefault();
+    padMove(d, true);
+  } else if (
+    (e.code === 'Enter' || e.code === 'NumpadEnter' || e.code === 'Space') &&
+    ring &&
+    !e.repeat &&
+    cur &&
+    cur !== document.body &&
+    padCands().includes(cur)
+  ) {
+    e.preventDefault();
+    padPress();
+  }
+});
 /* ---- the poll, once a frame from loop() ---- */
 function padPoll() {
   const g = padGet();
@@ -191,7 +228,7 @@ function padPoll() {
       if (duel && duelOver) duelNew();
       else if (specOn && !P.alive && !duel) specStop();
     }
-    if (hit(PB.X)) itemUse();
+    if (hit(PB.X) || hit(PB.DOWN)) itemUse(); /* 2.69: D-pad down too, like the down arrow */
     if (hit(PB.Y) && !P.alive && !duel) specOn ? specStep(1) : specStart();
     if (hit(PB.VIEW) && !duel) {
       showLB(true);
@@ -288,7 +325,7 @@ function padHow(h) {
 const PAD_MAP = [
   ['Turn left / right', 'D-pad, LB / RB (L1 / R1) or the left stick'],
   ['Boost', 'A (Cross), RT or LT (R2 or L2)'],
-  ['Use item', 'X (Square)'],
+  ['Use item', 'X (Square) or D-pad down'],
   ['Watch a rider', 'Y (Triangle) after a derez'],
   ['Ride again', 'A while watching'],
   ['Leaderboard', 'hold View (Share)'],

@@ -10528,7 +10528,7 @@ const KDEF = {
   MU: ['KeyM'],
   QC: ['KeyQ'],
   SP: ['KeyE'],
-  IT: ['KeyF']
+  IT: ['KeyF', 'KeyS', 'ArrowDown'] /* 2.69: S and the down arrow too, so one hand on W A S D or on the arrows does everything */
 };
 const KNAME = {
   L: 'Turn left',
@@ -10601,12 +10601,13 @@ function loadKeys() {
   try {
     o = JSON.parse(ld('gr-keys'));
   } catch (e) {}
-  const r = {};
-  for (const a in KDEF) {
-    const v =
-      o && Array.isArray(o[a]) && o[a].length === KDEF[a].length && o[a].every(c => c === '' || KOK(c)) ? o[a].slice() : KDEF[a].slice();
-    r[a] = v;
-  }
+  const r = {},
+    ok = a => o && Array.isArray(o[a]) && o[a].length <= KDEF[a].length && o[a].every(c => c === '' || KOK(c)),
+    mine = new Set();
+  for (const a in KDEF) if (ok(a)) o[a].forEach(c => c && mine.add(c));
+  /* 2.69: an action that gained key slots keeps the rider's saved keys and gets the new ones, unless the rider already uses one of
+     them for something else (that stays theirs) */
+  for (const a in KDEF) r[a] = ok(a) ? o[a].concat(KDEF[a].slice(o[a].length).map(c => (mine.has(c) ? '' : c))) : KDEF[a].slice();
   const seen = new Set();
   for (const a in r)
     r[a] = r[a].map(c => {
@@ -10619,6 +10620,12 @@ function loadKeys() {
   mapKeys();
 }
 loadKeys();
+/* 2.69: the item key the screen names: an arrow for a rider who last turned with the arrows, else the first one set (F) */
+let kArrows = false;
+const itKey = () => {
+  const l = KB.IT.filter(Boolean);
+  return (kArrows && l.find(c => /^Arrow/.test(c))) || l[0] || '';
+};
 const boostKey = () => {
   if (keys.Boost || (PAD && PAD.boost)) return true;
   for (const c of KB.B) if (c && keys[c]) return true;
@@ -10650,6 +10657,14 @@ function kHow() {
   if (b[0]) g2.append(cap(b[0]));
   g2.append(mkEl('i', '', (b[1] ? 'or ' + kLabel(b[1]) + ', ' : '') + 'boost'));
   h.append(g1, g2);
+  /* 2.69: the item keys too, now that S and the down arrow use it */
+  const it = f('IT');
+  if (it[0]) {
+    const g3 = mkEl('span', 'kg');
+    g3.append(cap(it[0]));
+    g3.append(mkEl('i', '', (it.length > 1 ? 'or ' + it.slice(1).map(kLabel).join(' ') + ', ' : '') + 'use item'));
+    h.append(g3);
+  }
   padHow(h);
 }
 function kLabels() {
@@ -10667,6 +10682,7 @@ addEventListener('keydown', e => {
   keys[c] = 1;
   const a = KM[c];
   if (!e.repeat && run) {
+    if (a === 'L' || a === 'R') kArrows = /^Arrow/.test(c);
     if (a === 'L') qTurn(1, evT(e));
     else if (a === 'R') qTurn(-1, evT(e));
     else if (a === 'IT') itemUse();
@@ -10870,7 +10886,7 @@ let hostId = null,
   pzKey = '';
 const annT = new Map();
 /* ===== levels, XP and rewards (cosmetic only): the tables and state the rest of the game reads ===== */
-const VER = '2.68.0',
+const VER = '2.69.0',
   MAXLV = 100,
   MAXXP = 2e6;
 function NEEDXP(l) {
@@ -16211,7 +16227,7 @@ function itemStep(dt) {
       itm = itmPend;
       itmPend = 0;
       hudI = '';
-      const k = KB.IT.find(Boolean);
+      const k = itKey();
       say(ITM[itm][0] + (IS_MOBILE ? ': tap the item' : k ? ': press ' + kLabel(k) : ''));
     }
     const jmp = (px - bxPx) ** 2 + (pz - bxPz) ** 2 > 900;
@@ -16614,7 +16630,7 @@ function itmUi() {
     ITI[id] +
     '</svg>';
   $('itmn').textContent = rolling || itmPend ? '...' : ITM[id][0].toUpperCase();
-  const k = KB.IT.find(Boolean);
+  const k = itKey();
   $('itmk').textContent = rolling || itmPend ? '' : IS_MOBILE ? 'TAP' : k ? kLabel(k) : '';
   e.setAttribute('aria-label', rolling || itmPend ? 'Rolling an item' : 'Use item: ' + ITM[id][0]);
 }
@@ -20791,6 +20807,16 @@ function verText() {
   return 'v' + VER + (b ? ' · ' + b : LIVE ? '' : ' · Claude');
 }
 const CHANGES = [
+  [
+    '2.69.0',
+    'One hand on the keys',
+    [
+      'The down arrow and S use your item now, as well as F, so you can do everything with one hand on the arrow keys or on W A S D.',
+      'Menus work from the keyboard: the arrow keys or W A S D move between buttons, and Enter or Space presses the one that is lit.',
+      'On a controller, D-pad down uses your item too.',
+      'Changed your keys in Settings? Yours stay. S and the down arrow are only added where you are not already using them.'
+    ]
+  ],
   [
     '2.68.0',
     'A new look',
@@ -30094,7 +30120,7 @@ function padStart(cs) {
     })[0]
   );
 }
-function padMove(d) {
+function padMove(d, kb) {
   const cur = document.activeElement;
   if (cur && cur.type === 'range' && (d === 'l' || d === 'r') && document.body.classList.contains('padnav')) {
     d === 'r' ? cur.stepUp() : cur.stepDown();
@@ -30105,7 +30131,8 @@ function padMove(d) {
   const cs = padCands();
   if (!cs.length) return;
   if (!cur || cur === document.body || !cs.includes(cur) || !document.body.classList.contains('padnav')) {
-    padFocus(padStart(cs));
+    /* the keyboard (2.69): a button the mouse or Tab already picked just gets the ring, so the next press moves on from there */
+    padFocus(kb && cur && cs.includes(cur) ? cur : padStart(cs));
     return;
   }
   /* like a console menu: the nearest button straight that way (overlapping across), else the nearest within 45 degrees, else stay */
@@ -30144,6 +30171,42 @@ function padPress() {
   if (cur.tagName === 'INPUT' && /^(text|search|password|email|number)$/.test(cur.type)) return;
   cur.click();
 }
+/* ---- the keyboard in menus (2.69), the same way: the arrow keys or W A S D move between buttons (left and right move a slider),
+   Enter or Space presses the one with the ring. The first press shows the ring on Play (or on the button already picked). While you
+   ride the keys stay with the bike; a key set in Settings for something that works in menus (chat, mute...) keeps doing that. ---- */
+const KNAV = { ArrowUp: 'u', KeyW: 'u', ArrowDown: 'd', KeyS: 'd', ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r' };
+const kText = t =>
+  !!t &&
+  (t.isContentEditable ||
+    t.tagName === 'TEXTAREA' ||
+    t.tagName === 'SELECT' ||
+    (t.tagName === 'INPUT' && !/^(range|checkbox|radio|button|submit|reset|color)$/.test(t.type)));
+/* the end-of-match card stays up for 7 seconds while the bikes ride on, so a living bike keeps the keys */
+const kRiding = () => padRiding() || (run && P.alive && !menuOpen && !paused && !GAR.on && !padShown('acg') && !padShown('upd'));
+addEventListener('keydown', e => {
+  if (kCap || e.metaKey || e.ctrlKey || e.altKey || kText(e.target) || kRiding()) return;
+  const d = KNAV[e.code],
+    a = KM[nk(e.code)],
+    cur = document.activeElement,
+    ring = document.body.classList.contains('padnav');
+  if (d) {
+    if (a && !/^(L|R|B|IT)$/.test(a)) return;
+    /* a slider the mouse picked keeps the arrows for itself; the news box's dots flip its cards */
+    if ((d === 'l' || d === 'r') && cur && (cur.type === 'range' ? !ring : !!(cur.closest && cur.closest('.fnav')))) return;
+    e.preventDefault();
+    padMove(d, true);
+  } else if (
+    (e.code === 'Enter' || e.code === 'NumpadEnter' || e.code === 'Space') &&
+    ring &&
+    !e.repeat &&
+    cur &&
+    cur !== document.body &&
+    padCands().includes(cur)
+  ) {
+    e.preventDefault();
+    padPress();
+  }
+});
 /* ---- the poll, once a frame from loop() ---- */
 function padPoll() {
   const g = padGet();
@@ -30174,7 +30237,7 @@ function padPoll() {
       if (duel && duelOver) duelNew();
       else if (specOn && !P.alive && !duel) specStop();
     }
-    if (hit(PB.X)) itemUse();
+    if (hit(PB.X) || hit(PB.DOWN)) itemUse(); /* 2.69: D-pad down too, like the down arrow */
     if (hit(PB.Y) && !P.alive && !duel) specOn ? specStep(1) : specStart();
     if (hit(PB.VIEW) && !duel) {
       showLB(true);
@@ -30271,7 +30334,7 @@ function padHow(h) {
 const PAD_MAP = [
   ['Turn left / right', 'D-pad, LB / RB (L1 / R1) or the left stick'],
   ['Boost', 'A (Cross), RT or LT (R2 or L2)'],
-  ['Use item', 'X (Square)'],
+  ['Use item', 'X (Square) or D-pad down'],
   ['Watch a rider', 'Y (Triangle) after a derez'],
   ['Ride again', 'A while watching'],
   ['Leaderboard', 'hold View (Share)'],

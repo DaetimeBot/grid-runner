@@ -810,6 +810,16 @@ Every rider shows an **emblem** (a small badge) and a **calling card** (a wide b
 - The in-match leaderboard shows each rider's emblem; bots have none.
 - Tests: `test/killcards.cjs` (a real derez between two riders, bots, the setting, the leaderboard, Claude's looks and the duel).
 
+## One hand on the keys (version 2.69.0)
+
+A rider asked to do everything with one hand: turn, boost and use the item from the arrow keys alone, or from W A S D alone, and move through the menus with the same keys.
+
+- **Item keys:** Use item now has three key slots, **F**, **S** and **↓** (`KDEF.IT` in `js/04-ai-minimap-input.js`), so ↑ boosts and ↓ uses the item next to ← → turning, and W / S do the same next to A / D. They are ordinary key slots, changeable in Settings. Keys saved before 2.69 had one slot for items: `loadKeys` now keeps a rider's saved keys and adds the new default ones after them, except a key the rider already uses for something else (that key stays where they put it). The item slot on the screen names ↓ for a rider who last turned with the arrow keys and F otherwise (`itKey`), and the menu's key hints add "F or S ↓, use item".
+- **Menus from the keyboard:** the arrow keys or W A S D move between buttons and Enter or Space presses the lit one, the same way a controller does (it reuses the 2.65 controller code in `js/41-gamepad.js`: `padMove`, `padPress` and the focus ring). The first press lights Play, or the button the mouse or Tab already picked. Left and right move a slider once it is lit; a slider clicked with the mouse keeps the arrows for itself. Text fields and drop-downs are left alone, and so are the menu news box's dots (left and right flip its cards); a key-setting button in Settings that is waiting for a key gets the key. A key set in Settings for something that works in menus (chat, mute, the leaderboard) keeps doing that.
+- **While riding, the keys stay with the bike.** That includes the 7 seconds of the end-of-match card: the bikes still ride then, so a living bike keeps steering (a controller moves through the card instead, as before). In the pause menu, the Garage, the account screen and the update card the keys move through the buttons.
+- **Controllers:** D-pad down uses the item too (it did nothing while riding).
+- **Tests:** `node test/keys-menu.cjs` (no server: both key sets on the menu, Enter and Space, a slider, a button the mouse picked, typing in a text field, the menu hints, the item keys while riding and the item slot's key, the end-of-match card, the pause menu, and keys saved before 2.69), plus a D-pad down check in `node test/gamepad.cjs`.
+
 ## A new look (version 2.68.0)
 
 Eight changes to how the arena looks, all in `js/42-look.js` (plus small hooks: `frame()` calls `lkPre()` before drawing, `mk()` calls `lkMk` for every new bike, `chunks()` calls `lkTw` for every new tower, the derez in `js/02-lagcomp.js`, the boost in `js/30-main-loop.js`). The look is made once when its file runs (`LKREADY`); bikes and towers made before that get it then.

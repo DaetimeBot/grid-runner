@@ -112,6 +112,8 @@ const PADJS = `(() => {
   ok(lb1 === 'block' && lb2 !== 'block', 'holding View shows the leaderboard, letting go hides it', [lb1, lb2]);
   await tap(X);
   ok(await p.evaluate(() => __items === 1), 'X uses the item');
+  await tap(DOWN);
+  ok(await p.evaluate(() => __items === 2 && __turns.length === 6), 'D-pad down uses the item too, and does not turn (2.69)');
   await tap(MENU);
   const pz = await p.evaluate(() => ({ paused, menuOpen }));
   ok(pz.paused || pz.menuOpen, 'Menu pauses', pz);

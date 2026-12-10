@@ -30,6 +30,16 @@ function verText() {
 }
 const CHANGES = [
   [
+    '2.69.0',
+    'One hand on the keys',
+    [
+      'The down arrow and S use your item now, as well as F, so you can do everything with one hand on the arrow keys or on W A S D.',
+      'Menus work from the keyboard: the arrow keys or W A S D move between buttons, and Enter or Space presses the one that is lit.',
+      'On a controller, D-pad down uses your item too.',
+      'Changed your keys in Settings? Yours stay. S and the down arrow are only added where you are not already using them.'
+    ]
+  ],
+  [
     '2.68.0',
     'A new look',
     [

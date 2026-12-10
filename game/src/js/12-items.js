@@ -415,7 +415,7 @@ function itemStep(dt) {
       itm = itmPend;
       itmPend = 0;
       hudI = '';
-      const k = KB.IT.find(Boolean);
+      const k = itKey();
       say(ITM[itm][0] + (IS_MOBILE ? ': tap the item' : k ? ': press ' + kLabel(k) : ''));
     }
     const jmp = (px - bxPx) ** 2 + (pz - bxPz) ** 2 > 900;
@@ -818,7 +818,7 @@ function itmUi() {
     ITI[id] +
     '</svg>';
   $('itmn').textContent = rolling || itmPend ? '...' : ITM[id][0].toUpperCase();
-  const k = KB.IT.find(Boolean);
+  const k = itKey();
   $('itmk').textContent = rolling || itmPend ? '' : IS_MOBILE ? 'TAP' : k ? kLabel(k) : '';
   e.setAttribute('aria-label', rolling || itmPend ? 'Rolling an item' : 'Use item: ' + ITM[id][0]);
 }

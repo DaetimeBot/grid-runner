@@ -91,6 +91,8 @@ People and matches
   PAD      the controller: connected, its name, buttons held [41]   PB  the standard button numbers (A 0, B 1 ... RIGHT 15) [41]
   padPoll  reads the controller, once a frame from loop() [41]   padRiding  true while the controller rides (not in a menu) [41]
   padMove/padPress  menus: move the focus, press it [41]        padRumble  shake the controller (derezzed, derez) [41]
+  KNAV     menu keys: arrows and W A S D to directions   [41]   kRiding  true while the keyboard rides (not in a menu) [41]
+  kText    a field that takes typed keys (text, select)  [41]   itKey/kArrows  the item key to show; last turn was an arrow [04]
   EMBA     how each emblem's icon moves (rise, spin...)  [39]   animNow the page moment animations count from (--ad) [39]
   ccSpk    a sparkle in a card's art; ccFall a falling line [39] lookTipOn mark an emblem or card for the info box  [39]
   lookInfo what the info box says (goal, how far)        [39]   LOOKHAVE/LOOK259 "so far" lines; counters from 2.59 [39]

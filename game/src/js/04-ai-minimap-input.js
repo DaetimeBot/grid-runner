@@ -252,7 +252,7 @@ const KDEF = {
   MU: ['KeyM'],
   QC: ['KeyQ'],
   SP: ['KeyE'],
-  IT: ['KeyF']
+  IT: ['KeyF', 'KeyS', 'ArrowDown'] /* 2.69: S and the down arrow too, so one hand on W A S D or on the arrows does everything */
 };
 const KNAME = {
   L: 'Turn left',
@@ -325,12 +325,13 @@ function loadKeys() {
   try {
     o = JSON.parse(ld('gr-keys'));
   } catch (e) {}
-  const r = {};
-  for (const a in KDEF) {
-    const v =
-      o && Array.isArray(o[a]) && o[a].length === KDEF[a].length && o[a].every(c => c === '' || KOK(c)) ? o[a].slice() : KDEF[a].slice();
-    r[a] = v;
-  }
+  const r = {},
+    ok = a => o && Array.isArray(o[a]) && o[a].length <= KDEF[a].length && o[a].every(c => c === '' || KOK(c)),
+    mine = new Set();
+  for (const a in KDEF) if (ok(a)) o[a].forEach(c => c && mine.add(c));
+  /* 2.69: an action that gained key slots keeps the rider's saved keys and gets the new ones, unless the rider already uses one of
+     them for something else (that stays theirs) */
+  for (const a in KDEF) r[a] = ok(a) ? o[a].concat(KDEF[a].slice(o[a].length).map(c => (mine.has(c) ? '' : c))) : KDEF[a].slice();
   const seen = new Set();
   for (const a in r)
     r[a] = r[a].map(c => {
@@ -343,6 +344,12 @@ function loadKeys() {
   mapKeys();
 }
 loadKeys();
+/* 2.69: the item key the screen names: an arrow for a rider who last turned with the arrows, else the first one set (F) */
+let kArrows = false;
+const itKey = () => {
+  const l = KB.IT.filter(Boolean);
+  return (kArrows && l.find(c => /^Arrow/.test(c))) || l[0] || '';
+};
 const boostKey = () => {
   if (keys.Boost || (PAD && PAD.boost)) return true;
   for (const c of KB.B) if (c && keys[c]) return true;
@@ -374,6 +381,14 @@ function kHow() {
   if (b[0]) g2.append(cap(b[0]));
   g2.append(mkEl('i', '', (b[1] ? 'or ' + kLabel(b[1]) + ', ' : '') + 'boost'));
   h.append(g1, g2);
+  /* 2.69: the item keys too, now that S and the down arrow use it */
+  const it = f('IT');
+  if (it[0]) {
+    const g3 = mkEl('span', 'kg');
+    g3.append(cap(it[0]));
+    g3.append(mkEl('i', '', (it.length > 1 ? 'or ' + it.slice(1).map(kLabel).join(' ') + ', ' : '') + 'use item'));
+    h.append(g3);
+  }
   padHow(h);
 }
 function kLabels() {
@@ -391,6 +406,7 @@ addEventListener('keydown', e => {
   keys[c] = 1;
   const a = KM[c];
   if (!e.repeat && run) {
+    if (a === 'L' || a === 'R') kArrows = /^Arrow/.test(c);
     if (a === 'L') qTurn(1, evT(e));
     else if (a === 'R') qTurn(-1, evT(e));
     else if (a === 'IT') itemUse();
