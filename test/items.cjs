@@ -5,7 +5,6 @@
 const {chromium,devices}=require('playwright');const fs=require('fs');const path=require('path');
 const THREE=fs.readFileSync(path.join(__dirname,'..','public','vendor','three.min.js'),'utf8');
 const FILE=process.argv[2]||path.join(__dirname,'..','game','grid-runner.html'),SHOTS=process.env.SHOTS;
-const ITM_TY_OK=K=>K.tyOk;
 let fails=0;const ok=(c,m,x)=>{console.log((c?'ok   ':'FAIL ')+m+(!c&&x!==undefined?' '+JSON.stringify(x):''));if(!c)fails++};
 const DELAY=30,peers=new Map();
 function pushList(){const list=[...peers].map(([peer,p])=>({peer,by:p.by,presence:JSON.parse(JSON.stringify(p.presence))}));for(const p of peers.values())setTimeout(()=>p.page.evaluate(l=>window.__peersUpdate&&window.__peersUpdate(l),list).catch(()=>{}),DELAY)}
@@ -70,7 +69,7 @@ async function mk(browser,peer,by,name,opts,solo){
   /* cannot take another box while rolling */
   const c=BX[4];P.p.set(c.x+3,0,c.z);bxPx=c.x+3;bxPz=c.z;itemStep(.016);o.noSecond=!c.gone;
   /* the roll ends */
-  itmRoll=now-1;itemStep(.016);o.got=[itm>0,itmPend,itm===o.rollWait];o.item=itm;o.tyOk=ITM[itm][3]===b.ty;
+  itmRoll=now-1;itemStep(.016);o.got=[itm>0,itmPend,itm===o.rollWait];o.item=itm;
   /* and holding one blocks the next box */
   const d=BX[5];P.p.set(d.x+3,0,d.z);bxPx=d.x-3;bxPz=d.z;itemStep(.016);o.holding=!d.gone;
   /* respawn */
@@ -87,7 +86,7 @@ async function mk(browser,peer,by,name,opts,solo){
  ok(K.near[0]===false&&K.near[1]===0,'a rider 9 units away does not take a box',K.near);
  ok(K.hit[0]&&K.hit[1]&&K.hit[2]&&K.hit[3]===3,'riding through a box in one frame takes it, counts it and says which one',K.hit);
  ok(K.rollWait===0,'the item is not there until the roll ends',K.rollWait);ok(K.noSecond,'no second box while rolling');
- ok(K.got[0]&&K.got[1]===0&&K.item>=1&&K.item<=7&&ITM_TY_OK(K),'after the roll you hold an item of the type of the box',K);ok(K.holding,'holding an item, boxes are ignored');
+ ok(K.got[0]&&K.got[1]===0&&K.item>=1&&K.item<=7,'after the roll you hold an item',K);ok(K.holding,'holding an item, boxes are ignored');
  ok(K.resp[0]===false&&K.resp[1],'a box comes back after its time, with a pop-in',K.resp);
  ok(K.drawn&&K.goneHidden,'a box is drawn near you and not drawn while taken',K);ok(K.duelHidden&&K.menuHidden,'no boxes in duels or on the menu',K);
  ok(K.jump===true&&K.jump2===true,'after a long jump only the spot you land on counts',K);ok(K.dead,'a derezzed rider takes nothing');
@@ -196,7 +195,7 @@ async function mk(browser,peer,by,name,opts,solo){
  /* ---------- HUD ---------- */
  await S.page.evaluate(()=>{run=true;paused=false;duel=false;spawn(P,true);P.g.visible=true;P.alive=true;itemReset();invT=now+3;P.p.set(0,0,0);P.a=0});await S.page.waitForTimeout(300);
  const H0=await S.page.evaluate(()=>getComputedStyle($('itm')).display);ok(H0==='none','no item: slot hidden',H0);
- await S.page.evaluate(()=>{itmPend=3;itmTy=2;itmRoll=now+.9;hudI=''});await S.page.waitForTimeout(250);
+ await S.page.evaluate(()=>{itmPend=3;itmRoll=now+.9;hudI=''});await S.page.waitForTimeout(250);
  const H1=await S.page.evaluate(()=>({d:getComputedStyle($('itm')).display,t:$('itmn').textContent,roll:$('itm').classList.contains('roll'),svg:!!$('itmi').querySelector('svg')}));
  ok(H1.d==='flex'&&H1.t==='...'&&H1.roll&&H1.svg,'while rolling the slot shows spinning icons',H1);
  await S.page.waitForTimeout(1100);

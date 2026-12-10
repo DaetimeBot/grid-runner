@@ -86,6 +86,8 @@ function sndPut(k, v) {
 function applyLb() {
   document.body.classList.toggle('lb2', !!SET.lb);
 }
+/* 2.71: Auto (SET.mms 4), the PC default: a fifth of the window's height, at least 150 px and at most 300 (and at most 36% of the width) */
+const MMAUTO = 'min(max(150px, 20vh), 300px, 36vw)';
 const MMS = [150, 210, 280, 360],
   MMR = [110, 170, 260, 400];
 function mmFit() {
@@ -97,17 +99,22 @@ function mmFit() {
     m.height = px;
   }
   mmK = px / 300;
+  /* 2.71: on a small map the markers (riders, boxes, your arrow) are drawn bigger so they stay easy to see: normal from 180 px up,
+     up to 1.4 times on the smallest (phones) */
+  if (w) mmM = Math.max(1, Math.min(1.4, 180 / w));
 }
 function applyMm() {
   const m = $('mm'),
     b = document.body,
     pc = !IS_MOBILE && !!SET.mm,
-    sz = pc ? MMS[SET.mms] : 150;
+    auto = pc && SET.mms === 4,
+    sz = pc && !auto ? MMS[SET.mms] : 150;
   m.style.display = run && SET.mm ? 'block' : 'none';
   m.classList.toggle('clear', SET.mm === 2);
   b.classList.toggle('mmoff', !SET.mm);
-  b.classList.toggle('mmsz', sz > 150);
-  if (sz > 150) b.style.setProperty('--mms', 'min(' + sz + 'px,40vh,36vw)');
+  b.classList.toggle('mmsz', auto || sz > 150);
+  if (auto) b.style.setProperty('--mms', MMAUTO);
+  else if (sz > 150) b.style.setProperty('--mms', 'min(' + sz + 'px,40vh,36vw)');
   b.classList.toggle('mmr', pc && SET.mmp === 1);
   RNG = pc ? MMR[SET.mmz] : 170;
   MK = 150 / RNG;
@@ -527,6 +534,7 @@ function renderSet() {
           row(
             'Minimap size',
             [
+              ['Auto', 4],
               ['Small', 0],
               ['Medium', 1],
               ['Large', 2],

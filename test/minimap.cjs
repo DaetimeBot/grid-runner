@@ -1,4 +1,4 @@
-/* Minimap options (2.9, PC): size, corner and range settings, how the layout makes room for the map, the heading-up drawing, and the hidden-by-default far towers. Run: node test/minimap.cjs [path to grid-runner.html].  Needs Playwright (npm i -D playwright && npx playwright install chromium). Set SHOTS=folder to also save screenshots. */
+/* Minimap options (2.9, PC; Auto size and bigger markers on small maps in 2.71): size, corner and range settings, how the layout makes room for the map, the heading-up drawing, and the hidden-by-default far towers. Run: node test/minimap.cjs [path to grid-runner.html].  Needs Playwright (npm i -D playwright && npx playwright install chromium). Set SHOTS=folder to also save screenshots. */
 const {chromium,devices}=require('playwright');const fs=require('fs');const path=require('path');
 const THREE=fs.readFileSync(path.join(__dirname,'..','public','vendor','three.min.js'),'utf8');
 const FILE=process.argv[2]||path.join(__dirname,'..','game','grid-runner.html');
@@ -36,7 +36,22 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
  /* ---------- default ---------- */
  const S=await ride(1280,720,1,'a');
  const d0=await S.page.evaluate(()=>({cls:document.body.className,w:$('mm').clientWidth,cw:$('mm').width,k:mmK,rng:RNG,set:[SET.mms,SET.mmz,SET.mmp]}));
- ok(d0.w===150&&!/mmsz|mmr/.test(d0.cls)&&d0.cw===300&&d0.rng===170&&d0.set.join()==='0,1,0','default: 150 px, 300 px canvas, range 170, left corner, nothing changed',d0);
+ ok(d0.w===150&&/mmsz/.test(d0.cls)&&!/mmr/.test(d0.cls)&&d0.cw===300&&d0.rng===170&&d0.set.join()==='4,1,0','default (2.71): Auto, 150 px on a 1280x720 window, 300 px canvas, range 170, left corner',d0);
+ /* ---------- Auto: a fifth of the window's height, 150 to 300 px, at most 36% of the width; it follows the window ---------- */
+ for(const [vw,vh,want] of [[1920,1080,216],[2560,1440,288],[3840,2160,300],[1024,600,150],[600,900,180],[500,900,180],[400,900,144]]){
+  await S.page.setViewportSize({width:vw,height:vh});await S.page.waitForTimeout(150);
+  const a=await S.page.evaluate(()=>({w:$('mm').clientWidth,h:$('mm').clientHeight,cw:$('mm').width,k:mmK,m:mmM,mmo:getComputedStyle(document.body).getPropertyValue('--mmo').trim()}));
+  ok(Math.abs(a.w-want)<=1&&a.w===a.h&&a.cw===Math.max(300,a.w)&&Math.abs(a.k-a.cw/300)<1e-6,'Auto on '+vw+'x'+vh+': '+want+' px, canvas refitted',a);
+ }
+ await S.page.setViewportSize({width:1280,height:720});await S.page.waitForTimeout(150);
+ /* ---------- markers grow on a small map ---------- */
+ const MK=await S.page.evaluate(()=>{const o={};run=true;paused=false;spawn(P,true);P.alive=true;P.g.visible=true;P.v=0;P.p.set(0,0,0);P.a=0;P.va=0;
+  const a=AIs[0];a.off=false;a.alive=true;a.g.visible=true;a.p.set(0,0,30);const b=BX[0];P.p.set(b.x,0,b.z-30);a.p.set(b.x+10,0,b.z-10);
+  const spy=()=>{const r={arc:[],box:[]},a0=mc.arc,f0=mc.strokeRect;mc.arc=function(x,y,rad){r.arc.push(Math.round(rad*100)/100);return a0.apply(this,arguments)};mc.strokeRect=function(x,y,w,h){if(w===h&&w<20)r.box.push(Math.round(w*100)/100);return f0.apply(this,arguments)};drawMM();mc.arc=a0;mc.strokeRect=f0;return r};/* boxes are hollow squares since 2.71 */
+  for(const [k,sz] of [['small',0],['auto',4],['medium',1],['large',2]]){SET.mms=sz;applyMm();o[k]={m:mmM,...spy()}}
+  a.off=true;a.alive=false;a.g.visible=false;return o});
+ ok(MK.small.m===1.2&&MK.small.arc.includes(8.4)&&MK.small.box.includes(9.6),'on a 150 px map the rider dots and boxes are drawn 1.2 times bigger',MK.small);
+ ok(MK.medium.m===1&&MK.medium.arc.includes(7)&&MK.medium.box.includes(8)&&MK.large.m===1,'from 180 px up they keep their size',[MK.medium,MK.large]);
  /* ---------- sizes ---------- */
  for(const [i,want] of [[1,210],[2,280],[3,288]]){
   await S.page.evaluate(n=>{SET.mms=n;applyMm();drawMM()},i);await S.page.waitForTimeout(150);
@@ -71,7 +86,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
   const L=await ride(vw,vh,1,'L'+vw);
   await L.page.evaluate(()=>{for(let i=0;i<6;i++)addFeed({t:'k',v:'Victim'+i,vc:0xff0000,vp:'x',k:'Killer'+i,kc:0x00ff00,kp:'y'});document.getElementById('fps').style.display='block'});
   await L.page.evaluate(()=>{for(let i=0;i<3;i++)recvChat({data:{t:'hello '+i},peer:'q'+i,by:'u'+i,isMe:false})});
-  for(const corner of [0,1])for(const sz of [0,1,2,3]){
+  for(const corner of [0,1])for(const sz of [4,0,1,2,3]){
    await L.page.evaluate(([sz,corner])=>{SET.mm=1;SET.mms=sz;SET.mmp=corner;applyMm();drawMM()},[sz,corner]);await L.page.waitForTimeout(120);
    await L.page.evaluate(()=>{perksPanel()});const r={mm:await rect(L.page,'#mm'),lcol:await rect(L.page,'#lcol'),bar:await rect(L.page,'#bar'),spd:await rect(L.page,'#spd'),kills:await rect(L.page,'#kills'),fps:await rect(L.page,'#fps'),perks:await rect(L.page,'#perks'),spb:await rect(L.page,'#spb'),itm:await rect(L.page,'#itm')};
    const bad=[];if(!r.mm)bad.push('no map');for(const k of ['lcol','bar','spd','kills','fps','perks','spb','itm'])if(hit(r.mm,r[k]))bad.push(k);
@@ -100,6 +115,19 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
  /* a reload keeps them */
  await T.page.evaluate(()=>{showSet(false);SET.mm=1;sv('gr-set',JSON.stringify(SET))});await T.page.reload();await T.page.waitForTimeout(600);
  const rl=await T.page.evaluate(()=>[SET.mms,SET.mmz,SET.mmp].join());ok(rl==='2,2,1','the choices survive a reload',rl);
+ /* ---------- the size row: Auto first and lit by default; Small picked after 2.71 stays Small ---------- */
+ {const A=await ride(1280,720,1,'au');await A.page.evaluate(()=>{showSet(true)});await A.page.waitForTimeout(200);
+  const lit=await A.page.evaluate(()=>[...[...document.querySelectorAll('#stg .sr')].find(r=>/Minimap size/.test(r.textContent)).querySelectorAll('button')].map(b=>b.textContent+(b.classList.contains('on')?'*':'')).join(' '));
+  ok(lit==='Auto* Small Medium Large Huge','the size row is Auto, Small, Medium, Large, Huge, with Auto lit',lit);
+  await A.page.evaluate(()=>{[...document.querySelectorAll('#stg .sr')].find(r=>/Minimap size/.test(r.textContent)).querySelectorAll('button').forEach(b=>b.textContent==='Small'&&b.click())});await A.page.waitForTimeout(200);
+  const sm=await A.page.evaluate(()=>({mms:SET.mms,w:$('mm').clientWidth,cls:document.body.className,saved:JSON.parse(localStorage.getItem('gr-set'))}));
+  ok(sm.mms===0&&sm.w===150&&!/mmsz/.test(sm.cls)&&sm.saved.mms===0&&sm.saved.mmv===1,'choosing Small saves it, marked as chosen after 2.71',sm);
+  await A.page.reload();await A.page.waitForTimeout(600);ok(await A.page.evaluate(()=>SET.mms)===0,'and it stays Small after a reload');
+  /* settings saved before 2.71: Small moves to Auto once, other sizes stay */
+  const load=async o=>{await A.page.evaluate(o=>{localStorage.setItem('gr-set',JSON.stringify(o))},o);await A.page.reload();await A.page.waitForTimeout(500);return A.page.evaluate(()=>SET.mms)};
+  const mg=[await load({mm:1,mms:0,mmz:1}),await load({mm:1,mms:2}),await load({mm:1,mms:3,mmv:1}),await load({mm:1}),await load({mm:1,mms:9})];
+  ok(mg.join()==='4,2,3,4,4','saved before 2.71: Small becomes Auto, Large stays; nothing or nonsense saved means Auto',mg);
+  ok(A.errs.length===0,'no page errors',A.errs);await A.ctx.close()}
  /* ---------- phones are left alone ---------- */
  const mctx=await browser.newContext({...devices['iPhone 13']});const mp=await mctx.newPage();
  await mp.route('**/three.min.js',r=>r.fulfill({contentType:'application/javascript',body:THREE}));await mp.route('**/fonts.*/**',r=>r.abort());
@@ -107,8 +135,16 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
  await mp.goto('file://'+FILE);await mp.waitForTimeout(600);await mp.evaluate(()=>{$('go').onclick()});await mp.waitForTimeout(700);
  const ph=await mp.evaluate(()=>({mob:IS_MOBILE,cls:document.body.className,w:$('mm').clientWidth,rng:RNG,left:Math.round($('mm').getBoundingClientRect().left)}));
  ok(ph.mob&&!/mmsz|mmr/.test(ph.cls)&&ph.w<=150&&ph.rng===170&&ph.left<30,'on a phone the saved PC options are ignored (size, range and corner unchanged)',ph);
+ ok(await mp.evaluate(()=>mmM)===1.4,'the phone map is small, so its markers are drawn 1.4 times bigger');
  await mp.evaluate(()=>{showSet(true)});await mp.waitForTimeout(200);
  ok(await mp.evaluate(()=>/Minimap/.test($('stg').innerText)&&!/Minimap size|Minimap range|Minimap corner/.test($('stg').innerText)),'and the phone settings only have the plain Minimap row');
  await mctx.close();
+ /* a phone held sideways: Auto is not used, the map sits in its corner, clear of the notch and the boost button, with big markers */
+ {const lctx=await browser.newContext({...devices['iPhone 13 landscape']});const lp=await lctx.newPage();const le=[];lp.on('pageerror',e=>le.push(e.message));
+  await lp.route('**/three.min.js',r=>r.fulfill({contentType:'application/javascript',body:THREE}));await lp.route('**/fonts.*/**',r=>r.abort());
+  await lp.goto('file://'+FILE);await lp.waitForTimeout(600);await lp.evaluate(()=>{$('go').onclick()});await lp.waitForTimeout(700);
+  const L=await lp.evaluate(()=>{const r=$('mm').getBoundingClientRect(),b=$('bst').getBoundingClientRect();return{mob:IS_MOBILE,cls:document.body.className,w:$('mm').clientWidth,m:mmM,in:r.left>=0&&r.bottom<=innerHeight&&r.top>=0,clear:r.right<=b.left||r.top>=b.bottom||r.bottom<=b.top}});
+  ok(L.mob&&!/mmsz/.test(L.cls)&&L.w<=150&&L.m===1.4&&L.in&&L.clear,'landscape phone: small map in its corner, big markers, clear of the boost button',L);
+  ok(le.length===0,'no page errors (landscape phone)',le);await lctx.close()}
  await browser.close();
  console.log(fails?('\n'+fails+' FAILED'):'\nALL PASSED');process.exit(fails?1:0)})();

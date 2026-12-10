@@ -125,6 +125,12 @@ function dropRemote(id) {
     c.bub.material.dispose();
     c.bub = null;
   }
+  if (c.fd) {
+    c.g.remove(c.fd);
+    c.fd.userData.tx.dispose();
+    c.fd.material.dispose();
+    c.fd = null;
+  }
   arcFree(c);
   glFree(c);
   mineFree(c);
@@ -145,6 +151,22 @@ function dropRemote(id) {
 /* name tags: a floating name over every other rider. Real riders also get an arrow in their color, bots get a dim "AI" tag */
 const TGW = 256,
   TGH = 96;
+/* 2.71: a rider's dot, the same as on the minimap (its color, a dark edge so it shows on any background): under every name tag, and
+   on its own over riders far away (farDot) */
+function tagDot(g, x, y, r, col) {
+  g.beginPath();
+  g.arc(x, y, r, 0, 6.283);
+  g.lineWidth = 7;
+  g.strokeStyle = 'rgba(2,6,13,.95)';
+  g.stroke();
+  g.fillStyle = col;
+  g.fill();
+}
+/* the rider's color made lighter, so a name in a dark color still reads */
+function tagLt(n) {
+  const f = v => Math.round(v + (255 - v) * 0.35);
+  return 'rgb(' + f((n >> 16) & 255) + ',' + f((n >> 8) & 255) + ',' + f(n & 255) + ')';
+}
 function tagPaint(sp, c, txt, human) {
   const u = sp.userData,
     g = u.cv.getContext('2d');
@@ -194,35 +216,59 @@ function tagPaint(sp, c, txt, human) {
     g.fillStyle = lf;
     g.fillText(ls, cw, 0);
     g.strokeText(txt, cw + lw + 11, 0);
-    g.fillStyle = '#fff';
+    g.fillStyle = tagLt(c.col); /* 2.71: the name in the rider's color (it was white) */
     g.fillText(txt, cw + lw + 11, 0);
     g.restore();
-    g.beginPath();
-    g.moveTo(TGW / 2 - 21, 58);
-    g.lineTo(TGW / 2 + 21, 58);
-    g.lineTo(TGW / 2, 91);
-    g.closePath();
-    g.lineWidth = 7;
-    g.strokeStyle = 'rgba(2,6,13,.95)';
-    g.stroke();
-    g.fillStyle = col;
-    g.fill();
-    g.lineWidth = 2.5;
-    g.strokeStyle = '#fff';
-    g.stroke();
   } else {
     const t = txt + ' (AI)';
     g.font = '600 27px "Segoe UI",Arial,sans-serif';
     g.lineWidth = 6;
     g.strokeStyle = 'rgba(2,6,13,.9)';
-    g.strokeText(t, TGW / 2, 80, TGW - 14);
-    g.fillStyle = '#b4c4cc';
-    g.fillText(t, TGW / 2, 80, TGW - 14);
+    g.strokeText(t, TGW / 2, 29, TGW - 14);
+    g.fillStyle = tagLt(c.col); /* 2.71: in the bot's color (it was grey) */
+    g.fillText(t, TGW / 2, 29, TGW - 14);
   }
+  tagDot(g, TGW / 2, 74, 13, col); /* 2.71: a dot like the minimap's (a person's tag had an arrow, a bot's nothing) */
   u.tx.needsUpdate = true;
+}
+/* 2.71: the dot over a rider far away; lead: the streak leader, with a gold ring as on the minimap */
+function farDot(c, lead) {
+  let sp = c.fd;
+  if (!sp) {
+    const cv = document.createElement('canvas');
+    cv.width = cv.height = 64;
+    const tx = new T.CanvasTexture(cv);
+    tx.generateMipmaps = false;
+    tx.minFilter = T.LinearFilter;
+    sp = c.fd = new T.Sprite(new T.SpriteMaterial({ map: tx, transparent: true, depthWrite: false, fog: false }));
+    sp.renderOrder = 20;
+    sp.layers.set(LKL);
+    sp.userData = { cv, tx, key: '' };
+    c.g.add(sp);
+  }
+  const key = c.col + (lead ? 'L' : '');
+  if (sp.userData.key !== key) {
+    sp.userData.key = key;
+    const g = sp.userData.cv.getContext('2d');
+    g.clearRect(0, 0, 64, 64);
+    if (lead) {
+      g.beginPath();
+      g.arc(32, 32, 26, 0, 6.283);
+      g.lineWidth = 9;
+      g.strokeStyle = 'rgba(2,6,13,.9)';
+      g.stroke();
+      g.lineWidth = 4.5;
+      g.strokeStyle = '#ffd23f';
+      g.stroke();
+    }
+    tagDot(g, 32, 32, 15, '#' + c.col.toString(16).padStart(6, '0'));
+    sp.userData.tx.needsUpdate = true;
+  }
+  return sp;
 }
 function tagsUpdate() {
   const on = run && !duel && SET.nt,
+    lead = on ? streakLeader() : null,
     k = (2 * Math.tan((cam.fov * Math.PI) / 360)) / (rsH || innerHeight),
     sc = Math.max(0.7, Math.min(1, Math.min(rsW || innerWidth, (rsH || innerHeight) * 1.5) / 720));
   for (const c of C) {
@@ -231,6 +277,7 @@ function tagsUpdate() {
     if (c.bub && (!on || !c.alive || c.off || now > c.bubT)) c.bub.visible = false;
     if (!on || !c.alive || c.off) {
       if (c.tag && c.tag.visible) c.tag.visible = false;
+      if (c.fd && c.fd.visible) c.fd.visible = false;
       continue;
     }
     let sp = c.tag;
@@ -265,6 +312,18 @@ function tagsUpdate() {
       ph = 46 * Math.max(0.55, Math.min(1, 120 / d));
       op = d < 110 ? 1 : Math.max(0, 1 - (d - 110) / 90);
     }
+    const h = ph * sc * d * k;
+    /* 2.71: far away, where the name fades, a dot in the rider's color stays over it at one size on the screen (18 px), so it is easy
+       to spot and to match with its dot on the minimap. It sits where the tag's own dot is. */
+    const fo = Math.min(1, Math.max(0, human ? (d - 300) / 150 : (d - 110) / 90));
+    if (fo > 0.02) {
+      const fd = farDot(c, c === lead),
+        fh = 18 * sc * d * k;
+      fd.visible = true;
+      fd.material.opacity = fo;
+      fd.position.y = 3 + (h * 22) / 96;
+      fd.scale.set(fh, fh, 1);
+    } else if (c.fd && c.fd.visible) c.fd.visible = false;
     if (op <= 0.02) {
       sp.visible = false;
       if (c.bub) c.bub.visible = false;
@@ -272,7 +331,6 @@ function tagsUpdate() {
     }
     sp.visible = true;
     sp.material.opacity = op;
-    const h = ph * sc * d * k;
     sp.scale.set((h * TGW) / TGH, h, 1);
     if (c.bub && now <= c.bubT) {
       const bh = h * 0.8;

@@ -135,7 +135,8 @@ const mc = $('mm').getContext('2d'),
   hx = c => '#' + c.toString(16).padStart(6, '0');
 let RNG = 170,
   MK = 150 / RNG,
-  mmK = 1; /* RNG: how far the map sees (Settings, PC only); mmK: canvas pixels per drawing unit, so a bigger map stays sharp */
+  mmK = 1 /* RNG: how far the map sees (Settings, PC only); mmK: canvas pixels per drawing unit, so a bigger map stays sharp */,
+  mmM = 1; /* 2.71: how much bigger the markers are drawn on a small map (mmFit) */
 function drawMM() {
   const ca = Math.cos(P.va),
     sa = Math.sin(P.va);
@@ -190,13 +191,15 @@ function drawMM() {
       q.forEach((s, n) => (n ? mc.lineTo(s[0], s[1]) : mc.moveTo(s[0], s[1])));
       mc.fill();
     }
-  /* 2.70: item boxes, in their type's color */
+  /* 2.70: item boxes near you, as small hollow white squares (2.71: one kind of box again), so they are not taken for riders */
   if (run && !duel && !tnOn())
     for (const b of BX) {
       if (b.gone || Math.abs(b.x - P.p.x) > RNG * 1.5 || Math.abs(b.z - P.p.z) > RNG * 1.5) continue;
       const s = w2m(b.x, b.z);
-      mc.fillStyle = hx(ITK[b.ty][1]);
-      mc.fillRect(s[0] - 4, s[1] - 4, 8, 8); /* 4 px on the screen: the canvas is drawn at twice its size */
+      const h = 4 * mmM; /* 4 px on the screen at 150 px: the canvas is drawn at twice its size */
+      mc.strokeStyle = 'rgba(255,255,255,.85)';
+      mc.lineWidth = 2;
+      mc.strokeRect(s[0] - h, s[1] - h, 2 * h, 2 * h);
     }
   mc.lineWidth = 2.5;
   for (const c of C) {
@@ -228,14 +231,14 @@ function drawMM() {
     mc.fillStyle = hx(c.col);
     mc.globalAlpha = far ? 0.55 : 1;
     mc.beginPath();
-    mc.arc(150 + sx, 150 + sy, far ? 5 : 7, 0, 6.283);
+    mc.arc(150 + sx, 150 + sy, (far ? 5 : 7) * mmM, 0, 6.283);
     mc.fill();
     mc.globalAlpha = 1;
     if (c === streakLeader()) {
       mc.strokeStyle = '#ffd23f';
       mc.lineWidth = 2.5;
       mc.beginPath();
-      mc.arc(150 + sx, 150 + sy, far ? 9 : 12, 0, 6.283);
+      mc.arc(150 + sx, 150 + sy, (far ? 9 : 12) * mmM, 0, 6.283);
       mc.stroke();
     }
   }
@@ -244,10 +247,11 @@ function drawMM() {
   mc.strokeStyle = '#19e6ff';
   mc.lineWidth = 2;
   mc.beginPath();
-  mc.moveTo(150, 136);
-  mc.lineTo(158, 160);
-  mc.lineTo(150, 154);
-  mc.lineTo(142, 160);
+  const m = mmM;
+  mc.moveTo(150, 150 - 14 * m);
+  mc.lineTo(150 + 8 * m, 150 + 10 * m);
+  mc.lineTo(150, 150 + 4 * m);
+  mc.lineTo(150 - 8 * m, 150 + 10 * m);
   mc.closePath();
   mc.fill();
   mc.stroke();

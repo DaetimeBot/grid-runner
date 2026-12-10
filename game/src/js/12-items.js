@@ -1,9 +1,9 @@
 /* ===== item boxes (2.8). 24 boxes sit at fixed spots, the same on every screen (the spots come from a small integer hash of the arena size, nothing is random).
    Drive through one and an item rolls; riders who are behind get the better ones. A box someone takes is gone for everybody for 10 seconds: the taker's presence carries
    ib=[counter, box] and every screen hides it. Mines (mn) and the Pulse (pu) travel the same way. Like walls, every hit is decided on the screen of the rider it hits.
-   2.70: each box has a type and a color (ITK: red Attack, blue Defense, green Movement), and its roll only gives items of that type, so
-   riders choose what to go for. Each row of three boxes has one of each. The bots pick up and use items too (aiItems, run by the game
-   that hosts them, which sends their item events in ax and their mines in am). Item counts go to /items (IST, itStatSend). ===== */
+   2.70: the bots pick up and use items too (aiItems, run by the game that hosts them, which sends their item events in ax and their
+   mines in am). Item counts go to /items (IST, itStatSend). 2.71: the box types of 2.70.0 (red Attack, blue Defense, green Movement)
+   are gone again: every box is a rainbow mystery box that can give any of the seven items. ===== */
 const BXN = 24,
   BXR = 10,
   MINEL = 30,
@@ -27,12 +27,11 @@ const BX = [],
   BXG = new T.BoxGeometry(4.4, 4.4, 4.4),
   BXE = new T.EdgesGeometry(BXG),
   BXB = new T.CylinderGeometry(0.7, 0.7, 36, 10, 1, true);
-let bxHalf = 0;
-const BXQ = [];
-/* a box's picture (white, tinted by its material): a frame and the sign of its type, crosshairs for Attack, a shield for Defense,
-   arrows for Movement */
-function bxTex(ty) {
-  if (BXQ[ty]) return BXQ[ty];
+let bxHalf = 0,
+  BXQ = null;
+/* the box's picture (white, tinted by its material): a frame and a question mark */
+function bxTex() {
+  if (BXQ) return BXQ;
   const c = document.createElement('canvas');
   c.width = c.height = 96;
   const x = c.getContext('2d');
@@ -41,26 +40,12 @@ function bxTex(ty) {
   x.strokeStyle = '#fff';
   x.lineWidth = 7;
   x.strokeRect(5, 5, 86, 86);
-  x.save();
-  x.translate(12, 12);
-  x.scale(3, 3);
-  x.lineWidth = 2.4;
-  x.lineCap = x.lineJoin = 'round';
-  x.beginPath();
-  if (ty === 0) {
-    x.arc(12, 12, 6.5, 0, Math.PI * 2);
-    x.moveTo(12, 2);
-    x.lineTo(12, 8);
-    x.moveTo(12, 16);
-    x.lineTo(12, 22);
-    x.moveTo(2, 12);
-    x.lineTo(8, 12);
-    x.moveTo(16, 12);
-    x.lineTo(22, 12);
-    x.stroke();
-  } else x.stroke(new Path2D(ty === 1 ? 'M12 3l7 3v5c0 5-3.2 8.2-7 10-3.8-1.8-7-5-7-10V6z' : 'M4 6l7 6-7 6M12 6l7 6-7 6'));
-  x.restore();
-  return (BXQ[ty] = new T.CanvasTexture(c));
+  x.fillStyle = '#fff';
+  x.font = '800 70px Orbitron,Arial,sans-serif';
+  x.textAlign = 'center';
+  x.textBaseline = 'middle';
+  x.fillText('?', 48, 52);
+  return (BXQ = new T.CanvasTexture(c));
 }
 function bxTowerAt(x, z) {
   const cx = Math.round(x / CH),
@@ -100,7 +85,7 @@ function bxLayout() {
           x += Math.cos(a) * d;
           z -= Math.sin(a) * d;
         } /* a tower in the way: slide along the row */
-        BX.push({ x, z, id: id++, until: 0, gone: false, g: null, t0: -9, ty: (k + 1 + s) % 3 }); /* one of each type in a row */
+        BX.push({ x, z, id: id++, until: 0, gone: false, g: null, t0: -9 });
       }
     }
   bxHalf = HALF;
@@ -118,7 +103,7 @@ function bxMk(b) {
         depthWrite: false,
         side: T.DoubleSide
       });
-  const cube = new T.Mesh(BXG, am(0.9, bxTex(b.ty))),
+  const cube = new T.Mesh(BXG, am(0.9, bxTex())),
     edge = new T.LineSegments(BXE, new T.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.95 })),
     disc = new T.Mesh(GLG, am(0.85, glTex())),
     beam = new T.Mesh(BXB, am(0.16));
@@ -131,7 +116,6 @@ function bxMk(b) {
   G.position.set(b.x, 0, b.z);
   G.frustumCulled = false;
   G.userData = { c: CG, m: [cube.material, edge.material, disc.material, beam.material] };
-  for (const m of G.userData.m) m.color.setHex(ITK[b.ty][1]);
   b.g = G;
   S.add(G);
 }
@@ -160,10 +144,9 @@ function bxTake(b) {
   bxPop(b);
   bxSeq = (bxSeq + 1) % 1000;
   bxId = b.id;
-  itmTy = b.ty;
-  itmPend = itemPick(b.ty);
+  itmPend = itemPick();
   itmRoll = now + 0.9;
-  IST.b[b.ty]++;
+  IST.bx++;
   IST.p[itmPend]++;
   SND.play('box');
 }
@@ -188,12 +171,14 @@ function bxTick(t) {
     u.c.rotation.y = t * 1.3 + b.id;
     u.c.position.y = 3.4 + Math.sin(t * 2 + b.id) * 0.5;
     u.c.scale.setScalar(Math.max(0.01, s));
+    _tc.setHSL((t * 0.12 + b.id * 0.04) % 1, 1, 0.6);
+    for (const m of u.m) m.color.copy(_tc);
   }
 }
-/* what an item roll gives: leaders get weaker items, riders behind get the strong ones. ty: only that type's items (2.70); without it,
-   any item. back: how far behind (0 leader, 1 last); without it, from the standings. */
+/* what an item roll gives: leaders get weaker items, riders behind get the strong ones. back: how far behind (0 leader, 1 last);
+   without it, from the standings. */
 const ITW = [null, [26, 24], [22, 12], [14, 22], [28, 10], [4, 22], [10, 20], [18, 12]];
-function itemPick(ty, back) {
+function itemPick(back) {
   const rs = rows(),
     n = rs.length,
     rk = Math.max(
@@ -201,7 +186,7 @@ function itemPick(ty, back) {
       rs.findIndex(r => r.me)
     ),
     bk = back !== undefined ? back : n > 1 ? rk / (n - 1) : 0.5,
-    L = ITL[ty] || ITM.map((x, i) => i).filter(Boolean);
+    L = ITM.map((x, i) => i).filter(Boolean);
   let tot = 0;
   const w = [];
   for (const i of L) {
@@ -589,7 +574,7 @@ function aiItems() {
           b.gone = true;
           b.until = now + BXR;
           bxPop(b);
-          c.itm = itemPick(b.ty, 0.5);
+          c.itm = itemPick(0.5);
           c.itmH = now;
           c.itmT = now + 1.3 + Math.random(); /* the roll, and a moment to think */
           aiEv(c, -(b.id + 1), b.x, b.z, 0);
@@ -753,9 +738,19 @@ function aiItemFx(c, k, x, z, a) {
    bots'), bots' uses, and hits an item Shield blocked. Each thing is counted on the screen that decides it: your own boxes and items, a
    derez where the derezzed rider is (a bot's on the host's screen), the bots' uses on the host's. No names, no ids. Sent with the /perf
    summary (after 2 minutes of riding, or when the page closes with at least 30 seconds), live site only. ===== */
-const IST = { b: [0, 0, 0], p: [], u: [], x: [], y: [], bu: [], s: 0, sec: 0, sent: 0 };
+const IST = {
+  bx: 0,
+  p: [],
+  u: [],
+  x: [],
+  y: [],
+  bu: [],
+  s: 0,
+  sec: 0,
+  sent: 0
+}; /* bx: boxes taken (2.71; 2.70.0 counted them by color, b) */
 function istReset() {
-  IST.b.fill(0);
+  IST.bx = 0;
   for (const k of ['p', 'u', 'x', 'y', 'bu']) IST[k] = Array(ITM.length).fill(0);
   IST.s = 0;
   IST.sec = 0;
@@ -779,7 +774,7 @@ function itStatSend() {
     d: IS_MOBILE ? 'phone' : 'computer',
     k: perfKind(),
     sec: Math.round(IST.sec),
-    b: IST.b.slice(),
+    bx: IST.bx,
     p: o('p'),
     u: o('u'),
     x: o('x'),
@@ -1035,9 +1030,7 @@ function itmUi() {
     }
     return;
   }
-  /* 2.70: a roll spins through the items of the box's type only */
-  const L = ITL[itmTy] || ITL[0],
-    id = rolling || itmPend ? L[((now * 12) | 0) % L.length] : itm,
+  const id = rolling || itmPend ? 1 + (((now * 12) | 0) % (ITM.length - 1)) : itm,
     key = (rolling ? 'r' : 'h') + id;
   if (key === hudI && e.style.display === 'flex') return;
   hudI = key;

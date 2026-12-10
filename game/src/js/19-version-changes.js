@@ -30,6 +30,17 @@ function verText() {
 }
 const CHANGES = [
   [
+    '2.71.0',
+    'Mystery boxes are back',
+    [
+      'Mystery boxes are back: every box is a rainbow "?" again and can give any of the seven items. The red, blue and green boxes are gone.',
+      "Name tags show each rider's name in their own color, with a dot in that color like their dot on the minimap, so you can tell who is who.",
+      "Riders far away keep a colored dot over them once their name fades, so they are easy to spot. The streak leader's dot has a gold ring, as on the minimap.",
+      'On a computer the minimap now grows with your screen: the new Auto size in Settings. Small, Medium, Large and Huge are still there.',
+      'On the minimap, boxes are small white outlines, and on small maps (phones too) riders and boxes are drawn bigger.'
+    ]
+  ],
+  [
     '2.70.0',
     'Colored item boxes',
     [

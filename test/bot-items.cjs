@@ -38,8 +38,8 @@ async function mk(browser,peer,by,name,opts,solo){
  await S.page.evaluate(SETUP);
  const A=await S.page.evaluate(()=>{const o={};__reset();
   /* a bot riding through a box takes it and rolls an item of its type */
-  const b=BX.find(x=>x.ty===0),c=__put(0,b.x-6,b.z,Math.PI/2);aiItems();c.p.set(b.x+3,0,b.z);const s0=c.axs|0;aiItems();
-  o.take=[b.gone,ITL[0].includes(c.itm),c.ix&&c.ix[1]===-(b.id+1),c.axs===(s0+1)%1000,c.itmT>now+1];
+  const b=BX[0],c=__put(0,b.x-6,b.z,Math.PI/2);aiItems();c.p.set(b.x+3,0,b.z);const s0=c.axs|0;aiItems();
+  o.take=[b.gone,c.itm>=1&&c.itm<=7,c.ix&&c.ix[1]===-(b.id+1),c.axs===(s0+1)%1000,c.itmT>now+1];
   /* it waits out the roll */
   const it=c.itm;aiItems();o.wait=c.itm===it;
   /* Shield: at once, for 8 seconds, shown to others */
@@ -52,7 +52,7 @@ async function mk(browser,peer,by,name,opts,solo){
   ph.p.set(HALF-20,0,0);ph.a=Math.PI/2;ph.itmH=now-16;ph.itD=0;aiItems();o.phase=[ph.itm,ph.inv>now+2.9,ph.ph];
   return o});
  console.log(JSON.stringify(A));
- ok(A.take.every(Boolean),'a bot riding through a red box takes it, rolls an Attack item and sends the event',A.take);
+ ok(A.take.every(Boolean),'a bot riding through a box takes it, rolls an item and sends the event',A.take);
  ok(A.wait,'it waits out the roll before using it');
  ok(A.shield[0]&&A.shield[1]===8&&A.shield[2]===1&&A.shield[3]===0&&A.shield[4]===1,'Shield: used at once, lasts 8 seconds, shown to others, counted',A.shield);
  ok(A.shieldOut[0]===false&&A.shieldOut[1]===0,'and runs out',A.shieldOut);

@@ -90,7 +90,10 @@ const SET = (() => {
       lb: o.lb !== false,
       png: o.png !== false,
       fx: o.fx !== false,
-      mms: [0, 1, 2, 3].includes(o.mms) ? o.mms : 0,
+      /* 2.71: 4 = Auto, a PC map that follows the window's size, now the default. Settings saved on Small (0) before then move to
+         Auto once; mmv marks settings saved from 2.71 on, so a Small picked after that stays */
+      mms: [0, 1, 2, 3, 4].includes(o.mms) ? (o.mms === 0 && o.mmv !== 1 ? 4 : o.mms) : 4,
+      mmv: 1,
       mmz: [0, 1, 2, 3].includes(o.mmz) ? o.mmz : 1,
       mmp: o.mmp === 1 ? 1 : 0
     };

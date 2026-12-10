@@ -422,7 +422,6 @@ let shield = false,
   szz = 0,
   szT = 0,
   inZ = 0,
-  itmTy = 0 /* 2.70: the type of the box being rolled */,
   hudI = '',
   bxPx = 0,
   bxPz = 0;

@@ -1,5 +1,5 @@
 /* ===== levels, XP and rewards (cosmetic only): the tables and state the rest of the game reads ===== */
-const VER = '2.70.0',
+const VER = '2.71.0',
   MAXLV = 100,
   MAXXP = 2e6;
 function NEEDXP(l) {
@@ -122,8 +122,9 @@ const GLOW = [
   ['Thundercloud', 999, 'A storm cloud follows you, with rain and lightning', '$g_thunder'],
   ['Orbit', 999, 'Three orbs of light circle you, leaving trails', '$g_orbit']
 ];
-/* item boxes (2.8): [name, color, what it does, type]. 2.70: seven items in three types, one box color each (ITK): Slow Zone became
-   part of the Pulse (it leaves a slowing field behind) and Decoy is gone. Their numbers stay as they were (8 and 9 are free). */
+/* item boxes (2.8): [name, color, what it does]. 2.70: seven items: Slow Zone became part of the Pulse (it leaves a slowing field
+   behind) and Decoy is gone. Their numbers stay as they were (8 and 9 are free). The box types of 2.70.0 (red, blue, green) are gone
+   again in 2.71: every box is a mystery box that can give any item. */
 const SHIELD_S = 8; /* the Shield item only lasts this long, so nobody can hide behind it */
 const PULR = 75,
   PULK = 30,
@@ -131,18 +132,12 @@ const PULR = 75,
   LZW = 2.6,
   SZR = 26 /* the Pulse's slowing field: its radius, and how long it stays (PZT) */,
   PZT = 5;
-/* the box types: [name, color]. Attack is red, Defense blue, Movement green. */
-const ITK = [
-  ['Attack', 0xff4d6d],
-  ['Defense', 0x4da3ff],
-  ['Movement', 0x5dff8a]
-];
 const ITM = [
   null,
-  ['Turbo', 0xffb347, 'A full boost bar and 2.5 seconds of top speed', 2],
-  ['Shield', 0x7ff0ff, 'Blocks the next light-wall hit, but only for ' + SHIELD_S + ' seconds', 1],
-  ['Phase', 0xb18cff, 'Ride through light walls for 3 seconds (not towers or the edge)', 2],
-  ['Mine', 0xff4d6d, 'Lobs a mine ahead of you that derezzes the first rider to touch it', 0],
+  ['Turbo', 0xffb347, 'A full boost bar and 2.5 seconds of top speed'],
+  ['Shield', 0x7ff0ff, 'Blocks the next light-wall hit, but only for ' + SHIELD_S + ' seconds'],
+  ['Phase', 0xb18cff, 'Ride through light walls for 3 seconds (not towers or the edge)'],
+  ['Mine', 0xff4d6d, 'Lobs a mine ahead of you that derezzes the first rider to touch it'],
   [
     'Pulse',
     0x5cf2ff,
@@ -150,14 +145,11 @@ const ITM = [
       PULK +
       ' units, and leaves a field that slows riders for ' +
       PZT +
-      ' seconds',
-    0
+      ' seconds'
   ],
-  ['Laser', 0xff3df2, 'A beam straight ahead that derezzes the first rider it touches within ' + LZL + ' units', 0],
-  ['Trail Wipe', 0x9dff7a, 'Erases your own light wall behind you, so you can get out of a box-in', 1]
+  ['Laser', 0xff3df2, 'A beam straight ahead that derezzes the first rider it touches within ' + LZL + ' units'],
+  ['Trail Wipe', 0x9dff7a, 'Erases your own light wall behind you, so you can get out of a box-in']
 ];
-/* the items of each type, in item order */
-const ITL = ITK.map((_, k) => ITM.map((x, i) => (x && x[3] === k ? i : 0)).filter(Boolean));
 const DBR = [
   ['Standard', 1, 'The usual burst, bigger with your tier'],
   ['Confetti', 11, 'A pop of party colors', '~ld_confetti'],

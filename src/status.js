@@ -101,7 +101,7 @@ export class Status extends DurableObject {
     this.itemsTable();
     const t = Date.now();
     this.sql.exec('INSERT INTO items (t, v, d, k, sec, j) VALUES (?, ?, ?, ?, ?, ?)', t, r.v, r.d, r.k, r.sec,
-      JSON.stringify({ b: r.b, p: r.p, u: r.u, x: r.x, y: r.y, bu: r.bu, s: r.s }));
+      JSON.stringify({ bx: r.bx, p: r.p, u: r.u, x: r.x, y: r.y, bu: r.bu, s: r.s }));
     if (Math.random() < 0.05) {
       this.sql.exec('DELETE FROM items WHERE t < ?', t - 30 * 86400000);
       this.sql.exec('DELETE FROM items WHERE rowid IN (SELECT rowid FROM items ORDER BY t DESC LIMIT -1 OFFSET 30000)');

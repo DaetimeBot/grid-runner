@@ -1,6 +1,7 @@
-/* Item box types (2.70): red Attack, blue Defense, green Movement boxes, each rolling only its own items; the slot spins through that
-   type's items; boxes on the minimap; the counts kept for /items. Runs on the game file, no server:
-     node test/item-types.cjs [path to grid-runner.html]      (needs Playwright) */
+/* Item boxes (2.71): one kind of rainbow mystery box again (2.70.0 had red, blue and green boxes, each with its own items); a roll gives
+   any of the seven items, the slot spins through all seven; the counts kept for /items; the boxes on the minimap as small hollow white
+   squares. Runs on the game file, no server:
+     node test/item-boxes.cjs [path to grid-runner.html]      (needs Playwright) */
 const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');
@@ -25,80 +26,72 @@ const ok = (c, m, x) => {
   await p.evaluate(() => { AIs.forEach(a => { a.off = true; a.alive = false; a.g.visible = false; clearTrail(a); }); });
   await p.waitForTimeout(600);
 
-  /* ---- the types ---- */
+  /* ---- one kind of box ---- */
   const T = await p.evaluate(() => {
     const o = {};
-    o.itk = ITK.map(k => k[0]).join();
-    o.itl = JSON.stringify(ITL);
-    o.count = [0, 1, 2].map(t => BX.filter(b => b.ty === t).length);
-    o.rows = [];
-    for (let r = 0; r < 8; r++) o.rows.push(BX.slice(r * 3, r * 3 + 3).map(b => b.ty).sort().join(''));
-    /* a box near the camera is drawn in its type's color */
+    o.n = BX.length;
+    o.noType = BX.every(b => b.ty === undefined);
+    o.gone = [typeof ITK, typeof ITL, typeof itmTy];
     run = true; paused = false; duel = false; spawn(P, true); P.alive = true; P.g.visible = true; itemReset();
-    const bx = BX[0];
-    cam.position.set(bx.x + 20, 30, bx.z);
-    bxTick(1);
-    o.col = bx.g ? bx.g.userData.m.map(m => m.color.getHex()) : null;
-    o.want = ITK[bx.ty][1];
-    o.texDiff = BXQ.filter(Boolean).length;
     for (const x of BX.slice(0, 3)) { cam.position.set(x.x + 20, 30, x.z); bxTick(1); }
-    o.texDiff = new Set(BX.slice(0, 3).map(x => x.g && x.g.userData.m[0].map)).size;
+    o.oneTex = new Set(BX.slice(0, 3).map(x => x.g && x.g.userData.m[0].map)).size;
+    /* the colors cycle through the rainbow, and boxes next to each other are not the same color */
+    const g = BX[0].g;
+    cam.position.set(BX[0].x + 20, 30, BX[0].z);
+    bxTick(1); const c1 = g.userData.m[0].color.getHex();
+    bxTick(3); const c2 = g.userData.m[0].color.getHex();
+    bxTick(1); cam.position.set(BX[1].x + 20, 30, BX[1].z); bxTick(1);
+    o.cycle = c1 !== c2;
+    o.diff = BX[1].g && BX[1].g.userData.m[0].color.getHex() !== c1;
+    o.same4 = g.userData.m.every(m => m.color.getHex() === g.userData.m[0].color.getHex());
     return o;
   });
-  ok(T.itk === 'Attack,Defense,Movement', 'three box types', T.itk);
-  ok(T.itl === '[[4,5,6],[2,7],[1,3]]', 'Attack: Mine, Pulse, Laser; Defense: Shield, Trail Wipe; Movement: Turbo, Phase', T.itl);
-  ok(T.count.join() === '8,8,8' && T.rows.every(r => r === '012'), 'eight of each, and every row of three has one of each', T);
-  ok(T.col && T.col.every(c => c === T.want), 'a box is drawn in the color of its type', T);
-  ok(T.texDiff === 3, 'each type has its own picture on the box', T.texDiff);
+  ok(T.n === 24 && T.noType, '24 boxes, none with a type', T);
+  ok(T.gone.join() === 'undefined,undefined,undefined', 'the box types of 2.70.0 are gone from the game', T.gone);
+  ok(T.oneTex === 1, 'every box has the same "?" picture', T.oneTex);
+  ok(T.cycle && T.diff && T.same4, 'the boxes cycle through the rainbow, each a little apart from the next', T);
 
-  /* ---- rolls ---- */
+  /* ---- rolls: any of the seven, the old weights ---- */
   const R = await p.evaluate(() => {
-    const o = { only: [], lead: {}, last: {} };
-    for (let t = 0; t < 3; t++) {
-      const seen = new Set();
-      for (let i = 0; i < 3000; i++) seen.add(itemPick(t));
-      o.only.push([...seen].sort().join());
-    }
-    const pct = (t, back) => {
+    const o = {};
+    o.any = [...new Set(Array.from({ length: 3000 }, () => itemPick()))].sort().join();
+    const pct = back => {
       const c = {};
-      for (let i = 0; i < 20000; i++) { const x = itemPick(t, back); c[x] = (c[x] || 0) + 1; }
+      for (let i = 0; i < 20000; i++) { const x = itemPick(back); c[x] = (c[x] || 0) + 1; }
       for (const k in c) c[k] = Math.round(c[k] / 200);
       return c;
     };
-    o.lead = pct(0, 0);
-    o.last = pct(0, 1);
-    o.any = [...new Set(Array.from({ length: 3000 }, () => itemPick()))].sort().join();
+    o.lead = pct(0);
+    o.last = pct(1);
     return o;
   });
-  ok(R.only.join('|') === '4,5,6|2,7|1,3', 'a box rolls only items of its own type', R.only);
-  ok(R.lead[4] > 55 && R.lead[5] < 15 && R.last[5] > 35 && R.last[4] < 25, 'in a red box the leader mostly gets Mines, the last rider mostly Pulses and Lasers', R);
-  ok(R.any === '1,2,3,4,5,6,7', 'without a type, any of the seven', R.any);
+  ok(R.any === '1,2,3,4,5,6,7', 'a box can give any of the seven items', R.any);
+  ok(R.lead[4] > 18 && R.lead[5] < 7 && R.last[5] > 13 && R.last[4] < 12, 'the leader mostly gets Mines and few Pulses; the last rider the other way round', R);
 
-  /* ---- taking a box: the roll is of its type, the slot spins through that type, the counts ---- */
+  /* ---- taking a box: the slot spins through all seven, the counts ---- */
   const K = await p.evaluate(() => {
     const o = {};
     run = true; paused = false; duel = false; spawn(P, true); P.alive = true; P.g.visible = true; itemReset(); istReset(); invT = now + 9;
-    const b = BX.find(x => x.ty === 1);
+    const b = BX[5];
     P.p.set(b.x - 9, 0, b.z); bxPx = b.x - 9; bxPz = b.z;
     P.p.set(b.x + 3, 0, b.z);
     itemStep(0.016);
-    o.took = [b.gone, itmTy, ITL[1].includes(itmPend)];
+    o.took = [b.gone, itmPend >= 1 && itmPend <= 7];
     const icons = new Set();
     const t0 = now;
-    for (let i = 0; i < 40; i++) { now = t0 + i * 0.02; hudI = ''; itmUi(); icons.add(document.getElementById('itmi').innerHTML); }
+    for (let i = 0; i < 60; i++) { now = t0 + i * 0.02; hudI = ''; itmUi(); icons.add(document.getElementById('itmi').innerHTML); }
     now = t0;
     o.icons = icons.size;
-    o.spinCol = getComputedStyle(document.getElementById('itm')).getPropertyValue('--ic').trim();
     itmRoll = now - 1; itemStep(0.016);
     o.got = itm;
-    o.ist1 = { b: IST.b.slice(), p: IST.p.slice() };
+    o.ist1 = { bx: IST.bx, p: IST.p.slice() };
     itemUse();
     o.ist2 = IST.u.slice();
     return o;
   });
-  ok(K.took[0] && K.took[1] === 1 && K.took[2], 'riding through a blue box rolls a Defense item', K.took);
-  ok(K.icons === 2, 'while it rolls the slot spins through the two Defense items only', K.icons);
-  ok((K.got === 2 || K.got === 7) && K.ist1.b.join() === '0,1,0' && K.ist1.p[K.got] === 1, 'the box and the roll are counted', K);
+  ok(K.took[0] && K.took[1], 'riding through a box takes it and rolls an item', K.took);
+  ok(K.icons === 7, 'while it rolls the slot spins through all seven items', K.icons);
+  ok(K.got >= 1 && K.got <= 7 && K.ist1.bx === 1 && K.ist1.p[K.got] === 1, 'the box and the roll are counted', K);
   ok(K.ist2[K.got] === 1, 'and so is using it', K.ist2);
 
   /* ---- derezzes and saves counted where they are decided ---- */
@@ -126,26 +119,28 @@ const ok = (c, m, x) => {
   ok(D.save[0] === 1 && D.save[1] && !D.save[2], 'a hit the Shield item blocks is counted', D.save);
   ok(D.streakSave === 1, 'one the streak shield blocks is not', D.streakSave);
 
-  /* ---- the minimap shows the boxes near you in their colors ---- */
+  /* ---- the minimap shows the boxes near you as small hollow white squares ---- */
   const M = await p.evaluate(() => {
     run = true; paused = false; duel = false; spawn(P, true); P.alive = true; P.g.visible = true; itemReset(); invT = now + 9;
     const b = BX[4];
     P.p.set(b.x, 0, b.z - 40);
-    const seen = [];
-    const f0 = mc.fillRect;
-    mc.fillRect = function (x, y, w, h) { if (w === 8 && h === 8) seen.push(this.fillStyle); return f0.apply(this, arguments); };
+    const seen = [], filled = [];
+    const s0 = mc.strokeRect, f0 = mc.fillRect;
+    mc.strokeRect = function (x, y, w, h) { if (w === h && w >= 8 && w <= 11.3) seen.push(this.strokeStyle); return s0.apply(this, arguments); };
+    mc.fillRect = function (x, y, w, h) { if (w === h && w >= 8 && w <= 11.3) filled.push(this.fillStyle); return f0.apply(this, arguments); };
     drawMM();
     const near = seen.slice();
     seen.length = 0;
     duel = true; drawMM(); duel = false;
-    mc.fillRect = f0;
-    return { near, duel: seen.length, want: [0, 1, 2].map(t => '#' + ITK[t][1].toString(16).padStart(6, '0')) };
+    mc.strokeRect = s0; mc.fillRect = f0;
+    return { near, filled: filled.length, duel: seen.length };
   });
-  ok(M.near.length >= 3 && M.want.every(c => M.near.includes(c)), 'the minimap draws the nearby boxes in all three colors', M);
+  ok(M.near.length >= 3 && M.near.every(c => /255, 255, 255/.test(c)) && M.filled === 0, 'the minimap draws the nearby boxes as hollow white squares', M);
   ok(M.duel === 0, 'and none in a duel', M.duel);
 
-  /* ---- the tips mention the colors ---- */
-  ok(await p.evaluate(() => TIPS.some(t => /three colors/.test(t[1]))), 'a tip explains the colors');
+  /* ---- the tips ---- */
+  const tips = await p.evaluate(() => TIPS.map(t => t[1]).join(' | '));
+  ok(!/three colors/.test(tips) && /Pulse leaves a field/.test(tips), 'no tip about box colors; the Pulse field tip stays');
   ok(!errs.length, 'no page errors', errs);
   await b.close();
   console.log(fails ? fails + ' FAILED' : 'ALL OK');

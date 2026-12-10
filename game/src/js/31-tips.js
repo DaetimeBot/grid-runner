@@ -40,7 +40,6 @@ const TIPS = [
   ['Items', 'Boxed in? The Trail Wipe item erases your own wall behind you, so you can ride out.'],
   ['Items', 'Phase lets you ride through light walls for 3 seconds, but not through towers or the edge of the grid.'],
   ['Items', 'A Shield blocks the next wall hit, but only for ' + SHIELD_S + ' seconds. Use it right before a risky move.'],
-  ['Items', 'Item boxes come in three colors: red for Attack, blue for Defense, green for Movement. Ride into the one you need.'],
   ['Items', 'A Pulse leaves a field behind that slows other riders for a few seconds. Fire it when someone is chasing you close.'],
   [
     'Claude duel',
