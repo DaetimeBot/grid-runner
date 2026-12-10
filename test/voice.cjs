@@ -17,7 +17,7 @@ async function rider(b,name,opts,init){const ctx=await b.newContext(Object.assig
  await page.goto(BASE+'/');return{name,ctx,page,ev:(f,a)=>page.evaluate(f,a)}}
 /* hold riders at chosen spots: the game's call into voice gets our listener position/heading and remote positions instead */
 const PATCH=()=>{window.__pos={me:{x:0,z:0,va:0},o:{x:60,z:0}};const t0=GR_VOICE.tick;GR_VOICE.tick=function(o){const q=window.__pos,m=new Map();o.remotes.forEach((c,k)=>m.set(k,Object.assign(Object.create(c),{p:{x:q.o.x,z:q.o.z}})));return t0.call(this,Object.assign({},o,{x:q.me.x,z:q.me.z,va:q.me.va,remotes:m}))}};
-const OFF=()=>{try{if(!localStorage.getItem('gr-voice'))localStorage.setItem('gr-voice','{"on":0}')}catch(e){}}; /* voice is on by default since 2.19, so this test starts from a rider who had it off */
+const OFF=()=>{try{if(!localStorage.getItem('gr-voice'))localStorage.setItem('gr-voice','{"on":0,"live":1,"lc":1}')}catch(e){}}; /* voice is on by default since 2.19, so this test starts from a rider who had it off (and who opened their mic before: since 2.66.6 it starts muted, and a muted mic is not asked for) */
 const dbg=r=>r.ev(()=>GR_VOICE.debug());
 const peer=async r=>(await dbg(r)).peers[0]||null;
 
@@ -122,6 +122,8 @@ const peer=async r=>(await dbg(r)).peers[0]||null;
  ok(await B.ev(()=>$('micb').style.display==='none'),'no mic button on the menu');
 
  console.log('== a reconnect after a lost line');
+ /* the "Rewards earned" box from the ride is up on the menu, and since 2.56.1 a click outside it only closes it; close it first */
+ await B.ev(()=>rwdShow(null));
  await B.page.click('#go');
  ok(await until(async()=>(await Promise.all([A,B].map(r=>r.ev(()=>GR_VOICE.connected())))).every(n=>n===1),20000),'riding again reconnects',[await dbg(A),await dbg(B)]);
  await b.close();

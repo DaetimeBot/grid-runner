@@ -142,6 +142,7 @@ Code pushes can go to the same channel straight from GitHub, with no code: in th
 
 Voice chat is **on for everybody** (version 2.19), so riders hear each other like in a room as soon as they ride: louder the closer they are, quieter and a little muffled further away, and from the left or right depending on where the rider is around you. Nobody is heard beyond the hearing range (Settings: Near, Normal or Far, which is 100, 180 or 320 units in an arena 900 units wide). The browser asks for the microphone the first time a rider rides, and the microphone starts **open**. Anybody who had switched voice off before keeps it off (and can switch it off again in Settings, Voice chat). A short hint on the first ride says voice is on and how to mute.
 
+- **Your mic starts muted** (version 2.66.6): you hear riders near you right away, and they hear you once you open your mic. The browser is not asked for the microphone until then. A small "Your mic is off" box by the Mic button says how to turn it on (see the 2.66.6 section below).
 - **Mute or open your mic:** the **Mic** button on the screen says "Mic open" or "Mic muted" and flips it with one click or tap (or the **V** key on a computer, changeable under Controls). On a phone it is a round button under the sound button at the top right that is always on screen, so there is no need to open the Menu. A muted microphone sends nothing. A small list under it shows who is talking.
 - **Choosing a microphone:** Settings, Voice chat, **Mic device**, with a level meter to check it. Echo cancel and Noise filter can be switched off for a good headset.
 - **Muting someone:** **Mute** next to their name in the Tab leaderboard (or in the pause menu) silences their chat and voice. A muted rider is never even connected.
@@ -808,6 +809,18 @@ Every rider shows an **emblem** (a small badge) and a **calling card** (a wide b
 - **Claude's look:** every duel (and every rematch) Claude gets a new emblem and calling card drawn from a random seed (`cldNew`, `CLK`): a sigil (one of three frames, 5 to 9 arms of rays, petals or links, a core), a neural-net card with its strongest path lit, one of six warm or violet color sets, a title such as "The Patient Architect" and a sigil number. The duel opens with his card ("Your opponent"), and it shows when he derezzes you or you derez him.
 - The in-match leaderboard shows each rider's emblem; bots have none.
 - Tests: `test/killcards.cjs` (a real derez between two riders, bots, the setting, the leaderboard, Claude's looks and the duel).
+
+## Your mic starts muted; the Shield countdown (version 2.66.6)
+
+**The mic starts muted.** Voice chat stays on for everyone (you hear riders near you), but the microphone used to start open, so a new rider could be heard before knowing it. Now (`client/voice.js`):
+
+- `DEF.live` is 0, and a saved "open" counts only if the rider chose it (`cfg.lc`, set whenever the rider mutes or opens the mic: the Mic button, V, or Settings). Riders whose saved settings come from before 2.66.6 start muted once; their other voice settings are kept.
+- A muted rider is not asked for the microphone at all: not when a ride starts, not when Settings opens, not when voice is switched on. The browser asks only when they open the mic. (A rider who mutes during a ride keeps the microphone until the ride ends, so "You are muted" still warns them when they talk.)
+- **The "Your mic is off" box** (`#vinfo`, `vInfo` in `js/26-settings-voice.js`) replaces the old one-time "Voice chat is on" banner. It points at the Mic button: under the round button on a phone ("Tap the mic button to turn it on and talk to riders near you"), beside the Mic button on a computer ("Press V or click Mic muted..."). It shows at the start of the first ride of a visit, on a rider's first 3 visits (`gr-vinfo`), for 7 seconds, and not while paused. Its x closes it for good (`gr-vinfo-x`), and opening the mic ends it for good. While it is up it moves the list of who is talking, the ride tip, messages and the scores below itself, and it stays clear of the phone Menu button. Only its x takes taps, so a tap on its text still turns the rider.
+
+**The Shield countdown.** The Shield item lasts 8 seconds, but the time left could come out a hair over 8 (floating point) and show "Shield 9s" for a frame. The countdown now rounds that away and never shows more than 8 (`hudStreak`).
+
+Tests: `test/voice-default.cjs` (the muted start, no microphone request until the mic is opened, the box on a computer and a phone, its x, the 7 seconds, the 3 visits, the pause menu, old saved settings, a rider who opened the mic before); `test/voice.cjs` and `test/voice-group.cjs` start from riders who opened their mic before; `test/items.cjs` starts a Shield at 2000 clock times and checks the first frame says 8s.
 
 ## Messages clear of the phone Menu (version 2.66.5)
 

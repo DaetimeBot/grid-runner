@@ -22,7 +22,7 @@ async function rider(b,name,init,url){const ctx=await b.newContext({viewport:{wi
 const PATCH=name=>{window.__me=name;window.__at={};const t0=GR_VOICE.tick;GR_VOICE.tick=function(o){const m=new Map(),a=window.__at,me=a[window.__me]||{x:0,z:0,va:0};o.remotes.forEach((c,k)=>{const q=a[c.nm]||{x:300,z:300};m.set(k,Object.assign(Object.create(c),{p:{x:q.x,z:q.z}}))});return t0.call(this,Object.assign({},o,{x:me.x,z:me.z,va:me.va||0,remotes:m}))}};
 const dbg=r=>r.ev(()=>GR_VOICE.debug());
 const setAt=async(R,at)=>{for(const r of R)await r.ev(a=>{window.__at=a},at)};
-const OFF=()=>{try{if(!localStorage.getItem('gr-voice'))localStorage.setItem('gr-voice','{"on":0}')}catch(e){}}; /* voice is on by default since 2.19; the first part of this test is a rider who had it off */
+const OFF=()=>{try{if(!localStorage.getItem('gr-voice'))localStorage.setItem('gr-voice','{"on":0,"live":1,"lc":1}')}catch(e){}}; /* voice is on by default since 2.19; the first part of this test is a rider who had it off (and who opened their mic before: since 2.66.6 it starts muted, and a muted mic is not asked for) */
 const turnOn=async r=>{await r.page.click('#stgm');await r.page.click('#stg .sr:has(.sl:text-is("Voice chat")) button:text-is("On")');await sleep(400);await r.page.click('#stgx')};
 
 (async()=>{const b=await chromium.launch({args:ARGS});
@@ -37,8 +37,10 @@ const turnOn=async r=>{await r.page.click('#stgm');await r.page.click('#stg .sr:
  await O.ctx.close();await P2.ctx.close();
 
  console.log('== three riders, a listen-only rider, and a rider whose microphone is blocked');
- const A=await rider(b,'Alice'),B=await rider(b,'Bobby'),C=await rider(b,'Cleo');
- const D=await rider(b,'Dana',()=>{navigator.mediaDevices.getUserMedia=()=>Promise.reject(Object.assign(new Error('blocked'),{name:'NotAllowedError'}))});
+ /* these riders opened their mic before (since 2.66.6 it starts muted) */
+ const OPEN=()=>{try{if(!localStorage.getItem('gr-voice'))localStorage.setItem('gr-voice','{"on":1,"live":1,"lc":1}')}catch(e){}};
+ const A=await rider(b,'Alice',OPEN),B=await rider(b,'Bobby',OPEN),C=await rider(b,'Cleo',OPEN);
+ const D=await rider(b,'Dana',()=>{try{if(!localStorage.getItem('gr-voice'))localStorage.setItem('gr-voice','{"on":1,"live":1,"lc":1}')}catch(e){}navigator.mediaDevices.getUserMedia=()=>Promise.reject(Object.assign(new Error('blocked'),{name:'NotAllowedError'}))});
  const R=[A,B,C,D];
  for(const r of R){await turnOn(r)}
  ok(await D.ev(()=>GR_VOICE.err==='denied'&&GR_VOICE.micState()==='none'),'Dana: a blocked microphone is noticed ("denied")',await D.ev(()=>GR_VOICE.err));

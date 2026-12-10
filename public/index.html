@@ -4389,6 +4389,78 @@ body.nopng #rd .pngv {
   opacity: 0.55;
   filter: grayscale(0.4);
 }
+/* 2.66.6: the mic starts muted; this box by the mic button says it can be turned on (placed by vInfo: under the round phone button,
+   or beside the PC one). Only its close button takes taps, so a tap on the text still turns the rider. */
+#vinfo {
+  position: fixed;
+  z-index: 6;
+  pointer-events: none;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: min(250px, calc(100vw - 24px));
+  padding: 8px 32px 8px 11px;
+  border: 1px solid var(--cy);
+  border-radius: 6px;
+  background: #050b15;
+  box-shadow: 0 0 12px -3px var(--cy);
+  font:
+    500 11px/1.45 Orbitron,
+    sans-serif;
+  color: #d6f7ff;
+  text-align: left;
+}
+#vinfo[hidden] {
+  display: none;
+}
+#vinfo p {
+  margin: 0;
+}
+#vinfo b {
+  display: block;
+  font-weight: 800;
+  color: var(--cy);
+}
+#vinfo kbd {
+  font: inherit;
+  font-weight: 800;
+  color: var(--cy);
+}
+#vinfo button {
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--cy);
+  font: 700 18px/1 sans-serif;
+  cursor: pointer;
+  pointer-events: auto;
+}
+#vinfo::before {
+  content: '';
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  background: #050b15;
+  border: solid var(--cy);
+  transform: rotate(45deg);
+}
+#vinfo.dn::before {
+  top: -6px;
+  right: var(--ax, 14px);
+  border-width: 1px 0 0 1px;
+}
+#vinfo.rt {
+  transform: translateY(-50%);
+}
+#vinfo.rt::before {
+  left: -6px;
+  top: calc(50% - 5px);
+  border-width: 0 0 1px 1px;
+}
 /* 2.19.0 voice: on touch screens the mic button is a round button that is always on screen, under the sound button, and the list of who is talking moves down */
 @media (pointer: coarse) {
   #micb {
@@ -8737,7 +8809,7 @@ body.padnav :focus {
 <div id="lb" class="ui"><h2>Leaderboard</h2><p>Free for all. First to 30 derezzes wins the match.</p><div id="lbr"></div><button id="lbx">Close</button></div>
 <div id="upd" class="ui" role="alert"></div><div id="eta" class="ui" role="status"></div><div id="tcd" class="ui" role="alert"></div><div id="tnp" class="ui" role="dialog" aria-label="Tournament"></div><div id="win"><h2 id="wt"></h2><p>Final standings. The next match starts in a few seconds.</p><div id="wr"></div><div id="wb"></div><div id="rpz" hidden></div></div>
 <div id="hb" class="ui"><button id="hbt" class="ui" type="button" aria-haspopup="true" aria-expanded="false">Menu</button><button id="lbb" class="ui">Leaderboard (Tab)</button><button id="glbb" class="ui">Global leaderboard</button><button id="stgb" class="ui">Settings</button><button id="tqb" class="ui" style="display:none">Tournament</button><button id="chb" class="ui">Chat</button><button id="qcb" class="ui" aria-expanded="false" aria-controls="qc">Quick chat</button><button id="micb" class="ui" type="button" style="display:none"></button><button id="pzb" class="ui" type="button" title="Pause (Esc)" aria-label="Pause"></button><button id="mutb" class="ui mutbtn"></button></div>
-<div id="vox" aria-hidden="true"></div><div id="pz" class="ui"></div><div id="stg" class="ui"></div><div id="fps"></div>
+<div id="vox" aria-hidden="true"></div><div id="vinfo" class="ui" role="status" hidden><p></p><button type="button" aria-label="Close">&times;</button></div><div id="pz" class="ui"></div><div id="stg" class="ui"></div><div id="fps"></div>
 <div id="acg" class="ui" role="dialog" aria-modal="true" aria-label="Account"></div><div id="lobby" class="ui"></div><div id="dci" class="ui" role="dialog" aria-label="Join our Discord"></div><div id="prg" class="ui" role="dialog" aria-label="Progress and rewards"></div><div id="frd" class="ui" role="dialog" aria-label="Friends"></div><div id="wn" class="ui" role="dialog" aria-label="What is new"></div><div id="wnp" class="ui" role="dialog" aria-label="Update info"></div><div id="rwd" class="ui" role="dialog" aria-label="Rewards earned"></div><div id="dmn" class="ui" role="dialog" aria-label="New messages"></div><div id="inv" class="ui"></div><div id="lcol"><div id="chl" role="log" aria-live="polite" aria-label="Chat"></div><div id="kf"></div></div><div id="perks"></div><div id="pk"></div><div id="sc" aria-live="polite"></div><div id="spb" class="ui"></div><div id="ann" role="status" aria-live="polite"></div><div id="hint"></div>
 <div id="qc" class="ui" role="dialog" aria-label="Quick chat phrases"></div><form id="chf" class="ui" autocomplete="off"><input id="chi" maxlength="100" placeholder="Message the other riders" aria-label="Chat message" enterkeyhint="send"><button type="submit" class="chs">Send</button><button type="button" id="cht"></button><div id="chq"></div></form>
 <div id="glb" class="ui"><h2>Global leaderboard</h2><p>Human riders only. The top 15 on each board.</p><div class="tabs" role="group" aria-label="Leaderboard type"><button type="button" data-t="kills" class="on" aria-pressed="true">Kills</button><button type="button" data-t="life" aria-pressed="false">Game time</button><button type="button" data-t="rw" aria-pressed="false">Wins</button><button type="button" data-t="tw" aria-pressed="false">Tourney wins</button></div><div id="glr"></div><button id="glx">Close</button></div>
@@ -8763,7 +8835,7 @@ body.padnav :focus {
 </main>
 </div>
 <script src="/vendor/three.min.js"></script>
-<script>window.GR_BUILD='98b058b7ff';
+<script>window.GR_BUILD='42acd49edd';
 /* Crash reports (2.36): when a JavaScript error happens in a player's browser, tell the site (POST /err, see src/errs.js), so a problem
    on a phone or browser we never tested shows up on the /err page the same day.
    Sent: the game version, the message, the place in the code, phone or computer, browser and system, and whether a ride was on.
@@ -9482,8 +9554,9 @@ window.GR_BAD=isBad;window.GR_MASK=mask;})();
 
 /* Grid Runner proximity voice ("Open Mic"): riders who switch it on hear each other, louder the closer they are, panned left or
    right by where they are around you. Audio goes straight between browsers (WebRTC); this site's relay only passes the small
-   connection messages (event "rtc") and never sees or stores any audio. On by default (2.19): every rider hears riders near them, and
-   the microphone starts open; the browser asks for it the first time. A rider who turns voice off in Settings stays off. If the
+   connection messages (event "rtc") and never sees or stores any audio. On by default (2.19): every rider hears riders near them.
+   The microphone starts muted (2.66.6; it started open before) and is only asked for once the rider opens it (the Mic button, V, or
+   Settings); after that their choice is kept (cfg.lc = they chose). A rider who turns voice off in Settings stays off. If the
    microphone is blocked or missing the rider still hears everyone.
    The game calls GR_VOICE.tick() every frame and reads a few fields back; everything else lives in here. */
 (function () {
@@ -9498,7 +9571,7 @@ window.GR_BAD=isBad;window.GR_MASK=mask;})();
 
   /* how far a voice carries (arena units; the arena is 900 wide), and the nearest part is full volume */
   var RANGES = [100, 180, 320];
-  var DEF = { on: 1, live: 1, mic: '', lbl: '', vol: 100, range: 1, ec: 1, ns: 1, ag: 1, rly: 0 };
+  var DEF = { on: 1, live: 0, lc: 0, mic: '', lbl: '', vol: 100, range: 1, ec: 1, ns: 1, ag: 1, rly: 0 };
   var CONNECT_MS = 15000;
 
   function ld(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
@@ -9517,7 +9590,9 @@ window.GR_BAD=isBad;window.GR_MASK=mask;})();
     for (k in DEF) o[k] = DEF[k];
     for (k in DEF) if (typeof j[k] === typeof DEF[k]) o[k] = j[k];
     o.on = o.on ? 1 : 0;
-    o.live = o.live ? 1 : 0;
+    /* 2.66.6: open only if the rider opened it themselves (a saved "open" from before was just the old default) */
+    o.lc = o.lc ? 1 : 0;
+    o.live = o.lc && o.live ? 1 : 0;
     o.vol = Math.max(0, Math.min(100, Math.round(o.vol)));
     o.range = [0, 1, 2].indexOf(o.range) >= 0 ? o.range : 1;
     o.mic = /^[\w\-+=\/.:{}@#%~ ]{0,300}$/.test(o.mic) ? o.mic : '';
@@ -9904,7 +9979,7 @@ window.GR_BAD=isBad;window.GR_MASK=mask;})();
     ensureCtx();
     unlock();
     getIce();
-    acquire();
+    if (cfg.live) acquire(); /* 2.66.6: a muted rider is not asked for the microphone */
   }
   function deactivate() {
     active = false;
@@ -9976,12 +10051,13 @@ window.GR_BAD=isBad;window.GR_MASK=mask;})();
   V.set = function (k, v) {
     if (!(k in DEF) || k === 'on') return;
     cfg[k] = typeof DEF[k] === 'number' && typeof v === 'boolean' ? (v ? 1 : 0) : v;
+    if (k === 'live') cfg.lc = 1;
     save();
     if (k === 'vol' && master && ctx) master.gain.setTargetAtTime(volGain(), ctx.currentTime, 0.03);
     else if (k === 'live') { applySend(); if (cfg.live && !mic.track && need()) acquire(); }
     else if (k === 'mic' || k === 'ec' || k === 'ns' || k === 'ag') {
       if (k === 'mic') { cfg.lbl = ''; if (v) V.devices().then(function (list) { var m = list.filter(function (d) { return d.id === cfg.mic; })[0]; if (m && m.label) { cfg.lbl = m.label; save(); } }); }
-      if (need()) { release(); acquire(); }
+      if (need()) { release(); if (cfg.live) acquire(); }
     }
     else if (k === 'rly') closeAll(true);
     ui();
@@ -9994,7 +10070,7 @@ window.GR_BAD=isBad;window.GR_MASK=mask;})();
     ensureCtx();
     unlock();
     getIce();
-    var p = acquire();
+    var p = cfg.live ? acquire() : Promise.resolve(true);
     ui();
     return p;
   };
@@ -10014,7 +10090,7 @@ window.GR_BAD=isBad;window.GR_MASK=mask;})();
   /* Settings is open: hold the microphone so the level meter works, even before a ride */
   V.preview = function (on) {
     prev = !!on;
-    if (prev && cfg.on) { ensureCtx(); acquire(); }
+    if (prev && cfg.on) { ensureCtx(); if (cfg.live) acquire(); }
     else if (!prev && !active) release();
   };
   V.devices = function () {
@@ -10055,7 +10131,7 @@ window.GR_BAD=isBad;window.GR_MASK=mask;})();
   D.addEventListener('visibilitychange', function () {
     if (D.hidden) return;
     unlock();
-    if (need() && (!mic.track || mic.track.readyState !== 'live') && !mic.p) acquire();
+    if (need() && cfg.live && (!mic.track || mic.track.readyState !== 'live') && !mic.p) acquire();
   });
 
   W.GR_VOICE = V;
@@ -12138,7 +12214,7 @@ let hostId = null,
   pzKey = '';
 const annT = new Map();
 /* ===== levels, XP and rewards (cosmetic only): the tables and state the rest of the game reads ===== */
-const VER = '2.66.5',
+const VER = '2.66.6',
   MAXLV = 100,
   MAXXP = 2e6;
 function NEEDXP(l) {
@@ -13715,7 +13791,8 @@ function hudStreak() {
   }
   const s = P.streak | 0,
     n = [3, 5, 8, 12].filter(v => s >= v).length,
-    sl = shield && shieldT ? Math.max(1, Math.ceil(shieldT - now)) : 0,
+    /* 2.66.6: the time left can come out a hair over 8 (floating point), which showed "Shield 9s" for a frame */
+    sl = shield && shieldT ? Math.max(1, Math.min(SHIELD_S, Math.ceil(shieldT - now - 1e-6))) : 0,
     t = s
       ? 'Streak ' +
         s +
@@ -22058,6 +22135,14 @@ function verText() {
 }
 const CHANGES = [
   [
+    '2.66.6',
+    'Your mic starts muted',
+    [
+      'Your mic now starts muted, and the game does not ask for your microphone until you turn it on. A box by the mic button says how: tap it on a phone, or press V or click Mic muted on a computer. You still hear riders near you, and your choice is kept for next time.',
+      'Fixed: the Shield item could show 9 seconds left for a moment when it lasts 8.'
+    ]
+  ],
+  [
     '2.66.5',
     'Messages clear of the phone Menu',
     [
@@ -26339,14 +26424,73 @@ addEventListener(
   true
 );
 /* proximity voice chat (standalone build only): mic button, who is talking, and the Settings section */
-let micTalkT = 0,
-  vHint = 0;
+let micTalkT = 0;
+/* 2.66.6: the mic starts muted. For a rider who has never opened it, a small box by the mic button says it can be turned on: at the start
+   of the first ride of a visit, on at most 3 visits, for 7 seconds. Its x closes it for good, and so does opening the mic. While it is up it
+   moves the list of who is talking, the ride tip, messages and the scores below itself. */
+let vInfoT = 0;
+const VXC = ['vox', 'hint', 'pk', 'sc']; /* what the box keeps clear of itself */
+function vInfo(s) {
+  const x = $('vinfo'),
+    tn = performance.now(),
+    want = s === 'muted' && !VC.cfg.lc && !paused;
+  if (want && !vInfoT) {
+    const n = +ld('gr-vinfo') || 0;
+    vInfoT = n >= 3 || ld('gr-vinfo-x') ? -1 : tn + 7000;
+    if (vInfoT > 0) {
+      sv('gr-vinfo', String(n + 1));
+      const k = (KB.MC || []).find(Boolean),
+        p = x.firstChild;
+      p.textContent = '';
+      p.append(mkEl('b', '', 'Your mic is off'));
+      if (IS_MOBILE) p.append('Tap the mic button to turn it on and talk to riders near you.');
+      else {
+        if (k) p.append('Press ', mkEl('kbd', '', kLabel(k)), ' or click ');
+        else p.append('Click ');
+        p.append('Mic muted to turn it on and talk to riders near you.');
+      }
+    }
+  }
+  const r = $('micb').getBoundingClientRect(),
+    show = want && vInfoT > 0 && tn < vInfoT && r.width > 0;
+  if (x.hidden === show) {
+    x.hidden = !show;
+    if (!show) for (const id of VXC) $(id).style.top = '';
+  }
+  if (!show) return;
+  const W = document.documentElement.clientWidth,
+    dn = r.left + r.width / 2 > W / 2;
+  x.classList.toggle('dn', dn);
+  x.classList.toggle('rt', !dn);
+  if (dn) {
+    /* clear of the phone Menu button at top left */
+    const h = $('hbt').getBoundingClientRect();
+    x.style.maxWidth = Math.min(250, Math.round(r.right - (h.width ? h.right + 10 : 12))) + 'px';
+    x.style.left = 'auto';
+    x.style.right = Math.round(W - r.right) + 'px';
+    x.style.top = Math.round(r.bottom + 10) + 'px';
+    x.style.setProperty('--ax', Math.round(r.width / 2 - 6) + 'px');
+  } else {
+    x.style.right = 'auto';
+    x.style.left = Math.round(r.right + 12) + 'px';
+    x.style.top = Math.round(r.top + r.height / 2) + 'px';
+  }
+  const q = x.getBoundingClientRect();
+  for (const id of VXC) {
+    const e = $(id);
+    e.style.top = '';
+    const o = e.getBoundingClientRect();
+    if (o.width && o.left < q.right && o.right > q.left && o.top < q.bottom + 6 && o.bottom > q.top)
+      e.style.top = Math.round(q.bottom + 8) + 'px';
+  }
+}
 function micBtn() {
   if (!VC) return;
   const b = $('micb'),
     on = !!VC.cfg.on && run && !duel;
   if (!on) {
     if (b.style.display !== 'none') b.style.display = 'none';
+    vInfo('');
     return;
   }
   const s = VC.micState(),
@@ -26354,21 +26498,6 @@ function micBtn() {
     lv = s === 'live' ? VC.level() : 0,
     raw = s === 'muted' ? VC.rawLevel() : 0;
   if (lv > 0.045) micTalkT = tn + 450;
-  if (!vHint && s !== 'none') {
-    vHint = 1;
-    if (!ld('gr-vhint')) {
-      sv('gr-vhint', '1');
-      banner(
-        'Voice chat is on, mic ' +
-          (s === 'live' ? 'open' : 'muted') +
-          '. ' +
-          (IS_MOBILE ? 'Tap the mic button at top right' : 'Press ' + kLabel((KB.MC || []).find(Boolean) || 'KeyV')) +
-          ' to ' +
-          (s === 'live' ? 'mute.' : 'open it.'),
-        6500
-      );
-    }
-  }
   const talk = s === 'live' && tn < micTalkT,
     warn = s === 'muted' && raw > 0.06,
     k = !IS_MOBILE && KB.MC ? KB.MC.find(Boolean) : '',
@@ -26393,6 +26522,7 @@ function micBtn() {
         : 'No microphone. Press to open settings'
   );
   b.setAttribute('aria-pressed', String(s === 'live'));
+  vInfo(s);
 }
 function voiceSet(L, row, oo) {
   const c = VCX.cfg;
@@ -26413,7 +26543,7 @@ function voiceSet(L, row, oo) {
     mkEl(
       'p',
       '',
-      'On for everyone: you hear riders near you, louder the closer they are and from the side they are on, and they hear you while your mic is open. Mute or open your mic any time with the Mic button' +
+      'On for everyone: you hear riders near you, louder the closer they are and from the side they are on, and they hear you while your mic is open. Your mic starts muted: open or mute it any time with the Mic button' +
         (IS_MOBILE ? ' at the top of the screen.' : ' (' + kLabel((KB.MC || []).find(Boolean) || 'KeyV') + ').')
     ),
     row('Voice chat', oo, c.on, v => {
@@ -26512,6 +26642,11 @@ function voiceSet(L, row, oo) {
   );
 }
 if (VC) {
+  $('vinfo').lastChild.onclick = () => {
+    sv('gr-vinfo-x', '1');
+    vInfoT = -1;
+    vInfo('');
+  };
   $('micb').onclick = e => {
     if (VC.micState() === 'none') showSet(true);
     else VC.toggleMic();

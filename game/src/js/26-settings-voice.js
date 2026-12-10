@@ -202,14 +202,73 @@ addEventListener(
   true
 );
 /* proximity voice chat (standalone build only): mic button, who is talking, and the Settings section */
-let micTalkT = 0,
-  vHint = 0;
+let micTalkT = 0;
+/* 2.66.6: the mic starts muted. For a rider who has never opened it, a small box by the mic button says it can be turned on: at the start
+   of the first ride of a visit, on at most 3 visits, for 7 seconds. Its x closes it for good, and so does opening the mic. While it is up it
+   moves the list of who is talking, the ride tip, messages and the scores below itself. */
+let vInfoT = 0;
+const VXC = ['vox', 'hint', 'pk', 'sc']; /* what the box keeps clear of itself */
+function vInfo(s) {
+  const x = $('vinfo'),
+    tn = performance.now(),
+    want = s === 'muted' && !VC.cfg.lc && !paused;
+  if (want && !vInfoT) {
+    const n = +ld('gr-vinfo') || 0;
+    vInfoT = n >= 3 || ld('gr-vinfo-x') ? -1 : tn + 7000;
+    if (vInfoT > 0) {
+      sv('gr-vinfo', String(n + 1));
+      const k = (KB.MC || []).find(Boolean),
+        p = x.firstChild;
+      p.textContent = '';
+      p.append(mkEl('b', '', 'Your mic is off'));
+      if (IS_MOBILE) p.append('Tap the mic button to turn it on and talk to riders near you.');
+      else {
+        if (k) p.append('Press ', mkEl('kbd', '', kLabel(k)), ' or click ');
+        else p.append('Click ');
+        p.append('Mic muted to turn it on and talk to riders near you.');
+      }
+    }
+  }
+  const r = $('micb').getBoundingClientRect(),
+    show = want && vInfoT > 0 && tn < vInfoT && r.width > 0;
+  if (x.hidden === show) {
+    x.hidden = !show;
+    if (!show) for (const id of VXC) $(id).style.top = '';
+  }
+  if (!show) return;
+  const W = document.documentElement.clientWidth,
+    dn = r.left + r.width / 2 > W / 2;
+  x.classList.toggle('dn', dn);
+  x.classList.toggle('rt', !dn);
+  if (dn) {
+    /* clear of the phone Menu button at top left */
+    const h = $('hbt').getBoundingClientRect();
+    x.style.maxWidth = Math.min(250, Math.round(r.right - (h.width ? h.right + 10 : 12))) + 'px';
+    x.style.left = 'auto';
+    x.style.right = Math.round(W - r.right) + 'px';
+    x.style.top = Math.round(r.bottom + 10) + 'px';
+    x.style.setProperty('--ax', Math.round(r.width / 2 - 6) + 'px');
+  } else {
+    x.style.right = 'auto';
+    x.style.left = Math.round(r.right + 12) + 'px';
+    x.style.top = Math.round(r.top + r.height / 2) + 'px';
+  }
+  const q = x.getBoundingClientRect();
+  for (const id of VXC) {
+    const e = $(id);
+    e.style.top = '';
+    const o = e.getBoundingClientRect();
+    if (o.width && o.left < q.right && o.right > q.left && o.top < q.bottom + 6 && o.bottom > q.top)
+      e.style.top = Math.round(q.bottom + 8) + 'px';
+  }
+}
 function micBtn() {
   if (!VC) return;
   const b = $('micb'),
     on = !!VC.cfg.on && run && !duel;
   if (!on) {
     if (b.style.display !== 'none') b.style.display = 'none';
+    vInfo('');
     return;
   }
   const s = VC.micState(),
@@ -217,21 +276,6 @@ function micBtn() {
     lv = s === 'live' ? VC.level() : 0,
     raw = s === 'muted' ? VC.rawLevel() : 0;
   if (lv > 0.045) micTalkT = tn + 450;
-  if (!vHint && s !== 'none') {
-    vHint = 1;
-    if (!ld('gr-vhint')) {
-      sv('gr-vhint', '1');
-      banner(
-        'Voice chat is on, mic ' +
-          (s === 'live' ? 'open' : 'muted') +
-          '. ' +
-          (IS_MOBILE ? 'Tap the mic button at top right' : 'Press ' + kLabel((KB.MC || []).find(Boolean) || 'KeyV')) +
-          ' to ' +
-          (s === 'live' ? 'mute.' : 'open it.'),
-        6500
-      );
-    }
-  }
   const talk = s === 'live' && tn < micTalkT,
     warn = s === 'muted' && raw > 0.06,
     k = !IS_MOBILE && KB.MC ? KB.MC.find(Boolean) : '',
@@ -256,6 +300,7 @@ function micBtn() {
         : 'No microphone. Press to open settings'
   );
   b.setAttribute('aria-pressed', String(s === 'live'));
+  vInfo(s);
 }
 function voiceSet(L, row, oo) {
   const c = VCX.cfg;
@@ -276,7 +321,7 @@ function voiceSet(L, row, oo) {
     mkEl(
       'p',
       '',
-      'On for everyone: you hear riders near you, louder the closer they are and from the side they are on, and they hear you while your mic is open. Mute or open your mic any time with the Mic button' +
+      'On for everyone: you hear riders near you, louder the closer they are and from the side they are on, and they hear you while your mic is open. Your mic starts muted: open or mute it any time with the Mic button' +
         (IS_MOBILE ? ' at the top of the screen.' : ' (' + kLabel((KB.MC || []).find(Boolean) || 'KeyV') + ').')
     ),
     row('Voice chat', oo, c.on, v => {
@@ -375,6 +420,11 @@ function voiceSet(L, row, oo) {
   );
 }
 if (VC) {
+  $('vinfo').lastChild.onclick = () => {
+    sv('gr-vinfo-x', '1');
+    vInfoT = -1;
+    vInfo('');
+  };
   $('micb').onclick = e => {
     if (VC.micState() === 'none') showSet(true);
     else VC.toggleMic();

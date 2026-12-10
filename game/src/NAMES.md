@@ -75,6 +75,7 @@ People and matches
   tnMay    may ride in (host) a tournament               [21]  dlMissing tournaments need Discord, not linked     [17]
   hbMv     when the mouse last moved (body.hbq fades the PC ride buttons)  [04]
   RKLV     the level a rider stops being new (3)         [04]  rkOf    is this rider new (bots go easy)            [04]
+  vInfo    the "Your mic is off" box by the mic button   [26]  vInfoT  when that box hides (-1: not this visit)    [26]
   TG0      "nobody to chase" for the bots                [04]  rkSaid  the new-rider message was shown          [04]
   tsMay    may sign up / schedule (account + Discord)    [22]
   nedMake  makes a name editor (box, note, Save, Cancel) [07]   NED/LNED the menu card's (#ned), the Leaderboard's (#lned) [07]

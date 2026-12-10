@@ -514,7 +514,8 @@ function hudStreak() {
   }
   const s = P.streak | 0,
     n = [3, 5, 8, 12].filter(v => s >= v).length,
-    sl = shield && shieldT ? Math.max(1, Math.ceil(shieldT - now)) : 0,
+    /* 2.66.6: the time left can come out a hair over 8 (floating point), which showed "Shield 9s" for a frame */
+    sl = shield && shieldT ? Math.max(1, Math.min(SHIELD_S, Math.ceil(shieldT - now - 1e-6))) : 0,
     t = s
       ? 'Streak ' +
         s +

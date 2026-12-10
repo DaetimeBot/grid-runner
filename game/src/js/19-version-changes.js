@@ -30,6 +30,14 @@ function verText() {
 }
 const CHANGES = [
   [
+    '2.66.6',
+    'Your mic starts muted',
+    [
+      'Your mic now starts muted, and the game does not ask for your microphone until you turn it on. A box by the mic button says how: tap it on a phone, or press V or click Mic muted on a computer. You still hear riders near you, and your choice is kept for next time.',
+      'Fixed: the Shield item could show 9 seconds left for a moment when it lasts 8.'
+    ]
+  ],
+  [
     '2.66.5',
     'Messages clear of the phone Menu',
     [

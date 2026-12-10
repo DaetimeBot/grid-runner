@@ -1,7 +1,8 @@
 /* Grid Runner proximity voice ("Open Mic"): riders who switch it on hear each other, louder the closer they are, panned left or
    right by where they are around you. Audio goes straight between browsers (WebRTC); this site's relay only passes the small
-   connection messages (event "rtc") and never sees or stores any audio. On by default (2.19): every rider hears riders near them, and
-   the microphone starts open; the browser asks for it the first time. A rider who turns voice off in Settings stays off. If the
+   connection messages (event "rtc") and never sees or stores any audio. On by default (2.19): every rider hears riders near them.
+   The microphone starts muted (2.66.6; it started open before) and is only asked for once the rider opens it (the Mic button, V, or
+   Settings); after that their choice is kept (cfg.lc = they chose). A rider who turns voice off in Settings stays off. If the
    microphone is blocked or missing the rider still hears everyone.
    The game calls GR_VOICE.tick() every frame and reads a few fields back; everything else lives in here. */
 (function () {
@@ -16,7 +17,7 @@
 
   /* how far a voice carries (arena units; the arena is 900 wide), and the nearest part is full volume */
   var RANGES = [100, 180, 320];
-  var DEF = { on: 1, live: 1, mic: '', lbl: '', vol: 100, range: 1, ec: 1, ns: 1, ag: 1, rly: 0 };
+  var DEF = { on: 1, live: 0, lc: 0, mic: '', lbl: '', vol: 100, range: 1, ec: 1, ns: 1, ag: 1, rly: 0 };
   var CONNECT_MS = 15000;
 
   function ld(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
@@ -35,7 +36,9 @@
     for (k in DEF) o[k] = DEF[k];
     for (k in DEF) if (typeof j[k] === typeof DEF[k]) o[k] = j[k];
     o.on = o.on ? 1 : 0;
-    o.live = o.live ? 1 : 0;
+    /* 2.66.6: open only if the rider opened it themselves (a saved "open" from before was just the old default) */
+    o.lc = o.lc ? 1 : 0;
+    o.live = o.lc && o.live ? 1 : 0;
     o.vol = Math.max(0, Math.min(100, Math.round(o.vol)));
     o.range = [0, 1, 2].indexOf(o.range) >= 0 ? o.range : 1;
     o.mic = /^[\w\-+=\/.:{}@#%~ ]{0,300}$/.test(o.mic) ? o.mic : '';
@@ -422,7 +425,7 @@
     ensureCtx();
     unlock();
     getIce();
-    acquire();
+    if (cfg.live) acquire(); /* 2.66.6: a muted rider is not asked for the microphone */
   }
   function deactivate() {
     active = false;
@@ -494,12 +497,13 @@
   V.set = function (k, v) {
     if (!(k in DEF) || k === 'on') return;
     cfg[k] = typeof DEF[k] === 'number' && typeof v === 'boolean' ? (v ? 1 : 0) : v;
+    if (k === 'live') cfg.lc = 1;
     save();
     if (k === 'vol' && master && ctx) master.gain.setTargetAtTime(volGain(), ctx.currentTime, 0.03);
     else if (k === 'live') { applySend(); if (cfg.live && !mic.track && need()) acquire(); }
     else if (k === 'mic' || k === 'ec' || k === 'ns' || k === 'ag') {
       if (k === 'mic') { cfg.lbl = ''; if (v) V.devices().then(function (list) { var m = list.filter(function (d) { return d.id === cfg.mic; })[0]; if (m && m.label) { cfg.lbl = m.label; save(); } }); }
-      if (need()) { release(); acquire(); }
+      if (need()) { release(); if (cfg.live) acquire(); }
     }
     else if (k === 'rly') closeAll(true);
     ui();
@@ -512,7 +516,7 @@
     ensureCtx();
     unlock();
     getIce();
-    var p = acquire();
+    var p = cfg.live ? acquire() : Promise.resolve(true);
     ui();
     return p;
   };
@@ -532,7 +536,7 @@
   /* Settings is open: hold the microphone so the level meter works, even before a ride */
   V.preview = function (on) {
     prev = !!on;
-    if (prev && cfg.on) { ensureCtx(); acquire(); }
+    if (prev && cfg.on) { ensureCtx(); if (cfg.live) acquire(); }
     else if (!prev && !active) release();
   };
   V.devices = function () {
@@ -573,7 +577,7 @@
   D.addEventListener('visibilitychange', function () {
     if (D.hidden) return;
     unlock();
-    if (need() && (!mic.track || mic.track.readyState !== 'live') && !mic.p) acquire();
+    if (need() && cfg.live && (!mic.track || mic.track.readyState !== 'live') && !mic.p) acquire();
   });
 
   W.GR_VOICE = V;

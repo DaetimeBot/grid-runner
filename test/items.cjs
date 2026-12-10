@@ -128,6 +128,9 @@ async function mk(browser,peer,by,name,opts,solo){
   shield=false;shieldT=0;P.streak=0;hudS='';hudStreak();now=t0;return o});
  console.log(JSON.stringify(SD));
  ok(SD.start[0]&&SD.start[1]===8&&SD.start[2]===8&&SD.t0==='Shield 8s','Shield item: lasts 8 seconds and shows a countdown',SD);
+ /* 2.66.6: at any clock time the first frame says 8s (the time left could come out a hair over 8 and show "Shield 9s" for a frame) */
+ const S9=await S.page.evaluate(()=>{const bad=[],t0=now;for(let i=0;i<2000;i++){now=t0+i*0.137+Math.random()*1e-3;shield=false;shieldT=0;P.streak=0;hudS='';itm=2;itemUse();hudStreak();const t=$('stk').textContent;if(t!=='Shield 8s')bad.push([now,t])}shield=false;shieldT=0;hudS='';now=t0;hudStreak();return bad.slice(0,3)});
+ ok(!S9.length,'Shield item: the first frame says 8s at any clock time (2000 tries)',S9);
  ok(SD.mid[0]&&SD.mid[1]==='Shield 3s'&&SD.late[0]&&SD.late[1]==='Shield 1s','the countdown ticks down while it is still up',[SD.mid,SD.late]);
  ok(SD.out[0]===false&&SD.out[1]===''&&/ran out/.test(SD.out[2]),'after 8 seconds it is gone, with a message',SD.out);
  ok(SD.perk[0]&&SD.perk[1]===0&&SD.perkLater[0]&&/shield ready/.test(SD.perkLater[1]),'the 12 kill streak shield has no time limit',[SD.perk,SD.perkLater]);

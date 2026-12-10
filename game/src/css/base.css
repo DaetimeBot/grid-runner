@@ -4372,6 +4372,78 @@ body.nopng #rd .pngv {
   opacity: 0.55;
   filter: grayscale(0.4);
 }
+/* 2.66.6: the mic starts muted; this box by the mic button says it can be turned on (placed by vInfo: under the round phone button,
+   or beside the PC one). Only its close button takes taps, so a tap on the text still turns the rider. */
+#vinfo {
+  position: fixed;
+  z-index: 6;
+  pointer-events: none;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: min(250px, calc(100vw - 24px));
+  padding: 8px 32px 8px 11px;
+  border: 1px solid var(--cy);
+  border-radius: 6px;
+  background: #050b15;
+  box-shadow: 0 0 12px -3px var(--cy);
+  font:
+    500 11px/1.45 Orbitron,
+    sans-serif;
+  color: #d6f7ff;
+  text-align: left;
+}
+#vinfo[hidden] {
+  display: none;
+}
+#vinfo p {
+  margin: 0;
+}
+#vinfo b {
+  display: block;
+  font-weight: 800;
+  color: var(--cy);
+}
+#vinfo kbd {
+  font: inherit;
+  font-weight: 800;
+  color: var(--cy);
+}
+#vinfo button {
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--cy);
+  font: 700 18px/1 sans-serif;
+  cursor: pointer;
+  pointer-events: auto;
+}
+#vinfo::before {
+  content: '';
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  background: #050b15;
+  border: solid var(--cy);
+  transform: rotate(45deg);
+}
+#vinfo.dn::before {
+  top: -6px;
+  right: var(--ax, 14px);
+  border-width: 1px 0 0 1px;
+}
+#vinfo.rt {
+  transform: translateY(-50%);
+}
+#vinfo.rt::before {
+  left: -6px;
+  top: calc(50% - 5px);
+  border-width: 0 0 1px 1px;
+}
 /* 2.19.0 voice: on touch screens the mic button is a round button that is always on screen, under the sound button, and the list of who is talking moves down */
 @media (pointer: coarse) {
   #micb {
