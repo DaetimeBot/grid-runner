@@ -258,7 +258,7 @@ function bodyMake(i, col) {
   (BODY[i] || BODY[0])[3](add);
   return out;
 }
-/* put body i on inner (a bike, or a Decoy copy) in place of the old parts */
+/* put body i on inner (a bike) in place of the old parts */
 function bdPut(inner, i, col, old) {
   for (const o of old || []) {
     inner.remove(o);

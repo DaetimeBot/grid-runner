@@ -96,7 +96,7 @@ function loop(t) {
             !(now < (c.stun || 0));
         c.e = Math.max(0, Math.min(1, c.e + (want ? (s >= 3 ? -0.2 : -0.3) : s >= 5 ? 0.2 : 0.1) * dt));
         tnn = duel ? duelTurn(c) : aiTurn(c);
-        bz = want;
+        bz = want || (now < (c.tb || 0) && !(now < (c.stun || 0))); /* 2.70: a bot's Turbo item */
       }
       /* small sub-steps keep every move under ~1.7 units, so a slow frame can't skip over a light wall */
       c.slipT = slipScan(c);
@@ -120,6 +120,7 @@ function loop(t) {
           if (h && !(h !== 'w' && (c === P ? now < invT : now < (c.inv || 0)))) {
             if (h !== 'w' && (c === P ? shield : c.sh)) {
               if (c === P) {
+                itSave(); /* 2.70: counted for /items when it was the Shield item */
                 shield = false;
                 invT = now + 0.8;
                 say('Shield blocked a hit');

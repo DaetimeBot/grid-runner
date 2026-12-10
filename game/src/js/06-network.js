@@ -129,7 +129,6 @@ function dropRemote(id) {
   glFree(c);
   mineFree(c);
   zoneFree(c);
-  decoyDrop(c.peer);
   if (c.phb) {
     c.g.remove(c.phb);
     disp(c.phb);
@@ -406,6 +405,7 @@ function ingest(ch) {
           }
         }
       });
+    if (hp && hp.presence) aiItemNet(hp.presence, host); /* 2.70: the bots' items */
   }
   setRd(seen);
   if (menuOpen && $('pzai') && pzAIKey() !== pzKey) pzAIFill();

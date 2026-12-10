@@ -142,6 +142,16 @@ function rstk(c, t) {
     ember(c.p, c.a, k);
   }
 }
+/* 2.70: a bot's shield (the Shield item, or its 12-kill streak shield) shows as a bubble on every screen (c.sd: set by the host, and
+   sent to the others in ax) */
+function aiShb(c, t) {
+  const sb = SET.fx && run && c.alive && c.g.visible && !c.off && !!c.sd && Math.hypot(c.p.x - P.p.x, c.p.z - P.p.z) < 260;
+  if (sb && !c.shb) {
+    c.shb = mkShield();
+    c.g.add(c.shb);
+  }
+  if (c.shb) shieldAnim(c.shb, t, sb);
+}
 function rkp(c) {
   if (Math.hypot(c.p.x - P.p.x, c.p.z - P.p.z) < 300)
     shock(c.p, STK_COL[Math.max(1, stkK(c.streak | 0))], 12 + Math.min(c.streak | 0, 12) * 1.5);
@@ -159,7 +169,9 @@ function streakFx(t) {
     emT = t;
     ember(P.p, P.a, stkK(st));
   }
-  for (const c of C) if (c.kind === 'remote') rstk(c, t);
+  for (const c of C)
+    if (c.kind === 'remote') rstk(c, t);
+    else if (c.kind === 'ai') aiShb(c, t);
 }
 function fxTick(ts) {
   const t = ts / 1000,
@@ -182,7 +194,6 @@ function fxTick(ts) {
   }
   bxTick(t);
   lzTick();
-  decoyTick();
   if (fxPts && fxAct > 0) {
     fxAct -= dt;
     fxPts.material.uniforms.sc.value = R.domElement.height / (2 * Math.tan((cam.fov * Math.PI) / 360));

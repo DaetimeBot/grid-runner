@@ -180,7 +180,7 @@ function whMake(i, l) {
   (WHL[i] || WHL[0])[3](sp, M);
   return w;
 }
-/* put wheel style i on a bike (or a Decoy copy: put them on inner, in its colored material l) */
+/* put wheel style i on a bike: put them on inner, in its colored material l */
 function whPut(inner, i, l, old) {
   for (const w of old || []) {
     inner.remove(w);

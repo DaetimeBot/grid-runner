@@ -49,6 +49,28 @@ function aiTurn(c) {
       }
     }
   }
+  /* 2.70: a bot with no item goes for a box: once level with one off to the side it turns toward it (so it rides straight through), and
+     while one is straight ahead it holds its line */
+  if (!t && !duel && !c.itm && now >= (c.itmT || 0) && !tnOn()) {
+    const sa = Math.sin(c.a),
+      ca = Math.cos(c.a);
+    for (const b of BX) {
+      if (b.gone) continue;
+      const dx = b.x - c.p.x,
+        dz = b.z - c.p.z,
+        fv = dx * sa + dz * ca,
+        lt = dx * ca - dz * sa;
+      if (Math.abs(lt) > 130 || fv > 130 || fv < -4) continue;
+      if (Math.abs(lt) < 3) {
+        if (fv > 0 && f > fv + 5) c.wn = Math.max(c.wn || 0, now + 0.5);
+        continue;
+      }
+      if (Math.abs(fv) < 3.5) {
+        const w = lt > 0 ? 1 : -1;
+        if ((w > 0 ? l : r) > Math.abs(lt) + 15) return w;
+      }
+    }
+  }
   if (!t && now > (c.wn || 0)) {
     c.wn = now + 1.5 + Math.random() * 3;
     if (Math.random() < 0.5) {
@@ -167,6 +189,14 @@ function drawMM() {
       mc.beginPath();
       q.forEach((s, n) => (n ? mc.lineTo(s[0], s[1]) : mc.moveTo(s[0], s[1])));
       mc.fill();
+    }
+  /* 2.70: item boxes, in their type's color */
+  if (run && !duel && !tnOn())
+    for (const b of BX) {
+      if (b.gone || Math.abs(b.x - P.p.x) > RNG * 1.5 || Math.abs(b.z - P.p.z) > RNG * 1.5) continue;
+      const s = w2m(b.x, b.z);
+      mc.fillStyle = hx(ITK[b.ty][1]);
+      mc.fillRect(s[0] - 4, s[1] - 4, 8, 8); /* 4 px on the screen: the canvas is drawn at twice its size */
     }
   mc.lineWidth = 2.5;
   for (const c of C) {

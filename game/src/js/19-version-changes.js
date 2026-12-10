@@ -30,6 +30,16 @@ function verText() {
 }
 const CHANGES = [
   [
+    '2.70.0',
+    'Colored item boxes',
+    [
+      'Item boxes come in three colors now: red for Attack (Mine, Pulse, Laser), blue for Defense (Shield, Trail Wipe) and green for Movement (Turbo, Phase). You still get a surprise, but you choose what kind.',
+      'Every group of three boxes has one of each color, and the minimap shows the boxes near you in their colors.',
+      'Fewer, clearer items: the Slow Zone is now part of the Pulse, which leaves a slowing field where it goes off for 5 seconds. The Decoy is gone.',
+      'The bots pick up boxes and use items too. They leave new riders alone.'
+    ]
+  ],
+  [
     '2.69.0',
     'One hand on the keys',
     [

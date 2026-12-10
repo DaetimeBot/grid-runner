@@ -4,7 +4,7 @@
    2. starts a dev server on port 8780 with a fresh, throwaway state
    3. opens the game in two browser tabs: no errors while loading, both ride in the same arena, the menu, Progress, Friends,
       Settings and the leaderboard open and close, and going back to the main menu works; any page error fails the check
-   4. runs the relay test and the quick game tests (lag compensation, multi-kill medals, controllers, menu keys; with --full also the Claude duel, items, minimap and new riders)
+   4. runs the relay test and the quick game tests (lag compensation, multi-kill medals, controllers, menu keys; with --full also the Claude duel, items, item box types, bots' items, minimap and new riders)
 
    Needs Playwright once:  npm i --no-save playwright && npx playwright install chromium
    Exit code 0 means everything passed. */
@@ -102,7 +102,7 @@ await browser.close();
 console.log('== tests');
 r = run(['test/relay.mjs'], { BASE: `ws://localhost:${PORT}` });
 step('relay test (test/relay.mjs)', r.ok, tail(r.out));
-const quick = ['test/lagcomp.cjs', 'test/medals.cjs', 'test/gamepad.cjs', 'test/keys-menu.cjs', ...(FULL ? ['test/claude-duel.cjs', 'test/items.cjs', 'test/minimap.cjs', 'test/new-riders.cjs'] : [])];
+const quick = ['test/lagcomp.cjs', 'test/medals.cjs', 'test/gamepad.cjs', 'test/keys-menu.cjs', ...(FULL ? ['test/claude-duel.cjs', 'test/items.cjs', 'test/item-types.cjs', 'test/bot-items.cjs', 'test/minimap.cjs', 'test/new-riders.cjs'] : [])];
 for (const t of quick) { r = run([t]); step(`game test (${t})`, r.ok, tail(r.out)); }
 finish();
 

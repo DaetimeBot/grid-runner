@@ -1,6 +1,9 @@
 /* ===== item boxes (2.8). 24 boxes sit at fixed spots, the same on every screen (the spots come from a small integer hash of the arena size, nothing is random).
    Drive through one and an item rolls; riders who are behind get the better ones. A box someone takes is gone for everybody for 10 seconds: the taker's presence carries
-   ib=[counter, box] and every screen hides it. Mines (mn) and the Pulse (pu) travel the same way. Like walls, every hit is decided on the screen of the rider it hits. ===== */
+   ib=[counter, box] and every screen hides it. Mines (mn) and the Pulse (pu) travel the same way. Like walls, every hit is decided on the screen of the rider it hits.
+   2.70: each box has a type and a color (ITK: red Attack, blue Defense, green Movement), and its roll only gives items of that type, so
+   riders choose what to go for. Each row of three boxes has one of each. The bots pick up and use items too (aiItems, run by the game
+   that hosts them, which sends their item events in ax and their mines in am). Item counts go to /items (IST, itStatSend). ===== */
 const BXN = 24,
   BXR = 10,
   MINEL = 30,
@@ -18,18 +21,18 @@ const ITI = [
   '<circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v4M12 17.5v4M2.5 12h4M17.5 12h4M5.3 5.3l2.8 2.8M15.9 15.9l2.8 2.8M18.7 5.3l-2.8 2.8M8.1 15.9l-2.8 2.8"/>',
   '<circle cx="12" cy="12" r="2"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="10"/>',
   '<path d="M2.5 12h15M14.5 7.5l5.5 4.5-5.5 4.5"/>',
-  '<path d="M4 20h16M7.5 16.5L16 8l3 3-8.5 8.5H7.5z"/>',
-  '<circle cx="12" cy="12" r="9.5"/><path d="M12 6.5V12l3.5 2.2"/>',
-  '<path d="M5 18l2.6-9h8.8L19 18z"/><path d="M8.5 13h7" stroke-dasharray="2 2"/>'
+  '<path d="M4 20h16M7.5 16.5L16 8l3 3-8.5 8.5H7.5z"/>'
 ];
 const BX = [],
   BXG = new T.BoxGeometry(4.4, 4.4, 4.4),
   BXE = new T.EdgesGeometry(BXG),
   BXB = new T.CylinderGeometry(0.7, 0.7, 36, 10, 1, true);
-let bxHalf = 0,
-  BXQ = null;
-function bxTex() {
-  if (BXQ) return BXQ;
+let bxHalf = 0;
+const BXQ = [];
+/* a box's picture (white, tinted by its material): a frame and the sign of its type, crosshairs for Attack, a shield for Defense,
+   arrows for Movement */
+function bxTex(ty) {
+  if (BXQ[ty]) return BXQ[ty];
   const c = document.createElement('canvas');
   c.width = c.height = 96;
   const x = c.getContext('2d');
@@ -38,12 +41,26 @@ function bxTex() {
   x.strokeStyle = '#fff';
   x.lineWidth = 7;
   x.strokeRect(5, 5, 86, 86);
-  x.fillStyle = '#fff';
-  x.font = '800 70px Orbitron,Arial,sans-serif';
-  x.textAlign = 'center';
-  x.textBaseline = 'middle';
-  x.fillText('?', 48, 52);
-  return (BXQ = new T.CanvasTexture(c));
+  x.save();
+  x.translate(12, 12);
+  x.scale(3, 3);
+  x.lineWidth = 2.4;
+  x.lineCap = x.lineJoin = 'round';
+  x.beginPath();
+  if (ty === 0) {
+    x.arc(12, 12, 6.5, 0, Math.PI * 2);
+    x.moveTo(12, 2);
+    x.lineTo(12, 8);
+    x.moveTo(12, 16);
+    x.lineTo(12, 22);
+    x.moveTo(2, 12);
+    x.lineTo(8, 12);
+    x.moveTo(16, 12);
+    x.lineTo(22, 12);
+    x.stroke();
+  } else x.stroke(new Path2D(ty === 1 ? 'M12 3l7 3v5c0 5-3.2 8.2-7 10-3.8-1.8-7-5-7-10V6z' : 'M4 6l7 6-7 6M12 6l7 6-7 6'));
+  x.restore();
+  return (BXQ[ty] = new T.CanvasTexture(c));
 }
 function bxTowerAt(x, z) {
   const cx = Math.round(x / CH),
@@ -83,7 +100,7 @@ function bxLayout() {
           x += Math.cos(a) * d;
           z -= Math.sin(a) * d;
         } /* a tower in the way: slide along the row */
-        BX.push({ x, z, id: id++, until: 0, gone: false, g: null, t0: -9 });
+        BX.push({ x, z, id: id++, until: 0, gone: false, g: null, t0: -9, ty: (k + 1 + s) % 3 }); /* one of each type in a row */
       }
     }
   bxHalf = HALF;
@@ -101,7 +118,7 @@ function bxMk(b) {
         depthWrite: false,
         side: T.DoubleSide
       });
-  const cube = new T.Mesh(BXG, am(0.9, bxTex())),
+  const cube = new T.Mesh(BXG, am(0.9, bxTex(b.ty))),
     edge = new T.LineSegments(BXE, new T.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.95 })),
     disc = new T.Mesh(GLG, am(0.85, glTex())),
     beam = new T.Mesh(BXB, am(0.16));
@@ -114,6 +131,7 @@ function bxMk(b) {
   G.position.set(b.x, 0, b.z);
   G.frustumCulled = false;
   G.userData = { c: CG, m: [cube.material, edge.material, disc.material, beam.material] };
+  for (const m of G.userData.m) m.color.setHex(ITK[b.ty][1]);
   b.g = G;
   S.add(G);
 }
@@ -142,8 +160,11 @@ function bxTake(b) {
   bxPop(b);
   bxSeq = (bxSeq + 1) % 1000;
   bxId = b.id;
-  itmPend = itemPick();
+  itmTy = b.ty;
+  itmPend = itemPick(b.ty);
   itmRoll = now + 0.9;
+  IST.b[b.ty]++;
+  IST.p[itmPend]++;
   SND.play('box');
 }
 function bxTick(t) {
@@ -167,38 +188,39 @@ function bxTick(t) {
     u.c.rotation.y = t * 1.3 + b.id;
     u.c.position.y = 3.4 + Math.sin(t * 2 + b.id) * 0.5;
     u.c.scale.setScalar(Math.max(0.01, s));
-    _tc.setHSL((t * 0.12 + b.id * 0.04) % 1, 1, 0.6);
-    for (const m of u.m) m.color.copy(_tc);
   }
 }
-/* what an item roll gives: leaders get weaker items, riders behind get the strong ones */
-const ITW = [null, [26, 24], [22, 12], [14, 22], [28, 10], [4, 22], [10, 20], [18, 12], [14, 16], [12, 14]];
-function itemPick() {
+/* what an item roll gives: leaders get weaker items, riders behind get the strong ones. ty: only that type's items (2.70); without it,
+   any item. back: how far behind (0 leader, 1 last); without it, from the standings. */
+const ITW = [null, [26, 24], [22, 12], [14, 22], [28, 10], [4, 22], [10, 20], [18, 12]];
+function itemPick(ty, back) {
   const rs = rows(),
     n = rs.length,
     rk = Math.max(
       0,
       rs.findIndex(r => r.me)
     ),
-    back = n > 1 ? rk / (n - 1) : 0.5;
+    bk = back !== undefined ? back : n > 1 ? rk / (n - 1) : 0.5,
+    L = ITL[ty] || ITM.map((x, i) => i).filter(Boolean);
   let tot = 0;
-  const w = [0];
-  for (let i = 1; i < ITW.length; i++) {
-    const v = ITW[i][0] + (ITW[i][1] - ITW[i][0]) * back;
+  const w = [];
+  for (const i of L) {
+    const v = ITW[i][0] + (ITW[i][1] - ITW[i][0]) * bk;
     w.push(v);
     tot += v;
   }
   let r = Math.random() * tot;
-  for (let i = 1; i < w.length; i++) {
-    r -= w[i];
-    if (r <= 0) return i;
+  for (let j = 0; j < L.length; j++) {
+    r -= w[j];
+    if (r <= 0) return L[j];
   }
-  return 1;
+  return L[0];
 }
 function itemUse() {
   if (!run || paused || !P.alive || duel || tnOn() || itm <= 0 || now < itmRoll) return;
   const id = itm;
   itm = 0;
+  IST.u[id]++;
   if (id === 1) {
     P.e = 1;
     turboT = now + 2.5;
@@ -216,18 +238,7 @@ function itemUse() {
     SND.play('spawn');
     say('Phase: light walls cannot touch you');
   } else if (id === 4) {
-    const fx = Math.sin(P.a),
-      fz = Math.cos(P.a);
-    let x = P.p.x + fx * 26,
-      z = P.p.z + fz * 26;
-    const m = HALF - 8;
-    x = Math.max(-m, Math.min(m, x));
-    z = Math.max(-m, Math.min(m, z));
-    for (let q = 0; q < 6 && bxTowerAt(x, z); q++) {
-      x -= fx * 6;
-      z -= fz * 6;
-    }
-    P.mines.push([x, z, now]);
+    P.mines.push([...mineSpot(P.p.x, P.p.z, P.a), now]);
     while (P.mines.length > 3) P.mines.shift();
     mnSeq = (mnSeq + 1) % 1000;
     SND.play('mine');
@@ -237,6 +248,10 @@ function itemUse() {
     pux = P.p.x;
     puz = P.p.z;
     pulseHit(pux, puz, P);
+    /* 2.70: the Pulse leaves a slowing field where it went off (it was the Slow Zone item); it travels as sz, as the zone did */
+    szx = pux;
+    szz = puz;
+    szT = now + PZT;
   } else if (id === 6) {
     lzSeq = (lzSeq + 1) % 1000;
     lzx = P.p.x;
@@ -249,21 +264,6 @@ function itemUse() {
     wipeFx(P.p, 0x9dff7a);
     SND.play('wipe');
     say('Trail wiped');
-  } else if (id === 8) {
-    szx = P.p.x;
-    szz = P.p.z;
-    szT = now + SZT;
-    SND.play('zone');
-    say('Slow Zone down for ' + SZT + ' seconds');
-  } else if (id === 9) {
-    dcSeq = (dcSeq + 1) % 1000;
-    dcx = P.p.x;
-    dcz = P.p.z;
-    dca = P.a + ((Math.random() < 0.5 ? 1 : -1) * Math.PI) / 2;
-    dcv = P.v;
-    decoyStart('me', P.col, dcx, dcz, dca, dcv);
-    SND.play('decoy');
-    say('Decoy sent');
   }
   hudI = '';
 }
@@ -274,13 +274,16 @@ function pulseHit(x, z, from) {
   if (Math.hypot(P.p.x - x, P.p.z - z) < 260) SND.play('pulse', { v: from === P ? 1 : 0.7 });
   if (from !== P && run && !duel && P.alive && Math.hypot(P.p.x - x, P.p.z - z) < PULR) {
     if (shield) {
+      itSave();
       shield = false;
       invT = Math.max(invT, now + 0.8);
       say('Shield blocked a Pulse');
       SND.play('shield');
       shock(P.p, 0x9fe9ff, 26);
-    } else if (Math.hypot(P.p.x - x, P.p.z - z) < PULK && now >= invT) kill(P, from);
-    else {
+    } else if (Math.hypot(P.p.x - x, P.p.z - z) < PULK && now >= invT) {
+      itDz(5, from);
+      kill(P, from);
+    } else {
       P.stun = now + 2;
       P.e = Math.max(0, P.e - 0.5);
       say('Pulse! You are slowed' + (from && from.nm ? ' by ' + from.nm : ''));
@@ -302,6 +305,7 @@ function pulseHit(x, z, from) {
             a.sh = false;
             a.inv = now + 0.8;
           } else {
+            itDz(5, from);
             kill(a, from);
             continue;
           }
@@ -395,11 +399,12 @@ function phTick(c, t) {
   }
   if (c.phb) shieldAnim(c.phb, t, on);
 }
-/* every frame while riding: pick up boxes, finish a roll, trip mines, expire my mines */
+/* every frame while riding: pick up boxes, finish a roll, trip mines, expire my mines; the host also runs the bots' items */
 function itemStep(dt) {
   if (duel || !run || tnOn()) return;
   const px = P.p.x,
     pz = P.p.z;
+  IST.sec += dt;
   if (P.alive) {
     if (!itm && !itmPend && now >= itmRoll) {
       const jump = (px - bxPx) ** 2 + (pz - bxPz) ** 2 > 900;
@@ -418,27 +423,40 @@ function itemStep(dt) {
       const k = itKey();
       say(ITM[itm][0] + (IS_MOBILE ? ': tap the item' : k ? ': press ' + kLabel(k) : ''));
     }
+    /* other riders' mines, and the bots' (2.70) */
     const jmp = (px - bxPx) ** 2 + (pz - bxPz) ** 2 > 900;
-    for (const c of remotes.values()) {
-      if (!c.mines || !c.mines.length || now < invT) continue;
-      for (const m of c.mines)
+    for (const c of C) {
+      if (c === P || c.off || !c.mines || !c.mines.length || now < invT) continue;
+      for (let i = 0; i < c.mines.length; i++) {
+        const m = c.mines[i];
         if ((jmp ? (m[0] - px) ** 2 + (m[1] - pz) ** 2 : segD2(m[0], m[1], bxPx, bxPz, px, pz)) < MINER * MINER) {
           if (shield) {
+            itSave();
             shield = false;
             invT = Math.max(invT, now + 0.8);
             say('Shield blocked a mine');
             SND.play('shield');
             shock(P.p, 0x9fe9ff, 26);
-          } else kill(P, c);
+          } else {
+            itDz(4, c);
+            kill(P, c);
+          }
+          /* a bot's mine on the bots' own screen goes off here (another rider's goes off on its owner's screen when it sees us) */
+          if (c.kind === 'ai' && isHost) {
+            mineBoom(m[0], m[1]);
+            c.mines.splice(i, 1);
+          }
           break;
         }
+      }
       if (!P.alive) break;
     }
   }
+  /* slowing fields: a Pulse's, from any rider or bot but our own */
   if (P.alive) {
     let zin = 0;
-    for (const c of remotes.values()) {
-      const Z = c.zone;
+    for (const c of C) {
+      const Z = c === P ? null : zoneOf(c);
       if (Z && (px - Z[0]) ** 2 + (pz - Z[1]) ** 2 < SZR * SZR) {
         zin = 1;
         break;
@@ -448,19 +466,21 @@ function itemStep(dt) {
       P.stun = Math.max(P.stun || 0, now + 0.25);
       if (!inZ) {
         inZ = 1;
-        say('Slow Zone!');
+        say('Slowed by a Pulse field');
       }
     } else inZ = 0;
   }
   if (isHost) {
     const zs = [];
-    if (now < szT) zs.push([szx, szz]);
-    for (const c of remotes.values()) if (c.zone) zs.push(c.zone);
+    for (const c of C) {
+      const Z = c.off ? null : zoneOf(c);
+      if (Z) zs.push([Z, c]);
+    }
     if (zs.length)
       for (const a of AIs)
         if (!a.off && a.alive)
-          for (const Z of zs)
-            if ((a.p.x - Z[0]) ** 2 + (a.p.z - Z[1]) ** 2 < SZR * SZR) {
+          for (const [Z, o] of zs)
+            if (o !== a && (a.p.x - Z[0]) ** 2 + (a.p.z - Z[1]) ** 2 < SZR * SZR) {
               a.stun = Math.max(a.stun || 0, now + 0.25);
               break;
             }
@@ -470,16 +490,7 @@ function itemStep(dt) {
   for (let i = P.mines.length - 1; i >= 0; i--) {
     const m = P.mines[i];
     let boom = now - m[2] > MINEL ? -1 : 0;
-    if (!boom)
-      for (const c of remotes.values()) {
-        const n = c.net;
-        if (!n) continue;
-        const d = (n.x - m[0]) ** 2 + (n.z - m[1]) ** 2;
-        if (c.alive ? d < (MINER + 0.5) ** 2 : now - (c.dT || -9) < 1.5 && d < (MINER + 4) ** 2) {
-          boom = 1;
-          break;
-        }
-      }
+    if (!boom) boom = mineNear(m, null);
     if (!boom && isHost)
       for (const a of AIs)
         if (!a.off && a.alive && (a.p.x - m[0]) ** 2 + (a.p.z - m[1]) ** 2 < MINER * MINER) {
@@ -488,7 +499,10 @@ function itemStep(dt) {
             if (a.sh) {
               a.sh = false;
               a.inv = now + 0.8;
-            } else kill(a, P);
+            } else {
+              itDz(4, P);
+              kill(a, P);
+            }
           }
           break;
         }
@@ -498,11 +512,293 @@ function itemStep(dt) {
       mnSeq = (mnSeq + 1) % 1000;
     }
   }
+  if (isHost) aiItems();
 }
-/* ===== 2.12 items: Laser, Trail Wipe, Slow Zone, Decoy. Like the others they travel in the owner's presence (lz, wi, sz, dc) and every rider decides for itself whether it was hit. ===== */
+/* a mine of ours (or of a bot we host) goes off when another rider's bike reaches it, or one that was just derezzed there; the rider's own
+   screen decides the derez */
+function mineNear(m) {
+  for (const c of remotes.values()) {
+    const n = c.net;
+    if (!n) continue;
+    const d = (n.x - m[0]) ** 2 + (n.z - m[1]) ** 2;
+    if (c.alive ? d < (MINER + 0.5) ** 2 : now - (c.dT || -9) < 1.5 && d < (MINER + 4) ** 2) return 1;
+  }
+  return 0;
+}
+/* where a lobbed mine lands: 26 units ahead, inside the arena, off any tower */
+function mineSpot(x0, z0, a) {
+  const fx = Math.sin(a),
+    fz = Math.cos(a),
+    m = HALF - 8;
+  let x = Math.max(-m, Math.min(m, x0 + fx * 26)),
+    z = Math.max(-m, Math.min(m, z0 + fz * 26));
+  for (let q = 0; q < 6 && bxTowerAt(x, z); q++) {
+    x -= fx * 6;
+    z -= fz * 6;
+  }
+  return [x, z];
+}
+/* ===== the bots' items (2.70). The game that hosts the bots runs them: a bot takes a box it rides through (aiTurn steers toward one
+   when it has no item), waits out the roll, then uses the item when it fits: a Shield at once, Turbo soon, Phase or Trail Wipe when it is
+   boxed in, a Mine or a Pulse with a rider close by, a Laser with a rider in line, or anyway after a while. Bots do not attack while a
+   new rider (below level RKLV) is close. Each bot's last event (a box taken or an item used) goes out in ax with its shield and phase
+   state; its mines go out in am. The other screens show them and decide their own hits, as for riders. ===== */
+const AI_MINES = 2;
+function aiItemClear(c) {
+  c.itm = 0;
+  c.itmT = 0;
+  c.mines = [];
+  c.tb = 0;
+  c.phT = 0;
+  c.zT = 0;
+  c.shT = 0;
+  c.bxp = null;
+  c.sd = c.ph = 0;
+}
+function aiEv(c, k, x, z, a) {
+  c.axs = ((c.axs | 0) + 1) % 1000;
+  c.ix = [c.axs, k, Math.round(x * 10) / 10, Math.round(z * 10) / 10, Math.round(Math.atan2(Math.sin(a), Math.cos(a)) * 1000) / 1000];
+}
+function aiItems() {
+  for (const c of AIs) {
+    if (c.axh !== 0) {
+      /* we just became the bots' host: start them clean */
+      aiItemClear(c);
+      c.axh = 0;
+    }
+    if (c.off) continue;
+    if (c.shT && now >= c.shT) {
+      c.sh = false;
+      c.shT = 0;
+    }
+    if (c.mines.length) aiMines(c);
+    if (!c.alive) {
+      c.itm = 0;
+      c.bxp = null;
+      c.sd = c.ph = 0;
+      continue;
+    }
+    const x = c.p.x,
+      z = c.p.z,
+      q = c.bxp;
+    c.bxp = [x, z];
+    if (!c.itm && now >= c.itmT && q) {
+      const jump = (x - q[0]) ** 2 + (z - q[1]) ** 2 > 900;
+      for (const b of BX)
+        if (!b.gone && (jump ? (b.x - x) ** 2 + (b.z - z) ** 2 < 20 : segD2(b.x, b.z, q[0], q[1], x, z) < 20)) {
+          b.gone = true;
+          b.until = now + BXR;
+          bxPop(b);
+          c.itm = itemPick(b.ty, 0.5);
+          c.itmH = now;
+          c.itmT = now + 1.3 + Math.random(); /* the roll, and a moment to think */
+          aiEv(c, -(b.id + 1), b.x, b.z, 0);
+          break;
+        }
+    }
+    if (c.itm && now >= c.itmT && now >= (c.itD || 0)) {
+      c.itD = now + 0.2;
+      if (aiWants(c)) aiFire(c, c.itm);
+    }
+    c.sd = c.sh ? 1 : 0;
+    c.ph = now < (c.phT || 0) ? 1 : 0;
+  }
+}
+/* should bot c use its item now? */
+function aiWants(c) {
+  const id = c.itm,
+    held = now - c.itmH,
+    H2 = Math.PI / 2;
+  if (id === 2) return true;
+  if (id === 1) return held > 1.8 + (c.k % 3);
+  if (id === 3 || id === 7) {
+    const f = clearDist(c, 0, 60),
+      l = clearDist(c, H2, 60),
+      r = clearDist(c, -H2, 60);
+    return (f < 18 && l < 18 && r < 18) || (held > 15 && f < 25);
+  }
+  for (const o of C) if (o !== c && o.alive && !o.off && rkOf(o) && Math.hypot(o.p.x - c.p.x, o.p.z - c.p.z) < 130) return false;
+  const tg = target(c),
+    d = tg.alive ? Math.hypot(tg.p.x - c.p.x, tg.p.z - c.p.z) : 1e9;
+  if (id === 4) return d < 110 || held > 10;
+  if (id === 5) return d < PULK + 12 || held > 14;
+  if (id === 6) {
+    const fx = Math.sin(c.a),
+      fz = Math.cos(c.a);
+    for (const o of C) {
+      if (o === c || !o.alive || o.off || o.kind === 'ai') continue;
+      const dx = o.p.x - c.p.x,
+        dz = o.p.z - c.p.z,
+        t = dx * fx + dz * fz;
+      if (t > 5 && t < LZL * 0.9 && Math.abs(dx * fz - dz * fx) < LZW) return true;
+    }
+    return held > 18;
+  }
+  return false;
+}
+function aiFire(c, id) {
+  c.itm = 0;
+  IST.bu[id]++;
+  const x = c.p.x,
+    z = c.p.z,
+    a = c.a;
+  if (id === 1) {
+    c.tb = now + 2.5;
+    c.e = 1;
+  } else if (id === 2) {
+    if (!c.sh || c.shT) c.shT = now + SHIELD_S;
+    c.sh = true;
+  } else if (id === 3) {
+    c.phT = now + 3;
+    c.inv = Math.max(c.inv || 0, c.phT + 0.05);
+  } else if (id === 4) {
+    c.mines.push([...mineSpot(x, z, a), now]);
+    while (c.mines.length > AI_MINES) c.mines.shift();
+  } else if (id === 5) {
+    pulseHit(x, z, c);
+    c.zone = [x, z];
+    c.zT = now + PZT;
+  } else if (id === 6) laserFire(x, z, a, c);
+  else if (id === 7) {
+    clearTrail(c);
+    wipeFx(c.p, 0x9dff7a);
+  }
+  aiEv(c, id, x, z, a);
+}
+/* a bot's mines on the host: they run out, and go off under another rider or bot (never its own) */
+function aiMines(c) {
+  for (let i = c.mines.length - 1; i >= 0; i--) {
+    const m = c.mines[i];
+    let boom = now - m[2] > MINEL ? -1 : mineNear(m);
+    if (!boom)
+      for (const a of AIs)
+        if (a !== c && !a.off && a.alive && (a.p.x - m[0]) ** 2 + (a.p.z - m[1]) ** 2 < MINER * MINER) {
+          boom = 1;
+          if (now >= (a.inv || 0)) {
+            if (a.sh) {
+              a.sh = false;
+              a.inv = now + 0.8;
+            } else {
+              itDz(4, c);
+              kill(a, c);
+            }
+          }
+          break;
+        }
+    if (boom) {
+      if (boom > 0) mineBoom(m[0], m[1]);
+      c.mines.splice(i, 1);
+    }
+  }
+}
+/* what the host sends about its bots: per bot [event counter, event, x, z, angle, flags (1 shield, 2 phase)], where the event is an item
+   number (1 to 7) or -(box + 1) for a box taken; and their mines as [bot, x, z, ...] */
+function aiItemOut() {
+  const ax = [],
+    am = [];
+  AIs.forEach((c, i) => {
+    const e = c.ix || [c.axs | 0, 0, 0, 0, 0];
+    ax.push(e[0], e[1], e[2], e[3], e[4], (c.sd ? 1 : 0) | (c.ph ? 2 : 0));
+    for (const m of c.mines || []) am.push(i, Math.round(m[0] * 10) / 10, Math.round(m[1] * 10) / 10);
+  });
+  return { ax, am };
+}
+/* the other screens: the host's bot items */
+function aiItemNet(pp, host) {
+  const ax = pp.ax,
+    am = pp.am;
+  AIs.forEach((c, i) => {
+    if (c.axh !== host) {
+      /* a new host counts its own events: take its counters as they are */
+      aiItemClear(c);
+      c.axh = host;
+      c.axs = undefined;
+    }
+    const o = i * 6;
+    if (Array.isArray(ax) && ax.length >= o + 6) {
+      const sq = +ax[o] | 0,
+        fl = +ax[o + 5] | 0;
+      c.sd = fl & 1 ? 1 : 0;
+      c.ph = fl & 2 ? 1 : 0;
+      if (c.axs === undefined) c.axs = sq;
+      else if (sq !== c.axs) {
+        c.axs = sq;
+        aiItemFx(c, +ax[o + 1] | 0, +ax[o + 2] || 0, +ax[o + 3] || 0, +ax[o + 4] || 0);
+      }
+    } else c.sd = c.ph = 0;
+    c.mines = [];
+  });
+  if (Array.isArray(am))
+    for (let j = 0; j + 2 < am.length; j += 3) {
+      const c = AIs[+am[j] | 0],
+        x = +am[j + 1],
+        z = +am[j + 2];
+      if (c && Number.isFinite(x) && Number.isFinite(z) && c.mines.length < AI_MINES) c.mines.push([x, z]);
+    }
+}
+function aiItemFx(c, k, x, z, a) {
+  if (k < 0) bxRemote(-k - 1);
+  else if (k === 5) {
+    pulseHit(x, z, c);
+    c.zone = [x, z];
+    c.zT = now + PZT;
+  } else if (k === 6) laserFire(x, z, a, c);
+  else if (k === 7) {
+    clearTrail(c);
+    if (c.wp) c.wp.length = 0;
+    wipeFx(c.p, 0x9dff7a);
+  }
+}
+/* ===== item counts for /items (2.70): boxes taken by type, items rolled and used, derezzes each item caused (by riders' items and by
+   bots'), bots' uses, and hits an item Shield blocked. Each thing is counted on the screen that decides it: your own boxes and items, a
+   derez where the derezzed rider is (a bot's on the host's screen), the bots' uses on the host's. No names, no ids. Sent with the /perf
+   summary (after 2 minutes of riding, or when the page closes with at least 30 seconds), live site only. ===== */
+const IST = { b: [0, 0, 0], p: [], u: [], x: [], y: [], bu: [], s: 0, sec: 0, sent: 0 };
+function istReset() {
+  IST.b.fill(0);
+  for (const k of ['p', 'u', 'x', 'y', 'bu']) IST[k] = Array(ITM.length).fill(0);
+  IST.s = 0;
+  IST.sec = 0;
+}
+istReset();
+function itDz(id, from) {
+  if (from && from.kind === 'ai') IST.y[id]++;
+  else IST.x[id]++;
+}
+function itSave() {
+  if (shieldT > now) IST.s++;
+}
+function itStatSend() {
+  if (!LIVE || IST.sec < 30 || IST.sent >= 15) {
+    if (!LIVE || IST.sent >= 15) istReset();
+    return;
+  }
+  const o = k => IST[k].slice(1);
+  const rec = {
+    v: VER,
+    d: IS_MOBILE ? 'phone' : 'computer',
+    k: perfKind(),
+    sec: Math.round(IST.sec),
+    b: IST.b.slice(),
+    p: o('p'),
+    u: o('u'),
+    x: o('x'),
+    y: o('y'),
+    bu: o('bu'),
+    s: IST.s
+  };
+  istReset();
+  IST.sent++;
+  try {
+    const body = JSON.stringify(rec);
+    if (!(navigator.sendBeacon && navigator.sendBeacon('/items', body)))
+      fetch('/items', { method: 'POST', body, keepalive: true, headers: { 'Content-Type': 'text/plain' } }).catch(() => {});
+  } catch (e) {}
+}
+/* ===== 2.12 items: Laser and Trail Wipe, and the Pulse's slowing field (the Slow Zone item until 2.70). Like the others they travel in
+   the owner's presence (lz, wi, sz) and every rider decides for itself whether it was hit. ===== */
 const LZG = new T.BoxGeometry(1, 1, 1),
-  LZB = [],
-  DCY = new Map();
+  LZB = [];
 function lzFx(x, z, a, len) {
   const fx = Math.sin(a),
     fz = Math.cos(a),
@@ -557,25 +853,32 @@ function laserFire(x, z, a, from) {
   if (c === P) {
     if (from !== P && P.alive && now >= invT) {
       if (shield) {
+        itSave();
         shield = false;
         invT = Math.max(invT, now + 0.8);
         say('Shield blocked a Laser');
         SND.play('shield');
         shock(P.p, 0x9fe9ff, 26);
-      } else kill(P, from);
+      } else {
+        itDz(6, from);
+        kill(P, from);
+      }
     }
   } else if (c.kind === 'ai' && isHost && now >= (c.inv || 0)) {
     if (c.sh) {
       c.sh = false;
       c.inv = now + 0.8;
-    } else kill(c, from);
+    } else {
+      itDz(6, from);
+      kill(c, from);
+    }
   }
 }
 function wipeFx(p, col) {
   shock({ x: p.x, z: p.z }, col, 20);
   shock({ x: p.x, z: p.z }, 0xffffff, 11);
 }
-/* Slow Zone: a patch on the grid. The owner's own bike is not slowed by it. */
+/* the Pulse's slowing field: a patch on the grid. The owner's own bike is not slowed by it. */
 function zoneMk() {
   const G = new T.Group(),
     am = (col, op, map) =>
@@ -612,7 +915,7 @@ function zoneFree(c) {
   }
 }
 function zoneOf(c) {
-  return c === P ? (now < szT ? [szx, szz] : null) : c.kind === 'remote' ? c.zone : null;
+  return c === P ? (now < szT ? [szx, szz] : null) : c.kind === 'remote' ? c.zone : c.kind === 'ai' && now < (c.zT || 0) ? c.zone : null;
 }
 function zoneSync(c, t) {
   const Z = zoneOf(c);
@@ -634,74 +937,9 @@ function zoneSync(c, t) {
     u.r.material.opacity = 0.65 + 0.2 * Math.sin(t * 4);
   }
 }
-/* Decoy: a copy of the owner's bike that rides straight off at the owner's speed and pops after a few seconds. Every screen works out its place from the start, and it is harmless. */
-function decoyMk(col, wi, bi) {
-  const g = new T.Group(),
-    inner = new T.Group();
-  g.add(inner);
-  const l = new T.MeshBasicMaterial({ color: col });
-  bdPut(inner, bi | 0, col); /* the owner's body (2.54) and wheels (2.53), so the copy still fools */
-  whPut(inner, wi | 0, l);
-  return g;
-}
-function decoyDrop(key, pop) {
-  const d = DCY.get(key);
-  if (!d) return;
-  if (pop) shock({ x: d.g.position.x, z: d.g.position.z }, d.col, 14);
-  S.remove(d.g, d.tr);
-  d.g.traverse(n => {
-    if (n.geometry) n.geometry.dispose();
-    if (n.material) n.material.dispose();
-  });
-  d.tr.material.dispose();
-  DCY.delete(key);
-}
-function decoyStart(key, col, x, z, a, v) {
-  decoyDrop(key);
-  const o = key === 'me' ? { whi: whNet(), bdi: bdNet() } : C.find(c => c.peer === key) || {},
-    g = decoyMk(col, o.whi, o.bdi),
-    tr = new T.Mesh(
-      LZG,
-      new T.MeshBasicMaterial({
-        color: col,
-        transparent: true,
-        opacity: 0.6,
-        side: T.DoubleSide,
-        blending: T.AdditiveBlending,
-        depthWrite: false
-      })
-    );
-  g.frustumCulled = false;
-  tr.frustumCulled = false;
-  g.position.set(x, 0, z);
-  g.rotation.y = a;
-  tr.scale.set(0.3, 2.2, 0.01);
-  tr.rotation.y = a;
-  tr.position.set(x, 1.1, z);
-  S.add(g, tr);
-  DCY.set(key, { g, tr, x0: x, z0: z, a, v: Math.max(30, Math.min(130, +v || 74)), t0: now, col });
-}
-function decoyTick() {
-  for (const [k, d] of DCY) {
-    const age = now - d.t0,
-      fx = Math.sin(d.a),
-      fz = Math.cos(d.a),
-      m = HALF - 6,
-      L = d.v * Math.max(0, age),
-      x = d.x0 + fx * L,
-      z = d.z0 + fz * L;
-    if (age >= DCT || Math.abs(x) > m || Math.abs(z) > m || !run || duel) {
-      decoyDrop(k, run && !duel);
-      continue;
-    }
-    d.g.position.set(x, 0, z);
-    d.tr.scale.z = Math.max(0.01, L);
-    d.tr.position.set(d.x0 + (fx * L) / 2, 1.1, d.z0 + (fz * L) / 2);
-  }
-}
 function itemReset() {
   szT = 0;
-  for (const k of [...DCY.keys()]) decoyDrop(k);
+  for (const c of AIs) aiItemClear(c);
   itm = 0;
   itmPend = 0;
   itmRoll = 0;
@@ -729,7 +967,7 @@ function itemOut() {
     lz: [lzSeq, Math.round(lzx * 10) / 10, Math.round(lzz * 10) / 10, Math.round(lza * 1000) / 1000],
     wi: wiSeq,
     sz: now < szT ? [Math.round(szx), Math.round(szz)] : 0,
-    dc: [dcSeq, Math.round(dcx * 10) / 10, Math.round(dcz * 10) / 10, Math.round(dca * 1000) / 1000, Math.round(dcv)]
+    ...(isHost ? aiItemOut() : { ax: null, am: null })
   };
 }
 function itemNet(c, pp) {
@@ -783,15 +1021,6 @@ function itemNet(c, pp) {
   }
   const sz = pp.sz;
   c.zone = Array.isArray(sz) && sz.length >= 2 && Number.isFinite(+sz[0]) && Number.isFinite(+sz[1]) ? [+sz[0], +sz[1]] : null;
-  const dc = pp.dc;
-  if (Array.isArray(dc) && dc.length >= 5) {
-    const sq = +dc[0] | 0;
-    if (c.dcs === undefined) c.dcs = sq;
-    else if (sq !== c.dcs) {
-      c.dcs = sq;
-      decoyStart(c.peer, c.col, +dc[1] || 0, +dc[2] || 0, +dc[3] || 0, +dc[4] || 74);
-    }
-  }
 }
 /* the item slot on the screen */
 function itmUi() {
@@ -806,7 +1035,9 @@ function itmUi() {
     }
     return;
   }
-  const id = rolling || itmPend ? 1 + (((now * 12) | 0) % (ITM.length - 1)) : itm,
+  /* 2.70: a roll spins through the items of the box's type only */
+  const L = ITL[itmTy] || ITL[0],
+    id = rolling || itmPend ? L[((now * 12) | 0) % L.length] : itm,
     key = (rolling ? 'r' : 'h') + id;
   if (key === hudI && e.style.display === 'flex') return;
   hudI = key;

@@ -9,6 +9,7 @@ import { tschedRoute, tschedTick } from './tsched.js';
 import { brainRoute } from './brain.js';
 import { errRoute } from './errs.js';
 import { perfRoute } from './perf.js';
+import { itemsRoute } from './items.js';
 import { bugsRoute } from './bugs.js';
 import { rideRoute, primeTick } from './rally.js';
 import { DurableObject } from 'cloudflare:workers';
@@ -72,6 +73,7 @@ export default {
     if (url.pathname === '/fr') return hubRoute(request, url, env, originOk, ctx);
     if (url.pathname === '/ride') { const o = request.headers.get('Origin'); if (o && !originOk(o, url, env)) return new Response('Forbidden', { status: 403 }); return rideRoute(request, env); }
     if (url.pathname === '/bugs') { const o = request.headers.get('Origin'); if (o && !originOk(o, url, env)) return new Response('Forbidden', { status: 403 }); return bugsRoute(request, env, url); }
+    if (url.pathname === '/items') { const o = request.headers.get('Origin'); if (o && !originOk(o, url, env)) return new Response('Forbidden', { status: 403 }); return itemsRoute(request, env, url); } /* 2.70 item counts */
     if (url.pathname === '/perf') { const o = request.headers.get('Origin'); if (o && !originOk(o, url, env)) return new Response('Forbidden', { status: 403 }); return perfRoute(request, env, url); }
     if (url.pathname === '/err') { const o = request.headers.get('Origin'); if (o && !originOk(o, url, env)) return new Response('Forbidden', { status: 403 }); return errRoute(request, env, url); }
     if (url.pathname !== '/ws') return new Response('Not found', { status: 404 });
@@ -262,7 +264,19 @@ function cleanPresence(d) {
   if ('lz' in d) o.lz = Array.isArray(d.lz) && d.lz.length === 4 ? [int(d.lz[0], 0, 999), num(d.lz[1], -1500, 1500), num(d.lz[2], -1500, 1500), num(d.lz[3], -10, 10)] : 0;
   if ('wi' in d) o.wi = int(d.wi, 0, 999);
   if ('sz' in d) o.sz = Array.isArray(d.sz) && d.sz.length === 2 ? [num(d.sz[0], -1500, 1500), num(d.sz[1], -1500, 1500)] : 0;
-  if ('dc' in d) o.dc = Array.isArray(d.dc) && d.dc.length === 5 ? [int(d.dc[0], 0, 999), num(d.dc[1], -1500, 1500), num(d.dc[2], -1500, 1500), num(d.dc[3], -10, 10), num(d.dc[4], 0, 200)] : 0;
+  if ('dc' in d) o.dc = Array.isArray(d.dc) && d.dc.length === 5 ? [int(d.dc[0], 0, 999), num(d.dc[1], -1500, 1500), num(d.dc[2], -1500, 1500), num(d.dc[3], -10, 10), num(d.dc[4], 0, 200)] : 0; /* Decoy, gone in 2.70: kept while older pages are still open */
+  /* 2.70 the bots' items, from the game that hosts them: ax = per bot [event counter, event (item 1 to 7, or -(box + 1) for a box taken), x, z, angle,
+     flags (1 shield, 2 phase)]; am = the bots' mines as [bot, x, z, ...] (up to 2 each) */
+  if ('ax' in d) {
+    const a = d.ax;
+    o.ax = Array.isArray(a) && a.length <= 24 && a.length % 6 === 0
+      ? a.map((v, i) => (i % 6 === 0 ? int(v, 0, 999) : i % 6 === 1 ? int(v, -64, 9) : i % 6 === 4 ? num(v, -10, 10) : i % 6 === 5 ? int(v, 0, 3) : num(v, -1500, 1500)))
+      : 0;
+  }
+  if ('am' in d) {
+    const a = d.am;
+    o.am = Array.isArray(a) && a.length <= 24 && a.length % 3 === 0 ? a.map((v, i) => (i % 3 === 0 ? int(v, 0, 3) : num(v, -1500, 1500))) : 0;
+  }
   /* tournament, published by the private match's host: tn = [stage, match, counter, kills to win the last match], tr = the riders in it, te = the riders who are out,
      tz = the last match's results as [rider, kills, name] triples, tw = the champion, tp = the prize text */
   /* tn[4] (2.42) is the host generation: it goes up each time a rider takes over a tournament whose host left */

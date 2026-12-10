@@ -5,6 +5,7 @@
 const {chromium,devices}=require('playwright');const fs=require('fs');const path=require('path');
 const THREE=fs.readFileSync(path.join(__dirname,'..','public','vendor','three.min.js'),'utf8');
 const FILE=process.argv[2]||path.join(__dirname,'..','game','grid-runner.html'),SHOTS=process.env.SHOTS;
+const ITM_TY_OK=K=>K.tyOk;
 let fails=0;const ok=(c,m,x)=>{console.log((c?'ok   ':'FAIL ')+m+(!c&&x!==undefined?' '+JSON.stringify(x):''));if(!c)fails++};
 const DELAY=30,peers=new Map();
 function pushList(){const list=[...peers].map(([peer,p])=>({peer,by:p.by,presence:JSON.parse(JSON.stringify(p.presence))}));for(const p of peers.values())setTimeout(()=>p.page.evaluate(l=>window.__peersUpdate&&window.__peersUpdate(l),list).catch(()=>{}),DELAY)}
@@ -45,7 +46,7 @@ async function mk(browser,peer,by,name,opts,solo){
  ok(L.inArena&&L.noTower&&L.centre,'every box is inside the arena, clear of towers and away from the start',L);
  ok(L.minD>=6,'boxes never overlap each other (closest pair '+L.minD+')',L.minD);
  ok(L.small2[0]===24&&L.small2[1],'a smaller arena lays the boxes out again inside it',L.small2);ok(L.back,'and going back gives the same spots (no randomness)');
- ok(L.itm[1]==='Turbo,Shield,Phase,Mine,Pulse,Laser,Trail Wipe,Slow Zone,Decoy'&&L.ic===10,'nine items, each with an icon',L.itm);
+ ok(L.itm[1]==='Turbo,Shield,Phase,Mine,Pulse,Laser,Trail Wipe'&&L.ic===8,'seven items, each with an icon (2.70: Slow Zone went into the Pulse, Decoy is gone)',L.itm);
  const S2=await mk(browser,'pS2','uS2','Dae2',{viewport:{width:640,height:360}},true);await S2.page.click('#go');await S2.page.waitForTimeout(700);
  const a2=await S2.page.evaluate(()=>JSON.stringify(BX.map(b=>[Math.round(b.x*100)/100,Math.round(b.z*100)/100])));ok(a2===L.a,'a second page lays them out in exactly the same spots');await S2.ctx.close();
  /* ---------- item roll weights ---------- */
@@ -69,7 +70,7 @@ async function mk(browser,peer,by,name,opts,solo){
   /* cannot take another box while rolling */
   const c=BX[4];P.p.set(c.x+3,0,c.z);bxPx=c.x+3;bxPz=c.z;itemStep(.016);o.noSecond=!c.gone;
   /* the roll ends */
-  itmRoll=now-1;itemStep(.016);o.got=[itm>0,itmPend,itm===o.rollWait];o.item=itm;
+  itmRoll=now-1;itemStep(.016);o.got=[itm>0,itmPend,itm===o.rollWait];o.item=itm;o.tyOk=ITM[itm][3]===b.ty;
   /* and holding one blocks the next box */
   const d=BX[5];P.p.set(d.x+3,0,d.z);bxPx=d.x-3;bxPz=d.z;itemStep(.016);o.holding=!d.gone;
   /* respawn */
@@ -86,7 +87,7 @@ async function mk(browser,peer,by,name,opts,solo){
  ok(K.near[0]===false&&K.near[1]===0,'a rider 9 units away does not take a box',K.near);
  ok(K.hit[0]&&K.hit[1]&&K.hit[2]&&K.hit[3]===3,'riding through a box in one frame takes it, counts it and says which one',K.hit);
  ok(K.rollWait===0,'the item is not there until the roll ends',K.rollWait);ok(K.noSecond,'no second box while rolling');
- ok(K.got[0]&&K.got[1]===0&&K.item>=1&&K.item<=9,'after the roll you hold an item',K.got);ok(K.holding,'holding an item, boxes are ignored');
+ ok(K.got[0]&&K.got[1]===0&&K.item>=1&&K.item<=7&&ITM_TY_OK(K),'after the roll you hold an item of the type of the box',K);ok(K.holding,'holding an item, boxes are ignored');
  ok(K.resp[0]===false&&K.resp[1],'a box comes back after its time, with a pop-in',K.resp);
  ok(K.drawn&&K.goneHidden,'a box is drawn near you and not drawn while taken',K);ok(K.duelHidden&&K.menuHidden,'no boxes in duels or on the menu',K);
  ok(K.jump===true&&K.jump2===true,'after a long jump only the spot you land on counts',K);ok(K.dead,'a derezzed rider takes nothing');
@@ -108,7 +109,7 @@ async function mk(browser,peer,by,name,opts,solo){
   P.p.set(0,0,0);P.a=Math.PI/2;itm=4;P.mines.length=0;itemUse();o.dir=[Math.round(P.mines[0][0]),Math.abs(P.mines[0][1])<.1];
   P.p.set(HALF-5,0,0);P.a=Math.PI/2;itm=4;P.mines.length=0;itemUse();o.edge=P.mines[0][0]<=HALF-8+.01;
   /* pulse */
-  P.mines.length=0;itm=5;P.p.set(0,0,0);const p0=puSeq;itemUse();o.pulse=[puSeq===(p0+1)%1000,pux,puz,itm];
+  P.mines.length=0;itm=5;P.p.set(0,0,0);const p0=puSeq;itemUse();o.pulse=[puSeq===(p0+1)%1000,pux,puz,itm];o.field=[szx,szz,Math.round((szT-now)*10)/10];szT=0;
   /* paused / dead / duel: no use */
   itm=1;paused=true;itemUse();o.paused=itm;paused=false;P.alive=false;itemUse();o.dead=itm;P.alive=true;duel=true;itemUse();o.duel=itm;duel=false;itm=0;
   return o});
@@ -141,6 +142,7 @@ async function mk(browser,peer,by,name,opts,solo){
  ok(U.mine.join()==='1,true,true,true,0','Mine: lobbed about 26 units ahead',U.mine);ok(U.max===3,'at most three mines at once (the oldest goes)',U.max);
  ok(U.dir[0]>=20&&U.dir[0]<=30&&U.dir[1],'a mine goes where you are facing',U.dir);ok(U.edge,'and never outside the arena',U.edge);
  ok(U.pulse[0]&&U.pulse[1]===0&&U.pulse[2]===0&&U.pulse[3]===0,'Pulse: counted and centred on you',U.pulse);
+ ok(U.field[0]===0&&U.field[1]===0&&U.field[2]===5,'Pulse: leaves a slowing field on the spot for 5 seconds (2.70)',U.field);
  ok(U.paused===1&&U.dead===1&&U.duel===1,'no use while paused, derezzed or in a duel',[U.paused,U.dead,U.duel]);
  /* ---------- effects in the ride ---------- */
  await S.page.evaluate(()=>{run=true;paused=false;duel=false;spawn(P,true);P.g.visible=true;P.alive=true;itemReset();invT=now+1});await S.page.waitForTimeout(1500);
@@ -182,17 +184,19 @@ async function mk(browser,peer,by,name,opts,solo){
   itemNet(c,{mn:[1,'a',2],ib:'x',pu:[1]});o.junk=[c.mines.length];
   itemNet(c,{mn:[1,1,2,3]});o.even=c.mines.length;
   itemNet(c,{});o.none=[c.mines.length,c.ph];
+  /* 2.70: a page from before still sends its Decoy (dc); it is ignored */
+  try{itemNet(c,{dc:[3,1,2,0,74]});itemNet(c,{dc:[4,1,2,0,74]});o.oldDecoy=true}catch(e){o.oldDecoy=String(e)}
   /* a counter that wraps from 999 to 0 still counts as a new pick-up */
   BX[1].gone=false;itemNet(c,{ib:[999,1]});itemNet(c,{ib:[0,1]});o.wrap=BX[1].gone;
   return o});
  console.log(JSON.stringify(IN));
  ok(IN.first[0]===5&&IN.first[1]===false&&IN.first[2]===1&&IN.first[3]===1&&IN.first[4]===1,'the first presence from a rider only sets the counters (no old box vanishes, no old Pulse plays)',IN.first);
  ok(IN.same[0]===false,'an unchanged counter does nothing');ok(IN.take[0]&&IN.take[1]===2&&IN.take[2]===0,'a new counter hides that box, mines follow the latest list',IN.take);
- ok(IN.bad,'a box number out of range is ignored');ok(IN.junk[0]===0&&IN.even===0&&IN.none[0]===0&&IN.none[1]===0,'junk, wrong-length lists and missing keys clear to nothing',IN);ok(IN.wrap,'the counter wraps round 999 to 0');
+ ok(IN.bad,'a box number out of range is ignored');ok(IN.oldDecoy===true,'a Decoy from a page before 2.70 is ignored',IN.oldDecoy);ok(IN.junk[0]===0&&IN.even===0&&IN.none[0]===0&&IN.none[1]===0,'junk, wrong-length lists and missing keys clear to nothing',IN);ok(IN.wrap,'the counter wraps round 999 to 0');
  /* ---------- HUD ---------- */
  await S.page.evaluate(()=>{run=true;paused=false;duel=false;spawn(P,true);P.g.visible=true;P.alive=true;itemReset();invT=now+3;P.p.set(0,0,0);P.a=0});await S.page.waitForTimeout(300);
  const H0=await S.page.evaluate(()=>getComputedStyle($('itm')).display);ok(H0==='none','no item: slot hidden',H0);
- await S.page.evaluate(()=>{itmPend=3;itmRoll=now+.9;hudI=''});await S.page.waitForTimeout(250);
+ await S.page.evaluate(()=>{itmPend=3;itmTy=2;itmRoll=now+.9;hudI=''});await S.page.waitForTimeout(250);
  const H1=await S.page.evaluate(()=>({d:getComputedStyle($('itm')).display,t:$('itmn').textContent,roll:$('itm').classList.contains('roll'),svg:!!$('itmi').querySelector('svg')}));
  ok(H1.d==='flex'&&H1.t==='...'&&H1.roll&&H1.svg,'while rolling the slot shows spinning icons',H1);
  await S.page.waitForTimeout(1100);

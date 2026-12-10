@@ -161,6 +161,26 @@ console.log('arena', room);
   const j6 = j5 && j5.u[0][1];
   ok(j6 && j6.lz === 0 && j6.sz === 0 && j6.dc === 0, 'lists of the wrong length become zero', j6);
 
+  /* the bots' items (2.70): the rider who hosts the bots sends ax (6 numbers per bot) and am (the bots' mines, 3 numbers each) */
+  await sleep(120);
+  b.msgs.length = 0;
+  a.send({ t: 'p', d: { me: [1, 2, 0, 70, 1, 0, 0], ax: [3, -17, 10.5, -20, 1.57, 1, 0, 0, 0, 0, 0, 0], am: [0, 26, 0, 2, -40, 5] } });
+  const k1 = await b.wait((m) => m.t === 'u');
+  const k2 = k1 && k1.u[0][1];
+  ok(k2 && JSON.stringify(k2.ax) === '[3,-17,10.5,-20,1.57,1,0,0,0,0,0,0]' && JSON.stringify(k2.am) === '[0,26,0,2,-40,5]', "the bots' item events and mines reach the other rider", k2);
+  await sleep(120);
+  b.msgs.length = 0;
+  a.send({ t: 'p', d: { me: [1, 2, 0, 70, 1, 0, 0], ax: [5000, -99, 1e9, -1e9, 99, 7], am: [9, 1e9, -1e9] } });
+  const k3 = await b.wait((m) => m.t === 'u');
+  const k4 = k3 && k3.u[0][1];
+  ok(k4 && JSON.stringify(k4.ax) === '[999,-64,1500,-1500,10,3]' && JSON.stringify(k4.am) === '[3,1500,-1500]', "the bots' item values are clamped", k4);
+  await sleep(120);
+  b.msgs.length = 0;
+  a.send({ t: 'p', d: { me: [1, 2, 0, 70, 1, 0, 0], ax: Array(30).fill(0), am: [1, 2] } });
+  const k5 = await b.wait((m) => m.t === 'u');
+  const k6 = k5 && k5.u[0][1];
+  ok(k6 && k6.ax === 0 && k6.am === 0, 'too many bots, or a broken mine list, become zero', k6);
+
   /* tournament (2.9): the host's stage, riders, results, champion and prize travel with presence and are cleaned */
   await sleep(120);
   b.msgs.length = 0;

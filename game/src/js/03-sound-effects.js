@@ -173,14 +173,6 @@ const SND = (() => {
     wipe: (a, o, t) => {
       noise(a, o, t, { type: 'lowpass', f: 3200, f2: 300, d: 0.35, g: 0.18 });
       tone(a, o, t + 0.05, { f: 600, f2: 1300, d: 0.2, g: 0.08, type: 'triangle' });
-    },
-    zone: (a, o, t) => {
-      tone(a, o, t, { f: 210, f2: 90, d: 0.5, g: 0.18 });
-      tone(a, o, t + 0.1, { f: 320, f2: 120, d: 0.4, g: 0.1, type: 'triangle' });
-    },
-    decoy: (a, o, t) => {
-      tone(a, o, t, { f: 500, f2: 900, d: 0.12, g: 0.1, type: 'square', lp: 2000 });
-      tone(a, o, t + 0.1, { f: 900, f2: 500, d: 0.14, g: 0.08, type: 'square', lp: 2000 });
     }
   };
   const mf = m => 440 * Math.pow(2, (m - 69) / 12),

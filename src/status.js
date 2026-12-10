@@ -14,6 +14,7 @@
 import { DurableObject } from 'cloudflare:workers';
 import { upsert, on, names } from './discord.js';
 import { perfSummary } from './perf.js';
+import { itemsSummary } from './items.js';
 import { bugSummary } from './bugs.js';
 
 const EDIT_MS = 30000;     /* least time between two edits of the Discord message */
@@ -89,6 +90,30 @@ export class Status extends DurableObject {
     this.perfTable();
     const rows = this.sql.exec('SELECT v, d, q, pr, f, s, w, p, j, n, k, sec, cc, co FROM perf WHERE t > ? ORDER BY t DESC LIMIT 30000', Date.now() - days * 86400000).toArray();
     return perfSummary(rows);
+  }
+
+  /* how the items are used (src/items.js, 2.70): one row per report, kept 30 days, at most 30,000 rows */
+  itemsTable() {
+    this.sql.exec('CREATE TABLE IF NOT EXISTS items (t INTEGER NOT NULL, v TEXT NOT NULL, d TEXT NOT NULL, k TEXT NOT NULL, sec INTEGER NOT NULL, j TEXT NOT NULL)');
+    this.sql.exec('CREATE INDEX IF NOT EXISTS items_t ON items (t)');
+  }
+  itemsAdd(r) {
+    this.itemsTable();
+    const t = Date.now();
+    this.sql.exec('INSERT INTO items (t, v, d, k, sec, j) VALUES (?, ?, ?, ?, ?, ?)', t, r.v, r.d, r.k, r.sec,
+      JSON.stringify({ b: r.b, p: r.p, u: r.u, x: r.x, y: r.y, bu: r.bu, s: r.s }));
+    if (Math.random() < 0.05) {
+      this.sql.exec('DELETE FROM items WHERE t < ?', t - 30 * 86400000);
+      this.sql.exec('DELETE FROM items WHERE rowid IN (SELECT rowid FROM items ORDER BY t DESC LIMIT -1 OFFSET 30000)');
+    }
+  }
+  itemsReport(days, v) {
+    this.itemsTable();
+    const since = Date.now() - days * 86400000;
+    const rows = v
+      ? this.sql.exec('SELECT v, sec, j FROM items WHERE t > ? AND v = ? ORDER BY t DESC LIMIT 30000', since, v).toArray()
+      : this.sql.exec('SELECT v, sec, j FROM items WHERE t > ? ORDER BY t DESC LIMIT 30000', since).toArray();
+    return itemsSummary(rows);
   }
 
   /* what riders tell us (src/bugs.js): the after-round answers and bug reports, kept 90 days, at most 5,000 rows */

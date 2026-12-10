@@ -38,7 +38,15 @@ Rider progress
   RV...    rivals: RV per rider, RVT times, RVA/RVN       [14]   HVO   kill-streak glow strengths                       [13]
 Items and effects
   ITM      the items (name, color, what it does)          [05]   itm   the item you hold (0 = none)                     [07]
-  BX...    item boxes and their shapes (BXG/BXE/BXB...)   [12]   DCY   decoys    LZ... laser    SZ... slow zone          [12]
+  BX...    item boxes and their shapes (BXG/BXE/BXB...)   [12]   LZ... laser    SZ... the Pulse's slowing field         [12]
+  ITK      box types: Attack, Defense, Movement + color  [05]   ITL   the items of each type; itmTy the type rolling  [05]
+  BXQ/bxTex each type's box picture (made once)          [12]   PZT   how long a Pulse's field lasts (5 s)            [05]
+  IST      item counts for /items; istReset clears them  [12]   itDz/itSave count a derez by an item / a Shield save [12]
+  itStatSend sends IST with the /perf summary            [12]   mineNear/mineSpot  a rider reaches a mine / where a mine lands [12]
+  aiItems  bots: boxes and items, on the host             [12]   aiWants/aiFire  whether a bot uses its item / uses it [12]
+  aiMines  a bot's mines hitting riders and bots         [12]   AI_MINES  most mines a bot has out (2)             [12]
+  aiItemOut/aiItemNet the bots' items sent (ax, am) / read  [12] aiItemFx/aiEv  show a bot's item event / record one [12]
+  aiItemClear clears a bot's items (new round)           [12]   aiShb  a bot's Shield bubble                        [13]
   FXN/GLT  the particle pool size / glow light             [11]   PG/PH/PR  particle geometry and lists                  [02]
   SND      the sound player                               [03]   AC    the browser's AudioContext                       [03]
 People and matches

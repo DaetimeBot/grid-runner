@@ -1,4 +1,4 @@
-/* New items (2.12): Pulse derezzes riders very close, Laser, Trail Wipe, Slow Zone and Decoy, on two riders and on bots. Needs Playwright. Run: node test/items2.cjs [path to grid-runner.html] */
+/* New items (2.12): Pulse derezzes riders very close, Laser, Trail Wipe and the Pulse's slowing field (2.70: it was the Slow Zone item; Decoy is gone), on two riders and on bots. Needs Playwright. Run: node test/items2.cjs [path to grid-runner.html] */
 const {chromium,devices}=require('playwright');const fs=require('fs');const path=require('path');
 const THREE=fs.readFileSync(path.join(__dirname,'..','public','vendor','three.min.js'),'utf8');
 const FILE=process.argv[2]||path.join(__dirname,'..','game','grid-runner.html'),SHOTS=process.env.SHOTS;
@@ -30,7 +30,7 @@ async function mk(browser,peer,by,name,opts,solo){
  const Al=await mk(browser,'pA','uA','Alice',{viewport:{width:800,height:450}}),Bo=await mk(browser,'pB','uB','Bob',{viewport:{width:800,height:450}});
  await Promise.all([Al,Bo].map(async c=>{await c.page.click('#go');await c.page.waitForTimeout(500)}));
  await Promise.all([Al,Bo].map(c=>c.page.evaluate(()=>{AIs.forEach(a=>{a.off=true;a.alive=false;a.g.visible=false;clearTrail(a)});return 1})));await Al.page.waitForTimeout(1500);
- const prep=async(pg,x,z,a)=>pg.evaluate(([x,z,a])=>{run=true;paused=false;spawn(P,true);P.g.visible=true;P.alive=true;itemReset();shield=false;invT=0;P.e=1;P.p.set(x,0,z);P.a=a;P.v=0;P.score=0;P.stun=0;clearTrail(P);for(const d of[...DCY.keys()])decoyDrop(d);return 1},[x,z,a]);
+ const prep=async(pg,x,z,a)=>pg.evaluate(([x,z,a])=>{run=true;paused=false;spawn(P,true);P.g.visible=true;P.alive=true;itemReset();shield=false;invT=0;P.e=1;P.p.set(x,0,z);P.a=a;P.v=0;P.score=0;P.stun=0;clearTrail(P);return 1},[x,z,a]);
  const settle=async()=>{for(const c of[Al,Bo])await c.page.waitForFunction(()=>{const r=[...remotes.values()][0];return r&&r.alive},0,{timeout:4000}).catch(()=>{});await Al.page.waitForTimeout(250)};
  const st=pg=>pg.evaluate(()=>({alive:P.alive,sh:shield,score:P.score,stun:P.stun>now,invT:invT>now}));
  const use=(pg,id)=>pg.evaluate(id=>{itm=id;itmPend=0;itmRoll=0;itemUse();return 1},id);
@@ -38,11 +38,12 @@ async function mk(browser,peer,by,name,opts,solo){
  let lane=0;const nz=()=>-400+60*(lane++);
  /* ---------- Pulse: very close riders are derezzed and the kill is Alice's ---------- */
  const pulse=async(dz,extra)=>{const z0=nz();await prep(Al.page,-300,z0,Math.PI/2);await prep(Bo.page,-300,z0+dz,Math.PI/2);await settle();if(extra)await Bo.page.evaluate(extra);
-  await Al.page.evaluate(dz=>{const q=[...remotes.values()][0];P.p.set(q.p.x,0,q.p.z-dz)},dz);await use(Al.page,5);await Bo.page.waitForTimeout(800);return Promise.all([st(Al.page),st(Bo.page)])};
+  /* 2.70: Alice is protected for a moment after the jump; now and then she landed on a stray wall of Bob's and was derezzed, which failed the 50-unit case (it did on 2.69 too) */
+  await Al.page.evaluate(dz=>{const q=[...remotes.values()][0];P.p.set(q.p.x,0,q.p.z-dz);invT=now+2},dz);await use(Al.page,5);await Bo.page.waitForTimeout(800);return Promise.all([st(Al.page),st(Bo.page)])};
  let r=await pulse(14);ok(!r[1].alive,'Pulse: Bob 14 units away is derezzed on his own screen',r[1]);ok(r[0].score===1&&r[0].alive,'Alice gets the kill and her own Pulse does not hurt her',r[0]);
  r=await pulse(14,()=>{shield=true});ok(r[1].alive&&r[1].sh===false,'Pulse: a Shield soaks it and Bob lives',r[1]);
  r=await pulse(14,()=>{phaseT=now+3;invT=phaseT+.05});ok(r[1].alive,'Pulse: Phase protects Bob from the derez',r[1]);
- r=await pulse(52);ok(r[1].alive&&r[1].stun,'Pulse: 50 units away is slowed, not derezzed',r[1]);
+ r=await pulse(52);ok(r[1].alive&&r[1].stun,'Pulse: 50 units away is slowed, not derezzed',r);
  /* ---------- Laser: Alice sits 80 units behind Bob on the same line and shoots ---------- */
  const laser=async(dz,extra,dist=80)=>{const z0=nz();await prep(Bo.page,-200,z0+dz,Math.PI/2);await prep(Al.page,-300,z0,Math.PI/2);await settle();if(extra)await Bo.page.evaluate(extra);
   await Al.page.evaluate(([z0,dist])=>{const q=[...remotes.values()][0];P.p.set(q.p.x-dist,0,z0);P.a=Math.PI/2},[z0,dist]);await use(Al.page,6);await Bo.page.waitForTimeout(800);return Promise.all([st(Al.page),st(Bo.page)])};
@@ -59,23 +60,14 @@ async function mk(browser,peer,by,name,opts,solo){
  await use(Al.page,7);await Bo.page.waitForTimeout(250);
  const w1=await Promise.all([Al.page.evaluate(()=>({n:P.pts.length,alive:P.alive,seq:wiSeq})),Bo.page.evaluate(()=>{const q=[...remotes.values()][0];return{n:q.pts.length,alive:q.alive}})]);
  ok(w1[0].alive&&w1[0].n<w0[0].n/2,'Trail Wipe erases her wall and she keeps riding',[w0[0],w1[0]]);ok(w1[1].alive&&w1[1].n<w0[1].n/2,'and Bob sees the wall disappear too',[w0[1],w1[1]]);
- /* ---------- Slow Zone ---------- */
- await prep(Al.page,-300,-300,Math.PI/2);await prep(Bo.page,-300,-290,Math.PI/2);await settle();await use(Al.page,8);await Bo.page.waitForTimeout(450);
- const z1=await Promise.all([st(Al.page),st(Bo.page),Bo.page.evaluate(()=>{const q=[...remotes.values()][0];return{zone:q.zone,vis:!!q.zg&&q.zg.visible}}),Al.page.evaluate(()=>({own:now<szT,vis:!!P.zg&&P.zg.visible}))]);
- ok(z1[1].stun&&!z1[0].stun,'Slow Zone: Bob inside it is slowed, Alice is not',[z1[0],z1[1]]);ok(z1[2].zone&&z1[2].vis&&z1[3].own&&z1[3].vis,'both screens draw the patch',[z1[2],z1[3]]);
- await prep(Bo.page,-300+120,-290,Math.PI/2);await Bo.page.waitForTimeout(500);const z2=await st(Bo.page);ok(!z2.stun,'a rider outside the patch is not slowed',z2);
- await Al.page.evaluate(()=>{szT=now-1});await Bo.page.waitForTimeout(500);const z3=await Bo.page.evaluate(()=>{const q=[...remotes.values()][0];return{zone:q.zone,vis:!!q.zg&&q.zg.visible}});ok(!z3.zone&&!z3.vis,'the patch goes away on Bob\'s screen when it runs out',z3);
- /* ---------- Decoy ---------- */
- await prep(Al.page,-300,-300,Math.PI/2);await prep(Bo.page,300,300,Math.PI);await settle();const c0=await Bo.page.evaluate(()=>C.length);
- await use(Al.page,9);await Bo.page.waitForTimeout(500);
- const d1=await Promise.all([Al.page,Bo.page].map(p=>p.evaluate(()=>{const e=[...DCY.entries()][0];return e?{k:e[0],x:e[1].g.position.x,z:e[1].g.position.z,n:DCY.size,rid:C.length}:null})));
- ok(d1[0]&&d1[1]&&d1[0].n===1&&d1[1].n===1,'the decoy shows on both screens',d1);ok(d1[1]&&d1[1].rid===c0,'and is not counted as a rider',[c0,d1[1]&&d1[1].rid]);
- await Bo.page.waitForTimeout(700);const d2=await Bo.page.evaluate(()=>{const e=[...DCY.values()][0];return e?{x:e.g.position.x,z:e.g.position.z}:null});
- ok(d1[1]&&d2&&Math.hypot(d2.x-d1[1].x,d2.z-d1[1].z)>30,'it rides off by itself',[d1[1],d2]);
- ok(d1[1]&&d1[0]&&Math.abs(d1[1].x-d1[0].x)+Math.abs(d1[1].z-d1[0].z)<40,'both screens agree where it is',[d1[0],d1[1]]);
- await Bo.page.evaluate(()=>{for(const e of DCY.values())e.t0=now-DCT-1});await Bo.page.waitForTimeout(300);const d3=await Bo.page.evaluate(()=>DCY.size);ok(d3===0,'it pops after its time and is cleaned up',d3);
- /* a rider sitting on the decoy's wall is not hurt by it */
- await prep(Al.page,-300,-300,Math.PI/2);await prep(Bo.page,-300,-260,Math.PI);await settle();await use(Al.page,9);await Bo.page.waitForTimeout(1500);const d4=await st(Bo.page);ok(d4.alive,'riding across the decoy and its wall does not hurt',d4);
+ /* ---------- the Pulse's slowing field (2.70): Alice's Pulse goes off far from Bob, then Bob rides into the field ---------- */
+ await prep(Al.page,-300,-300,Math.PI/2);await prep(Bo.page,300,300,Math.PI);await settle();await use(Al.page,5);
+ const fz=await Al.page.evaluate(()=>({x:szx,z:szz,t:Math.round((szT-now)*10)/10}));ok(fz.t>4.5&&fz.t<=5,'the Pulse of Alice leaves a field for 5 seconds',fz);
+ await Bo.page.waitForTimeout(300);await prep(Bo.page,fz.x,fz.z+10,Math.PI/2);await Bo.page.waitForTimeout(450);
+ const z1=await Promise.all([st(Al.page),st(Bo.page),Bo.page.evaluate(()=>{const q=[...remotes.values()][0];return{zone:q.zone,vis:!!q.zg&&q.zg.visible,msg:$('msg').textContent}}),Al.page.evaluate(()=>({own:now<szT,vis:!!P.zg&&P.zg.visible}))]);
+ ok(z1[1].stun&&z1[1].alive&&!z1[0].stun,'Bob riding into the field is slowed, Alice is not',[z1[0],z1[1]]);ok(z1[2].zone&&z1[2].vis&&z1[3].own&&z1[3].vis,'both screens draw the field',[z1[2],z1[3]]);
+ await prep(Bo.page,fz.x+120,fz.z+10,Math.PI/2);await Bo.page.waitForTimeout(500);const z2=await st(Bo.page);ok(!z2.stun,'a rider outside the field is not slowed',z2);
+ await Al.page.evaluate(()=>{szT=now-1});await Bo.page.waitForTimeout(500);const z3=await Bo.page.evaluate(()=>{const q=[...remotes.values()][0];return{zone:q.zone,vis:!!q.zg&&q.zg.visible}});ok(!z3.zone&&!z3.vis,'the field goes away on the screen of Bob when it runs out',z3);
  const errs=[...Al.errs,...Bo.errs];ok(!errs.length,'two pages: no errors',errs);await Al.ctx.close();await Bo.ctx.close();
  /* ---------- bots, in a game you host ---------- */
  const S=await mk(browser,'pS','uS','Dae',{viewport:{width:800,height:450}},true);await S.page.click('#go');await S.page.waitForTimeout(700);
@@ -87,9 +79,9 @@ async function mk(browser,peer,by,name,opts,solo){
   reset();a=put(1,-300,-285);itm=5;itmRoll=0;itemUse();o.pulseKills=!a.alive&&P.score===1;
   reset();a=put(1,-300,-285);a.sh=true;itm=5;itmRoll=0;itemUse();o.pulseShield=a.alive&&a.sh===false;
   reset();a=put(2,-300,-240);itm=5;itmRoll=0;itemUse();o.pulseSlow=a.alive&&a.stun>now;
-  reset();a=put(3,-300,-290);itm=8;itmRoll=0;itemUse();itemStep(.016);o.zoneSlow=a.alive&&a.stun>now;
+  reset();itm=5;itmRoll=0;itemUse();a=put(3,-300,-290);a.stun=0;itemStep(.016);o.zoneSlow=a.alive&&a.stun>now;
   return o});
  ok(bot.laserKills,'Laser derezzes a bot in your game and you get the kill',bot);ok(bot.laserMiss,'Laser misses a bot off the line',bot);ok(bot.pulseKills,'Pulse derezzes a bot within 30 units',bot);
- ok(bot.pulseShield,'a bot\'s shield soaks the Pulse',bot);ok(bot.pulseSlow,'a bot 60 units away is only slowed',bot);ok(bot.zoneSlow,'a bot in a Slow Zone is slowed',bot);
+ ok(bot.pulseShield,'a bot\'s shield soaks the Pulse',bot);ok(bot.pulseSlow,'a bot 60 units away is only slowed',bot);ok(bot.zoneSlow,'a bot that rides into a Pulse field is slowed',bot);
  ok(!S.errs.length,'solo: no errors',S.errs);
  await browser.close();console.log(fails?'FAILED '+fails:'ALL OK');process.exit(fails?1:0)})();

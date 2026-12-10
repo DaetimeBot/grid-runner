@@ -78,6 +78,7 @@ function perfRide() {
   };
 }
 function perfSend() {
+  itStatSend(); /* 2.70: the item counts go with it (js/12-items.js) */
   if (!LIVE || PERF.ms < PERF_MIN || PERF.sent >= PERF_MAX) return perfReset();
   let a = 0,
     p99 = 250;
