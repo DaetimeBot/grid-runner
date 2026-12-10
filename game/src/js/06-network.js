@@ -231,7 +231,9 @@ function tagPaint(sp, c, txt, human) {
   tagDot(g, TGW / 2, 74, 13, col); /* 2.71: a dot like the minimap's (a person's tag had an arrow, a bot's nothing) */
   u.tx.needsUpdate = true;
 }
-/* 2.71: the dot over a rider far away; lead: the streak leader, with a gold ring as on the minimap */
+/* 2.71: the dot over a rider far away; lead: the streak leader, with a gold ring as on the minimap. FDPX: its size on the screen in
+   px; 2.71.1: 22 on phones, where it no longer shrinks with the name tags (it was 12.6 on a phone held upright) */
+const FDPX = IS_MOBILE ? 22 : 18;
 function farDot(c, lead) {
   let sp = c.fd;
   if (!sp) {
@@ -313,15 +315,19 @@ function tagsUpdate() {
       op = d < 110 ? 1 : Math.max(0, 1 - (d - 110) / 90);
     }
     const h = ph * sc * d * k;
-    /* 2.71: far away, where the name fades, a dot in the rider's color stays over it at one size on the screen (18 px), so it is easy
-       to spot and to match with its dot on the minimap. It sits where the tag's own dot is. */
-    const fo = Math.min(1, Math.max(0, human ? (d - 300) / 150 : (d - 110) / 90));
+    /* 2.71: far away, where the name fades, a dot in the rider's color stays over it at one size on the screen (FDPX), so it is easy
+       to spot and to match with its dot on the minimap. It sits where the tag's own dot is. 2.71.1: as it comes in, the tag and the dot
+       rise together (lift) until the dot's bottom is clear of the bike, so the floor never hides its lower half (the bigger phone dot
+       dipped under it, and on a computer so did dots past about 650 units) */
+    const fo = Math.min(1, Math.max(0, human ? (d - 300) / 150 : (d - 110) / 90)),
+      fh = FDPX * (IS_MOBILE ? 1 : sc) * d * k,
+      lift = fo > 0.02 ? fo * Math.max(0, fh * 0.55 - (h * 22) / 96) : 0;
+    sp.position.y = 3 + lift;
     if (fo > 0.02) {
-      const fd = farDot(c, c === lead),
-        fh = 18 * sc * d * k;
+      const fd = farDot(c, c === lead);
       fd.visible = true;
       fd.material.opacity = fo;
-      fd.position.y = 3 + (h * 22) / 96;
+      fd.position.y = 3 + lift + (h * 22) / 96;
       fd.scale.set(fh, fh, 1);
     } else if (c.fd && c.fd.visible) c.fd.visible = false;
     if (op <= 0.02) {
@@ -336,7 +342,7 @@ function tagsUpdate() {
       const bh = h * 0.8;
       c.bub.visible = true;
       c.bub.material.opacity = op;
-      c.bub.position.y = 3 + h * 1.04;
+      c.bub.position.y = 3 + lift + h * 1.04;
       c.bub.scale.set((bh * BBW) / BBH, bh, 1);
     }
   }

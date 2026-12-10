@@ -814,6 +814,12 @@ Every rider shows an **emblem** (a small badge) and a **calling card** (a wide b
 - The in-match leaderboard shows each rider's emblem; bots have none.
 - Tests: `test/killcards.cjs` (a real derez between two riders, bots, the setting, the leaderboard, Claude's looks and the duel).
 
+## Bigger far-rider dots on phones (version 2.71.1)
+
+- **Phones:** the dot over far riders (2.71.0) is 22 px on a phone, upright or sideways (`FDPX` in `js/06-network.js`). It was 18 px shrunk with the name tags on small screens, about 13 px on a phone held upright. On a computer it stays 18 px.
+- **Never under the floor:** the dot sat where the tag's own dot is, and far enough away its lower half went under the floor, which hid it: the bigger phone dot did this from about 300 units, and on a computer dots did past about 650. Now, as the dot comes in, the name tag, its dot and its chat bubble rise together (`lift`) until the dot's bottom is clear of the bike. They rise together so that while the name fades the far dot still covers the tag's own dot, with no double dot. Close by, tags sit on their bikes as before.
+- **Tests:** `node test/tags.cjs` now also checks the size on a phone held upright and sideways, that the dot's bottom stays above the bike near and far, and that the far dot covers the tag's dot while both show.
+
 ## Mystery boxes again, riders easier to spot, a bigger PC minimap (version 2.71.0)
 
 Three changes after riding 2.70.0: Daelan did not like the boxes split into three colors, and other riders were hard to match between the arena and the minimap.

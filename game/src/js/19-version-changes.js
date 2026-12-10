@@ -30,6 +30,14 @@ function verText() {
 }
 const CHANGES = [
   [
+    '2.71.1',
+    'Bigger far dots on phones',
+    [
+      'On phones the colored dots over far-away riders are bigger, so they are easier to spot on a small screen.',
+      'Far dots no longer sink into the floor when a rider is very far away, on phones and computers.'
+    ]
+  ],
+  [
     '2.71.0',
     'Mystery boxes are back',
     [
