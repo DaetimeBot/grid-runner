@@ -63,6 +63,7 @@ function loop(t) {
       if (bo && !boPrev && now - boSnd > 0.9) {
         boSnd = now;
         SND.play('boost');
+        lkPulse(P.p.x, P.p.z, P.col, 0.45); /* 2.68: a ring of light runs out across the floor */
       } else if (bk && !bkPrev && !bo) SND.play('empty');
     }
     boPrev = bo;
@@ -205,7 +206,16 @@ function loop(t) {
   for (let i = PR.length - 1; i >= 0; i--) {
     const m = PR[i],
       u = m.userData;
-    u.l -= dt;
+    u.l -= dt * (u.kd || 1);
+    if (u.wc !== undefined && u.l < 0.86) {
+      m.material.color.setHex(u.wc); /* 2.68: derez shards cool from white to the rider's color */
+      u.wc = undefined;
+    }
+    if (u.rv) {
+      m.rotation.x += u.rv.x * dt;
+      m.rotation.y += u.rv.y * dt;
+      m.rotation.z += u.rv.z * dt;
+    }
     if (u.sh) m.scale.setScalar(1 + (1 - u.l) * u.sh);
     else {
       u.v.y -= 30 * dt;

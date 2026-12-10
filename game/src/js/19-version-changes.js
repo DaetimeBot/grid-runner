@@ -30,6 +30,21 @@ function verText() {
 }
 const CHANGES = [
   [
+    '2.68.0',
+    'A new look',
+    [
+      'Your bike: a glowing tail light and head light, and light under it on the floor. The Classic body is sleeker and Light Rings wheels have glowing hubs. Every Garage body gets the tail light and underglow.',
+      'The sky: a glowing horizon, twinkling stars, neon mountains all the way round and distant cities.',
+      'The floor is glossy and reflects light walls, bikes and towers, and the grid stays sharp all the way to the horizon. Boosts and derezzes send a ring of light across it.',
+      'Light walls have a white-hot core, a top edge that fades out and a shimmer that flows along them.',
+      'The arena edge is a glowing barrier that gets brighter as you get close.',
+      'Towers have lit windows, glowing bands and light where they meet the floor.',
+      'A derez flashes white and breaks the bike into glowing shards that tumble and fade.',
+      'Speed streaks rush past while you boost.',
+      'Floor reflections and Speed streaks can be turned off in Graphics settings. If your device struggles, the game drops the reflection by itself.'
+    ]
+  ],
+  [
     '2.67.0',
     'Sharper graphics',
     [

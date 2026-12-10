@@ -254,6 +254,7 @@ function bubShow(c, t) {
     sp = c.bub = new T.Sprite(new T.SpriteMaterial({ map: tx, transparent: true, depthWrite: false, fog: false }));
     sp.center.set(0.5, 0);
     sp.renderOrder = 21;
+    sp.layers.set(LKL);
     sp.userData = { cv, tx };
     sp.visible = false;
     c.g.add(sp);

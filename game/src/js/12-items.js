@@ -93,7 +93,7 @@ function bxMk(b) {
     CG = new T.Group(),
     am = (o, map) =>
       new T.MeshBasicMaterial({
-        map,
+        map: map || null /* 2.68: undefined made three.js warn in the console for every box */,
         color: 0xffffff,
         transparent: true,
         opacity: o,

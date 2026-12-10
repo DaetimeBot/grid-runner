@@ -677,6 +677,10 @@ function renderSet() {
         ? 'Glow could not load on this device, so the game is drawn without it.'
         : 'A soft halo of light around walls, riders and effects. Strong is the full light-cycle look. Turn it off if the game runs slowly.'
     ),
+    row('Floor reflections', oo, GFX.rf ? 1 : 0, v => set('rf', v ? 1 : 0)),
+    mkEl('p', '', 'The glossy floor mirrors the light walls, bikes and towers. Turn it off if the game runs slowly.'),
+    row('Speed streaks', oo, GFX.st ? 1 : 0, v => set('st', v ? 1 : 0)),
+    mkEl('p', '', 'Lines of light rush past while you boost.'),
     row('FPS counter', oo, GFX.fps ? 1 : 0, v => set('fps', !!v)),
     mkEl(
       'p',

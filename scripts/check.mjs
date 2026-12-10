@@ -78,6 +78,8 @@ try {
   step('the ride keeps going (frames are drawn)', await A.evaluate(async () => { const f0 = R.info.render.frame; await new Promise((r) => setTimeout(r, 1000)); return R.info.render.frame > f0; }));
   const glow = await A.evaluate(() => ({ on: GFX.bl, fail: BL.fail, aa: BL.aa, glow: BL.c && [BL.c.renderTarget1.width, BL.c.renderTarget1.height], screen: [R.domElement.width, R.domElement.height] }));
   step('the glow draws with smooth edges, as sharp as the screen (2.67)', !!glow.on && !glow.fail && glow.aa >= 2 && !!glow.glow && glow.glow[0] === glow.screen[0] && glow.glow[1] === glow.screen[1], JSON.stringify(glow));
+  const look = await A.evaluate(() => ({ ready: typeof LKREADY !== "undefined" && LKREADY, fail: LK.fail, refl: !!LK.rt && LK.rk.value > 0, floor: floor.material === LK_FLOOR }));
+  step('the new look is in place: sky, glossy floor and its reflection (2.68)', look.ready && !look.fail && look.refl && look.floor, JSON.stringify(look));
   /* menus and panels */
   await A.keyboard.press('Escape');
   step('Esc opens the menu', await until(A, () => menuOpen === true, 4000));

@@ -109,14 +109,35 @@ function burst(p, col, k, bs) {
     n = st ? 0 : 28 + (fx ? (k + 1) * 12 : 0),
     sp = fx ? 1 + k * 0.15 : 1;
   if (st) burstFx(st, p, col); /* a chosen burst replaces the plain cubes; tier rings below still play */
+  if (LKREADY) {
+    /* 2.68: a white flash and a ring of light across the floor */
+    const f = new T.Mesh(
+      SPG,
+      new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.6, blending: T.AdditiveBlending, depthWrite: false })
+    );
+    f.position.set(p.x, 0.9, p.z);
+    f.scale.setScalar(0.6);
+    f.userData = { v: new T.Vector3(), l: 1, sh: 1.8, o: 0.6, kd: 6 };
+    S.add(f);
+    PR.push(f);
+    lkPulse(p.x, p.z, col, 0.8);
+  }
   for (let i = 0; i < n; i++) {
     let c = col;
     if (fx && k >= 1 && i % 2) c = k === 5 ? [0xffd23f, 0xffffff, 0xff6bd6, 0x7ff0ff][i % 4] : AURA_COL[k];
-    const m = new T.Mesh(PG, new T.MeshBasicMaterial({ color: c, transparent: true }));
-    m.position.set(p.x, 0.8, p.z);
+    /* 2.68: glowing shards of every size from the whole bike, white-hot for a moment, tumbling as they fly */
+    const m = new T.Mesh(
+      PG,
+      new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, blending: T.AdditiveBlending, depthWrite: false })
+    );
+    m.position.set(p.x + (Math.random() - 0.5) * 1.4, 0.35 + Math.random() * 1.1, p.z + (Math.random() - 0.5) * 1.4);
+    m.scale.setScalar(0.4 + Math.random() * 0.9);
+    m.rotation.set(Math.random() * 3, Math.random() * 3, 0);
     m.userData = {
       v: new T.Vector3((Math.random() - 0.5) * 30 * sp, Math.random() * 18 * sp + (fx && k === 5 ? 8 : 0), (Math.random() - 0.5) * 30 * sp),
-      l: 1
+      l: 1,
+      rv: new T.Vector3((Math.random() - 0.5) * 16, (Math.random() - 0.5) * 16, (Math.random() - 0.5) * 16),
+      wc: c
     };
     S.add(m);
     PR.push(m);

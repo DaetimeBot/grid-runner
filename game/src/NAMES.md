@@ -11,6 +11,14 @@ The world
   SPD/BST  cruise / boost speed (units a second)          [03]   now   the game clock (seconds)                        [04]
   run      true while riding                              [04]   remotes  other live riders, by peer id                [05]
   LIVE     true on the real website (talks to the relay)  [01]   PF/PFN  this device: 'd' PC or 'm' Mobile, and its name [01]
+The look (2.68, most of it in js/42-look.js)
+  LK       the look's shared values: time, you, floor pulses, reflection [42]   LKL  camera layer the reflection leaves out [01]
+  LKREADY  the look is set up (bikes and towers made later get it at once) [01]   LKG  shared shapes: tail, core, head light, underglow [42]
+  LK_SKY   the sky: dome, stars, mountains, towns         [42]   LK_FLOOR  the glossy grid floor's shader            [42]
+  LK_WALL/LK_BAR/LK_BARL/LK_TOWER  shader changes for light walls, the barrier, its edge lines, towers        [42]
+  lkPre    every frame: time, streaks, the reflection     [42]   lkMk/lkFit  give a bike its new parts / fit them to its body [42]
+  lkTw     give a tower its lit windows and bands         [42]   lkPulse  a ring of light across the floor (boost, derez) [42]
+  LKS/lkStreaks  the speed streaks while boosting         [42]   lkGlowTex  the soft round glow picture (underglow)    [42]
 Settings and saving
   SET      saved settings (localStorage gr-set)           [01]   GFX   graphics settings (gr-gfx)                      [01]
   STO      whether local storage works                    [01]   SNK/SNS  sound settings key / values                  [03]

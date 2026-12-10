@@ -115,11 +115,12 @@ const SH=SHOTS?SHOTS.replace(/\/?$/,'/'):'';if(SHOTS)fs.mkdirSync(SHOTS,{recursi
   clear();PROG.bfx=1;spawn(P,true);P.g.visible=true;P.alive=true;invT=0;shield=false;kill(P,'w');out.kill={live:live(),pr:PR.length};PROG.bfx=0;
   clear();return out});
  console.log(JSON.stringify(B));
- ok(B.std.pr===28&&B.std.live===0,'Standard burst unchanged (28 cubes, no pool)',B.std);
+ /* 28 shards plus the white flash added in 2.68 */
+ ok(B.std.pr===29&&B.std.live===0,'Standard burst: 28 shards and a flash, no pool',B.std);
  ok(B.stdT.pr>=28&&B.stdT.live===0,'Standard with a tier is unchanged',B.stdT);
  ok(B.b1.live>=70&&B.b1.fin,'Confetti: 80 dots',B.b1);ok(B.b2.pr>=36&&B.b2.live>=20&&B.b2.fin,'Shatter: 36 shards plus sparks',B.b2);
  ok(B.b3.live>=60&&B.b3.fin,'Glitch: pixels and streaks',B.b3);ok(B.b4.live>=120&&B.b4.pr>=1&&B.b4.fin,'Supernova: dots, flash and rings',B.b4);
- ok(B.off.pr===28&&B.off.live===0,'Rider effects off: plain burst',B.off);ok(B.bad.pr===28&&B.bad.live===0,'a bad style id falls back to the plain burst',B.bad);
+ ok(B.off.pr===29&&B.off.live===0,'Rider effects off: plain burst',B.off);ok(B.bad.pr===29&&B.bad.live===0,'a bad style id falls back to the plain burst',B.bad);
  ok(B.of.join()==='3,2,0','own rider uses the picker, remote rider what it sent, bots none',B.of);ok(B.kill.live>=70,'derezzing plays the chosen burst for us',B.kill);
  /* ---------- saved with the rider ---------- */
  await S.page.evaluate(()=>{PROG.xp=500000;PROG.lv=lvOf(PROG.xp);PROG.gfx=5;PROG.bfx=3;dispatchEvent(new Event('pagehide'))});await S.page.waitForTimeout(200);

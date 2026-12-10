@@ -246,6 +246,7 @@ function tagsUpdate() {
       sp.center.set(0.5, 0);
       sp.position.y = 3;
       sp.renderOrder = 20;
+      sp.layers.set(LKL); /* 2.68: name tags are not reflected in the floor */
       sp.userData = { cv, tx, key: '' };
       c.g.add(sp);
     }

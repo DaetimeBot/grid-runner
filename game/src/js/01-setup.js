@@ -56,7 +56,7 @@ const GFX = (() => {
   } catch (e) {}
   /* 2.41: everyone rides on the top settings, on phones too: Ultra graphics, full glow, no frame-rate limit. A rider who had other
      settings saved is switched to these once (v: 2 marks it done); after that, what they pick in Settings is kept. */
-  const d = { cap: 0, q: 3, fps: false, ll: false, bl: 2 },
+  const d = { cap: 0, q: 3, fps: false, ll: false, bl: 2, rf: 1, st: 1 },
     top = !(has && +o.v >= 2);
   const g = {
     v: 2,
@@ -64,7 +64,9 @@ const GFX = (() => {
     cap: !top && [0, 30, 60, 120, 144].includes(o.cap) ? o.cap : d.cap,
     q: !top && [0, 1, 2, 3, 4].includes(+o.q) ? +o.q : d.q,
     fps: has ? !!o.fps : d.fps,
-    ll: has && o.ll !== undefined ? !!o.ll : d.ll
+    ll: has && o.ll !== undefined ? !!o.ll : d.ll,
+    rf: has && o.rf !== undefined ? (o.rf ? 1 : 0) : d.rf /* 2.68: floor reflections */,
+    st: has && o.st !== undefined ? (o.st ? 1 : 0) : d.st /* 2.68: speed streaks */
   };
   if (top)
     try {
@@ -166,6 +168,10 @@ const S = new T.Scene();
 S.background = new T.Color(0x02060d);
 S.fog = new T.Fog(0x02060d, 70, 430);
 const cam = new T.PerspectiveCamera(70, 1, 0.1, 900);
+/* 2.68: the new look (42-look.js). LKL is the layer of things the floor does not reflect (only this camera sees it); LKREADY turns on
+   the look's parts for bikes and towers made after that file has run (the ones made before get them there). */
+const LKL = 2;
+let LKREADY = false;
 /* The page (CSS) decides how big the canvas is; this only matches the drawing buffer to it. Sizing from innerWidth/innerHeight once left phones with a stale, shorter canvas when the browser toolbar moved. */
 let rsW = 0,
   rsH = 0,
@@ -243,6 +249,7 @@ function blApply() {
   if (BL.p) BL.p.strength = BL.str[GFX.bl] || 0;
 }
 function frame() {
+  if (LKREADY) lkPre();
   if (BL.c && GFX.bl && !BL.fail && !(GFX.q === 4 && autoK < 0.7)) {
     /* Auto quality that has had to drop far also drops the glow */ try {
       BL.c.render();
@@ -362,6 +369,7 @@ function chunks() {
       if (t) {
         const col = t.o ? 0xff7a18 : 0x19e6ff;
         const b = new T.Mesh(new T.BoxGeometry(t.s, t.h, t.s), new T.MeshBasicMaterial({ color: 0x04101c }));
+        if (LKREADY) lkTw(b, col);
         b.position.set(t.x, t.h / 2, t.z);
         m.add(b);
         const e = new T.LineSegments(new T.EdgesGeometry(b.geometry), new T.LineBasicMaterial({ color: col }));
@@ -467,6 +475,7 @@ function mk(col, isP, name) {
     tcs: undefined
   };
   C.push(c);
+  if (LKREADY) lkMk(c);
   return c;
 }
 const P = mk(0x19e6ff, true, 'You');

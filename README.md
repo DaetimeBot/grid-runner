@@ -810,6 +810,27 @@ Every rider shows an **emblem** (a small badge) and a **calling card** (a wide b
 - The in-match leaderboard shows each rider's emblem; bots have none.
 - Tests: `test/killcards.cjs` (a real derez between two riders, bots, the setting, the leaderboard, Claude's looks and the duel).
 
+## A new look (version 2.68.0)
+
+Eight changes to how the arena looks, all in `js/42-look.js` (plus small hooks: `frame()` calls `lkPre()` before drawing, `mk()` calls `lkMk` for every new bike, `chunks()` calls `lkTw` for every new tower, the derez in `js/02-lagcomp.js`, the boost in `js/30-main-loop.js`). The look is made once when its file runs (`LKREADY`); bikes and towers made before that get it then.
+
+1. **The bike:** a tail light (rider colour with a white-hot core), a small head light, and a soft underglow on the floor (`lkMk`, fitted to each body by `lkFit`, so every Garage body gets them). The Classic body is redrawn sleeker (a long low hull with a canopy and a side line) and the Light Rings wheels have a glowing hub ring and a faint disc.
+2. **The sky:** a dark dome with a glowing teal and violet horizon, 520 twinkling stars, a ring of mountains with a glowing ridge line and three distant towns (`LK_SKY`). It moves with the camera, so it never gets closer. It is drawn after the floor, so the graphics chip can skip the pixels the floor covers.
+3. **The floor:** a grid drawn in the shader (`LK_FLOOR`) that stays sharp to the horizon (no texture to blur), brighter near you, with the fine lines only up close. Boosts and derezzes send a ring of light across it (`lkPulse`, the last 4 at once). **Reflections:** each frame the scene is drawn from under the floor (a mirrored camera, `LK.mc`) into a small picture (0.45 times the screen on computers, 0.25 on phones) that the floor blends in, softened. Off with the Graphics setting **Floor reflections**, and also while automatic quality has had to lower the resolution below 0.7 (like the glow).
+4. **Light walls:** a white-hot core a third of the way up, a top edge that fades out, and a slow shimmer flowing along them (`LK_WALL`, added to each wall's material).
+5. **The arena edge:** a glowing lattice with a scan line that gets brighter as you get within about 150 units (`LK_BAR`); its top and bottom edge lines fade out far away (`LK_BARL`), so they no longer cut across the sky.
+6. **Towers:** scattered lit windows, a glowing band every 9 units of height, and light where they meet the floor (`LK_TOWER`, `lkTw`).
+7. **Derez:** a white flash, then the bike breaks into glowing shards of every size that start white-hot, take the bike's colour, tumble and fade, and a ring of light runs across the floor.
+8. **Speed:** while you boost, thin strips of light rush past from the point you ride towards (`LKS`, `lkStreaks`). Off with the Graphics setting **Speed streaks**.
+
+Name tags and chat bubbles sit on the look's camera layer (`LKL`), so they are not mirrored in the floor.
+
+Cost, timed on the same frame: on an RTX 5090 about 0.05 ms more a frame (1080p 0.32 to 0.36 ms, 4K 0.43 to 0.50). With the software renderer at iPhone size (a stand-in for a slow phone graphics chip) 14.5 ms became 18.0 ms with reflections and 16.6 ms without; real phone chips handle this kind of work much better, and automatic quality steps in below 45 frames a second. Watch `/perf` by version for phones after release; if phones slow down, Floor reflections could start off on phones.
+
+Also: item boxes no longer print a three.js warning in the console for every box.
+
+Tests: `test/look.cjs` (needs a dev server: the Garage bike and its reflection, every part of the look in place, the reflection drawn and not empty, the sky, a derez, the streaks while boosting, both settings switched off and saved, automatic quality, a saved "reflections off", a phone).
+
 ## Sharper graphics (version 2.67.0)
 
 With Glow on (everyone's default since 2.41) the game draws the scene into a picture of its own, adds the halo, then puts that on the screen. That picture had no anti-aliasing (the browser's anti-aliasing only covers drawing straight to the screen), and on computers it was drawn at no more than 1.5 times the window, so on a 4K monitor set to 200% the scene was drawn at 2880 x 1620 and stretched to the screen, while the screen itself was asked for 5760 x 3240 (18.7 million pixels a frame, for nothing).

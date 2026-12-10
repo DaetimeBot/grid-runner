@@ -154,7 +154,7 @@ const press = (pg, label) => pg.evaluate((l) => { const b = [...document.querySe
   ok(await pg.evaluate(() => GAR.on), 'tapping it opens the Garage');
   await pg.click('#gar .gback');
   await w(300);
-  ok(await pg.evaluate(() => (() => { const k = (g) => { let n = 0; g.traverse((o) => { if (o.isMesh) n++; }); return n; }; return k(decoyMk(0xffffff, 2, 0)) === k(decoyMk(0xffffff, 0, 0)) + 8; })()), 'a Decoy copy gets the same wheels');
+  ok(await pg.evaluate(() => (() => { const k = (g) => { let n = 0; g.traverse((o) => { if (o.isMesh) n++; }); return n; }; const l = new T.MeshBasicMaterial(), d = 2 * (k(whMake(2, l)) - k(whMake(0, l))); return d !== 0 && k(decoyMk(0xffffff, 2, 0)) === k(decoyMk(0xffffff, 0, 0)) + d; })()), 'a Decoy copy gets the same wheels');
 
   console.log('== bodies (2.54)');
   await pg.click('#garm');
@@ -246,7 +246,7 @@ const press = (pg, label) => pg.evaluate((l) => { const b = [...document.querySe
   ok(new Set(ph).size >= 3, 'and the paint changes color again once the preview is over', ph.map((x) => x.toString(16)));
   await pg.click('#gar .gback');
   await w(300);
-  ok(await pg.evaluate(() => (() => { const k = (g) => { let n = 0; g.traverse((o) => { if (o.isMesh) n++; }); return n; }; return k(decoyMk(0xffffff, 0, 5)) === k(decoyMk(0xffffff, 0, 0)) + 2; })()), 'a Decoy copy gets the same body');
+  ok(await pg.evaluate(() => (() => { const k = (g) => { let n = 0; g.traverse((o) => { if (o.isMesh) n++; }); return n; }; const b = (i) => bodyMake(i, 0xffffff).reduce((n, o) => n + k(o), 0), i = BODY.findIndex((_, j) => b(j) !== b(0)); return i > 0 && k(decoyMk(0xffffff, 0, i)) === k(decoyMk(0xffffff, 0, 0)) + b(i) - b(0); })()), 'a Decoy copy gets the same body');
   await pg.reload();
   await w(3000);
   s = await pg.evaluate(() => ({ whi: P.whi, wh: whEq(), bdi: P.bdi, bd: bdEq(), col: myCol, sty: PROG.sty, gfx: PROG.gfx, bfx: PROG.bfx }));

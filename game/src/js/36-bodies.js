@@ -28,7 +28,44 @@ function bdTop(shape, h, y0) {
   return g;
 }
 const BODY = [
-  ['classic', 'Classic', 'The standard light cycle.', add => add(new T.BoxGeometry(0.5, 0.45, 2.4), 'd', 0, 0.8, 0)],
+  [
+    'classic',
+    'Classic',
+    'The standard light cycle: a sleek shell, a canopy and a line of light down each side.',
+    add => {
+      /* 2.68: redrawn (it was a plain box) */
+      add(
+        bdSide(
+          bdPoly([
+            [-1.32, 0.6],
+            [1.3, 0.56],
+            [1.5, 0.66],
+            [1.12, 0.86],
+            [0.4, 1.02],
+            [-0.3, 1.08],
+            [-0.98, 1.0],
+            [-1.32, 0.88]
+          ]),
+          0.5
+        ),
+        'd'
+      );
+      add(
+        bdSide(
+          bdPoly([
+            [0.18, 1.0],
+            [0.8, 0.95],
+            [0.42, 1.2],
+            [-0.12, 1.22],
+            [-0.3, 1.07]
+          ]),
+          0.34
+        ),
+        'g'
+      );
+      add(new T.BoxGeometry(0.52, 0.03, 1.9), 'l', 0, 0.72, 0.05);
+    }
+  ],
   [
     'b_wedge',
     'Wedge',
@@ -237,6 +274,7 @@ function bdSet(c, i) {
   if (c.bdi === i && c.bl) return;
   c.bdi = i;
   c.bl = bdPut(c.inner, i, c.col, c.bl);
+  if (LKREADY) lkFit(c); /* 2.68: the tail light and headlight move to fit the body */
 }
 /* the body this rider has on (the Classic if the one saved is not owned), and the index sent to other riders */
 const bdEq = () => (shOwn(shCur().b) ? SH.m.b : 'classic');

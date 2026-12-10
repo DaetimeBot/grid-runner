@@ -15,7 +15,17 @@ const whHub = (M, r, seg) => {
   return h;
 };
 const WHL = [
-  ['ring', 'Light Rings', 'The classic: a ring of light on each side.', (g, M) => g.add(new T.Mesh(whTor(0.6, 0.1, 8, 24), M.l))],
+  [
+    'ring',
+    'Light Rings',
+    'The classic: a ring of light on each side, glowing all the way in.',
+    (g, M) =>
+      g.add(
+        new T.Mesh(whTor(0.6, 0.1, 8, 24), M.l),
+        new T.Mesh(whTor(0.4, 0.025, 6, 24), M.l) /* 2.68: an inner ring and a faint glowing disc */,
+        new T.Mesh(new T.CircleGeometry(0.56, 24), M.a(0.12))
+      )
+  ],
   ['hex', 'Hex Rims', 'Six-sided rims with sharp edges.', (g, M) => g.add(new T.Mesh(whTor(0.62, 0.1, 4, 6), M.l), whHub(M, 0.15, 6))],
   [
     'spoke',
