@@ -30,6 +30,14 @@ function verText() {
 }
 const CHANGES = [
   [
+    '2.71.6',
+    'Smoother on iPhone',
+    [
+      'Phones run smoother: with the glow on (the default), the game no longer draws a full-sharpness picture behind the glow that nobody could see. It looks the same and does a lot less work every frame.',
+      'The minimap no longer creates throwaway memory on every redraw, which could cause small hitches.'
+    ]
+  ],
+  [
     '2.71.5',
     'A harder Normal Claude',
     [

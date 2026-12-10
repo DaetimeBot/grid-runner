@@ -196,7 +196,8 @@ function fxTick(ts) {
   lzTick();
   if (fxPts && fxAct > 0) {
     fxAct -= dt;
-    fxPts.material.uniforms.sc.value = R.domElement.height / (2 * Math.tan((cam.fov * Math.PI) / 360));
+    /* 2.71.6: the screen's height in pixels, not the canvas's (a phone's is lower with the glow on), so sparks keep their size */
+    fxPts.material.uniforms.sc.value = Math.floor(rsH * rsPB) / (2 * Math.tan((cam.fov * Math.PI) / 360));
     fxStep(dt);
     if (fxAct <= 0) fxPts.visible = false;
   }

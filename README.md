@@ -814,6 +814,14 @@ Every rider shows an **emblem** (a small badge) and a **calling card** (a wide b
 - The in-match leaderboard shows each rider's emblem; bots have none.
 - Tests: `test/killcards.cjs` (a real derez between two riders, bots, the setting, the leaderboard, Claude's looks and the duel).
 
+## Smoother on iPhone (version 2.71.6)
+
+Live reports showed phones at about 119 frames a second, but in the slowest 10% of moments they fell to 59. On a 120 Hz iPhone, that halving is a visible stutter. Profiling a ride on an emulated iPhone 13 showed nearly all the time going to drawing. The game's own code took under 0.1 ms a frame.
+
+- **The canvas matches the glow's picture.** With the glow on (everyone's default), a phone drew the scene at 1.5 times the page, but then stretched it onto a canvas of the screen's full 3 times. That meant four times the pixels to fill and hand to the screen every frame, for a picture that looked the same. On a phone with the glow on, the canvas is now 1.5 times too (`prFor` limits it; `prBase` is the value before the limit). Stars, sparks and the floor's reflection still size themselves by the screen (`rsPB`), so they look exactly as before. With the glow off, or if it fails to load (`blFail`), phones draw at the screen's full sharpness as before. Computers are unchanged. In the emulator a phone ride went from about 55 to about 78 frames a second, roughly a third more headroom. The emulator draws in software, so a real iPhone's gain will differ, but the saved work is the same.
+- **The minimap makes no throwaway memory for its points.** Each redraw (about 22 a second on phones) made a small array for every trail point of every rider: about a megabyte a second for the browser to clear up, which can cost a frame. The point now goes into one reusable typed array (`MP`), and the map draws exactly the same.
+- **Tests:** `test/sharp.cjs` (an iPhone's canvas is 1125 x 513 sideways with the glow on, the reflection and stars keep their size, the canvas is the full 2250 with the glow off, and switching the glow on brings it down). `test/look.cjs` (the reflection is a quarter of the screen's pixels; the shard colour check waits up to 1.5 s, as a fixed 0.4 s failed now and then).
+
 ## A harder Normal Claude (version 2.71.5)
 
 Claude on **Normal** in the 1v1 duel is a bit harder. Its speed, reactions and mistakes are unchanged; it now thinks more like Hard:

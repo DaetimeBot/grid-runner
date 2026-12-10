@@ -475,7 +475,8 @@ function lkPre() {
     LK.t.value = t % 3600;
     LK.pp.value.set(P.p.x, P.p.z);
     LK_SKY.position.set(cam.position.x, 0, cam.position.z);
-    LK_SKY.children[1].material.uniforms.uPR.value = R.getPixelRatio();
+    LK_SKY.children[1].material.uniforms.uPR.value =
+      rsPB; /* 2.71.6: not the canvas's (a phone's is lower with the glow on), so stars keep their size */
     lkStreaks(dt);
     /* the floor's reflection: the scene seen from under the floor, drawn small into a picture the floor shader samples */
     /* off when switched off, and when automatic quality has had to lower the resolution (the glow goes then too) */
@@ -483,7 +484,10 @@ function lkPre() {
       LK.rk.value = 0;
       return;
     }
-    R.getDrawingBufferSize(_lkS);
+    _lkS.set(
+      Math.floor(rsW * rsPB),
+      Math.floor(rsH * rsPB)
+    ); /* 2.71.6: the screen's size, not the canvas's, so the reflection keeps its detail */
     const k = IS_MOBILE ? 0.25 : 0.45,
       w = Math.max(64, Math.round(_lkS.x * k)),
       h = Math.max(64, Math.round(_lkS.y * k));

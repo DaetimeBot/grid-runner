@@ -137,15 +137,23 @@ let RNG = 170,
   MK = 150 / RNG,
   mmK = 1 /* RNG: how far the map sees (Settings, PC only); mmK: canvas pixels per drawing unit, so a bigger map stays sharp */,
   mmM = 1; /* 2.71: how much bigger the markers are drawn on a small map (mmFit) */
+const MP = new Float64Array(
+  2
+); /* 2.71.6: the minimap point w2m just worked out (x, y); a typed array holds plain numbers in every browser */
 function drawMM() {
   const ca = Math.cos(P.va),
     sa = Math.sin(P.va);
   mc.setTransform(mmK, 0, 0, mmK, 0, 0);
-  const w2m = (wx, wz) => {
-    const dx = wx - P.p.x,
-      dz = wz - P.p.z;
-    return [150 + (-dx * ca + dz * sa) * MK, 150 - (dx * sa + dz * ca) * MK];
-  };
+  /* 2.71.6: the point goes into MP instead of a new array: a map redraw made one for every trail point of every rider, about a megabyte
+     a second of throwaway memory, and clearing that up can cost a frame */
+  const px0 = P.p.x,
+    pz0 = P.p.z,
+    w2m = (wx, wz) => {
+      const dx = wx - px0,
+        dz = wz - pz0;
+      MP[0] = 150 + (-dx * ca + dz * sa) * MK;
+      MP[1] = 150 - (dx * sa + dz * ca) * MK;
+    };
   mc.clearRect(0, 0, 300, 300);
   mc.save();
   mc.beginPath();
@@ -161,15 +169,10 @@ function drawMM() {
   mc.strokeStyle = '#ff7a18';
   mc.lineWidth = 3;
   mc.beginPath();
-  [
-    [-HALF, -HALF],
-    [HALF, -HALF],
-    [HALF, HALF],
-    [-HALF, HALF]
-  ].forEach((q, n) => {
-    const s = w2m(q[0], q[1]);
-    n ? mc.lineTo(s[0], s[1]) : mc.moveTo(s[0], s[1]);
-  });
+  for (let n = 0; n < 4; n++) {
+    w2m(n === 1 || n === 2 ? HALF : -HALF, n < 2 ? -HALF : HALF);
+    n ? mc.lineTo(MP[0], MP[1]) : mc.moveTo(MP[0], MP[1]);
+  }
   mc.closePath();
   mc.stroke();
   const px = Math.round(P.p.x / CH),
@@ -179,27 +182,24 @@ function drawMM() {
     for (let j = -RM; j <= RM; j++) {
       const t = tw(px + i, pz + j);
       if (!t) continue;
-      const h = t.s / 2,
-        q = [
-          [-h, -h],
-          [h, -h],
-          [h, h],
-          [-h, h]
-        ].map(o => w2m(t.x + o[0], t.z + o[1]));
+      const h = t.s / 2;
       mc.fillStyle = t.o ? 'rgba(255,122,24,.8)' : 'rgba(25,230,255,.65)';
       mc.beginPath();
-      q.forEach((s, n) => (n ? mc.lineTo(s[0], s[1]) : mc.moveTo(s[0], s[1])));
+      for (let n = 0; n < 4; n++) {
+        w2m(t.x + (n === 1 || n === 2 ? h : -h), t.z + (n < 2 ? -h : h));
+        n ? mc.lineTo(MP[0], MP[1]) : mc.moveTo(MP[0], MP[1]);
+      }
       mc.fill();
     }
   /* 2.70: item boxes near you, as small hollow white squares (2.71: one kind of box again), so they are not taken for riders */
   if (run && !duel && !tnOn())
     for (const b of BX) {
       if (b.gone || Math.abs(b.x - P.p.x) > RNG * 1.5 || Math.abs(b.z - P.p.z) > RNG * 1.5) continue;
-      const s = w2m(b.x, b.z);
+      w2m(b.x, b.z);
       const h = 4 * mmM; /* 4 px on the screen at 150 px: the canvas is drawn at twice its size */
       mc.strokeStyle = 'rgba(255,255,255,.85)';
       mc.lineWidth = 2;
-      mc.strokeRect(s[0] - h, s[1] - h, 2 * h, 2 * h);
+      mc.strokeRect(MP[0] - h, MP[1] - h, 2 * h, 2 * h);
     }
   mc.lineWidth = 2.5;
   for (const c of C) {
@@ -211,17 +211,17 @@ function drawMM() {
         pen = 0;
         continue;
       }
-      const s = w2m(q.x, q.z);
-      pen ? mc.lineTo(s[0], s[1]) : mc.moveTo(s[0], s[1]);
+      w2m(q.x, q.z);
+      pen ? mc.lineTo(MP[0], MP[1]) : mc.moveTo(MP[0], MP[1]);
       pen = 1;
     }
     mc.stroke();
   }
   for (const c of C) {
     if (c === P || !c.alive) continue;
-    const s = w2m(c.p.x, c.p.z);
-    let sx = s[0] - 150,
-      sy = s[1] - 150;
+    w2m(c.p.x, c.p.z);
+    let sx = MP[0] - 150,
+      sy = MP[1] - 150;
     const d = Math.max(Math.abs(sx), Math.abs(sy)),
       far = d > 140;
     if (far) {

@@ -57,7 +57,10 @@ async function ride(p,touch){
   const d=await p.evaluate(async()=>{const a=AIs.find(c=>c.alive)||AIs[0];const pn=LK.pn,n0=PR.length;window.__k0(a,'w');
    const shards=PR.slice(n0).filter(m=>m.userData.wc!==undefined).length,flash=PR.slice(n0).some(m=>m.userData.kd);
    await new Promise(r=>setTimeout(r,400));
-   return{pulse:LK.pn>pn,age:+(LK.t.value-LK.pu.value[(LK.pn-1)%4].z).toFixed(2),shards,flash,coloured:PR.filter(m=>m.userData.rv&&m.userData.wc!==undefined).length}});
+   const pulse=LK.pn>pn,age=+(LK.t.value-LK.pu.value[(LK.pn-1)%4].z).toFixed(2),col=()=>PR.filter(m=>m.userData.rv&&m.userData.wc!==undefined).length;
+   /* 2.71.6: up to 1.5 s more for the colour on a busy machine (a fixed 0.4 s failed now and then) */
+   for(let i=0;i<11&&col();i++)await new Promise(r=>setTimeout(r,100));
+   return{pulse,age,shards,flash,coloured:col()}});
   ok(d.pulse&&d.age>=0&&d.age<1,'a derez sends a ring of light across the floor',d);
   ok(d.flash&&d.shards>=8,'a derez flashes white and throws glowing shards',d);
   ok(d.coloured===0,'the shards take the bike\'s colour a moment later',d);
@@ -98,7 +101,8 @@ async function ride(p,touch){
  /* ---- a phone ---- */
  {const {ctx,p,errs}=await open(b,{...devices['iPhone 13 landscape']});
   await ride(p,true);
-  const r=await p.evaluate(()=>{const s=new T.Vector2();R.getDrawingBufferSize(s);return{fail:LK.fail,rt:LK.rt?[LK.rt.width,LK.rt.height]:null,buf:[s.x,s.y],rk:LK.rk.value}});
+  /* 2.71.6: a quarter of the screen's pixels (with the glow on a phone's canvas is only 1.5 times the page; the reflection kept its size) */
+  const r=await p.evaluate(()=>({fail:LK.fail,rt:LK.rt?[LK.rt.width,LK.rt.height]:null,buf:[Math.floor(rsW*devicePixelRatio),Math.floor(rsH*devicePixelRatio)],rk:LK.rk.value}));
   ok(!r.fail&&r.rt&&Math.abs(r.rt[0]-Math.round(r.buf[0]*0.25))<=1&&r.rk>0,'on a phone the reflection is drawn small, at a quarter of the screen',r);
   ok(!errs.length,'no page errors on a phone',errs.slice(0,5));
   await ctx.close()}

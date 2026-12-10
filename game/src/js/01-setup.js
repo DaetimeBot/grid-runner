@@ -125,16 +125,25 @@ try {
 } catch (e) {}
 const fpsEl = document.getElementById('fps');
 let autoK = IS_MOBILE ? 0.8 : 1;
+/* the glow's state (see blLoad below); here so the pixel ratio can ask whether the glow draws the picture */
+const BL = { c: null, p: null, busy: false, fail: false, aa: 0, str: [0, 0.6, 1.05] };
 const QM = [0.6, 0.8, 1, 1.5],
   /* 2.67: never more than a 4K screen's worth of pixels a frame. Ultra on a 4K monitor set to 200% asked for 3 times the window each way,
      18.7 million pixels, while the glow drew the scene at only three quarters of the screen and stretched it */
   PXMAX = 3840 * 2160,
   /* 2.41: on phones never draw sharper than the screen itself (Ultra's 1.5x would be 2.25 times the pixels for no visible gain) */
-  prFor = () => {
+  prBase = () => {
     const d = window.devicePixelRatio || 1,
       v = Math.min(d, 2) * (GFX.q === 4 ? autoK : QM[GFX.q]),
       px = Math.max(1, (cv.clientWidth || innerWidth) * (cv.clientHeight || innerHeight));
     return Math.max(0.5, Math.min(3, Math.sqrt(PXMAX / px), IS_MOBILE ? Math.min(v, d) : v));
+  },
+  /* 2.71.6: on a phone with the glow on, the canvas is as sharp as the glow's picture (1.5 times), not the screen (3 times on an
+     iPhone). The glow draws the scene at 1.5 and stretched it onto a canvas of 3: four times the pixels to fill and hand to the screen
+     every frame for a picture that looked the same. The stars and the floor's reflection keep their size and detail (rsPB). */
+  prFor = () => {
+    const v = prBase();
+    return IS_MOBILE && GFX.bl && !BL.fail ? Math.min(v, 1.5) : v;
   };
 /* Low latency display: ask the browser to draw the canvas without waiting for the screen sync (Chrome and Edge; others ignore it). The renderer takes this context. */
 const LLX = { want: GFX.ll, on: false };
@@ -179,8 +188,10 @@ let LKREADY = false;
 let rsW = 0,
   rsH = 0,
   rsPR = 0,
+  rsPB = 1 /* 2.71.6: the pixel ratio before the phone glow's limit, for things sized in screen pixels */,
   rsChk = -1;
 function rs() {
+  rsPB = prBase();
   const el = R.domElement,
     w = Math.max(1, Math.round(el.clientWidth || innerWidth)),
     h = Math.max(1, Math.round(el.clientHeight || innerHeight));
@@ -201,7 +212,6 @@ function rs() {
    2.67: the glow draws the scene into a picture of its own before adding the halo, and that picture had no anti-aliasing, so every edge
    was jagged whatever the browser offered. On WebGL2 it now takes 4 samples a pixel (blRT; BL.aa is how many, 0 without). On computers
    it is also drawn as sharp as the screen (it stopped at 1.5 times the window, three quarters of a 4K screen at 200%); phones keep 1.5. */
-const BL = { c: null, p: null, busy: false, fail: false, aa: 0, str: [0, 0.6, 1.05] };
 function blRT() {
   try {
     const n = R.capabilities.isWebGL2 && T.WebGLMultisampleRenderTarget ? Math.min(4, R.capabilities.maxSamples | 0) : 0;
@@ -233,14 +243,22 @@ function blLoad() {
       rs();
       blApply();
     } catch (e) {
-      BL.fail = true;
+      blFail();
     }
   };
   sc.onerror = () => {
     BL.busy = false;
-    BL.fail = true;
+    blFail();
   };
   document.head.append(sc);
+}
+/* 2.71.6: without the glow a phone draws as sharp as before */
+function blFail() {
+  BL.fail = true;
+  try {
+    R.setPixelRatio(prFor());
+    rs();
+  } catch (e) {}
 }
 function blSize() {
   if (!BL.c) return;
@@ -258,7 +276,7 @@ function frame() {
       BL.c.render();
       return;
     } catch (e) {
-      BL.fail = true;
+      blFail();
     }
   }
   R.render(S, cam);

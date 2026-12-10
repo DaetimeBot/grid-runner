@@ -8992,16 +8992,25 @@ try {
 } catch (e) {}
 const fpsEl = document.getElementById('fps');
 let autoK = IS_MOBILE ? 0.8 : 1;
+/* the glow's state (see blLoad below); here so the pixel ratio can ask whether the glow draws the picture */
+const BL = { c: null, p: null, busy: false, fail: false, aa: 0, str: [0, 0.6, 1.05] };
 const QM = [0.6, 0.8, 1, 1.5],
   /* 2.67: never more than a 4K screen's worth of pixels a frame. Ultra on a 4K monitor set to 200% asked for 3 times the window each way,
      18.7 million pixels, while the glow drew the scene at only three quarters of the screen and stretched it */
   PXMAX = 3840 * 2160,
   /* 2.41: on phones never draw sharper than the screen itself (Ultra's 1.5x would be 2.25 times the pixels for no visible gain) */
-  prFor = () => {
+  prBase = () => {
     const d = window.devicePixelRatio || 1,
       v = Math.min(d, 2) * (GFX.q === 4 ? autoK : QM[GFX.q]),
       px = Math.max(1, (cv.clientWidth || innerWidth) * (cv.clientHeight || innerHeight));
     return Math.max(0.5, Math.min(3, Math.sqrt(PXMAX / px), IS_MOBILE ? Math.min(v, d) : v));
+  },
+  /* 2.71.6: on a phone with the glow on, the canvas is as sharp as the glow's picture (1.5 times), not the screen (3 times on an
+     iPhone). The glow draws the scene at 1.5 and stretched it onto a canvas of 3: four times the pixels to fill and hand to the screen
+     every frame for a picture that looked the same. The stars and the floor's reflection keep their size and detail (rsPB). */
+  prFor = () => {
+    const v = prBase();
+    return IS_MOBILE && GFX.bl && !BL.fail ? Math.min(v, 1.5) : v;
   };
 /* Low latency display: ask the browser to draw the canvas without waiting for the screen sync (Chrome and Edge; others ignore it). The renderer takes this context. */
 const LLX = { want: GFX.ll, on: false };
@@ -9046,8 +9055,10 @@ let LKREADY = false;
 let rsW = 0,
   rsH = 0,
   rsPR = 0,
+  rsPB = 1 /* 2.71.6: the pixel ratio before the phone glow's limit, for things sized in screen pixels */,
   rsChk = -1;
 function rs() {
+  rsPB = prBase();
   const el = R.domElement,
     w = Math.max(1, Math.round(el.clientWidth || innerWidth)),
     h = Math.max(1, Math.round(el.clientHeight || innerHeight));
@@ -9068,7 +9079,6 @@ function rs() {
    2.67: the glow draws the scene into a picture of its own before adding the halo, and that picture had no anti-aliasing, so every edge
    was jagged whatever the browser offered. On WebGL2 it now takes 4 samples a pixel (blRT; BL.aa is how many, 0 without). On computers
    it is also drawn as sharp as the screen (it stopped at 1.5 times the window, three quarters of a 4K screen at 200%); phones keep 1.5. */
-const BL = { c: null, p: null, busy: false, fail: false, aa: 0, str: [0, 0.6, 1.05] };
 function blRT() {
   try {
     const n = R.capabilities.isWebGL2 && T.WebGLMultisampleRenderTarget ? Math.min(4, R.capabilities.maxSamples | 0) : 0;
@@ -9100,14 +9110,22 @@ function blLoad() {
       rs();
       blApply();
     } catch (e) {
-      BL.fail = true;
+      blFail();
     }
   };
   sc.onerror = () => {
     BL.busy = false;
-    BL.fail = true;
+    blFail();
   };
   document.head.append(sc);
+}
+/* 2.71.6: without the glow a phone draws as sharp as before */
+function blFail() {
+  BL.fail = true;
+  try {
+    R.setPixelRatio(prFor());
+    rs();
+  } catch (e) {}
 }
 function blSize() {
   if (!BL.c) return;
@@ -9125,7 +9143,7 @@ function frame() {
       BL.c.render();
       return;
     } catch (e) {
-      BL.fail = true;
+      blFail();
     }
   }
   R.render(S, cam);
@@ -10448,15 +10466,23 @@ let RNG = 170,
   MK = 150 / RNG,
   mmK = 1 /* RNG: how far the map sees (Settings, PC only); mmK: canvas pixels per drawing unit, so a bigger map stays sharp */,
   mmM = 1; /* 2.71: how much bigger the markers are drawn on a small map (mmFit) */
+const MP = new Float64Array(
+  2
+); /* 2.71.6: the minimap point w2m just worked out (x, y); a typed array holds plain numbers in every browser */
 function drawMM() {
   const ca = Math.cos(P.va),
     sa = Math.sin(P.va);
   mc.setTransform(mmK, 0, 0, mmK, 0, 0);
-  const w2m = (wx, wz) => {
-    const dx = wx - P.p.x,
-      dz = wz - P.p.z;
-    return [150 + (-dx * ca + dz * sa) * MK, 150 - (dx * sa + dz * ca) * MK];
-  };
+  /* 2.71.6: the point goes into MP instead of a new array: a map redraw made one for every trail point of every rider, about a megabyte
+     a second of throwaway memory, and clearing that up can cost a frame */
+  const px0 = P.p.x,
+    pz0 = P.p.z,
+    w2m = (wx, wz) => {
+      const dx = wx - px0,
+        dz = wz - pz0;
+      MP[0] = 150 + (-dx * ca + dz * sa) * MK;
+      MP[1] = 150 - (dx * sa + dz * ca) * MK;
+    };
   mc.clearRect(0, 0, 300, 300);
   mc.save();
   mc.beginPath();
@@ -10472,15 +10498,10 @@ function drawMM() {
   mc.strokeStyle = '#ff7a18';
   mc.lineWidth = 3;
   mc.beginPath();
-  [
-    [-HALF, -HALF],
-    [HALF, -HALF],
-    [HALF, HALF],
-    [-HALF, HALF]
-  ].forEach((q, n) => {
-    const s = w2m(q[0], q[1]);
-    n ? mc.lineTo(s[0], s[1]) : mc.moveTo(s[0], s[1]);
-  });
+  for (let n = 0; n < 4; n++) {
+    w2m(n === 1 || n === 2 ? HALF : -HALF, n < 2 ? -HALF : HALF);
+    n ? mc.lineTo(MP[0], MP[1]) : mc.moveTo(MP[0], MP[1]);
+  }
   mc.closePath();
   mc.stroke();
   const px = Math.round(P.p.x / CH),
@@ -10490,27 +10511,24 @@ function drawMM() {
     for (let j = -RM; j <= RM; j++) {
       const t = tw(px + i, pz + j);
       if (!t) continue;
-      const h = t.s / 2,
-        q = [
-          [-h, -h],
-          [h, -h],
-          [h, h],
-          [-h, h]
-        ].map(o => w2m(t.x + o[0], t.z + o[1]));
+      const h = t.s / 2;
       mc.fillStyle = t.o ? 'rgba(255,122,24,.8)' : 'rgba(25,230,255,.65)';
       mc.beginPath();
-      q.forEach((s, n) => (n ? mc.lineTo(s[0], s[1]) : mc.moveTo(s[0], s[1])));
+      for (let n = 0; n < 4; n++) {
+        w2m(t.x + (n === 1 || n === 2 ? h : -h), t.z + (n < 2 ? -h : h));
+        n ? mc.lineTo(MP[0], MP[1]) : mc.moveTo(MP[0], MP[1]);
+      }
       mc.fill();
     }
   /* 2.70: item boxes near you, as small hollow white squares (2.71: one kind of box again), so they are not taken for riders */
   if (run && !duel && !tnOn())
     for (const b of BX) {
       if (b.gone || Math.abs(b.x - P.p.x) > RNG * 1.5 || Math.abs(b.z - P.p.z) > RNG * 1.5) continue;
-      const s = w2m(b.x, b.z);
+      w2m(b.x, b.z);
       const h = 4 * mmM; /* 4 px on the screen at 150 px: the canvas is drawn at twice its size */
       mc.strokeStyle = 'rgba(255,255,255,.85)';
       mc.lineWidth = 2;
-      mc.strokeRect(s[0] - h, s[1] - h, 2 * h, 2 * h);
+      mc.strokeRect(MP[0] - h, MP[1] - h, 2 * h, 2 * h);
     }
   mc.lineWidth = 2.5;
   for (const c of C) {
@@ -10522,17 +10540,17 @@ function drawMM() {
         pen = 0;
         continue;
       }
-      const s = w2m(q.x, q.z);
-      pen ? mc.lineTo(s[0], s[1]) : mc.moveTo(s[0], s[1]);
+      w2m(q.x, q.z);
+      pen ? mc.lineTo(MP[0], MP[1]) : mc.moveTo(MP[0], MP[1]);
       pen = 1;
     }
     mc.stroke();
   }
   for (const c of C) {
     if (c === P || !c.alive) continue;
-    const s = w2m(c.p.x, c.p.z);
-    let sx = s[0] - 150,
-      sy = s[1] - 150;
+    w2m(c.p.x, c.p.z);
+    let sx = MP[0] - 150,
+      sy = MP[1] - 150;
     const d = Math.max(Math.abs(sx), Math.abs(sy)),
       far = d > 140;
     if (far) {
@@ -10959,7 +10977,7 @@ let hostId = null,
   pzKey = '';
 const annT = new Map();
 /* ===== levels, XP and rewards (cosmetic only): the tables and state the rest of the game reads ===== */
-const VER = '2.71.5',
+const VER = '2.71.6',
   MAXLV = 100,
   MAXXP = 2e6;
 function NEEDXP(l) {
@@ -17244,7 +17262,8 @@ function fxTick(ts) {
   lzTick();
   if (fxPts && fxAct > 0) {
     fxAct -= dt;
-    fxPts.material.uniforms.sc.value = R.domElement.height / (2 * Math.tan((cam.fov * Math.PI) / 360));
+    /* 2.71.6: the screen's height in pixels, not the canvas's (a phone's is lower with the glow on), so sparks keep their size */
+    fxPts.material.uniforms.sc.value = Math.floor(rsH * rsPB) / (2 * Math.tan((cam.fov * Math.PI) / 360));
     fxStep(dt);
     if (fxAct <= 0) fxPts.visible = false;
   }
@@ -21224,6 +21243,14 @@ function verText() {
   return 'v' + VER + (b ? ' · ' + b : LIVE ? '' : ' · Claude');
 }
 const CHANGES = [
+  [
+    '2.71.6',
+    'Smoother on iPhone',
+    [
+      'Phones run smoother: with the glow on (the default), the game no longer draws a full-sharpness picture behind the glow that nobody could see. It looks the same and does a lot less work every frame.',
+      'The minimap no longer creates throwaway memory on every redraw, which could cause small hitches.'
+    ]
+  ],
   [
     '2.71.5',
     'A harder Normal Claude',
@@ -31342,7 +31369,8 @@ function lkPre() {
     LK.t.value = t % 3600;
     LK.pp.value.set(P.p.x, P.p.z);
     LK_SKY.position.set(cam.position.x, 0, cam.position.z);
-    LK_SKY.children[1].material.uniforms.uPR.value = R.getPixelRatio();
+    LK_SKY.children[1].material.uniforms.uPR.value =
+      rsPB; /* 2.71.6: not the canvas's (a phone's is lower with the glow on), so stars keep their size */
     lkStreaks(dt);
     /* the floor's reflection: the scene seen from under the floor, drawn small into a picture the floor shader samples */
     /* off when switched off, and when automatic quality has had to lower the resolution (the glow goes then too) */
@@ -31350,7 +31378,10 @@ function lkPre() {
       LK.rk.value = 0;
       return;
     }
-    R.getDrawingBufferSize(_lkS);
+    _lkS.set(
+      Math.floor(rsW * rsPB),
+      Math.floor(rsH * rsPB)
+    ); /* 2.71.6: the screen's size, not the canvas's, so the reflection keeps its detail */
     const k = IS_MOBILE ? 0.25 : 0.45,
       w = Math.max(64, Math.round(_lkS.x * k)),
       h = Math.max(64, Math.round(_lkS.y * k));
