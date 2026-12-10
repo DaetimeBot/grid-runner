@@ -30,6 +30,11 @@ function verText() {
 }
 const CHANGES = [
   [
+    '2.66.7',
+    'One tap on Play after a ride',
+    ['After a ride, the Rewards earned box no longer swallows your first tap on Play: one tap closes it and starts the next ride.']
+  ],
+  [
     '2.66.6',
     'Your mic starts muted',
     [

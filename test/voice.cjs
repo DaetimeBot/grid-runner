@@ -122,8 +122,7 @@ const peer=async r=>(await dbg(r)).peers[0]||null;
  ok(await B.ev(()=>$('micb').style.display==='none'),'no mic button on the menu');
 
  console.log('== a reconnect after a lost line');
- /* the "Rewards earned" box from the ride is up on the menu, and since 2.56.1 a click outside it only closes it; close it first */
- await B.ev(()=>rwdShow(null));
+ /* the "Rewards earned" box from the ride is up on the menu; one click on Play closes it and rides (2.66.7) */
  await B.page.click('#go');
  ok(await until(async()=>(await Promise.all([A,B].map(r=>r.ev(()=>GR_VOICE.connected())))).every(n=>n===1),20000),'riding again reconnects',[await dbg(A),await dbg(B)]);
  await b.close();

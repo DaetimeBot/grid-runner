@@ -8835,7 +8835,7 @@ body.padnav :focus {
 </main>
 </div>
 <script src="/vendor/three.min.js"></script>
-<script>window.GR_BUILD='42acd49edd';
+<script>window.GR_BUILD='d8c1fc192d';
 /* Crash reports (2.36): when a JavaScript error happens in a player's browser, tell the site (POST /err, see src/errs.js), so a problem
    on a phone or browser we never tested shows up on the /err page the same day.
    Sent: the game version, the message, the place in the code, phone or computer, browser and system, and whether a ride was on.
@@ -12214,7 +12214,7 @@ let hostId = null,
   pzKey = '';
 const annT = new Map();
 /* ===== levels, XP and rewards (cosmetic only): the tables and state the rest of the game reads ===== */
-const VER = '2.66.6',
+const VER = '2.66.7',
   MAXLV = 100,
   MAXXP = 2e6;
 function NEEDXP(l) {
@@ -22135,6 +22135,11 @@ function verText() {
 }
 const CHANGES = [
   [
+    '2.66.7',
+    'One tap on Play after a ride',
+    ['After a ride, the Rewards earned box no longer swallows your first tap on Play: one tap closes it and starts the next ride.']
+  ],
+  [
     '2.66.6',
     'Your mic starts muted',
     [
@@ -23154,6 +23159,9 @@ addEventListener(
     /* 2.65.1: the Level Rush box can open by itself while the rider is reaching for Play: a click outside it then closes it and still
        does what was clicked (it used to only close the box, so Play needed a second click) */
     if (top === 'evp' && $('evp').dataset.auto) return PNL.evp();
+    /* 2.66.7: so can Rewards earned, which only ever opens by itself when a ride ends: a click outside it (Play, most often) closes it
+       and still does what was clicked (since 2.56.1 Play needed a second click after every ride that earned something) */
+    if (top === 'rwd') return PNL.rwd();
     e.preventDefault();
     e.stopPropagation();
     PNL[top]();

@@ -1,5 +1,5 @@
 /* ===== levels, XP and rewards (cosmetic only): the tables and state the rest of the game reads ===== */
-const VER = '2.66.6',
+const VER = '2.66.7',
   MAXLV = 100,
   MAXXP = 2e6;
 function NEEDXP(l) {

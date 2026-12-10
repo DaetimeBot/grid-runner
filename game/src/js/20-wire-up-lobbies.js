@@ -102,6 +102,9 @@ addEventListener(
     /* 2.65.1: the Level Rush box can open by itself while the rider is reaching for Play: a click outside it then closes it and still
        does what was clicked (it used to only close the box, so Play needed a second click) */
     if (top === 'evp' && $('evp').dataset.auto) return PNL.evp();
+    /* 2.66.7: so can Rewards earned, which only ever opens by itself when a ride ends: a click outside it (Play, most often) closes it
+       and still does what was clicked (since 2.56.1 Play needed a second click after every ride that earned something) */
+    if (top === 'rwd') return PNL.rwd();
     e.preventDefault();
     e.stopPropagation();
     PNL[top]();

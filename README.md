@@ -810,6 +810,12 @@ Every rider shows an **emblem** (a small badge) and a **calling card** (a wide b
 - The in-match leaderboard shows each rider's emblem; bots have none.
 - Tests: `test/killcards.cjs` (a real derez between two riders, bots, the setting, the leaderboard, Claude's looks and the duel).
 
+## One tap on Play after a ride (version 2.66.7)
+
+Since 2.56.1 a click or tap outside an open menu panel only closes it, so it cannot also press a button underneath. That included the "Rewards earned" box, which opens by itself on the menu at the end of every ride that earned something, so Play needed two taps after most rides. Rewards earned now works like the Level Rush box that opens by itself (2.65.1): a click outside it closes it and still does what was clicked (`js/20-wire-up-lobbies.js`, the outside-click handler). The other panels, which the rider opens, keep swallowing that click.
+
+Tests: `test/panels.cjs` (a real ride, back to the menu where the box opens by itself, then one click on desktop and one tap on a phone start the next ride; a tap on Play with the box open starts a ride, while the other panels still only close); `test/voice.cjs` now presses Play with the box open, as a rider would.
+
 ## Your mic starts muted; the Shield countdown (version 2.66.6)
 
 **The mic starts muted.** Voice chat stays on for everyone (you hear riders near you), but the microphone used to start open, so a new rider could be heard before knowing it. Now (`client/voice.js`):
