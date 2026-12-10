@@ -814,6 +814,15 @@ Every rider shows an **emblem** (a small badge) and a **calling card** (a wide b
 - The in-match leaderboard shows each rider's emblem; bots have none.
 - Tests: `test/killcards.cjs` (a real derez between two riders, bots, the setting, the leaderboard, Claude's looks and the duel).
 
+## A harder Normal Claude (version 2.71.5)
+
+Claude on **Normal** in the 1v1 duel is a bit harder. Its speed, reactions and mistakes are unchanged; it now thinks more like Hard:
+
+- It reads the board (which way leaves it the most floor and you the least) on about 2 moves in 3, where it was 1 in 4 (`vor` 0.65, was 0.25). Hard reads it on every move.
+- It checks again about every 0.22 s (`think`, was 0.5 s), and leaves its line for a smaller gain (`mg` 32 cells, was 60).
+
+Only the duel uses these three settings (`DIFFS` in `js/08-claude-duel.js`), so bots in the arena and in private matches are unchanged. In the strength check (`node test/claude-duel.cjs`), Claude now wins about 77% of rounds against the scripted rider on Normal, up from about 68%. Easy wins about 40% and Hard about 94%. The test now expects Normal at 68 to 88% and below Hard. Wins still count toward the Claude rewards as before.
+
 ## Tidier menus (version 2.71.4)
 
 Three looks issues left over from the 2.71.3 play-through:

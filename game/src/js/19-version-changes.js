@@ -30,6 +30,13 @@ function verText() {
 }
 const CHANGES = [
   [
+    '2.71.5',
+    'A harder Normal Claude',
+    [
+      'Claude on Normal in the 1v1 duel is a bit harder: it reads the board more often and reacts to your moves sooner. Easy and Hard are unchanged.'
+    ]
+  ],
+  [
     '2.71.4',
     'Tidier menus',
     [

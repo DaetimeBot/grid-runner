@@ -1,7 +1,8 @@
 /* Claude in the 1v1 duel (2.27): the space-reading brain, its moods and look, and the exclusive ladder for beating it.
    Needs Playwright. Run: node test/claude-duel.cjs [path to grid-runner.html]
    The strength check plays Claude against a scripted rider with the page's own game loop stepped by hand (no drawing), so it runs in seconds.
-   Easy, Normal and Hard are measured in round wins against that rider: the 2.24 brain (vor 0) scored 55 to 57% on Normal and Hard; 2.27 scores about 70% on Normal and 80 to 85% on Hard. */
+   Easy, Normal and Hard are measured in round wins against that rider: the 2.24 brain (vor 0) scored 55 to 57% on Normal and Hard; 2.27 scores about 70% on Normal and 80 to 85% on Hard.
+   2.71.5: Normal is a bit harder, about 77% (68% before); Hard about 94%. */
 const {chromium}=require('playwright');const fs=require('fs');const path=require('path');
 const THREE=fs.readFileSync(path.join(__dirname,'..','public','vendor','three.min.js'),'utf8');
 const FILE=process.argv[2]||path.join(__dirname,'..','game','grid-runner.html');
@@ -107,7 +108,7 @@ async function open(browser,ctx){const page=await ctx.newPage();const errs=[];
   ok(hard>=85,'Hard wins at least 85% of rounds ('+hard+'%)');
   ok(hard24<=66,'the 2.24 brain stays at or under 66% on the same setup ('+hard24+'%), so the new brain is the difference');
   ok(hard-hard24>=10,'the new Hard is at least 10 points stronger than the 2.24 Hard ('+(hard-hard24)+')');
-  ok(normal>=60&&normal<=85,'Normal is solid but beatable: 60 to 85% ('+normal+'%)');
+  ok(normal>=68&&normal<=88&&hard-normal>=5,'Normal is harder than before but beatable: 68 to 88%, and below Hard ('+normal+'%; it was about 68% before 2.71.5)');
   ok(easy<=55&&normal-easy>=15,'Easy stays easy: 55% or less, and Normal is 15 points above it ('+easy+'%)');
   ok(errs.length===0,'no page errors in the simulation',errs.slice(0,3));
   await page.close()}

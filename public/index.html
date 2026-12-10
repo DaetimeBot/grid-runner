@@ -8875,7 +8875,7 @@ body.padnav :focus {
 </main>
 </div>
 <script src="/vendor/three.min.js"></script>
-<script>window.GR_BUILD='0807be46a2';
+<script>window.GR_BUILD='16efa01563';
 /* Crash reports (2.36): when a JavaScript error happens in a player's browser, tell the site (POST /err, see src/errs.js), so a problem
    on a phone or browser we never tested shows up on the /err page the same day.
    Sent: the game version, the message, the place in the code, phone or computer, browser and system, and whether a ride was on.
@@ -12355,7 +12355,7 @@ let hostId = null,
   pzKey = '';
 const annT = new Map();
 /* ===== levels, XP and rewards (cosmetic only): the tables and state the rest of the game reads ===== */
-const VER = '2.71.4',
+const VER = '2.71.5',
   MAXLV = 100,
   MAXXP = 2e6;
 function NEEDXP(l) {
@@ -14725,10 +14725,13 @@ function startDuel() {
   claudeIntro();
   kcDuel(); /* 2.61: a new emblem and calling card for Claude, every duel */
 }
-/* AI difficulty: speed, look-ahead, chasing, boost use, reaction time */
+/* AI difficulty: speed, look-ahead, chasing, boost use, reaction time. 2.71.5: Normal is a bit harder: it reads the board on about 2 moves
+   in 3 (vor .65; it was 1 in 4), checks again twice as often (think .22; was .5) and leaves its line for a smaller gain (mg 32; was 60).
+   Only the duel uses those three, so the arena's bots are unchanged. Against the test's scripted rider it wins about 77% of rounds
+   (68% before; Hard 94%). */
 const DIFFS = {
   easy: { sp: 0.85, look: 0.6, chase: 0.5, boostR: 0.6, react: 0.2, err: 0.1, lead: 0.45, learn: 0.3, vor: 0, think: 0.3, mg: 30 },
-  normal: { sp: 1, look: 1, chase: 1, boostR: 1, react: 0.05, err: 0.02, lead: 0.75, learn: 0.7, vor: 0.25, think: 0.5, mg: 60 },
+  normal: { sp: 1, look: 1, chase: 1, boostR: 1, react: 0.05, err: 0.02, lead: 0.75, learn: 0.7, vor: 0.65, think: 0.22, mg: 32 },
   hard: { sp: 1.04, look: 1.5, chase: 1.7, boostR: 1.6, react: 0.025, err: 0, lead: 1.05, learn: 1, vor: 1, think: 0.08, mg: 10 }
 }; /* 2.64.4: Hard reads the board on every move (vor 1; it was 0.6, so 4 moves in 10 fell back on the simple chase and a rider could lead it into a dead end). In the strength harness it wins 90 to 95% of rounds against the scripted rider (78% before) and about 80% against the old Hard. */
 let dname = ld('gr-diff');
@@ -22617,6 +22620,13 @@ function verText() {
   return 'v' + VER + (b ? ' · ' + b : LIVE ? '' : ' · Claude');
 }
 const CHANGES = [
+  [
+    '2.71.5',
+    'A harder Normal Claude',
+    [
+      'Claude on Normal in the 1v1 duel is a bit harder: it reads the board more often and reacts to your moves sooner. Easy and Hard are unchanged.'
+    ]
+  ],
   [
     '2.71.4',
     'Tidier menus',
