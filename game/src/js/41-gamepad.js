@@ -151,6 +151,23 @@ function padMove(d, kb) {
       beam = beam || inBeam;
     }
   }
+  /* 2.71.3: inside a panel (the pause menu, Settings, the leaderboards...), when nothing is within 45 degrees, the nearest button that
+     way at all, so none is out of reach: the pause menu's Call riders on Discord sat below and to the left of the last Remove, and no
+     press led to it. The main menu keeps "else stay" (down from Play does not jump across the screen). */
+  const box = !best && cur.closest(['#pz', '#win', '#tnp', ...Object.keys(PNL)].map(k => '#' + k.replace(/^#/, '')).join(','));
+  if (box)
+    for (const e of cs) {
+      if (e === cur || !box.contains(e)) continue;
+      const r = e.getBoundingClientRect(),
+        dx = r.left + r.width / 2 - ax,
+        dy = r.top + r.height / 2 - ay,
+        along = d === 'r' ? dx : d === 'l' ? -dx : d === 'd' ? dy : -dy,
+        side = hz ? Math.abs(dy) : Math.abs(dx);
+      if (along > 2 && along + side < bs) {
+        bs = along + side;
+        best = e;
+      }
+    }
   if (best) padFocus(best);
 }
 function padPress() {

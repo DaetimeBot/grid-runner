@@ -2,7 +2,7 @@
      node test/gamepad.cjs [path to grid-runner.html]      (needs Playwright)
    Checks: the menu (focus ring, moving, pressing, Menu starts a ride), riding (D-pad, bumpers and stick turn, with the moment the pad
    reported; A and the triggers boost; View holds the leaderboard; X uses the item), Menu pauses and B resumes, Y watches and A rides
-   again, rumble, the Settings section, and unplugging. */
+   again, rumble, the Settings section, a short window's pause menu (2.71.3), and unplugging. */
 const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');
@@ -141,6 +141,30 @@ const PADJS = `(() => {
   ok(rum2.length === 1 && rum2[0][1] <= 120, 'a short buzz for a derez of yours', rum2);
   await p.evaluate(() => { SET.vib = false; __rum.length = 0; addKill('Bot', false); });
   ok(await p.evaluate(() => __rum.length === 0), 'no rumble with Controller rumble off');
+  /* 2.71.3: a short window (a 1366 x 768 laptop with a browser's bars): the pause box scrolls, its parts keep their size, and the D-pad
+     reaches every button in it, even one below and to the left of the last (as Call riders on Discord sits under the Remove buttons) */
+  await p.setViewportSize({ width: 1024, height: 460 }); /* the live site's pause menu has four more buttons: it overflows at about 650 px */
+  await p.evaluate(() => { AIs.forEach(a => { a.off = false; a.alive = true; a.g.visible = true; }); });
+  await W(200);
+  await tap(MENU);
+  const sp = await p.evaluate(() => {
+    const c = document.querySelector('#pz .pzc');
+    const x = document.createElement('button');
+    x.id = '__low'; x.type = 'button'; x.className = 'lbtn sm'; x.textContent = 'Low';
+    x.style.cssText = 'align-self:flex-start;width:120px';
+    c.append(x);
+    const l = document.getElementById('pzai');
+    return { paused, scrolls: c.scrollHeight > c.clientHeight + 4, rows: [...c.querySelectorAll('#pzai .pzr')].length, listClipped: l.scrollHeight > l.clientHeight + 2 };
+  });
+  ok(sp.paused && sp.scrolls && sp.rows >= 4 && !sp.listClipped, 'a short window: the pause box scrolls and the rider list shows every rider (it was squeezed and cut off)', sp);
+  const walk = [];
+  for (let i = 0; i < 20 && walk[walk.length - 1] !== '__low'; i++) { await tap(DOWN); walk.push(await p.evaluate(() => document.activeElement.id || document.activeElement.textContent.trim().slice(0, 12))); }
+  const seen = await p.evaluate(() => { const c = document.querySelector('#pz .pzc').getBoundingClientRect(), r = document.getElementById('__low').getBoundingClientRect(); return r.top >= c.top - 1 && r.bottom <= c.bottom + 1; });
+  ok(walk[walk.length - 1] === '__low' && seen, 'down the pause menu reaches a button below and to the left of the last one, scrolled into view', walk);
+  await p.evaluate(() => document.getElementById('__low').remove());
+  await tap(B);
+  await p.setViewportSize({ width: 1280, height: 800 });
+  await W(200);
   /* unplugged while boosting */
   await p.evaluate(() => __set(7, true)); await W();
   await p.evaluate(() => { __pad.connected = false; }); await W(150);

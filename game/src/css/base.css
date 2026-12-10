@@ -1115,6 +1115,7 @@ body.inmenu #pk {
   z-index: 9;
   width: max-content;
   max-width: min(90vw, 640px);
+  box-sizing: border-box; /* 2.71.3: the padding and border inside the 90vw (a long banner was 326 px wide on a 320 px phone) */
   padding: 10px 18px;
   border: 1px solid var(--or);
   border-radius: 10px;
@@ -2577,6 +2578,11 @@ body.paused #pzb {
   flex-direction: column;
   gap: 10px;
   text-align: center;
+}
+/* 2.71.3: on a short window the box scrolls; its parts keep their size (they used to shrink to fit: the rider list became one row
+   and the Discord call was cut off at the bottom, about 650 px tall, a 1366 x 768 laptop with a browser's bars) */
+#pz .pzc > * {
+  flex-shrink: 0;
 }
 #pz h2 {
   margin: 0;

@@ -1,4 +1,4 @@
-/* Main menu (2.18): profile and links in a sidebar, three mode tiles, Missions removed; on phones a card stack with a bottom tab bar.
+/* Main menu (2.18; the card's name fits and the phone Global leaderboard fits in 2.71.3): profile and links in a sidebar, three mode tiles, Missions removed; on phones a card stack with a bottom tab bar.
    Needs Playwright. Run: node test/menu.cjs [path to grid-runner.html]
    SHOTS=folder saves screenshots. ORBITRON_CSS=file serves that @font-face CSS in place of Google Fonts, so text is as wide as on a real device. */
 const {chromium}=require('playwright');const fs=require('fs');const path=require('path');
@@ -137,4 +137,23 @@ const noScrollX=page=>page.evaluate(()=>{const o=document.getElementById('ov');r
   const h=await page.evaluate(()=>{const had=!!document.getElementById('dxp'),real=Date.now;Date.now=()=>real()+60*864e5;dxpUi();return{had,gone:!document.getElementById('dxp'),cls:document.getElementById('ov').classList.contains('dx'),go:document.getElementById('go').getBoundingClientRect().bottom}});
   ok(h.had&&h.gone&&!h.cls&&h.go<=800,'when Double XP week ends the banner leaves and the menu still fits',h);
   ok(!errs.length,'dxp end: no errors',errs);await ctx.close()}
+ /* ---- 2.71.3: the name on the menu card fits (smaller first, cut short only past 13 px); the Global leaderboard fits a phone ---- */
+ {const {page,ctx,errs}=await open(browser,1280,800);
+  const r=await page.evaluate(()=>{const i=document.querySelector('#mrow .prof input'),out={};for(const nm of ['Bo','Rider7897','Wwwwwwwwwwwwwwww']){myName=nm;syncProf();out[nm]={fs:parseFloat(i.style.fontSize),fit:i.scrollWidth<=i.clientWidth+1}}
+   myName='Rider7897';syncProf();const a=parseFloat(i.style.fontSize);document.getElementById('go').click();return{out,a}});
+  await page.setViewportSize({width:1600,height:900});await page.waitForTimeout(200);
+  const r2=await page.evaluate(()=>{toMenu();return new Promise(res=>setTimeout(()=>res(parseFloat(document.querySelector('#mrow .prof input').style.fontSize)),300))});
+  ok(r.out.Bo.fs===19&&r.out.Bo.fit,'a short name keeps the full size',r.out.Bo);
+  ok(r.out.Rider7897.fit&&r.out.Rider7897.fs<19&&r.out.Rider7897.fs>=13,'a starting name like Rider7897 fits on the computer card, a little smaller (it showed "Rider7...")',r.out.Rider7897);
+  ok(r.out.Wwwwwwwwwwwwwwww.fs===13,'a very long name gets no smaller than 13 px, then is cut short',r.out.Wwwwwwwwwwwwwwww);
+  ok(r2>=r.a,'back on the menu after the window changed size, the name is fitted again',[r.a,r2]);
+  ok(!errs.length,'menu name: no errors',errs);await ctx.close()}
+ for(const [w,h] of [[390,844],[375,667],[360,740],[320,640]]){const {page,ctx,errs}=await open(browser,w,h,true);
+  const tb=await page.evaluate(()=>{document.getElementById('dcm').hidden=false;/* six tabs, as on the live site */say('Exclusive unlocked: Founder - Holo trail');const k=document.getElementById('pk').getBoundingClientRect();const over=[...document.querySelectorAll('#mnav button')].filter(b=>b.checkVisibility()).map(b=>{const l=b.querySelector('.mnl').getBoundingClientRect(),r=b.getBoundingClientRect();return l.left>=r.left-0.5&&l.right<=r.right+0.5?'':b.textContent.trim()}).filter(Boolean);return{pk:[Math.round(k.left),Math.round(k.right)],W:innerWidth,over}});
+  ok(tb.pk[0]>=0&&tb.pk[1]<=tb.W,w+' px phone: a long banner on the menu fits the screen (it was 6 px too wide at 320)',tb);
+  ok(!tb.over.length,w+' px phone: every tab label fits its tab ("Leaderboard" ran into "Progress" at 360 and under)',tb.over);
+  const g=await page.evaluate(()=>{document.getElementById('glm').click();return new Promise(res=>setTimeout(()=>{const r=document.getElementById('glb').getBoundingClientRect();const i=document.querySelector('#mrow .prof input'),fs=parseFloat(i.style.fontSize);i.style.fontSize='';const d=parseFloat(getComputedStyle(i).fontSize);if(typeof mnFit==='function')mnFit();res({l:Math.round(r.left),r:Math.round(r.right),W:innerWidth,fs,d})},400))});
+  ok(g.l>=0&&g.r<=g.W,w+' px phone: the Global leaderboard fits the screen (it was 400 px wide on a 390 px phone)',g);
+  ok(g.fs===g.d,w+' px phone: the name on the card keeps its full size (the card is wide there)',g);
+  ok(!errs.length,w+' px phone: no errors',errs);await ctx.close()}
  await browser.close();console.log(fails?'FAILED '+fails:'ALL OK');process.exit(fails?1:0)})();

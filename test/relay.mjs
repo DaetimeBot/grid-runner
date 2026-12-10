@@ -509,6 +509,26 @@ console.log('arena', room);
   ips.forEach((c) => c.close());
   await sleep(200);
 
+  /* ---- the main menu's live card (2.71.3): a rider who leaves the grid (the main menu or a pause send me: 0) stops counting as riding at once ---- */
+  {
+    const H = BASE.replace(/^ws/, 'http');
+    const nm = 'Lc' + rnd();
+    const x = new C('main-1', '10.9.' + (1 + Math.floor(Math.random() * 200)) + '.7');
+    await x.hello({ nm, col: 0x19e6ff, me: [0, 0, 0, 74, 1, 3, 0] });
+    const live = async () => { const j = await (await fetch(H + '/arena')).json(); return (j.rooms || []).find((q) => q.room === 'main-1') || { riders: [], watch: 0 }; };
+    const r1 = await live();
+    ok(r1.riders.some((q) => q.nm === nm), 'a rider sending its position is riding on the main menu\'s live card', r1);
+    x.send({ t: 'p', d: { me: 0, ai: 0 } });
+    await sleep(300);
+    const r2 = await live();
+    ok(!r2.riders.some((q) => q.nm === nm) && r2.watch >= 1, 'once it leaves the grid (me: 0) it is only watching, at once (it stayed riding for 20 s)', r2);
+    x.send({ t: 'p', d: { me: [1, 2, 0, 70, 1, 3, 0] } });
+    await sleep(300);
+    ok((await live()).riders.some((q) => q.nm === nm), 'and riding again when it rides again');
+    x.close();
+    await sleep(150);
+  }
+
   console.log(`\n${fails ? 'FAILED ' + fails : 'ALL PASSED'} (${passes} ok)`);
   process.exit(fails ? 1 : 0);
 })().catch((e) => { console.error(e); process.exit(2); });

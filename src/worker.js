@@ -559,7 +559,7 @@ export class Arena extends DurableObject {
           const was = now() - (s.meT || 0) < RIDING_MS;
           s.meT = now();
           if (!was) { this.reportStatus(s.room); this.liveCheck(s.room); }
-        }
+        } else if ('me' in patch) s.meT = 0; /* 2.71.3: off the grid (the main menu or a pause sends me: 0), so no longer riding. The main menu's live card used to list a rider who had just left, them included, as riding for 20 s more */
         this.dirty.set(s.id, Object.assign(this.dirty.get(s.id) || {}, patch));
         this.save(ws, s, false);
         /* a new corner (a turn) or a crash changes what everybody else has to draw, so that batch goes out now instead of waiting for the timer */

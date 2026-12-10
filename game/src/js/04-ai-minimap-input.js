@@ -508,7 +508,11 @@ addEventListener(
 );
 {
   const ov = $('ov'),
-    mo = () => document.body.classList.toggle('inmenu', ov.style.display !== 'none');
+    mo = () => {
+      document.body.classList.toggle('inmenu', ov.style.display !== 'none');
+      if (typeof mnFit === 'function' && ov.style.display !== 'none')
+        mnFit(); /* 2.71.3: the window may have changed size during the ride */
+    };
   mo();
   new MutationObserver(mo).observe(ov, { attributes: true, attributeFilter: ['style'] });
 }

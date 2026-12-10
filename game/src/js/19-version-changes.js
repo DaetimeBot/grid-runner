@@ -30,6 +30,17 @@ function verText() {
 }
 const CHANGES = [
   [
+    '2.71.3',
+    'Fixes from a full play-through',
+    [
+      'On laptops with a short screen, the pause menu now scrolls instead of squeezing the rider list and cutting off its bottom.',
+      'With a controller, every button in the pause menu and other panels can be reached now.',
+      'The main menu no longer lists you as riding for 20 seconds after you leave a ride.',
+      "On phones, the Global leaderboard, menu banners and the tab bar's labels fit the screen, including small phones.",
+      'On a computer, your name on the menu card shrinks to fit instead of being cut short.'
+    ]
+  ],
+  [
     '2.71.2',
     'Bigger name tags on phones',
     ["On phones, riders' name tags are a quarter bigger, so names are easier to read on a small screen."]

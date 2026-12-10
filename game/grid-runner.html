@@ -1121,6 +1121,7 @@ body.inmenu #pk {
   z-index: 9;
   width: max-content;
   max-width: min(90vw, 640px);
+  box-sizing: border-box; /* 2.71.3: the padding and border inside the 90vw (a long banner was 326 px wide on a 320 px phone) */
   padding: 10px 18px;
   border: 1px solid var(--or);
   border-radius: 10px;
@@ -2583,6 +2584,11 @@ body.paused #pzb {
   flex-direction: column;
   gap: 10px;
   text-align: center;
+}
+/* 2.71.3: on a short window the box scrolls; its parts keep their size (they used to shrink to fit: the rider list became one row
+   and the Discord call was cut off at the bottom, about 650 px tall, a 1366 x 768 laptop with a browser's bars) */
+#pz .pzc > * {
+  flex-shrink: 0;
 }
 #pz h2 {
   margin: 0;
@@ -8140,6 +8146,7 @@ body.garage #ov {
   #glb {
     width: 96vw;
     padding: 12px;
+    box-sizing: border-box; /* 2.71.3: the padding and border inside the 96vw (it was 400 px wide on a 390 px phone, both sides cut off) */
   }
   #glr .row.gr,
   #glr .row.ghd {
@@ -8788,6 +8795,17 @@ body.padnav :focus {
 .padmap b {
   font-weight: 600;
   color: #fff;
+}
+/* 2.71.3: the phone tab bar's labels get a little smaller on narrow phones (360 px and under, as most Android phones): "Leaderboard"
+   was wider than its tab and ran into "Progress" and off the screen's edge. Never past their tab, whatever the phone's font */
+@media (max-width: 860px) and (min-height: 521px) {
+  #ov #mnav .mnl {
+    font-size: min(11px, 2.8vw);
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
 }
 </style></head><body>
 <canvas id="c"></canvas>
@@ -10779,7 +10797,11 @@ addEventListener(
 );
 {
   const ov = $('ov'),
-    mo = () => document.body.classList.toggle('inmenu', ov.style.display !== 'none');
+    mo = () => {
+      document.body.classList.toggle('inmenu', ov.style.display !== 'none');
+      if (typeof mnFit === 'function' && ov.style.display !== 'none')
+        mnFit(); /* 2.71.3: the window may have changed size during the ride */
+    };
   mo();
   new MutationObserver(mo).observe(ov, { attributes: true, attributeFilter: ['style'] });
 }
@@ -10915,7 +10937,7 @@ let hostId = null,
   pzKey = '';
 const annT = new Map();
 /* ===== levels, XP and rewards (cosmetic only): the tables and state the rest of the game reads ===== */
-const VER = '2.71.2',
+const VER = '2.71.3',
   MAXLV = 100,
   MAXXP = 2e6;
 function NEEDXP(l) {
@@ -12295,6 +12317,7 @@ function syncProf() {
     if (document.activeElement !== i) i.value = myName;
     w.querySelectorAll('button').forEach(b => b.classList.toggle('on', +b.dataset.c === myCol));
   });
+  if (typeof mnFit === 'function') mnFit();
 }
 function profileUI() {
   const w = document.createElement('div');
@@ -12322,6 +12345,28 @@ function profileUI() {
   return w;
 }
 $('mrow').insertBefore(profileUI(), $('mpen'));
+/* 2.71.3: the name on the menu card gets smaller to fit (down to 13 px) before it is cut short with "...". On a computer the card is
+   narrow, and even a starting name like Rider7897 lost its last letters ("Rider7..."). */
+function mnFit() {
+  const i = $('mrow').querySelector('.prof input');
+  if (!i || !i.clientWidth) return;
+  i.style.fontSize = '';
+  const cs = getComputedStyle(i),
+    room = i.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 2,
+    t = i.value || i.placeholder,
+    g = mnFit.g || (mnFit.g = document.createElement('canvas').getContext('2d'));
+  let f = parseFloat(cs.fontSize);
+  for (; f > 13; f--) {
+    g.font = cs.fontWeight + ' ' + f + 'px ' + cs.fontFamily;
+    if (g.measureText(t).width <= room) break;
+  }
+  i.style.fontSize = f + 'px';
+}
+addEventListener('resize', mnFit);
+$('mrow').querySelector('.prof input').addEventListener('input', mnFit);
+try {
+  document.fonts.ready.then(mnFit);
+} catch (e) {}
 /* The name editor (2.64.1, the leaderboard's in 2.64.2): a box with the name, a short note, Save and Cancel, opened by a button. One sits under
    the name on the menu card (the pencil, #ned) and one in the Leaderboard panel (Change, #lned). Before, the name itself was a text box whose
    note squeezed in beside the color square on PC and ran under the pencil on phones, and in the Leaderboard every letter typed went to the
@@ -21140,6 +21185,17 @@ function verText() {
   return 'v' + VER + (b ? ' · ' + b : LIVE ? '' : ' · Claude');
 }
 const CHANGES = [
+  [
+    '2.71.3',
+    'Fixes from a full play-through',
+    [
+      'On laptops with a short screen, the pause menu now scrolls instead of squeezing the rider list and cutting off its bottom.',
+      'With a controller, every button in the pause menu and other panels can be reached now.',
+      'The main menu no longer lists you as riding for 20 seconds after you leave a ride.',
+      "On phones, the Global leaderboard, menu banners and the tab bar's labels fit the screen, including small phones.",
+      'On a computer, your name on the menu card shrinks to fit instead of being cut short.'
+    ]
+  ],
   [
     '2.71.2',
     'Bigger name tags on phones',
@@ -30537,6 +30593,23 @@ function padMove(d, kb) {
       beam = beam || inBeam;
     }
   }
+  /* 2.71.3: inside a panel (the pause menu, Settings, the leaderboards...), when nothing is within 45 degrees, the nearest button that
+     way at all, so none is out of reach: the pause menu's Call riders on Discord sat below and to the left of the last Remove, and no
+     press led to it. The main menu keeps "else stay" (down from Play does not jump across the screen). */
+  const box = !best && cur.closest(['#pz', '#win', '#tnp', ...Object.keys(PNL)].map(k => '#' + k.replace(/^#/, '')).join(','));
+  if (box)
+    for (const e of cs) {
+      if (e === cur || !box.contains(e)) continue;
+      const r = e.getBoundingClientRect(),
+        dx = r.left + r.width / 2 - ax,
+        dy = r.top + r.height / 2 - ay,
+        along = d === 'r' ? dx : d === 'l' ? -dx : d === 'd' ? dy : -dy,
+        side = hz ? Math.abs(dy) : Math.abs(dx);
+      if (along > 2 && along + side < bs) {
+        bs = along + side;
+        best = e;
+      }
+    }
   if (best) padFocus(best);
 }
 function padPress() {

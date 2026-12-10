@@ -102,7 +102,7 @@ await browser.close();
 console.log('== tests');
 r = run(['test/relay.mjs'], { BASE: `ws://localhost:${PORT}` });
 step('relay test (test/relay.mjs)', r.ok, tail(r.out));
-const quick = ['test/lagcomp.cjs', 'test/medals.cjs', 'test/gamepad.cjs', 'test/keys-menu.cjs', ...(FULL ? ['test/claude-duel.cjs', 'test/items.cjs', 'test/item-boxes.cjs', 'test/bot-items.cjs', 'test/tags.cjs', 'test/minimap.cjs', 'test/new-riders.cjs'] : [])];
+const quick = ['test/lagcomp.cjs', 'test/medals.cjs', 'test/gamepad.cjs', 'test/keys-menu.cjs', ...(FULL ? ['test/claude-duel.cjs', 'test/items.cjs', 'test/item-boxes.cjs', 'test/bot-items.cjs', 'test/tags.cjs', 'test/minimap.cjs', 'test/new-riders.cjs', 'test/menu.cjs'] : [])];
 for (const t of quick) { r = run([t]); step(`game test (${t})`, r.ok, tail(r.out)); }
 finish();
 

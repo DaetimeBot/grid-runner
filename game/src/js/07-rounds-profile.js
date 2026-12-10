@@ -242,6 +242,7 @@ function syncProf() {
     if (document.activeElement !== i) i.value = myName;
     w.querySelectorAll('button').forEach(b => b.classList.toggle('on', +b.dataset.c === myCol));
   });
+  if (typeof mnFit === 'function') mnFit();
 }
 function profileUI() {
   const w = document.createElement('div');
@@ -269,6 +270,28 @@ function profileUI() {
   return w;
 }
 $('mrow').insertBefore(profileUI(), $('mpen'));
+/* 2.71.3: the name on the menu card gets smaller to fit (down to 13 px) before it is cut short with "...". On a computer the card is
+   narrow, and even a starting name like Rider7897 lost its last letters ("Rider7..."). */
+function mnFit() {
+  const i = $('mrow').querySelector('.prof input');
+  if (!i || !i.clientWidth) return;
+  i.style.fontSize = '';
+  const cs = getComputedStyle(i),
+    room = i.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 2,
+    t = i.value || i.placeholder,
+    g = mnFit.g || (mnFit.g = document.createElement('canvas').getContext('2d'));
+  let f = parseFloat(cs.fontSize);
+  for (; f > 13; f--) {
+    g.font = cs.fontWeight + ' ' + f + 'px ' + cs.fontFamily;
+    if (g.measureText(t).width <= room) break;
+  }
+  i.style.fontSize = f + 'px';
+}
+addEventListener('resize', mnFit);
+$('mrow').querySelector('.prof input').addEventListener('input', mnFit);
+try {
+  document.fonts.ready.then(mnFit);
+} catch (e) {}
 /* The name editor (2.64.1, the leaderboard's in 2.64.2): a box with the name, a short note, Save and Cancel, opened by a button. One sits under
    the name on the menu card (the pencil, #ned) and one in the Leaderboard panel (Change, #lned). Before, the name itself was a text box whose
    note squeezed in beside the color square on PC and ran under the pencil on phones, and in the Leaderboard every letter typed went to the

@@ -3430,6 +3430,7 @@ body.garage #ov {
   #glb {
     width: 96vw;
     padding: 12px;
+    box-sizing: border-box; /* 2.71.3: the padding and border inside the 96vw (it was 400 px wide on a 390 px phone, both sides cut off) */
   }
   #glr .row.gr,
   #glr .row.ghd {
@@ -4078,4 +4079,15 @@ body.padnav :focus {
 .padmap b {
   font-weight: 600;
   color: #fff;
+}
+/* 2.71.3: the phone tab bar's labels get a little smaller on narrow phones (360 px and under, as most Android phones): "Leaderboard"
+   was wider than its tab and ran into "Progress" and off the screen's edge. Never past their tab, whatever the phone's font */
+@media (max-width: 860px) and (min-height: 521px) {
+  #ov #mnav .mnl {
+    font-size: min(11px, 2.8vw);
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
 }
