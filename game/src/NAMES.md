@@ -16,6 +16,7 @@ Settings and saving
   STO      whether local storage works                    [01]   SNK/SNS  sound settings key / values                  [03]
   KB/KM    key bindings (keyboard / mouse)                [04]   RNG/MK  minimap range / scale                         [04]
   MMS/MMR  minimap size / range choices                   [26]
+  PXMAX    most pixels drawn a frame (4K's worth)         [01]   blRT  the glow's smooth-edged picture (BL.aa: samples) [01]
 Rider progress
   PROG     XP, level, chosen trail style, glow, burst     [05]   PRO/PROK  rider names on this device / its storage key [09]
   XPV      how much XP each thing is worth                [05]   DXP_END   end of Double XP week (dxpOn() says if on) [13]

@@ -8835,7 +8835,7 @@ body.padnav :focus {
 </main>
 </div>
 <script src="/vendor/three.min.js"></script>
-<script>window.GR_BUILD='d8c1fc192d';
+<script>window.GR_BUILD='c966279266';
 /* Crash reports (2.36): when a JavaScript error happens in a player's browser, tell the site (POST /err, see src/errs.js), so a problem
    on a phone or browser we never tested shows up on the /err page the same day.
    Sent: the game version, the message, the place in the code, phone or computer, browser and system, and whether a ride was on.
@@ -10344,11 +10344,15 @@ try {
 const fpsEl = document.getElementById('fps');
 let autoK = IS_MOBILE ? 0.8 : 1;
 const QM = [0.6, 0.8, 1, 1.5],
+  /* 2.67: never more than a 4K screen's worth of pixels a frame. Ultra on a 4K monitor set to 200% asked for 3 times the window each way,
+     18.7 million pixels, while the glow drew the scene at only three quarters of the screen and stretched it */
+  PXMAX = 3840 * 2160,
   /* 2.41: on phones never draw sharper than the screen itself (Ultra's 1.5x would be 2.25 times the pixels for no visible gain) */
   prFor = () => {
     const d = window.devicePixelRatio || 1,
-      v = Math.min(d, 2) * (GFX.q === 4 ? autoK : QM[GFX.q]);
-    return Math.max(0.5, Math.min(3, IS_MOBILE ? Math.min(v, d) : v));
+      v = Math.min(d, 2) * (GFX.q === 4 ? autoK : QM[GFX.q]),
+      px = Math.max(1, (cv.clientWidth || innerWidth) * (cv.clientHeight || innerHeight));
+    return Math.max(0.5, Math.min(3, Math.sqrt(PXMAX / px), IS_MOBILE ? Math.min(v, d) : v));
   };
 /* Low latency display: ask the browser to draw the canvas without waiting for the screen sync (Chrome and Edge; others ignore it). The renderer takes this context. */
 const LLX = { want: GFX.ll, on: false };
@@ -10393,8 +10397,10 @@ let rsW = 0,
 function rs() {
   const el = R.domElement,
     w = Math.max(1, Math.round(el.clientWidth || innerWidth)),
-    h = Math.max(1, Math.round(el.clientHeight || innerHeight)),
-    pr = R.getPixelRatio();
+    h = Math.max(1, Math.round(el.clientHeight || innerHeight));
+  if ((w !== rsW || h !== rsH) && R.getPixelRatio() !== prFor())
+    R.setPixelRatio(prFor()); /* 2.67: the 4K limit depends on the window size */
+  const pr = R.getPixelRatio();
   if (w === rsW && h === rsH && pr === rsPR) return;
   rsW = w;
   rsH = h;
@@ -10405,8 +10411,22 @@ function rs() {
   blSize();
 }
 /* glow (bloom, 2.20): a soft halo around everything bright, the classic light-cycle look. Settings, Graphics, Glow: Off, Soft or Strong.
-   Loaded only when it is on (public/vendor/bloom.js, three.js r128 examples). If it cannot load, the game simply draws without it. */
-const BL = { c: null, p: null, busy: false, fail: false, str: [0, 0.6, 1.05] };
+   Loaded only when it is on (public/vendor/bloom.js, three.js r128 examples). If it cannot load, the game simply draws without it.
+   2.67: the glow draws the scene into a picture of its own before adding the halo, and that picture had no anti-aliasing, so every edge
+   was jagged whatever the browser offered. On WebGL2 it now takes 4 samples a pixel (blRT; BL.aa is how many, 0 without). On computers
+   it is also drawn as sharp as the screen (it stopped at 1.5 times the window, three quarters of a 4K screen at 200%); phones keep 1.5. */
+const BL = { c: null, p: null, busy: false, fail: false, aa: 0, str: [0, 0.6, 1.05] };
+function blRT() {
+  try {
+    const n = R.capabilities.isWebGL2 && T.WebGLMultisampleRenderTarget ? Math.min(4, R.capabilities.maxSamples | 0) : 0;
+    if (n < 2) return undefined;
+    const rt = new T.WebGLMultisampleRenderTarget(1, 1, { minFilter: T.LinearFilter, magFilter: T.LinearFilter, format: T.RGBAFormat });
+    rt.samples = n;
+    return rt;
+  } catch (e) {
+    return undefined;
+  }
+}
 function blLoad() {
   if (BL.c || BL.busy || BL.fail || !GFX.bl) return;
   BL.busy = true;
@@ -10415,7 +10435,9 @@ function blLoad() {
   sc.onload = () => {
     BL.busy = false;
     try {
-      const c = new T.EffectComposer(R);
+      const rt = blRT(),
+        c = new T.EffectComposer(R, rt);
+      BL.aa = rt ? rt.samples : 0;
       c.addPass(new T.RenderPass(S, cam));
       const b = new T.UnrealBloomPass(new T.Vector2(256, 256), 1, 0.45, 0.5);
       c.addPass(b);
@@ -10436,7 +10458,7 @@ function blLoad() {
 }
 function blSize() {
   if (!BL.c) return;
-  BL.c.setPixelRatio(Math.min(R.getPixelRatio(), 1.5));
+  BL.c.setPixelRatio(IS_MOBILE ? Math.min(R.getPixelRatio(), 1.5) : R.getPixelRatio());
   BL.c.setSize(rsW, rsH);
 }
 function blApply() {
@@ -12214,7 +12236,7 @@ let hostId = null,
   pzKey = '';
 const annT = new Map();
 /* ===== levels, XP and rewards (cosmetic only): the tables and state the rest of the game reads ===== */
-const VER = '2.66.7',
+const VER = '2.67.0',
   MAXLV = 100,
   MAXXP = 2e6;
 function NEEDXP(l) {
@@ -22134,6 +22156,14 @@ function verText() {
   return 'v' + VER + (b ? ' · ' + b : LIVE ? '' : ' · Claude');
 }
 const CHANGES = [
+  [
+    '2.67.0',
+    'Sharper graphics',
+    [
+      'Smooth edges: with Glow on, the arena used to be drawn without anti-aliasing, so tower edges, wall outlines and bike outlines came out jagged and broken into dots. They are now drawn with 4 samples a pixel, on computers and phones.',
+      "On 4K and other high-resolution screens the game is now drawn at the screen's full sharpness. Before, the glow drew the scene at three quarters of a 4K screen and stretched it."
+    ]
+  ],
   [
     '2.66.7',
     'One tap on Play after a ride',

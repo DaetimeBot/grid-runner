@@ -810,6 +810,18 @@ Every rider shows an **emblem** (a small badge) and a **calling card** (a wide b
 - The in-match leaderboard shows each rider's emblem; bots have none.
 - Tests: `test/killcards.cjs` (a real derez between two riders, bots, the setting, the leaderboard, Claude's looks and the duel).
 
+## Sharper graphics (version 2.67.0)
+
+With Glow on (everyone's default since 2.41) the game draws the scene into a picture of its own, adds the halo, then puts that on the screen. That picture had no anti-aliasing (the browser's anti-aliasing only covers drawing straight to the screen), and on computers it was drawn at no more than 1.5 times the window, so on a 4K monitor set to 200% the scene was drawn at 2880 x 1620 and stretched to the screen, while the screen itself was asked for 5760 x 3240 (18.7 million pixels a frame, for nothing).
+
+- **Smooth edges:** on WebGL2 (every current browser, iPhones from iOS 15) the glow's picture now takes 4 samples a pixel (`blRT` in `js/01-setup.js`, a three.js `WebGLMultisampleRenderTarget`; `BL.aa` says how many, 0 where it is not available, which draws as before). Tower edges, wall outlines and bike outlines are clean lines instead of stair steps and dots.
+- **As sharp as the screen on computers:** the glow now draws at the same sharpness as the canvas (Ultra: 1.5 times the window on ordinary screens, as before; the screen's own resolution on high-resolution ones). Phones keep 1.5 times the page, as before.
+- **Never more than 4K a frame:** `prFor` now stops at a 4K screen's worth of pixels (`PXMAX`, 3840 x 2160), worked out again when the window changes size. A 4K screen at 200% now draws 3840 x 2160 once instead of 2880 x 1620 stretched to 5760 x 3240.
+
+Cost, timed on the same frame (RTX 5090): 4K unchanged (0.43 ms a frame), 1080p and 1440p about 0.1 ms more, phone-sized about the same. Computers ride at about 360 frames a second and phones at about 119 (`/perf`, 30 days), so there is room; `/perf` by version will show any change.
+
+Tests: `test/sharp.cjs` (needs a dev server: 1080p, 4K at 200%, 1440p, 5K at 200% and an iPhone: 4 samples, the canvas and glow sizes, never more than 4K, the picture is not blank, a window made bigger stays within 4K, Glow off unchanged); `npm run check` now checks the glow's samples and size in its two-tab ride.
+
 ## One tap on Play after a ride (version 2.66.7)
 
 Since 2.56.1 a click or tap outside an open menu panel only closes it, so it cannot also press a button underneath. That included the "Rewards earned" box, which opens by itself on the menu at the end of every ride that earned something, so Play needed two taps after most rides. Rewards earned now works like the Level Rush box that opens by itself (2.65.1): a click outside it closes it and still does what was clicked (`js/20-wire-up-lobbies.js`, the outside-click handler). The other panels, which the rider opens, keep swallowing that click.

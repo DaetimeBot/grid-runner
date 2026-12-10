@@ -30,6 +30,14 @@ function verText() {
 }
 const CHANGES = [
   [
+    '2.67.0',
+    'Sharper graphics',
+    [
+      'Smooth edges: with Glow on, the arena used to be drawn without anti-aliasing, so tower edges, wall outlines and bike outlines came out jagged and broken into dots. They are now drawn with 4 samples a pixel, on computers and phones.',
+      "On 4K and other high-resolution screens the game is now drawn at the screen's full sharpness. Before, the glow drew the scene at three quarters of a 4K screen and stretched it."
+    ]
+  ],
+  [
     '2.66.7',
     'One tap on Play after a ride',
     ['After a ride, the Rewards earned box no longer swallows your first tap on Play: one tap closes it and starts the next ride.']
