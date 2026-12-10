@@ -542,7 +542,7 @@ canvas {
   flex: none;
   align-self: center;
   font:
-    800 10px Orbitron,
+    800 11px Orbitron,
     sans-serif;
   color: #eadcff;
   background: rgba(2, 6, 13, 0.55);
@@ -1081,7 +1081,7 @@ body.mmr #perks {
   color: #5f8fa0;
 }
 .pkc small {
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 500;
   color: inherit;
   white-space: nowrap;
@@ -1128,6 +1128,19 @@ body.inmenu #pk {
   background: rgb(4, 10, 18);
   box-shadow: 0 0 18px rgba(255, 122, 24, 0.35);
   text-shadow: 0 0 8px rgba(255, 122, 24, 0.5);
+  /* 2.71.4: on the news card's dots (pkAt), else at the bottom: over the key hints, on phones just above the tab bar */
+  top: auto;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 14px);
+}
+@media (max-width: 860px) and (min-height: 521px) {
+  body.inmenu #pk {
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 78px);
+  }
+}
+body.inmenu #pk.at {
+  top: var(--pky);
+  bottom: auto;
+  left: var(--pkx);
 }
 #sc {
   position: fixed;
@@ -3902,7 +3915,7 @@ body.paused #pzb {
   align-self: center;
   margin: 0 8px;
   font:
-    700 10px Orbitron,
+    700 11px Orbitron,
     sans-serif;
   white-space: nowrap;
 }
@@ -4123,7 +4136,7 @@ body.nopng #rd .pngv {
   bottom: calc(env(safe-area-inset-bottom, 0px) + 4px);
   z-index: 3;
   font:
-    700 10px Orbitron,
+    700 11px Orbitron,
     sans-serif;
   color: #7fb6c8;
   background: rgba(2, 6, 13, 0.7);
@@ -4607,10 +4620,10 @@ body.inmenu #bst2 {
   }
   .pkc {
     padding: 5px 9px;
-    font-size: 10px;
+    font-size: 11px;
   }
   .pkc small {
-    font-size: 10px;
+    font-size: 11px;
   }
   .sthd {
     position: sticky;
@@ -4771,7 +4784,7 @@ body.inmenu #bst2 {
 #ov #tag {
   margin: 7px 0 0;
   font:
-    500 9px/1 Orbitron,
+    500 10px/1 Orbitron,
     sans-serif;
   letter-spacing: 0.26em;
   text-shadow: none;
@@ -4866,7 +4879,7 @@ body.inmenu #bst2 {
 }
 #ov #plv .p1 {
   font:
-    700 10px/1 Orbitron,
+    700 11px/1 Orbitron,
     sans-serif;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -5119,7 +5132,7 @@ body.inmenu #bst2 {
 }
 .mk {
   font:
-    500 10px/1 Orbitron,
+    500 11px/1 Orbitron,
     sans-serif;
   letter-spacing: 0.22em;
   text-transform: uppercase;
@@ -5311,7 +5324,7 @@ body.inmenu #bst2 {
   }
   #ov #tag {
     margin-top: 4px;
-    font-size: 8px;
+    font-size: 9px;
   }
   #mcard {
     gap: 6px;
@@ -5347,7 +5360,7 @@ body.inmenu #bst2 {
     height: 40px;
     gap: 6px;
     padding: 0 6px;
-    font-size: 10px;
+    font-size: 11px;
   }
   #mnav button svg {
     width: 18px;
@@ -5681,7 +5694,7 @@ body.inmenu #bst2 {
   }
   #ov .mdu .diff button {
     height: 44px;
-    font-size: 10px;
+    font-size: 11px;
   }
   #ov #duel {
     grid-row: 2;
@@ -5986,7 +5999,7 @@ body.inmenu #bst2 {
 }
 .nxr {
   margin-top: 3px;
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1.3;
   color: #ffd23f;
 }
@@ -6241,7 +6254,7 @@ body.inmenu #bst2 {
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 10px;
+  font-size: 11px;
   color: #7fb6c8;
   min-width: 0;
 }
@@ -6276,7 +6289,7 @@ body.inmenu #bst2 {
 }
 #frd .frhint {
   margin: 5px 0 0;
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1.4;
   color: #7fb6c8;
 }
@@ -6298,7 +6311,7 @@ body.inmenu #bst2 {
   background: transparent;
   color: #7fb6c8;
   font:
-    600 10px Orbitron,
+    600 11px Orbitron,
     sans-serif;
   cursor: pointer;
 }
@@ -6416,7 +6429,7 @@ body.inmenu #bst2 {
 #glr .ga .lbtn {
   width: 100%;
   padding: 5px 2px;
-  font-size: 10px;
+  font-size: 11px;
   text-align: center;
   white-space: nowrap;
 }
@@ -6440,7 +6453,7 @@ body.inmenu #bst2 {
   margin: 0;
   background: none;
   border: 0;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -7854,14 +7867,14 @@ body.garage #ov {
 }
 #prg .rst span {
   margin-top: 2px;
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: #8fdcf0;
 }
 #prg .rst small {
   margin-top: 1px;
-  font-size: 10px;
+  font-size: 11px;
   color: #5f8fa0;
 }
 #prg p.rtier {
@@ -8805,6 +8818,15 @@ body.padnav :focus {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+}
+/* 2.71.4: on a phone or tablet held upright, the menu's boxes stay between the title and the tab bar. A tall one (Progress, Settings,
+   the leaderboards...) is centered at up to 82% of the screen, so its top edge ran through "Grid Runner" or its subtitle and its bottom
+   over the tab bar's icons */
+@media (max-width: 860px) and (min-height: 521px) {
+  body.inmenu :is(#lb, #glb, #stg, #prg, #frd, #dci, #wn, #wnp) {
+    /* 40px: the boxes' own padding and border, which max-height leaves out */
+    max-height: min(82vh, calc(100% - 2 * (72px + max(env(safe-area-inset-top, 0px), env(safe-area-inset-bottom, 0px))) - 40px));
   }
 }
 </style></head><body>
@@ -10937,7 +10959,7 @@ let hostId = null,
   pzKey = '';
 const annT = new Map();
 /* ===== levels, XP and rewards (cosmetic only): the tables and state the rest of the game reads ===== */
-const VER = '2.71.3',
+const VER = '2.71.4',
   MAXLV = 100,
   MAXXP = 2e6;
 function NEEDXP(l) {
@@ -12545,11 +12567,25 @@ function banner(t, ms) {
   $('hint').style.opacity = 0;
   const b = $('pk');
   b.textContent = t;
+  pkAt(b);
   b.style.opacity = 1;
   clearTimeout(pkT);
   pkT = setTimeout(() => {
     b.style.opacity = 0;
   }, ms || 2600);
+}
+/* 2.71.4: on the menu a banner sits on the news card's dots, between the news and the ride cards (at the top it covered the news card on
+   a computer and your rider card on a phone, as "Exclusive unlocked" did on a first visit). With the dots not on screen (scrolled
+   away, or a single news card), at the bottom: over the key hints, and on phones just above the tab bar. */
+function pkAt(b) {
+  const n = document.body.classList.contains('inmenu') && document.querySelector('#mfeed .fnav'),
+    r = n && n.getBoundingClientRect(),
+    at = !!(r && r.height && r.top >= 0 && r.bottom <= innerHeight - 90);
+  b.classList.toggle('at', at);
+  if (!at) return;
+  const w = b.offsetWidth / 2 + 8;
+  b.style.setProperty('--pky', Math.round(r.top + r.height / 2 - b.offsetHeight / 2) + 'px');
+  b.style.setProperty('--pkx', Math.round(Math.min(innerWidth - w, Math.max(w, r.left + r.width / 2))) + 'px');
 }
 function perkBanner(t) {
   SND.play('perk', { dly: 0.32 });
@@ -21186,6 +21222,15 @@ function verText() {
 }
 const CHANGES = [
   [
+    '2.71.4',
+    'Tidier menus',
+    [
+      'Messages on the main menu (like a newly unlocked reward) no longer cover your rider card or the news: they appear between the news and the ride cards.',
+      'On phones and tablets, menu boxes like Progress and Settings stay between the title and the tab bar instead of covering them.',
+      'The smallest text in the menus and on the riding screen is a size bigger and easier to read.'
+    ]
+  ],
+  [
     '2.71.3',
     'Fixes from a full play-through',
     [
@@ -28343,6 +28388,8 @@ function fdSync(top) {
   }
   if (cur !== FD.i) fdShow(cur);
   else fdMark(cur);
+  /* 2.71.4: a banner already up moves onto the dots (a first visit's "Exclusive unlocked" comes before the cards are made) */
+  if ($('pk').style.opacity === '1') pkAt($('pk'));
 }
 /* phones held upright: the tip stays under the ride cards (as in 2.46), out of the box. Tips change length every few seconds, and on a
    small phone the longest is the tallest card, so in the box it would make Play move. */

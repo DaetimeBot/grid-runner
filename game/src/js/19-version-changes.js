@@ -30,6 +30,15 @@ function verText() {
 }
 const CHANGES = [
   [
+    '2.71.4',
+    'Tidier menus',
+    [
+      'Messages on the main menu (like a newly unlocked reward) no longer cover your rider card or the news: they appear between the news and the ride cards.',
+      'On phones and tablets, menu boxes like Progress and Settings stay between the title and the tab bar instead of covering them.',
+      'The smallest text in the menus and on the riding screen is a size bigger and easier to read.'
+    ]
+  ],
+  [
     '2.71.3',
     'Fixes from a full play-through',
     [

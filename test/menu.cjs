@@ -1,4 +1,4 @@
-/* Main menu (2.18; the card's name fits and the phone Global leaderboard fits in 2.71.3): profile and links in a sidebar, three mode tiles, Missions removed; on phones a card stack with a bottom tab bar.
+/* Main menu (2.18; the card's name fits and the phone Global leaderboard fits in 2.71.3; banners on the news dots, boxes clear of the title and tab bar and bigger small labels in 2.71.4): profile and links in a sidebar, three mode tiles, Missions removed; on phones a card stack with a bottom tab bar.
    Needs Playwright. Run: node test/menu.cjs [path to grid-runner.html]
    SHOTS=folder saves screenshots. ORBITRON_CSS=file serves that @font-face CSS in place of Google Fonts, so text is as wide as on a real device. */
 const {chromium}=require('playwright');const fs=require('fs');const path=require('path');
@@ -156,4 +156,36 @@ const noScrollX=page=>page.evaluate(()=>{const o=document.getElementById('ov');r
   ok(g.l>=0&&g.r<=g.W,w+' px phone: the Global leaderboard fits the screen (it was 400 px wide on a 390 px phone)',g);
   ok(g.fs===g.d,w+' px phone: the name on the card keeps its full size (the card is wide there)',g);
   ok(!errs.length,w+' px phone: no errors',errs);await ctx.close()}
+ /* ---- 2.71.4: a banner on the menu sits on the news card's dots, clear of the rider card and the news text; with the dots off screen,
+   at the bottom (on phones above the tab bar); while riding, where it always was ---- */
+ const BN=()=>{say('Exclusive unlocked: Founder - Holo trail');const k=document.getElementById('pk').getBoundingClientRect(),hit=s=>{const e=document.querySelector(s);if(!e||!e.getClientRects().length)return false;const r=e.getBoundingClientRect();return r.width>0&&r.left<k.right&&r.right>k.left&&r.top<k.bottom-2&&r.bottom>k.top+2};
+  const n=document.getElementById('mnav').getBoundingClientRect(),nv=document.querySelector('#mfeed .fnav').getBoundingClientRect();return{hasDots:nv.height>0&&nv.top>=0&&nv.bottom<=innerHeight-90,pk:[k.left,k.top,k.right,k.bottom].map(Math.round),card:hit('#mcard'),dots:hit('#mfeed .fnav'),text:[...document.querySelectorAll('#mfeed [data-fon] *')].some(e=>e.children.length===0&&e.textContent.trim()&&(()=>{const r=e.getBoundingClientRect();return r.width&&r.left<k.right&&r.right>k.left&&r.top<k.bottom-2&&r.bottom>k.top+2})()),navTop:n.height&&getComputedStyle(document.getElementById('mnav')).position==='fixed'?Math.round(n.top):null,W:innerWidth,H:innerHeight}};
+ for(const [w,h,ph] of [[1280,800],[1366,657],[390,844,1],[320,640,1],[750,342,1]]){const {page,ctx,errs}=await open(browser,w,h,ph);
+  await page.waitForFunction(()=>FD.ids.length>1,null,{timeout:5000}).catch(()=>{});
+  const b=await page.evaluate(c=>{document.getElementById('dcm').hidden=false;return eval('('+c+')')()},BN.toString());
+  ok((b.hasDots?b.dots:b.navTop===null?b.pk[3]<=b.H:b.pk[3]<=b.navTop)&&(b.hasDots||w<1000)&&!b.card&&!b.text&&b.pk[0]>=0&&b.pk[2]<=b.W,w+'x'+h+': a banner on the menu sits on the news dots (with one news card, at the bottom), off the rider card and the news text',b);
+  const b2=await page.evaluate(c=>{document.getElementById('mfeed').hidden=true;return eval('('+c+')')()},BN.toString());
+  ok(!b2.card&&b2.pk[3]<=b2.H&&(b2.navTop===null||b2.pk[3]<=b2.navTop),w+'x'+h+': with no news dots, at the bottom, above the tab bar',b2);
+  if(w===1280){await page.evaluate(()=>{document.getElementById('mfeed').hidden=false;document.getElementById('go').click()});await page.waitForTimeout(500);
+   const rd=await page.evaluate(()=>{banner('Perk unlocked: Longer boost');const r=document.getElementById('pk').getBoundingClientRect();return{run,t:Math.round(r.top)}});
+   ok(rd.run&&rd.t<120,'while riding, a banner is at the top as before',rd)}
+  ok(!errs.length,w+'x'+h+' banner: no errors',errs);await ctx.close()}
+ /* ---- 2.71.4: a phone or tablet held upright keeps the menu's boxes between the title and the tab bar (a tall one ran over "Grid Runner"
+   and over the tab bar's icons) ---- */
+ for(const [w,h] of [[390,664],[375,548],[412,915],[820,1180]]){const {page,ctx,errs}=await open(browser,w,h,true);
+  const bad=await page.evaluate(()=>{const out=[],PN={lb:()=>showLB(true),glb:()=>showG(true),prg:()=>prgShow(true),frd:()=>frShow(true),stg:()=>showSet(true),dci:()=>dcShow(true),wn:()=>wnShow(true)};
+   for(const id in PN){PN[id]();const e=document.getElementById(id),x=document.createElement('div');x.style.height='3000px';e.append(x);
+    const r=e.getBoundingClientRect(),t=document.getElementById('tag').getBoundingClientRect(),n=document.getElementById('mnav').getBoundingClientRect();
+    if(r.top<t.bottom+4||r.bottom>n.top||e.scrollHeight<=e.clientHeight)out.push(id+' '+Math.round(r.top)+'-'+Math.round(r.bottom)+' title '+Math.round(t.bottom)+' tabs '+Math.round(n.top));x.remove();PNL[id]()}
+   return out});
+  ok(!bad.length,w+'x'+h+': every menu box, at its tallest, stays between the title and the tab bar and scrolls',bad);
+  ok(!errs.length,w+'x'+h+' boxes: no errors',errs);await ctx.close()}
+ /* ---- 2.71.4: the smallest labels are a size bigger (the menu card, the ride cards, Progress, ping, version, phone duel buttons) ---- */
+ {const {page,ctx,errs}=await open(browser,1280,800);
+  const z=await page.evaluate(()=>{prgShow(true);const f=s=>{const e=document.querySelector(s);return e?parseFloat(getComputedStyle(e).fontSize):0};const r={tag:f('#ov #tag'),p1:f('#ov #plv .p1'),mk:f('.mk'),nxr:f('.nxr'),ver:f('#ver'),png:(()=>{const x=document.createElement('span');x.className='png';document.body.append(x);const v=parseFloat(getComputedStyle(x).fontSize);x.remove();return v})(),rst:f('#prg .rst span'),rsts:f('#prg .rst small'),lmb:f('.lmb')||11,pkc:(()=>{const x=document.createElement('div');x.className='pkc';x.innerHTML='<small>3 kills to go</small>';document.body.append(x);const v=parseFloat(getComputedStyle(x.firstChild).fontSize);x.remove();return v})()};PNL.prg();return r});
+  ok(z.tag>=10&&Object.entries(z).every(([k,v])=>k==='tag'||v>=11),'computer: the small labels are a size bigger (subtitle 10 px, the rest 11 px; they were 9 and 10)',z);
+  await ctx.close()}
+ {const {page,ctx}=await open(browser,375,667,true);
+  const d=await page.evaluate(()=>parseFloat(getComputedStyle(document.querySelector('#ov .mdu .diff button')).fontSize));
+  ok(d>=11,'phone: the Easy, Normal and Hard buttons are 11 px (they were 10)',d);await ctx.close()}
  await browser.close();console.log(fails?'FAILED '+fails:'ALL OK');process.exit(fails?1:0)})();

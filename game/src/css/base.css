@@ -536,7 +536,7 @@ canvas {
   flex: none;
   align-self: center;
   font:
-    800 10px Orbitron,
+    800 11px Orbitron,
     sans-serif;
   color: #eadcff;
   background: rgba(2, 6, 13, 0.55);
@@ -1075,7 +1075,7 @@ body.mmr #perks {
   color: #5f8fa0;
 }
 .pkc small {
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 500;
   color: inherit;
   white-space: nowrap;
@@ -1122,6 +1122,19 @@ body.inmenu #pk {
   background: rgb(4, 10, 18);
   box-shadow: 0 0 18px rgba(255, 122, 24, 0.35);
   text-shadow: 0 0 8px rgba(255, 122, 24, 0.5);
+  /* 2.71.4: on the news card's dots (pkAt), else at the bottom: over the key hints, on phones just above the tab bar */
+  top: auto;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 14px);
+}
+@media (max-width: 860px) and (min-height: 521px) {
+  body.inmenu #pk {
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 78px);
+  }
+}
+body.inmenu #pk.at {
+  top: var(--pky);
+  bottom: auto;
+  left: var(--pkx);
 }
 #sc {
   position: fixed;
@@ -3896,7 +3909,7 @@ body.paused #pzb {
   align-self: center;
   margin: 0 8px;
   font:
-    700 10px Orbitron,
+    700 11px Orbitron,
     sans-serif;
   white-space: nowrap;
 }
@@ -4117,7 +4130,7 @@ body.nopng #rd .pngv {
   bottom: calc(env(safe-area-inset-bottom, 0px) + 4px);
   z-index: 3;
   font:
-    700 10px Orbitron,
+    700 11px Orbitron,
     sans-serif;
   color: #7fb6c8;
   background: rgba(2, 6, 13, 0.7);
@@ -4601,10 +4614,10 @@ body.inmenu #bst2 {
   }
   .pkc {
     padding: 5px 9px;
-    font-size: 10px;
+    font-size: 11px;
   }
   .pkc small {
-    font-size: 10px;
+    font-size: 11px;
   }
   .sthd {
     position: sticky;

@@ -121,6 +121,8 @@ function fdSync(top) {
   }
   if (cur !== FD.i) fdShow(cur);
   else fdMark(cur);
+  /* 2.71.4: a banner already up moves onto the dots (a first visit's "Exclusive unlocked" comes before the cards are made) */
+  if ($('pk').style.opacity === '1') pkAt($('pk'));
 }
 /* phones held upright: the tip stays under the ride cards (as in 2.46), out of the box. Tips change length every few seconds, and on a
    small phone the longest is the tallest card, so in the box it would make Play move. */

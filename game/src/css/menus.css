@@ -55,7 +55,7 @@
 #ov #tag {
   margin: 7px 0 0;
   font:
-    500 9px/1 Orbitron,
+    500 10px/1 Orbitron,
     sans-serif;
   letter-spacing: 0.26em;
   text-shadow: none;
@@ -150,7 +150,7 @@
 }
 #ov #plv .p1 {
   font:
-    700 10px/1 Orbitron,
+    700 11px/1 Orbitron,
     sans-serif;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -403,7 +403,7 @@
 }
 .mk {
   font:
-    500 10px/1 Orbitron,
+    500 11px/1 Orbitron,
     sans-serif;
   letter-spacing: 0.22em;
   text-transform: uppercase;
@@ -595,7 +595,7 @@
   }
   #ov #tag {
     margin-top: 4px;
-    font-size: 8px;
+    font-size: 9px;
   }
   #mcard {
     gap: 6px;
@@ -631,7 +631,7 @@
     height: 40px;
     gap: 6px;
     padding: 0 6px;
-    font-size: 10px;
+    font-size: 11px;
   }
   #mnav button svg {
     width: 18px;
@@ -965,7 +965,7 @@
   }
   #ov .mdu .diff button {
     height: 44px;
-    font-size: 10px;
+    font-size: 11px;
   }
   #ov #duel {
     grid-row: 2;
@@ -1270,7 +1270,7 @@
 }
 .nxr {
   margin-top: 3px;
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1.3;
   color: #ffd23f;
 }
@@ -1525,7 +1525,7 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 10px;
+  font-size: 11px;
   color: #7fb6c8;
   min-width: 0;
 }
@@ -1560,7 +1560,7 @@
 }
 #frd .frhint {
   margin: 5px 0 0;
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1.4;
   color: #7fb6c8;
 }
@@ -1582,7 +1582,7 @@
   background: transparent;
   color: #7fb6c8;
   font:
-    600 10px Orbitron,
+    600 11px Orbitron,
     sans-serif;
   cursor: pointer;
 }
@@ -1700,7 +1700,7 @@
 #glr .ga .lbtn {
   width: 100%;
   padding: 5px 2px;
-  font-size: 10px;
+  font-size: 11px;
   text-align: center;
   white-space: nowrap;
 }
@@ -1724,7 +1724,7 @@
   margin: 0;
   background: none;
   border: 0;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -3138,14 +3138,14 @@ body.garage #ov {
 }
 #prg .rst span {
   margin-top: 2px;
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: #8fdcf0;
 }
 #prg .rst small {
   margin-top: 1px;
-  font-size: 10px;
+  font-size: 11px;
   color: #5f8fa0;
 }
 #prg p.rtier {
@@ -4089,5 +4089,14 @@ body.padnav :focus {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+}
+/* 2.71.4: on a phone or tablet held upright, the menu's boxes stay between the title and the tab bar. A tall one (Progress, Settings,
+   the leaderboards...) is centered at up to 82% of the screen, so its top edge ran through "Grid Runner" or its subtitle and its bottom
+   over the tab bar's icons */
+@media (max-width: 860px) and (min-height: 521px) {
+  body.inmenu :is(#lb, #glb, #stg, #prg, #frd, #dci, #wn, #wnp) {
+    /* 40px: the boxes' own padding and border, which max-height leaves out */
+    max-height: min(82vh, calc(100% - 2 * (72px + max(env(safe-area-inset-top, 0px), env(safe-area-inset-bottom, 0px))) - 40px));
   }
 }

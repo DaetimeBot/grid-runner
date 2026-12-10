@@ -814,6 +814,15 @@ Every rider shows an **emblem** (a small badge) and a **calling card** (a wide b
 - The in-match leaderboard shows each rider's emblem; bots have none.
 - Tests: `test/killcards.cjs` (a real derez between two riders, bots, the setting, the leaderboard, Claude's looks and the duel).
 
+## Tidier menus (version 2.71.4)
+
+Three looks issues left over from the 2.71.3 play-through:
+
+- **Banners on the menu** (such as "Exclusive unlocked: ..." on a first visit, or "Friend request sent") sit on the news card's dots, between the news and the ride cards. At the top they covered the news card on a computer and your rider card on a phone. If the dots are not on screen (a single news card, or scrolled away), the banner goes to the bottom of the screen: over the key hints, and on phones just above the tab bar. While riding, banners are where they always were. A banner shown before the news card is built (the first visit's) moves onto the dots once it is. `pkAt` in `js/07-rounds-profile.js` places it, and `fdSync` in `js/34-menu-feed.js` calls it again.
+- **Menu boxes on phones and tablets held upright** (Leaderboard, Global leaderboard, Progress, Friends, Settings, Discord, What's new) stay between the title and the tab bar. A tall one was centered at up to 82% of the screen, so its top edge ran through "Grid Runner" or "Neon light-wall arena" and its bottom covered the tab bar's icons. They are a little shorter on small phones, and scroll as before.
+- **The smallest labels are a size bigger:** 10 px labels are now 11 px and the 9 px subtitle is 10 px (8 to 9 px on a sideways phone). That covers the menu card's level and next reward, the ride cards' labels, ping, version, the phone duel's Easy, Normal and Hard, Progress's stat labels, Friends' code and hints, the Global leaderboard's column names and Add friend, the round leaderboard's Mute and + Friend, the sideways phone's menu labels, and the riding screen's item hint ("3 kills to go"). Badges and key caps stay as they were. No text is cut off or runs past its box at any of the screen sizes from 2.71.3.
+- **Tests:** `node test/menu.cjs` (where a banner sits on five screen sizes, with and without the news dots and while riding; every box at its tallest between the title and the tab bar on four phones and tablets; the label sizes).
+
 ## Fixes from a full play-through (version 2.71.3)
 
 I played the whole game in test browsers on computer screens (1920x1080, 1366x768, 1024x640), phones (iPhone 13 upright and sideways, iPhone SE, Pixel 7), an iPad and with a controller. Every menu panel was opened and closed, and real rides, deaths, respawns, items, the pause menu, Settings, the leaderboard, a Claude duel and the tournament screen were checked each time. The script flagged errors, failed requests, anything off the screen or cut off, and buttons covered by others. A map of every D-pad move also showed which buttons a controller could reach. The live crash, frame-rate and bug reports had nothing new (only browser-extension errors from old versions; phones at about 119 fps). What it found and fixed:

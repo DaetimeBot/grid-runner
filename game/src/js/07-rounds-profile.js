@@ -470,11 +470,25 @@ function banner(t, ms) {
   $('hint').style.opacity = 0;
   const b = $('pk');
   b.textContent = t;
+  pkAt(b);
   b.style.opacity = 1;
   clearTimeout(pkT);
   pkT = setTimeout(() => {
     b.style.opacity = 0;
   }, ms || 2600);
+}
+/* 2.71.4: on the menu a banner sits on the news card's dots, between the news and the ride cards (at the top it covered the news card on
+   a computer and your rider card on a phone, as "Exclusive unlocked" did on a first visit). With the dots not on screen (scrolled
+   away, or a single news card), at the bottom: over the key hints, and on phones just above the tab bar. */
+function pkAt(b) {
+  const n = document.body.classList.contains('inmenu') && document.querySelector('#mfeed .fnav'),
+    r = n && n.getBoundingClientRect(),
+    at = !!(r && r.height && r.top >= 0 && r.bottom <= innerHeight - 90);
+  b.classList.toggle('at', at);
+  if (!at) return;
+  const w = b.offsetWidth / 2 + 8;
+  b.style.setProperty('--pky', Math.round(r.top + r.height / 2 - b.offsetHeight / 2) + 'px');
+  b.style.setProperty('--pkx', Math.round(Math.min(innerWidth - w, Math.max(w, r.left + r.width / 2))) + 'px');
 }
 function perkBanner(t) {
   SND.play('perk', { dly: 0.32 });

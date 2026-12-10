@@ -127,7 +127,7 @@ const ok = (c, m, x) => {
       const bot = AIs[2];
       bot.off = false; bot.alive = true; bot.g.visible = true; bot.inv = now + 99;
       const k = (2 * Math.tan((cam.fov * Math.PI) / 360)) / (rsH || innerHeight);
-      const px = d => { bot.p.set(cam.position.x, 0, cam.position.z + d); bot.g.position.copy(bot.p); tagsUpdate(); return Math.round((bot.fd.scale.y / (d * k)) * 10) / 10; };
+      const px = d => { bot.p.set(cam.position.x, 0, cam.position.z + d); bot.g.position.copy(bot.p); tagsUpdate(); return bot.fd ? Math.round((bot.fd.scale.y / (d * k)) * 10) / 10 : 0; }; /* close by, a bot that was never far has no far dot yet (this test crashed now and then, by where the bot started) */
       const low = d => (px(d), Math.round((bot.fd.position.y - bot.fd.scale.y / 2) * 100) / 100);
       const tagPx = d => (px(d), Math.round((bot.tag.scale.y / (d * k)) * 10) / 10);
       const near = tagPx(60);
