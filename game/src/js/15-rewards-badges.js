@@ -350,8 +350,6 @@ function progUI() {
       : 'LV ' + i.lv + ' \u00b7 MAX'; /* 2.66.3: the dot, as "LV 1 0 / 150" read like level 10 */
     if (e.textContent !== t) e.textContent = t;
   }
-  const xb = $('xpb');
-  if (xb && xb.firstChild) xb.firstChild.style.width = (i.need ? (i.into / i.need) * 100 : 100) + '%';
   const pc = $('plv');
   if (pc) plvFill(pc, i);
   const f = $('prgf');

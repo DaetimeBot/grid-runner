@@ -3327,25 +3327,6 @@ body.paused #pzb {
   color: #fff;
   text-shadow: 0 0 10px #ffd23f;
 }
-#xpb {
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 4px;
-  z-index: 2;
-  display: none;
-  pointer-events: none;
-  background: rgba(15, 111, 138, 0.25);
-}
-#xpb i {
-  display: block;
-  height: 100%;
-  width: 0;
-  background: linear-gradient(90deg, var(--or), #ffd23f);
-  box-shadow: 0 0 8px rgba(255, 210, 63, 0.6);
-  transition: width 0.3s;
-}
 #lvup {
   position: fixed;
   left: 50%;
@@ -8935,7 +8916,7 @@ body.padnav :focus {
 <div id="hv"></div><div id="hud"><div class="t" id="kills"><span id="k">0</span><small>Derezzes, first to 30<br><b id="stk"></b><b id="lvl"></b></small></div>
 <div class="t" id="spd"><b id="slip"></b><div><span id="s">0</span><small> mph</small></div></div>
 <div class="t" id="rd"></div><div id="msg"></div><div id="md"></div><div id="bar"><i id="be"></i></div></div>
-<canvas id="mm" width="300" height="300"></canvas><div id="xpb"><i></i></div><div id="flash"></div><div id="lvup" role="status"></div>
+<canvas id="mm" width="300" height="300"></canvas><div id="flash"></div><div id="lvup" role="status"></div>
 <div id="lb" class="ui"><h2>Leaderboard</h2><p>Free for all. First to 30 derezzes wins the match.</p><div id="lbr"></div><button id="lbx">Close</button></div>
 <div id="upd" class="ui" role="alert"></div><div id="eta" class="ui" role="status"></div><div id="tcd" class="ui" role="alert"></div><div id="tnp" class="ui" role="dialog" aria-label="Tournament"></div><div id="win"><h2 id="wt"></h2><p>Final standings. The next match starts in a few seconds.</p><div id="wr"></div><div id="wb"></div><div id="rpz" hidden></div></div>
 <div id="hb" class="ui"><button id="hbt" class="ui" type="button" aria-haspopup="true" aria-expanded="false">Menu</button><button id="lbb" class="ui">Leaderboard (Tab)</button><button id="glbb" class="ui">Global leaderboard</button><button id="stgb" class="ui">Settings</button><button id="tqb" class="ui" style="display:none">Tournament</button><button id="chb" class="ui">Chat</button><button id="qcb" class="ui" aria-expanded="false" aria-controls="qc">Quick chat</button><button id="micb" class="ui" type="button" style="display:none"></button><button id="pzb" class="ui" type="button" title="Pause (Esc)" aria-label="Pause"></button><button id="mutb" class="ui mutbtn"></button></div>
@@ -11062,7 +11043,6 @@ $('go').onclick = () => {
   run = true;
   applyMm();
   $('hb').style.display = 'flex';
-  xpbShow(true);
   prgShow(false);
   frShow(false);
   wnShow(false);
@@ -11097,7 +11077,7 @@ let hostId = null,
   pzKey = '';
 const annT = new Map();
 /* ===== levels, XP and rewards (cosmetic only): the tables and state the rest of the game reads ===== */
-const VER = '2.71.11',
+const VER = '2.71.12',
   MAXLV = 100,
   MAXXP = 2e6;
 function NEEDXP(l) {
@@ -17731,10 +17711,6 @@ function xpFlash(n, why) {
     progUI();
   }, 1400);
 }
-function xpbShow(on) {
-  const e = $('xpb');
-  if (e) e.style.display = on ? 'block' : 'none';
-}
 function levelUp(o, n) {
   const un = [];
   for (let l = o + 1; l <= n; l++) {
@@ -18141,8 +18117,6 @@ function progUI() {
       : 'LV ' + i.lv + ' \u00b7 MAX'; /* 2.66.3: the dot, as "LV 1 0 / 150" read like level 10 */
     if (e.textContent !== t) e.textContent = t;
   }
-  const xb = $('xpb');
-  if (xb && xb.firstChild) xb.firstChild.style.width = (i.need ? (i.into / i.need) * 100 : 100) + '%';
   const pc = $('plv');
   if (pc) plvFill(pc, i);
   const f = $('prgf');
@@ -21363,6 +21337,13 @@ function verText() {
   return 'v' + VER + (b ? ' · ' + b : LIVE ? '' : ' · Claude');
 }
 const CHANGES = [
+  [
+    '2.71.12',
+    'No XP strip',
+    [
+      "The thin orange strip along the bottom of the screen while riding is gone. Your level and XP are still at the top left (LV · XP), and the full bar is on the menu's profile card."
+    ]
+  ],
   [
     '2.71.11',
     'Fullscreen button on Android',
@@ -26993,7 +26974,6 @@ function toMenu(keep) {
   perksPanel();
   $('hb').style.display = 'none';
   hbOpen(false);
-  xpbShow(false);
   $('lvup').classList.remove('show');
   frSoon(1500);
   setTimeout(() => shWallet(), 2500); /* 2.56: the coins on the menu card, after any round prize was paid */

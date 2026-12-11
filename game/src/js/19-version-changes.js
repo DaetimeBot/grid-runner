@@ -30,6 +30,13 @@ function verText() {
 }
 const CHANGES = [
   [
+    '2.71.12',
+    'No XP strip',
+    [
+      "The thin orange strip along the bottom of the screen while riding is gone. Your level and XP are still at the top left (LV · XP), and the full bar is on the menu's profile card."
+    ]
+  ],
+  [
     '2.71.11',
     'Fullscreen button on Android',
     [

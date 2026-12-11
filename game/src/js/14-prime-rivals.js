@@ -217,10 +217,6 @@ function xpFlash(n, why) {
     progUI();
   }, 1400);
 }
-function xpbShow(on) {
-  const e = $('xpb');
-  if (e) e.style.display = on ? 'block' : 'none';
-}
 function levelUp(o, n) {
   const un = [];
   for (let l = o + 1; l <= n; l++) {

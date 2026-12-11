@@ -3321,25 +3321,6 @@ body.paused #pzb {
   color: #fff;
   text-shadow: 0 0 10px #ffd23f;
 }
-#xpb {
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 4px;
-  z-index: 2;
-  display: none;
-  pointer-events: none;
-  background: rgba(15, 111, 138, 0.25);
-}
-#xpb i {
-  display: block;
-  height: 100%;
-  width: 0;
-  background: linear-gradient(90deg, var(--or), #ffd23f);
-  box-shadow: 0 0 8px rgba(255, 210, 63, 0.6);
-  transition: width 0.3s;
-}
 #lvup {
   position: fixed;
   left: 50%;

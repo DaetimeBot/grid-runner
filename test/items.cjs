@@ -253,7 +253,7 @@ async function mk(browser,peer,by,name,opts,solo){
   await M.page.waitForTimeout(600);
   const ov=await M.page.evaluate(()=>{const R=e=>{if(!e)return null;const cs=getComputedStyle(e);if(cs.display==='none'||cs.visibility==='hidden')return null;const b=e.getBoundingClientRect();return b.width>0&&b.height>0?b:null};
    const it=R($('itm'));if(!it)return{err:'item slot not visible'};const hit=[];
-   for(const id of['mm','bst','bst2','perks','kf','lcol','spd','hb','kills','bar','hint','pk','stk','lvl','xpb','fps','tag','rd','mst','vox','spb']){const e=$(id);const b=R(e);if(!b)continue;
+   for(const id of['mm','bst','bst2','perks','kf','lcol','spd','hb','kills','bar','hint','pk','stk','lvl','fps','tag','rd','mst','vox','spb']){const e=$(id);const b=R(e);if(!b)continue;
     if(!(it.right<=b.left+.5||it.left>=b.right-.5||it.bottom<=b.top+.5||it.top>=b.bottom-.5)){const inner=[...e.querySelectorAll('*')].some(x=>{const bb=R(x);return bb&&!(it.right<=bb.left+.5||it.left>=bb.right-.5||it.bottom<=bb.top+.5||it.top>=bb.bottom-.5)});hit.push(id+(inner?'':'(box only)'))}}
    const chf=$('chf');chf.classList.add('open');const cb=R(chf);if(cb&&!(it.right<=cb.left+.5||it.left>=cb.right-.5||it.bottom<=cb.top+.5||it.top>=cb.bottom-.5))hit.push('chf-open');chf.classList.remove('open');
    return{it:[Math.round(it.left),Math.round(it.top),Math.round(it.right),Math.round(it.bottom)],vw:innerWidth,vh:innerHeight,inView:it.left>=0&&it.right<=innerWidth&&it.top>=0&&it.bottom<=innerHeight,hit}});

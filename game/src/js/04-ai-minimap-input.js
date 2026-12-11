@@ -624,7 +624,6 @@ $('go').onclick = () => {
   run = true;
   applyMm();
   $('hb').style.display = 'flex';
-  xpbShow(true);
   prgShow(false);
   frShow(false);
   wnShow(false);

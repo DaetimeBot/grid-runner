@@ -489,7 +489,6 @@ function toMenu(keep) {
   perksPanel();
   $('hb').style.display = 'none';
   hbOpen(false);
-  xpbShow(false);
   $('lvup').classList.remove('show');
   frSoon(1500);
   setTimeout(() => shWallet(), 2500); /* 2.56: the coins on the menu card, after any round prize was paid */

@@ -814,6 +814,10 @@ Every rider shows an **emblem** (a small badge) and a **calling card** (a wide b
 - The in-match leaderboard shows each rider's emblem; bots have none.
 - Tests: `test/killcards.cjs` (a real derez between two riders, bots, the setting, the leaderboard, Claude's looks and the duel).
 
+## No XP strip (version 2.71.12)
+
+The thin XP progress strip along the bottom edge of the screen while riding (`#xpb`, shown by `xpbShow`) is removed, at Daelan's request: it sat under the boost-energy bar and read as a second, unexplained bar. Level and XP are still shown at the top left during a ride (`#lvl`, "LV n · x / y XP", which glows on a level up), and the full bar is on the menu's profile card (`#plv`) and the Progress page. Nothing else used the strip; `test/items.cjs` no longer lists it among the things the item slot must not overlap.
+
 ## Fullscreen button on Android (version 2.71.11)
 
 The round Fullscreen button of 2.71.9 now shows on phones and tablets too, wherever the browser allows a page to go fullscreen (`FS_OK`): Android phones and tablets, and iPads. iPhones do not show it, because Safari on an iPhone does not let a page go fullscreen (only videos); Add to Home Screen ("Install app") is the closest there. The button works as on a computer, except that a phone asks for no keyboard lock and leaving fullscreen during a ride does not pause (a phone's back gesture leaves it, as before).
