@@ -30,6 +30,15 @@ function verText() {
 }
 const CHANGES = [
   [
+    '2.71.11',
+    'Fullscreen button on Android',
+    [
+      'Android phones and tablets now have the Fullscreen button on the main menu too, beside the sound button. Tap it to fill the screen, tap again to leave.',
+      'iPhones do not show it: Safari on an iPhone does not let a page go fullscreen. Add to Home Screen (Install app) is the closest there.',
+      'Held upright, the two buttons sit at the top right with the connection status under them, so the title keeps its line. Held sideways, the two buttons stay in view, and Report a bug moves to the end of the column, under the version.'
+    ]
+  ],
+  [
     '2.71.10',
     'Fuller light walls',
     [

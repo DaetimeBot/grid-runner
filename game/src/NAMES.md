@@ -63,7 +63,7 @@ Items and effects
   fsChange/fsWas/fsMine  fullscreen started or ended / the last state seen / the game itself left it, so it was not Esc  [26]
   fsLk/fsEscT/FS_TAP  the browser passes Esc to the game in fullscreen / when an Esc to close the pause menu went down (it acts on keyup) / longer is a hold (800 ms)  [26]
   #mbtn       the menu's Fullscreen and sound buttons, kept together (2.71.9)  [page-body]
-  #ov.fsb     the menu has the Fullscreen button (a computer): its footer may wrap (menus.css)  [26]
+  #ov.fsb     the menu has the Fullscreen button (computers; phones whose browser allows it, 2.71.11): its footer lays out for two buttons (menus.css)  [26]
   tagDot/tagLt a rider's dot / lighter name color (tags) [06]   farDot  the dot over a far rider (c.fd); FDPX its px; TGMB phone tag scale [06]
   aiItemClear clears a bot's items (new round)           [12]   aiShb  a bot's Shield bubble                        [13]
   FXN/GLT  the particle pool size / glow light             [11]   PG/PH/PR  particle geometry and lists                  [02]

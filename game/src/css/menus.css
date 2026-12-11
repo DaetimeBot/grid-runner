@@ -245,15 +245,27 @@
   margin-left: auto;
   flex: none;
 }
-/* 2.71.9: with the Fullscreen button (a computer: #ov.fsb) the footer is wider. A long connection status ("Offline, solo ride only")
-   wraps, and if it still does not fit, the two buttons go under it rather than off the sidebar. The footer keeps the height that takes,
-   so it never spills over the version box below. Phones have no Fullscreen button and keep their footer as it was */
+/* 2.71.9: with the Fullscreen button (#ov.fsb: computers, and from 2.71.11 phones whose browser allows it) the footer is wider. A long
+   connection status ("Offline, solo ride only") wraps, and if it still does not fit, the two buttons go under it rather than off the
+   sidebar. The footer keeps the height that takes, so it never spills over the version box below. iPhones have no Fullscreen button and
+   keep their footer as it was */
 #ov.fsb #mfoot {
   flex-wrap: wrap;
   flex-shrink: 0;
 }
 #ov.fsb #mst .nb {
   white-space: normal;
+}
+/* 2.71.11: the status shares the row with the two buttons and wraps its words there, but never gets narrower than its longest word
+   ("Reconnecting..."): where that does not fit beside the buttons, they go under it, so the words never run under a button. The buttons
+   stay at the top of the row when the status takes several lines. One row for every status in the wide sidebar, which keeps the buttons
+   in view on tablets held sideways and short windows (the footer used to split into two rows while Connecting) */
+#ov.fsb #mst {
+  flex: 1 1 0;
+  min-width: min-content;
+}
+#ov.fsb #mbtn {
+  align-self: flex-start;
 }
 #ov #mutm {
   position: static;
@@ -262,7 +274,7 @@
   flex: none;
   border-radius: 50%;
 }
-/* 2.71.9: fullscreen on a computer, a round button like the sound button, just before it */
+/* 2.71.9: fullscreen (computers; phones too from 2.71.11), a round button like the sound button, just before it */
 #ov #fsm {
   display: inline-flex;
   align-items: center;
@@ -742,6 +754,19 @@
     padding: 3px 6px;
   }
 }
+/* 2.71.11: on a phone held sideways (or any window under 520 px tall) the sidebar is about as tall as the screen; with the Fullscreen
+   button the footer keeps its height (2.71.9), so Report a bug goes to the end, under the version (as on phones held upright since
+   2.41), and the two buttons stay in view. Without this they sat below the screen, and before 2.71.9 the squeezed footer drew the sound
+   button over Report a bug. The status is a size smaller, so its longest word ("Reconnecting...") fits beside the buttons in the
+   232 px sidebar; in the narrower one (under 721 px wide) it goes on a row of its own above them */
+@media (max-height: 520px) {
+  #ov.fsb #fbmb {
+    order: 1;
+  }
+  #ov.fsb #mst {
+    font-size: 12px;
+  }
+}
 @media (max-height: 520px) and (max-width: 720px) {
   #mside {
     width: calc(166px + max(10px, var(--sal)));
@@ -768,6 +793,25 @@
     overflow: hidden;
     clip: rect(0 0 0 0);
     white-space: nowrap;
+  }
+}
+/* 2.71.11: a phone held upright (600 px wide and under): the footer is a corner beside the title, the two buttons on top and the status
+   under them, at the right. Side by side (status, Fullscreen, sound) the corner was so wide that the title took another line and pushed
+   Play down on shorter phones. Wider (a tablet held upright, a narrow window) there is room for one row, as below */
+@media (max-width: 600px) and (min-height: 521px) {
+  #ov.fsb #mfoot {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: flex-end;
+    justify-content: flex-start;
+    gap: 6px;
+  }
+  #ov.fsb #mbtn {
+    order: -1;
+    align-self: flex-end;
+  }
+  #ov.fsb #mst {
+    flex: none;
   }
 }
 /* phone and narrow windows: one column of cards, links in a bottom tab bar */

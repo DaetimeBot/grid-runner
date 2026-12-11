@@ -1,5 +1,6 @@
 /* Fullscreen (2.71.9): a computer has a round Fullscreen button beside the sound button on the main menu, and a Fullscreen row in
-   Settings (phones had the row already, and get no button). In Chrome and Edge the game keeps Esc as its pause key in fullscreen
+   Settings (phones had the row already). From 2.71.11 phones get the button too where their browser allows fullscreen (Android; an
+   iPhone's does not, and its menu stays as it was), with the footer laid out for phones held upright and sideways. In Chrome and Edge the game keeps Esc as its pause key in fullscreen
    (keyboard lock, here a stand-in that records its calls); where Esc leaves fullscreen at once, leaving it while riding opens the pause
    menu as Esc would, but not when the game left it itself (the Settings row) or on a phone. A browser that says no gets a note; a page
    where fullscreen is not allowed shows neither the button nor the row. Runs on the game file, no server needed:
@@ -38,6 +39,16 @@ async function open(b, dev, init) {
     window.__clear = () => { $('pk').style.opacity = 0; $('pk').textContent = ''; window.__bn = []; };
     window.__clear();
     /* every note the game shows, as another note (a first visit's "Exclusive unlocked") can cover one on screen */
+    /* the status's words as drawn on screen (its box can be narrower than its text, which then runs out of it) */
+    window.__words = () => {
+      const out = [], w = document.createTreeWalker($('mst'), NodeFilter.SHOW_TEXT);
+      for (let n; (n = w.nextNode()); ) {
+        const r = document.createRange();
+        r.selectNodeContents(n);
+        out.push(...[...r.getClientRects()].filter((x) => x.width > 0));
+      }
+      return out;
+    };
     const bn = banner;
     window.banner = (t, ms) => { __bn.push(t); bn(t, ms); };
   });
@@ -80,7 +91,7 @@ async function ride(p) {
     });
     /* a big window, a laptop's short one, a window snapped to half a small screen, a short one, and narrow ones (where the sidebar
        becomes a top row beside the title) */
-    for (const [w, h] of [[1280, 800], [1366, 657], [1000, 600], [960, 1000], [700, 500], [800, 900], [440, 900]]) {
+    for (const [w, h] of [[1280, 800], [1366, 657], [1000, 600], [960, 1000], [700, 500], [800, 900], [440, 900], [1024, 400], [720, 500], [640, 400]]) {
       await p.setViewportSize({ width: w, height: h });
       await sleep(150);
       const lay = await p.evaluate(() => {
@@ -97,7 +108,7 @@ async function ride(p) {
           const v = $('ver').getBoundingClientRect(), rg = document.createRange();
           rg.selectNodeContents(document.querySelector('#mbrand h1'));
           const words = [...rg.getClientRects()];
-          const o = { st, inside: f.left >= 0 && m.right <= edge + 0.5, together: Math.abs(f.top - m.top) < 1 && f.right <= m.left, clear: t.bottom <= f.top + 1 || t.right <= f.left + 1, ver: !over(f, v) && !over(m, v) && !over(t, v), title: !words.some((r) => over(r, t)) };
+          const o = { st, inside: f.left >= 0 && m.right <= edge + 0.5, together: Math.abs(f.top - m.top) < 1 && f.right <= m.left, clear: !over(t, f) && !over(t, m) && !__words().some((r) => over(r, f) || over(r, m)), ver: !over(f, v) && !over(m, v) && !over(t, v), title: !words.some((r) => over(r, t)) };
           if (!(o.inside && o.together && o.clear && o.ver && o.title)) out.push(Object.assign(o, { mst: [t.left, t.right, t.top, t.bottom].map(Math.round), fsm: [f.left, f.top].map(Math.round), mut: [m.right, m.top].map(Math.round), edge: Math.round(edge) }));
         }
         el.textContent = '';
@@ -298,18 +309,69 @@ async function ride(p) {
   console.log('== a phone');
   {
     const { ctx, p, errs } = await open(b, { ...devices['Pixel 7'] });
-    const r = await p.evaluate(() => ({ mob: IS_MOBILE, ok: FS_OK, hidden: $('fsm').hidden, disp: getComputedStyle($('fsm')).display }));
-    ok(r.mob && r.ok && r.hidden && r.disp === 'none', 'a phone gets no Fullscreen button on the menu', r);
-    ok(!(await p.evaluate(() => $('ov').classList.contains('fsb'))), "and its menu's footer stays as it was (no room made for one)");
-    await p.evaluate(() => $('stgm').click());
+    const r = await p.evaluate(() => ({ mob: IS_MOBILE, ok: FS_OK, shown: !$('fsm').hidden && getComputedStyle($('fsm')).display !== 'none', fsb: $('ov').classList.contains('fsb') }));
+    ok(r.mob && r.ok && r.shown && r.fsb, 'an Android phone gets the Fullscreen button on the menu', r);
+    await p.tap('#fsm');
+    ok(await until(p, () => !!document.fullscreenElement), 'a tap on it starts fullscreen');
     await sleep(150);
     let s = await st(p);
+    ok(s.cls && s.label === 'Leave fullscreen' && s.kl === '', 'it shows Leave fullscreen, and a phone asks for no keyboard lock', s);
+    await p.tap('#fsm');
+    ok(await until(p, () => !document.fullscreenElement), 'another tap leaves it');
+    await sleep(150);
+    s = await st(p);
+    ok(!s.cls && s.label === 'Fullscreen' && !s.menu, 'it shows Fullscreen again, and the menu is still the main menu', s);
+    /* phones held upright and sideways, with a sidebar as full as the live site's and every connection status */
+    await p.evaluate(() => {
+      $('frm').style.display = '';
+      $('dcm').hidden = false;
+      const f = document.createElement('button');
+      f.id = 'fbmb';
+      f.textContent = 'Report a bug';
+      $('mfoot').before(f);
+    });
+    for (const [w, h] of [[320, 568], [360, 640], [390, 844], [412, 915], [768, 1024], [568, 320], [640, 360], [720, 360], [780, 360], [851, 393], [915, 412], [1280, 712], [1080, 740]]) {
+      await p.setViewportSize({ width: w, height: h });
+      await sleep(150);
+      const lay = await p.evaluate(() => {
+        const el = $('mst'), out = [];
+        const R = (e) => e.getBoundingClientRect();
+        const over = (a, c) => a.left < c.right - 1 && a.right > c.left + 1 && a.top < c.bottom - 1 && a.bottom > c.top + 1;
+        for (const st of ['online', 'connecting', 'reconnecting', 'offline', 'full', 'busy']) {
+          window.GR_NET = { state: st };
+          el.textContent = '';
+          el.append(netBadge(true), pingEl(42, true));
+          el.style.display = 'flex';
+          const f = R($('fsm')), m = R($('mutm')), t = R(el), bug = R($('fbmb')), rg = document.createRange(), said = __words();
+          rg.selectNodeContents(document.querySelector('#mbrand h1'));
+          const words = [...rg.getClientRects()];
+          /* the smallest phone held sideways (320 px tall) has no room for the two longest notes (Arena is full, Too many connections),
+             both rare and passing: there the buttons may sit partly below, a scroll of the sidebar away, but still clear of everything */
+          const tight = innerHeight <= 320 && (st === 'full' || st === 'busy');
+          /* a phone held upright: the buttons on top and the status under them, so the title keeps its line (one line from 390 px wide) */
+          const up = innerWidth <= 600 && innerHeight >= 521,
+            lines = new Set([...rg.getClientRects()].map((r) => Math.round(r.top))).size;
+          const o = { st, stack: !up || (f.bottom <= t.top + 1 && t.right <= m.right + 1), title1: !(up && innerWidth >= 390 && st === 'online') || lines === 1, seen: f.left >= 0 && m.right <= innerWidth && f.top >= 0 && (tight || m.bottom <= innerHeight), together: Math.abs(f.top - m.top) < 1 && f.right <= m.left, clear: !over(t, f) && !over(t, m) && !said.some((r) => over(r, f) || over(r, m)) && !over(bug, f) && !over(bug, m) && !words.some((r) => over(r, t) || over(r, f) || over(r, m)) };
+          if (!(o.seen && o.together && o.clear && o.stack && o.title1)) out.push(Object.assign(o, { mst: [t.left, t.top, t.right, t.bottom].map(Math.round), fsm: [f.left, f.top].map(Math.round), mut: [m.right, m.bottom].map(Math.round), bug: [bug.top, bug.bottom].map(Math.round) }));
+        }
+        el.textContent = '';
+        el.style.display = '';
+        delete window.GR_NET;
+        return out;
+      });
+      ok(!lay.length, w + 'x' + h + ': both buttons on screen, side by side, clear of the status, Report a bug and the title, with every connection status' + (w <= 600 && h >= 521 ? ' (upright: buttons above the status, the title on its line)' : ''), lay);
+    }
+    await p.setViewportSize(devices['Pixel 7'].viewport);
+    await sleep(150);
+    await p.evaluate(() => $('stgm').click());
+    await sleep(150);
+    s = await st(p);
     ok(s.row === 'Off', 'a phone keeps its Fullscreen row in Settings', s);
     await rowBtn(p, 'On').tap();
     ok(await until(p, () => !!document.fullscreenElement), 'its On starts fullscreen');
     await sleep(150);
     s = await st(p);
-    ok(s.row === 'On' && s.kl === '', 'the row shows On, and a phone asks for no keyboard lock', s);
+    ok(s.row === 'On' && !/lock:/.test(s.kl), 'the row shows On, and a phone asks for no keyboard lock', s);
     await rowBtn(p, 'Off').tap();
     ok(await until(p, () => !document.fullscreenElement), 'its Off leaves it');
     await p.evaluate(() => showSet(false));
@@ -321,6 +383,24 @@ async function ride(p) {
     await sleep(300);
     s = await st(p);
     ok(!s.menu && s.run, 'on a phone, leaving fullscreen while riding does not pause (as before)', s);
+    ok(!errs.length, 'no page errors', errs);
+    await ctx.close();
+  }
+
+  console.log('== an iPhone (its browser allows no fullscreen for pages)');
+  {
+    const { ctx, p, errs } = await open(b, { ...devices['iPhone 13'] }, () => {
+      Object.defineProperty(Document.prototype, 'fullscreenEnabled', { configurable: true, get: () => false });
+      Object.defineProperty(Document.prototype, 'webkitFullscreenEnabled', { configurable: true, get: () => false });
+    });
+    const r = await p.evaluate(() => ({ mob: IS_MOBILE, ok: FS_OK, hidden: $('fsm').hidden, disp: getComputedStyle($('fsm')).display, fsb: $('ov').classList.contains('fsb') }));
+    ok(r.mob && !r.ok && r.hidden && r.disp === 'none' && !r.fsb, 'no Fullscreen button, and its footer is laid out as before (no room made for one)', r);
+    const mu = await p.evaluate(() => { const m = $('mutm').getBoundingClientRect(), f = $('mfoot').getBoundingClientRect(); return Math.round(f.right - m.right); });
+    ok(mu <= 1, 'the sound button keeps its place at the right', mu);
+    await p.evaluate(() => $('stgm').click());
+    await sleep(150);
+    const s = await st(p);
+    ok(s.row === null, 'and no Fullscreen row in Settings (as before)', s);
     ok(!errs.length, 'no page errors', errs);
     await ctx.close();
   }
