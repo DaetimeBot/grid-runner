@@ -215,7 +215,9 @@ LK_SKY.children.forEach((o, i) => {
   o.frustumCulled = false;
 });
 S.add(LK_SKY);
-/* ---------- light walls: a white-hot core, a fading top edge and a slow shimmer that flows along the wall ---------- */
+/* ---------- light walls: a solid band of light the full height of the wall, a bright top edge, a glow where it meets the floor and a
+   slow shimmer that flows along it. 2.71.10: the band is solid again, as before 2.68. 2.68's wall faded out above half way and had a thin
+   white-hot line a third of the way up, so with the glow a wall read as a thin line across the floor. ---------- */
 const LK_WALL = function (sh) {
   sh.uniforms.uLT = LK.t;
   sh.vertexShader =
@@ -227,11 +229,10 @@ const LK_WALL = function (sh) {
       '#include <color_fragment>',
       `#include <color_fragment>
   float lkH = clamp((vLW.y - 0.05) / 1.65, 0.0, 1.0);
-  float lkCore = exp(-pow((lkH - 0.3) / 0.11, 2.0));
-  float lkFade = 1.0 - smoothstep(0.5, 1.0, lkH);
+  float lkTop = smoothstep(0.84, 1.0, lkH);
   float lkFlow = 0.5 + 0.5 * sin((vLW.x + vLW.z) * 0.33 - uLT * 5.0);
-  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(1.0), lkCore * 0.6);
-  diffuseColor.a *= (0.5 + 0.35 * lkFlow) * lkFade + lkCore * 0.75 + smoothstep(0.1, 0.0, lkH) * 0.4;`
+  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(1.0), lkTop * 0.4);
+  diffuseColor.a *= 0.9 + 0.25 * lkFlow + lkTop * 0.8 + smoothstep(0.12, 0.0, lkH) * 0.4;`
     );
 };
 /* ---------- the arena barrier: a lattice of light, brightest at the floor, that wakes up as you get close ---------- */

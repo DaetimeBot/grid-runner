@@ -44,7 +44,7 @@ async function ride(p,touch){
   ok(!!s.rt&&s.rk>0,'the floor reflection is drawn',s);
   ok(s.rt&&Math.abs(s.rt[0]-Math.round(s.buf[0]*0.45))<=1,'on a computer the reflection is drawn at 0.45 times the screen',s);
   ok(s.towers>0&&s.bar>0&&s.barl>0,'towers have lit windows and bands, the arena barrier glows and its edge lines fade far off',s);
-  ok(s.wall,'your light wall has the white-hot core and shimmer',s);
+  ok(s.wall,'your light wall has the light-wall shader (a solid band, a bright top edge, the shimmer)',s);
   ok(/^(\d+)\/\1$/.test(s.bots)&&s.stars>100,'every bot bike has the new parts too, and there are stars',s);
   /* 2.71.7: the scene's positions are worked out once a frame (by the reflection's drawing), not again for the picture, and every object
      is still where it should be when the picture is drawn */

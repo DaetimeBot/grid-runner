@@ -814,6 +814,17 @@ Every rider shows an **emblem** (a small badge) and a **calling card** (a wide b
 - The in-match leaderboard shows each rider's emblem; bots have none.
 - Tests: `test/killcards.cjs` (a real derez between two riders, bots, the setting, the leaderboard, Claude's looks and the duel).
 
+## Fuller light walls (version 2.71.10)
+
+Daelan found the light walls looked too thin, "just a line going across". The 2.68 look (`LK_WALL` in `js/42-look.js`) faded each wall out above half its height and ran a thin white-hot line a third of the way up, and the glow made that line the part you see. From a rider's camera a wall read as a line on the floor, not a wall.
+
+- **A solid band again:** every wall is lit the full height (0.05 to 1.7 units), about as strongly as before 2.68 (the material's 0.6, times 0.9 to 1.15 as the shimmer flows).
+- **Kept from 2.68:** the slow shimmer flowing along the wall and the glow where it meets the floor.
+- **New: a bright top edge** (the top sixth, a little whiter), so a wall's height reads from far away.
+- Nothing else changed: how tall walls are and how hits work are the same. Garage trail styles (Gradient, Pulse, Rainbow, Legend) and paints color the whole band, as before.
+
+Checked with screenshots of 2.67.0, 2.71.9 and 2.71.10 from beside a wall and from far (`test/look.cjs` still checks that every wall has the shader).
+
 ## Fullscreen on PC (version 2.71.9)
 
 A computer's main menu has a round Fullscreen button beside the sound button, at the bottom of the sidebar (`#fsm`). It fills the screen with the game. While in fullscreen it shows the "make smaller" corners, and clicking it again leaves. Settings now has the Fullscreen row on computers too (phones have had it for a while), so fullscreen can be switched during a ride. Both go through `fsSet` in `game/src/js/26-settings-voice.js`. However fullscreen starts or ends, both update at once (`fsChange`, `fsShow`). An open Settings panel only has its Fullscreen row changed in place, so a slider being dragged or a box being typed in is left alone. Phones keep only the Settings row, since their menu has no room. Where the page may not go fullscreen (inside a frame that does not allow it), neither shows.
@@ -959,7 +970,7 @@ Eight changes to how the arena looks, all in `js/42-look.js` (plus small hooks: 
 1. **The bike:** a tail light (rider colour with a white-hot core), a small head light, and a soft underglow on the floor (`lkMk`, fitted to each body by `lkFit`, so every Garage body gets them). The Classic body is redrawn sleeker (a long low hull with a canopy and a side line) and the Light Rings wheels have a glowing hub ring and a faint disc.
 2. **The sky:** a dark dome with a glowing teal and violet horizon, 520 twinkling stars, a ring of mountains with a glowing ridge line and three distant towns (`LK_SKY`). It moves with the camera, so it never gets closer. It is drawn after the floor, so the graphics chip can skip the pixels the floor covers.
 3. **The floor:** a grid drawn in the shader (`LK_FLOOR`) that stays sharp to the horizon (no texture to blur), brighter near you, with the fine lines only up close. Boosts and derezzes send a ring of light across it (`lkPulse`, the last 4 at once). **Reflections:** each frame the scene is drawn from under the floor (a mirrored camera, `LK.mc`) into a small picture (0.45 times the screen on computers, 0.25 on phones) that the floor blends in, softened. Off with the Graphics setting **Floor reflections**, and also while automatic quality has had to lower the resolution below 0.7 (like the glow).
-4. **Light walls:** a white-hot core a third of the way up, a top edge that fades out, and a slow shimmer flowing along them (`LK_WALL`, added to each wall's material).
+4. **Light walls:** a white-hot core a third of the way up, a top edge that fades out, and a slow shimmer flowing along them (`LK_WALL`, added to each wall's material). Changed in 2.71.10 (see Fuller light walls): the walls read as thin lines.
 5. **The arena edge:** a glowing lattice with a scan line that gets brighter as you get within about 150 units (`LK_BAR`); its top and bottom edge lines fade out far away (`LK_BARL`), so they no longer cut across the sky.
 6. **Towers:** scattered lit windows, a glowing band every 9 units of height, and light where they meet the floor (`LK_TOWER`, `lkTw`).
 7. **Derez:** a white flash, then the bike breaks into glowing shards of every size that start white-hot, take the bike's colour, tumble and fade, and a ring of light runs across the floor.

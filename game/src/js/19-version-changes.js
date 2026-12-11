@@ -30,6 +30,14 @@ function verText() {
 }
 const CHANGES = [
   [
+    '2.71.10',
+    'Fuller light walls',
+    [
+      'Light walls are solid bands of light again, the full height of the wall, as they were before 2.68. Since 2.68 the top half faded out and a thin white line ran low along them, so a wall looked like a thin line across the floor.',
+      'They keep the slow shimmer and the glow where they meet the floor, and now have a bright top edge, so you can see how tall a wall is from far away.'
+    ]
+  ],
+  [
     '2.71.9',
     'Fullscreen on PC',
     [
