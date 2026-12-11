@@ -436,6 +436,15 @@ function kLabels() {
   const qc = KB.QC.find(Boolean);
   $('qcb').textContent = 'Quick chat' + (qc ? ' (' + kLabel(qc) + ')' : '');
 }
+/* 2.71.9: a held Esc acts once. In fullscreen with Esc kept for the game (Chrome, Edge) riders hold Esc to leave fullscreen, and each
+   repeat would close one more panel. First of the page's key listeners, so it stops the repeats before all the others */
+addEventListener(
+  'keydown',
+  e => {
+    if (e.code === 'Escape' && e.repeat) e.stopImmediatePropagation();
+  },
+  true
+);
 addEventListener('keydown', e => {
   if (kCap || e.metaKey || kTyping(e) || menuOpen) return;
   const c = nk(e.code);

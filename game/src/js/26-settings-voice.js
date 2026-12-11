@@ -76,6 +76,127 @@ document.querySelectorAll('.mutbtn').forEach(b => {
   b.addEventListener('click', toggleMute);
 });
 syncMute();
+/* Fullscreen (2.71.9): on a computer a round button beside the sound button on the main menu, and the Fullscreen row in Settings
+   (phones had the row already). In Chrome and Edge Esc stays the pause key in fullscreen (keyboard lock) and holding Esc leaves it, as
+   the browser says; there a short press closes the pause menu when let go, so a hold leaves it open. Where Esc leaves fullscreen at
+   once (Firefox, Safari), leaving it while riding opens the pause menu, as Esc would. */
+const FS_OK = (() => {
+  try {
+    const d = document,
+      e = d.documentElement;
+    return !!((d.fullscreenEnabled && e.requestFullscreen) || (d.webkitFullscreenEnabled && e.webkitRequestFullscreen));
+  } catch (x) {
+    return false;
+  }
+})();
+const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement || null;
+let fsWas = !!fsEl(),
+  fsMine = false /* the game is leaving fullscreen itself (a button), so it was not Esc */,
+  fsLk = false /* the browser agreed to pass Esc to the game in fullscreen (keyboard lock) */,
+  fsEscT = 0; /* when an Esc that is to close the pause menu went down (it does on keyup, after a short press) */
+const FS_TAP = 800; /* ms: a longer press is a hold, to leave fullscreen (the browser counts about 1.5 s) */
+function fsSet(on) {
+  const d = document,
+    e = d.documentElement;
+  try {
+    if (on) {
+      if (fsEl()) return;
+      const p = e.requestFullscreen ? e.requestFullscreen({ navigationUI: 'hide' }) : e.webkitRequestFullscreen();
+      if (p && p.then) p.then(fsLock, fsNo);
+    } else if (fsEl()) {
+      fsMine = true;
+      const p = d.exitFullscreen ? d.exitFullscreen() : d.webkitExitFullscreen();
+      if (p && p.catch)
+        p.catch(() => {
+          fsMine = false;
+        });
+    }
+  } catch (x) {
+    fsMine = false;
+    if (on) fsNo();
+  }
+}
+/* Chrome and Edge: Esc comes to the game in fullscreen, so it still pauses */
+function fsLock() {
+  if (IS_MOBILE) return;
+  try {
+    const k = navigator.keyboard;
+    if (k && k.lock)
+      k.lock(['Escape']).then(
+        () => {
+          fsLk = !!fsEl();
+        },
+        () => {}
+      );
+  } catch (x) {}
+}
+/* the browser said no: a controller's press does not count as the player's own click, and some pages in frames may not */
+function fsNo() {
+  banner('The browser did not allow fullscreen' + (IS_MOBILE ? '.' : '. F11 works too.'), 3500);
+}
+function fsChange() {
+  const on = !!fsEl(),
+    mine = fsMine;
+  if (on === fsWas) return;
+  fsWas = on;
+  fsMine = false;
+  if (!on) {
+    fsLk = false;
+    fsEscT = 0;
+    try {
+      const k = navigator.keyboard;
+      if (k && k.unlock) k.unlock();
+    } catch (x) {}
+    if (!mine && !IS_MOBILE && run && !menuOpen) openMenu();
+  }
+  fsShow();
+}
+function fsShow() {
+  const on = !!fsEl(),
+    b = $('fsm'),
+    t = on ? 'Leave fullscreen' : 'Fullscreen';
+  b.classList.toggle('on', on);
+  b.title = t;
+  b.setAttribute('aria-label', t);
+  /* Settings' Fullscreen row, changed where it is: redrawing the panel would cut short a slider being dragged or a box being typed in */
+  const g = document.querySelector('#stg [aria-label="Fullscreen"]');
+  if (g)
+    for (const x of g.children) {
+      const p = (x.textContent === 'On') === on;
+      x.classList.toggle('on', p);
+      x.setAttribute('aria-pressed', p);
+    }
+}
+document.addEventListener('onfullscreenchange' in document ? 'fullscreenchange' : 'webkitfullscreenchange', fsChange);
+/* Safari before 16.4 says no only with an event */
+if (!('onfullscreenchange' in document)) document.addEventListener('webkitfullscreenerror', fsNo);
+/* any other key during that short press ends it at once (a turn or boost straight after Esc to resume): the menu closes first, so the
+   key counts. A capture listener, so it runs before the riding keys' listener (which ignores keys while the menu is open) */
+addEventListener(
+  'keydown',
+  e => {
+    if (!fsEscT || e.code === 'Escape' || e.timeStamp - fsEscT >= FS_TAP) return;
+    fsEscT = 0;
+    if (menuOpen && run && fsEl()) closeMenu();
+  },
+  true
+);
+/* Chrome and Edge in fullscreen: a short press of Esc closes the pause menu when let go; a hold (to leave fullscreen) leaves it open */
+addEventListener('keyup', e => {
+  if (e.code !== 'Escape' || !fsEscT) return;
+  const t = fsEscT;
+  fsEscT = 0;
+  if (e.timeStamp - t < FS_TAP && menuOpen && run && fsEl()) closeMenu();
+});
+{
+  const b = $('fsm');
+  b.innerHTML =
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="fi"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></g><g class="fo"><path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></g></svg>';
+  b.onclick = () => fsSet(!fsEl());
+  b.hidden = IS_MOBILE || !FS_OK;
+  $('ov').classList.toggle('fsb', !b.hidden); /* the menu's footer makes room for it (menus.css) */
+  fsShow();
+}
 function sndPut(k, v) {
   kCap = null;
   SND.set(k, v);
@@ -578,16 +699,8 @@ function renderSet() {
   if (LIVE) L.append(row('Ping display', oo, SET.png ? 1 : 0, v => put('png', !!v)));
   if (IS_MOBILE) L.append(row('Left boost', oo, SET.lb ? 1 : 0, v => put('lb', !!v)));
   if (IS_MOBILE && navigator.vibrate) L.append(row('Vibration', oo, SET.vib ? 1 : 0, v => put('vib', !!v)));
-  if (IS_MOBILE && document.fullscreenEnabled && document.documentElement.requestFullscreen)
-    L.append(
-      row('Fullscreen', oo, document.fullscreenElement ? 1 : 0, v => {
-        try {
-          if (v) document.documentElement.requestFullscreen({ navigationUI: 'hide' }).catch(() => {});
-          else if (document.fullscreenElement) document.exitFullscreen();
-        } catch (e) {}
-        setTimeout(renderSet, 350);
-      })
-    );
+  /* 2.71.9: computers too; the row is redrawn when fullscreen starts or ends (fsShow) */
+  if (FS_OK) L.append(row('Fullscreen', oo, fsEl() ? 1 : 0, v => fsSet(!!v)));
   if (!IS_MOBILE) {
     L.append(
       mkEl('h2', 'sub', 'Controls'),
@@ -761,7 +874,10 @@ addEventListener('keydown', e => {
   }
   if (e.repeat || kCap || kTyping(e) || !run) return;
   if (menuOpen) {
-    closeMenu();
+    /* 2.71.9: in fullscreen with Esc kept for the game (Chrome, Edge) riders hold Esc to leave fullscreen, so the menu closes when a
+       short press is let go (the keyup below), not at once: a hold must not set the ride going while the browser counts */
+    if (e.isTrusted && fsLk && fsEl()) fsEscT = e.timeStamp;
+    else closeMenu();
     return;
   }
   if ($('glb').style.display === 'block') {

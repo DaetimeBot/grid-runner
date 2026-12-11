@@ -30,6 +30,15 @@ function verText() {
 }
 const CHANGES = [
   [
+    '2.71.9',
+    'Fullscreen on PC',
+    [
+      'The main menu on a computer has a Fullscreen button beside the sound button, and Settings has a Fullscreen switch on computers too, so you can change it mid-ride.',
+      'In Chrome and Edge, Esc still pauses in fullscreen, and holding Esc leaves it (the game stays paused while you hold). In other browsers Esc leaves fullscreen, and during a ride the pause menu opens.',
+      'Holding Esc closes one thing, not one panel after another.'
+    ]
+  ],
+  [
     '2.71.8',
     'Slow phones lose the floor reflection',
     [

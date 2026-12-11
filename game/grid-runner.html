@@ -4967,13 +4967,63 @@ body.inmenu #bst2 {
 #mst .nb {
   margin: 0;
 }
+/* 2.71.9: the Fullscreen and sound buttons, kept together at the right */
+#mbtn {
+  display: flex;
+  gap: 10px;
+  margin-left: auto;
+  flex: none;
+}
+/* 2.71.9: with the Fullscreen button (a computer: #ov.fsb) the footer is wider. A long connection status ("Offline, solo ride only")
+   wraps, and if it still does not fit, the two buttons go under it rather than off the sidebar. The footer keeps the height that takes,
+   so it never spills over the version box below. Phones have no Fullscreen button and keep their footer as it was */
+#ov.fsb #mfoot {
+  flex-wrap: wrap;
+  flex-shrink: 0;
+}
+#ov.fsb #mst .nb {
+  white-space: normal;
+}
 #ov #mutm {
   position: static;
   width: 44px;
   height: 44px;
-  margin-left: auto;
   flex: none;
   border-radius: 50%;
+}
+/* 2.71.9: fullscreen on a computer, a round button like the sound button, just before it */
+#ov #fsm {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  flex: none;
+  border: 1px solid var(--cy);
+  border-radius: 50%;
+  background: rgba(2, 6, 13, 0.7);
+  color: var(--cy);
+  cursor: pointer;
+}
+#ov #fsm[hidden] {
+  display: none;
+}
+#fsm svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+#fsm .fo,
+#fsm.on .fi {
+  display: none;
+}
+#fsm.on .fo {
+  display: block;
+}
+#ov #fsm:focus-visible {
+  outline: 3px solid var(--or);
+  outline-offset: 2px;
 }
 #ov #ver {
   position: static;
@@ -5369,7 +5419,8 @@ body.inmenu #bst2 {
   #mfoot {
     min-height: 0;
   }
-  #ov #mutm {
+  #ov #mutm,
+  #ov #fsm {
     width: 40px;
     height: 40px;
   }
@@ -5450,6 +5501,12 @@ body.inmenu #bst2 {
 }
 /* phone and narrow windows: one column of cards, links in a bottom tab bar */
 @media (max-width: 860px) and (min-height: 521px) {
+  /* 2.71.9: a computer's narrow window: the title keeps room for its longest word, and the footer beside it (status, Fullscreen,
+     sound) wraps instead of squeezing it */
+  #ov.fsb,
+  #ov.dx.fsb {
+    grid-template-columns: minmax(min-content, 1fr) auto;
+  }
   #ov,
   #ov.dx {
     display: grid;
@@ -8848,7 +8905,7 @@ body.padnav :focus {
 <div id="mbrand"><h1>Grid Runner</h1><div id="tag">Neon light-wall arena</div></div>
 <div id="mcard"><div id="mrow"><span id="mav" aria-hidden="true"></span><button id="mpen" type="button" aria-label="Change rider name"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19l1-4 9-9 3 3-9 9z"/></svg></button></div><div id="mcar"></div><button id="mgst" type="button" hidden></button><button id="mdl" type="button" hidden></button><button id="mcoin" type="button" hidden></button></div>
 <nav id="mnav" aria-label="Menu"><button id="glm" type="button"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffd23f" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 5H5v1.5A3 3 0 0 0 8 9.5M16 5h3v1.5a3 3 0 0 1-3 3"/><path d="M12 13v4M8.5 20h7M10 17h4"/></svg><span class="mnl">Leaderboard</span></button><button id="prgm" type="button"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#b88cff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19v-6M12 19V8M19 19V4"/></svg><span class="mnl">Progress</span></button><button id="garm" type="button"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ff9cf6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10l9-6 9 6"/><path d="M5 9v11h14V9"/><circle cx="9" cy="16.5" r="1.8"/><circle cx="15" cy="16.5" r="1.8"/><path d="M9 16.5h6"/></svg><span class="mnl">Garage</span></button><button id="frm" type="button" class="frb"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#19e6ff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c.6-3.3 3-5 6-5s5.4 1.7 6 5"/><circle cx="17" cy="9" r="2.4"/><path d="M16.5 14.2c2.5.2 4 1.7 4.5 4.3"/></svg><span class="mnl">Friends</span></button><button id="stgm" type="button"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#8fc2d3" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg><span class="mnl">Settings</span></button><button id="dcm" type="button" hidden><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#8f9bff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-7l-5 4v-4H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/><circle cx="9" cy="11" r="1"/><circle cx="15" cy="11" r="1"/></svg><span class="mnl">Discord</span></button></nav>
-<div id="mfoot"><div id="mst"></div><button id="mutm" class="ui mutbtn"></button></div>
+<div id="mfoot"><div id="mst"></div><div id="mbtn"><button id="fsm" class="ui" type="button" hidden></button><button id="mutm" class="ui mutbtn"></button></div></div>
 <button id="ver" type="button" aria-label="Game version and what is new"></button>
 </aside>
 <main id="mmain">
@@ -10773,6 +10830,15 @@ function kLabels() {
   const qc = KB.QC.find(Boolean);
   $('qcb').textContent = 'Quick chat' + (qc ? ' (' + kLabel(qc) + ')' : '');
 }
+/* 2.71.9: a held Esc acts once. In fullscreen with Esc kept for the game (Chrome, Edge) riders hold Esc to leave fullscreen, and each
+   repeat would close one more panel. First of the page's key listeners, so it stops the repeats before all the others */
+addEventListener(
+  'keydown',
+  e => {
+    if (e.code === 'Escape' && e.repeat) e.stopImmediatePropagation();
+  },
+  true
+);
 addEventListener('keydown', e => {
   if (kCap || e.metaKey || kTyping(e) || menuOpen) return;
   const c = nk(e.code);
@@ -10987,7 +11053,7 @@ let hostId = null,
   pzKey = '';
 const annT = new Map();
 /* ===== levels, XP and rewards (cosmetic only): the tables and state the rest of the game reads ===== */
-const VER = '2.71.8',
+const VER = '2.71.9',
   MAXLV = 100,
   MAXXP = 2e6;
 function NEEDXP(l) {
@@ -21254,6 +21320,15 @@ function verText() {
 }
 const CHANGES = [
   [
+    '2.71.9',
+    'Fullscreen on PC',
+    [
+      'The main menu on a computer has a Fullscreen button beside the sound button, and Settings has a Fullscreen switch on computers too, so you can change it mid-ride.',
+      'In Chrome and Edge, Esc still pauses in fullscreen, and holding Esc leaves it (the game stays paused while you hold). In other browsers Esc leaves fullscreen, and during a ride the pause menu opens.',
+      'Holding Esc closes one thing, not one panel after another.'
+    ]
+  ],
+  [
     '2.71.8',
     'Slow phones lose the floor reflection',
     [
@@ -25544,6 +25619,127 @@ document.querySelectorAll('.mutbtn').forEach(b => {
   b.addEventListener('click', toggleMute);
 });
 syncMute();
+/* Fullscreen (2.71.9): on a computer a round button beside the sound button on the main menu, and the Fullscreen row in Settings
+   (phones had the row already). In Chrome and Edge Esc stays the pause key in fullscreen (keyboard lock) and holding Esc leaves it, as
+   the browser says; there a short press closes the pause menu when let go, so a hold leaves it open. Where Esc leaves fullscreen at
+   once (Firefox, Safari), leaving it while riding opens the pause menu, as Esc would. */
+const FS_OK = (() => {
+  try {
+    const d = document,
+      e = d.documentElement;
+    return !!((d.fullscreenEnabled && e.requestFullscreen) || (d.webkitFullscreenEnabled && e.webkitRequestFullscreen));
+  } catch (x) {
+    return false;
+  }
+})();
+const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement || null;
+let fsWas = !!fsEl(),
+  fsMine = false /* the game is leaving fullscreen itself (a button), so it was not Esc */,
+  fsLk = false /* the browser agreed to pass Esc to the game in fullscreen (keyboard lock) */,
+  fsEscT = 0; /* when an Esc that is to close the pause menu went down (it does on keyup, after a short press) */
+const FS_TAP = 800; /* ms: a longer press is a hold, to leave fullscreen (the browser counts about 1.5 s) */
+function fsSet(on) {
+  const d = document,
+    e = d.documentElement;
+  try {
+    if (on) {
+      if (fsEl()) return;
+      const p = e.requestFullscreen ? e.requestFullscreen({ navigationUI: 'hide' }) : e.webkitRequestFullscreen();
+      if (p && p.then) p.then(fsLock, fsNo);
+    } else if (fsEl()) {
+      fsMine = true;
+      const p = d.exitFullscreen ? d.exitFullscreen() : d.webkitExitFullscreen();
+      if (p && p.catch)
+        p.catch(() => {
+          fsMine = false;
+        });
+    }
+  } catch (x) {
+    fsMine = false;
+    if (on) fsNo();
+  }
+}
+/* Chrome and Edge: Esc comes to the game in fullscreen, so it still pauses */
+function fsLock() {
+  if (IS_MOBILE) return;
+  try {
+    const k = navigator.keyboard;
+    if (k && k.lock)
+      k.lock(['Escape']).then(
+        () => {
+          fsLk = !!fsEl();
+        },
+        () => {}
+      );
+  } catch (x) {}
+}
+/* the browser said no: a controller's press does not count as the player's own click, and some pages in frames may not */
+function fsNo() {
+  banner('The browser did not allow fullscreen' + (IS_MOBILE ? '.' : '. F11 works too.'), 3500);
+}
+function fsChange() {
+  const on = !!fsEl(),
+    mine = fsMine;
+  if (on === fsWas) return;
+  fsWas = on;
+  fsMine = false;
+  if (!on) {
+    fsLk = false;
+    fsEscT = 0;
+    try {
+      const k = navigator.keyboard;
+      if (k && k.unlock) k.unlock();
+    } catch (x) {}
+    if (!mine && !IS_MOBILE && run && !menuOpen) openMenu();
+  }
+  fsShow();
+}
+function fsShow() {
+  const on = !!fsEl(),
+    b = $('fsm'),
+    t = on ? 'Leave fullscreen' : 'Fullscreen';
+  b.classList.toggle('on', on);
+  b.title = t;
+  b.setAttribute('aria-label', t);
+  /* Settings' Fullscreen row, changed where it is: redrawing the panel would cut short a slider being dragged or a box being typed in */
+  const g = document.querySelector('#stg [aria-label="Fullscreen"]');
+  if (g)
+    for (const x of g.children) {
+      const p = (x.textContent === 'On') === on;
+      x.classList.toggle('on', p);
+      x.setAttribute('aria-pressed', p);
+    }
+}
+document.addEventListener('onfullscreenchange' in document ? 'fullscreenchange' : 'webkitfullscreenchange', fsChange);
+/* Safari before 16.4 says no only with an event */
+if (!('onfullscreenchange' in document)) document.addEventListener('webkitfullscreenerror', fsNo);
+/* any other key during that short press ends it at once (a turn or boost straight after Esc to resume): the menu closes first, so the
+   key counts. A capture listener, so it runs before the riding keys' listener (which ignores keys while the menu is open) */
+addEventListener(
+  'keydown',
+  e => {
+    if (!fsEscT || e.code === 'Escape' || e.timeStamp - fsEscT >= FS_TAP) return;
+    fsEscT = 0;
+    if (menuOpen && run && fsEl()) closeMenu();
+  },
+  true
+);
+/* Chrome and Edge in fullscreen: a short press of Esc closes the pause menu when let go; a hold (to leave fullscreen) leaves it open */
+addEventListener('keyup', e => {
+  if (e.code !== 'Escape' || !fsEscT) return;
+  const t = fsEscT;
+  fsEscT = 0;
+  if (e.timeStamp - t < FS_TAP && menuOpen && run && fsEl()) closeMenu();
+});
+{
+  const b = $('fsm');
+  b.innerHTML =
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="fi"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></g><g class="fo"><path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></g></svg>';
+  b.onclick = () => fsSet(!fsEl());
+  b.hidden = IS_MOBILE || !FS_OK;
+  $('ov').classList.toggle('fsb', !b.hidden); /* the menu's footer makes room for it (menus.css) */
+  fsShow();
+}
 function sndPut(k, v) {
   kCap = null;
   SND.set(k, v);
@@ -26046,16 +26242,8 @@ function renderSet() {
   if (LIVE) L.append(row('Ping display', oo, SET.png ? 1 : 0, v => put('png', !!v)));
   if (IS_MOBILE) L.append(row('Left boost', oo, SET.lb ? 1 : 0, v => put('lb', !!v)));
   if (IS_MOBILE && navigator.vibrate) L.append(row('Vibration', oo, SET.vib ? 1 : 0, v => put('vib', !!v)));
-  if (IS_MOBILE && document.fullscreenEnabled && document.documentElement.requestFullscreen)
-    L.append(
-      row('Fullscreen', oo, document.fullscreenElement ? 1 : 0, v => {
-        try {
-          if (v) document.documentElement.requestFullscreen({ navigationUI: 'hide' }).catch(() => {});
-          else if (document.fullscreenElement) document.exitFullscreen();
-        } catch (e) {}
-        setTimeout(renderSet, 350);
-      })
-    );
+  /* 2.71.9: computers too; the row is redrawn when fullscreen starts or ends (fsShow) */
+  if (FS_OK) L.append(row('Fullscreen', oo, fsEl() ? 1 : 0, v => fsSet(!!v)));
   if (!IS_MOBILE) {
     L.append(
       mkEl('h2', 'sub', 'Controls'),
@@ -26229,7 +26417,10 @@ addEventListener('keydown', e => {
   }
   if (e.repeat || kCap || kTyping(e) || !run) return;
   if (menuOpen) {
-    closeMenu();
+    /* 2.71.9: in fullscreen with Esc kept for the game (Chrome, Edge) riders hold Esc to leave fullscreen, so the menu closes when a
+       short press is let go (the keyup below), not at once: a hold must not set the ride going while the browser counts */
+    if (e.isTrusted && fsLk && fsEl()) fsEscT = e.timeStamp;
+    else closeMenu();
     return;
   }
   if ($('glb').style.display === 'block') {

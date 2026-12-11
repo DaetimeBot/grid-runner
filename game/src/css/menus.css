@@ -238,13 +238,63 @@
 #mst .nb {
   margin: 0;
 }
+/* 2.71.9: the Fullscreen and sound buttons, kept together at the right */
+#mbtn {
+  display: flex;
+  gap: 10px;
+  margin-left: auto;
+  flex: none;
+}
+/* 2.71.9: with the Fullscreen button (a computer: #ov.fsb) the footer is wider. A long connection status ("Offline, solo ride only")
+   wraps, and if it still does not fit, the two buttons go under it rather than off the sidebar. The footer keeps the height that takes,
+   so it never spills over the version box below. Phones have no Fullscreen button and keep their footer as it was */
+#ov.fsb #mfoot {
+  flex-wrap: wrap;
+  flex-shrink: 0;
+}
+#ov.fsb #mst .nb {
+  white-space: normal;
+}
 #ov #mutm {
   position: static;
   width: 44px;
   height: 44px;
-  margin-left: auto;
   flex: none;
   border-radius: 50%;
+}
+/* 2.71.9: fullscreen on a computer, a round button like the sound button, just before it */
+#ov #fsm {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  flex: none;
+  border: 1px solid var(--cy);
+  border-radius: 50%;
+  background: rgba(2, 6, 13, 0.7);
+  color: var(--cy);
+  cursor: pointer;
+}
+#ov #fsm[hidden] {
+  display: none;
+}
+#fsm svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+#fsm .fo,
+#fsm.on .fi {
+  display: none;
+}
+#fsm.on .fo {
+  display: block;
+}
+#ov #fsm:focus-visible {
+  outline: 3px solid var(--or);
+  outline-offset: 2px;
 }
 #ov #ver {
   position: static;
@@ -640,7 +690,8 @@
   #mfoot {
     min-height: 0;
   }
-  #ov #mutm {
+  #ov #mutm,
+  #ov #fsm {
     width: 40px;
     height: 40px;
   }
@@ -721,6 +772,12 @@
 }
 /* phone and narrow windows: one column of cards, links in a bottom tab bar */
 @media (max-width: 860px) and (min-height: 521px) {
+  /* 2.71.9: a computer's narrow window: the title keeps room for its longest word, and the footer beside it (status, Fullscreen,
+     sound) wraps instead of squeezing it */
+  #ov.fsb,
+  #ov.dx.fsb {
+    grid-template-columns: minmax(min-content, 1fr) auto;
+  }
   #ov,
   #ov.dx {
     display: grid;
