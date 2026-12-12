@@ -82,7 +82,7 @@ const store = (env) => env.STATUS.get(env.STATUS.idFromName('global'));
 async function linkOf(st, id) { try { const L = JSON.parse((await st.get('dlinks')) || '{}'); return L[id] ? L[id].d : ''; } catch (e) { return ''; } }
 
 /* add casino cash to a Discord member through UnbelievaBoat. Returns the response's ok and status. */
-async function payCoins(env, member, n, reason) {
+export async function payCoins(env, member, n, reason) { /* also pays the Daily Tournament (src/tsched.js, 2.72) */
   const test = String(env.DISCORD_API_TEST || '');
   const unb = /^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(test) ? `${test}/unb` : 'https://unbelievaboat.com/api/v1';
   try {

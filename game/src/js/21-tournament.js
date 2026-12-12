@@ -625,6 +625,7 @@ function tnEnd(t) {
     crFinal(t);
     tnRep(t);
     champSoon(); /* the crown moves to this winner once the site has the win */
+    dlyFinal(t); /* 2.72: the Daily Tournament's casino coins */
   }
   if (fin) {
     const f = $('flash');
@@ -683,6 +684,7 @@ function tnPanel(force) {
     if (wi)
       E.append(mkEl('p', 'nx', wi.k === 'w' ? 'Added to your Winnings (Progress menu).' : 'Added to your Winnings as something you owe.'));
   }
+  if (fin && DLY.msg[lob.code]) E.append(mkEl('p', 'prz', DLY.msg[lob.code]));
   E.append(mkEl('p', '', fin ? 'Final match standings' : 'Standings'));
   const rs = t.z.map(x => ({
       n: x[2] + (x[0] === me ? ' (you)' : '') + ((t.l || []).includes(x[0]) ? ' - left' : t.e.includes(x[0]) ? ' - out' : ''),

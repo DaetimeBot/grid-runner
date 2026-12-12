@@ -1,5 +1,5 @@
 /* ===== scheduled tournaments (2.26): plan a tournament for later, sign up for as many as you like, get pulled in when one starts. Server: src/tsched.js ===== */
-var TSC = { L: [], off: 0, busy: false, t: 0, f: { t: '', w: 10, dt: '', mx: 0, p: '', v: '' }, msg: '', done: {}, told: {} };
+var TSC = { L: [], off: 0, busy: false, t: 0, f: { t: '', w: 10, dt: '', mx: 0, p: '', v: '' }, msg: '', done: {}, told: {}, dc: {} };
 async function tsCall(o) {
   const q = LIVE && PRO.p[PRO.cur];
   try {
@@ -27,6 +27,7 @@ async function tsLoad() {
         banner('"' + x.t + '" was called off: nobody else signed up.', 6000);
       }
     TSC.L = j.list;
+    for (const x of j.list) if (x.d) TSC.dc[x.id] = 1; /* 2.72: lobbies that are a Daily Tournament, remembered after it leaves the list */
     TSC.off = Date.now() - j.now;
     if (TSC.focus && !TSC.L.some(x => x.id === TSC.focus)) {
       TSC.focus = 0;
@@ -38,8 +39,60 @@ async function tsLoad() {
     }
   }
   tsUi();
+  if (DLY.p.length) dlyClaim();
 }
 const tsNow = () => Date.now() - TSC.off;
+/* ===== the Daily Tournament (2.72): the server makes one every day at 6 PM Alaska time and pays casino coins for it (src/tsched.js).
+   When the final is over, every rider of the roster claims with the secret of its lobby connection (lob.r.tok, which the arena saw);
+   a claim the server cannot answer yet is kept (gr-dly) and tried again each time the list loads. ===== */
+const DLY_PRIZE = 'Prize: 10,000 casino coins to the champion, 2,500 to every rider who plays';
+var DLY = { p: [], msg: {}, busy: false };
+try {
+  const j = JSON.parse(ld('gr-dly') || '[]');
+  if (Array.isArray(j))
+    DLY.p = j
+      .filter(x => x && /^[A-Z0-9]{5}$/.test(x.c) && /^[a-f0-9]{16,64}$/.test(x.k))
+      .slice(0, 5)
+      .map(x => ({ c: x.c, k: x.k, t: +x.t || Date.now() }));
+} catch (e) {}
+const dlyIs = c => !!c && (!!TSC.dc[c] || TSC.L.some(x => x.d && x.id === c));
+/* the final is over (tnEnd): a rider of the roster asks for the coins */
+function dlyFinal(t) {
+  const c = lob.code,
+    k = lob.r && lob.r.tok;
+  if (!LIVE || !k || !dlyIs(c) || !t.r.includes(myUid())) return;
+  if (!DLY.p.some(x => x.c === c)) {
+    DLY.p.push({ c, k, t: Date.now() });
+    sv('gr-dly', JSON.stringify(DLY.p));
+  }
+  DLY.msg[c] = 'Daily Tournament coins: on their way...';
+  setTimeout(dlyClaim, 2000); /* the arena saves the result as the final arrives; give it a moment */
+}
+async function dlyClaim() {
+  if (DLY.busy || !DLY.p.length) return;
+  DLY.busy = true;
+  for (const x of DLY.p.slice()) {
+    const j = await tsCall({ a: 'dclaim', id: x.c, tok: x.k });
+    let drop = Date.now() - x.t > 2 * 86400000;
+    if (j && j.ok) {
+      drop = true;
+      DLY.msg[x.c] =
+        (j.win ? 'Daily Tournament champion: +' : 'Daily Tournament: +') + (j.coins | 0).toLocaleString('en-US') + ' casino coins';
+      banner(DLY.msg[x.c], 6000);
+      try {
+        SND.play('perk');
+      } catch (e) {}
+    } else if (j && ['done', 'notyou', 'late', 'gone', 'notin', 'bad'].includes(j.e)) {
+      drop = true;
+      DLY.msg[x.c] = j.e === 'done' ? 'Daily Tournament coins: already paid' : 'No Daily Tournament coins for this one';
+    } else if (j && j.e === 'link') DLY.msg[x.c] = 'Link your Discord to get the Daily Tournament coins (Settings, Link Discord).';
+    if (drop) DLY.p = DLY.p.filter(y => y !== x);
+    await new Promise(r => setTimeout(r, 1700)); /* the server takes one request every 1.5 s from a rider */
+  }
+  sv('gr-dly', JSON.stringify(DLY.p));
+  DLY.busy = false;
+  if (typeof tnHold !== 'undefined' && tnHold) tnPanel(true);
+}
 function tsWhen(at) {
   const d = new Date(at),
     n = new Date(),
@@ -75,6 +128,7 @@ const TSERR = {
   slow: 'One moment, try again.',
   acct: 'Tournaments are for riders with an account. Save your rider first (the Guest button on the menu card).',
   discord: 'Link your Discord to sign up for tournaments: Settings, Link Discord.',
+  daily: 'The Daily Tournament cannot be cancelled. Leave it instead.',
   down: 'Could not reach the server. Try again.'
 };
 /* 2.66: signing up for a tournament, or scheduling one (which signs you up), needs an account and a linked Discord. The server checks
@@ -283,13 +337,14 @@ function tsSection(L) {
     h.lastChild.dataset.at = x.op ? 0 : x.at;
     d.append(h);
     if (x.p) d.append(mkEl('div', 'tspz', 'Prize: ' + x.p + (x.v > 0 ? ' (worth ' + x.v + ' credits)' : '')));
+    if (x.d) d.append(mkEl('div', 'tspz', DLY_PRIZE));
     d.append(
       mkEl(
         'small',
         '',
         tsWhen(x.at) +
           '  -  hosted by ' +
-          x.hn +
+          (x.hn || 'the first rider to sign up') +
           '  -  ' +
           (x.mx ? x.n + '/' + x.mx : x.n) +
           ' signed up' +
@@ -302,7 +357,9 @@ function tsSection(L) {
       if (!x.op && x.at - now <= 15 * 60000) a.append(btn('Open lobby', () => tsOpen(x), 'lbtn sm go'));
       else if (x.op) a.append(btn('Back to lobby', () => tsOpen(x), 'lbtn sm go'));
       a.append(mkEl('span', 'tsy', 'You are hosting'));
-      if (!x.op)
+      /* 2.72: nobody cancels the daily; its host can leave, and the next rider who signed up hosts */
+      if (!x.op && x.d) a.append(btn('Leave', () => tsDo({ a: 'leave', id: x.id }, 'Left the sign-up list'), 'lbtn sm'));
+      else if (!x.op)
         a.append(
           btn(
             'Cancel',

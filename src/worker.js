@@ -64,7 +64,7 @@ export default {
     if (url.pathname === '/dlink') return dlinkRoute(request, env, originOk, url);
     if (url.pathname === '/chal') return chalRoute(request, env, originOk, url, (room) => arenaStub(env, room));
     if (url.pathname === '/shop') return shopRoute(request, env, originOk, url);
-    if (url.pathname === '/tsched') return tschedRoute(request, env, originOk, url, ctx);
+    if (url.pathname === '/tsched') return tschedRoute(request, env, originOk, url, ctx, (room) => arenaStub(env, room));
     if (url.pathname === '/ai') return brainRoute(request, env);
     if (url.pathname === '/arena' && request.method === 'GET') return arenaLive(env);
     if (url.pathname === '/dlink/setup' && request.method === 'GET') return setupNow(env);
@@ -495,6 +495,48 @@ export class Arena extends DurableObject {
     return this.rwin ? { tok: this.rwin.tok, nm: this.rwin.nm, t: this.rwin.t } : null;
   }
 
+  /* The Daily Tournament (2.72, src/tsched.js pays it). Only in a lobby src/tsched.js made as a daily (dly:<code> in the Status store).
+     While the tournament runs, the connection secrets (tok) of every roster rider who is really connected here are kept, under their user
+     id; when the host publishes the final (stage 3, a champion in the roster, at least 2 riders), the result is saved once and never
+     replaced, so a second tournament in the same lobby pays nothing. wn is the champion's name from the final results (tz). */
+  async dailyWatch(s) {
+    const d = s.pres, tn = d.tn;
+    if (!Array.isArray(tn) || !(tn[0] >= 1)) return;
+    if (this.dly === undefined) {
+      this.dly = null; /* checking */
+      try {
+        this.dly = !!(this.env.STATUS && (await this.env.STATUS.get(this.env.STATUS.idFromName('global')).get('dly:' + s.room.slice(3).toUpperCase())));
+        if (this.dly) { this.dres = (await this.ctx.storage.get('dres')) || null; this.dtk = (await this.ctx.storage.get('dtk')) || {}; }
+      } catch (e) { this.dly = undefined; return; }
+    }
+    if (!this.dly || this.dres) return;
+    const r = Array.isArray(d.tr) ? d.tr : [];
+    let grew = false;
+    for (const ws of this.sockets()) {
+      const x = this.st(ws);
+      if (!x.hello || !x.by || !x.tok || x.room !== s.room || !r.includes(x.by)) continue;
+      const a = (this.dtk[x.by] = this.dtk[x.by] || []);
+      if (!a.includes(x.tok)) { a.push(x.tok); if (a.length > 6) a.shift(); grew = true; }
+    }
+    if (grew) await this.ctx.storage.put('dtk', this.dtk);
+    if (tn[0] !== 3) return;
+    const w = typeof d.tw === 'string' ? d.tw : '';
+    if (!w || !r.includes(w) || r.length < 2 || !this.dtk[w]) return;
+    const k = {};
+    for (const u of r) if (this.dtk[u]) k[u] = this.dtk[u];
+    if (Object.keys(k).length < 2) return;
+    let wn = '';
+    const tz = Array.isArray(d.tz) ? d.tz : [];
+    for (let i = 0; i + 2 < tz.length; i += 3) if (tz[i] === w) wn = String(tz[i + 2] || '');
+    if (!wn) for (const p of this.peerMap().values()) if (p.by === w) wn = String(p.pres.nm || '');
+    this.dres = { w, wn, k, n: r.length, t: now() };
+    await this.ctx.storage.put('dres', this.dres);
+  }
+  async dailyResult() {
+    if (this.dres === undefined || this.dres === null) this.dres = (await this.ctx.storage.get('dres')) || null;
+    return this.dres;
+  }
+
   summary() {
     const t = now(), riders = [];
     let watch = 0;
@@ -555,6 +597,7 @@ export class Arena extends DurableObject {
         Object.assign(s.pres, patch);
         if (Array.isArray(patch.me) && +patch.me[5] >= 30 && s.room.startsWith('main') && (!this.roundEnd || now() - this.roundEnd > 20000)) { this.roundEnd = now(); this.rwin = { tok: s.tok || '', nm: String(s.pres.nm || '').slice(0, 16), t: this.roundEnd }; this.ctx.storage.put('rwin', this.rwin).catch(() => {}); } /* someone reached 30: the round is over and the next starts about 7 s later (the main menu shows it) */
         if ((Array.isArray(patch.tn) || patch.ta === 1) && s.room.startsWith('lb-') && on(this.env, 'DISCORD_TOURNAMENTS')) this.feedTourney(s);
+        if (Array.isArray(patch.tn) && s.room.startsWith('lb-')) this.ctx.waitUntil(this.dailyWatch(s).catch((e) => console.log('daily watch failed', String(e && e.message || e).slice(0, 200))));
         if (patch.me) { /* sending its position: actually riding, not just sitting on the title screen */
           const was = now() - (s.meT || 0) < RIDING_MS;
           s.meT = now();

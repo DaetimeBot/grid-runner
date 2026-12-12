@@ -81,14 +81,17 @@ export async function post(env, content, extra = {}) {
   sent = sent.filter((x) => t - x < 60000);
   if (sent.length >= MAX_PER_MIN) return false;
   sent.push(t);
-  const { site, ch, ...rest } = extra;
+  /* everyone: 2.72, only for posts the server writes itself (the Daily Tournament): lets an @everyone in the text ping. Rider names in
+     such a post are still escaped, and every other post keeps mentions off. The bot needs "Mention @everyone" in that channel. */
+  const { site, ch, everyone, ...rest } = extra;
+  const am = { parse: everyone ? ['everyone'] : [] };
   const f = await feedChannel(env, ch || 'updates');
   if (f.id) {
     try {
       const r = await fetch(`${api(env)}/channels/${f.id}/messages`, {
         method: 'POST', headers: { Authorization: 'Bot ' + env.DISCORD_BOT_TOKEN, 'Content-Type': 'application/json' },
         /* embeds and flags go along too (2.50.2): before, a post with an embed lost it when the bot sent it */
-        body: JSON.stringify({ content: String(content).slice(0, 1900), embeds: rest.embeds, allowed_mentions: { parse: [] }, flags: rest.flags ?? 4 }),
+        body: JSON.stringify({ content: String(content).slice(0, 1900), embeds: rest.embeds, allowed_mentions: am, flags: rest.flags ?? 4 }),
       });
       if (r.ok) return true;
       console.log('discord: bot post refused', ch || 'updates', r.status, (await r.text().catch(() => '')).slice(0, 200));
@@ -99,9 +102,9 @@ export async function post(env, content, extra = {}) {
   const body = {
     content: String(content).slice(0, 1900),
     username: 'Grid Runner',
-    allowed_mentions: { parse: [] },
     flags: 4, /* no link preview under each post; the channel already has one */
     ...rest,
+    allowed_mentions: am, /* after rest, so nothing passed in can turn mentions on */
   };
   if (site) body.avatar_url = site + '/icons/icon-512.png';
   try {

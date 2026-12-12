@@ -126,5 +126,7 @@ People and matches
   LTIP     the info box's item and whether it is pinned  [39]   ltipShow/ltipPlace/ltipHide open, place, close it  [39]
   orwLoad/orwSave Public Arena rounds won offline, unpaid [17]   stkAt  count a past day in the daily streak         [17]
   VC/VCX   proximity voice chat (null where unsupported)  [01]   AIN/K0/W0  original AI names / HUD text, for restoring  [27]
+  DLY      Daily Tournament claims waiting (p) and messages  [22]   dlyFinal/dlyClaim  claim its coins after the final  [22]
+  DLY_PRIZE the Daily Tournament's prize line             [22]   dlyIs  is this lobby code a Daily Tournament       [22]
 All the js files are one <script> on the page, so a name made in one file can be used in any other (after its file has run).
 ```

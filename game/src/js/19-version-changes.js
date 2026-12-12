@@ -30,6 +30,15 @@ function verText() {
 }
 const CHANGES = [
   [
+    '2.72.0',
+    'Daily Tournament',
+    [
+      'A tournament every day at 6 PM Alaska time (7 PM Pacific, 10 PM Eastern). It shows up in Upcoming on the Tournament menu in the morning, and Discord pings everyone in #tournaments when it is posted and 10 minutes before the start.',
+      'The prize is real casino coins: 10,000 to the champion and 2,500 to every other rider who plays. They land in your Discord casino a moment after the final, and the champion screen says what you got.',
+      'Sign up like any scheduled tournament (it needs an account and a linked Discord). It needs at least 2 riders by 6 PM, or it is called off for that day. One of the riders who signed up hosts it, and their game opens the lobby at the start. Nobody can cancel it.'
+    ]
+  ],
+  [
     '2.71.12',
     'No XP strip',
     [

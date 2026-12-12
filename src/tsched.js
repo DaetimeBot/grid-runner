@@ -18,9 +18,24 @@
    opened, and nothing more is posted (2.38.2). The reminders are driven by a cron that runs every minute (tschedTick), so they come on time with nobody on the menu.
    2.66: signing up ('join') and scheduling ('make', which signs the host up) need an account and a linked Discord: { e: 'acct' } or
    { e: 'discord' } otherwise. Riders already on a list stay on it. Each check is skipped while its feature is off on the server
-   (ACCT_OFF; Discord linking off or without its bot token), as nobody could meet it then. */
+   (ACCT_OFF; Discord linking off or without its bot token), as nobody could meet it then.
+
+   The Daily Tournament (2.72): the server schedules one itself every day at 6 PM Alaska time (DAILY_H, DAILY_TZ, daylight saving
+   included). It goes on the list DAILY_AHEAD before the start (d: 1 marks it), with an @everyone post in #tournaments, and the 10 minute
+   reminder pings @everyone too (DAILY_PING = 0 turns the pings off; DAILY = 0 stops the daily). Riders sign up as for any other. It has no
+   fixed host: the owner (DAILY_HOST, a rider id, or a list) hosts whenever signed up, otherwise the first rider who signed up does, and the
+   host moves on if that rider leaves the list. Nobody can cancel it, and it is called off like any other if fewer than 2 sign up.
+   Prize, paid by the server in casino coins (UnbelievaBoat): DAILY_WIN (10,000) to the champion, DAILY_RIDE (2,500) to every other rider
+   in the roster. The lobby's own Arena (src/worker.js, dailyWatch) keeps each roster rider's connection secrets and, when the final is
+   over, the result. The rider's game then claims:
+   POST /tsched { a: 'dclaim', k, n, id, tok }  -> { ok, coins, win } or { e: 'link' | 'notin' | 'wait' | 'notyou' | 'done' | 'late' | 'pay' | 'off' }
+   Paid once per rider and once per Discord member a day, only to riders who signed up for it, and the champion's prize only to the rider
+   whose name is the champion's in the final results. DAILY_PAY = 0 turns paying off. DAILY_IN_MS (tests) makes the next daily start that
+   long after it is made instead of at 6 PM. */
 import { idOf, cleanName, cleanPrize } from './board.js';
 import { post, on, esc } from './discord.js';
+import { payCoins } from './chal.js';
+import { nextDaily } from './daytime.js';
 
 const KEY_RE = /^[a-z0-9]{24,32}$/;
 const HDR = { 'Cache-Control': 'no-store', 'Content-Type': 'application/json' };
@@ -60,6 +75,77 @@ const unix = (ms) => Math.floor(ms / 1000);
 
 const link = (site, q, v) => (site ? ` ${site}/?${q}=${v}` : '');
 
+/* ---- the Daily Tournament (2.72) ---- */
+export const DAILY_WIN = 10000, DAILY_RIDE = 2500;
+export const DAILY_TITLE = 'Daily Tournament: 10k coins';
+const DAILY_AHEAD = 8 * 3600000;   /* put on the list (and announced) this long before the start: 10 AM Alaska */
+const CLAIM_MS = 2 * 86400000;     /* coins can be claimed this long after the final */
+const DAILY_HOST = '';             /* the owner's rider id (16 hex), hosts whenever signed up; DAILY_HOST (a Worker variable) overrides it */
+const fold = (s) => String(s || '').trim().toLowerCase();
+const flag = (env, k) => String(env[k] ?? '1') !== '0';
+const owners = (env) => String(env.DAILY_HOST ?? DAILY_HOST).split(',').map((s) => s.trim()).filter((s) => /^[a-f0-9]{16}$/.test(s));
+/* who hosts a daily that is not open yet: the owner if signed up, else the first rider who signed up */
+function dailyHost(env, x) {
+  if (!x.d || x.op) return;
+  const O = owners(env), s = x.su.find((y) => O.includes(y[0])) || x.su[0];
+  x.h = s ? s[0] : ''; x.hn = s ? s[1] : '';
+}
+/* who signed up, kept apart from the list (which drops the tournament 3 hours after it opens) so coins can be claimed later */
+const saveSu = (st, x) => (x.d ? st.set('dsu:' + x.id, JSON.stringify(x.su.slice(0, TS_CAP))) : null);
+const dailyPrize = () => ` Prize: **${DAILY_WIN.toLocaleString('en-US')}** casino coins to the champion, **${DAILY_RIDE.toLocaleString('en-US')}** to every rider who plays.`;
+
+/* make today's daily when its time comes (from the minute cron, and from a menu asking for the list) */
+async function dailyEnsure(env, st, L, t, site) {
+  if (!flag(env, 'DAILY')) return false;
+  if (L.some((x) => x.d && !x.op && x.at > t)) return false; /* the next one is already on the list */
+  const test = parseInt(env.DAILY_IN_MS, 10);
+  const at = test > 0 ? t + test : nextDaily(t);
+  if (!(test > 0) && (at - t > DAILY_AHEAD || at - t < MIN_AHEAD)) return false;
+  if (!(test > 0) && !(await st.mark('dly-at', at))) return false; /* made already today (even if it was called off since): one per day, even with two crons at once */
+  if (L.length >= MAX_ALL) return false;
+  const x = { id: code(L), t: DAILY_TITLE, at, h: '', hn: '', mx: 0, su: [], op: 0, c: t, rm: at - t < envMs(env.TS_REMIND_MS, REMIND) ? 1 : 0, p: '', v: 0, d: 1 };
+  L.push(x);
+  await st.set('tsch', JSON.stringify(L));
+  await st.set('dly:' + x.id, String(at)); /* the lobby's Arena and the claim look for this */
+  if (on(env, 'DISCORD_TOURNAMENTS')) {
+    const ping = flag(env, 'DAILY_PING');
+    await post(env, `${ping ? '@everyone ' : ''}🏆 **Daily Tournament** today at <t:${unix(at)}:t> (<t:${unix(at)}:R>).${dailyPrize()} Sign up:${link(site, 's', x.id) || ' from the main menu'}`,
+      { ...(site ? { site } : {}), ch: 'tournaments', everyone: ping });
+  }
+  return true;
+}
+
+/* claim the coins for a daily that is over (see the top of this file) */
+async function dailyClaim(env, st, me, nm, d, arenaOf) {
+  if (!flag(env, 'DAILY_PAY') || !env.UNB_TOKEN || !arenaOf) return json({ e: 'off' }, 503);
+  const id = String(d.id || '').toUpperCase(), tok = typeof d.tok === 'string' && /^[a-f0-9]{16,64}$/.test(d.tok) ? d.tok : '';
+  if (!CODE_RE.test(id) || !tok) return json({ e: 'bad' }, 400);
+  if (!(await st.get('dly:' + id))) return json({ e: 'gone' }, 404);
+  let su = [];
+  try { su = JSON.parse((await st.get('dsu:' + id)) || '[]'); } catch (e) {}
+  const mine = su.find((s) => s[0] === me);
+  if (!mine) return json({ e: 'notin' }, 403);
+  let L = {};
+  try { L = JSON.parse((await st.get('dlinks')) || '{}'); } catch (e) {}
+  const member = L[me] && L[me].d;
+  if (!member) return json({ e: 'link' }, 403);
+  let r = null;
+  try { r = await arenaOf('lb-' + id.toLowerCase()).dailyResult(); } catch (e) { return json({ e: 'down' }, 503); }
+  if (!r) return json({ e: 'wait' }, 409); /* not over yet */
+  if (Date.now() - r.t > CLAIM_MS) return json({ e: 'late' }, 409);
+  const by = Object.keys(r.k || {}).find((u) => Array.isArray(r.k[u]) && r.k[u].includes(tok));
+  if (!by) return json({ e: 'notyou' }, 409);
+  /* the champion's prize: only for the rider whose name the final results give the champion (names are one per account) */
+  const win = by === r.w && !!r.wn && (fold(r.wn) === fold(mine[1]) || fold(r.wn) === fold(nm));
+  const coins = win ? DAILY_WIN : DAILY_RIDE;
+  const keys = ['dpay:' + id + ':r:' + me, 'dpay:' + id + ':m:' + member].concat(win ? ['dpay:' + id + ':w'] : []);
+  const got = [];
+  for (const k of keys) { if (!(await st.mark(k, 1))) { for (const g of got) await st.set(g, '0'); return json({ e: 'done' }, 409); } got.push(k); }
+  const p = await payCoins(env, member, coins, win ? 'Grid Runner: won the Daily Tournament' : 'Grid Runner: rode in the Daily Tournament');
+  if (!p.ok) { for (const g of got) await st.set(g, '0'); return json({ e: 'pay', s: p.status }, 502); }
+  return json({ ok: 1, coins, win: win ? 1 : 0 });
+}
+
 /* the reminder and start posts that are due, once each (rm and sn mark them done). Returns the number of posts sent. */
 async function remindDue(env, st, L, t, site) {
   const posts = [], win = envMs(env.TS_REMIND_MS, REMIND);
@@ -67,42 +153,47 @@ async function remindDue(env, st, L, t, site) {
     if (x.op) continue;
     if (!x.rm && x.at > t && x.at - t < win) {
       x.rm = 1;
-      posts.push(`⏰ **${esc(x.t)}** starts <t:${unix(x.at)}:R> with **${x.su.length}** signed up${x.mx ? ` (${x.mx} max)` : ''}.${prizeTxt(x)} Sign up:${link(site, 's', x.id) || ' from the main menu'}`);
+      const ping = !!x.d && flag(env, 'DAILY_PING'); /* 2.72: the daily's reminder pings @everyone */
+      posts.push([`${ping ? '@everyone ' : ''}⏰ **${esc(x.t)}** starts <t:${unix(x.at)}:R> with **${x.su.length}** signed up${x.mx ? ` (${x.mx} max)` : ''}.${prizeTxt(x)} Sign up:${link(site, 's', x.id) || ' from the main menu'}`, ping]);
     }
     if (!x.sn && t >= x.at && t - x.at < 20 * 60000) {
       x.sn = 1; x.rm = 1;
-      posts.push(`🏁 **${esc(x.t)}** is starting now with **${x.su.length}** signed up. ${esc(x.hn)} opens the lobby.${link(site, 's', x.id) || ''}`);
+      if (!(x.d && x.su.length < 2)) posts.push([`🏁 **${esc(x.t)}** is starting now with **${x.su.length}** signed up. ${esc(x.hn)} opens the lobby.${link(site, 's', x.id) || ''}`, false]);
     }
   }
   if (!posts.length) return 0;
   await st.set('tsch', JSON.stringify(L)); /* saved before the posts go out, so two runs at once cannot both post the same one */
-  for (const m of posts) await post(env, m, { ...(site ? { site } : {}), ch: 'tournaments' });
+  for (const [m, ping] of posts) await post(env, m, { ...(site ? { site } : {}), ch: 'tournaments', everyone: ping });
   return posts.length;
 }
 
 /* every minute (the cron in wrangler.jsonc): remind on time, even when nobody has the menu open */
 export async function tschedTick(env) {
   try {
-    if (!env.STATUS || !on(env, 'DISCORD_TOURNAMENTS')) return;
+    if (!env.STATUS) return;
     const st = store(env), t = Date.now(), L = await loadPruned(st, t);
-    if (!L.some((x) => !x.op && (!x.rm || !x.sn))) return;
+    const posts = on(env, 'DISCORD_TOURNAMENTS') && L.some((x) => !x.op && (!x.rm || !x.sn));
+    /* 2.72: the daily is due to be made when the next 6 PM is close and it is not on the list yet (cheap to check every minute) */
+    const dueDaily = flag(env, 'DAILY') && !L.some((x) => x.d && !x.op && x.at > t) && (parseInt(env.DAILY_IN_MS, 10) > 0 || nextDaily(t) - t <= DAILY_AHEAD);
+    if (!posts && !dueDaily) return;
     let site = '';
     try { site = (await st.get('site')) || (await env.BOARD.get(env.BOARD.idFromName('global')).site()) || ''; } catch (e) { /* no site known yet: the posts go without links */ }
-    await remindDue(env, st, L, t, site);
+    if (dueDaily) await dailyEnsure(env, st, L, t, site);
+    if (on(env, 'DISCORD_TOURNAMENTS')) await remindDue(env, st, L, t, site);
   } catch (e) { console.log('tsched tick failed', String(e && e.message || e).slice(0, 200)); }
 }
 
-const prizeTxt = (x) => (x.p ? ` Prize: **${esc(x.p)}**${x.v > 0 ? ` (worth ${x.v} credits)` : ''}.` : '');
+const prizeTxt = (x) => (x.d ? dailyPrize() : x.p ? ` Prize: **${esc(x.p)}**${x.v > 0 ? ` (worth ${x.v} credits)` : ''}.` : '');
 function view(x, me, t) {
   return {
-    id: x.id, t: x.t, at: x.at, hn: x.hn, mx: x.mx, n: x.su.length, op: x.op || 0, p: x.p || '', v: x.v | 0,
+    id: x.id, t: x.t, at: x.at, hn: x.hn, mx: x.mx, n: x.su.length, op: x.op || 0, p: x.p || '', v: x.v | 0, d: x.d ? 1 : 0,
     host: x.h === me, in: !!me && x.su.some((s) => s[0] === me),
     take: !x.op && t > x.at + TAKE_MS && !!me && x.su.some((s) => s[0] === me) && x.h !== me,
     who: x.su.slice(0, 8).map((s) => s[1]),
   };
 }
 
-export async function tschedRoute(request, env, originOk, url, ctx) {
+export async function tschedRoute(request, env, originOk, url, ctx, arenaOf) {
   if (!env.STATUS) return json({ off: 1 });
   const origin = request.headers.get('Origin');
   if (origin && !originOk(origin, url, env)) return new Response('Forbidden', { status: 403 });
@@ -119,7 +210,8 @@ export async function tschedRoute(request, env, originOk, url, ctx) {
     const save = () => st.set('tsch', JSON.stringify(L));
 
     if (d.a === 'list') {
-      /* the reminders come from the cron (tschedTick); a menu asking for the list is a fallback for when the cron has not run yet */
+      /* the daily and the reminders come from the cron (tschedTick); a menu asking for the list is a fallback for when the cron has not run yet */
+      if (flag(env, 'DAILY') && !L.some((x) => x.d && !x.op && x.at > t) && (parseInt(env.DAILY_IN_MS, 10) > 0 || nextDaily(t) - t <= DAILY_AHEAD)) await dailyEnsure(env, st, L, t, site);
       if (on(env, 'DISCORD_TOURNAMENTS') && L.some((x) => !x.op && (!x.rm || !x.sn))) {
         const p = remindDue(env, st, L, t, site);
         if (ctx) ctx.waitUntil(p); else await p;
@@ -132,6 +224,8 @@ export async function tschedRoute(request, env, originOk, url, ctx) {
     const last = parseInt(await st.get('tsch-t:' + me), 10) || 0;
     if (t - last < 1500) return json({ e: 'slow' }, 429);
     await st.set('tsch-t:' + me, String(t));
+
+    if (d.a === 'dclaim') return dailyClaim(env, st, me, nm, d, arenaOf);
 
     if (d.a === 'make') {
       const at = Math.round(Number(d.at));
@@ -161,20 +255,21 @@ export async function tschedRoute(request, env, originOk, url, ctx) {
     const i = x.su.findIndex((s) => s[0] === me);
 
     if (d.a === 'join') {
-      if (i >= 0) { x.su[i][1] = nm; await save(); return json({ ok: 1 }); }
+      if (i >= 0) { x.su[i][1] = nm; if (x.h === me) x.hn = nm; await save(); await saveSu(st, x); return json({ ok: 1 }); }
       const no = await mayEnter(env, st, me);
       if (no) return json({ e: no }, 403);
       if (x.su.length >= (x.mx || TS_CAP)) return json({ e: 'full' }, 409);
       if (x.op && t > x.op + 30 * 60000) return json({ e: 'late' }, 409);
-      x.su.push([me, nm]); await save();
+      x.su.push([me, nm]); dailyHost(env, x); await save(); await saveSu(st, x);
       return json({ ok: 1 });
     }
     if (d.a === 'leave') {
-      if (x.h === me) return json({ e: 'host' }, 409); /* the host cancels instead */
-      if (i >= 0) { x.su.splice(i, 1); await save(); }
+      if (x.h === me && !(x.d && !x.op)) return json({ e: 'host' }, 409); /* the host cancels instead (the daily's host just hands it on) */
+      if (i >= 0) { x.su.splice(i, 1); dailyHost(env, x); await save(); await saveSu(st, x); }
       return json({ ok: 1 });
     }
     if (d.a === 'cancel') {
+      if (x.d) return json({ e: 'daily' }, 403); /* nobody cancels the daily */
       if (x.h !== me) return json({ e: 'nothost' }, 403);
       L = L.filter((y) => y !== x); await save();
       return json({ ok: 1 });

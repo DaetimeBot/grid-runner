@@ -281,6 +281,7 @@
         this.fails = 0;
         this.tried = 0;
         this.everOn = true;
+        this.tok = typeof m.tok === 'string' ? m.tok : ''; /* 2.72: every room's secret, so a rider can claim the Daily Tournament's coins (lob.r.tok) */
         if (this.root) { NET.shard = this.shard; NET.tok = typeof m.tok === 'string' ? m.tok : ''; setNet('online'); } /* tok: this connection's secret, for claiming a round prize */
         this.notify();
         var w = this.waiters;
