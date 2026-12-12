@@ -53,6 +53,10 @@
     return (location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws';
   }
   var now = function () { return Date.now(); };
+  /* 2.73: the owner (Cook; the same id as src/owner.js). The id is public. Only the owner's own browser proves it, by sending its private
+     key to each room it is in ({ t: 'o', k }); the arena hashes it and puts the Owner tag (ow: 1) on that rider's presence. */
+  var OWN = { ids: ['85d4b1887c74fe34'], me: false, k: '' };
+  W.GR_OWN = { ids: OWN.ids.slice(), me: function () { return OWN.me; } };
 
   function Room(name, root) {
     this.name = name;
@@ -259,7 +263,7 @@
       var full = {};
       for (var k in self.pres) { full[k] = self.pres[k]; self.sent[k] = JSON.stringify(self.pres[k]); }
       self.pend = {};
-      try { ws.send(JSON.stringify({ t: 'h', u: uid, p: full })); self.lastSend = now(); } catch (e) {}
+      try { ws.send(JSON.stringify({ t: 'h', u: uid, p: full })); if (OWN.k) ws.send(JSON.stringify({ t: 'o', k: OWN.k })); self.lastSend = now(); } catch (e) {}
     };
     ws.onmessage = function (ev) { if (self.ws === ws) self.rx(ev.data); };
     ws.onclose = function (ev) { if (self.ws === ws) self.lost(ws, ev.code); };
@@ -542,9 +546,23 @@
     } catch (e) {}
   }
   if (WQ.length) wqSched(6000);
+  /* is the rider name in use the owner's? If that changed, tell every open room (an empty key takes the tag away) */
+  function ownCheck() {
+    var k = lbCur;
+    lbId(k).then(function (id) {
+      if (k !== lbCur) return;
+      var me = OWN.ids.indexOf(id) >= 0;
+      if (me === OWN.me) return;
+      OWN.me = me; OWN.k = me ? k : '';
+      var all = [root].concat(Array.from(root.kids));
+      for (var i = 0; i < all.length; i++) all[i].tx({ t: 'o', k: OWN.k });
+    }, function () {});
+  }
+  ownCheck();
   function lbUse(k) {
     if (!/^[a-z0-9]{24,32}$/.test(k || '') || k === lbCur) return;
     lbCur = k; LB.gen++; LB.busy = null; LB.mine = null; LB.last = 0;
+    ownCheck();
     if (Object.keys(LB.pend).length) { if (LB.timer) { clearTimeout(LB.timer); LB.timer = 0; } lbSend(); } /* the name left behind gets its latest score sent now */
   }
   W.GR_LB = { refresh: lbRefresh, use: lbUse, legacy: function () { return lbKey; }, newKey: function () { return rand(32); },

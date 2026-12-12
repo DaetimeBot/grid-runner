@@ -14,7 +14,8 @@ import { bugsRoute } from './bugs.js';
 import { rideRoute, primeTick } from './rally.js';
 import { DurableObject } from 'cloudflare:workers';
 import { isBad, mask } from './filter.js';
-import { boardRoute, Board } from './board.js';
+import { boardRoute, Board, idOf } from './board.js';
+import { ownerIds } from './owner.js';
 import { acctRoute } from './acct.js';
 import { hubRoute, Hub } from './hub.js';
 import { post, on, names, esc } from './discord.js';
@@ -588,6 +589,13 @@ export class Arena extends DurableObject {
     switch (m.t) {
       case 'k': this.send(ws, '{"t":"k"}'); return;
       case 'h': return this.hello(ws, s, m);
+      case 'o': { /* 2.73: the owner's browser shows its private key; a few tries per connection (switching names sends it again) */
+        if (!s.hello) return;
+        s.oc = (s.oc | 0) + 1;
+        if (s.oc > 6) { this.strike(ws, s); return; }
+        this.ctx.waitUntil(this.ownSet(ws, s, typeof m.k === 'string' ? m.k : '').catch(() => {}));
+        return;
+      }
       case 'p': {
         if (!s.hello) return;
         if (!take(s.pb)) { this.strike(ws, s); return; }
@@ -629,6 +637,17 @@ export class Arena extends DurableObject {
       }
       default: return;
     }
+  }
+
+  /* 2.73: the Owner tag. Only the server sets ow on a presence: cleanPresence drops it from anything a client sends, and here it is 1 only
+     when the key hashes to an owner's rider id (src/owner.js). Every screen then shows the tag and the "joined / left" banners. */
+  async ownSet(ws, s, k) {
+    const ow = /^[a-z0-9]{24,32}$/.test(k) && ownerIds(this.env).includes(await idOf(k)) ? 1 : 0;
+    if ((s.pres.ow | 0) === ow) return;
+    s.pres.ow = ow;
+    this.dirty.set(s.id, Object.assign(this.dirty.get(s.id) || {}, { ow }));
+    this.save(ws, s, true);
+    this.flush();
   }
 
   hello(ws, s, m) {

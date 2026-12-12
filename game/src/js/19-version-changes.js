@@ -30,6 +30,15 @@ function verText() {
 }
 const CHANGES = [
   [
+    '2.73.0',
+    'The Owner tag',
+    [
+      "Cook, the game's owner, now has a gold Owner tag: on the leaderboards, on the board during a match, and on the name tag over the bike (a gold star and OWNER).",
+      'When the owner joins or leaves the server, everyone riding sees a gold banner saying so.',
+      'Nobody else can wear it: the server only gives it to the owner after checking.'
+    ]
+  ],
+  [
     '2.72.0',
     'Daily Tournament',
     [

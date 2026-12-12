@@ -2696,6 +2696,31 @@ body.paused #pzb {
   border-color: var(--or);
   box-shadow: 0 0 14px rgba(255, 122, 24, 0.35);
 }
+#ann .an.ow {
+  border-color: #ffd23f;
+  box-shadow: 0 0 16px rgba(255, 210, 63, 0.45);
+}
+/* 2.73: the Owner tag (leaderboards, the in-match board, the owner banners) */
+.own {
+  display: inline-block;
+  margin: 0 0 0 6px;
+  padding: 1px 5px;
+  border: 1px solid #ffd23f;
+  border-radius: 3px;
+  color: #ffd23f;
+  background: rgba(255, 210, 63, 0.12);
+  font:
+    800 9px Orbitron,
+    sans-serif;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  vertical-align: middle;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+#ann .an .own {
+  margin: 0;
+}
 #ann .an.out {
   opacity: 0;
 }
@@ -8957,7 +8982,7 @@ body.padnav :focus {
 </main>
 </div>
 <script src="/vendor/three.min.js"></script>
-<script>window.GR_BUILD='f602933a6d';
+<script>window.GR_BUILD='0078bf19ef';
 /* Crash reports (2.36): when a JavaScript error happens in a player's browser, tell the site (POST /err, see src/errs.js), so a problem
    on a phone or browser we never tested shows up on the /err page the same day.
    Sent: the game version, the message, the place in the code, phone or computer, browser and system, and whether a ride was on.
@@ -9129,6 +9154,10 @@ window.GR_BAD=isBad;window.GR_MASK=mask;})();
     return (location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws';
   }
   var now = function () { return Date.now(); };
+  /* 2.73: the owner (Cook; the same id as src/owner.js). The id is public. Only the owner's own browser proves it, by sending its private
+     key to each room it is in ({ t: 'o', k }); the arena hashes it and puts the Owner tag (ow: 1) on that rider's presence. */
+  var OWN = { ids: ['85d4b1887c74fe34'], me: false, k: '' };
+  W.GR_OWN = { ids: OWN.ids.slice(), me: function () { return OWN.me; } };
 
   function Room(name, root) {
     this.name = name;
@@ -9335,7 +9364,7 @@ window.GR_BAD=isBad;window.GR_MASK=mask;})();
       var full = {};
       for (var k in self.pres) { full[k] = self.pres[k]; self.sent[k] = JSON.stringify(self.pres[k]); }
       self.pend = {};
-      try { ws.send(JSON.stringify({ t: 'h', u: uid, p: full })); self.lastSend = now(); } catch (e) {}
+      try { ws.send(JSON.stringify({ t: 'h', u: uid, p: full })); if (OWN.k) ws.send(JSON.stringify({ t: 'o', k: OWN.k })); self.lastSend = now(); } catch (e) {}
     };
     ws.onmessage = function (ev) { if (self.ws === ws) self.rx(ev.data); };
     ws.onclose = function (ev) { if (self.ws === ws) self.lost(ws, ev.code); };
@@ -9618,9 +9647,23 @@ window.GR_BAD=isBad;window.GR_MASK=mask;})();
     } catch (e) {}
   }
   if (WQ.length) wqSched(6000);
+  /* is the rider name in use the owner's? If that changed, tell every open room (an empty key takes the tag away) */
+  function ownCheck() {
+    var k = lbCur;
+    lbId(k).then(function (id) {
+      if (k !== lbCur) return;
+      var me = OWN.ids.indexOf(id) >= 0;
+      if (me === OWN.me) return;
+      OWN.me = me; OWN.k = me ? k : '';
+      var all = [root].concat(Array.from(root.kids));
+      for (var i = 0; i < all.length; i++) all[i].tx({ t: 'o', k: OWN.k });
+    }, function () {});
+  }
+  ownCheck();
   function lbUse(k) {
     if (!/^[a-z0-9]{24,32}$/.test(k || '') || k === lbCur) return;
     lbCur = k; LB.gen++; LB.busy = null; LB.mine = null; LB.last = 0;
+    ownCheck();
     if (Object.keys(LB.pend).length) { if (LB.timer) { clearTimeout(LB.timer); LB.timer = 0; } lbSend(); } /* the name left behind gets its latest score sent now */
   }
   W.GR_LB = { refresh: lbRefresh, use: lbUse, legacy: function () { return lbKey; }, newKey: function () { return rand(32); },
@@ -12474,7 +12517,7 @@ let hostId = null,
   pzKey = '';
 const annT = new Map();
 /* ===== levels, XP and rewards (cosmetic only): the tables and state the rest of the game reads ===== */
-const VER = '2.72.0',
+const VER = '2.73.0',
   MAXLV = 100,
   MAXXP = 2e6;
 function NEEDXP(l) {
@@ -13145,8 +13188,9 @@ function tagPaint(sp, c, txt, human) {
       ls = String(lv);
     g.font = '700 34px "Segoe UI",Arial,sans-serif';
     const champ = champIs(txt) /* 2.42: the reigning champion wears a gold crown */,
+      own = !!c.ow /* 2.73: the owner wears a gold star in its place */,
       lw = g.measureText(ls).width,
-      cw = (ti && ti[0] === 100) || champ ? 34 : 0,
+      cw = (ti && ti[0] === 100) || champ || own ? 34 : 0,
       tot = cw + lw + 11 + g.measureText(txt).width,
       sc = Math.min(1, (TGW - 14) / tot);
     let lf = ti ? ti[2] : '#9fe9f5';
@@ -13162,7 +13206,18 @@ function tagPaint(sp, c, txt, human) {
     g.textAlign = 'left';
     g.lineWidth = 7;
     g.strokeStyle = 'rgba(2,6,13,.95)';
-    if (cw) {
+    if (own) {
+      g.beginPath();
+      for (let i = 0; i < 10; i++) {
+        const r = i % 2 ? 6 : 15,
+          a = (i * Math.PI) / 5 - Math.PI / 2;
+        g.lineTo(14 + Math.cos(a) * r, -1 + Math.sin(a) * r);
+      }
+      g.closePath();
+      g.stroke();
+      g.fillStyle = '#ffd23f';
+      g.fill();
+    } else if (cw) {
       g.beginPath();
       g.moveTo(0, 10);
       g.lineTo(0, -12);
@@ -13193,6 +13248,19 @@ function tagPaint(sp, c, txt, human) {
     g.fillText(t, TGW / 2, 29, TGW - 14);
   }
   tagDot(g, TGW / 2, 74, 13, col); /* 2.71: a dot like the minimap's (a person's tag had an arrow, a bot's nothing) */
+  if (human && c.ow) {
+    /* 2.73: "OWNER" on both sides of the dot, in gold */
+    g.font = '800 17px "Segoe UI",Arial,sans-serif';
+    g.lineWidth = 5;
+    g.strokeStyle = 'rgba(2,6,13,.95)';
+    g.fillStyle = '#ffd23f';
+    g.textAlign = 'right';
+    g.strokeText('OWNER', TGW / 2 - 22, 75);
+    g.fillText('OWNER', TGW / 2 - 22, 75);
+    g.textAlign = 'left';
+    g.strokeText('OWNER', TGW / 2 + 22, 75);
+    g.fillText('OWNER', TGW / 2 + 22, 75);
+  }
   u.tx.needsUpdate = true;
 }
 /* 2.71: the dot over a rider far away; lead: the streak leader, with a gold ring as on the minimap. FDPX: its size on the screen in
@@ -13266,7 +13334,7 @@ function tagsUpdate() {
       c.g.add(sp);
     }
     const txt = human ? c.nm || 'Rider' : c.name || 'AI',
-      key = (human ? 'h' + (c.lv | 0) + (champIs(txt) ? 'C' : '') + ':' : 'a') + c.col + txt;
+      key = (human ? 'h' + (c.lv | 0) + (champIs(txt) ? 'C' : '') + (c.ow ? 'O' : '') + ':' : 'a') + c.col + txt;
     if (sp.userData.key !== key) {
       sp.userData.key = key;
       tagPaint(sp, c, txt, human);
@@ -13327,6 +13395,7 @@ function ingest(ch) {
   const ps = (lastPs = ch.peers),
     me = ps.find(p => p.isMe && p.sameTab);
   if (me) myPeer = me.peer;
+  ownWatch(ps); /* 2.73: the owner joined or left */
   const seen = new Set(),
     joins = [];
   for (const p of ps) {
@@ -13370,6 +13439,7 @@ function ingest(ch) {
     c.vc = +p.presence.vc ? 1 : 0;
     c.sd = +p.presence.sd ? 1 : 0;
     c.by = p.by || '';
+    c.ow = p.presence.ow === 1 ? 1 : 0; /* 2.73: the owner (set by the arena only) */
     c.pf = pfOk(p.presence.pf);
     c.lv = Math.max(1, Math.min(MAXLV, +p.presence.lv | 0 || 1));
     c.pg = Math.max(0, Math.min(999, +p.presence.pg | 0));
@@ -13656,7 +13726,8 @@ function rows() {
       em: c.em | 0,
       ms: c.pg | 0,
       fc: c.fc || '',
-      rv: rvFor(c)
+      rv: rvFor(c),
+      ow: c.ow
     });
   for (const c of AIs) if (!c.off) r.push({ n: c.name, k: c.score | 0, ai: 1, s: c.streak | 0 });
   if (tnOn() && TN.st >= 1) return r.filter(x => !x.ai && tnIn(x.me ? myUid() : x.by)).sort((a, b) => b.k - a.k);
@@ -13687,6 +13758,7 @@ function fillRows(el, rs, den = WIN) {
     if (r.lv) a.append(lvBadge(r.lv));
     if (r.em !== undefined && !r.ai) a.append(embEl(r.em, 16, { tip: false })); /* 2.60: riders have emblems, bots do not */
     a.append(r.n + (r.ai ? ' (bot)' : ''));
+    if (r.ow || (r.me && ownMe())) a.append(ownTag()); /* 2.73 */
     if (r.rv) {
       const t = mkEl('span', 'rvs' + (r.rv.w > r.rv.l ? ' up' : r.rv.w < r.rv.l ? ' dn' : ''), rvTxt(r.rv));
       t.title = 'Your record against ' + r.n;
@@ -15271,6 +15343,7 @@ function gRowEl(r, i) {
     k.setAttribute('aria-label', 'Reigning champion');
     a.append(k);
   }
+  if (ownRow(r.id)) a.append(ownTag()); /* 2.73 */
   if (r.tw > 0) a.append(gBadge(r));
   if (r.p) d.title = 'Last prize: ' + r.p;
   d.append(a, b);
@@ -22709,6 +22782,15 @@ function verText() {
 }
 const CHANGES = [
   [
+    '2.73.0',
+    'The Owner tag',
+    [
+      "Cook, the game's owner, now has a gold Owner tag: on the leaderboards, on the board during a match, and on the name tag over the bike (a gold star and OWNER).",
+      'When the owner joins or leaves the server, everyone riding sees a gold banner saying so.',
+      'Nobody else can wear it: the server only gives it to the owner after checking.'
+    ]
+  ],
+  [
     '2.72.0',
     'Daily Tournament',
     [
@@ -28090,6 +28172,52 @@ function annJoin(ids) {
 addEventListener('grnet', () => {
   if (run && window.GR_NET && window.GR_NET.state === 'online') annGrace = performance.now() + 4000;
 });
+/* ===== the Owner (2.73): Cook, the game's owner, has an Owner tag on the leaderboards, the in-match board and the name tag, and everyone
+   riding sees a banner when the owner joins or leaves the server. The tag on a live rider (ow) is set only by the arena, after the owner's
+   browser proved it (client/shim.js GR_OWN, src/worker.js ownSet); a leaderboard row is the owner's when its id is the owner's id. ===== */
+const ownRow = id => !!id && LIVE && !!window.GR_OWN && (id === gMe ? GR_OWN.me() : GR_OWN.ids.includes(id));
+const ownMe = () => LIVE && !!window.GR_OWN && GR_OWN.me();
+function ownTag() {
+  const t = mkEl('span', 'own', 'Owner');
+  t.title = "The game's owner";
+  return t;
+}
+/* owners in the room (by device, with their name), and owners who just went: their "left" waits a moment in case it is a reconnect */
+const OWNB = { seen: null, gone: new Map() };
+function ownAnn(nm, joined) {
+  const n = mkEl('b', '', nm);
+  n.style.color = '#ffd23f';
+  const s = mkEl('span', ''); /* one span, so the banner's gap does not split the sentence */
+  s.append('The owner, ', n, joined ? ', joined the server' : ', left the server');
+  annPost([ownTag(), s], 'ow');
+  if (joined) SND.play('ding');
+}
+function ownWatch(ps) {
+  const cur = new Map();
+  for (const p of ps) if (!p.isMe && p.presence && p.presence.ow === 1) cur.set(p.by || p.peer, clean(p.presence.nm) || 'Rider');
+  if (OWNB.seen && run && !duel && performance.now() >= annGrace) {
+    for (const [k, nm] of cur)
+      if (!OWNB.seen.has(k)) {
+        if (OWNB.gone.has(k)) {
+          clearTimeout(OWNB.gone.get(k));
+          OWNB.gone.delete(k);
+        } else {
+          ownAnn(nm, true);
+          annT.set(k, performance.now() + 40000); /* no second "joined the arena" banner when they start riding */
+        }
+      }
+    for (const [k, nm] of OWNB.seen)
+      if (!cur.has(k) && !OWNB.gone.has(k))
+        OWNB.gone.set(
+          k,
+          setTimeout(() => {
+            OWNB.gone.delete(k);
+            if (run && !duel) ownAnn(nm, false);
+          }, 4000)
+        );
+  }
+  OWNB.seen = cur;
+}
 /* AI riders: aiM has one bit per bot (Ember, Pulse, Volt, Haze). Only the host changes it; every other rider copies the host's value from its presence. */
 function applyAI(m) {
   m &= 15;

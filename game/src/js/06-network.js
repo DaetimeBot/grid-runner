@@ -181,8 +181,9 @@ function tagPaint(sp, c, txt, human) {
       ls = String(lv);
     g.font = '700 34px "Segoe UI",Arial,sans-serif';
     const champ = champIs(txt) /* 2.42: the reigning champion wears a gold crown */,
+      own = !!c.ow /* 2.73: the owner wears a gold star in its place */,
       lw = g.measureText(ls).width,
-      cw = (ti && ti[0] === 100) || champ ? 34 : 0,
+      cw = (ti && ti[0] === 100) || champ || own ? 34 : 0,
       tot = cw + lw + 11 + g.measureText(txt).width,
       sc = Math.min(1, (TGW - 14) / tot);
     let lf = ti ? ti[2] : '#9fe9f5';
@@ -198,7 +199,18 @@ function tagPaint(sp, c, txt, human) {
     g.textAlign = 'left';
     g.lineWidth = 7;
     g.strokeStyle = 'rgba(2,6,13,.95)';
-    if (cw) {
+    if (own) {
+      g.beginPath();
+      for (let i = 0; i < 10; i++) {
+        const r = i % 2 ? 6 : 15,
+          a = (i * Math.PI) / 5 - Math.PI / 2;
+        g.lineTo(14 + Math.cos(a) * r, -1 + Math.sin(a) * r);
+      }
+      g.closePath();
+      g.stroke();
+      g.fillStyle = '#ffd23f';
+      g.fill();
+    } else if (cw) {
       g.beginPath();
       g.moveTo(0, 10);
       g.lineTo(0, -12);
@@ -229,6 +241,19 @@ function tagPaint(sp, c, txt, human) {
     g.fillText(t, TGW / 2, 29, TGW - 14);
   }
   tagDot(g, TGW / 2, 74, 13, col); /* 2.71: a dot like the minimap's (a person's tag had an arrow, a bot's nothing) */
+  if (human && c.ow) {
+    /* 2.73: "OWNER" on both sides of the dot, in gold */
+    g.font = '800 17px "Segoe UI",Arial,sans-serif';
+    g.lineWidth = 5;
+    g.strokeStyle = 'rgba(2,6,13,.95)';
+    g.fillStyle = '#ffd23f';
+    g.textAlign = 'right';
+    g.strokeText('OWNER', TGW / 2 - 22, 75);
+    g.fillText('OWNER', TGW / 2 - 22, 75);
+    g.textAlign = 'left';
+    g.strokeText('OWNER', TGW / 2 + 22, 75);
+    g.fillText('OWNER', TGW / 2 + 22, 75);
+  }
   u.tx.needsUpdate = true;
 }
 /* 2.71: the dot over a rider far away; lead: the streak leader, with a gold ring as on the minimap. FDPX: its size on the screen in
@@ -302,7 +327,7 @@ function tagsUpdate() {
       c.g.add(sp);
     }
     const txt = human ? c.nm || 'Rider' : c.name || 'AI',
-      key = (human ? 'h' + (c.lv | 0) + (champIs(txt) ? 'C' : '') + ':' : 'a') + c.col + txt;
+      key = (human ? 'h' + (c.lv | 0) + (champIs(txt) ? 'C' : '') + (c.ow ? 'O' : '') + ':' : 'a') + c.col + txt;
     if (sp.userData.key !== key) {
       sp.userData.key = key;
       tagPaint(sp, c, txt, human);
@@ -363,6 +388,7 @@ function ingest(ch) {
   const ps = (lastPs = ch.peers),
     me = ps.find(p => p.isMe && p.sameTab);
   if (me) myPeer = me.peer;
+  ownWatch(ps); /* 2.73: the owner joined or left */
   const seen = new Set(),
     joins = [];
   for (const p of ps) {
@@ -406,6 +432,7 @@ function ingest(ch) {
     c.vc = +p.presence.vc ? 1 : 0;
     c.sd = +p.presence.sd ? 1 : 0;
     c.by = p.by || '';
+    c.ow = p.presence.ow === 1 ? 1 : 0; /* 2.73: the owner (set by the arena only) */
     c.pf = pfOk(p.presence.pf);
     c.lv = Math.max(1, Math.min(MAXLV, +p.presence.lv | 0 || 1));
     c.pg = Math.max(0, Math.min(999, +p.presence.pg | 0));

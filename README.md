@@ -814,6 +814,13 @@ Every rider shows an **emblem** (a small badge) and a **calling card** (a wide b
 - The in-match leaderboard shows each rider's emblem; bots have none.
 - Tests: `test/killcards.cjs` (a real derez between two riders, bots, the setting, the leaderboard, Claude's looks and the duel).
 
+## The Owner tag (version 2.73.0)
+
+Cook (Daelan's rider, id `85d4b1887c74fe34`) is the game's owner and wears a gold **Owner** tag: on the leaderboards (`ownRow`, by row id), on the in-match board, and on the name tag over the bike (a gold star in the crown's place and OWNER on both sides of the dot). Everyone riding gets a gold banner when the owner joins or leaves the server (`ownWatch`; a "left" waits 4 s in case it is only a reconnect).
+
+- **Only the server gives the tag.** The id lives in `src/owner.js` (`OWNER_IDS`, also the Daily Tournament's host) and in `client/shim.js` (`GR_OWN`); `test/owner.mjs` checks they agree. When the rider name in use is the owner's, the owner's browser sends its private key to each room (`{ t: 'o', k }`); the arena hashes it (`ownSet`) and only then puts `ow: 1` on that rider's presence. `cleanPresence` drops `ow` from anything a client sends, so it cannot be faked, and switching to another name sends an empty key, which takes it away. `OWNER_IDS` (a Worker variable) replaces the list for tests.
+- **Test:** `BASE=http://localhost:8798 node test/owner.mjs` against `npx wrangler dev --port 8798 --var OWNER_IDS:d5177b09dd3971a1 --var ACCT_OFF:1` (a fake tag in a hello or an update, a wrong key or the public id get nothing; the real key shows to everyone, also to riders who come later; and in a browser tab the banners, the bike's tag, the in-match board and the leaderboard). `SHOTS=<folder>` saves screenshots.
+
 ## Daily Tournament (version 2.72.0)
 
 Every day at **6 PM Alaska time** (7 PM Pacific, 10 PM Eastern; daylight saving included) the server runs a tournament by itself, right after the nightly double-XP hour. The prize is real casino coins (UnbelievaBoat, like the Garage): **10,000 to the champion, 2,500 to every other rider in the roster**.

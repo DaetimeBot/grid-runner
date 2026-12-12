@@ -128,5 +128,7 @@ People and matches
   VC/VCX   proximity voice chat (null where unsupported)  [01]   AIN/K0/W0  original AI names / HUD text, for restoring  [27]
   DLY      Daily Tournament claims waiting (p) and messages  [22]   dlyFinal/dlyClaim  claim its coins after the final  [22]
   DLY_PRIZE the Daily Tournament's prize line             [22]   dlyIs  is this lobby code a Daily Tournament       [22]
+  ownRow/ownMe is a leaderboard row / me the owner (2.73)  [27]   ownTag  the gold Owner tag element              [27]
+  OWNB     owners seen in the room, for the banners        [27]   ownWatch/ownAnn  owner joined / left banners      [27]
 All the js files are one <script> on the page, so a name made in one file can be used in any other (after its file has run).
 ```

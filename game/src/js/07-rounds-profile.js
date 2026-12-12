@@ -44,7 +44,8 @@ function rows() {
       em: c.em | 0,
       ms: c.pg | 0,
       fc: c.fc || '',
-      rv: rvFor(c)
+      rv: rvFor(c),
+      ow: c.ow
     });
   for (const c of AIs) if (!c.off) r.push({ n: c.name, k: c.score | 0, ai: 1, s: c.streak | 0 });
   if (tnOn() && TN.st >= 1) return r.filter(x => !x.ai && tnIn(x.me ? myUid() : x.by)).sort((a, b) => b.k - a.k);
@@ -75,6 +76,7 @@ function fillRows(el, rs, den = WIN) {
     if (r.lv) a.append(lvBadge(r.lv));
     if (r.em !== undefined && !r.ai) a.append(embEl(r.em, 16, { tip: false })); /* 2.60: riders have emblems, bots do not */
     a.append(r.n + (r.ai ? ' (bot)' : ''));
+    if (r.ow || (r.me && ownMe())) a.append(ownTag()); /* 2.73 */
     if (r.rv) {
       const t = mkEl('span', 'rvs' + (r.rv.w > r.rv.l ? ' up' : r.rv.w < r.rv.l ? ' dn' : ''), rvTxt(r.rv));
       t.title = 'Your record against ' + r.n;

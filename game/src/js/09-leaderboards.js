@@ -383,6 +383,7 @@ function gRowEl(r, i) {
     k.setAttribute('aria-label', 'Reigning champion');
     a.append(k);
   }
+  if (ownRow(r.id)) a.append(ownTag()); /* 2.73 */
   if (r.tw > 0) a.append(gBadge(r));
   if (r.p) d.title = 'Last prize: ' + r.p;
   d.append(a, b);

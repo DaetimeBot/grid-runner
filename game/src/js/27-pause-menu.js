@@ -166,6 +166,52 @@ function annJoin(ids) {
 addEventListener('grnet', () => {
   if (run && window.GR_NET && window.GR_NET.state === 'online') annGrace = performance.now() + 4000;
 });
+/* ===== the Owner (2.73): Cook, the game's owner, has an Owner tag on the leaderboards, the in-match board and the name tag, and everyone
+   riding sees a banner when the owner joins or leaves the server. The tag on a live rider (ow) is set only by the arena, after the owner's
+   browser proved it (client/shim.js GR_OWN, src/worker.js ownSet); a leaderboard row is the owner's when its id is the owner's id. ===== */
+const ownRow = id => !!id && LIVE && !!window.GR_OWN && (id === gMe ? GR_OWN.me() : GR_OWN.ids.includes(id));
+const ownMe = () => LIVE && !!window.GR_OWN && GR_OWN.me();
+function ownTag() {
+  const t = mkEl('span', 'own', 'Owner');
+  t.title = "The game's owner";
+  return t;
+}
+/* owners in the room (by device, with their name), and owners who just went: their "left" waits a moment in case it is a reconnect */
+const OWNB = { seen: null, gone: new Map() };
+function ownAnn(nm, joined) {
+  const n = mkEl('b', '', nm);
+  n.style.color = '#ffd23f';
+  const s = mkEl('span', ''); /* one span, so the banner's gap does not split the sentence */
+  s.append('The owner, ', n, joined ? ', joined the server' : ', left the server');
+  annPost([ownTag(), s], 'ow');
+  if (joined) SND.play('ding');
+}
+function ownWatch(ps) {
+  const cur = new Map();
+  for (const p of ps) if (!p.isMe && p.presence && p.presence.ow === 1) cur.set(p.by || p.peer, clean(p.presence.nm) || 'Rider');
+  if (OWNB.seen && run && !duel && performance.now() >= annGrace) {
+    for (const [k, nm] of cur)
+      if (!OWNB.seen.has(k)) {
+        if (OWNB.gone.has(k)) {
+          clearTimeout(OWNB.gone.get(k));
+          OWNB.gone.delete(k);
+        } else {
+          ownAnn(nm, true);
+          annT.set(k, performance.now() + 40000); /* no second "joined the arena" banner when they start riding */
+        }
+      }
+    for (const [k, nm] of OWNB.seen)
+      if (!cur.has(k) && !OWNB.gone.has(k))
+        OWNB.gone.set(
+          k,
+          setTimeout(() => {
+            OWNB.gone.delete(k);
+            if (run && !duel) ownAnn(nm, false);
+          }, 4000)
+        );
+  }
+  OWNB.seen = cur;
+}
 /* AI riders: aiM has one bit per bot (Ember, Pulse, Volt, Haze). Only the host changes it; every other rider copies the host's value from its presence. */
 function applyAI(m) {
   m &= 15;

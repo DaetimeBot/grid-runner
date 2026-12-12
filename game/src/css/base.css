@@ -2679,6 +2679,31 @@ body.paused #pzb {
   border-color: var(--or);
   box-shadow: 0 0 14px rgba(255, 122, 24, 0.35);
 }
+#ann .an.ow {
+  border-color: #ffd23f;
+  box-shadow: 0 0 16px rgba(255, 210, 63, 0.45);
+}
+/* 2.73: the Owner tag (leaderboards, the in-match board, the owner banners) */
+.own {
+  display: inline-block;
+  margin: 0 0 0 6px;
+  padding: 1px 5px;
+  border: 1px solid #ffd23f;
+  border-radius: 3px;
+  color: #ffd23f;
+  background: rgba(255, 210, 63, 0.12);
+  font:
+    800 9px Orbitron,
+    sans-serif;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  vertical-align: middle;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+#ann .an .own {
+  margin: 0;
+}
 #ann .an.out {
   opacity: 0;
 }
