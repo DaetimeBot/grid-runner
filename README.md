@@ -723,7 +723,7 @@ The **Wheels** tab holds the first bike parts (`game/src/js/35-wheels.js`). The 
 ### Bodies, paint, trails, glows and bursts for coins (version 2.54)
 
 The shop now sells something in every Garage tab. Items bought with coins are **new**: level rewards are still earned by leveling, and exclusives are untouched.
-- **Body** (a new tab, `game/src/js/36-bodies.js`): the Classic is free. Wedge and Arrow cost 5,000, Chopper and Tank 15,000, Phantom (a light-cycle shell over both wheels) and Crystal (a glowing see-through gem) 50,000. Bodies are built from outlines (`ExtrudeGeometry`) as dark panels with glowing edges in the rider's color, and stay between the wheel hubs so hubs and spokes still show. They are looks only: hits come from the light wall and the bike's position. `bdSet` swaps them (`c.bl`); other riders see them through presence (`bd`, the index in `BODY`), and a Decoy copy gets them too.
+- **Body** (a new tab, `game/src/js/36-bodies.js`): the Classic is free. Wedge and Arrow cost 5,000, Chopper and Tank 15,000, Phantom (a light-bike shell over both wheels) and Crystal (a glowing see-through gem) 50,000. Bodies are built from outlines (`ExtrudeGeometry`) as dark panels with glowing edges in the rider's color, and stay between the wheel hubs so hubs and spokes still show. They are looks only: hits come from the light wall and the bike's position. `bdSet` swaps them (`c.bl`); other riders see them through presence (`bd`, the index in `BODY`), and a Decoy copy gets them too.
 - **Paint:** Cobalt Sky, Lemon Drop and Orchid (1,000); Pearl, Ember and Deep Sea (2,500); Prism, Glitch and Storm (5,000). The last six change color as you ride (`PFX` and `paintTick` in `37-shop.js`); everywhere else, and on older versions, the rider's color is the paint's base color. Their swatches show a picture of their colors.
 - **Trails** Duotone, Magma and Nebula; **glows** Sonar, Prism Wake and Galaxy; **derez bursts** Fireworks, Upload and Warp: 2,500, 7,500 and 20,000 each.
 - **In the tables** these sit at the end of `XCOL`, `STY`, `GLOW` and `DBR`, marked with `'$'` and their shop id in place of an exclusive's key. `okL` sends those to `shOwn`, and level-up lists skip them (they are level 999).
@@ -813,6 +813,10 @@ Every rider shows an **emblem** (a small badge) and a **calling card** (a wide b
 - **Claude's look:** every duel (and every rematch) Claude gets a new emblem and calling card drawn from a random seed (`cldNew`, `CLK`): a sigil (one of three frames, 5 to 9 arms of rays, petals or links, a core), a neural-net card with its strongest path lit, one of six warm or violet color sets, a title such as "The Patient Architect" and a sigil number. The duel opens with his card ("Your opponent"), and it shows when he derezzes you or you derez him.
 - The in-match leaderboard shows each rider's emblem; bots have none.
 - Tests: `test/killcards.cjs` (a real derez between two riders, bots, the setting, the leaderboard, Claude's looks and the duel).
+
+## Neon Cyan (version 2.74.1)
+
+Grid Runner keeps other games' and films' trademarks and their terms out of anything public, from posts and pictures to player-visible text in the game. So the light blue starter color has a name of its own, **Neon Cyan** (`BASEN` in `05-reward-tables.js`; only the name changed, so riders who chose it keep it: colors are saved by their value, `gr-col`). The bike is called a "light bike" in the Classic and Phantom body descriptions (`36-bodies.js`), and the Glow setting's help and the 2.20 notes speak of "the full neon look". The word "derez" and the other renames are on the list for going official.
 
 ## The owner's Admin panel (version 2.74.0)
 

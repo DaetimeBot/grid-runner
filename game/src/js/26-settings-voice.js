@@ -797,7 +797,7 @@ function renderSet() {
       '',
       BL.fail && GFX.bl
         ? 'Glow could not load on this device, so the game is drawn without it.'
-        : 'A soft halo of light around walls, riders and effects. Strong is the full light-cycle look. Turn it off if the game runs slowly.'
+        : 'A soft halo of light around walls, riders and effects. Strong is the full neon look. Turn it off if the game runs slowly.'
     ),
     row('Floor reflections', oo, GFX.rf && !rfDrop ? 1 : 0, v => {
       if (v && rfDrop) rfUndo(true); /* 2.71.8: chosen again after it was switched off for a slow phone: back, and kept this visit */

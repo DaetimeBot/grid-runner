@@ -9136,7 +9136,7 @@ body.padnav :focus {
 </main>
 </div>
 <script src="/vendor/three.min.js"></script>
-<script>window.GR_BUILD='2ed2991eb8';
+<script>window.GR_BUILD='2d697defe2';
 /* Crash reports (2.36): when a JavaScript error happens in a player's browser, tell the site (POST /err, see src/errs.js), so a problem
    on a phone or browser we never tested shows up on the /err page the same day.
    Sent: the game version, the message, the place in the code, phone or computer, browser and system, and whether a ride was on.
@@ -10762,7 +10762,7 @@ function rs() {
   cam.updateProjectionMatrix();
   blSize();
 }
-/* glow (bloom, 2.20): a soft halo around everything bright, the classic light-cycle look. Settings, Graphics, Glow: Off, Soft or Strong.
+/* glow (bloom, 2.20): a soft halo around everything bright, the full neon look. Settings, Graphics, Glow: Off, Soft or Strong.
    Loaded only when it is on (public/vendor/bloom.js, three.js r128 examples). If it cannot load, the game simply draws without it.
    2.67: the glow draws the scene into a picture of its own before adding the halo, and that picture had no anti-aliasing, so every edge
    was jagged whatever the browser offered. On WebGL2 it now takes 4 samples a pixel (blRT; BL.aa is how many, 0 without). On computers
@@ -11643,7 +11643,7 @@ const SND = (() => {
       mSt = (mSt + 1) & 63;
     }
   }
-  /* electric light-cycle motor: smooth sine/triangle hum plus a turbine whine. Every partial is a whole-number multiple of one fundamental,
+  /* electric light-bike motor: smooth sine/triangle hum plus a turbine whine. Every partial is a whole-number multiple of one fundamental,
     so nothing beats or putt-putts (the old saw + detuned square sounded like a small engine). Boost glides the whine up a fourth. */
   function mkEng(a, d) {
     const o1 = a.createOscillator(),
@@ -12683,7 +12683,7 @@ let hostId = null,
   pzKey = '';
 const annT = new Map();
 /* ===== levels, XP and rewards (cosmetic only): the tables and state the rest of the game reads ===== */
-const VER = '2.74.0',
+const VER = '2.74.1',
   MAXLV = 100,
   MAXXP = 2e6;
 function NEEDXP(l) {
@@ -12703,10 +12703,10 @@ function lvOf(xp) {
 }
 const BASEPAL = [0x19e6ff, 0x39ff7a, 0xff3b4e],
   BASEN = [
-    'Tron Cyan',
+    'Neon Cyan',
     'Volt Green',
     'Laser Red'
-  ]; /* the three starter colors (Tron Cyan, Volt Green, Laser Red); every other color is earned */
+  ]; /* the three starter colors (Neon Cyan, Volt Green, Laser Red; renamed in 2.74.1); every other color is earned */
 /* rider colors unlocked by level: [level, color, name]. 2.25: a new neon palette, every color easy to tell apart on the grid */
 const XCOL = [
   [2, 0x1478ff, 'Electric Blue', '~lc_electricblue'],
@@ -22949,6 +22949,14 @@ function verText() {
 }
 const CHANGES = [
   [
+    '2.74.1',
+    'Neon Cyan',
+    [
+      'The light blue starting color is now called Neon Cyan. It is the same color, so if you ride it nothing changes.',
+      "The Classic and Phantom bodies in the Garage, and the Glow setting, now describe the look in Grid Runner's own words."
+    ]
+  ],
+  [
     '2.74.0',
     'Owner announcements and events',
     [
@@ -23730,7 +23738,7 @@ const CHANGES = [
     '2.21.0',
     'Glow, new rewards and Discord level roles',
     [
-      'Glow: walls, riders and effects now give off a soft halo of light, the full light-cycle look. Settings, Graphics, Glow: Off, Soft or Strong (Strong on computers, Off on phones to start; turn it on if your phone keeps up).',
+      'Glow: walls, riders and effects now give off a soft halo of light, the full neon look. Settings, Graphics, Glow: Off, Soft or Strong (Strong on computers, Off on phones to start; turn it on if your phone keeps up).',
       'Exclusive rewards you cannot level into: Founder (play before the end of December 21) gets the Holo trail, Champion (win a tournament) the Crown glow and Champion color, Linked (link Discord) the Blurple color, Unstoppable (a 15-derez streak) the Inferno derez burst, and Duelist (beat Claude in a duel) the Claude Orange color.',
       'More to unlock as you level: Scanline trail at 45, Circuit trail at 85, Vortex glow at 88, Prism burst at 56, Black Hole burst at 92, and eight new colors (Cyan 7, Peach 22, Neon 30, Indigo 36, Sunset 44, Aqua 55, Magenta 72, Blossom 90).',
       'Leveling up now fires a pillar of light and rings around your rider. Progress shows your next three rewards and your exclusives.',
@@ -28079,7 +28087,7 @@ function renderSet() {
       '',
       BL.fail && GFX.bl
         ? 'Glow could not load on this device, so the game is drawn without it.'
-        : 'A soft halo of light around walls, riders and effects. Strong is the full light-cycle look. Turn it off if the game runs slowly.'
+        : 'A soft halo of light around walls, riders and effects. Strong is the full neon look. Turn it off if the game runs slowly.'
     ),
     row('Floor reflections', oo, GFX.rf && !rfDrop ? 1 : 0, v => {
       if (v && rfDrop) rfUndo(true); /* 2.71.8: chosen again after it was switched off for a slow phone: back, and kept this visit */
@@ -30871,7 +30879,7 @@ const BODY = [
   [
     'classic',
     'Classic',
-    'The standard light cycle: a sleek shell, a canopy and a line of light down each side.',
+    'The standard light bike: a sleek shell, a canopy and a line of light down each side.',
     add => {
       /* 2.68: redrawn (it was a plain box) */
       add(
@@ -31017,7 +31025,7 @@ const BODY = [
   [
     'b_phantom',
     'Phantom',
-    'A light-cycle shell that sweeps over both wheels.',
+    'A light-bike shell that sweeps over both wheels.',
     add => {
       add(
         bdSide(

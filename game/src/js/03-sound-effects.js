@@ -232,7 +232,7 @@ const SND = (() => {
       mSt = (mSt + 1) & 63;
     }
   }
-  /* electric light-cycle motor: smooth sine/triangle hum plus a turbine whine. Every partial is a whole-number multiple of one fundamental,
+  /* electric light-bike motor: smooth sine/triangle hum plus a turbine whine. Every partial is a whole-number multiple of one fundamental,
     so nothing beats or putt-putts (the old saw + detuned square sounded like a small engine). Boost glides the whine up a fourth. */
   function mkEng(a, d) {
     const o1 = a.createOscillator(),

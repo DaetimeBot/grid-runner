@@ -31,7 +31,7 @@ const BODY = [
   [
     'classic',
     'Classic',
-    'The standard light cycle: a sleek shell, a canopy and a line of light down each side.',
+    'The standard light bike: a sleek shell, a canopy and a line of light down each side.',
     add => {
       /* 2.68: redrawn (it was a plain box) */
       add(
@@ -177,7 +177,7 @@ const BODY = [
   [
     'b_phantom',
     'Phantom',
-    'A light-cycle shell that sweeps over both wheels.',
+    'A light-bike shell that sweeps over both wheels.',
     add => {
       add(
         bdSide(

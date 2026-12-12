@@ -1,6 +1,6 @@
 # Grid Runner — notes for Claude
 
-Tron-style light-wall multiplayer browser game (Three.js) served by one Cloudflare Worker that also relays live multiplayer.
+Neon light-wall multiplayer browser game (Three.js) served by one Cloudflare Worker that also relays live multiplayer.
 Live at https://grid-runner.daelan-morris.workers.dev. Owner: Daelan, not necessarily a professional developer — explain choices in plain terms and ask before big architecture decisions. Keep commits small and testable.
 
 `README.md` is the detailed manual (deploy, settings, every feature by version, how to run each test). Read the relevant section before changing a feature.

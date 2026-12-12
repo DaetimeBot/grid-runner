@@ -1,5 +1,5 @@
 /* ===== levels, XP and rewards (cosmetic only): the tables and state the rest of the game reads ===== */
-const VER = '2.74.0',
+const VER = '2.74.1',
   MAXLV = 100,
   MAXXP = 2e6;
 function NEEDXP(l) {
@@ -19,10 +19,10 @@ function lvOf(xp) {
 }
 const BASEPAL = [0x19e6ff, 0x39ff7a, 0xff3b4e],
   BASEN = [
-    'Tron Cyan',
+    'Neon Cyan',
     'Volt Green',
     'Laser Red'
-  ]; /* the three starter colors (Tron Cyan, Volt Green, Laser Red); every other color is earned */
+  ]; /* the three starter colors (Neon Cyan, Volt Green, Laser Red; renamed in 2.74.1); every other color is earned */
 /* rider colors unlocked by level: [level, color, name]. 2.25: a new neon palette, every color easy to tell apart on the grid */
 const XCOL = [
   [2, 0x1478ff, 'Electric Blue', '~lc_electricblue'],

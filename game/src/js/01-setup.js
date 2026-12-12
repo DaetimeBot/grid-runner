@@ -207,7 +207,7 @@ function rs() {
   cam.updateProjectionMatrix();
   blSize();
 }
-/* glow (bloom, 2.20): a soft halo around everything bright, the classic light-cycle look. Settings, Graphics, Glow: Off, Soft or Strong.
+/* glow (bloom, 2.20): a soft halo around everything bright, the full neon look. Settings, Graphics, Glow: Off, Soft or Strong.
    Loaded only when it is on (public/vendor/bloom.js, three.js r128 examples). If it cannot load, the game simply draws without it.
    2.67: the glow draws the scene into a picture of its own before adding the halo, and that picture had no anti-aliasing, so every edge
    was jagged whatever the browser offered. On WebGL2 it now takes 4 samples a pixel (blRT; BL.aa is how many, 0 without). On computers

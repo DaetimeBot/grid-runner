@@ -30,6 +30,14 @@ function verText() {
 }
 const CHANGES = [
   [
+    '2.74.1',
+    'Neon Cyan',
+    [
+      'The light blue starting color is now called Neon Cyan. It is the same color, so if you ride it nothing changes.',
+      "The Classic and Phantom bodies in the Garage, and the Glow setting, now describe the look in Grid Runner's own words."
+    ]
+  ],
+  [
     '2.74.0',
     'Owner announcements and events',
     [
@@ -811,7 +819,7 @@ const CHANGES = [
     '2.21.0',
     'Glow, new rewards and Discord level roles',
     [
-      'Glow: walls, riders and effects now give off a soft halo of light, the full light-cycle look. Settings, Graphics, Glow: Off, Soft or Strong (Strong on computers, Off on phones to start; turn it on if your phone keeps up).',
+      'Glow: walls, riders and effects now give off a soft halo of light, the full neon look. Settings, Graphics, Glow: Off, Soft or Strong (Strong on computers, Off on phones to start; turn it on if your phone keeps up).',
       'Exclusive rewards you cannot level into: Founder (play before the end of December 21) gets the Holo trail, Champion (win a tournament) the Crown glow and Champion color, Linked (link Discord) the Blurple color, Unstoppable (a 15-derez streak) the Inferno derez burst, and Duelist (beat Claude in a duel) the Claude Orange color.',
       'More to unlock as you level: Scanline trail at 45, Circuit trail at 85, Vortex glow at 88, Prism burst at 56, Black Hole burst at 92, and eight new colors (Cyan 7, Peach 22, Neon 30, Indigo 36, Sunset 44, Aqua 55, Magenta 72, Blossom 90).',
       'Leveling up now fires a pillar of light and rings around your rider. Progress shows your next three rewards and your exclusives.',
