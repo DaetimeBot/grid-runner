@@ -16,6 +16,7 @@ import { DurableObject } from 'cloudflare:workers';
 import { isBad, mask } from './filter.js';
 import { boardRoute, Board, idOf } from './board.js';
 import { ownerIds } from './owner.js';
+import { adminRoute, admCfg, admPublic, admBanned, admMuted } from './admin.js';
 import { acctRoute } from './acct.js';
 import { hubRoute, Hub } from './hub.js';
 import { post, on, names, esc } from './discord.js';
@@ -65,6 +66,7 @@ export default {
     if (url.pathname === '/dlink') return dlinkRoute(request, env, originOk, url);
     if (url.pathname === '/chal') return chalRoute(request, env, originOk, url, (room) => arenaStub(env, room));
     if (url.pathname === '/shop') return shopRoute(request, env, originOk, url);
+    if (url.pathname === '/admin') return adminRoute(request, env, originOk, ctx, (room) => arenaStub(env, room));
     if (url.pathname === '/tsched') return tschedRoute(request, env, originOk, url, ctx, (room) => arenaStub(env, room));
     if (url.pathname === '/ai') return brainRoute(request, env);
     if (url.pathname === '/arena' && request.method === 'GET') return arenaLive(env);
@@ -440,6 +442,7 @@ export class Arena extends DurableObject {
     this.site = request.headers.get('X-Site') || this.site;
     const cap = room.startsWith('main') ? envInt(this.env.MAIN_CAP, MAIN_CAP) : envInt(this.env.PRIVATE_CAP, PRIVATE_CAP);
     const ipCap = room.startsWith('main') ? envInt(this.env.IP_CAP, IP_CAP) : envInt(this.env.PRIVATE_IP_CAP, PRIVATE_IP_CAP);
+    await this.admLoad(); /* 2.74: the owner's bans, mutes and rules */
     const pair = new WebSocketPair();
     const [client, server] = Object.values(pair);
     this.ctx.acceptWebSocket(server);
@@ -473,9 +476,41 @@ export class Arena extends DurableObject {
       n++;
     }
     for (const [ip, until] of this.banned) if (until < t) this.banned.delete(ip);
+    if (!this.adm || t - this.admT > 60000) { await this.admLoad(true); this.admEnforce(); } /* 2.74: lobbies get no push */
     const any = this.sockets().map((w) => this.st(w)).find((x) => x.room);
     if (any) this.reportStatus(any.room); /* keeps this room fresh on the board; an empty list clears it */
     if (n > 0) await this.ctx.storage.setAlarm(t + ALARM_MS);
+  }
+
+  /* ===== 2.74: the owner's Admin panel (src/admin.js). this.adm: the settings, read from the Status store at most once a minute, or
+     pushed at once by admPush when the owner changes them ===== */
+  async admLoad(force) {
+    const t = now();
+    if (!force && this.adm && t - this.admT < 60000) return;
+    try { this.adm = await admCfg(this.env.STATUS.get(this.env.STATUS.idFromName('global'))); } catch (e) { this.adm = this.adm || null; }
+    this.admT = t;
+  }
+  admOut(ws, s) {
+    s.rej = true;
+    this.send(ws, { t: 'x', c: 4004 });
+    try { ws.close(4004, 'removed'); } catch (e) {}
+    this.drop(ws);
+  }
+  admEnforce() {
+    const t = now();
+    for (const ws of this.sockets()) { const s = this.st(ws); if (!s.rej && s.hello && admBanned(this.adm, s.by, t)) this.admOut(ws, s); }
+  }
+  admPush(msg) {
+    this.adm = msg.cfg;
+    this.admT = now();
+    this.broadcast({ t: 'e', k: 'adm', d: msg.ann ? { m: msg.ann } : msg.pub, f: 'srv' });
+    this.admEnforce();
+    return true;
+  }
+  admWho() {
+    const out = [];
+    for (const s of this.peerMap().values()) if (!s.rej) out.push({ id: s.id, by: s.by, nm: String(s.pres.nm || 'Rider'), lv: s.pres.lv | 0, ow: s.pres.ow | 0, on: now() - (s.meT || 0) < RIDING_MS ? 1 : 0 });
+    return out;
   }
 
   drop(ws) {
@@ -603,7 +638,7 @@ export class Arena extends DurableObject {
         if (!Object.keys(patch).length) return;
         const mc0 = Array.isArray(s.pres.mc) ? s.pres.mc[0] : undefined, al0 = Array.isArray(s.pres.me) ? s.pres.me[4] : undefined;
         Object.assign(s.pres, patch);
-        if (Array.isArray(patch.me) && +patch.me[5] >= 30 && s.room.startsWith('main') && (!this.roundEnd || now() - this.roundEnd > 20000)) { this.roundEnd = now(); this.rwin = { tok: s.tok || '', nm: String(s.pres.nm || '').slice(0, 16), t: this.roundEnd }; this.ctx.storage.put('rwin', this.rwin).catch(() => {}); } /* someone reached 30: the round is over and the next starts about 7 s later (the main menu shows it) */
+        if (Array.isArray(patch.me) && +patch.me[5] >= ((this.adm && this.adm.rules && this.adm.rules.w) || 30) && s.room.startsWith('main') && (!this.roundEnd || now() - this.roundEnd > 20000)) { this.roundEnd = now(); this.rwin = { tok: s.tok || '', nm: String(s.pres.nm || '').slice(0, 16), t: this.roundEnd }; this.ctx.storage.put('rwin', this.rwin).catch(() => {}); } /* someone reached 30: the round is over and the next starts about 7 s later (the main menu shows it) */
         if ((Array.isArray(patch.tn) || patch.ta === 1) && s.room.startsWith('lb-') && on(this.env, 'DISCORD_TOURNAMENTS')) this.feedTourney(s);
         if (Array.isArray(patch.tn) && s.room.startsWith('lb-')) this.ctx.waitUntil(this.dailyWatch(s).catch((e) => console.log('daily watch failed', String(e && e.message || e).slice(0, 200))));
         if (patch.me) { /* sending its position: actually riding, not just sitting on the title screen */
@@ -631,6 +666,7 @@ export class Arena extends DurableObject {
         const peers = this.peerMap();
         const d = cleanEvent(m.k, m.d, s.room, peers);
         if (!d) return;
+        if (m.k === 'chat') { if (!this.adm) await this.admLoad(); if (admMuted(this.adm, s.by)) return; } /* 2.74: muted by the owner: the chat reaches nobody */
         this.broadcast({ t: 'e', k: m.k, d, f: s.id }, ws);
         if (m.k === 'kf' && on(this.env, 'DISCORD_STREAKS')) this.feedStreak(d, peers);
         return;
@@ -655,6 +691,7 @@ export class Arena extends DurableObject {
     const peers = this.peerMap();
     s.id = newId(peers);
     s.by = typeof m.u === 'string' ? m.u.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 40) : '';
+    if (admBanned(this.adm, s.by, now())) { this.admOut(ws, s); return; } /* 2.74: banned by the owner */
     s.pres = cleanPresence(m.p);
     if (s.pres.me) s.meT = now();
     s.hello = true;
@@ -664,7 +701,8 @@ export class Arena extends DurableObject {
     /* tok: a secret for this connection only (never sent to anybody else). A rider who wins a public round shows it to claim the prize (src/chal.js). */
     s.tok = [...crypto.getRandomValues(new Uint8Array(12))].map((x) => x.toString(16).padStart(2, '0')).join('');
     this.save(ws, s, true);
-    this.send(ws, { t: 'w', id: s.id, peers: list, tok: s.tok });
+    const ap = this.adm ? admPublic(this.adm, now()) : null;
+    this.send(ws, { t: 'w', id: s.id, peers: list, tok: s.tok, ...(ap && (ap.bx || ap.ru) ? { adm: ap } : {}) });
     this.broadcast({ t: 'j', id: s.id, by: s.by, p: s.pres }, ws);
     this.reportStatus(s.room);
     if (s.pres.me) this.liveCheck(s.room);

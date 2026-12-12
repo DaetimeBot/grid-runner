@@ -172,6 +172,18 @@ export class Hub extends DurableObject {
   }
 
   one(sql, ...a) { return this.sql.exec(sql, ...a).toArray()[0] || null; }
+  all(sql, ...a) { return this.sql.exec(sql, ...a).toArray(); }
+  /* 2.74: the owner gives a rider lv levels of XP (src/admin.js); like linkBoost, progress into the current level is kept */
+  admXp(id, lv) {
+    const r = this.one('SELECT xp FROM pl WHERE id = ?', id);
+    if (!r) return null;
+    const from = lvOf(r.xp);
+    let add = 0;
+    for (let l = from; l < Math.min(MAXLV, from + lv); l++) add += need(l);
+    const xp = Math.min(MAX_XP, r.xp + add);
+    this.sql.exec('UPDATE pl SET xp = ?, lv = ? WHERE id = ?', xp, lvOf(xp), id);
+    return { from, to: lvOf(xp), xp };
+  }
 
   /* 2.48: levels for the leaderboard rows (src/board.js), and the public part of a rider's progress for their profile card */
   /* with looks (2.60): { id: [lv, em, cc] } instead of { id: lv } */

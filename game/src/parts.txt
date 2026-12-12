@@ -49,4 +49,5 @@ js/39-emblems.js              # emblems and calling cards (2.60): the lists, the
 js/40-killcards.js            # kill cards and Claude's own emblem and card, new every duel (2.61)
 js/41-gamepad.js              # controllers (2.65): riding and menus with an Xbox, PlayStation or other pad, rumble
 js/42-look.js                 # the new look (2.68): sky, skyline, glossy floor and reflections, light walls, barrier, towers, streaks, bike lights
+js/43-admin.js                # the owner's Admin panel (2.74): announcements, Double XP, arena rules, mute, kick and ban, give XP or coins
 page-end.html                 # closing </script></body></html>

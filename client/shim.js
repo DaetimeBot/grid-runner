@@ -56,7 +56,15 @@
   /* 2.73: the owner (Cook; the same id as src/owner.js). The id is public. Only the owner's own browser proves it, by sending its private
      key to each room it is in ({ t: 'o', k }); the arena hashes it and puts the Owner tag (ow: 1) on that rider's presence. */
   var OWN = { ids: ['85d4b1887c74fe34'], me: false, k: '' };
-  W.GR_OWN = { ids: OWN.ids.slice(), me: function () { return OWN.me; } };
+  W.GR_OWN = { ids: OWN.ids.slice(), me: function () { return OWN.me; },
+    /* 2.74: the Admin panel's calls (src/admin.js); the server checks the key, this only saves a pointless request */
+    call: function (body) {
+      if (!OWN.me) return Promise.resolve({ s: 403, j: { e: 'owner' } });
+      var o = { k: lbCur };
+      for (var x in body) o[x] = body[x];
+      return fetch('/admin', { method: 'POST', headers: { 'Content-Type': 'application/json' }, cache: 'no-store', body: JSON.stringify(o) })
+        .then(function (r) { return r.json().then(function (j) { return { s: r.status, j: j || {} }; }, function () { return { s: r.status, j: {} }; }); });
+    } };
 
   function Room(name, root) {
     this.name = name;
@@ -279,6 +287,8 @@
     var i;
     switch (m.t) {
       case 'w':
+        /* 2.74: the owner's Double XP and arena rules come with the welcome (and as 'adm' events later), from the server only */
+        if (this.root) { NET.adm = m.adm || { bx: 0, ru: null }; NET.admT = now(); }
         this.myId = String(m.id);
         this.rem.clear();
         for (i = 0; i < (m.peers || []).length; i++) { var q = m.peers[i]; this.rem.set(q.id, mkPeer(q.id, q.by, q.p)); }
@@ -355,6 +365,8 @@
         self.tried++;
         if (self.tried >= SHARDS) { self.tried = 0; setNet('full'); delay = 5000; } else delay = 120;
       } else { self.failWaiters(new Error('full')); self.leave(); return; }
+    } else if (code === 4004) { /* 2.74: removed by the owner (kicked or banned): try again in a minute, in case it was only a kick */
+      if (self.root) { setNet('removed'); delay = 60000; } else { self.failWaiters(new Error('removed')); self.leave(); return; }
     } else if (code === 4002 || code === 4003) {
       if (self.root) { setNet('busy'); delay = code === 4002 ? 15000 : 30000; } else { self.failWaiters(new Error('busy')); self.leave(); return; }
     } else {

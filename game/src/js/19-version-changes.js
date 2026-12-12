@@ -30,6 +30,15 @@ function verText() {
 }
 const CHANGES = [
   [
+    '2.74.0',
+    'Owner announcements and events',
+    [
+      'The owner can now post announcements: a gold message pops up for every rider, in every arena and on the menus.',
+      'The owner can also switch on Double XP at any time, for 30 minutes to a few hours. It adds to prime time and Double XP week.',
+      'Some nights the public arena may have special rules: first to 10 or 50, no bots, or no items. Tournaments, private matches and duels always keep their own rules.'
+    ]
+  ],
+  [
     '2.73.0',
     'The Owner tag',
     [

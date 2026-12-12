@@ -514,7 +514,8 @@ const NET_TXT = {
   reconnecting: 'Reconnecting...',
   offline: 'Offline, solo ride only',
   full: 'Arena is full, retrying...',
-  busy: 'Too many connections from your network'
+  busy: 'Too many connections from your network',
+  removed: 'Removed by the owner, solo ride only' /* 2.74: kicked or banned (src/admin.js) */
 };
 function nbFill(e, full) {
   const st = (window.GR_NET && window.GR_NET.state) || 'connecting';

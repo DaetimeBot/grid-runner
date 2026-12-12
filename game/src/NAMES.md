@@ -130,5 +130,7 @@ People and matches
   DLY_PRIZE the Daily Tournament's prize line             [22]   dlyIs  is this lobby code a Daily Tournament       [22]
   ownRow/ownMe is a leaderboard row / me the owner (2.73)  [27]   ownTag  the gold Owner tag element              [27]
   OWNB     owners seen in the room, for the banners        [27]   ownWatch/ownAnn  owner joined / left banners      [27]
+  ADM      the owner's settings (bx Double XP until, ru rules) and the Admin panel's state [43]   admTake  apply what the server sent [43]
+  admMe/admPub/admBx/admNoItems  owner? public arena? owner's Double XP on? items off? [43]   admShow/admRender/admDo  the panel [43]
 All the js files are one <script> on the page, so a name made in one file can be used in any other (after its file has run).
 ```

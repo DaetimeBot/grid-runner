@@ -11,7 +11,7 @@ function primeWin(t) {
 }
 const primeOn = () => LIVE && !window.GR_NOPRIME && Date.now() >= primeWin().s;
 /* every XP gain is multiplied by this: 1, 2 with Double XP week or prime time, 3 with both */
-const xpMul = () => 1 + (dxpOn() ? 1 : 0) + (primeOn() ? 1 : 0);
+const xpMul = () => 1 + (dxpOn() ? 1 : 0) + (primeOn() ? 1 : 0) + (admBx() ? 1 : 0); /* 2.74: plus the owner's Double XP */
 function dxpUi() {
   const e = $('dxp');
   if (!e) return;

@@ -563,6 +563,7 @@ applyLb();
     if (!window.claude) return;
     rootRoom = await claude.use('room');
     if (!rootRoom) return;
+    admHook(rootRoom); /* 2.74: the owner's announcements, Double XP and rules */
     tnmShow(true);
     rootRoom.onPeers(() => {
       if ($('lobby').style.display !== 'block') return;

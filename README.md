@@ -814,6 +814,21 @@ Every rider shows an **emblem** (a small badge) and a **calling card** (a wide b
 - The in-match leaderboard shows each rider's emblem; bots have none.
 - Tests: `test/killcards.cjs` (a real derez between two riders, bots, the setting, the leaderboard, Claude's looks and the duel).
 
+## The owner's Admin panel (version 2.74.0)
+
+Cook (the owner, `src/owner.js`) gets a gold **Admin panel** tile on the main menu and an **Admin** button in the ride's top bar (`game/src/js/43-admin.js`). Nobody else sees them, and the panel's actions are refused for anybody else anyway: every action is `POST /admin { k, a, ... }` (`src/admin.js`), and the server only acts when the private key `k` hashes to an owner's id. The panel has:
+
+- **Announcement:** a gold message (up to 160 letters, filtered like chat) on every rider's screen in every public arena, menus included (`#admA`).
+- **Double XP** for 30 minutes, 1 hour or 2 hours (15 to 240 through the API), or Stop. It adds 1 to `xpMul`, on top of prime time and Double XP week. The hub's XP limits already allow prime time's double rate.
+- **Public arena rules:** first to 10, 20, 50 or 100 derezzes, bots off, items off, for every public arena (`admRuleTick`, `admNoItems`). Tournaments, private matches and duels keep their own rules. The server's round end (which pays the round prize) follows the same score.
+- **Riders online:** everyone in the six public arenas, with **Mute** (their chat reaches nobody; the arena drops it), **Kick** (out at once, kept out for 2 minutes), **Ban 1 day** and **Ban** (until unbanned). A list shows who is muted and banned, with Unmute and Unban. Riders are known to an arena by device (`gr-uid`), so a ban is per device: someone who clears their browser data comes back as a new device. A banned device sees "Removed by the owner" and tries again each minute.
+- **Give XP or coins:** find a rider by name (accounts), then +1, +5 or +10 levels (the game takes them at its next sync; the server never lowers XP), or 1 to 100,000 casino coins to the rider's linked Discord (asks to confirm).
+- **Recent:** the last 40 actions, kept in the Status store (`admlog`).
+
+How it travels: the settings live in the Status store (`admcfg`). Each change is pushed at once to the six public arenas (`Arena.admPush`), which tell their riders with an `adm` event from peer `srv` (riders cannot send that event) and enforce bans and mutes. A rider who connects later gets the Double XP and rules in the welcome (`adm` in the `w` message, `GR_NET.adm`). Lobbies (tournaments) read the settings each minute.
+
+- **Test:** `BASE=http://localhost:8796 node test/admin.mjs` (the `wrangler dev` line is in its header): strangers and the public id are refused for every action; who is online; announcements reach every rider and cannot be faked; Double XP reaches riders, also ones who connect later; mute, kick, ban and unban; rules; finding riders, giving levels (kept after the rider's next upload) and coins (refused without a linked Discord); the log; and in browser tabs the tile, the panel, a rider seeing the announcement, Double XP, the rules and a kick, and the panel fitting a phone. `SHOTS=<folder>` saves screenshots.
+
 ## The Owner tag (version 2.73.0)
 
 Cook (Daelan's rider, id `85d4b1887c74fe34`) is the game's owner and wears a gold **Owner** tag: on the leaderboards (`ownRow`, by row id), on the in-match board, and on the name tag over the bike (a gold star in the crown's place and OWNER on both sides of the dot). Everyone riding gets a gold banner when the owner joins or leaves the server (`ownWatch`; a "left" waits 4 s in case it is only a reconnect).

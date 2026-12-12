@@ -4727,3 +4727,157 @@ body.inmenu #bst2 {
     display: none; /* 2.64.4: the smallest phones show just the name of the rider you watch */
   }
 }
+
+/* ===== 2.74: the owner's Admin panel (#adp), its main menu tile (#tadm) and the owner's announcements (#admA) ===== */
+#adp {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  box-sizing: border-box;
+  width: min(560px, 94vw);
+  max-height: 86vh;
+  overflow: auto;
+  touch-action: pan-y;
+  -webkit-overflow-scrolling: touch;
+  background: rgba(8, 7, 2, 0.97);
+  border: 1px solid #ffd23f;
+  border-radius: 6px;
+  padding: 14px 16px 16px;
+  box-shadow: 0 0 30px rgba(255, 210, 63, 0.28);
+  display: none;
+  z-index: 40;
+  color: #f6efd9;
+}
+#adp h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 4px;
+  font-size: 16px;
+  color: #ffd23f;
+}
+#adp .adsec {
+  border-top: 1px solid rgba(255, 210, 63, 0.25);
+  padding: 10px 0 4px;
+}
+#adp h3 {
+  margin: 0 0 6px;
+  font:
+    700 12px Orbitron,
+    sans-serif;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #ffe28a;
+}
+#adp .adrow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 4px 0;
+}
+#adp input:not([type='checkbox']),
+#adp select {
+  flex: 1 1 160px;
+  min-width: 0;
+  background: rgba(0, 0, 0, 0.5);
+  color: #fff;
+  border: 1px solid rgba(255, 210, 63, 0.5);
+  border-radius: 4px;
+  padding: 7px 8px;
+  font-size: 13px;
+}
+#adp input[type='number'] {
+  flex: 0 1 90px;
+}
+#adp .adchk {
+  font-size: 13px;
+  white-space: nowrap;
+}
+#adp .adnote,
+#adp .admsg {
+  margin: 2px 0 6px;
+  font-size: 12px;
+  color: #d8cba0;
+}
+#adp .admsg {
+  min-height: 1.2em;
+  color: #7ff0a0;
+}
+#adp .adlist {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+#adp .adr {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 6px;
+  background: rgba(255, 210, 63, 0.06);
+  border-radius: 4px;
+}
+#adp .adn {
+  flex: 1 1 150px;
+  font-size: 13px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#adp .lbtn.bad {
+  border-color: #ff5a5a;
+  color: #ff9b9b;
+}
+#adp .adlog {
+  font-size: 11px;
+  color: #bfb38c;
+  line-height: 1.5;
+}
+#admb {
+  border-color: #ffd23f !important;
+  color: #ffd23f !important;
+}
+#tadm {
+  border-color: #ffd23f;
+  box-shadow: 0 0 18px rgba(255, 210, 63, 0.25);
+  cursor: pointer;
+}
+#tadm h3,
+#tadm .mk {
+  color: #ffd23f;
+}
+#admA {
+  position: fixed;
+  left: 50%;
+  top: calc(env(safe-area-inset-top, 0px) + 92px);
+  transform: translate(-50%, -12px);
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: min(92vw, 560px);
+  padding: 9px 16px;
+  background: rgba(8, 7, 2, 0.92);
+  border: 1px solid #ffd23f;
+  border-radius: 5px;
+  box-shadow: 0 0 22px rgba(255, 210, 63, 0.45);
+  color: #fff;
+  font:
+    700 14px Orbitron,
+    sans-serif;
+  pointer-events: none;
+  opacity: 0;
+  transition:
+    opacity 0.4s,
+    transform 0.4s;
+}
+#admA.on {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+#admA .own {
+  margin: 0;
+  flex: none;
+}

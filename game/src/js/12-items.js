@@ -151,7 +151,7 @@ function bxTake(b) {
   SND.play('box');
 }
 function bxTick(t) {
-  const on = run && !duel && !tnOn();
+  const on = run && !duel && !tnOn() && !admNoItems(); /* 2.74: the owner can switch items off in the public arena */
   if (bxHalf !== HALF) bxLayout();
   for (const b of BX) {
     if (b.gone && now >= b.until) {
@@ -202,7 +202,7 @@ function itemPick(back) {
   return L[0];
 }
 function itemUse() {
-  if (!run || paused || !P.alive || duel || tnOn() || itm <= 0 || now < itmRoll) return;
+  if (!run || paused || !P.alive || duel || tnOn() || admNoItems() || itm <= 0 || now < itmRoll) return;
   const id = itm;
   itm = 0;
   IST.u[id]++;
@@ -386,7 +386,7 @@ function phTick(c, t) {
 }
 /* every frame while riding: pick up boxes, finish a roll, trip mines, expire my mines; the host also runs the bots' items */
 function itemStep(dt) {
-  if (duel || !run || tnOn()) return;
+  if (duel || !run || tnOn() || admNoItems()) return;
   const px = P.p.x,
     pz = P.p.z;
   IST.sec += dt;
@@ -1022,7 +1022,7 @@ function itmUi() {
   const e = $('itm');
   if (!e) return;
   const rolling = now < itmRoll,
-    show = run && P.alive && !duel && !paused && !tnOn() && (itm > 0 || itmPend > 0 || rolling);
+    show = run && P.alive && !duel && !paused && !tnOn() && !admNoItems() && (itm > 0 || itmPend > 0 || rolling);
   if (!show) {
     if (e.style.display !== 'none') {
       e.style.display = 'none';
