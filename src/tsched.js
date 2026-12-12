@@ -80,7 +80,7 @@ export const DAILY_WIN = 10000, DAILY_RIDE = 2500;
 export const DAILY_TITLE = 'Daily Tournament: 10k coins';
 const DAILY_AHEAD = 8 * 3600000;   /* put on the list (and announced) this long before the start: 10 AM Alaska */
 const CLAIM_MS = 2 * 86400000;     /* coins can be claimed this long after the final */
-const DAILY_HOST = '';             /* the owner's rider id (16 hex), hosts whenever signed up; DAILY_HOST (a Worker variable) overrides it */
+const DAILY_HOST = '85d4b1887c74fe34'; /* the owner's rider id (Cook, Daelan), hosts whenever signed up; DAILY_HOST (a Worker variable) overrides it */
 const fold = (s) => String(s || '').trim().toLowerCase();
 const flag = (env, k) => String(env[k] ?? '1') !== '0';
 const owners = (env) => String(env.DAILY_HOST ?? DAILY_HOST).split(',').map((s) => s.trim()).filter((s) => /^[a-f0-9]{16}$/.test(s));
