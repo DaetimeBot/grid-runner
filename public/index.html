@@ -8957,7 +8957,7 @@ body.padnav :focus {
 </main>
 </div>
 <script src="/vendor/three.min.js"></script>
-<script>window.GR_BUILD='889bb45c29';
+<script>window.GR_BUILD='f602933a6d';
 /* Crash reports (2.36): when a JavaScript error happens in a player's browser, tell the site (POST /err, see src/errs.js), so a problem
    on a phone or browser we never tested shows up on the /err page the same day.
    Sent: the game version, the message, the place in the code, phone or computer, browser and system, and whether a ride was on.
@@ -14586,29 +14586,6 @@ function clearDist(c, o, max) {
   for (let d = 6; d <= max; d += 6) if (hit(c.p.x + Math.sin(c.a + o) * d, c.p.z + Math.cos(c.a + o) * d, c, 14)) return d;
   return max;
 }
-function duelAI(c) {
-  if (now - (c.dT || 0) < D.react) return c.dv || 0;
-  c.dT = now;
-  let best = 0,
-    bs = -1e9;
-  for (const o of [-1.1, -0.6, -0.25, 0, 0.25, 0.6, 1.1]) {
-    const cd = clearDist(c, o, 80 * D.look);
-    let sc = Math.min(cd, 60);
-    if (P.alive) {
-      const tx = P.p.x + Math.sin(P.a) * P.v,
-        tz = P.p.z + Math.cos(P.a) * P.v;
-      let df = Math.atan2(tx - c.p.x, tz - c.p.z) - (c.a + o);
-      df = Math.atan2(Math.sin(df), Math.cos(df));
-      sc -= Math.abs(df) * 12 * D.chase;
-    }
-    if (cd < 24) sc -= 100;
-    if (sc > bs) {
-      bs = sc;
-      best = o;
-    }
-  }
-  return (c.dv = Math.max(-1, Math.min(1, best * 2.2)));
-}
 function duelReset() {
   const b = AIs[0],
     s = HALF * 0.6,
@@ -15648,9 +15625,6 @@ function tierOf(l) {
 }
 function colOK(c) {
   return BASEPAL.includes(c) || XCOL.some(x => x[1] === c && okL(x[0], x[3]));
-}
-function colList() {
-  return BASEPAL.concat(XCOL.filter(x => okL(x[0], x[3])).map(x => x[1]));
 }
 /* exclusive rewards (2.20): a bit per EXR entry, saved per rider name on this device */
 var EXS = 0,

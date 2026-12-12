@@ -13,9 +13,6 @@ function tierOf(l) {
 function colOK(c) {
   return BASEPAL.includes(c) || XCOL.some(x => x[1] === c && okL(x[0], x[3]));
 }
-function colList() {
-  return BASEPAL.concat(XCOL.filter(x => okL(x[0], x[3])).map(x => x[1]));
-}
 /* exclusive rewards (2.20): a bit per EXR entry, saved per rider name on this device */
 var EXS = 0,
   CWN = 0; /* var: colors are checked during start-up, before this line runs */

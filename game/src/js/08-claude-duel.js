@@ -364,29 +364,6 @@ function clearDist(c, o, max) {
   for (let d = 6; d <= max; d += 6) if (hit(c.p.x + Math.sin(c.a + o) * d, c.p.z + Math.cos(c.a + o) * d, c, 14)) return d;
   return max;
 }
-function duelAI(c) {
-  if (now - (c.dT || 0) < D.react) return c.dv || 0;
-  c.dT = now;
-  let best = 0,
-    bs = -1e9;
-  for (const o of [-1.1, -0.6, -0.25, 0, 0.25, 0.6, 1.1]) {
-    const cd = clearDist(c, o, 80 * D.look);
-    let sc = Math.min(cd, 60);
-    if (P.alive) {
-      const tx = P.p.x + Math.sin(P.a) * P.v,
-        tz = P.p.z + Math.cos(P.a) * P.v;
-      let df = Math.atan2(tx - c.p.x, tz - c.p.z) - (c.a + o);
-      df = Math.atan2(Math.sin(df), Math.cos(df));
-      sc -= Math.abs(df) * 12 * D.chase;
-    }
-    if (cd < 24) sc -= 100;
-    if (sc > bs) {
-      bs = sc;
-      best = o;
-    }
-  }
-  return (c.dv = Math.max(-1, Math.min(1, best * 2.2)));
-}
 function duelReset() {
   const b = AIs[0],
     s = HALF * 0.6,
