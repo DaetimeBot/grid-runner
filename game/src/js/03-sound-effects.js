@@ -468,6 +468,9 @@ function sndKill(c, by) {
   if (duel && by === P) SND.play('ding');
 }
 function kill(c, by) {
+  /* 2.77: an item's derez names the item ("Derezzed by Ember's Mine"); itDz sets dzIt right before this call */
+  const zi = dzIt;
+  dzIt = 0;
   if (c.kind === 'me') {
     padRumble(280, 0.9, 0.6); /* 2.65: a controller shakes when you are derezzed */
     P.streak = 0;
@@ -511,7 +514,13 @@ function kill(c, by) {
     }
   }
   if (c.isP) {
-    say(by === 'w' ? 'You hit a wall' : by === c ? 'You hit your own wall' : 'Derezzed by ' + (by.nm || by.name));
+    say(
+      by === 'w'
+        ? 'You hit a wall'
+        : by === c
+          ? 'You hit your own wall'
+          : 'Derezzed by ' + (by.nm || by.name) + (zi >= 4 && zi <= 6 ? "'s " + ITM[zi][0] : '')
+    );
     try {
       SET.vib && navigator.vibrate && navigator.vibrate(45);
     } catch (e) {}

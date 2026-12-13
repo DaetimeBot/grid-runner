@@ -2559,6 +2559,10 @@ kbd {
 }
 body.paused #hb {
   z-index: 5;
+  pointer-events: none; /* 2.77: its hidden buttons' bar must not take taps meant for a panel under it (the Item guide, Progress) */
+}
+body.paused #hb :is(#pzb, #mutb, #micb) {
+  pointer-events: auto;
 }
 body.paused #hb button:not(#pzb):not(#mutb):not(#micb) {
   visibility: hidden;
@@ -3486,7 +3490,8 @@ body.paused #pzb {
 #dci,
 #wn,
 #wnp,
-#rwd {
+#rwd,
+#itg {
   position: fixed;
   left: 50%;
   top: 50%;
@@ -3509,7 +3514,8 @@ body.paused #pzb {
 #frd h2,
 #dci h2,
 #wn h2,
-#wnp h2 {
+#wnp h2,
+#itg h2 {
   margin: 0 0 4px;
   font-size: 18px;
   font-weight: 800;
@@ -3524,7 +3530,8 @@ body.paused #pzb {
 #frd p,
 #dci p,
 #wn p,
-#wnp p {
+#wnp p,
+#itg p {
   margin: 0 0 10px;
   font-size: 12px;
   line-height: 1.45;
@@ -3534,7 +3541,8 @@ body.paused #pzb {
 #prg p.nx,
 #stg .acct p.nx,
 #wn p.nx,
-#wnp p.nx {
+#wnp p.nx,
+#itg p.nx {
   color: #ffd23f;
 }
 #wnp {

@@ -57,6 +57,8 @@ function pzShow() {
     mkEl('p', '', note),
     btn(live ? 'Back to game' : 'Resume', closeMenu, 'lbtn go pzbt'),
     btn('Progress', () => prgShow(true), 'lbtn pzbt'),
+    /* 2.77: the Item guide, open on the item you hold (or the last one you had) */
+    ...(!duel && !tnOn() && !admNoItems() ? [btn('Item guide', () => itgShow(true, itm || itgLast), 'lbtn pzbt itgp')] : []),
     ...(FR.on ? [btn('Friends' + frCnt(), () => frShow(true), 'lbtn pzbt frb')] : []),
     btn('Settings', () => showSet(true), 'lbtn pzbt'),
     ...(rootRoom && !lob.started
@@ -403,6 +405,7 @@ function closeMenu() {
   menuOpen = false;
   document.body.classList.remove('paused');
   showSet(false);
+  itgShow(false);
   $('pz').style.display = 'none';
   clearInput();
   pzIcon();
@@ -415,6 +418,7 @@ function goLive() {
   say('A rider joined, the game is running');
   elect();
   if (menuOpen) pzShow();
+  if (itgVis()) itgShow(true, itgOpen); /* 2.77: rebuilt with its "the game is still running" warning */
 }
 function resumeGame() {
   if (!paused) return;
@@ -424,6 +428,7 @@ function resumeGame() {
   menuOpen = false;
   document.body.classList.remove('paused');
   showSet(false);
+  itgShow(false);
   $('pz').style.display = 'none';
   clearInput();
   if (live) {

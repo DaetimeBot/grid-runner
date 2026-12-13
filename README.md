@@ -280,17 +280,17 @@ How it works (in `game/src/js/11-glows-bursts.js`, search for "glows and derez b
 
 *Since 2.70 there are seven items and the bots use them too (version 2.70.0); the colored boxes 2.70.0 brought were taken back out in 2.71.0.*
 
-Mario Kart style pick-ups. 24 rainbow boxes (eight clusters of three, around the middle ring of the arena, never inside a tower) sit at the same spots on every screen. Drive through one and an item rolls for about a second. Riders who are behind in kills tend to get the strong ones; riders in front get Shield and Mine.
+Pick-ups. 24 rainbow boxes (eight clusters of three, around the middle ring of the arena, never inside a tower) sit at the same spots on every screen. Drive through one and an item rolls for about a second. Riders who are behind in kills tend to get the strong ones; riders in front get Shield and Mine.
 
 | Item | What it does |
 | --- | --- |
 | **Turbo** | 2.5 s of boost that does not use energy (energy is refilled too) |
 | **Shield** | blocks the next light-wall hit, the same bubble as the streak shield, but only for 8 s (a countdown shows and the bubble blinks at the end); the shield from a 12 kill streak has no time limit |
 | **Phase** | 3 s where light walls cannot touch you (towers and the arena edge still can) |
-| **Mine** | lobbed 26 units ahead, stays 30 s, derezzes whoever rides over it (you get the kill); at most three at once |
-| **Pulse** | a shock wave: riders within 75 units are slowed to about half speed for 2 s and lose half their energy; a Shield soaks it |
+| **Mine** | lobbed 26 units ahead, stays 30 s, derezzes any other rider or bot who rides over it (you get the kill; your own Mines never hurt you); at most three at once |
+| **Pulse** | a shock wave: riders within 75 units are slowed to about half speed for 2 s and lose half their energy; a Shield soaks it. Since 2.12 it also derezzes riders within 30 units, and since 2.70 it leaves a slowing field |
 
-Use the item with **F** (changeable in Settings) or tap the item button on a phone. A taken box is gone for everybody for 10 seconds.
+Use the item with **F** (since 2.69 also S and the down arrow; changeable in Settings), X or D-pad down on a controller, or tap the item button on a phone. Since 2.77 the Item guide explains every item in the game itself (see Item guide, version 2.77.0). A taken box is gone for everybody for 10 seconds.
 
 How it works (in `game/src/js/12-items.js`, search for "item boxes"):
 
@@ -337,7 +337,7 @@ On a computer, Settings has three extra rows once the minimap is on: **Minimap s
 
 *Since 2.70 there are seven items: the Slow Zone became the field a Pulse leaves behind, and the Decoy is gone (version 2.70.0).*
 
-The item boxes now hand out nine items. Turbo, Shield, Phase, Mine and Pulse are as before, except that **Pulse also derezzes every rider within 30 units** (`PULK`) of where it went off. A Shield soaks it up, Phase protects from the derez, and anyone else within 75 units is slowed as before. The new ones:
+The item boxes handed out nine items in 2.12 (seven since 2.70). Turbo, Shield, Phase, Mine and Pulse are as before, except that **Pulse also derezzes every rider within 30 units** (`PULK`) of where it went off. A Shield soaks it up, Phase protects from the derez, and anyone else within 75 units is slowed as before. The new ones:
 
 | Item | What it does | How it is shared |
 |---|---|---|
@@ -813,6 +813,20 @@ Every rider shows an **emblem** (a small badge) and a **calling card** (a wide b
 - **Claude's look:** every duel (and every rematch) Claude gets a new emblem and calling card drawn from a random seed (`cldNew`, `CLK`): a sigil (one of three frames, 5 to 9 arms of rays, petals or links, a core), a neural-net card with its strongest path lit, one of six warm or violet color sets, a title such as "The Patient Architect" and a sigil number. The duel opens with his card ("Your opponent"), and it shows when he derezzes you or you derez him.
 - The in-match leaderboard shows each rider's emblem; bots have none.
 - Tests: `test/killcards.cjs` (a real derez between two riders, bots, the setting, the leaderboard, Claude's looks and the duel).
+
+## Item guide (version 2.77.0)
+
+Players never saw what an item did: picking one up only said "Mine: press F". The Mine was the least used item (used 1 time in 5 when rolled, /items), so 2.77 explains every item where riders meet it (`game/src/js/44-item-guide.js`):
+
+- **The Item guide** (`#itg`, `itgShow(on, item)`): "What's in the item boxes?" sits under Play in the Start riding tile (`#itgb`, marked NEW until it has been opened once, `gr-itg`; it measures its own width with a container query, so where the tile is narrow, as with three tiles side by side, it drops its second line and then shortens to **Item guide** instead of growing tall and pushing Play up), **Item guide** is in the pause menu (opens on the item you hold, or the last one you had; only where items are on), and every item tip on the main menu has an **Item guide** button that opens it on its item. It says how boxes work and how to use an item on this device (the keys set in Settings, a tap, or X on a controller, Square on a PlayStation one), explains "derez" once, and lists the seven items. Each item opens to show its numbers as chips, what it does, a **Use it well** tip and its odds from a box when you lead and when you are last (worked out from the roll weights `ITW`). The Mine, Pulse and Laser have small top-down pictures drawn to scale. Every number comes from the game's own constants (`SHIELD_S`, `MINED`, `MINEL`, `PULK`, `PULR`, `PZT`, `LZL`, `BXN`, `BXR`, `SPD`, `BST`), so the text cannot drift from the game. It uses the shared panel box (same as Progress and Friends), closes with Esc, the corner x, a click outside, Close or controller B (first Esc closes only the guide over the pause menu), and closes by itself when the ride carries on. It is a dialog: arrow keys, the D-pad and Tab stay inside it (the update banner above it excepted); Enter or A opens an item. With other riders in, the pause menu does not pause, so a "the game is still running" line sits under the heading and stays in view as the guide scrolls; if a solo pause goes live under the guide (a rider joins), the guide is rebuilt with it. The guide is solid, so the pause menu does not show through, and the "new messages" box waits until it closes.
+- **A note beside the item slot** (`#itc`): the first 3 times each item comes out of a box (counted per item on the device in `gr-its`; Tips in Settings turns it off), a small card in the item's color says its name, how to use it (press F, tap it, press X or Square) and its short line (`ITM[i][2]`, now the short line for each item), plus where the guide is until it has been opened. It shows for 5 seconds (`ITC_S`) and goes when the item is used or you are derezzed. Under a pause or an open menu it waits and gets its full 5 seconds once the menu closes. A note counts towards the 3 only once it has really been seen. It lets touches through, so a tap on it still turns the bike. On computers and sideways phones it sits right of the slot. On upright phones it sits above the slot only when that stays below the bike (tall phones); on most phones the slot is close under the bike (the camera keeps the bike at 53-54% of the height), so the note goes up in the sky under the message line instead (`itcSky`), and it moves there too if a kill feed line comes in under it. Where there is no room beside the slot before the minimap or the killstreak perks (small sideways phones, a small window), the same words come as a message instead ("Mine: Drops just ahead. Derezzes other players, never you. Tap the item"). After 3 times, the old short message is back ("Mine: press F").
+- **The Mine**: while you hold one, a white dashed ring on the floor shows exactly where it will land (`MNP`, `mineSpot`, so it is pulled back from towers and the edge too). Your own Mines are white and pale on your screen with no red spike (`mineMkOwn`): they cannot hurt you. Everyone else's stay red, and yours are red on their screens.
+- **Messages**: using an item says what it did ("Mine dropped ahead. It can't hurt you", "Turbo! 2.5 seconds of free boost", "Shield: blocks one hit for 8 seconds", "Phase: 3 seconds through light walls, safe from Mines and Lasers"). A Shield used while a killstreak shield is already up says it adds nothing. When a Mine, Pulse or Laser derezzes you, the message names it: "Derezzed by Ember's Mine" (`itDz` sets `dzIt`, `kill` reads it).
+- **Smaller things**: the ride-start tip says "Ride through a ? box to get an item" until your first box (`gr-itb`); the item slot shows X for a rider who last used a controller (`PAD.act`), SQUARE on a PlayStation pad (`PAD.ps`, Sony's vendor id 054c, where the bottom button X boosts; the hints and the note then say Square, Cross, L1 R1, R2 and Options); the controller hint on the menu lists the item button; the minimap no longer shows boxes on owner nights with no items.
+
+Nothing about the items themselves changed: their odds, ranges, timings and the item list are as before, and nothing new goes over the network.
+
+**Test:** `node test/item-guide.cjs` (no server): the menu button, opening and closing every way, the keyboard, the Mine card's numbers, odds and picture, the tips, the ride-start tip, the note's text, count, Tips switch and placement on a computer and on five phones (upright tall and short, sideways, and the smallest), taps passing through it, the Mine ring, white own Mines and red ones, every use message, the derez message for Mine, Pulse and Laser, the pause menu and the controller label.
 
 ## Owner events: scheduled Double XP, speed rounds, item storms, bounties, the Owner's Cup, gifts and Discord posts (version 2.76.0)
 

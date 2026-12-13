@@ -2576,6 +2576,10 @@ kbd {
 }
 body.paused #hb {
   z-index: 5;
+  pointer-events: none; /* 2.77: its hidden buttons' bar must not take taps meant for a panel under it (the Item guide, Progress) */
+}
+body.paused #hb :is(#pzb, #mutb, #micb) {
+  pointer-events: auto;
 }
 body.paused #hb button:not(#pzb):not(#mutb):not(#micb) {
   visibility: hidden;
@@ -3503,7 +3507,8 @@ body.paused #pzb {
 #dci,
 #wn,
 #wnp,
-#rwd {
+#rwd,
+#itg {
   position: fixed;
   left: 50%;
   top: 50%;
@@ -3526,7 +3531,8 @@ body.paused #pzb {
 #frd h2,
 #dci h2,
 #wn h2,
-#wnp h2 {
+#wnp h2,
+#itg h2 {
   margin: 0 0 4px;
   font-size: 18px;
   font-weight: 800;
@@ -3541,7 +3547,8 @@ body.paused #pzb {
 #frd p,
 #dci p,
 #wn p,
-#wnp p {
+#wnp p,
+#itg p {
   margin: 0 0 10px;
   font-size: 12px;
   line-height: 1.45;
@@ -3551,7 +3558,8 @@ body.paused #pzb {
 #prg p.nx,
 #stg .acct p.nx,
 #wn p.nx,
-#wnp p.nx {
+#wnp p.nx,
+#itg p.nx {
   color: #ffd23f;
 }
 #wnp {
@@ -9096,9 +9104,480 @@ body.padnav :focus {
    the leaderboards...) is centered at up to 82% of the screen, so its top edge ran through "Grid Runner" or its subtitle and its bottom
    over the tab bar's icons */
 @media (max-width: 860px) and (min-height: 521px) {
-  body.inmenu :is(#lb, #glb, #stg, #prg, #frd, #dci, #wn, #wnp) {
+  body.inmenu :is(#lb, #glb, #stg, #prg, #frd, #dci, #wn, #wnp, #itg) {
     /* 40px: the boxes' own padding and border, which max-height leaves out */
     max-height: min(82vh, calc(100% - 2 * (72px + max(env(safe-area-inset-top, 0px), env(safe-area-inset-bottom, 0px))) - 40px));
+  }
+}
+/* ===== 2.77 the Item guide (#itg, 44-item-guide.js): the shared panel box (base.css), a rainbow edge like the boxes, one row per item ===== */
+#itg::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 3px;
+  border-radius: 6px 6px 0 0;
+  background: linear-gradient(90deg, #ffb347, #7ff0ff, #b18cff, #ff4d6d, #5cf2ff, #ff3df2, #9dff7a);
+}
+#itg {
+  background: rgb(2, 6, 13); /* solid: it is read over the pause menu, whose text must not show through */
+  padding-left: calc(18px + env(safe-area-inset-left, 0px) / 2);
+  padding-right: calc(18px + env(safe-area-inset-right, 0px) / 2);
+  overscroll-behavior: contain;
+}
+#itg .igtop {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+  margin: 8px 0 6px;
+}
+#itg .igtop p {
+  margin: 0 0 6px;
+}
+#itg p.iguse {
+  color: #fff;
+  font-weight: 700;
+}
+#itg p.igdz {
+  padding: 6px 9px;
+  border-left: 3px solid var(--or);
+  border-radius: 0 6px 6px 0;
+  background: rgba(255, 122, 24, 0.08);
+  color: #ffd9b8;
+  font-size: 11px;
+}
+#itg p.iglead {
+  margin: 12px 0 6px;
+  color: #cfeefa;
+}
+/* the rainbow ? cube: a box as it looks in the arena */
+.igcube {
+  box-sizing: border-box;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 3px solid #ff4d6d;
+  border-radius: 7px;
+  background: rgba(255, 77, 109, 0.2);
+  box-shadow:
+    0 0 14px #ff4d6d,
+    inset 0 0 10px rgba(255, 255, 255, 0.18);
+  font:
+    800 22px/1 Orbitron,
+    sans-serif;
+  color: #fff;
+  animation: igcy 6s linear infinite;
+}
+.igcube.sm {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-width: 2px;
+  border-radius: 5px;
+  font-size: 15px;
+  box-shadow:
+    0 0 9px #ff4d6d,
+    inset 0 0 7px rgba(255, 255, 255, 0.18);
+}
+@keyframes igcy {
+  to {
+    filter: hue-rotate(360deg);
+  }
+}
+.igl {
+  display: grid;
+  gap: 6px;
+}
+.igi {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) 14px;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 52px;
+  padding: 6px 10px 6px 8px;
+  border: 1px solid rgba(143, 220, 240, 0.16);
+  border-left: 3px solid var(--ic);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.025);
+  color: #cfeefa;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+.igi:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+.igi:focus-visible {
+  outline: 3px solid var(--or);
+  outline-offset: 2px;
+}
+.igi[aria-expanded='true'] {
+  border-color: var(--ic);
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: 8px 8px 0 0;
+}
+.igic {
+  box-sizing: border-box;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--ic);
+  border-radius: 10px;
+  color: var(--ic);
+  background: rgba(2, 6, 13, 0.8);
+  box-shadow: 0 0 10px -2px var(--ic);
+}
+.igic svg {
+  width: 24px;
+  height: 24px;
+  filter: drop-shadow(0 0 4px var(--ic));
+}
+.igt {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.igt b {
+  font:
+    800 13px Orbitron,
+    sans-serif;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ic);
+}
+.igt span {
+  font-size: 12px;
+  line-height: 1.35;
+  color: #cfeefa;
+  font-weight: 500;
+}
+.igcv {
+  width: 14px;
+  height: 14px;
+  color: #7fb6c8;
+  transition: transform 0.15s;
+}
+.igi[aria-expanded='true'] .igcv {
+  transform: rotate(180deg);
+}
+.igd {
+  margin: -6px 0 0;
+  padding: 10px 12px 12px;
+  border: 1px solid var(--ic);
+  border-top: 0;
+  border-left-width: 3px;
+  border-radius: 0 0 8px 8px;
+  background: rgba(255, 255, 255, 0.04);
+}
+.igd[hidden] {
+  display: none;
+}
+/* the numbers at a glance */
+.igch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin: 0 0 9px;
+}
+.igch span {
+  padding: 2px 8px;
+  border: 1px solid var(--ic);
+  border-radius: 10px;
+  color: #fff;
+  font:
+    700 11px/1.5 Orbitron,
+    sans-serif;
+}
+.igd svg.dg {
+  display: block;
+  width: 100%;
+  max-width: 300px;
+  height: auto;
+  margin: 0 0 10px;
+  border-radius: 6px;
+  background: rgba(2, 6, 13, 0.9);
+  border: 1px solid rgba(25, 230, 255, 0.15);
+}
+#itg .igd p {
+  color: #cfeefa;
+  font-size: 13px;
+}
+#itg .igd p.tp {
+  margin: 0 0 8px;
+  padding: 7px 9px;
+  border-radius: 6px;
+  background: rgba(255, 210, 63, 0.08);
+  color: #ffe9a6;
+}
+#itg .igd p.tp b {
+  display: block;
+  margin-bottom: 1px;
+  font:
+    800 10px Orbitron,
+    sans-serif;
+  letter-spacing: 0.14em;
+  color: #ffd24a;
+}
+#itg .igd p.od {
+  margin: 0;
+  font-size: 11px;
+  color: #7fb6c8;
+}
+#itg .igh3 {
+  margin: 16px 0 6px;
+  font:
+    800 11px Orbitron,
+    sans-serif;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #cfeefa;
+}
+#itg .igg {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 5px;
+}
+#itg .igg li {
+  font-size: 12px;
+  line-height: 1.45;
+  color: #bfeaf5;
+}
+#itg p.ign {
+  margin: 12px 0 0;
+  font-size: 11px;
+  color: #7fb6c8;
+}
+#itg .lrow {
+  margin-top: 12px;
+}
+/* phones: rows at least 48px tall, easy to tap */
+@media (max-width: 520px) {
+  .igi {
+    min-height: 48px;
+  }
+}
+/* the way in on the main menu: under Play in the Start riding tile (Play stays first and never moves) */
+#ov #itgb {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 8px;
+  padding: 6px 10px;
+  border: 1px solid rgba(25, 230, 255, 0.35);
+  border-radius: 8px;
+  background: rgba(25, 230, 255, 0.06);
+  color: #fff;
+  text-align: left;
+  cursor: pointer;
+  font:
+    800 13px Orbitron,
+    sans-serif;
+  box-sizing: border-box;
+}
+#ov #itgb:hover {
+  background: rgba(25, 230, 255, 0.12);
+}
+#ov #itgb:focus-visible {
+  outline: 3px solid var(--or);
+  outline-offset: 2px;
+}
+#itgb .igbt {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+#itgb .igbt small {
+  font:
+    500 11px Orbitron,
+    sans-serif;
+  color: #8fc2d3;
+}
+#itgb .nw {
+  flex: none;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: #ffd24a;
+  color: var(--void);
+  font:
+    800 10px Orbitron,
+    sans-serif;
+  letter-spacing: 0.08em;
+}
+#itgb .nw[hidden] {
+  display: none;
+}
+#itgb .igcv {
+  flex: none;
+  color: var(--cy);
+}
+/* the tile can be narrow (three tiles side by side, small windows): the button measures itself, so it never grows tall and pushes Play up */
+#ov #itgb {
+  position: relative;
+  container-type: inline-size;
+}
+#itgb .igbs {
+  display: none;
+}
+@container (max-width: 330px) {
+  #itgb .igbt b {
+    font-size: 12px;
+  }
+  #itgb .igbt small {
+    display: none;
+  }
+  #itgb .nw {
+    position: absolute;
+    top: -8px;
+    right: 8px;
+    padding: 1px 5px;
+    font-size: 9px;
+  }
+}
+@container (max-width: 190px) {
+  #itgb .igbl,
+  #itgb .igcube,
+  #itgb .igcv {
+    display: none;
+  }
+  #itgb .igbs {
+    display: block;
+    text-align: center;
+  }
+}
+@media (max-width: 520px), (max-height: 520px) {
+  #itgb .igbt small {
+    display: none;
+  }
+  #ov #itgb {
+    font-size: 12px;
+  }
+}
+@media (max-height: 520px) {
+  #ov #itgb {
+    min-height: 40px;
+    margin-top: 6px;
+    padding: 4px 8px;
+  }
+  #itgb .nw {
+    display: none; /* small sideways phones: the label keeps its line */
+  }
+  #itgb .igcube.sm {
+    width: 24px;
+    height: 24px;
+    font-size: 12px;
+  }
+}
+/* in a ride: the note beside the item slot, the first times each item comes up. Text only: a tap on it still turns the bike */
+#itc {
+  position: fixed;
+  z-index: 3;
+  pointer-events: none;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: min(250px, calc(100vw - 24px));
+  padding: 7px 10px 8px;
+  border: 1px solid var(--ic);
+  border-radius: 8px;
+  background: rgba(5, 11, 21, 0.94);
+  box-shadow: 0 0 12px -3px var(--ic);
+  font:
+    500 12px/1.4 Orbitron,
+    sans-serif;
+  color: #d6f7ff;
+  text-align: left;
+  animation: itcIn 0.15s ease-out;
+}
+#itc[hidden] {
+  display: none;
+}
+#itc .ich {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+}
+#itc .ich b {
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: var(--ic);
+}
+#itc .ich i {
+  font-style: normal;
+  font-weight: 800;
+  color: #ffd24a;
+}
+#itc .icl {
+  display: block;
+  margin-top: 2px;
+}
+#itc small {
+  display: block;
+  margin-top: 4px;
+  font-size: 10px;
+  color: #8fc2d3;
+}
+#itc::before {
+  content: '';
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  background: rgba(5, 11, 21, 0.94);
+  border: solid var(--ic);
+  transform: rotate(45deg);
+}
+/* beside the slot (computers, sideways phones) */
+#itc.rt {
+  transform: translateY(-50%);
+}
+#itc.rt::before {
+  left: -6px;
+  top: calc(50% - 5px);
+  border-width: 0 0 1px 1px;
+}
+/* in the sky on upright phones where the slot sits close under the bike: no arrow */
+#itc.sky::before {
+  display: none;
+}
+/* above the slot (upright phones) */
+#itc.up::before {
+  bottom: -6px;
+  left: var(--ax, calc(50% - 5px));
+  border-width: 0 1px 1px 0;
+}
+@keyframes itcIn {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .igcube,
+  #itc {
+    animation: none;
+  }
+}
+/* the guide's "the game is still running" warning (with other riders in): under the heading, stays in view while the guide scrolls */
+#itg p.igliv {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  margin: 0 0 10px;
+  padding: 6px 40px 6px 0;
+  background: rgb(2, 6, 13);
+  box-shadow: 0 -18px 0 rgb(2, 6, 13); /* covers the panel padding above it, so nothing scrolls past over the warning */
+}
+@media (pointer: coarse) {
+  #itg p.igliv {
+    padding-right: 48px;
   }
 }
 </style></head><body>
@@ -9110,11 +9589,11 @@ body.padnav :focus {
 <div id="lb" class="ui"><h2>Leaderboard</h2><p>Free for all. First to 30 derezzes wins the match.</p><div id="lbr"></div><button id="lbx">Close</button></div>
 <div id="upd" class="ui" role="alert"></div><div id="eta" class="ui" role="status"></div><div id="tcd" class="ui" role="alert"></div><div id="tnp" class="ui" role="dialog" aria-label="Tournament"></div><div id="win"><h2 id="wt"></h2><p>Final standings. The next match starts in a few seconds.</p><div id="wr"></div><div id="wb"></div><div id="rpz" hidden></div></div>
 <div id="hb" class="ui"><button id="hbt" class="ui" type="button" aria-haspopup="true" aria-expanded="false">Menu</button><button id="lbb" class="ui">Leaderboard (Tab)</button><button id="glbb" class="ui">Global leaderboard</button><button id="stgb" class="ui">Settings</button><button id="tqb" class="ui" style="display:none">Tournament</button><button id="chb" class="ui">Chat</button><button id="qcb" class="ui" aria-expanded="false" aria-controls="qc">Quick chat</button><button id="micb" class="ui" type="button" style="display:none"></button><button id="pzb" class="ui" type="button" title="Pause (Esc)" aria-label="Pause"></button><button id="mutb" class="ui mutbtn"></button></div>
-<div id="vox" aria-hidden="true"></div><div id="vinfo" class="ui" role="status" hidden><p></p><button type="button" aria-label="Close">&times;</button></div><div id="pz" class="ui"></div><div id="stg" class="ui"></div><div id="fps"></div>
+<div id="vox" aria-hidden="true"></div><div id="vinfo" class="ui" role="status" hidden><p></p><button type="button" aria-label="Close">&times;</button></div><div id="pz" class="ui"></div><div id="itg" class="ui" role="dialog" aria-modal="true" aria-labelledby="itgh" style="display:none"></div><div id="stg" class="ui"></div><div id="fps"></div>
 <div id="acg" class="ui" role="dialog" aria-modal="true" aria-label="Account"></div><div id="lobby" class="ui"></div><div id="dci" class="ui" role="dialog" aria-label="Join our Discord"></div><div id="prg" class="ui" role="dialog" aria-label="Progress and rewards"></div><div id="frd" class="ui" role="dialog" aria-label="Friends"></div><div id="wn" class="ui" role="dialog" aria-label="What is new"></div><div id="wnp" class="ui" role="dialog" aria-label="Update info"></div><div id="rwd" class="ui" role="dialog" aria-label="Rewards earned"></div><div id="dmn" class="ui" role="dialog" aria-label="New messages"></div><div id="inv" class="ui"></div><div id="lcol"><div id="chl" role="log" aria-live="polite" aria-label="Chat"></div><div id="kf"></div></div><div id="perks"></div><div id="pk"></div><div id="sc" aria-live="polite"></div><div id="spb" class="ui"></div><div id="ann" role="status" aria-live="polite"></div><div id="hint"></div>
 <div id="qc" class="ui" role="dialog" aria-label="Quick chat phrases"></div><form id="chf" class="ui" autocomplete="off"><input id="chi" maxlength="100" placeholder="Message the other riders" aria-label="Chat message" enterkeyhint="send"><button type="submit" class="chs">Send</button><button type="button" id="cht"></button><div id="chq"></div></form>
 <div id="glb" class="ui"><h2>Global leaderboard</h2><p>Human riders only. The top 15 on each board.</p><div class="tabs" role="group" aria-label="Leaderboard type"><button type="button" data-t="kills" class="on" aria-pressed="true">Kills</button><button type="button" data-t="life" aria-pressed="false">Game time</button><button type="button" data-t="rw" aria-pressed="false">Wins</button><button type="button" data-t="tw" aria-pressed="false">Tourney wins</button></div><div id="glr"></div><button id="glx">Close</button></div>
-<button id="itm" type="button" aria-label="Use item"><span id="itmi"></span><b id="itmn"></b><small id="itmk"></small></button><button id="bst">BOOST</button><button id="bst2" aria-label="Boost">BOOST</button>
+<button id="itm" type="button" aria-label="Use item"><span id="itmi"></span><b id="itmn"></b><small id="itmk"></small></button><div id="itc" aria-hidden="true" hidden></div><button id="bst">BOOST</button><button id="bst2" aria-label="Boost">BOOST</button>
 <div id="ov" class="dx">
 <aside id="mside">
 <div id="mbrand"><h1>Grid Runner</h1><div id="tag">Neon light-wall arena</div></div>
@@ -9128,7 +9607,7 @@ body.padnav :focus {
 <p id="intro">Ride the open grid and trap rivals behind your solid light wall. First to 30 derezzes wins the match, and walls and towers end your run too. Ride close beside a rival's wall to slipstream for a speed boost. Anyone who opens this page joins your arena, on PC or phone. Want a quieter fight? Duel Claude one on one, or start a private match with friends.</p>
 <h2 id="mhd">Choose how to ride</h2>
 <div id="mtiles">
-<section id="tgo" class="mtile mgo"><div class="mimg"><svg aria-hidden="true" viewBox="0 0 220 120"><path d="M12 108V64h80V18h116" fill="none" stroke="#19e6ff" stroke-width="4" stroke-linejoin="round"/><path d="M208 108h-60V70h50V40" fill="none" stroke="#ff7a18" stroke-width="4" stroke-linejoin="round"/><circle cx="208" cy="18" r="6" fill="#19e6ff"/><circle cx="198" cy="40" r="6" fill="#ff7a18"/></svg></div><div class="mbody"><span class="mk">Public arena</span><h3>Start riding</h3><p>Jump into the live arena with riders on PC and phone. First to 30 derezzes wins the match.</p><span id="mnow"></span><div id="alive" hidden></div><button id="go" type="button">Play</button></div></section>
+<section id="tgo" class="mtile mgo"><div class="mimg"><svg aria-hidden="true" viewBox="0 0 220 120"><path d="M12 108V64h80V18h116" fill="none" stroke="#19e6ff" stroke-width="4" stroke-linejoin="round"/><path d="M208 108h-60V70h50V40" fill="none" stroke="#ff7a18" stroke-width="4" stroke-linejoin="round"/><circle cx="208" cy="18" r="6" fill="#19e6ff"/><circle cx="198" cy="40" r="6" fill="#ff7a18"/></svg></div><div class="mbody"><span class="mk">Public arena</span><h3>Start riding</h3><p>Jump into the live arena with riders on PC and phone. First to 30 derezzes wins the match.</p><span id="mnow"></span><div id="alive" hidden></div><button id="go" type="button">Play</button><button id="itgb" class="ui" type="button"><span class="igcube sm" aria-hidden="true">?</span><span class="igbt"><b class="igbl">What&#39;s in the item boxes?</b><b class="igbs">Item guide</b><small>7 items and how to use them</small></span><span class="nw">NEW</span><svg class="igcv" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button></div></section>
 <section id="tdu" class="mtile mdu"><div class="mimg"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4l9 9M13 13l-3 3M5 19l5-5M20 4l-9 9M11 13l3 3M19 19l-5-5"/></svg></div><div class="mbody"><span class="mk">One on one</span><h3>1v1 duel vs Claude</h3><p>Claude learns how humans ride and studies your moves as you play. Beat it on Hard for the Claude Slayer reward.</p><button id="duel" type="button">Duel</button></div></section>
 <section id="tnt" class="mtile mtn" style="display:none"><div class="mimg"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h5v4H4zM4 15h5v4H4zM15 10h5v4h-5z"/><path d="M9 7h3v10H9M12 12h3"/></svg></div><div class="mbody"><span class="mk">Private, with friends</span><h3>Tournament</h3><p>Brackets for 2 riders or more, no limit. Host one now or schedule it for later, and sign up for upcoming ones.</p><span class="msub">Brackets with friends and a prize pool</span><small id="tsn" hidden></small><button id="tnm" type="button" style="display:none">Host or sign up</button></div></section>
 </div>
@@ -9136,7 +9615,7 @@ body.padnav :focus {
 </main>
 </div>
 <script src="/vendor/three.min.js"></script>
-<script>window.GR_BUILD='0a52d8f992';
+<script>window.GR_BUILD='0d251eb014';
 /* Crash reports (2.36): when a JavaScript error happens in a player's browser, tell the site (POST /err, see src/errs.js), so a problem
    on a phone or browser we never tested shows up on the /err page the same day.
    Sent: the game version, the message, the place in the code, phone or computer, browser and system, and whether a ride was on.
@@ -11368,6 +11847,8 @@ function showHint() {
     return;
   }
   h.innerHTML =
+    /* 2.77: until the first box, how to get an item */
+    (!duel && !tnOn() && !admNoItems() && ld('gr-itb') !== '1' ? 'Ride through a ? box to get an item<br>' : '') +
     (duel
       ? LIVE
         ? 'Menu: use the button at top right'
@@ -11877,6 +12358,9 @@ function sndKill(c, by) {
   if (duel && by === P) SND.play('ding');
 }
 function kill(c, by) {
+  /* 2.77: an item's derez names the item ("Derezzed by Ember's Mine"); itDz sets dzIt right before this call */
+  const zi = dzIt;
+  dzIt = 0;
   if (c.kind === 'me') {
     padRumble(280, 0.9, 0.6); /* 2.65: a controller shakes when you are derezzed */
     P.streak = 0;
@@ -11920,7 +12404,13 @@ function kill(c, by) {
     }
   }
   if (c.isP) {
-    say(by === 'w' ? 'You hit a wall' : by === c ? 'You hit your own wall' : 'Derezzed by ' + (by.nm || by.name));
+    say(
+      by === 'w'
+        ? 'You hit a wall'
+        : by === c
+          ? 'You hit your own wall'
+          : 'Derezzed by ' + (by.nm || by.name) + (zi >= 4 && zi <= 6 ? "'s " + ITM[zi][0] : '')
+    );
     try {
       SET.vib && navigator.vibrate && navigator.vibrate(45);
     } catch (e) {}
@@ -12216,7 +12706,7 @@ function drawMM() {
       mc.fill();
     }
   /* 2.70: item boxes near you, as small hollow white squares (2.71: one kind of box again), so they are not taken for riders */
-  if (run && !duel && !tnOn())
+  if (run && !duel && !tnOn() && !admNoItems())
     for (const b of BX) {
       if (b.gone || Math.abs(b.x - P.p.x) > RNG * 1.5 || Math.abs(b.z - P.p.z) > RNG * 1.5) continue;
       w2m(b.x, b.z);
@@ -12420,7 +12910,8 @@ const kTyping = e => {
     g = t && t.tagName;
   return g === 'INPUT' || g === 'TEXTAREA' || g === 'SELECT' || !!(t && t.isContentEditable);
 };
-const kPanel = e => !!(e.target && e.target.closest && e.target.closest('#stg,#lobby,#glb,#lb,#win,#tnp,#inv,#pz,#prg,#frd,#wn,#wnp,#dmn'));
+const kPanel = e =>
+  !!(e.target && e.target.closest && e.target.closest('#itg,#stg,#lobby,#glb,#lb,#win,#tnp,#inv,#pz,#prg,#frd,#wn,#wnp,#dmn'));
 let kCap = null,
   kMsg = '';
 function kHow() {
@@ -12474,6 +12965,7 @@ addEventListener('keydown', e => {
   const c = nk(e.code);
   keys[c] = 1;
   const a = KM[c];
+  if (a && PAD) PAD.act = false; /* 2.77: riding with the keys again: the item slot shows the key, not X */
   if (!e.repeat && run) {
     if (a === 'L' || a === 'R') kArrows = /^Arrow/.test(c);
     if (a === 'L') qTurn(1, evT(e));
@@ -12500,6 +12992,7 @@ addEventListener('blur', () => {
 });
 function tch(e) {
   tl = tr = 0;
+  if (PAD) PAD.act = false;
   for (const t of e.touches) {
     if (/^bst/.test(t.target.id) || (t.target.closest && t.target.closest('.ui'))) continue;
     t.clientX < innerWidth / 2 ? (tl = 1) : (tr = 1);
@@ -12651,6 +13144,7 @@ $('go').onclick = () => {
   prgShow(false);
   frShow(false);
   wnShow(false);
+  itgShow(false);
   frSoon(1500);
   showHint();
   chatBtn();
@@ -12682,7 +13176,7 @@ let hostId = null,
   pzKey = '';
 const annT = new Map();
 /* ===== levels, XP and rewards (cosmetic only): the tables and state the rest of the game reads ===== */
-const VER = '2.76.0',
+const VER = '2.77.0',
   MAXLV = 100,
   MAXXP = 2e6;
 function NEEDXP(l) {
@@ -12815,23 +13309,16 @@ const PULR = 75,
   LZW = 2.6,
   SZR = 26 /* the Pulse's slowing field: its radius, and how long it stays (PZT) */,
   PZT = 5;
+/* 2.77: the third field is the short line the Item guide (44-item-guide.js) and the caption beside the item slot show */
 const ITM = [
   null,
-  ['Turbo', 0xffb347, 'A full boost bar and 2.5 seconds of top speed'],
-  ['Shield', 0x7ff0ff, 'Blocks the next light-wall hit, but only for ' + SHIELD_S + ' seconds'],
-  ['Phase', 0xb18cff, 'Ride through light walls for 3 seconds (not towers or the edge)'],
-  ['Mine', 0xff4d6d, 'Lobs a mine ahead of you that derezzes the first rider to touch it'],
-  [
-    'Pulse',
-    0x5cf2ff,
-    'Slows every rider and bot near you for 2 seconds, derezzes anyone within ' +
-      PULK +
-      ' units, and leaves a field that slows riders for ' +
-      PZT +
-      ' seconds'
-  ],
-  ['Laser', 0xff3df2, 'A beam straight ahead that derezzes the first rider it touches within ' + LZL + ' units'],
-  ['Trail Wipe', 0x9dff7a, 'Erases your own light wall behind you, so you can get out of a box-in']
+  ['Turbo', 0xffb347, 'Full boost bar and 2.5 seconds of free top speed'],
+  ['Shield', 0x7ff0ff, 'Blocks one hit for ' + SHIELD_S + ' seconds. Not towers or the edge'],
+  ['Phase', 0xb18cff, '3 seconds through light walls. Not towers or the edge'],
+  ['Mine', 0xff4d6d, 'Drops just ahead. Derezzes other players, never you'],
+  ['Pulse', 0x5cf2ff, 'Derezzes riders right beside you, slows those near'],
+  ['Laser', 0xff3df2, 'Beam straight ahead: derezzes the first rider it hits'],
+  ['Trail Wipe', 0x9dff7a, 'Erases your own light wall. Other walls stay']
 ];
 const DBR = [
   ['Standard', 1, 'The usual burst, bigger with your tier'],
@@ -14278,6 +14765,7 @@ let shield = false,
   hudS = '';
 /* shieldT: when an item Shield runs out (0 = the streak shield, which stays until it blocks a hit) */ let itm = 0,
   itmPend = 0,
+  dzIt = 0 /* 2.77: the item that is about to derez someone (itDz sets it, kill reads and clears it) */,
   itmRoll = 0,
   turboT = 0,
   phaseT = 0,
@@ -17730,7 +18218,8 @@ function burstFx(st, p, col) {
 const BXN = 24,
   BXR = 10,
   MINEL = 30,
-  MINER = 5.5;
+  MINER = 5.5,
+  MINED = 26; /* 2.77: how far ahead a Mine lands (mineSpot; the Item guide and the landing ring use it too) */
 const bh = n => {
   n = Math.imul(n ^ (n >>> 15), n | 1);
   n ^= n + Math.imul(n ^ (n >>> 7), n | 61);
@@ -17862,6 +18351,7 @@ function bxRemote(id) {
 }
 function bxTake(b) {
   chAdd('box', 1);
+  if (ld('gr-itb') !== '1') sv('gr-itb', '1'); /* 2.77: the ride-start tip "Ride through a ? box" has done its job */
   b.gone = true;
   b.until = now + BXR;
   bxPop(b);
@@ -17934,24 +18424,27 @@ function itemUse() {
     P.e = 1;
     turboT = now + 2.5;
     SND.play('boost');
-    say('Turbo!');
+    say('Turbo! 2.5 seconds of free boost');
     if (SET.fx) shock(P.p, 0xffb347, 22);
   } else if (id === 2) {
+    /* 2.77: a killstreak shield (shieldT 0) already lasts until it blocks a hit, so this one adds nothing: say so instead of a timer that
+       never shows */
+    const had = shield && !shieldT;
     if (!shield || shieldT) shieldT = now + SHIELD_S;
     shield = true;
     SND.play('shield');
-    say('Shield ready for ' + SHIELD_S + ' seconds');
+    say(had ? 'You already had a shield, so this one adds nothing' : 'Shield: blocks one hit for ' + SHIELD_S + ' seconds');
   } else if (id === 3) {
     phaseT = now + 3;
     invT = Math.max(invT, phaseT + 0.05);
     SND.play('spawn');
-    say('Phase: light walls cannot touch you');
+    say('Phase: 3 seconds through light walls, safe from Mines and Lasers');
   } else if (id === 4) {
     P.mines.push([...mineSpot(P.p.x, P.p.z, P.a), now]);
     while (P.mines.length > 3) P.mines.shift();
     mnSeq = (mnSeq + 1) % 1000;
     SND.play('mine');
-    say('Mine lobbed');
+    say("Mine dropped ahead. It can't hurt you");
   } else if (id === 5) {
     puSeq = (puSeq + 1) % 1000;
     pux = P.p.x;
@@ -18034,6 +18527,9 @@ function mineBoom(x, z) {
   if (Math.hypot(P.p.x - x, P.p.z - z) < 200) SND.play('derez', { v: 0.4 });
 }
 function mineMk(c) {
+  /* 2.77: your own Mines are white and pale on your screen, with no red spike: they cannot hurt you. Everyone else's stay red (and
+     yours are red on their screens, where they are dangerous) */
+  if (c === P) return mineMkOwn();
   const G = new T.Group(),
     am = (col, op) =>
       new T.MeshBasicMaterial({
@@ -18057,7 +18553,33 @@ function mineMk(c) {
   disc.scale.setScalar(MINER * 2.6);
   spike.position.y = 11;
   G.add(sp, core, ring, disc, spike);
-  G.userData = { s: sp, c: core, r: ring, d: disc };
+  G.userData = { s: sp, c: core, r: ring, d: disc, k: 1 };
+  return G;
+}
+function mineMkOwn() {
+  const G = new T.Group(),
+    am = (col, op) =>
+      new T.MeshBasicMaterial({
+        color: col,
+        transparent: true,
+        opacity: op,
+        blending: T.AdditiveBlending,
+        depthWrite: false,
+        side: T.DoubleSide
+      });
+  const sp = new T.Mesh(new T.OctahedronGeometry(2), am(0xdfeaf2, 0.32)),
+    core = new T.Mesh(new T.OctahedronGeometry(1.1), am(0xffffff, 0.55)),
+    ring = new T.Mesh(new T.RingGeometry(MINER - 0.8, MINER, 40), am(0xffffff, 0.6)),
+    disc = new T.Mesh(GLG, am(0xbfe6ff, 0.5));
+  disc.material.map = glTex(); /* a soft round glow, not a square */
+  sp.position.y = core.position.y = 2.6;
+  ring.rotation.x = -Math.PI / 2;
+  ring.position.y = 0.1;
+  disc.rotation.x = -Math.PI / 2;
+  disc.position.y = 0.15;
+  disc.scale.setScalar(MINER * 2.6);
+  G.add(sp, core, ring, disc);
+  G.userData = { s: sp, c: core, r: ring, d: disc, k: 0.8, own: 1 };
   return G;
 }
 function mineDispose(m) {
@@ -18096,7 +18618,7 @@ function mineSync(c, t) {
       u.s.rotation.x = t * 1.1;
       u.s.scale.setScalar(1 + 0.15 * Math.sin(t * 6 + i));
       u.r.material.opacity = 0.5 + 0.3 * Math.sin(t * 5 + i);
-      u.d.material.opacity = 0.4 + 0.2 * Math.sin(t * 5 + i);
+      u.d.material.opacity = (0.4 + 0.2 * Math.sin(t * 5 + i)) * u.k;
     }
   }
 }
@@ -18129,8 +18651,14 @@ function itemStep(dt) {
       itm = itmPend;
       itmPend = 0;
       hudI = '';
-      const k = itKey();
-      say(ITM[itm][0] + (IS_MOBILE ? ': tap the item' : k ? ': press ' + kLabel(k) : ''));
+      itgLast = itm;
+      /* 2.77: the first 3 times each item comes up, a note beside the slot says what it does (itcStart); after that the short message */
+      if (!itcStart(itm)) {
+        const k = itLbl();
+        say(
+          ITM[itm][0] + (PAD && PAD.act ? ': press ' + itPadBtn() : IS_MOBILE && k === 'TAP' ? ': tap the item' : k ? ': press ' + k : '')
+        );
+      }
     }
     /* other riders' mines, and the bots' (2.70) */
     const jmp = (px - bxPx) ** 2 + (pz - bxPz) ** 2 > 900;
@@ -18239,8 +18767,8 @@ function mineSpot(x0, z0, a) {
   const fx = Math.sin(a),
     fz = Math.cos(a),
     m = HALF - 8;
-  let x = Math.max(-m, Math.min(m, x0 + fx * 26)),
-    z = Math.max(-m, Math.min(m, z0 + fz * 26));
+  let x = Math.max(-m, Math.min(m, x0 + fx * MINED)),
+    z = Math.max(-m, Math.min(m, z0 + fz * MINED));
   for (let q = 0; q < 6 && bxTowerAt(x, z); q++) {
     x -= fx * 6;
     z -= fz * 6;
@@ -18481,6 +19009,7 @@ function istReset() {
 }
 istReset();
 function itDz(id, from) {
+  dzIt = id; /* 2.77: kill(), always called right after this, names the item ("Derezzed by Ember's Mine") */
   if (from && from.kind === 'ai') IST.y[id]++;
   else IST.x[id]++;
 }
@@ -18742,9 +19271,16 @@ function itemNet(c, pp) {
   c.zone = Array.isArray(sz) && sz.length >= 2 && Number.isFinite(+sz[0]) && Number.isFinite(+sz[1]) ? [+sz[0], +sz[1]] : null;
 }
 /* the item slot on the screen */
+/* 2.77: after the slot is drawn (so the note can be placed beside it), the note and the white ring where a held Mine will land
+   (44-item-guide.js) */
 function itmUi() {
+  const show = itmSlot();
+  itcTick(show);
+  mnpTick(show);
+}
+function itmSlot() {
   const e = $('itm');
-  if (!e) return;
+  if (!e) return false;
   const rolling = now < itmRoll,
     show = run && P.alive && !duel && !paused && !tnOn() && !admNoItems() && (itm > 0 || itmPend > 0 || rolling);
   if (!show) {
@@ -18752,11 +19288,12 @@ function itmUi() {
       e.style.display = 'none';
       hudI = '';
     }
-    return;
+    return false;
   }
-  const id = rolling || itmPend ? 1 + (((now * 12) | 0) % (ITM.length - 1)) : itm,
-    key = (rolling ? 'r' : 'h') + id;
-  if (key === hudI && e.style.display === 'flex') return;
+  const lb = itLbl(),
+    id = rolling || itmPend ? 1 + (((now * 12) | 0) % (ITM.length - 1)) : itm,
+    key = (rolling ? 'r' : 'h') + id + lb;
+  if (key === hudI && e.style.display === 'flex') return true;
   hudI = key;
   e.style.display = 'flex';
   e.classList.toggle('roll', rolling || !!itmPend);
@@ -18766,9 +19303,9 @@ function itmUi() {
     ITI[id] +
     '</svg>';
   $('itmn').textContent = rolling || itmPend ? '...' : ITM[id][0].toUpperCase();
-  const k = itKey();
-  $('itmk').textContent = rolling || itmPend ? '' : IS_MOBILE ? 'TAP' : k ? kLabel(k) : '';
+  $('itmk').textContent = rolling || itmPend ? '' : lb;
   e.setAttribute('aria-label', rolling || itmPend ? 'Rolling an item' : 'Use item: ' + ITM[id][0]);
+  return true;
 }
 $('itm').addEventListener('pointerdown', e => {
   e.preventDefault();
@@ -22860,7 +23397,7 @@ function dmNotify() {
   if (mx <= FR.noted) return;
   if (FR.noted > 0 && Date.now() - FR.dmnT < 45000) return;
   if (
-    ['prg', 'frd', 'wn', 'wnp', 'glb', 'lobby', 'stg', 'pz', 'win', 'lb', 'inv'].some(id => {
+    ['prg', 'frd', 'wn', 'wnp', 'glb', 'lobby', 'stg', 'pz', 'win', 'lb', 'inv', 'itg'].some(id => {
       const e = $(id);
       return e && getComputedStyle(e).display !== 'none';
     })
@@ -22949,6 +23486,17 @@ function verText() {
   return 'v' + VER + (b ? ' · ' + b : LIVE ? '' : ' · Claude');
 }
 const CHANGES = [
+  [
+    '2.77.0',
+    'Item guide',
+    [
+      "New Item guide: what's in the item boxes and how to use each item well. Open it from the button under Play, Item guide in the pause menu, or an item tip.",
+      'The first few times you get each item, a short note beside it says what it does and how to use it.',
+      "Holding a Mine shows a white ring where it will land, and your own Mines look white on your screen: they can't hurt you. Red Mines are other riders'.",
+      'When an item derezzes you, the message says which one, like "Derezzed by Ember\'s Mine".',
+      'Using an item says what it did. With a controller, the item slot shows its button: X, or Square on a PlayStation controller.'
+    ]
+  ],
   [
     '2.76.0',
     'Owner events: speed rounds, item storms and bounties',
@@ -24102,6 +24650,7 @@ addEventListener(
       return;
     }
     const cl = {
+      itg: () => itgShow(false) /* 2.77: the Item guide can sit over the pause menu, so it closes first */,
       pfd: () => pfHide() /* 2.48: the profile card sits above the leaderboard, so it closes first */,
       evp: () => evClose(),
       dmn: () => dmnShow(false),
@@ -24145,6 +24694,7 @@ const PNL = {
     wn: () => wnShow(false),
     wnp: () => wnAsk(false),
     evp: () => evClose(),
+    itg: () => itgShow(false),
     pfd: () => pfHide() /* 2.48: last, so a tap outside the profile card closes the card before the leaderboard under it */
   },
   PNL_KEEP = '#acg,#upd,#tnp,#win,#chf,#qc,#dmn';
@@ -24211,7 +24761,7 @@ function pnlX(id) {
   add();
   new MutationObserver(add).observe(el, { childList: true });
 }
-['lb', 'glb', 'prg', 'frd', 'wn', 'wnp', 'dci', 'rwd', 'lobby'].forEach(pnlX);
+['lb', 'glb', 'prg', 'frd', 'wn', 'wnp', 'dci', 'rwd', 'lobby', 'itg'].forEach(pnlX);
 /* tap or click outside an open panel (patch notes, update box, progress, friends) closes it; that click is swallowed so it cannot also press a menu button underneath */
 addEventListener(
   'pointerdown',
@@ -28279,6 +28829,8 @@ function pzShow() {
     mkEl('p', '', note),
     btn(live ? 'Back to game' : 'Resume', closeMenu, 'lbtn go pzbt'),
     btn('Progress', () => prgShow(true), 'lbtn pzbt'),
+    /* 2.77: the Item guide, open on the item you hold (or the last one you had) */
+    ...(!duel && !tnOn() && !admNoItems() ? [btn('Item guide', () => itgShow(true, itm || itgLast), 'lbtn pzbt itgp')] : []),
     ...(FR.on ? [btn('Friends' + frCnt(), () => frShow(true), 'lbtn pzbt frb')] : []),
     btn('Settings', () => showSet(true), 'lbtn pzbt'),
     ...(rootRoom && !lob.started
@@ -28625,6 +29177,7 @@ function closeMenu() {
   menuOpen = false;
   document.body.classList.remove('paused');
   showSet(false);
+  itgShow(false);
   $('pz').style.display = 'none';
   clearInput();
   pzIcon();
@@ -28637,6 +29190,7 @@ function goLive() {
   say('A rider joined, the game is running');
   elect();
   if (menuOpen) pzShow();
+  if (itgVis()) itgShow(true, itgOpen); /* 2.77: rebuilt with its "the game is still running" warning */
 }
 function resumeGame() {
   if (!paused) return;
@@ -28646,6 +29200,7 @@ function resumeGame() {
   menuOpen = false;
   document.body.classList.remove('paused');
   showSet(false);
+  itgShow(false);
   $('pz').style.display = 'none';
   clearInput();
   if (live) {
@@ -29599,10 +30154,43 @@ const TIPS = [
   ['Streaks', 'Derez riders in a row for streak XP: each derez in a streak is worth more, up to +30 XP extra.'],
   ['XP', 'A human rider is worth 60 XP, a bot 25. Winning a match (first to 30 derezzes) gives 150 XP.'],
   ['Nemesis', 'A rider who keeps beating you becomes your Nemesis for the night. Derez them back for bonus revenge XP.'],
-  ['Items', 'Boxed in? The Trail Wipe item erases your own wall behind you, so you can ride out.'],
-  ['Items', 'Phase lets you ride through light walls for 3 seconds, but not through towers or the edge of the grid.'],
-  ['Items', 'A Shield blocks the next wall hit, but only for ' + SHIELD_S + ' seconds. Use it right before a risky move.'],
-  ['Items', 'A Pulse leaves a field behind that slows other riders for a few seconds. Fire it when someone is chasing you close.'],
+  /* 2.77: every item tip opens the Item guide on its item */
+  [
+    'Items',
+    'Ride through a rainbow ? box for an item. Riders further behind get more Pulses, Phases and Lasers.',
+    ['Item guide', () => itgShow(true)]
+  ],
+  ['Items', 'Boxed in? The Trail Wipe item erases your own wall behind you, so you can ride out.', ['Item guide', () => itgShow(true, 7)]],
+  [
+    'Items',
+    'Phase lets you ride through light walls for 3 seconds, but not through towers or the edge of the grid.',
+    ['Item guide', () => itgShow(true, 3)]
+  ],
+  [
+    'Items',
+    'A Shield blocks the next hit for ' + SHIELD_S + ' seconds: a light wall, Mine, Laser or Pulse. Use it right before a risky move.',
+    ['Item guide', () => itgShow(true, 2)]
+  ],
+  [
+    'Items',
+    'A Pulse leaves a field behind that slows other riders for a few seconds. Fire it when someone is chasing you close.',
+    ['Item guide', () => itgShow(true, 5)]
+  ],
+  [
+    'Items',
+    "Holding a Mine? The white ring shows where it lands. Your own Mines can't hurt you; red ones are other riders'.",
+    ['Item guide', () => itgShow(true, 4)]
+  ],
+  [
+    'Items',
+    'A Laser fires ' + LZL + ' units straight ahead, through walls and towers. Line up behind a rival first.',
+    ['Item guide', () => itgShow(true, 6)]
+  ],
+  [
+    'Items',
+    'Turbo fills your boost bar and gives 2.5 seconds of free top speed. Use it to cut in front of a rival.',
+    ['Item guide', () => itgShow(true, 1)]
+  ],
   [
     'Claude duel',
     'Beat Claude on Hard in a 1v1 duel to unlock the Neural glow' + (LIVE ? ' and the Claude Slayer role in Discord' : '') + '.'
@@ -32695,7 +33283,8 @@ function kcDuel() {
    Browsers only report a controller after a button is pressed on it. It is read once a frame, and a turn keeps the moment the
    controller reported it (gp.timestamp), the way a key press keeps its own, so the corner lands where the bike really was.
    var, not const: kHow() (04) calls padHow() while the page loads, before this file has run. */
-var PAD = { on: false, nm: '', prev: [], sx: 0, sy: 0, used: new Set(), rep: 0, repD: '', lb: false, boost: false };
+/* act (2.77): the controller is what the rider used last, so the item slot and the Item guide say X */
+var PAD = { on: false, nm: '', ps: false, prev: [], sx: 0, sy: 0, used: new Set(), rep: 0, repD: '', lb: false, boost: false, act: false };
 const PB = { A: 0, B: 1, X: 2, Y: 3, LB: 4, RB: 5, LT: 6, RT: 7, VIEW: 8, MENU: 9, UP: 12, DOWN: 13, LEFT: 14, RIGHT: 15 };
 function padGet() {
   let ps = [];
@@ -32763,7 +33352,7 @@ function padTop(e) {
   }
   if (x < 0 || y < 0 || x >= innerWidth || y >= innerHeight) return false;
   const t = document.elementFromPoint(x, y);
-  return !!t && (host.contains(t) || t.contains(host));
+  return !!t && (host.contains(t) || t.contains(host) || (!!t.closest('#itg .igliv') && $('itg').contains(e)));
 }
 function padCands() {
   const out = [];
@@ -32779,6 +33368,12 @@ function padCands() {
       continue;
     if (padTop(e)) out.push(e);
   }
+  /* 2.77: the Item guide is a dialog: while it is up, only its own buttons (the menu behind it stays put) */
+  const G = $('itg');
+  if (G && G.style.display === 'block') {
+    const g = out.filter(e => G.contains(e) || e.closest('#upd')); /* the update banner sits above it */
+    if (g.length) return g;
+  }
   return out;
 }
 function padFocus(e) {
@@ -32790,6 +33385,11 @@ function padFocus(e) {
 }
 function padStart(cs) {
   const pz = $('pz');
+  /* 2.77: the Item guide on top: its open item, else its first */
+  if ($('itg').style.display === 'block') {
+    const g = cs.filter(e => $('itg').contains(e) && e.classList.contains('igi'));
+    if (g.length) return g.find(e => e.getAttribute('aria-expanded') === 'true') || g[0];
+  }
   return (
     (cs.includes($('go')) && $('go')) ||
     (menuOpen && cs.find(e => pz.contains(e))) ||
@@ -32925,6 +33525,7 @@ function padPoll() {
     sxHit = sx && sx !== PAD.sx,
     syHit = sy && sy !== PAD.sy;
   for (const i of [...PAD.used]) if (!dn(i)) PAD.used.delete(i);
+  if (sxHit || syHit || b.some((x, i) => dn(i) && !PAD.prev[i])) PAD.act = true;
   if (padRiding()) {
     const ts0 = g.timestamp,
       ts = ts0 > 0 && ts0 <= now_ + 5 && now_ - ts0 < 500 ? ts0 : now_;
@@ -32984,6 +33585,8 @@ function padPoll() {
 function padFound(g) {
   PAD.on = true;
   PAD.nm = padName(g);
+  /* 2.77: a PlayStation pad (Sony's vendor id 054c): its bottom button (Cross, the game's A) boosts and Square uses the item */
+  PAD.ps = /054c|dualsense|dualshock|playstation/i.test(String((g && g.id) || ''));
   PAD.prev = [];
   banner(
     'Controller connected: ' + PAD.nm + '. Settings lists its buttons.',
@@ -33020,11 +33623,13 @@ function padHow(h) {
   const g = mkEl('span', 'kg');
   g.append(
     mkEl('kbd', '', 'D-pad'),
-    mkEl('kbd', '', 'LB RB'),
+    mkEl('kbd', '', PAD.ps ? 'L1 R1' : 'LB RB'),
     mkEl('i', '', 'turn,'),
-    mkEl('kbd', '', 'A'),
-    mkEl('kbd', '', 'RT'),
-    mkEl('i', '', 'boost')
+    mkEl('kbd', '', PAD.ps ? 'Cross' : 'A'),
+    mkEl('kbd', '', PAD.ps ? 'R2' : 'RT'),
+    mkEl('i', '', 'boost,'),
+    mkEl('kbd', '', PAD.ps ? 'Square' : 'X'),
+    mkEl('i', '', 'use item')
   );
   h.append(g);
 }
@@ -34497,4 +35102,500 @@ padding:16px 18px;background:rgba(14,4,4,.97);border:1px solid #ff7a59;border-ra
 #admW p{margin:0 0 12px;font-size:15px;line-height:1.4}`;
   document.head.append(css);
 })();
+/* ===== the Item guide (2.77): what is in the item boxes and how to use each item well, so every rider can play them to their advantage.
+   It opens from "What's in the item boxes?" under Play, from Item guide in the pause menu (on the item you hold), and from an item tip on the
+   main menu. In a ride, the first 3 times each item comes up, a short note beside the item slot (#itc) says what it does, and while you
+   hold a Mine a white ring on the floor shows where it will land. All the numbers come from the game's own constants, so they never drift. ===== */
+const ITG_MPH = v => Math.round(v * 2.23694);
+/* per item: chips (the numbers at a glance), what it does, and how to use it well */
+const ITG = [
+  null,
+  {
+    c: ['2.5 s top speed', 'Full boost bar'],
+    l:
+      'Fills your boost bar and gives you 2.5 seconds at boost speed (' +
+      ITG_MPH(BST) +
+      ' mph instead of ' +
+      ITG_MPH(SPD) +
+      ') without using any of it. If a Pulse slows you, the speed stops until the slow wears off.',
+    t: 'Use it to cut in front of a rival so they ride into your wall, or to win the race to a gap or a box. It refills an empty bar too.'
+  },
+  {
+    c: [SHIELD_S + ' seconds', 'Blocks 1 hit', 'Not towers or the edge'],
+    l:
+      'For ' +
+      SHIELD_S +
+      ' seconds, the next light wall (yours too), Mine, Laser or Pulse that would derez you is blocked instead, and the shield is used up. A Pulse uses it up from as far as ' +
+      PULR +
+      ' units away. Towers and the edge of the grid still derez you. The seconds left show under your derez count, top left. If a killstreak already gave you a shield, save this one: it adds nothing.',
+    t: "Use it just before you squeeze through a tight gap or cross a red Mine, not once you're already in trouble."
+  },
+  {
+    c: ['3 seconds', 'Through light walls', 'Not towers or the edge'],
+    l: "For 3 seconds, light walls pass right through you, other riders' Mines and Lasers can't hurt you (a Laser stops at you), and a Pulse can only slow you, not derez you. Towers and the edge of the grid still derez you. There is no countdown, so count to three and don't start a crossing at the last moment.",
+    t: "Use it when you're boxed in with no way out, or to cut straight through a tangle of walls toward a rival."
+  },
+  {
+    c: ['Lands ' + MINED + ' ahead', 'Lasts ' + MINEL + ' s', 'Up to 3 out', 'Safe for you'],
+    l:
+      'While you hold a Mine, a white ring on the floor shows where it will land: ' +
+      MINED +
+      ' units ahead of you (a third of a second of riding), pulled back from towers and the edge. Another player who rides into its ring is derezzed. It lasts ' +
+      MINEL +
+      ' seconds, and you can have 3 out at once; a fourth removes your oldest. Your own Mines can never hurt you, so ride over them freely: on your screen they are white. Red Mines belong to other riders and bots: steer around the ring, or cross it with a Shield or Phase.',
+    t: 'Drop it right after you pass a box or slip through a gap: riders following you take the same line. With a rival riding toward you, drop it and turn away: they ride straight into it.'
+  },
+  {
+    c: ['Derez within ' + PULK, 'Slow within ' + PULR, 'Field ' + PZT + ' s'],
+    l:
+      'Goes off where you are. Riders and bots within ' +
+      PULK +
+      ' units (less than half a second of riding) are derezzed. Those within ' +
+      PULR +
+      " are slowed to about half speed for 2 seconds, can't boost, and lose half a boost bar. It leaves a blue field for " +
+      PZT +
+      " seconds that slows anyone else who rides into it; your own field doesn't slow you. A Shield blocks it; Phase stops the derez but not the slow.",
+    t: "Ride right up beside a rival or into a crowd, then fire. It's the comeback item: riders at the back get it most."
+  },
+  {
+    c: [LZL + ' ahead', 'Through walls and towers', 'First rider only'],
+    l:
+      'Fires a beam ' +
+      LZL +
+      ' units straight ahead (about 1.75 seconds of riding). It goes through light walls and towers and derezzes the first rider or bot in its path. A Shield blocks it. A rider in Phase, or just back from a derez, is safe, and the beam stops at them.',
+    t: 'Line up behind a rival, or ride straight at one, then fire. It only shoots forward, so riding side by side is too late.'
+  },
+  {
+    c: ['Your wall only', 'Instant'],
+    l: "Erases your whole light wall at once, on every screen, and a new one starts behind you. Other riders' walls stay.",
+    t: "Use it when your own wall has boxed you in. It also frees anyone you were trapping, so don't wipe while a rival is cornered."
+  }
+];
+const ITG_INTRO =
+    'Ride through a rainbow ? box to get an item. It rolls for about a second, then waits in your item slot until you use it.',
+  ITG_DZ =
+    'Derez means knocked out: a light wall, a tower, the edge of the grid or an item derezzes you, and you come back a moment later.',
+  ITG_GOOD = [
+    'You hold one item at a time. You keep it until you use it, but lose it if you are derezzed or the match ends.',
+    BXN +
+      ' boxes sit in rows of three, in the same spots every match. Nearby ones show as small white squares on the minimap. A taken box comes back after ' +
+      BXR +
+      ' seconds.',
+    'Bots pick up boxes and use items too.',
+    'Your place matters: leaders get more Mines and Shields, riders at the back get more Pulses, Phases and Lasers. When everyone is tied, as at the start of a match, you roll like the leader.'
+  ],
+  ITG_FOOT = 'No items in Claude duels or tournaments, or when the arena is set to no items.',
+  ITG_LIVE = 'The game is still running: your bike keeps riding while this is open.';
+/* small top-down pictures for the three items where distance matters, drawn to scale from the constants */
+function itgDg(i) {
+  const f = 'font-family="Orbitron,Segoe UI,Arial,sans-serif" font-size="10"';
+  if (i === 4)
+    return `<svg class="dg" viewBox="0 0 300 96" aria-hidden="true" ${f}>
+<path d="M6 72H64V22" fill="none" stroke="#19e6ff" stroke-width="3" stroke-linejoin="round"/><path d="M64 10l-6 11h12z" fill="#fff"/>
+<path d="M70 72H138" stroke="#dfeaf2" stroke-width="1.5" stroke-dasharray="4 4"/><text x="102" y="64" fill="#dfeaf2" text-anchor="middle">${MINED} units</text>
+<circle cx="160" cy="72" r="20" fill="rgba(191,230,255,.14)" stroke="#fff" stroke-width="2.5"/><path d="M160 63l6 9-6 9-6-9z" fill="#dfeaf2" stroke="#fff" stroke-width="1"/>
+<path d="M292 72H190" stroke="#ff7a18" stroke-width="3"/><path d="M184 72l11-6v12z" fill="#ff7a18"/>
+<text x="8" y="91" fill="#cfeefa">1. drop it</text><text x="72" y="26" fill="#cfeefa">2. turn away</text>
+<text x="160" y="45" fill="#dfeaf2" text-anchor="middle">lasts ${MINEL} s</text><text x="241" y="62" fill="#ffc48f" text-anchor="middle">rival: derezzed</text></svg>`;
+  if (i === 5) {
+    /* the two rings to scale: 75 units is 40 px */
+    const r1 = 40,
+      r0 = Math.round((r1 * PULK) / PULR);
+    return `<svg class="dg" viewBox="0 0 300 96" aria-hidden="true" ${f}>
+<circle cx="62" cy="48" r="${r1}" fill="rgba(92,242,255,.08)" stroke="#5cf2ff" stroke-width="2"/>
+<circle cx="62" cy="48" r="${r0}" fill="rgba(255,77,109,.28)" stroke="#ff4d6d" stroke-width="2"/><path d="M62 41l-5 9h10z" fill="#fff"/>
+<circle cx="73" cy="38" r="3.5" fill="#ff7a18"/><path d="M69 34l8 8M77 34l-8 8" stroke="#fff" stroke-width="1.4"/><circle cx="92" cy="70" r="3.5" fill="#ff7a18"/>
+<rect x="128" y="14" width="12" height="12" rx="2" fill="rgba(255,77,109,.35)" stroke="#ff4d6d"/><text x="148" y="24" fill="#ffb3c0">${PULK} units: derezzed</text>
+<rect x="128" y="40" width="12" height="12" rx="6" fill="rgba(92,242,255,.15)" stroke="#5cf2ff"/><text x="148" y="50" fill="#bff8ff">${PULR} units: slowed 2 s</text>
+<rect x="128" y="66" width="12" height="12" rx="6" fill="rgba(60,120,255,.35)" stroke="#6c9bff"/><text x="148" y="76" fill="#c9d8ff">field: slows for ${PZT} s</text></svg>`;
+  }
+  if (i === 6)
+    return `<svg class="dg" viewBox="0 0 300 84" aria-hidden="true" ${f}>
+<path d="M8 38v12l13-6z" fill="#fff"/><path d="M23 44H197" stroke="#ff3df2" stroke-width="4"/>
+<path d="M212 44H290" stroke="#ff3df2" stroke-width="1.2" stroke-dasharray="3 4" opacity=".7"/><path d="M290 36v16" stroke="#ff3df2" stroke-width="1.5"/>
+<path d="M80 28V60" stroke="#ff7a18" stroke-width="3"/><rect x="116" y="31" width="26" height="26" fill="none" stroke="#3aa7c4" stroke-width="1.5"/>
+<path d="M198 44l13-6v12z" fill="#ff7a18"/><path d="M198 35l13 18M211 35l-13 18" stroke="#fff" stroke-width="1.5"/><path d="M244 44l13-6v12z" fill="#ff7a18" opacity=".8"/>
+<text x="8" y="16" fill="#ffb3f9">reach: ${LZL} units</text><text x="80" y="76" fill="#cfeefa" text-anchor="middle">wall</text>
+<text x="129" y="76" fill="#cfeefa" text-anchor="middle">tower</text><text x="204" y="26" fill="#ffb3f9" text-anchor="middle">derezzed</text>
+<text x="250" y="76" fill="#cfeefa" text-anchor="middle">safe</text></svg>`;
+  return '';
+}
+const itgCol = i => hx(ITM[i][1]);
+const itgIc = i =>
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+  ITI[i] +
+  '</svg>';
+const ITG_CV =
+  '<svg class="igcv" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg>';
+/* the chance of each item from a box, from the real roll weights (ITW: [leader, last place]) */
+function itgPct(i, b) {
+  let t = 0;
+  for (let j = 1; j < ITW.length; j++) t += ITW[j] ? ITW[j][b] : 0;
+  return Math.round((ITW[i][b] * 100) / t);
+}
+/* the controller's item button: Square on a PlayStation pad (where X, the bottom button, boosts), else X */
+const itPadBtn = () => (PAD && PAD.ps ? 'Square' : 'X');
+/* the label the item slot shows: X (SQUARE on a PlayStation pad) for a rider on a controller, TAP on a phone, else the item key (F, or the down arrow) */
+function itLbl() {
+  if (PAD && PAD.act) return PAD.ps ? 'SQUARE' : 'X';
+  if (IS_MOBILE) return 'TAP';
+  const k = itKey();
+  return k ? kLabel(k) : '';
+}
+/* how to use an item, for the device in use */
+function itgHow() {
+  if (PAD && PAD.act) return 'Use it: press ' + itPadBtn() + ' or D-pad ↓';
+  if (IS_MOBILE) return 'Use it: tap the item button (it says TAP)';
+  const l = KB.IT.filter(Boolean).map(kLabel);
+  if (!l.length) return 'Use it: set a key in Settings, Controls' + (PAD && PAD.on ? ', or press ' + itPadBtn() + ' on a controller' : '');
+  return (
+    'Use it: press ' +
+    (l.length > 1 ? l.slice(0, -1).join(', ') + ' or ' + l[l.length - 1] : l[0]) +
+    (PAD && PAD.on ? ', or ' + itPadBtn() + ' on a controller' : '')
+  );
+}
+let itgOpen = 0,
+  itgBack = null,
+  itgLast = 0;
+const itgVis = () => $('itg').style.display === 'block';
+function itgShow(on, id) {
+  const L = $('itg');
+  if (!on) {
+    if (!itgVis()) return;
+    L.style.display = 'none';
+    itgOpen = 0;
+    let b = itgBack;
+    itgBack = null;
+    /* the button that opened it may be gone (a menu tip that rotated): the guide's own menu button then */
+    if (!b || !b.isConnected || !b.getClientRects().length || b.closest('[inert]'))
+      b = run
+        ? [...$('pz').querySelectorAll('button')].find(x => x.textContent === 'Item guide' && x.getClientRects().length) || null
+        : $('itgb');
+    try {
+      if (b) b.focus({ preventScroll: true });
+    } catch (e) {}
+    return;
+  }
+  if (!run) {
+    prgShow(false);
+    frShow(false);
+    wnShow(false);
+  }
+  if (!itgVis()) itgBack = document.activeElement;
+  sv('gr-itg', '1');
+  itgBadge();
+  /* built fresh every time: the keys, the device and whether the game runs on can all change */
+  const keep = L.querySelector('.pnxw');
+  L.textContent = '';
+  if (keep) L.append(keep);
+  const h = mkEl('h2', '', 'Item boxes');
+  h.id = 'itgh';
+  L.append(h);
+  /* with other riders in, the game runs on: the warning sits under the heading and stays in view while the guide scrolls */
+  if (run && menuOpen && !paused) L.append(mkEl('p', 'nx igliv', ITG_LIVE));
+  const top = mkEl('div', 'igtop'),
+    cube = mkEl('span', 'igcube', '?'),
+    tx = mkEl('div');
+  cube.setAttribute('aria-hidden', 'true');
+  tx.append(mkEl('p', '', ITG_INTRO), mkEl('p', 'iguse', itgHow()));
+  top.append(cube, tx);
+  L.append(
+    top,
+    mkEl('p', 'igdz', ITG_DZ),
+    mkEl('p', 'iglead', (IS_MOBILE ? 'Tap' : 'Choose') + ' an item to see what it does and how to use it well.')
+  );
+  const list = mkEl('div', 'igl');
+  for (let i = 1; i < ITM.length; i++) list.append(...itgRow(i));
+  L.append(list);
+  L.append(mkEl('h3', 'igh3', 'Good to know'));
+  const ul = mkEl('ul', 'igg');
+  for (const t of ITG_GOOD) ul.append(mkEl('li', '', t));
+  L.append(ul, mkEl('p', 'ign', ITG_FOOT));
+  const r = mkEl('div', 'lrow');
+  r.append(btn('Close', () => itgShow(false), 'lbtn'));
+  L.append(r);
+  L.style.display = 'block';
+  const lv = L.querySelector('.igliv');
+  L.style.scrollPaddingTop = lv ? Math.round(parseFloat(getComputedStyle(L).paddingTop) + lv.offsetHeight + 8) + 'px' : '';
+  L.scrollTop = 0;
+  itgSet(id > 0 && id < ITM.length ? id : 0, true);
+  setTimeout(() => {
+    if (!itgVis()) return;
+    try {
+      const f = $('igi' + (itgOpen || 1));
+      f && f.focus({ preventScroll: true });
+    } catch (e) {}
+  }, 60);
+}
+function itgRow(i) {
+  const b = mkEl('button', 'igi');
+  b.type = 'button';
+  b.id = 'igi' + i;
+  b.style.setProperty('--ic', itgCol(i));
+  b.setAttribute('aria-expanded', 'false');
+  b.setAttribute('aria-controls', 'igd' + i);
+  const ic = mkEl('span', 'igic'),
+    tx = mkEl('span', 'igt');
+  ic.innerHTML = itgIc(i);
+  tx.append(mkEl('b', '', ITM[i][0]), mkEl('span', '', ITM[i][2]));
+  b.append(ic, tx);
+  b.insertAdjacentHTML('beforeend', ITG_CV);
+  b.onclick = () => itgSet(itgOpen === i ? 0 : i);
+  const d = mkEl('div', 'igd'),
+    g = ITG[i];
+  d.id = 'igd' + i;
+  d.hidden = true;
+  d.style.setProperty('--ic', itgCol(i));
+  const ch = mkEl('div', 'igch');
+  for (const c of g.c) ch.append(mkEl('span', '', c));
+  d.append(ch);
+  const dg = itgDg(i);
+  if (dg) d.insertAdjacentHTML('beforeend', dg);
+  d.append(mkEl('p', '', g.l));
+  const tp = mkEl('p', 'tp');
+  tp.append(mkEl('b', '', 'USE IT WELL'), g.t);
+  d.append(tp, mkEl('p', 'od', 'From a box: ' + itgPct(i, 0) + '% when you lead, ' + itgPct(i, 1) + "% when you're last"));
+  return [b, d];
+}
+/* one item open at a time; opening the guide on an item puts that row at the top of the box */
+function itgSet(i, first) {
+  itgOpen = i;
+  for (let j = 1; j < ITM.length; j++) {
+    const b = $('igi' + j),
+      d = $('igd' + j);
+    if (!b || !d) continue;
+    b.setAttribute('aria-expanded', j === i ? 'true' : 'false');
+    d.hidden = j !== i;
+  }
+  const b = i && $('igi' + i);
+  if (!b) return;
+  const L = $('itg'),
+    /* room at the top for the corner x and the live warning, which stay in view, so they never sit on the row's arrow */
+    x = L.querySelector('.pnx'),
+    lv = L.querySelector('.igliv'),
+    gap = 12 + Math.max(x ? x.offsetHeight + 4 : 0, lv ? lv.offsetHeight + 8 : 0);
+  if (first) L.scrollTop = Math.max(0, b.offsetTop - gap);
+  else {
+    /* the open card fits under its row where it can */
+    const lr = L.getBoundingClientRect(),
+      d = $('igd' + i).getBoundingClientRect(),
+      bt = b.getBoundingClientRect().top - lr.top;
+    if (d.bottom > lr.bottom) L.scrollTop += Math.min(d.bottom - lr.bottom + 12, bt - gap);
+    else if (bt < gap) L.scrollTop -= gap - bt;
+  }
+}
+/* the NEW badge on the main menu button, until the guide has been opened once */
+function itgBadge() {
+  const n = $('itgb') && $('itgb').querySelector('.nw');
+  if (n) n.hidden = ld('gr-itg') === '1';
+}
+$('itgb').onclick = () => itgShow(true);
+itgBadge();
+addEventListener(
+  'keydown',
+  e => {
+    if (e.key !== 'Tab' || !itgVis()) return;
+    const L = $('itg'),
+      f = [...$('upd').querySelectorAll('button'), ...L.querySelectorAll('button')].filter(b => b.getClientRects().length);
+    if (!f.length) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    const k = f.indexOf(document.activeElement),
+      n = k < 0 ? (e.shiftKey ? f.length - 1 : 0) : (k + (e.shiftKey ? -1 : 1) + f.length) % f.length;
+    f[n].focus();
+  },
+  true
+);
+/* the guide belongs to the menu it was opened from: when the ride carries on (Resume, a match starting...), it closes */
+setInterval(() => {
+  if (run && !menuOpen && itgVis()) itgShow(false);
+}, 400);
+/* ===== in a ride: the note beside the item slot, the first ITC_N times each item comes up (Tips in Settings turns it off) ===== */
+const ITC_N = 3,
+  ITC_S = 5;
+let itcId = 0,
+  itcT = 0,
+  itcUp = false,
+  itcN = false /* this note has been counted (gr-its): only once it is really seen */,
+  itcSky = 0; /* upright phones: -1 above the slot, 1 in the sky, 0 not picked yet */
+const itcSeen = () => (String(ld('gr-its') || '') + '0000000').slice(0, 7);
+/* called when a roll ends (itemStep): true if the note shows, so the short message is not needed */
+function itcStart(i) {
+  if (!SET.tips || !i) return false;
+  if (+itcSeen()[i - 1] >= ITC_N) return false;
+  itcN = false;
+  itcId = i;
+  itcT = now + ITC_S;
+  itcHide();
+  return true;
+}
+const itcAct = () => {
+  const k = itLbl();
+  return PAD && PAD.act ? 'press ' + itPadBtn() : k === 'TAP' ? 'tap it' : k ? 'press ' + k : '';
+};
+const itcMore = () =>
+  PAD && PAD.act
+    ? 'More: press ' + (PAD.ps ? 'Options' : 'Menu') + ', then Item guide'
+    : IS_MOBILE
+      ? 'More: tap the ' + (humansIn() ? 'menu' : 'pause') + ' button at top right, then Item guide'
+      : 'More: press Esc, then Item guide';
+function itcCount() {
+  if (itcN || !itcId) return;
+  itcN = true;
+  const s = itcSeen().split('');
+  s[itcId - 1] = String(Math.min(9, +s[itcId - 1] + 1));
+  sv('gr-its', s.join(''));
+}
+function itcHide() {
+  const x = $('itc');
+  if (x && !x.hidden) x.hidden = true;
+  if (x) x.classList.remove('sky');
+  itcUp = false;
+  itcSky = 0;
+}
+/* every frame, from itmUi(), with the slot's own test for showing */
+function itcTick(show) {
+  const x = $('itc');
+  if (!x || !itcId) return;
+  if (!SET.tips) {
+    itcHide();
+    itcId = 0;
+    return;
+  }
+  if (menuOpen || paused) {
+    /* a menu is open (with other riders in, the game runs on under it): the note waits, and gets its full time once the menu closes */
+    if (itcUp) itcHide();
+    itcT = now + ITC_S;
+    if (itm !== itcId) itcId = 0;
+    return;
+  }
+  if (!show || itm !== itcId || now >= itcT) {
+    itcHide();
+    itcId = 0;
+    return;
+  }
+  if (!itcUp) {
+    itcUp = true;
+    const i = itcId;
+    x.style.setProperty('--ic', itgCol(i));
+    x.textContent = '';
+    const h = mkEl('span', 'ich');
+    h.append(mkEl('b', '', ITM[i][0].toUpperCase()));
+    const a = itcAct();
+    if (a) h.append(mkEl('i', '', a));
+    x.append(h, mkEl('span', 'icl', ITM[i][2]));
+    if (ld('gr-itg') !== '1') x.append(mkEl('small', '', itcMore()));
+    x.hidden = false;
+    itcCount();
+  }
+  if (!itcPlace(x)) {
+    /* no room above the slot (a short phone held upright): the same words as a message instead */
+    itcHide();
+    itcCount();
+    const a = itcAct().replace('tap it', 'tap the item');
+    say(ITM[itcId][0] + ': ' + ITM[itcId][2] + (a ? '. ' + a[0].toUpperCase() + a.slice(1) : ''), 4000);
+    itcId = 0;
+  }
+}
+const itcKf = q =>
+  [...$('kf').children].some(e => {
+    const o = e.getBoundingClientRect();
+    return o.width && o.right > q.left && o.left < q.right && o.bottom > q.top && o.top < q.bottom;
+  });
+/* beside the slot on computers and sideways phones. On upright phones above the slot when that stays below the bike (tall phones),
+   else up in the sky under the message line: on most phones the slot sits close under the bike, and the note must not hide it. Never
+   over the minimap or the killstreak perks. The upright spot is picked when the note appears, so it does not jump about. */
+function itcPlace(x) {
+  const r = $('itm').getBoundingClientRect(),
+    W = document.documentElement.clientWidth,
+    up = innerHeight > innerWidth && W <= 640;
+  x.classList.toggle('up', up);
+  x.classList.toggle('rt', !up);
+  if (!up) {
+    x.classList.remove('sky');
+    itcSky = 0;
+  }
+  if (up) {
+    /* the camera keeps your bike at 53-54% of the height on every upright phone measured (2.77): 55% leaves its wheels clear */
+    const bike = innerHeight * 0.55;
+    if (!itcSky) {
+      let rt = W - 12;
+      const pk = $('perks').getBoundingClientRect();
+      if (pk.width && pk.bottom > r.top - 90 && pk.top < r.top) rt = Math.min(rt, pk.left - 8);
+      x.style.maxWidth = Math.max(150, Math.min(230, rt - 12)) + 'px';
+      x.style.top = 'auto';
+      x.style.bottom = Math.round(innerHeight - r.top + 10) + 'px';
+      const q = x.getBoundingClientRect();
+      if (q.top >= bike + 24 && !itcKf(q)) {
+        const lf = Math.round(Math.max(12, Math.min(rt - q.width, r.left + r.width / 2 - q.width / 2)));
+        x.style.left = lf + 'px';
+        x.style.setProperty('--ax', Math.round(r.left + r.width / 2 - lf - 5) + 'px');
+        itcSky = -1;
+        return true;
+      }
+      itcSky = 1;
+    }
+    /* a kill feed line that comes in under the note sends it up to the sky */
+    if (itcSky < 0 && !itcKf(x.getBoundingClientRect())) return true;
+    itcSky = 1;
+    /* the sky: under the message line (and under a message that is up), centered */
+    x.classList.add('sky');
+    x.style.maxWidth = Math.min(300, W - 24) + 'px';
+    x.style.bottom = 'auto';
+    let top = innerHeight * 0.3;
+    const m = $('msg');
+    if (m.textContent && +getComputedStyle(m).opacity > 0.05) top = Math.max(top, m.getBoundingClientRect().bottom + 8);
+    x.style.top = Math.round(top) + 'px';
+    let q = x.getBoundingClientRect();
+    const sm = x.querySelector('small');
+    if (q.bottom > bike - 24 && sm) {
+      sm.remove();
+      q = x.getBoundingClientRect();
+    }
+    if (q.bottom > bike - 24) return false;
+    x.style.left = Math.round((W - q.width) / 2) + 'px';
+  } else {
+    let lim = W - 12;
+    for (const id of ['mm', 'perks']) {
+      const o = $(id).getBoundingClientRect();
+      if (o.width && o.left > r.right && o.bottom > r.top - 30 && o.top < r.bottom + 30) lim = Math.min(lim, o.left - 12);
+    }
+    const room = Math.round(lim - r.right - 12);
+    if (room < 140) return false;
+    x.style.maxWidth = Math.min(250, room) + 'px';
+    x.style.bottom = 'auto';
+    x.style.left = Math.round(r.right + 12) + 'px';
+    x.style.top = Math.round(r.top + r.height / 2) + 'px';
+  }
+  return true;
+}
+/* ===== the white ring on the floor where a Mine you hold will land (mineSpot, so it is pulled back from towers and the edge too) ===== */
+let MNP = null;
+function mnpMk() {
+  MNP = new T.Group();
+  const m = new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.75, depthWrite: false, side: T.DoubleSide }),
+    n = 16,
+    a = (Math.PI * 2) / n;
+  for (let k = 0; k < n; k++) {
+    const g = new T.Mesh(new T.RingGeometry(MINER - 0.5, MINER, 6, 1, k * a, a * 0.55), m);
+    g.rotation.x = -Math.PI / 2;
+    MNP.add(g);
+  }
+  const dot = new T.Mesh(new T.CircleGeometry(0.8, 16), m);
+  dot.rotation.x = -Math.PI / 2;
+  MNP.add(dot);
+  MNP.visible = false;
+  S.add(MNP);
+}
+function mnpTick(show) {
+  const on = show && itm === 4 && !itmPend && now >= itmRoll && P.alive;
+  if (!on) {
+    if (MNP) MNP.visible = false;
+    return;
+  }
+  if (!MNP) mnpMk();
+  const s = mineSpot(P.p.x, P.p.z, P.a);
+  MNP.position.set(s[0], 0.15, s[1]);
+  MNP.visible = true;
+}
 </script></body></html>

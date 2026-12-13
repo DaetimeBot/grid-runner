@@ -782,7 +782,7 @@ function dmNotify() {
   if (mx <= FR.noted) return;
   if (FR.noted > 0 && Date.now() - FR.dmnT < 45000) return;
   if (
-    ['prg', 'frd', 'wn', 'wnp', 'glb', 'lobby', 'stg', 'pz', 'win', 'lb', 'inv'].some(id => {
+    ['prg', 'frd', 'wn', 'wnp', 'glb', 'lobby', 'stg', 'pz', 'win', 'lb', 'inv', 'itg'].some(id => {
       const e = $(id);
       return e && getComputedStyle(e).display !== 'none';
     })

@@ -7,7 +7,8 @@
 const BXN = 24,
   BXR = 10,
   MINEL = 30,
-  MINER = 5.5;
+  MINER = 5.5,
+  MINED = 26; /* 2.77: how far ahead a Mine lands (mineSpot; the Item guide and the landing ring use it too) */
 const bh = n => {
   n = Math.imul(n ^ (n >>> 15), n | 1);
   n ^= n + Math.imul(n ^ (n >>> 7), n | 61);
@@ -139,6 +140,7 @@ function bxRemote(id) {
 }
 function bxTake(b) {
   chAdd('box', 1);
+  if (ld('gr-itb') !== '1') sv('gr-itb', '1'); /* 2.77: the ride-start tip "Ride through a ? box" has done its job */
   b.gone = true;
   b.until = now + BXR;
   bxPop(b);
@@ -211,24 +213,27 @@ function itemUse() {
     P.e = 1;
     turboT = now + 2.5;
     SND.play('boost');
-    say('Turbo!');
+    say('Turbo! 2.5 seconds of free boost');
     if (SET.fx) shock(P.p, 0xffb347, 22);
   } else if (id === 2) {
+    /* 2.77: a killstreak shield (shieldT 0) already lasts until it blocks a hit, so this one adds nothing: say so instead of a timer that
+       never shows */
+    const had = shield && !shieldT;
     if (!shield || shieldT) shieldT = now + SHIELD_S;
     shield = true;
     SND.play('shield');
-    say('Shield ready for ' + SHIELD_S + ' seconds');
+    say(had ? 'You already had a shield, so this one adds nothing' : 'Shield: blocks one hit for ' + SHIELD_S + ' seconds');
   } else if (id === 3) {
     phaseT = now + 3;
     invT = Math.max(invT, phaseT + 0.05);
     SND.play('spawn');
-    say('Phase: light walls cannot touch you');
+    say('Phase: 3 seconds through light walls, safe from Mines and Lasers');
   } else if (id === 4) {
     P.mines.push([...mineSpot(P.p.x, P.p.z, P.a), now]);
     while (P.mines.length > 3) P.mines.shift();
     mnSeq = (mnSeq + 1) % 1000;
     SND.play('mine');
-    say('Mine lobbed');
+    say("Mine dropped ahead. It can't hurt you");
   } else if (id === 5) {
     puSeq = (puSeq + 1) % 1000;
     pux = P.p.x;
@@ -311,6 +316,9 @@ function mineBoom(x, z) {
   if (Math.hypot(P.p.x - x, P.p.z - z) < 200) SND.play('derez', { v: 0.4 });
 }
 function mineMk(c) {
+  /* 2.77: your own Mines are white and pale on your screen, with no red spike: they cannot hurt you. Everyone else's stay red (and
+     yours are red on their screens, where they are dangerous) */
+  if (c === P) return mineMkOwn();
   const G = new T.Group(),
     am = (col, op) =>
       new T.MeshBasicMaterial({
@@ -334,7 +342,33 @@ function mineMk(c) {
   disc.scale.setScalar(MINER * 2.6);
   spike.position.y = 11;
   G.add(sp, core, ring, disc, spike);
-  G.userData = { s: sp, c: core, r: ring, d: disc };
+  G.userData = { s: sp, c: core, r: ring, d: disc, k: 1 };
+  return G;
+}
+function mineMkOwn() {
+  const G = new T.Group(),
+    am = (col, op) =>
+      new T.MeshBasicMaterial({
+        color: col,
+        transparent: true,
+        opacity: op,
+        blending: T.AdditiveBlending,
+        depthWrite: false,
+        side: T.DoubleSide
+      });
+  const sp = new T.Mesh(new T.OctahedronGeometry(2), am(0xdfeaf2, 0.32)),
+    core = new T.Mesh(new T.OctahedronGeometry(1.1), am(0xffffff, 0.55)),
+    ring = new T.Mesh(new T.RingGeometry(MINER - 0.8, MINER, 40), am(0xffffff, 0.6)),
+    disc = new T.Mesh(GLG, am(0xbfe6ff, 0.5));
+  disc.material.map = glTex(); /* a soft round glow, not a square */
+  sp.position.y = core.position.y = 2.6;
+  ring.rotation.x = -Math.PI / 2;
+  ring.position.y = 0.1;
+  disc.rotation.x = -Math.PI / 2;
+  disc.position.y = 0.15;
+  disc.scale.setScalar(MINER * 2.6);
+  G.add(sp, core, ring, disc);
+  G.userData = { s: sp, c: core, r: ring, d: disc, k: 0.8, own: 1 };
   return G;
 }
 function mineDispose(m) {
@@ -373,7 +407,7 @@ function mineSync(c, t) {
       u.s.rotation.x = t * 1.1;
       u.s.scale.setScalar(1 + 0.15 * Math.sin(t * 6 + i));
       u.r.material.opacity = 0.5 + 0.3 * Math.sin(t * 5 + i);
-      u.d.material.opacity = 0.4 + 0.2 * Math.sin(t * 5 + i);
+      u.d.material.opacity = (0.4 + 0.2 * Math.sin(t * 5 + i)) * u.k;
     }
   }
 }
@@ -406,8 +440,14 @@ function itemStep(dt) {
       itm = itmPend;
       itmPend = 0;
       hudI = '';
-      const k = itKey();
-      say(ITM[itm][0] + (IS_MOBILE ? ': tap the item' : k ? ': press ' + kLabel(k) : ''));
+      itgLast = itm;
+      /* 2.77: the first 3 times each item comes up, a note beside the slot says what it does (itcStart); after that the short message */
+      if (!itcStart(itm)) {
+        const k = itLbl();
+        say(
+          ITM[itm][0] + (PAD && PAD.act ? ': press ' + itPadBtn() : IS_MOBILE && k === 'TAP' ? ': tap the item' : k ? ': press ' + k : '')
+        );
+      }
     }
     /* other riders' mines, and the bots' (2.70) */
     const jmp = (px - bxPx) ** 2 + (pz - bxPz) ** 2 > 900;
@@ -516,8 +556,8 @@ function mineSpot(x0, z0, a) {
   const fx = Math.sin(a),
     fz = Math.cos(a),
     m = HALF - 8;
-  let x = Math.max(-m, Math.min(m, x0 + fx * 26)),
-    z = Math.max(-m, Math.min(m, z0 + fz * 26));
+  let x = Math.max(-m, Math.min(m, x0 + fx * MINED)),
+    z = Math.max(-m, Math.min(m, z0 + fz * MINED));
   for (let q = 0; q < 6 && bxTowerAt(x, z); q++) {
     x -= fx * 6;
     z -= fz * 6;
@@ -758,6 +798,7 @@ function istReset() {
 }
 istReset();
 function itDz(id, from) {
+  dzIt = id; /* 2.77: kill(), always called right after this, names the item ("Derezzed by Ember's Mine") */
   if (from && from.kind === 'ai') IST.y[id]++;
   else IST.x[id]++;
 }
@@ -1019,9 +1060,16 @@ function itemNet(c, pp) {
   c.zone = Array.isArray(sz) && sz.length >= 2 && Number.isFinite(+sz[0]) && Number.isFinite(+sz[1]) ? [+sz[0], +sz[1]] : null;
 }
 /* the item slot on the screen */
+/* 2.77: after the slot is drawn (so the note can be placed beside it), the note and the white ring where a held Mine will land
+   (44-item-guide.js) */
 function itmUi() {
+  const show = itmSlot();
+  itcTick(show);
+  mnpTick(show);
+}
+function itmSlot() {
   const e = $('itm');
-  if (!e) return;
+  if (!e) return false;
   const rolling = now < itmRoll,
     show = run && P.alive && !duel && !paused && !tnOn() && !admNoItems() && (itm > 0 || itmPend > 0 || rolling);
   if (!show) {
@@ -1029,11 +1077,12 @@ function itmUi() {
       e.style.display = 'none';
       hudI = '';
     }
-    return;
+    return false;
   }
-  const id = rolling || itmPend ? 1 + (((now * 12) | 0) % (ITM.length - 1)) : itm,
-    key = (rolling ? 'r' : 'h') + id;
-  if (key === hudI && e.style.display === 'flex') return;
+  const lb = itLbl(),
+    id = rolling || itmPend ? 1 + (((now * 12) | 0) % (ITM.length - 1)) : itm,
+    key = (rolling ? 'r' : 'h') + id + lb;
+  if (key === hudI && e.style.display === 'flex') return true;
   hudI = key;
   e.style.display = 'flex';
   e.classList.toggle('roll', rolling || !!itmPend);
@@ -1043,9 +1092,9 @@ function itmUi() {
     ITI[id] +
     '</svg>';
   $('itmn').textContent = rolling || itmPend ? '...' : ITM[id][0].toUpperCase();
-  const k = itKey();
-  $('itmk').textContent = rolling || itmPend ? '' : IS_MOBILE ? 'TAP' : k ? kLabel(k) : '';
+  $('itmk').textContent = rolling || itmPend ? '' : lb;
   e.setAttribute('aria-label', rolling || itmPend ? 'Rolling an item' : 'Use item: ' + ITM[id][0]);
+  return true;
 }
 $('itm').addEventListener('pointerdown', e => {
   e.preventDefault();

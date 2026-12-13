@@ -41,13 +41,17 @@ const ok = (c, m, x) => {
   await key('ArrowRight');
   ok((await act()) === 'duel', 'the right arrow moves from Play to Duel', await act());
   await key('KeyA');
-  ok((await act()) === 'go', 'A moves back to Play', await act());
+  /* 2.77: the Item guide button under Play sits level with Duel, so left from Duel lands on it */
+  ok((await act()) === 'itgb', 'A moves back to the left tile (the Item guide button, level with Duel)', await act());
+  await key('KeyW');
+  ok((await act()) === 'go', 'W from it is Play', await act());
+  await key('KeyS');
   await key('KeyD');
   await key('KeyW');
   ok(/Normal/.test(await act()), 'D then W reach the difficulty above Duel', await act());
   await key('KeyS');
   await key('ArrowLeft');
-  ok((await act()) === 'go', 'S and the left arrow come back to Play', await act());
+  ok((await act()) === 'itgb', 'S and the left arrow come back to the left tile', await act());
   const how = await p.evaluate(() => document.getElementById('how').textContent);
   ok(/F/.test(how) && /S/.test(how) && /↓/.test(how) && /use item/.test(how), 'the menu hints name the item keys', how);
 
@@ -86,7 +90,7 @@ const ok = (c, m, x) => {
   await key('ArrowLeft');
   ok((await act()) === 'duel' && (await ring()), 'the first arrow shows the ring on the button already picked', await act());
   await key('ArrowLeft');
-  ok((await act()) === 'go', 'and the next one moves on from there', await act());
+  ok((await act()) === 'itgb', 'and the next one moves on from there', await act());
 
   /* typing in a text field is left alone */
   const typed = await (async () => {

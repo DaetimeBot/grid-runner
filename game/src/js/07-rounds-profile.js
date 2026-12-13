@@ -429,6 +429,7 @@ let shield = false,
   hudS = '';
 /* shieldT: when an item Shield runs out (0 = the streak shield, which stays until it blocks a hit) */ let itm = 0,
   itmPend = 0,
+  dzIt = 0 /* 2.77: the item that is about to derez someone (itDz sets it, kill reads and clears it) */,
   itmRoll = 0,
   turboT = 0,
   phaseT = 0,

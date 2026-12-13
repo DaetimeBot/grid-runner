@@ -24,6 +24,7 @@ addEventListener(
       return;
     }
     const cl = {
+      itg: () => itgShow(false) /* 2.77: the Item guide can sit over the pause menu, so it closes first */,
       pfd: () => pfHide() /* 2.48: the profile card sits above the leaderboard, so it closes first */,
       evp: () => evClose(),
       dmn: () => dmnShow(false),
@@ -67,6 +68,7 @@ const PNL = {
     wn: () => wnShow(false),
     wnp: () => wnAsk(false),
     evp: () => evClose(),
+    itg: () => itgShow(false),
     pfd: () => pfHide() /* 2.48: last, so a tap outside the profile card closes the card before the leaderboard under it */
   },
   PNL_KEEP = '#acg,#upd,#tnp,#win,#chf,#qc,#dmn';
@@ -133,7 +135,7 @@ function pnlX(id) {
   add();
   new MutationObserver(add).observe(el, { childList: true });
 }
-['lb', 'glb', 'prg', 'frd', 'wn', 'wnp', 'dci', 'rwd', 'lobby'].forEach(pnlX);
+['lb', 'glb', 'prg', 'frd', 'wn', 'wnp', 'dci', 'rwd', 'lobby', 'itg'].forEach(pnlX);
 /* tap or click outside an open panel (patch notes, update box, progress, friends) closes it; that click is swallowed so it cannot also press a menu button underneath */
 addEventListener(
   'pointerdown',

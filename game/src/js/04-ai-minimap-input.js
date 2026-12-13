@@ -192,7 +192,7 @@ function drawMM() {
       mc.fill();
     }
   /* 2.70: item boxes near you, as small hollow white squares (2.71: one kind of box again), so they are not taken for riders */
-  if (run && !duel && !tnOn())
+  if (run && !duel && !tnOn() && !admNoItems())
     for (const b of BX) {
       if (b.gone || Math.abs(b.x - P.p.x) > RNG * 1.5 || Math.abs(b.z - P.p.z) > RNG * 1.5) continue;
       w2m(b.x, b.z);
@@ -396,7 +396,8 @@ const kTyping = e => {
     g = t && t.tagName;
   return g === 'INPUT' || g === 'TEXTAREA' || g === 'SELECT' || !!(t && t.isContentEditable);
 };
-const kPanel = e => !!(e.target && e.target.closest && e.target.closest('#stg,#lobby,#glb,#lb,#win,#tnp,#inv,#pz,#prg,#frd,#wn,#wnp,#dmn'));
+const kPanel = e =>
+  !!(e.target && e.target.closest && e.target.closest('#itg,#stg,#lobby,#glb,#lb,#win,#tnp,#inv,#pz,#prg,#frd,#wn,#wnp,#dmn'));
 let kCap = null,
   kMsg = '';
 function kHow() {
@@ -450,6 +451,7 @@ addEventListener('keydown', e => {
   const c = nk(e.code);
   keys[c] = 1;
   const a = KM[c];
+  if (a && PAD) PAD.act = false; /* 2.77: riding with the keys again: the item slot shows the key, not X */
   if (!e.repeat && run) {
     if (a === 'L' || a === 'R') kArrows = /^Arrow/.test(c);
     if (a === 'L') qTurn(1, evT(e));
@@ -476,6 +478,7 @@ addEventListener('blur', () => {
 });
 function tch(e) {
   tl = tr = 0;
+  if (PAD) PAD.act = false;
   for (const t of e.touches) {
     if (/^bst/.test(t.target.id) || (t.target.closest && t.target.closest('.ui'))) continue;
     t.clientX < innerWidth / 2 ? (tl = 1) : (tr = 1);
@@ -627,6 +630,7 @@ $('go').onclick = () => {
   prgShow(false);
   frShow(false);
   wnShow(false);
+  itgShow(false);
   frSoon(1500);
   showHint();
   chatBtn();

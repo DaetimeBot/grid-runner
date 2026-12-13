@@ -5,7 +5,8 @@
    Browsers only report a controller after a button is pressed on it. It is read once a frame, and a turn keeps the moment the
    controller reported it (gp.timestamp), the way a key press keeps its own, so the corner lands where the bike really was.
    var, not const: kHow() (04) calls padHow() while the page loads, before this file has run. */
-var PAD = { on: false, nm: '', prev: [], sx: 0, sy: 0, used: new Set(), rep: 0, repD: '', lb: false, boost: false };
+/* act (2.77): the controller is what the rider used last, so the item slot and the Item guide say X */
+var PAD = { on: false, nm: '', ps: false, prev: [], sx: 0, sy: 0, used: new Set(), rep: 0, repD: '', lb: false, boost: false, act: false };
 const PB = { A: 0, B: 1, X: 2, Y: 3, LB: 4, RB: 5, LT: 6, RT: 7, VIEW: 8, MENU: 9, UP: 12, DOWN: 13, LEFT: 14, RIGHT: 15 };
 function padGet() {
   let ps = [];
@@ -73,7 +74,7 @@ function padTop(e) {
   }
   if (x < 0 || y < 0 || x >= innerWidth || y >= innerHeight) return false;
   const t = document.elementFromPoint(x, y);
-  return !!t && (host.contains(t) || t.contains(host));
+  return !!t && (host.contains(t) || t.contains(host) || (!!t.closest('#itg .igliv') && $('itg').contains(e)));
 }
 function padCands() {
   const out = [];
@@ -89,6 +90,12 @@ function padCands() {
       continue;
     if (padTop(e)) out.push(e);
   }
+  /* 2.77: the Item guide is a dialog: while it is up, only its own buttons (the menu behind it stays put) */
+  const G = $('itg');
+  if (G && G.style.display === 'block') {
+    const g = out.filter(e => G.contains(e) || e.closest('#upd')); /* the update banner sits above it */
+    if (g.length) return g;
+  }
   return out;
 }
 function padFocus(e) {
@@ -100,6 +107,11 @@ function padFocus(e) {
 }
 function padStart(cs) {
   const pz = $('pz');
+  /* 2.77: the Item guide on top: its open item, else its first */
+  if ($('itg').style.display === 'block') {
+    const g = cs.filter(e => $('itg').contains(e) && e.classList.contains('igi'));
+    if (g.length) return g.find(e => e.getAttribute('aria-expanded') === 'true') || g[0];
+  }
   return (
     (cs.includes($('go')) && $('go')) ||
     (menuOpen && cs.find(e => pz.contains(e))) ||
@@ -235,6 +247,7 @@ function padPoll() {
     sxHit = sx && sx !== PAD.sx,
     syHit = sy && sy !== PAD.sy;
   for (const i of [...PAD.used]) if (!dn(i)) PAD.used.delete(i);
+  if (sxHit || syHit || b.some((x, i) => dn(i) && !PAD.prev[i])) PAD.act = true;
   if (padRiding()) {
     const ts0 = g.timestamp,
       ts = ts0 > 0 && ts0 <= now_ + 5 && now_ - ts0 < 500 ? ts0 : now_;
@@ -294,6 +307,8 @@ function padPoll() {
 function padFound(g) {
   PAD.on = true;
   PAD.nm = padName(g);
+  /* 2.77: a PlayStation pad (Sony's vendor id 054c): its bottom button (Cross, the game's A) boosts and Square uses the item */
+  PAD.ps = /054c|dualsense|dualshock|playstation/i.test(String((g && g.id) || ''));
   PAD.prev = [];
   banner(
     'Controller connected: ' + PAD.nm + '. Settings lists its buttons.',
@@ -330,11 +345,13 @@ function padHow(h) {
   const g = mkEl('span', 'kg');
   g.append(
     mkEl('kbd', '', 'D-pad'),
-    mkEl('kbd', '', 'LB RB'),
+    mkEl('kbd', '', PAD.ps ? 'L1 R1' : 'LB RB'),
     mkEl('i', '', 'turn,'),
-    mkEl('kbd', '', 'A'),
-    mkEl('kbd', '', 'RT'),
-    mkEl('i', '', 'boost')
+    mkEl('kbd', '', PAD.ps ? 'Cross' : 'A'),
+    mkEl('kbd', '', PAD.ps ? 'R2' : 'RT'),
+    mkEl('i', '', 'boost,'),
+    mkEl('kbd', '', PAD.ps ? 'Square' : 'X'),
+    mkEl('i', '', 'use item')
   );
   h.append(g);
 }

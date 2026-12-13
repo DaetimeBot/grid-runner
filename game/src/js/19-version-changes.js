@@ -30,6 +30,17 @@ function verText() {
 }
 const CHANGES = [
   [
+    '2.77.0',
+    'Item guide',
+    [
+      "New Item guide: what's in the item boxes and how to use each item well. Open it from the button under Play, Item guide in the pause menu, or an item tip.",
+      'The first few times you get each item, a short note beside it says what it does and how to use it.',
+      "Holding a Mine shows a white ring where it will land, and your own Mines look white on your screen: they can't hurt you. Red Mines are other riders'.",
+      'When an item derezzes you, the message says which one, like "Derezzed by Ember\'s Mine".',
+      'Using an item says what it did. With a controller, the item slot shows its button: X, or Square on a PlayStation controller.'
+    ]
+  ],
+  [
     '2.76.0',
     'Owner events: speed rounds, item storms and bounties',
     [

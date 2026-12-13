@@ -4196,8 +4196,479 @@ body.padnav :focus {
    the leaderboards...) is centered at up to 82% of the screen, so its top edge ran through "Grid Runner" or its subtitle and its bottom
    over the tab bar's icons */
 @media (max-width: 860px) and (min-height: 521px) {
-  body.inmenu :is(#lb, #glb, #stg, #prg, #frd, #dci, #wn, #wnp) {
+  body.inmenu :is(#lb, #glb, #stg, #prg, #frd, #dci, #wn, #wnp, #itg) {
     /* 40px: the boxes' own padding and border, which max-height leaves out */
     max-height: min(82vh, calc(100% - 2 * (72px + max(env(safe-area-inset-top, 0px), env(safe-area-inset-bottom, 0px))) - 40px));
+  }
+}
+/* ===== 2.77 the Item guide (#itg, 44-item-guide.js): the shared panel box (base.css), a rainbow edge like the boxes, one row per item ===== */
+#itg::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 3px;
+  border-radius: 6px 6px 0 0;
+  background: linear-gradient(90deg, #ffb347, #7ff0ff, #b18cff, #ff4d6d, #5cf2ff, #ff3df2, #9dff7a);
+}
+#itg {
+  background: rgb(2, 6, 13); /* solid: it is read over the pause menu, whose text must not show through */
+  padding-left: calc(18px + env(safe-area-inset-left, 0px) / 2);
+  padding-right: calc(18px + env(safe-area-inset-right, 0px) / 2);
+  overscroll-behavior: contain;
+}
+#itg .igtop {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+  margin: 8px 0 6px;
+}
+#itg .igtop p {
+  margin: 0 0 6px;
+}
+#itg p.iguse {
+  color: #fff;
+  font-weight: 700;
+}
+#itg p.igdz {
+  padding: 6px 9px;
+  border-left: 3px solid var(--or);
+  border-radius: 0 6px 6px 0;
+  background: rgba(255, 122, 24, 0.08);
+  color: #ffd9b8;
+  font-size: 11px;
+}
+#itg p.iglead {
+  margin: 12px 0 6px;
+  color: #cfeefa;
+}
+/* the rainbow ? cube: a box as it looks in the arena */
+.igcube {
+  box-sizing: border-box;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 3px solid #ff4d6d;
+  border-radius: 7px;
+  background: rgba(255, 77, 109, 0.2);
+  box-shadow:
+    0 0 14px #ff4d6d,
+    inset 0 0 10px rgba(255, 255, 255, 0.18);
+  font:
+    800 22px/1 Orbitron,
+    sans-serif;
+  color: #fff;
+  animation: igcy 6s linear infinite;
+}
+.igcube.sm {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-width: 2px;
+  border-radius: 5px;
+  font-size: 15px;
+  box-shadow:
+    0 0 9px #ff4d6d,
+    inset 0 0 7px rgba(255, 255, 255, 0.18);
+}
+@keyframes igcy {
+  to {
+    filter: hue-rotate(360deg);
+  }
+}
+.igl {
+  display: grid;
+  gap: 6px;
+}
+.igi {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) 14px;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 52px;
+  padding: 6px 10px 6px 8px;
+  border: 1px solid rgba(143, 220, 240, 0.16);
+  border-left: 3px solid var(--ic);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.025);
+  color: #cfeefa;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+.igi:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+.igi:focus-visible {
+  outline: 3px solid var(--or);
+  outline-offset: 2px;
+}
+.igi[aria-expanded='true'] {
+  border-color: var(--ic);
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: 8px 8px 0 0;
+}
+.igic {
+  box-sizing: border-box;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--ic);
+  border-radius: 10px;
+  color: var(--ic);
+  background: rgba(2, 6, 13, 0.8);
+  box-shadow: 0 0 10px -2px var(--ic);
+}
+.igic svg {
+  width: 24px;
+  height: 24px;
+  filter: drop-shadow(0 0 4px var(--ic));
+}
+.igt {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.igt b {
+  font:
+    800 13px Orbitron,
+    sans-serif;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ic);
+}
+.igt span {
+  font-size: 12px;
+  line-height: 1.35;
+  color: #cfeefa;
+  font-weight: 500;
+}
+.igcv {
+  width: 14px;
+  height: 14px;
+  color: #7fb6c8;
+  transition: transform 0.15s;
+}
+.igi[aria-expanded='true'] .igcv {
+  transform: rotate(180deg);
+}
+.igd {
+  margin: -6px 0 0;
+  padding: 10px 12px 12px;
+  border: 1px solid var(--ic);
+  border-top: 0;
+  border-left-width: 3px;
+  border-radius: 0 0 8px 8px;
+  background: rgba(255, 255, 255, 0.04);
+}
+.igd[hidden] {
+  display: none;
+}
+/* the numbers at a glance */
+.igch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin: 0 0 9px;
+}
+.igch span {
+  padding: 2px 8px;
+  border: 1px solid var(--ic);
+  border-radius: 10px;
+  color: #fff;
+  font:
+    700 11px/1.5 Orbitron,
+    sans-serif;
+}
+.igd svg.dg {
+  display: block;
+  width: 100%;
+  max-width: 300px;
+  height: auto;
+  margin: 0 0 10px;
+  border-radius: 6px;
+  background: rgba(2, 6, 13, 0.9);
+  border: 1px solid rgba(25, 230, 255, 0.15);
+}
+#itg .igd p {
+  color: #cfeefa;
+  font-size: 13px;
+}
+#itg .igd p.tp {
+  margin: 0 0 8px;
+  padding: 7px 9px;
+  border-radius: 6px;
+  background: rgba(255, 210, 63, 0.08);
+  color: #ffe9a6;
+}
+#itg .igd p.tp b {
+  display: block;
+  margin-bottom: 1px;
+  font:
+    800 10px Orbitron,
+    sans-serif;
+  letter-spacing: 0.14em;
+  color: #ffd24a;
+}
+#itg .igd p.od {
+  margin: 0;
+  font-size: 11px;
+  color: #7fb6c8;
+}
+#itg .igh3 {
+  margin: 16px 0 6px;
+  font:
+    800 11px Orbitron,
+    sans-serif;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #cfeefa;
+}
+#itg .igg {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 5px;
+}
+#itg .igg li {
+  font-size: 12px;
+  line-height: 1.45;
+  color: #bfeaf5;
+}
+#itg p.ign {
+  margin: 12px 0 0;
+  font-size: 11px;
+  color: #7fb6c8;
+}
+#itg .lrow {
+  margin-top: 12px;
+}
+/* phones: rows at least 48px tall, easy to tap */
+@media (max-width: 520px) {
+  .igi {
+    min-height: 48px;
+  }
+}
+/* the way in on the main menu: under Play in the Start riding tile (Play stays first and never moves) */
+#ov #itgb {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 8px;
+  padding: 6px 10px;
+  border: 1px solid rgba(25, 230, 255, 0.35);
+  border-radius: 8px;
+  background: rgba(25, 230, 255, 0.06);
+  color: #fff;
+  text-align: left;
+  cursor: pointer;
+  font:
+    800 13px Orbitron,
+    sans-serif;
+  box-sizing: border-box;
+}
+#ov #itgb:hover {
+  background: rgba(25, 230, 255, 0.12);
+}
+#ov #itgb:focus-visible {
+  outline: 3px solid var(--or);
+  outline-offset: 2px;
+}
+#itgb .igbt {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+#itgb .igbt small {
+  font:
+    500 11px Orbitron,
+    sans-serif;
+  color: #8fc2d3;
+}
+#itgb .nw {
+  flex: none;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: #ffd24a;
+  color: var(--void);
+  font:
+    800 10px Orbitron,
+    sans-serif;
+  letter-spacing: 0.08em;
+}
+#itgb .nw[hidden] {
+  display: none;
+}
+#itgb .igcv {
+  flex: none;
+  color: var(--cy);
+}
+/* the tile can be narrow (three tiles side by side, small windows): the button measures itself, so it never grows tall and pushes Play up */
+#ov #itgb {
+  position: relative;
+  container-type: inline-size;
+}
+#itgb .igbs {
+  display: none;
+}
+@container (max-width: 330px) {
+  #itgb .igbt b {
+    font-size: 12px;
+  }
+  #itgb .igbt small {
+    display: none;
+  }
+  #itgb .nw {
+    position: absolute;
+    top: -8px;
+    right: 8px;
+    padding: 1px 5px;
+    font-size: 9px;
+  }
+}
+@container (max-width: 190px) {
+  #itgb .igbl,
+  #itgb .igcube,
+  #itgb .igcv {
+    display: none;
+  }
+  #itgb .igbs {
+    display: block;
+    text-align: center;
+  }
+}
+@media (max-width: 520px), (max-height: 520px) {
+  #itgb .igbt small {
+    display: none;
+  }
+  #ov #itgb {
+    font-size: 12px;
+  }
+}
+@media (max-height: 520px) {
+  #ov #itgb {
+    min-height: 40px;
+    margin-top: 6px;
+    padding: 4px 8px;
+  }
+  #itgb .nw {
+    display: none; /* small sideways phones: the label keeps its line */
+  }
+  #itgb .igcube.sm {
+    width: 24px;
+    height: 24px;
+    font-size: 12px;
+  }
+}
+/* in a ride: the note beside the item slot, the first times each item comes up. Text only: a tap on it still turns the bike */
+#itc {
+  position: fixed;
+  z-index: 3;
+  pointer-events: none;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: min(250px, calc(100vw - 24px));
+  padding: 7px 10px 8px;
+  border: 1px solid var(--ic);
+  border-radius: 8px;
+  background: rgba(5, 11, 21, 0.94);
+  box-shadow: 0 0 12px -3px var(--ic);
+  font:
+    500 12px/1.4 Orbitron,
+    sans-serif;
+  color: #d6f7ff;
+  text-align: left;
+  animation: itcIn 0.15s ease-out;
+}
+#itc[hidden] {
+  display: none;
+}
+#itc .ich {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+}
+#itc .ich b {
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: var(--ic);
+}
+#itc .ich i {
+  font-style: normal;
+  font-weight: 800;
+  color: #ffd24a;
+}
+#itc .icl {
+  display: block;
+  margin-top: 2px;
+}
+#itc small {
+  display: block;
+  margin-top: 4px;
+  font-size: 10px;
+  color: #8fc2d3;
+}
+#itc::before {
+  content: '';
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  background: rgba(5, 11, 21, 0.94);
+  border: solid var(--ic);
+  transform: rotate(45deg);
+}
+/* beside the slot (computers, sideways phones) */
+#itc.rt {
+  transform: translateY(-50%);
+}
+#itc.rt::before {
+  left: -6px;
+  top: calc(50% - 5px);
+  border-width: 0 0 1px 1px;
+}
+/* in the sky on upright phones where the slot sits close under the bike: no arrow */
+#itc.sky::before {
+  display: none;
+}
+/* above the slot (upright phones) */
+#itc.up::before {
+  bottom: -6px;
+  left: var(--ax, calc(50% - 5px));
+  border-width: 0 1px 1px 0;
+}
+@keyframes itcIn {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .igcube,
+  #itc {
+    animation: none;
+  }
+}
+/* the guide's "the game is still running" warning (with other riders in): under the heading, stays in view while the guide scrolls */
+#itg p.igliv {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  margin: 0 0 10px;
+  padding: 6px 40px 6px 0;
+  background: rgb(2, 6, 13);
+  box-shadow: 0 -18px 0 rgb(2, 6, 13); /* covers the panel padding above it, so nothing scrolls past over the warning */
+}
+@media (pointer: coarse) {
+  #itg p.igliv {
+    padding-right: 48px;
   }
 }

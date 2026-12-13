@@ -1,5 +1,5 @@
 /* ===== levels, XP and rewards (cosmetic only): the tables and state the rest of the game reads ===== */
-const VER = '2.76.0',
+const VER = '2.77.0',
   MAXLV = 100,
   MAXXP = 2e6;
 function NEEDXP(l) {
@@ -132,23 +132,16 @@ const PULR = 75,
   LZW = 2.6,
   SZR = 26 /* the Pulse's slowing field: its radius, and how long it stays (PZT) */,
   PZT = 5;
+/* 2.77: the third field is the short line the Item guide (44-item-guide.js) and the caption beside the item slot show */
 const ITM = [
   null,
-  ['Turbo', 0xffb347, 'A full boost bar and 2.5 seconds of top speed'],
-  ['Shield', 0x7ff0ff, 'Blocks the next light-wall hit, but only for ' + SHIELD_S + ' seconds'],
-  ['Phase', 0xb18cff, 'Ride through light walls for 3 seconds (not towers or the edge)'],
-  ['Mine', 0xff4d6d, 'Lobs a mine ahead of you that derezzes the first rider to touch it'],
-  [
-    'Pulse',
-    0x5cf2ff,
-    'Slows every rider and bot near you for 2 seconds, derezzes anyone within ' +
-      PULK +
-      ' units, and leaves a field that slows riders for ' +
-      PZT +
-      ' seconds'
-  ],
-  ['Laser', 0xff3df2, 'A beam straight ahead that derezzes the first rider it touches within ' + LZL + ' units'],
-  ['Trail Wipe', 0x9dff7a, 'Erases your own light wall behind you, so you can get out of a box-in']
+  ['Turbo', 0xffb347, 'Full boost bar and 2.5 seconds of free top speed'],
+  ['Shield', 0x7ff0ff, 'Blocks one hit for ' + SHIELD_S + ' seconds. Not towers or the edge'],
+  ['Phase', 0xb18cff, '3 seconds through light walls. Not towers or the edge'],
+  ['Mine', 0xff4d6d, 'Drops just ahead. Derezzes other players, never you'],
+  ['Pulse', 0x5cf2ff, 'Derezzes riders right beside you, slows those near'],
+  ['Laser', 0xff3df2, 'Beam straight ahead: derezzes the first rider it hits'],
+  ['Trail Wipe', 0x9dff7a, 'Erases your own light wall. Other walls stay']
 ];
 const DBR = [
   ['Standard', 1, 'The usual burst, bigger with your tier'],

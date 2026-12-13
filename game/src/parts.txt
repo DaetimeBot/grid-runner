@@ -18,7 +18,7 @@ js/08-claude-duel.js          # Claude's duel brain, moods, the 1v1 duel, AI dif
 js/09-leaderboards.js         # global leaderboard, career records, winners, wins boards, gifts, monthly seasons
 js/10-progress.js             # progress, exclusives, Claude wins, trail styles, tier effects
 js/11-glows-bursts.js         # glows, the light pool, bolts, level-up pillars, derez bursts
-js/12-items.js                # item boxes, item rolls, Laser, Trail Wipe, Slow Zone, Decoy, the item slot
+js/12-items.js                # item boxes, item rolls, the Mine, Pulse, Laser and Trail Wipe, the item slot
 js/13-streak-fx-xp.js         # killstreak effects, colors, rider progress, XP and Double XP week
 js/14-prime-rivals.js         # nightly prime time and the XP multiplier, derez messages, rivals
 js/15-rewards-badges.js       # Rewards earned box, next reward, profile badges and streak, profile card, progress UI
@@ -50,4 +50,5 @@ js/40-killcards.js            # kill cards and Claude's own emblem and card, new
 js/41-gamepad.js              # controllers (2.65): riding and menus with an Xbox, PlayStation or other pad, rumble
 js/42-look.js                 # the new look (2.68): sky, skyline, glossy floor and reflections, light walls, barrier, towers, streaks, bike lights
 js/43-admin.js                # the owner's Admin panel (2.74): announcements, Double XP, arena rules, mute, kick and ban, give XP or coins
+js/44-item-guide.js           # the Item guide (2.77): what is in the item boxes, the note beside the item slot, the Mine's landing ring
 page-end.html                 # closing </script></body></html>

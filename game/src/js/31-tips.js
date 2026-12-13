@@ -37,10 +37,43 @@ const TIPS = [
   ['Streaks', 'Derez riders in a row for streak XP: each derez in a streak is worth more, up to +30 XP extra.'],
   ['XP', 'A human rider is worth 60 XP, a bot 25. Winning a match (first to 30 derezzes) gives 150 XP.'],
   ['Nemesis', 'A rider who keeps beating you becomes your Nemesis for the night. Derez them back for bonus revenge XP.'],
-  ['Items', 'Boxed in? The Trail Wipe item erases your own wall behind you, so you can ride out.'],
-  ['Items', 'Phase lets you ride through light walls for 3 seconds, but not through towers or the edge of the grid.'],
-  ['Items', 'A Shield blocks the next wall hit, but only for ' + SHIELD_S + ' seconds. Use it right before a risky move.'],
-  ['Items', 'A Pulse leaves a field behind that slows other riders for a few seconds. Fire it when someone is chasing you close.'],
+  /* 2.77: every item tip opens the Item guide on its item */
+  [
+    'Items',
+    'Ride through a rainbow ? box for an item. Riders further behind get more Pulses, Phases and Lasers.',
+    ['Item guide', () => itgShow(true)]
+  ],
+  ['Items', 'Boxed in? The Trail Wipe item erases your own wall behind you, so you can ride out.', ['Item guide', () => itgShow(true, 7)]],
+  [
+    'Items',
+    'Phase lets you ride through light walls for 3 seconds, but not through towers or the edge of the grid.',
+    ['Item guide', () => itgShow(true, 3)]
+  ],
+  [
+    'Items',
+    'A Shield blocks the next hit for ' + SHIELD_S + ' seconds: a light wall, Mine, Laser or Pulse. Use it right before a risky move.',
+    ['Item guide', () => itgShow(true, 2)]
+  ],
+  [
+    'Items',
+    'A Pulse leaves a field behind that slows other riders for a few seconds. Fire it when someone is chasing you close.',
+    ['Item guide', () => itgShow(true, 5)]
+  ],
+  [
+    'Items',
+    "Holding a Mine? The white ring shows where it lands. Your own Mines can't hurt you; red ones are other riders'.",
+    ['Item guide', () => itgShow(true, 4)]
+  ],
+  [
+    'Items',
+    'A Laser fires ' + LZL + ' units straight ahead, through walls and towers. Line up behind a rival first.',
+    ['Item guide', () => itgShow(true, 6)]
+  ],
+  [
+    'Items',
+    'Turbo fills your boost bar and gives 2.5 seconds of free top speed. Use it to cut in front of a rival.',
+    ['Item guide', () => itgShow(true, 1)]
+  ],
   [
     'Claude duel',
     'Beat Claude on Hard in a 1v1 duel to unlock the Neural glow' + (LIVE ? ' and the Claude Slayer role in Discord' : '') + '.'

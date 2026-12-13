@@ -180,6 +180,8 @@ function showHint() {
     return;
   }
   h.innerHTML =
+    /* 2.77: until the first box, how to get an item */
+    (!duel && !tnOn() && !admNoItems() && ld('gr-itb') !== '1' ? 'Ride through a ? box to get an item<br>' : '') +
     (duel
       ? LIVE
         ? 'Menu: use the button at top right'

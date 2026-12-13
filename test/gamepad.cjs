@@ -62,9 +62,14 @@ const PADJS = `(() => {
   ok(await p.evaluate(() => /Normal/.test(document.activeElement.textContent)), 'up from Duel picks the difficulty above it');
   await tap(DOWN);
   await tap(LEFT);
-  ok(await p.evaluate(() => document.activeElement.id === 'go'), 'down and left come back to Play');
+  /* 2.77: the Item guide button under Play sits level with Duel, so left from Duel lands on it, and up from it is Play */
+  ok(await p.evaluate(() => document.activeElement.id === 'itgb'), 'down and left come back to the left tile (the Item guide button, level with Duel)', await p.evaluate(() => document.activeElement.id));
+  await tap(UP);
+  ok(await p.evaluate(() => document.activeElement.id === 'go'), 'up from it is Play');
   await tap(DOWN);
-  ok(await p.evaluate(() => document.activeElement.id === 'go'), 'down from Play stays (nothing below it), instead of jumping across the screen');
+  ok(await p.evaluate(() => document.activeElement.id === 'itgb'), 'down from Play is the Item guide button');
+  await tap(DOWN);
+  ok(await p.evaluate(() => document.activeElement.id === 'itgb'), 'down from it stays (nothing below it), instead of jumping across the screen');
   await tap(LEFT);
   await tap(UP);
   const side = await p.evaluate(() => (document.activeElement.textContent || '').trim());
