@@ -16,7 +16,7 @@ import { DurableObject } from 'cloudflare:workers';
 import { isBad, mask } from './filter.js';
 import { boardRoute, Board, idOf } from './board.js';
 import { ownerIds } from './owner.js';
-import { adminRoute, admCfg, admPublic, admBanned, admMuted, admRidBanned, admHidden } from './admin.js';
+import { adminRoute, admTick, admCfg, admPublic, admBanned, admMuted, admRidBanned, admHidden } from './admin.js';
 import { HIDDEN_NM } from './admhide.js';
 import { acctRoute } from './acct.js';
 import { hubRoute, Hub } from './hub.js';
@@ -96,7 +96,7 @@ export default {
 
   /* scheduled jobs; the schedules are in wrangler.jsonc (triggers, crons): the weekly Discord post, and Live Degen every 2 hours */
   async scheduled(event, env, ctx) {
-    if (event.cron === MINUTE_CRON) { ctx.waitUntil(eventTick(env)); ctx.waitUntil(tschedTick(env)); ctx.waitUntil(casinoInfo(env)); ctx.waitUntil(primeTick(env)); }
+    if (event.cron === MINUTE_CRON) { ctx.waitUntil(eventTick(env)); ctx.waitUntil(tschedTick(env)); ctx.waitUntil(casinoInfo(env)); ctx.waitUntil(primeTick(env)); ctx.waitUntil(admTick(env, (room) => arenaStub(env, room))); }
     else if (event.cron === DEGEN_CRON) { ctx.waitUntil(degenTick(env)); ctx.waitUntil(linkTick(env)); }
     else if (on(env, 'DISCORD_WEEKLY')) ctx.waitUntil(weeklyPost(env));
   },
@@ -757,7 +757,7 @@ export class Arena extends DurableObject {
     s.tok = [...crypto.getRandomValues(new Uint8Array(12))].map((x) => x.toString(16).padStart(2, '0')).join('');
     this.save(ws, s, true);
     const ap = this.adm ? admPublic(this.adm, now()) : null;
-    this.send(ws, { t: 'w', id: s.id, peers: list, tok: s.tok, ...(ap && (ap.bx || ap.ru) ? { adm: ap } : {}) });
+    this.send(ws, { t: 'w', id: s.id, peers: list, tok: s.tok, ...(ap && (ap.bx || ap.ru || ap.ev) ? { adm: ap } : {}) });
     this.broadcast({ t: 'j', id: s.id, by: s.by, p: s.pres }, ws);
     this.reportStatus(s.room);
     if (s.pres.me) this.liveCheck(s.room);

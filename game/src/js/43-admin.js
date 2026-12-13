@@ -6,7 +6,10 @@
    ADM.ru  public arena rules: w first to w derezzes, b: 0 no bots, i: 0 no items (admRuleTick applies them in the public arena only)
    and the owner's announcements (admAnnounce).
    2.75: a warning to one rider (w, admWarn) and a name the owner reset (nh). The panel adds live stats, the chat log, rider cards
-   (admCard), and bans that follow the rider (id) as well as the device (by). ===== */
+   (admCard), and bans that follow the rider (id) as well as the device (by).
+   2.76: ADM.ev, an arena event in the public arena: storm (item boxes come back 4 times as fast, admStorm in js/12-items.js), speed (25%
+   faster, admSpd in step()), bounty (every derez of that device pays ADM_BOUNTY XP, admBountyHit in js/06-network.js). The panel adds
+   scheduled Double XP, events, the Owner's Cup, gifts to everyone online and Discord posts. ===== */
 var ADM = {
   bx: 0,
   ru: null,
@@ -23,7 +26,8 @@ var ADM = {
   stats: null,
   chat: null,
   card: null,
-  cardOpen: 0
+  cardOpen: 0,
+  ev: null
 };
 const admMe = () => LIVE && !!window.GR_OWN && GR_OWN.me();
 const admBx = () => !!ADM && Date.now() < ADM.bx;
@@ -47,9 +51,58 @@ function admTake(d) {
     if (!was && admBx() && ADM.seen) admAnnounce('Double XP is on for ' + admLeft(ADM.bx - Date.now()) + '!', true);
   }
   if ('ru' in d) ADM.ru = d.ru && typeof d.ru === 'object' ? d.ru : null;
+  if ('bx' in d) admEvTake(d.ev); /* the public part always comes whole: no ev means none */
   ADM.seen = 1;
   admRuleTick();
   if (ADM.open) admRender();
+}
+/* ===== 2.76: arena events ===== */
+const ADM_BOUNTY = 300;
+/* this device's id (client/shim.js keeps it; the arena knows riders by it). myUid() only knows it inside a private lobby. */
+const admUid = () => {
+  try {
+    return localStorage.getItem('gr-uid') || '';
+  } catch (e) {
+    return '';
+  }
+};
+const ADM_EVN = { storm: 'Item storm', speed: 'Speed round', bounty: 'Bounty' };
+function admEvTake(v) {
+  const was = ADM.ev;
+  ADM.ev =
+    v && typeof v === 'object' && ADM_EVN[v.k]
+      ? { k: v.k, u: Date.now() + Math.max(0, Math.min(18e5, +v.ms || 0)), by: String(v.by || ''), nm: clean(v.nm) || 'Rider' }
+      : null;
+  const e = ADM.ev;
+  if (!e || (was && was.k === e.k && was.by === e.by && Math.abs(was.u - e.u) < 5000)) return;
+  const left = admLeft(e.u - Date.now());
+  const mine = e.k === 'bounty' && e.by === admUid();
+  admAnnounce(
+    e.k === 'storm'
+      ? 'Item storm for ' + left + ': item boxes come back 4 times as fast!'
+      : e.k === 'speed'
+        ? 'Speed round for ' + left + ': everyone rides 25% faster!'
+        : mine
+          ? 'There is a bounty on you for ' + left + ': every rider who derezzes you gets bonus XP!'
+          : 'Bounty on ' + e.nm + ' for ' + left + ': +' + ADM_BOUNTY + ' XP for every derez of them!'
+  );
+}
+/* function declarations: step() and bxTick() in earlier files call these on every frame, so they must exist before this file runs */
+function admEv(k) {
+  return typeof ADM === 'object' && !!ADM && !!ADM.ev && ADM.ev.k === k && Date.now() < ADM.ev.u && admPub();
+}
+function admSpd() {
+  return admEv('speed') ? 1.25 : 1;
+}
+function admStorm() {
+  return admEv('storm');
+}
+function admBountyHit(peer) {
+  if (!admEv('bounty')) return;
+  const c = remotes.get(peer);
+  if (!c || !c.by || c.by !== ADM.ev.by) return;
+  xpAdd(ADM_BOUNTY, 'bounty');
+  banner('Bounty! +' + Math.round(ADM_BOUNTY * xpMul()) + ' XP for derezzing ' + ADM.ev.nm, 3500);
 }
 const admLeft = ms => {
   const m = Math.max(1, Math.round(ms / 6e4));
@@ -153,6 +206,9 @@ const ADM_ERR = {
   link: 'That rider has not linked Discord, so coins cannot be sent.',
   pay: 'The casino did not take the payment. Try again in a minute.',
   off: 'Casino payments are not set up on the server.',
+  many: 'There are already 6 scheduled. Drop one first.',
+  full: 'The tournament list is full right now.',
+  nobody: 'Nobody else is online right now.',
   gone: 'That rider is not online any more.',
   self: 'You cannot do that to the owner.'
 };
@@ -164,7 +220,7 @@ function admDo(body, okMsg) {
     const j = await admCall(body);
     ADM.msg = j.ok ? (typeof okMsg === 'function' ? okMsg(j) : okMsg) : ADM_ERR[j.e] || 'That did not work (' + (j.e || 'error') + ').';
     if (j.cfg) ADM.cfg = j.cfg;
-    await admRefresh(body.a === 'ban' || body.a === 'unban' || body.a === 'mute' || body.a === 'name');
+    await admRefresh(['ban', 'unban', 'mute', 'name', 'gift'].includes(body.a));
     return j;
   });
   ADM.q = p.catch(() => {});
@@ -246,13 +302,31 @@ function admRender() {
 
   /* announcement */
   const am = inp('ann', 'Message for every rider (160 letters)', 160);
+  const chk = (k, l) => {
+    const lb = mkEl('label', 'adchk'),
+      x = document.createElement('input');
+    x.type = 'checkbox';
+    x.dataset.c = k;
+    x.checked = !!ADM[k];
+    x.onchange = () => (ADM[k] = x.checked);
+    lb.append(x, document.createTextNode(' ' + l));
+    return lb;
+  };
   const send = () => {
     const v = am.value.trim();
     if (!v) return;
-    admDo({ a: 'ann', m: v }, 'Announcement sent to every arena.').then(j => j && j.ok && ((am.value = ''), delete vals.ann));
+    const dc = ADM.annDc ? 1 : 0,
+      ev = dc && ADM.annEv ? 1 : 0;
+    admDo({ a: 'ann', m: v, dc, ev }, j =>
+      dc
+        ? j.dc
+          ? 'Sent to every arena and posted in Discord.'
+          : 'Sent to every arena; Discord did not take it.'
+        : 'Announcement sent to every arena.'
+    ).then(j => j && j.ok && ((am.value = ''), delete vals.ann));
   };
   am.onkeydown = e => e.key === 'Enter' && send();
-  sec('Announcement', row(am, btn('Send', send, 'lbtn sm go')));
+  sec('Announcement', row(am, btn('Send', send, 'lbtn sm go')), row(chk('annDc', 'Also post in Discord'), chk('annEv', '@everyone')));
 
   /* Double XP */
   const bOn = c.boost > t;
@@ -270,8 +344,14 @@ function admRender() {
         [120, '2 hours']
       ].map(([m, l]) => btn(l, () => admDo({ a: 'boost', min: m }, 'Double XP is on for ' + l + '.'), 'lbtn sm' + (bOn ? '' : ' go'))),
       ...(bOn ? [btn('Stop', () => admDo({ a: 'boost', min: 0 }, 'Double XP stopped.'), 'lbtn sm')] : [])
-    )
+    ),
+    ...admSchedView(c, t, inp, row)
   );
+
+  /* 2.76: arena events and the Owner's Cup */
+  sec('Arena events', ...admEvView(c, t, row));
+  sec("Owner's Cup", ...admCupView(inp, row));
+  sec('Gift everyone online', ...admGiftView(inp, row));
 
   /* arena rules */
   const ru = c.rules || {},
@@ -323,7 +403,7 @@ function admRender() {
   );
 
   /* riders online */
-  const myBy = typeof myUid === 'function' ? myUid() : '';
+  const myBy = admUid();
   const list = mkEl('div', 'adlist');
   const seenBy = new Set();
   for (const r of ADM.who) {
@@ -345,6 +425,9 @@ function admRender() {
     );
     d.append(...admModBtns(r.by, r.rid, nm, c));
     if (r.rid) d.append(btn('Card', () => admCard(r.rid), 'lbtn sm'));
+    d.append(
+      btn('Bounty', () => admDo({ a: 'ev', kind: 'bounty', min: 10, by: r.by, nm }, 'Bounty on ' + nm + ' for 10 minutes.'), 'lbtn sm')
+    );
     list.append(d);
   }
   if (!list.childElementCount) list.append(mkEl('p', 'adnote', 'Nobody else is online right now.'));
@@ -450,6 +533,142 @@ function admRender() {
     sec('Recent', L);
   }
   if (ADM.cardOpen) admCardView(P, sec, row, inp, c, t);
+}
+/* ===== 2.76: the panel's event sections ===== */
+function admSchedView(c, t, inp, row) {
+  const out = [];
+  for (const s of c.sched || []) {
+    const run = s.a <= t;
+    const d = mkEl('div', 'adr');
+    d.append(
+      mkEl(
+        'span',
+        'adn',
+        (run ? 'Running now, ' : admClock(s.a, 1) + ', ') + admLeft(s.min * 6e4) + (run ? '' : ' (Discord gets @everyone when it starts)')
+      ),
+      btn('Drop', () => admDo({ a: 'unsched', at: s.a }, 'Dropped.'), 'lbtn sm')
+    );
+    out.push(d);
+  }
+  const when = inp('schAt', '', 0, 'datetime-local'),
+    dur = document.createElement('select');
+  dur.dataset.k = 'schMin';
+  for (const [v, l] of [
+    ['60', '1 hour'],
+    ['30', '30 min'],
+    ['120', '2 hours'],
+    ['180', '3 hours']
+  ]) {
+    const o = mkEl('option', '', l);
+    o.value = v;
+    dur.append(o);
+  }
+  if (ADM.schMin) dur.value = ADM.schMin;
+  dur.onchange = () => (ADM.schMin = dur.value);
+  out.push(
+    row(
+      mkEl('span', 'adnote', 'Schedule:'),
+      when,
+      dur,
+      btn(
+        'Schedule',
+        () => {
+          const at = new Date(when.value).getTime() + (ADM.off || 0);
+          if (!(at > Date.now() + 4 * 6e4)) return ((ADM.msg = 'Pick a time at least 5 minutes from now.'), admRender());
+          admDo({ a: 'sched', at, min: +dur.value }, 'Double XP scheduled; posted in Discord.').then(
+            j => j && j.ok && ((when.value = ''), delete ADM.schAt)
+          );
+        },
+        'lbtn sm'
+      )
+    )
+  );
+  return out;
+}
+function admEvView(c, t, row) {
+  const v = c.ev && c.ev.u > t ? c.ev : null;
+  return [
+    mkEl(
+      'p',
+      'adnote',
+      v
+        ? (v.k === 'bounty' ? 'Bounty on ' + v.nm : ADM_EVN[v.k]) + ' for ' + admLeft(v.u - t) + ' more.'
+        : 'Public arenas only. Put a bounty on a rider from Riders online.'
+    ),
+    row(
+      btn(
+        'Item storm (10 min)',
+        () => admDo({ a: 'ev', kind: 'storm', min: 10 }, 'Item storm for 10 minutes.'),
+        'lbtn sm' + (v ? '' : ' go')
+      ),
+      btn(
+        'Speed round (10 min)',
+        () => admDo({ a: 'ev', kind: 'speed', min: 10 }, 'Speed round for 10 minutes.'),
+        'lbtn sm' + (v ? '' : ' go')
+      ),
+      ...(v ? [btn('Stop', () => admDo({ a: 'ev', kind: '' }, 'Event stopped.'), 'lbtn sm')] : [])
+    )
+  ];
+}
+function admCupView(inp, row) {
+  const ti = inp('cupT', "Owner's Cup", 40),
+    pw = inp('cupW', 'Champion coins', 6, 'number'),
+    pr = inp('cupR', 'Every rider', 5, 'number'),
+    when = document.createElement('select');
+  if (!pw.value) pw.value = '10000';
+  if (!pr.value) pr.value = '2500';
+  when.dataset.k = 'cupMin';
+  for (const m of [10, 5, 15, 30, 60]) {
+    const o = mkEl('option', '', 'in ' + m + ' min');
+    o.value = m;
+    when.append(o);
+  }
+  if (ADM.cupMin) when.value = ADM.cupMin;
+  when.onchange = () => (ADM.cupMin = when.value);
+  const go = () => {
+    const w = Math.round(+pw.value || 0),
+      r = Math.round(+pr.value || 0),
+      min = +when.value;
+    if (w < 1000 || w > 100000) return ((ADM.msg = 'Champion coins: 1,000 to 100,000.'), admRender());
+    if (r < 0 || r > 25000) return ((ADM.msg = 'Every rider: 0 to 25,000 coins.'), admRender());
+    if (!confirm('Start ' + (ti.value.trim() || "Owner's Cup") + ' in ' + min + ' minutes? Discord gets @everyone.')) return;
+    admDo(
+      { a: 'cup', min, pw: w, pr: r, t: ti.value.trim() },
+      j => 'Tournament ' + j.id + ' is on the list; you host it. Discord was pinged.'
+    );
+  };
+  return [
+    mkEl('p', 'adnote', 'A tournament on the spot: it shows in Upcoming, riders sign up, and the server pays the coins like the daily.'),
+    row(ti, when),
+    row(mkEl('span', 'adnote', 'Champion'), pw, mkEl('span', 'adnote', 'every rider'), pr, btn('Start', go, 'lbtn sm go'))
+  ];
+}
+function admGiftView(inp, row) {
+  const n = ADM.who.filter(r => r.rid && !r.ow).length,
+    gi = inp('giftN', 'Coins each', 5, 'number');
+  const give = (body, what) =>
+    confirm('Give ' + what + ' to everyone online (' + n + ' riders)?') &&
+    admDo(
+      body,
+      j => 'Gift sent to ' + j.riders + ' riders' + (body.n ? ': ' + j.paid + ' got coins, ' + j.nolink + ' not linked to Discord.' : '.')
+    );
+  return [
+    mkEl('p', 'adnote', n ? n + ' riders online now (you are left out).' : 'Nobody else is online right now.'),
+    row(
+      btn('+1 LV each', () => give({ a: 'gift', lv: 1 }, '1 level'), 'lbtn sm'),
+      btn('+2 LV each', () => give({ a: 'gift', lv: 2 }, '2 levels'), 'lbtn sm'),
+      gi,
+      btn(
+        'Give coins',
+        () => {
+          const v = Math.round(+gi.value || 0);
+          if (v < 1 || v > 10000) return ((ADM.msg = 'Coins each: 1 to 10,000.'), admRender());
+          give({ a: 'gift', n: v }, v.toLocaleString('en-US') + ' casino coins each');
+        },
+        'lbtn sm go'
+      )
+    )
+  ];
 }
 const admClock = (t, day) =>
   new Date(t).toLocaleString(

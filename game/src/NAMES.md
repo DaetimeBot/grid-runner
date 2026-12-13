@@ -135,5 +135,8 @@ People and matches
   admWarn  the owner's warning box (#admW, 2.75)            [43]   admModBtns/admWarnAsk  Warn, Mute, Kick, Ban buttons [43]
   admCard/admCardView  a rider's card in the panel      [43]   admStatsView  live stats at the top of the panel  [43]
   admClock time of day for the chat log and Recent         [43]
+  admEv/admSpd/admStorm  the owner's arena event: on? speed factor? item storm? (2.76) [43]   admEvTake  take the event from the server [43]
+  admBountyHit  bonus XP for derezzing the bounty rider     [43]   ADM_BOUNTY/ADM_EVN  bounty XP, event names     [43]
+  admUid   this device's id (gr-uid), anywhere            [43]   admSchedView/admEvView/admCupView/admGiftView  panel sections [43]
 All the js files are one <script> on the page, so a name made in one file can be used in any other (after its file has run).
 ```

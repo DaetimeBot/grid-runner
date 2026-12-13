@@ -30,6 +30,16 @@ function verText() {
 }
 const CHANGES = [
   [
+    '2.76.0',
+    'Owner events: speed rounds, item storms and bounties',
+    [
+      'Speed round: for a few minutes everyone in the public arena rides 25% faster.',
+      'Item storm: item boxes come back four times as fast.',
+      'Bounty: the owner can put a bounty on a rider. Every time you derez them you get +300 bonus XP.',
+      "The owner can also start an Owner's Cup tournament on the spot, with casino coins for the champion and every rider, and plan Double XP for later (Discord gets a ping when it starts)."
+    ]
+  ],
+  [
     '2.75.0',
     'Owner tools: warnings, chat log and more',
     [

@@ -65,7 +65,7 @@ function dlyFinal(t) {
     DLY.p.push({ c, k, t: Date.now() });
     sv('gr-dly', JSON.stringify(DLY.p));
   }
-  DLY.msg[c] = 'Daily Tournament coins: on their way...';
+  DLY.msg[c] = 'Tournament coins: on their way...';
   setTimeout(dlyClaim, 2000); /* the arena saves the result as the final arrives; give it a moment */
 }
 async function dlyClaim() {
@@ -76,16 +76,15 @@ async function dlyClaim() {
     let drop = Date.now() - x.t > 2 * 86400000;
     if (j && j.ok) {
       drop = true;
-      DLY.msg[x.c] =
-        (j.win ? 'Daily Tournament champion: +' : 'Daily Tournament: +') + (j.coins | 0).toLocaleString('en-US') + ' casino coins';
+      DLY.msg[x.c] = (j.win ? 'Tournament champion: +' : 'Tournament coins: +') + (j.coins | 0).toLocaleString('en-US') + ' casino coins';
       banner(DLY.msg[x.c], 6000);
       try {
         SND.play('perk');
       } catch (e) {}
     } else if (j && ['done', 'notyou', 'late', 'gone', 'notin', 'bad'].includes(j.e)) {
       drop = true;
-      DLY.msg[x.c] = j.e === 'done' ? 'Daily Tournament coins: already paid' : 'No Daily Tournament coins for this one';
-    } else if (j && j.e === 'link') DLY.msg[x.c] = 'Link your Discord to get the Daily Tournament coins (Settings, Link Discord).';
+      DLY.msg[x.c] = j.e === 'done' ? 'Tournament coins: already paid' : 'No tournament coins for this one';
+    } else if (j && j.e === 'link') DLY.msg[x.c] = 'Link your Discord to get the tournament coins (Settings, Link Discord).';
     if (drop) DLY.p = DLY.p.filter(y => y !== x);
     await new Promise(r => setTimeout(r, 1700)); /* the server takes one request every 1.5 s from a rider */
   }
@@ -337,7 +336,19 @@ function tsSection(L) {
     h.lastChild.dataset.at = x.op ? 0 : x.at;
     d.append(h);
     if (x.p) d.append(mkEl('div', 'tspz', 'Prize: ' + x.p + (x.v > 0 ? ' (worth ' + x.v + ' credits)' : '')));
-    if (x.d) d.append(mkEl('div', 'tspz', DLY_PRIZE));
+    if (x.d)
+      d.append(
+        mkEl(
+          'div',
+          'tspz',
+          x.cup /* 2.76: an Owner's Cup, with the prize the owner set */
+            ? 'Prize: ' +
+                (x.pw | 0).toLocaleString('en-US') +
+                ' casino coins to the champion' +
+                (x.pr > 0 ? ', ' + (x.pr | 0).toLocaleString('en-US') + ' to every rider who plays' : '')
+            : DLY_PRIZE
+        )
+      );
     d.append(
       mkEl(
         'small',

@@ -600,7 +600,8 @@ function step(c, dt, tn, bo) {
     (c.kind === 'ai' ? D.sp : 1) *
     ((c.streak | 0) >= 8 ? 1.06 : 1) *
     (1 + (bo ? SLBB : SLB) * c.slip) *
-    (now < (c.stun || 0) ? 0.55 : 1);
+    (now < (c.stun || 0) ? 0.55 : 1) *
+    admSpd(); /* 2.76: the owner's speed round (js/43-admin.js), public arena only */
   c.v += (sp - c.v) * Math.min(1, dt * 4.5);
   c.p.x += Math.sin(c.a) * c.v * dt;
   c.p.z += Math.cos(c.a) * c.v * dt;

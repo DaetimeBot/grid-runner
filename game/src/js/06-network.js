@@ -663,6 +663,7 @@ let mainRoom = null;
         P.score++;
         $('k').textContent = P.score;
         addKill(clean(d.n) || 'a rider', derezHuman(m.peer, d.n));
+        admBountyHit(m.peer); /* 2.76: the owner put a bounty on that rider */
         rvWon(m.peer, d.n);
         kcYou(m.peer, d.n); /* 2.61: their calling card */
       }

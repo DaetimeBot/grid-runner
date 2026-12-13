@@ -24,6 +24,18 @@
      name   { id, on }                    resets a rider's name (everyone sees "Rider", src/admhide.js) or puts it back (on: 0)
      stats  {}                            online now, today's peak, riders seen today and this week, new accounts this week, top levels
      card   { id }                        one rider: level, XP, last seen, board numbers, Discord linked, online now, bans, mutes, log
+   2.76:
+     ann    { m, dc, ev }                 dc: 1 also posts it in Discord (#gr-updates), ev: 1 with @everyone
+     sched  { at, min }                   Double XP later: starts at at (5 minutes to 14 days ahead) for min minutes (15 to 240); up to 6.
+                                          The minute cron (admTick) tells every arena and posts @everyone in Discord when one starts
+     unsched { at }                       drops one
+     ev     { kind, min, by?, nm? }          an event in every public arena for min minutes (5 to 30): storm (item boxes come back 4 times as
+                                          fast), speed (everyone 25% faster), bounty (by: that device; every derez of them pays bonus XP);
+                                          kind: '' stops it
+     cup    { min, pw, pr, t? }           an Owner's Cup tournament min minutes from now (5 to 60), pw coins to the champion (1,000 to
+                                          100,000), pr to every other rider (0 to 25,000); src/tsched.js cupMake
+     gift   { lv?, n? }                   every rider online now (one per rider, the owner left out) gets lv levels (1 to 5) and/or n casino
+                                          coins (1 to 10,000; riders with Discord linked)
    The settings live in the Status store under 'admcfg' and every public arena gets them at once (Arena.admPush in src/worker.js);
    an arena also reads them when it wakes, and lobbies (tournaments) read them each minute. */
 import { idOf, cleanName } from './board.js';
@@ -32,6 +44,8 @@ import { payCoins } from './chal.js';
 import { mask } from './filter.js';
 import { hiddenSet, HIDDEN_NM } from './admhide.js';
 import { dayKey } from './daytime.js';
+import { post } from './discord.js';
+import { cupMake } from './tsched.js';
 
 const HDR = { 'Cache-Control': 'no-store', 'Content-Type': 'application/json' };
 const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: HDR });
@@ -45,17 +59,45 @@ const BY = /^[a-zA-Z0-9_-]{4,40}$/, RID = /^[a-f0-9]{16}$/;
 export async function admCfg(st) {
   let c = {};
   try { c = JSON.parse((await st.get('admcfg')) || '{}') || {}; } catch (e) {}
-  return { boost: +c.boost || 0, mutes: c.mutes || {}, bans: c.bans || {}, rbans: c.rbans || {}, names: c.names || {}, rules: c.rules || null };
+  return { boost: +c.boost || 0, mutes: c.mutes || {}, bans: c.bans || {}, rbans: c.rbans || {}, names: c.names || {}, rules: c.rules || null, sched: Array.isArray(c.sched) ? c.sched : [], ev: c.ev || null };
 }
 /* drop what has run out, so the list does not grow forever */
 function prune(c, t) {
   if (c.boost && c.boost < t) c.boost = 0;
   for (const [k, v] of Object.entries(c.bans)) if (v.u > 0 && v.u < t) delete c.bans[k];
   for (const [k, v] of Object.entries(c.rbans)) if (v.u > 0 && v.u < t) delete c.rbans[k];
+  c.sched = c.sched.filter((s) => s.a + s.min * 60000 > t);
+  if (c.ev && c.ev.u < t) c.ev = null;
   return c;
 }
 /* the message every arena gets: the public part (Double XP time left, rules) and the private lists */
-export const admPublic = (c, t) => ({ bx: c.boost > t ? c.boost - t : 0, ru: c.rules || null });
+/* 2.76: Double XP ends at the later of the one on now and any scheduled one running; ev: the arena event, with ms left */
+export function admBoostEnd(c, t) {
+  let e = c.boost > t ? c.boost : 0;
+  for (const s of c.sched || []) if (s.a <= t && s.a + s.min * 60000 > t) e = Math.max(e, s.a + s.min * 60000);
+  return e;
+}
+export const admPublic = (c, t) => {
+  const e = admBoostEnd(c, t), v = c.ev && c.ev.u > t ? c.ev : null;
+  return { bx: e > t ? e - t : 0, ru: c.rules || null, ev: v ? { k: v.k, ms: v.u - t, ...(v.by ? { by: v.by, nm: v.nm } : {}) } : null };
+};
+const siteOf = async (st) => { try { return (await st.get('site')) || ''; } catch (e) { return ''; } };
+const minTxt = (min) => (min >= 60 ? (min % 60 ? `${(min / 60).toFixed(1)} hours` : `${min / 60} hour${min > 60 ? 's' : ''}`) : `${min} minutes`);
+/* 2.76: every minute (the cron in src/worker.js): a scheduled Double XP that has just started is pushed to every arena and posted once */
+export async function admTick(env, arenaOf) {
+  try {
+    if (!env.STATUS) return;
+    const st = store(env), t = Date.now(), c = prune(await admCfg(st), t);
+    const due = c.sched.filter((s) => s.a <= t && !s.p);
+    if (!due.length) return;
+    for (const s of due) s.p = 1;
+    await st.set('admcfg', JSON.stringify(c));
+    const msg = { cfg: c, pub: admPublic(c, t) };
+    await Promise.all(MAIN_ROOMS.map((r) => arenaOf(r).admPush(msg).catch(() => {})));
+    const site = await siteOf(st);
+    for (const s of due) await post(env, `@everyone ⚡ **Double XP is on now** for ${minTxt(s.min)}!${site ? ' Ride: ' + site : ''}`, { ...(site ? { site } : {}), ch: 'updates', everyone: true });
+  } catch (e) { console.log('admin tick failed', String(e && e.message || e).slice(0, 200)); }
+}
 
 export async function adminRoute(request, env, originOk, ctx, arenaOf) {
   if (request.method !== 'POST') return json({ e: 'method' }, 405);
@@ -98,8 +140,10 @@ export async function adminRoute(request, env, originOk, ctx, arenaOf) {
       const m = String(d.m || '').replace(/\s+/g, ' ').trim().slice(0, 160);
       if (!m) return json({ e: 'empty' });
       await save({ ann: mask(m) });
-      await log('Announcement: ' + m);
-      return json({ ok: 1 });
+      let dc = 0;
+      if (d.dc) { const site = await siteOf(st); dc = (await post(env, `${d.ev ? '@everyone ' : ''}📣 **From the owner:** ${mask(m)}${site ? '\n' + site : ''}`, { ...(site ? { site } : {}), ch: 'updates', everyone: !!d.ev })) ? 1 : 0; }
+      await log('Announcement' + (d.dc ? (dc ? ' (and Discord' + (d.ev ? ', @everyone' : '') + ')' : ' (Discord did not take it)') : '') + ': ' + m);
+      return json({ ok: 1, dc });
     }
     case 'boost': {
       const min = Math.round(+d.min || 0);
@@ -252,6 +296,80 @@ export async function adminRoute(request, env, originOk, ctx, arenaOf) {
         discord: links[id] ? 1 : 0, online, ban: c.rbans[id] || null, devBans, mutes, hidden: c.names[id] ? 1 : 0,
         log: L.filter((x) => x.line.includes(real)).slice(0, 8),
       });
+    }
+    /* ===== 2.76 ===== */
+    case 'sched': {
+      const at = Math.round(+d.at || 0), min = Math.round(+d.min || 0);
+      const ahead = parseInt(env.ADM_AHEAD_MS, 10) > 0 ? parseInt(env.ADM_AHEAD_MS, 10) : 4 * 60000; /* the tests cannot wait minutes */
+      if (!(at >= t + ahead && at <= t + 14 * 86400000) || min < 15 || min > 240) return json({ e: 'bad' }, 400);
+      if (c.sched.length >= 6) return json({ e: 'many' });
+      c.sched.push({ a: at, min, p: 0 });
+      c.sched.sort((x, y) => x.a - y.a);
+      await save();
+      const site = await siteOf(st);
+      await post(env, `⚡ **Double XP** is coming <t:${Math.floor(at / 1000)}:F> (<t:${Math.floor(at / 1000)}:R>), for ${minTxt(min)}.`, { ...(site ? { site } : {}), ch: 'updates' });
+      await log(`Scheduled Double XP for ${minTxt(min)}, ${new Date(at).toISOString().slice(0, 16).replace('T', ' ')} UTC`);
+      return json({ ok: 1, cfg: c });
+    }
+    case 'unsched': {
+      const at = Math.round(+d.at || 0), n = c.sched.length;
+      c.sched = c.sched.filter((s) => s.a !== at);
+      if (c.sched.length === n) return json({ e: 'bad' }, 400);
+      await save();
+      await log('Dropped a scheduled Double XP');
+      return json({ ok: 1, cfg: c });
+    }
+    case 'ev': {
+      const kind = String(d.kind || ''), min = Math.round(+d.min || 0); /* d.k is the owner's key */
+      if (!kind) {
+        c.ev = null;
+        await save();
+        await log('Arena event stopped');
+        return json({ ok: 1, cfg: c });
+      }
+      if (!['storm', 'speed', 'bounty'].includes(kind) || min < 5 || min > 30) return json({ e: 'bad' }, 400);
+      const by = String(d.by || ''), nm = cleanName(d.nm) || 'Rider';
+      if (kind === 'bounty' && !BY.test(by)) return json({ e: 'bad' }, 400);
+      c.ev = { k: kind, u: t + min * 60000, ...(kind === 'bounty' ? { by, nm } : {}) };
+      await save();
+      await log((kind === 'storm' ? 'Item storm' : kind === 'speed' ? 'Speed round' : 'Bounty on ' + nm) + ` for ${min} minutes`);
+      return json({ ok: 1, cfg: c });
+    }
+    case 'cup': {
+      const min = Math.round(+d.min || 0), pw = Math.round(+d.pw || 0), pr = Math.round(+d.pr || 0);
+      if (min < 5 || min > 60 || pw < 1000 || pw > 100000 || pr < 0 || pr > 25000) return json({ e: 'bad' }, 400);
+      const me = await idOf(k), r = await rider(me);
+      const title = String(d.t || '').replace(/[^\w '!&.,:-]/g, '').replace(/\s+/g, ' ').trim().slice(0, 40) || "Owner's Cup";
+      const x = await cupMake(env, { min, pw, pr, h: me, hn: (r && r.nm) || 'Cook', title: mask(title) });
+      if (x.e) return json({ e: x.e });
+      await log(`${title}: starts in ${min} minutes, ${pw.toLocaleString('en-US')} coins to the champion, ${pr.toLocaleString('en-US')} to every rider`);
+      return json({ ok: 1, id: x.id, at: x.at });
+    }
+    case 'gift': {
+      const lv = Math.round(+d.lv || 0), n = Math.round(+d.n || 0);
+      if ((!lv && !n) || lv < 0 || lv > 5 || n < 0 || n > 10000) return json({ e: 'bad' }, 400);
+      if (n && !env.UNB_TOKEN) return json({ e: 'off' });
+      const ids = [...new Set((await allWho()).map((w) => w.rid).filter((id) => RID.test(id || '') && !isOwner(id)))].slice(0, 60);
+      if (!ids.length) return json({ e: 'nobody' });
+      let links = {};
+      try { links = JSON.parse((await st.get('dlinks')) || '{}'); } catch (e) {}
+      let xp = 0, paid = 0, nolink = 0, fail = 0;
+      const paidTo = new Set();
+      for (const id of ids) {
+        if (lv) { try { if (await hub(env).admXp(id, lv)) xp++; } catch (e) {} }
+        if (n) {
+          const member = links[id] && links[id].d;
+          if (!member) { nolink++; continue; }
+          if (paidTo.has(member)) continue; /* one Discord member, one gift */
+          paidTo.add(member);
+          const p = await payCoins(env, member, n, 'Grid Runner: a gift from the owner to everyone online');
+          if (p.ok) paid++; else fail++;
+        }
+      }
+      const what = [lv ? `${lv} level${lv > 1 ? 's' : ''}` : '', n ? `${n.toLocaleString('en-US')} casino coins` : ''].filter(Boolean).join(' and ');
+      await save({ ann: `The owner gave everyone online ${what}!` });
+      await log(`Gift to everyone online: ${what} (${lv ? xp + ' got levels' : ''}${lv && n ? ', ' : ''}${n ? paid + ' got coins, ' + nolink + ' not linked' : ''})`);
+      return json({ ok: 1, riders: ids.length, xp, paid, nolink, fail });
     }
     default:
       return json({ e: 'bad' }, 400);

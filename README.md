@@ -814,6 +814,18 @@ Every rider shows an **emblem** (a small badge) and a **calling card** (a wide b
 - The in-match leaderboard shows each rider's emblem; bots have none.
 - Tests: `test/killcards.cjs` (a real derez between two riders, bots, the setting, the leaderboard, Claude's looks and the duel).
 
+## Owner events: scheduled Double XP, speed rounds, item storms, bounties, the Owner's Cup, gifts and Discord posts (version 2.76.0)
+
+The Admin panel's event tools (`game/src/js/43-admin.js`, `src/admin.js`):
+
+- **Discord:** an announcement can also be posted in #gr-updates ("From the owner: ..."), with or without **@everyone**.
+- **Scheduled Double XP:** pick a date and time (5 minutes to 14 days ahead) and 30 minutes to 3 hours; up to 6 at once, each with Drop. It is announced in #gr-updates when scheduled. When it starts, the minute cron (`admTick`) tells every public arena and posts **@everyone** "Double XP is on now", once. It adds to the Double XP button's own time (the later end wins, `admBoostEnd`). `ADM_AHEAD_MS` (tests) lowers the 4 minute minimum.
+- **Arena events** (public arenas only, 5 to 30 minutes; the panel uses 10): **Item storm** (taken item boxes come back after a quarter of the usual 10 s, `admStorm` in `bxTick`), **Speed round** (every bike 25% faster, `admSpd` in `step()`), **Bounty** on a rider from Riders online (every derez of that device pays +300 XP, times the XP multiplier, `admBountyHit`; the rider is told there is a bounty on them). One at a time; Stop ends it. Riders get a gold banner when one starts, and riders who connect later get it in the welcome (`ev` in the `adm` public part).
+- **Owner's Cup:** a tournament on the spot, 5 to 60 minutes from now, with a title and prize: 1,000 to 100,000 casino coins to the champion and 0 to 25,000 to every other rider (`cupMake` in `src/tsched.js`). It works like the Daily Tournament (`d: 2`, the lobby watch, `dclaim`; the prize is stored as `dpz:<code>`), is hosted by the owner (signed up at once), cannot be cancelled from the menu, and is posted in #gr-tournaments with @everyone. Upcoming shows its prize. The claim messages now say "Tournament coins" for both.
+- **Gift everyone online:** +1 or +2 levels, or 1 to 10,000 casino coins, to every rider online in the public arenas (one per rider id, the owner left out; coins only to riders with Discord linked, once per Discord member). Riders get a banner.
+- Also fixed: the panel knows the owner's own device outside a private lobby (`admUid`; `myUid()` only knows it in a lobby), so the owner's own row is left out of Riders online.
+- **Test:** `BASE=http://localhost:8796 node test/admin-events.mjs` against the server in its header (`--test-scheduled`, `ADM_AHEAD_MS`): Discord posts with and without @everyone, scheduling and its limits, the start reaching every arena once with one @everyone post, riders who join later, the three events, a cup from start to paid prizes, gifts of levels and coins, and in browser tabs a faster bike, a faster box, the bounty XP, Stop, and the panel on a phone.
+
 ## Owner tools: warnings, chat log, name reset, rider bans, stats and rider cards (version 2.75.0)
 
 More for the owner's Admin panel (`game/src/js/43-admin.js`, `src/admin.js`). Every action is still `POST /admin` with the owner's key.

@@ -93,12 +93,14 @@ function dailyHost(env, x) {
 }
 /* who signed up, kept apart from the list (which drops the tournament 3 hours after it opens) so coins can be claimed later */
 const saveSu = (st, x) => (x.d ? st.set('dsu:' + x.id, JSON.stringify(x.su.slice(0, TS_CAP))) : null);
-const dailyPrize = () => ` Prize: **${DAILY_WIN.toLocaleString('en-US')}** casino coins to the champion, **${DAILY_RIDE.toLocaleString('en-US')}** to every rider who plays.`;
+/* 2.76: an Owner's Cup (d: 2, made from the Admin panel) has its own prize: pw to the champion, pr to every other rider */
+const prizeOf = (x) => (x && x.d === 2 ? { w: x.pw | 0, r: x.pr | 0 } : { w: DAILY_WIN, r: DAILY_RIDE });
+const dailyPrize = (x) => { const p = prizeOf(x); return ` Prize: **${p.w.toLocaleString('en-US')}** casino coins to the champion${p.r ? `, **${p.r.toLocaleString('en-US')}** to every rider who plays` : ''}.`; };
 
 /* make today's daily when its time comes (from the minute cron, and from a menu asking for the list) */
 async function dailyEnsure(env, st, L, t, site) {
   if (!flag(env, 'DAILY')) return false;
-  if (L.some((x) => x.d && !x.op && x.at > t)) return false; /* the next one is already on the list */
+  if (L.some((x) => x.d === 1 && !x.op && x.at > t)) return false; /* the next one is already on the list */
   const test = parseInt(env.DAILY_IN_MS, 10);
   const at = test > 0 ? t + test : nextDaily(t);
   if (!(test > 0) && (at - t > DAILY_AHEAD || at - t < MIN_AHEAD)) return false;
@@ -114,6 +116,29 @@ async function dailyEnsure(env, st, L, t, site) {
       { ...(site ? { site } : {}), ch: 'tournaments', everyone: ping });
   }
   return true;
+}
+
+/* 2.76: the owner starts a tournament on the spot from the Admin panel (src/admin.js): an Owner's Cup. It runs like the daily (the same
+   lobby watch and claims, d: 2), starts min minutes from now, pays pw coins to the champion and pr to every other rider, is hosted by the
+   owner (signed up at once), and is posted in #tournaments with @everyone. Returns { id, at } or { e }. */
+export async function cupMake(env, o) {
+  const st = store(env), t = Date.now(), L = await loadPruned(st, t);
+  if (L.length >= MAX_ALL) return { e: 'full' };
+  const at = t + o.min * 60000;
+  const x = { id: code(L), t: o.title || "Owner's Cup", at, h: o.h, hn: o.hn, mx: 0, su: [[o.h, o.hn]], op: 0, c: t, rm: at - t < envMs(env.TS_REMIND_MS, REMIND) ? 1 : 0, p: '', v: 0, d: 2, pw: o.pw, pr: o.pr };
+  L.push(x);
+  await st.set('tsch', JSON.stringify(L));
+  await st.set('dly:' + x.id, String(at));
+  await st.set('dpz:' + x.id, JSON.stringify({ w: o.pw, r: o.pr }));
+  await saveSu(st, x);
+  if (on(env, 'DISCORD_TOURNAMENTS')) {
+    let site = '';
+    try { site = (await st.get('site')) || ''; } catch (e) {}
+    const ping = flag(env, 'DAILY_PING');
+    await post(env, `${ping ? '@everyone ' : ''}🏆 **${esc(x.t)}**, hosted by the owner, starts <t:${unix(at)}:t> (<t:${unix(at)}:R>).${dailyPrize(x)} Sign up:${link(site, 's', x.id) || ' from the main menu'}`,
+      { ...(site ? { site } : {}), ch: 'tournaments', everyone: ping });
+  }
+  return { id: x.id, at };
 }
 
 /* claim the coins for a daily that is over (see the top of this file) */
@@ -138,11 +163,14 @@ async function dailyClaim(env, st, me, nm, d, arenaOf) {
   if (!by) return json({ e: 'notyou' }, 409);
   /* the champion's prize: only for the rider whose name the final results give the champion (names are one per account) */
   const win = by === r.w && !!r.wn && (fold(r.wn) === fold(mine[1]) || fold(r.wn) === fold(nm));
-  const coins = win ? DAILY_WIN : DAILY_RIDE;
+  let pz = null;
+  try { pz = JSON.parse((await st.get('dpz:' + id)) || 'null'); } catch (e) {}
+  const cup = !!pz, coins = cup ? (win ? pz.w | 0 : pz.r | 0) : win ? DAILY_WIN : DAILY_RIDE; /* 2.76: an Owner's Cup pays its own prize */
+  if (!(coins > 0)) return json({ e: 'none' }, 409);
   const keys = ['dpay:' + id + ':r:' + me, 'dpay:' + id + ':m:' + member].concat(win ? ['dpay:' + id + ':w'] : []);
   const got = [];
   for (const k of keys) { if (!(await st.mark(k, 1))) { for (const g of got) await st.set(g, '0'); return json({ e: 'done' }, 409); } got.push(k); }
-  const p = await payCoins(env, member, coins, win ? 'Grid Runner: won the Daily Tournament' : 'Grid Runner: rode in the Daily Tournament');
+  const p = await payCoins(env, member, coins, (win ? 'Grid Runner: won the ' : 'Grid Runner: rode in the ') + (cup ? "Owner's Cup" : 'Daily Tournament'));
   if (!p.ok) { for (const g of got) await st.set(g, '0'); return json({ e: 'pay', s: p.status }, 502); }
   return json({ ok: 1, coins, win: win ? 1 : 0 });
 }
@@ -175,7 +203,7 @@ export async function tschedTick(env) {
     const st = store(env), t = Date.now(), L = await loadPruned(st, t);
     const posts = on(env, 'DISCORD_TOURNAMENTS') && L.some((x) => !x.op && (!x.rm || !x.sn));
     /* 2.72: the daily is due to be made when the next 6 PM is close and it is not on the list yet (cheap to check every minute) */
-    const dueDaily = flag(env, 'DAILY') && !L.some((x) => x.d && !x.op && x.at > t) && (parseInt(env.DAILY_IN_MS, 10) > 0 || nextDaily(t) - t <= DAILY_AHEAD);
+    const dueDaily = flag(env, 'DAILY') && !L.some((x) => x.d === 1 && !x.op && x.at > t) && (parseInt(env.DAILY_IN_MS, 10) > 0 || nextDaily(t) - t <= DAILY_AHEAD);
     if (!posts && !dueDaily) return;
     let site = '';
     try { site = (await st.get('site')) || (await env.BOARD.get(env.BOARD.idFromName('global')).site()) || ''; } catch (e) { /* no site known yet: the posts go without links */ }
@@ -184,10 +212,11 @@ export async function tschedTick(env) {
   } catch (e) { console.log('tsched tick failed', String(e && e.message || e).slice(0, 200)); }
 }
 
-const prizeTxt = (x) => (x.d ? dailyPrize() : x.p ? ` Prize: **${esc(x.p)}**${x.v > 0 ? ` (worth ${x.v} credits)` : ''}.` : '');
+const prizeTxt = (x) => (x.d ? dailyPrize(x) : x.p ? ` Prize: **${esc(x.p)}**${x.v > 0 ? ` (worth ${x.v} credits)` : ''}.` : '');
 function view(x, me, t) {
   return {
     id: x.id, t: x.t, at: x.at, hn: x.hn, mx: x.mx, n: x.su.length, op: x.op || 0, p: x.p || '', v: x.v | 0, d: x.d ? 1 : 0,
+    ...(x.d === 2 ? { cup: 1, pw: x.pw | 0, pr: x.pr | 0 } : {}),
     host: x.h === me, in: !!me && x.su.some((s) => s[0] === me),
     take: !x.op && t > x.at + TAKE_MS && !!me && x.su.some((s) => s[0] === me) && x.h !== me,
     who: x.su.slice(0, 8).map((s) => s[1]),
@@ -212,7 +241,7 @@ export async function tschedRoute(request, env, originOk, url, ctx, arenaOf) {
 
     if (d.a === 'list') {
       /* the daily and the reminders come from the cron (tschedTick); a menu asking for the list is a fallback for when the cron has not run yet */
-      if (flag(env, 'DAILY') && !L.some((x) => x.d && !x.op && x.at > t) && (parseInt(env.DAILY_IN_MS, 10) > 0 || nextDaily(t) - t <= DAILY_AHEAD)) await dailyEnsure(env, st, L, t, site);
+      if (flag(env, 'DAILY') && !L.some((x) => x.d === 1 && !x.op && x.at > t) && (parseInt(env.DAILY_IN_MS, 10) > 0 || nextDaily(t) - t <= DAILY_AHEAD)) await dailyEnsure(env, st, L, t, site);
       if (on(env, 'DISCORD_TOURNAMENTS') && L.some((x) => !x.op && (!x.rm || !x.sn))) {
         const p = remindDue(env, st, L, t, site);
         if (ctx) ctx.waitUntil(p); else await p;

@@ -154,7 +154,8 @@ function bxTick(t) {
   const on = run && !duel && !tnOn() && !admNoItems(); /* 2.74: the owner can switch items off in the public arena */
   if (bxHalf !== HALF) bxLayout();
   for (const b of BX) {
-    if (b.gone && now >= b.until) {
+    if (b.gone && now >= b.until - (admStorm() ? BXR * 0.75 : 0)) {
+      /* 2.76: the owner's item storm: boxes come back 4 times as fast */
       b.gone = false;
       b.t0 = now;
     }
