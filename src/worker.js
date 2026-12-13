@@ -16,7 +16,8 @@ import { DurableObject } from 'cloudflare:workers';
 import { isBad, mask } from './filter.js';
 import { boardRoute, Board, idOf } from './board.js';
 import { ownerIds } from './owner.js';
-import { adminRoute, admCfg, admPublic, admBanned, admMuted } from './admin.js';
+import { adminRoute, admCfg, admPublic, admBanned, admMuted, admRidBanned, admHidden } from './admin.js';
+import { HIDDEN_NM } from './admhide.js';
 import { acctRoute } from './acct.js';
 import { hubRoute, Hub } from './hub.js';
 import { post, on, names, esc } from './discord.js';
@@ -403,7 +404,7 @@ export class Arena extends DurableObject {
     let s = this.live.get(ws);
     if (!s) {
       const a = ws.deserializeAttachment() || {};
-      s = { id: a.id || null, ip: a.ip || '', by: a.by || '', tok: a.tok || '', room: a.room || '', pres: a.pres || {}, hello: !!a.hello, seen: now(), born: now(), attT: 0,
+      s = { id: a.id || null, ip: a.ip || '', by: a.by || '', tok: a.tok || '', room: a.room || '', pres: a.pres || {}, hello: !!a.hello, rid: a.rid || '', nm0: a.nm0 || '', seen: now(), born: now(), attT: 0,
         pb: bucket(80, 55), eb: bucket(14, 6), cb: bucket(4, 0.8), rb: bucket(100, 40), viol: 0, violT: now() };
       this.live.set(ws, s);
     }
@@ -414,7 +415,7 @@ export class Arena extends DurableObject {
     if (!force && t - s.attT < 1000) return;
     s.attT = t;
     const { me, ai, mc, ac, tn, tr, te, tl, tz, tw, tp, tq, tv, tj, ta, th, ...keep } = s.pres; /* the tournament keys are large, and the host sends them again every few seconds */
-    try { ws.serializeAttachment({ id: s.id, ip: s.ip, by: s.by, tok: s.tok, room: s.room, pres: keep, hello: s.hello }); } catch (e) {}
+    try { ws.serializeAttachment({ id: s.id, ip: s.ip, by: s.by, tok: s.tok, room: s.room, pres: keep, hello: s.hello, rid: s.rid || '', nm0: s.nm0 || '' }); } catch (e) {}
   }
   sockets() {
     return this.ctx.getWebSockets();
@@ -498,7 +499,40 @@ export class Arena extends DurableObject {
   }
   admEnforce() {
     const t = now();
-    for (const ws of this.sockets()) { const s = this.st(ws); if (!s.rej && s.hello && admBanned(this.adm, s.by, t)) this.admOut(ws, s); }
+    for (const ws of this.sockets()) {
+      const s = this.st(ws);
+      if (s.rej || !s.hello) continue;
+      if (admBanned(this.adm, s.by, t) || admRidBanned(this.adm, s.rid, t)) { this.admOut(ws, s); continue; }
+      this.admName(ws, s); /* 2.75: a name the owner reset, or gave back */
+    }
+  }
+  /* 2.75: the owner reset this rider's name: everyone sees "Rider" (nm0 keeps the real one, to put back). Tells the rider once. */
+  admName(ws, s) {
+    const hide = admHidden(this.adm, s.rid), shown = String(s.pres.nm || '');
+    if (hide && shown !== HIDDEN_NM) { s.nm0 = shown; s.pres.nm = HIDDEN_NM; }
+    else if (!hide && s.nm0) { s.pres.nm = s.nm0; s.nm0 = ''; }
+    else return;
+    this.dirty.set(s.id, Object.assign(this.dirty.get(s.id) || {}, { nm: s.pres.nm }));
+    this.save(ws, s, true);
+    this.send(ws, { t: 'e', k: 'adm', d: { nh: hide ? 1 : 0 }, f: 'srv' });
+    this.flush();
+  }
+  /* 2.75: a message from the owner to one device only (a warning); returns how many of its connections got it */
+  admTo(by, d) {
+    let n = 0;
+    for (const ws of this.sockets()) { const s = this.st(ws); if (!s.rej && s.hello && s.by === by) { this.send(ws, { t: 'e', k: 'adm', d, f: 'srv' }); n++; } }
+    return n;
+  }
+  /* 2.75: the last chat lines here, for the owner's chat log (kept in storage, so a hibernating arena keeps them) */
+  async admChat() {
+    if (!this.clog) this.clog = (await this.ctx.storage.get('clog')) || [];
+    return this.clog;
+  }
+  async chatLog(s, m, mu) {
+    await this.admChat();
+    this.clog.unshift({ t: now(), nm: String(s.pres.nm || 'Rider').slice(0, 16), by: s.by, id: s.rid || '', m, ...(mu ? { mu: 1 } : {}) });
+    if (this.clog.length > 50) this.clog.length = 50;
+    await this.ctx.storage.put('clog', this.clog);
   }
   admPush(msg) {
     this.adm = msg.cfg;
@@ -509,7 +543,7 @@ export class Arena extends DurableObject {
   }
   admWho() {
     const out = [];
-    for (const s of this.peerMap().values()) if (!s.rej) out.push({ id: s.id, by: s.by, nm: String(s.pres.nm || 'Rider'), lv: s.pres.lv | 0, ow: s.pres.ow | 0, on: now() - (s.meT || 0) < RIDING_MS ? 1 : 0 });
+    for (const s of this.peerMap().values()) if (!s.rej) out.push({ id: s.id, by: s.by, rid: s.rid || '', nm: String(s.nm0 || s.pres.nm || 'Rider'), lv: s.pres.lv | 0, ow: s.pres.ow | 0, on: now() - (s.meT || 0) < RIDING_MS ? 1 : 0, ...(s.nm0 ? { nh: 1 } : {}) });
     return out;
   }
 
@@ -636,6 +670,7 @@ export class Arena extends DurableObject {
         if (!take(s.pb)) { this.strike(ws, s); return; }
         const patch = cleanPresence(m.d);
         if (!Object.keys(patch).length) return;
+        if ('nm' in patch && s.nm0) { s.nm0 = patch.nm || s.nm0; patch.nm = HIDDEN_NM; } /* 2.75: a name the owner reset stays "Rider" */
         const mc0 = Array.isArray(s.pres.mc) ? s.pres.mc[0] : undefined, al0 = Array.isArray(s.pres.me) ? s.pres.me[4] : undefined;
         Object.assign(s.pres, patch);
         if (Array.isArray(patch.me) && +patch.me[5] >= ((this.adm && this.adm.rules && this.adm.rules.w) || 30) && s.room.startsWith('main') && (!this.roundEnd || now() - this.roundEnd > 20000)) { this.roundEnd = now(); this.rwin = { tok: s.tok || '', nm: String(s.pres.nm || '').slice(0, 16), t: this.roundEnd }; this.ctx.storage.put('rwin', this.rwin).catch(() => {}); } /* someone reached 30: the round is over and the next starts about 7 s later (the main menu shows it) */
@@ -666,7 +701,15 @@ export class Arena extends DurableObject {
         const peers = this.peerMap();
         const d = cleanEvent(m.k, m.d, s.room, peers);
         if (!d) return;
-        if (m.k === 'chat') { if (!this.adm) await this.admLoad(); if (admMuted(this.adm, s.by)) return; } /* 2.74: muted by the owner: the chat reaches nobody */
+        if (m.k === 'chat') {
+          if (!this.adm) await this.admLoad();
+          const mu = admMuted(this.adm, s.by);
+          if (s.room.startsWith('main')) this.ctx.waitUntil(this.chatLog(s, d.t, mu).catch(() => {})); /* 2.75: the owner's chat log */
+          if (mu) return; /* 2.74: muted by the owner: the chat reaches nobody */
+        }
+        if (s.nm0) { /* 2.75: a rider whose name the owner reset: their own name in what they send becomes "Rider" */
+          for (const f of ['v', 'k', 'n']) if (typeof d[f] === 'string' && d[f] === s.nm0) d[f] = HIDDEN_NM;
+        }
         this.broadcast({ t: 'e', k: m.k, d, f: s.id }, ws);
         if (m.k === 'kf' && on(this.env, 'DISCORD_STREAKS')) this.feedStreak(d, peers);
         return;
@@ -677,12 +720,24 @@ export class Arena extends DurableObject {
 
   /* 2.73: the Owner tag. Only the server sets ow on a presence: cleanPresence drops it from anything a client sends, and here it is 1 only
      when the key hashes to an owner's rider id (src/owner.js). Every screen then shows the tag and the "joined / left" banners. */
+  /* 2.75: every game sends its key now (not only the owner's), so the arena knows each rider's id (s.rid, never sent to other riders):
+     the owner's bans follow the rider to another device, and a reset name stays "Rider" */
   async ownSet(ws, s, k) {
-    const ow = /^[a-z0-9]{24,32}$/.test(k) && ownerIds(this.env).includes(await idOf(k)) ? 1 : 0;
-    if ((s.pres.ow | 0) === ow) return;
-    s.pres.ow = ow;
-    this.dirty.set(s.id, Object.assign(this.dirty.get(s.id) || {}, { ow }));
-    this.save(ws, s, true);
+    const rid = /^[a-z0-9]{24,32}$/.test(k) ? await idOf(k) : '';
+    const ow = rid && ownerIds(this.env).includes(rid) ? 1 : 0;
+    if (s.rid !== rid) {
+      if (s.nm0) { s.pres.nm = s.nm0; s.nm0 = ''; this.dirty.set(s.id, Object.assign(this.dirty.get(s.id) || {}, { nm: s.pres.nm })); } /* another name: not reset */
+      s.rid = rid;
+      this.save(ws, s, true);
+    }
+    if (!this.adm) await this.admLoad();
+    if (!ow && admRidBanned(this.adm, rid, now())) { this.admOut(ws, s); return; }
+    if ((s.pres.ow | 0) !== ow) {
+      s.pres.ow = ow;
+      this.dirty.set(s.id, Object.assign(this.dirty.get(s.id) || {}, { ow }));
+      this.save(ws, s, true);
+    }
+    if (!ow) this.admName(ws, s);
     this.flush();
   }
 

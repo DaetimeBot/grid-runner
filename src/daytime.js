@@ -11,6 +11,9 @@ export function tzOff(t, tz = DAILY_TZ) {
   return Date.UTC(p.year, p.month - 1, p.day, p.hour % 24, p.minute, p.second) - Math.floor(t / 1000) * 1000;
 }
 
+/* 2.75: the date in Alaska (the owner's day), as 2026-12-12: today's peak of riders online (src/status.js, src/admin.js) */
+export const dayKey = (t, tz = DAILY_TZ) => new Date(t + tzOff(t, tz)).toISOString().slice(0, 10);
+
 /* the next daily start after t: DAILY_H o'clock in Alaska, today or tomorrow there */
 export function nextDaily(t, h = DAILY_H, tz = DAILY_TZ) {
   for (let k = 0; k < 3; k++) {

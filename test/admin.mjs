@@ -177,7 +177,7 @@ if (process.env.SHOTS) await O.screenshot({ path: process.env.SHOTS + '/admin-pa
 await O.evaluate(() => [...document.querySelectorAll('#adp button')].find((b) => b.textContent === 'Back to normal').click());
 ok(await until(() => V.evaluate(() => WIN === 30 && !admNoItems() && aiM === 15), 5000), 'and back to normal');
 await O.evaluate(() => [...document.querySelectorAll('#adp button')].find((b) => b.textContent === 'Stop').click());
-await O.evaluate(() => { window.confirm = () => true; [...document.querySelectorAll('#adp .adr')].find((r) => /Viewer/.test(r.textContent)).querySelector('button:nth-of-type(2)').click(); });
+await O.evaluate(() => { window.confirm = () => true; [...[...document.querySelectorAll('#adp .adr')].find((r) => /Viewer/.test(r.textContent)).querySelectorAll('button')].find((x) => x.textContent === 'Kick').click(); });
 ok(await until(() => V.evaluate(() => GR_NET.state === 'removed'), 6000), 'Kick from the panel: the rider is removed', await O.evaluate(() => ({ msg: ADM.msg, rows: [...document.querySelectorAll('#adp .adr')].map((r) => r.textContent) })));
 const ph = await tab('Phone', 390, 844);
 await ph.evaluate((k) => { GR_OWN.me = () => true; GR_OWN.call = (body) => fetch('/admin', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ k, ...body }) }).then((r) => r.json().then((j) => ({ s: r.status, j }))); }, OWNER);

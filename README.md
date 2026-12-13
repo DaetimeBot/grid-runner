@@ -814,6 +814,19 @@ Every rider shows an **emblem** (a small badge) and a **calling card** (a wide b
 - The in-match leaderboard shows each rider's emblem; bots have none.
 - Tests: `test/killcards.cjs` (a real derez between two riders, bots, the setting, the leaderboard, Claude's looks and the duel).
 
+## Owner tools: warnings, chat log, name reset, rider bans, stats and rider cards (version 2.75.0)
+
+More for the owner's Admin panel (`game/src/js/43-admin.js`, `src/admin.js`). Every action is still `POST /admin` with the owner's key.
+
+- **The arena knows each rider now.** Every game sends the private key of the rider name in use to each room it is in (`{ t: 'o', k }`, also after switching names; before, only the owner's game did). The arena keeps only its hash, the rider id (`s.rid`, never sent to other riders), and the Owner tag works as before. The panel's online list carries it (`rid`).
+- **Warn:** a message to one device only (`admTo` in the arena). It shows in a box with an OK button (`#admW`, `admWarn`); nobody else sees it. A rider who is not online cannot be warned.
+- **Chat log:** each public arena keeps its last 50 chat lines in its storage (`clog`, `chatLog`), muted ones too (marked). The panel shows them newest first, with Warn, Mute and Card buttons.
+- **Reset name:** everyone sees the rider as "Rider" (`src/admhide.js`): the arena swaps the name on their presence, kill feed and derez messages (`admName`; the real name is kept in `nm0` to put back), and the leaderboard and progress save "Rider" for that rider id (each Worker reads the list at most once a minute; the reset writes "Rider" at once). The rider gets a message and can pick a new rider name (Settings, Account). **Give name back** undoes it. Picking a new name gives a new rider, which is not covered.
+- **Bans follow the rider:** a ban from the online list covers the device (`bans`) and the rider id (`rbans`) together, so the rider is removed again as soon as their game sends its key from another phone. A ban from a rider card (rider not online) covers the rider. One Unban lifts both. The owner can never be banned, nor their name reset (`e: 'self'`).
+- **Live stats** at the top of the panel: online now, riding, today's peak (Alaska day, counted by the Status store from the riders-online reports, `peak:<date>`), riders seen today and this week, new accounts in 7 days, and the top 5 riders seen this week by XP. Coin earnings are not recorded anywhere, so there is no "top earners" list.
+- **Rider cards** (from the online list, the chat log, the top riders, or Find a rider): level, XP, last seen, best derezzes and life, round and tournament wins, account and Discord link, where they are online, ban and mute state, and the owner's log lines about them, with every action for that rider in one place (warn, mute, kick, ban, unban, reset name, give levels or coins).
+- **Test:** `BASE=http://localhost:8796 node test/admin-tools.mjs` against the same server as `test/admin.mjs`: rider ids reach the owner and nobody else, warnings, the chat log with muted lines, name reset on the grid, leaderboard and card and back, rider bans on a second device and the combined unban, stats and cards, and in browser tabs the warning box, the chat log, a card with Reset name, and the panel on a phone. `SHOTS=<folder>` saves screenshots.
+
 ## Neon Cyan (version 2.74.1)
 
 Grid Runner keeps other games' and films' trademarks and their terms out of anything public, from posts and pictures to player-visible text in the game. So the light blue starter color has a name of its own, **Neon Cyan** (`BASEN` in `05-reward-tables.js`; only the name changed, so riders who chose it keep it: colors are saved by their value, `gr-col`). The bike is called a "light bike" in the Classic and Phantom body descriptions (`36-bodies.js`), and the Glow setting's help and the 2.20 notes speak of "the full neon look". The word "derez" and the other renames are on the list for going official.

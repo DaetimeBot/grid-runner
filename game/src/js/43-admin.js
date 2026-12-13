@@ -4,8 +4,27 @@
    Every rider's game also takes what the owner sets, from the server only ('adm' events from peer 'srv', and GR_NET.adm on connecting):
    ADM.bx  Double XP until then (xpMul adds 1)
    ADM.ru  public arena rules: w first to w derezzes, b: 0 no bots, i: 0 no items (admRuleTick applies them in the public arena only)
-   and the owner's announcements (admAnnounce). ===== */
-var ADM = { bx: 0, ru: null, seen: 0, wSet: 0, bSet: 0, cfg: null, log: [], who: [], found: [], msg: '', busy: false, open: false };
+   and the owner's announcements (admAnnounce).
+   2.75: a warning to one rider (w, admWarn) and a name the owner reset (nh). The panel adds live stats, the chat log, rider cards
+   (admCard), and bans that follow the rider (id) as well as the device (by). ===== */
+var ADM = {
+  bx: 0,
+  ru: null,
+  seen: 0,
+  wSet: 0,
+  bSet: 0,
+  cfg: null,
+  log: [],
+  who: [],
+  found: [],
+  msg: '',
+  busy: false,
+  open: false,
+  stats: null,
+  chat: null,
+  card: null,
+  cardOpen: 0
+};
 const admMe = () => LIVE && !!window.GR_OWN && GR_OWN.me();
 const admBx = () => !!ADM && Date.now() < ADM.bx;
 const admPub = () => LIVE && !duel && !tnOn() && /^main-/.test(curRoom());
@@ -15,6 +34,13 @@ const admNoItems = () => !!ADM && !!ADM.ru && ADM.ru.i === 0 && admPub();
 function admTake(d) {
   if (!d || typeof d !== 'object') return;
   if (typeof d.m === 'string') return admAnnounce(d.m);
+  if (typeof d.w === 'string') return admWarn(d.w);
+  if ('nh' in d)
+    return admAnnounce(
+      d.nh
+        ? 'The owner reset your name: other riders see you as Rider. Pick a new rider name (Settings, Account) to be seen again.'
+        : 'The owner gave you your name back.'
+    );
   if ('bx' in d) {
     const was = admBx();
     ADM.bx = Date.now() + Math.max(0, Math.min(4 * 36e5, +d.bx || 0));
@@ -100,7 +126,7 @@ function admEntry() {
     body.append(
       mkEl('span', 'mk', 'Owner only'),
       mkEl('h3', '', 'Admin panel'),
-      mkEl('p', '', 'Announce, Double XP, arena rules, mute, kick and ban riders, give XP or coins.')
+      mkEl('p', '', 'Live stats, chat log, announcements, Double XP, arena rules, warn, mute, kick and ban riders, rider cards.')
     );
     t.append(body);
     t.tabIndex = 0;
@@ -126,7 +152,9 @@ const ADM_ERR = {
   rider: 'No rider with that name.',
   link: 'That rider has not linked Discord, so coins cannot be sent.',
   pay: 'The casino did not take the payment. Try again in a minute.',
-  off: 'Casino payments are not set up on the server.'
+  off: 'Casino payments are not set up on the server.',
+  gone: 'That rider is not online any more.',
+  self: 'You cannot do that to the owner.'
 };
 /* actions run one after another: a second tap while one is on its way waits its turn instead of being lost */
 function admDo(body, okMsg) {
@@ -136,7 +164,7 @@ function admDo(body, okMsg) {
     const j = await admCall(body);
     ADM.msg = j.ok ? (typeof okMsg === 'function' ? okMsg(j) : okMsg) : ADM_ERR[j.e] || 'That did not work (' + (j.e || 'error') + ').';
     if (j.cfg) ADM.cfg = j.cfg;
-    await admRefresh(body.a === 'ban' || body.a === 'unban' || body.a === 'mute');
+    await admRefresh(body.a === 'ban' || body.a === 'unban' || body.a === 'mute' || body.a === 'name');
     return j;
   });
   ADM.q = p.catch(() => {});
@@ -150,8 +178,9 @@ async function admRefresh(who) {
     ADM.off = Date.now() - j.now;
   }
   if (who) {
-    const w = await admCall({ a: 'who' });
+    const [w, s] = await Promise.all([admCall({ a: 'who' }), admCall({ a: 'stats' })]);
     if (w.ok) ADM.who = w.list || [];
+    if (s.ok) ADM.stats = s;
   }
   admRender();
 }
@@ -183,7 +212,7 @@ function admRender() {
   P.querySelectorAll('input[data-k],select[data-k]').forEach(e => (vals[e.dataset.k] = e.value));
   P.textContent = '';
   if (keep) P.append(keep);
-  const c = ADM.cfg || { boost: 0, mutes: {}, bans: {}, rules: null },
+  const c = ADM.cfg || { boost: 0, mutes: {}, bans: {}, rbans: {}, names: {}, rules: null },
     t = Date.now() - (ADM.off || 0);
   const sec = (title, ...kids) => {
     const s = mkEl('section', 'adsec');
@@ -211,6 +240,9 @@ function admRender() {
   const st = mkEl('p', 'admsg', ADM.msg || '');
   st.setAttribute('aria-live', 'polite');
   P.append(st);
+
+  /* 2.75: live stats */
+  sec('Live stats', admStatsView());
 
   /* announcement */
   const am = inp('ann', 'Message for every rider (160 letters)', 160);
@@ -297,47 +329,69 @@ function admRender() {
   for (const r of ADM.who) {
     if (!r.by || r.by === myBy || r.ow || seenBy.has(r.by)) continue;
     seenBy.add(r.by);
-    const muted = !!c.mutes[r.by],
-      nm = clean(r.nm) || 'Rider';
+    const nm = clean(r.nm) || 'Rider';
     const d = mkEl('div', 'adr');
     d.append(
       mkEl(
         'span',
         'adn',
         nm +
+          (r.nh ? ' (shown as Rider)' : '') +
           (r.lv ? ' · LV ' + r.lv : '') +
           ' · ' +
           (r.room === 'main-1' ? 'arena 1' : 'arena ' + r.room.slice(5)) +
           (r.on ? '' : ' (menu)')
       )
     );
-    d.append(
-      btn(
-        muted ? 'Unmute' : 'Mute',
-        () => admDo({ a: 'mute', by: r.by, nm, on: muted ? 0 : 1 }, (muted ? 'Unmuted ' : 'Muted ') + nm + '.'),
-        'lbtn sm'
-      ),
-      btn('Kick', () => admDo({ a: 'ban', by: r.by, nm, min: 0 }, nm + ' was kicked (out for 2 minutes).'), 'lbtn sm'),
-      btn(
-        'Ban 1 day',
-        () => confirm('Ban ' + nm + ' for a day?') && admDo({ a: 'ban', by: r.by, nm, min: 1440 }, nm + ' is banned for a day.'),
-        'lbtn sm'
-      ),
-      btn(
-        'Ban',
-        () => confirm('Ban ' + nm + ' until you unban them?') && admDo({ a: 'ban', by: r.by, nm, min: -1 }, nm + ' is banned.'),
-        'lbtn sm bad'
-      )
-    );
+    d.append(...admModBtns(r.by, r.rid, nm, c));
+    if (r.rid) d.append(btn('Card', () => admCard(r.rid), 'lbtn sm'));
     list.append(d);
   }
   if (!list.childElementCount) list.append(mkEl('p', 'adnote', 'Nobody else is online right now.'));
   sec('Riders online', row(btn('Refresh', () => ((ADM.msg = ''), admRefresh(true)), 'lbtn sm')), list);
 
+  /* 2.75: the chat log (every public arena, newest first) */
+  const cl = mkEl('div', 'adlist adchat');
+  if (ADM.chat)
+    for (const x of ADM.chat.slice(0, 40)) {
+      const d = mkEl('div', 'adr'),
+        nm = clean(x.nm) || 'Rider';
+      const tx = mkEl('span', 'adn adcm');
+      tx.append(
+        mkEl('b', '', admClock(x.t) + ' ' + nm + (x.mu ? ' (muted)' : '') + ': '),
+        document.createTextNode(String(x.m || '').slice(0, 120))
+      );
+      d.append(tx);
+      if (x.by && x.by !== myBy) {
+        d.append(btn('Warn', () => admWarnAsk(x.by, nm), 'lbtn sm'));
+        if (!c.mutes[x.by])
+          d.append(btn('Mute', () => admDo({ a: 'mute', by: x.by, id: x.id, nm, on: 1 }, 'Muted ' + nm + '.'), 'lbtn sm'));
+        if (x.id) d.append(btn('Card', () => admCard(x.id), 'lbtn sm'));
+      }
+      cl.append(d);
+    }
+  if (ADM.chat && !cl.childElementCount) cl.append(mkEl('p', 'adnote', 'No chat yet.'));
+  sec(
+    'Chat log',
+    row(
+      btn(
+        ADM.chat ? 'Refresh' : 'Show chat',
+        async () => {
+          const j = await admCall({ a: 'chat' });
+          ADM.chat = (j && j.list) || [];
+          admRender();
+        },
+        'lbtn sm'
+      )
+    ),
+    cl
+  );
+
   /* muted and banned */
   const ml = Object.entries(c.mutes),
-    bl = Object.entries(c.bans).filter(([, v]) => v.u === -1 || v.u > t);
-  if (ml.length || bl.length) {
+    bl = Object.entries(c.bans).filter(([, v]) => v.u === -1 || v.u > t),
+    rl = Object.entries(c.rbans || {}).filter(([id, v]) => (v.u === -1 || v.u > t) && !bl.some(([, b]) => b.id === id));
+  if (ml.length || bl.length || rl.length) {
     const L = mkEl('div', 'adlist');
     for (const [by, v] of ml) {
       const d = mkEl('div', 'adr');
@@ -347,18 +401,22 @@ function admRender() {
       );
       L.append(d);
     }
-    for (const [by, v] of bl) {
+    for (const [key, v, isRid] of bl.map(x => [...x, 0]).concat(rl.map(x => [...x, 1]))) {
       const d = mkEl('div', 'adr');
       d.append(
-        mkEl('span', 'adn', v.nm + ' · ' + (v.u === -1 ? 'banned' : 'out for ' + admLeft(v.u - t))),
-        btn('Unban', () => admDo({ a: 'unban', by }, 'Unbanned ' + v.nm + '.'), 'lbtn sm')
+        mkEl(
+          'span',
+          'adn',
+          v.nm + ' · ' + (v.u === -1 ? 'banned' : 'out for ' + admLeft(v.u - t)) + (v.id || isRid ? ' (rider)' : ' (device)')
+        ),
+        btn('Unban', () => admDo(isRid ? { a: 'unban', id: key } : { a: 'unban', by: key }, 'Unbanned ' + v.nm + '.'), 'lbtn sm')
       );
       L.append(d);
     }
     sec('Muted and banned', L);
   }
 
-  /* give XP or coins */
+  /* find a rider: their card has XP, coins, name reset and bans */
   const fn = inp('find', 'Rider name', 16);
   const find = async () => {
     const v = fn.value.trim();
@@ -371,41 +429,246 @@ function admRender() {
   fn.onkeydown = e => e.key === 'Enter' && find();
   const gl = mkEl('div', 'adlist');
   for (const r of ADM.found) {
-    const d = mkEl('div', 'adr'),
-      ci = inp('coins-' + r.id, 'Coins', 6, 'number');
+    const d = mkEl('div', 'adr');
+    d.append(
+      mkEl('span', 'adn', r.nm + ' · LV ' + r.lv),
+      btn('Open card', () => admCard(r.id), 'lbtn sm go')
+    );
+    gl.append(d);
+  }
+  sec(
+    'Find a rider',
+    mkEl('p', 'adnote', 'Give XP or coins, reset a name or ban a rider from their card.'),
+    row(fn, btn('Find', find, 'lbtn sm')),
+    gl
+  );
+
+  /* what was done */
+  if (ADM.log.length) {
+    const L = mkEl('div', 'adlog');
+    for (const x of ADM.log.slice(0, 12)) L.append(mkEl('div', '', admClock(x.t, 1) + '  ' + x.line));
+    sec('Recent', L);
+  }
+  if (ADM.cardOpen) admCardView(P, sec, row, inp, c, t);
+}
+const admClock = (t, day) =>
+  new Date(t).toLocaleString(
+    [],
+    day ? { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' } : { hour: 'numeric', minute: '2-digit' }
+  );
+/* the moderation buttons for one device (by) and, when the arena knows it, its rider (rid): a ban covers both */
+function admModBtns(by, rid, nm, c) {
+  const muted = !!c.mutes[by],
+    ban = (min, msg) => admDo({ a: 'ban', by, id: rid || '', nm, min }, msg);
+  return [
+    btn('Warn', () => admWarnAsk(by, nm), 'lbtn sm'),
+    btn(
+      muted ? 'Unmute' : 'Mute',
+      () => admDo({ a: 'mute', by, id: rid || '', nm, on: muted ? 0 : 1 }, (muted ? 'Unmuted ' : 'Muted ') + nm + '.'),
+      'lbtn sm'
+    ),
+    btn('Kick', () => ban(0, nm + ' was kicked (out for 2 minutes).'), 'lbtn sm'),
+    btn('Ban 1 day', () => confirm('Ban ' + nm + ' for a day?') && ban(1440, nm + ' is banned for a day.'), 'lbtn sm'),
+    btn('Ban', () => confirm('Ban ' + nm + ' until you unban them?') && ban(-1, nm + ' is banned.'), 'lbtn sm bad')
+  ];
+}
+function admWarnAsk(by, nm) {
+  const m = prompt('Warning for ' + nm + ' (only they see it):', 'Please keep it friendly, or you will be muted.');
+  if (m && m.trim()) admDo({ a: 'warn', by, nm, m: m.trim() }, nm + ' got your warning.');
+}
+
+/* ===== 2.75: a warning from the owner (only this rider sees it; it stays until OK) ===== */
+function admWarn(m) {
+  let e = $('admW');
+  if (!e) {
+    e = mkEl('div', '');
+    e.id = 'admW';
+    e.setAttribute('role', 'alertdialog');
+    e.setAttribute('aria-label', 'Warning from the owner');
+    document.body.append(e);
+  }
+  e.textContent = '';
+  const h = mkEl('h3', '');
+  h.append(ownTag(), document.createTextNode(' Warning from the owner'));
+  const ok = btn('OK', () => (e.style.display = 'none'), 'lbtn go');
+  e.append(h, mkEl('p', '', String(m).slice(0, 160)), ok);
+  e.style.display = 'block';
+  try {
+    SND.play('ding');
+  } catch (er) {}
+}
+
+/* ===== 2.75: live stats, at the top of the panel ===== */
+function admStatsView() {
+  const s = ADM.stats,
+    box = mkEl('div', 'adstats');
+  if (!s) {
+    box.append(mkEl('p', 'adnote', 'Loading...'));
+    return box;
+  }
+  for (const [n, l] of [
+    [s.on, 'online now'],
+    [s.riding, 'riding'],
+    [s.peak, "today's peak"],
+    [s.today, 'today'],
+    [s.week, 'this week'],
+    [s.fresh, 'new accounts (7 days)']
+  ]) {
+    const d = mkEl('div', 'adst');
+    d.append(mkEl('b', '', String(n | 0)), mkEl('span', '', l));
+    box.append(d);
+  }
+  if (s.top && s.top.length) {
+    const p = mkEl('p', 'adnote', 'Top riders this week: ');
+    s.top.forEach((r, i) => {
+      const a = btn(r.nm + ' (LV ' + r.lv + ')', () => admCard(r.id), 'adlink');
+      p.append(a, document.createTextNode(i < s.top.length - 1 ? ', ' : ''));
+    });
+    box.append(p);
+  }
+  return box;
+}
+
+/* ===== 2.75: a rider's card ===== */
+async function admCard(id) {
+  ADM.cardOpen = 1;
+  ADM.card = { id, wait: 1 };
+  admRender();
+  const j = await admCall({ a: 'card', id });
+  ADM.card = j.ok ? j : { id, e: j.e };
+  admRender();
+  const el = $('adcard');
+  if (el && el.scrollIntoView) el.scrollIntoView({ block: 'start' });
+}
+function admCardView(P, sec, row, inp, c, t) {
+  const r = ADM.card || {},
+    close = btn('Close', () => ((ADM.cardOpen = 0), (ADM.card = null), admRender()), 'lbtn sm');
+  let s;
+  if (r.wait) s = sec('Rider card', mkEl('p', 'adnote', 'Loading...'), row(close));
+  else if (!r.ok) s = sec('Rider card', mkEl('p', 'adnote', ADM_ERR[r.e] || 'Could not load that rider.'), row(close));
+  else {
+    const nm = r.nm,
+      ago = r.seen ? admLeft(Date.now() - r.seen) + ' ago' : 'never';
+    const info = mkEl('div', 'adlog');
+    const line = x => info.append(mkEl('div', '', x));
+    line(
+      'Level ' +
+        r.lv +
+        ' · ' +
+        Number(r.xp).toLocaleString('en-US') +
+        ' XP · last seen ' +
+        (r.online.length ? 'now' : ago) +
+        (r.hidden ? ' · name reset (shown as Rider)' : '')
+    );
+    line(
+      'Best ' + r.kills + ' derezzes, longest life ' + Math.round(r.life) + ' s · ' + r.rw + ' round wins · ' + r.tw + ' tournament wins'
+    );
+    line(
+      (r.acct ? 'Account since ' + new Date(r.since).toLocaleDateString() : 'No account') +
+        ' · Discord ' +
+        (r.discord ? 'linked' : 'not linked')
+    );
+    if (r.online.length)
+      line(
+        'Online: ' + r.online.map(o => (o.room === 'main-1' ? 'arena 1' : 'arena ' + o.room.slice(5)) + (o.on ? '' : ' (menu)')).join(', ')
+      );
+    if (r.ban) line('Banned ' + (r.ban.u === -1 ? 'until unbanned' : 'for ' + admLeft(r.ban.u - t) + ' more'));
+    if (r.mutes.length) line('Muted');
+    const acts = [];
+    if (!r.owner) {
+      const dev = r.online[0] && r.online[0].by;
+      if (dev) acts.push(...admModBtns(dev, r.id, nm, c));
+      else if (!r.ban) {
+        acts.push(
+          btn(
+            'Ban 1 day',
+            () =>
+              confirm('Ban ' + nm + ' for a day?') &&
+              admDo({ a: 'ban', id: r.id, nm, min: 1440 }, nm + ' is banned for a day.').then(() => admCard(r.id)),
+            'lbtn sm'
+          ),
+          btn(
+            'Ban',
+            () =>
+              confirm('Ban ' + nm + ' until you unban them?') &&
+              admDo({ a: 'ban', id: r.id, nm, min: -1 }, nm + ' is banned.').then(() => admCard(r.id)),
+            'lbtn sm bad'
+          )
+        );
+      }
+      if (r.ban)
+        acts.push(btn('Unban', () => admDo({ a: 'unban', id: r.id }, 'Unbanned ' + nm + '.').then(() => admCard(r.id)), 'lbtn sm'));
+      acts.push(
+        btn(
+          r.hidden ? 'Give name back' : 'Reset name',
+          () =>
+            (r.hidden ||
+              confirm('Reset ' + nm + "'s name? Everyone will see them as Rider until they pick a new name or you give it back.")) &&
+            admDo({ a: 'name', id: r.id, on: r.hidden ? 0 : 1 }, r.hidden ? nm + ' has their name back.' : nm + "'s name was reset.").then(
+              () => admCard(r.id)
+            ),
+          'lbtn sm'
+        )
+      );
+    }
+    const ci = inp('coins-' + r.id, 'Coins', 6, 'number');
     ci.min = 1;
     ci.max = 100000;
-    d.append(mkEl('span', 'adn', r.nm + ' · LV ' + r.lv));
-    for (const n of [1, 5, 10])
-      d.append(btn('+' + n + ' LV', () => admDo({ a: 'xp', id: r.id, lv: n }, j => r.nm + ' is now level ' + j.to + '.'), 'lbtn sm'));
-    d.append(
+    const give = row(
+      ...[1, 5, 10].map(n =>
+        btn(
+          '+' + n + ' LV',
+          () => admDo({ a: 'xp', id: r.id, lv: n }, j => nm + ' is now level ' + j.to + '.').then(() => admCard(r.id)),
+          'lbtn sm'
+        )
+      ),
       ci,
       btn(
         'Give coins',
         () => {
           const n = Math.round(+ci.value || 0);
           if (n < 1 || n > 100000) return ((ADM.msg = 'Coins: 1 to 100,000.'), admRender());
-          if (confirm('Send ' + n.toLocaleString('en-US') + ' casino coins to ' + r.nm + '?'))
+          if (confirm('Send ' + n.toLocaleString('en-US') + ' casino coins to ' + nm + '?'))
             admDo({ a: 'coins', id: r.id, n }, j => j.n.toLocaleString('en-US') + ' casino coins sent to ' + j.nm + '.');
         },
         'lbtn sm go'
       )
     );
-    gl.append(d);
+    const log = mkEl('div', 'adlog');
+    for (const x of r.log || []) log.append(mkEl('div', '', admClock(x.t, 1) + '  ' + x.line));
+    s = sec(
+      'Rider card: ' + nm + (r.owner ? ' (Owner)' : ''),
+      info,
+      ...(acts.length ? [row(...acts)] : []),
+      give,
+      ...(r.log && r.log.length ? [log] : []),
+      row(close)
+    );
   }
-  sec('Give XP or coins', row(fn, btn('Find', find, 'lbtn sm')), gl);
-
-  /* what was done */
-  if (ADM.log.length) {
-    const L = mkEl('div', 'adlog');
-    for (const x of ADM.log.slice(0, 12))
-      L.append(
-        mkEl(
-          'div',
-          '',
-          new Date(x.t).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + '  ' + x.line
-        )
-      );
-    sec('Recent', L);
-  }
+  s.id = 'adcard';
+  s.classList.add('adcard');
+  /* the card goes right under the status line, so it is what the owner sees first */
+  const st = P.querySelector('.admsg');
+  if (st && st.nextSibling) P.insertBefore(s, st.nextSibling);
 }
+
+/* 2.75: the bits of the panel that are new (kept here instead of css/base.css) */
+(() => {
+  const css = document.createElement('style');
+  css.textContent = `
+#adp .adstats{display:flex;flex-wrap:wrap;gap:6px}
+#adp .adst{flex:1 1 80px;background:rgba(255,210,63,.08);border-radius:4px;padding:6px 8px;text-align:center}
+#adp .adst b{display:block;font:700 18px Orbitron,sans-serif;color:#ffd23f}
+#adp .adst span{font-size:11px;color:#d8cba0}
+#adp .adstats .adnote{flex:1 1 100%;margin:4px 0 0}
+#adp .adlink{background:none;border:0;padding:0;color:#ffe28a;text-decoration:underline;font:inherit;cursor:pointer}
+#adp .adchat{max-height:260px;overflow:auto}
+#adp .adcm{white-space:normal;flex-basis:100%}
+#adp .adcm b{color:#ffe28a;font-weight:600}
+#adp .adcard{border:1px solid #ffd23f;border-radius:5px;padding:10px;margin:6px 0;background:rgba(255,210,63,.06)}
+#admW{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:70;display:none;box-sizing:border-box;width:min(420px,92vw);
+padding:16px 18px;background:rgba(14,4,4,.97);border:1px solid #ff7a59;border-radius:6px;box-shadow:0 0 30px rgba(255,122,89,.4);color:#fff;text-align:center}
+#admW h3{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 0 8px;font:700 14px Orbitron,sans-serif;color:#ffb199}
+#admW p{margin:0 0 12px;font-size:15px;line-height:1.4}`;
+  document.head.append(css);
+})();

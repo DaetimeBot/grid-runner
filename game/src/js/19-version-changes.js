@@ -30,6 +30,16 @@ function verText() {
 }
 const CHANGES = [
   [
+    '2.75.0',
+    'Owner tools: warnings, chat log and more',
+    [
+      'The owner can now send a rider a private warning. It pops up on their screen until they press OK.',
+      'The owner can see the recent chat from every public arena, and can reset a rider\'s name: everyone sees them as "Rider" until they pick a new name.',
+      'A ban from the owner now follows the rider to any device, not just the one they were on.',
+      "The Admin panel also has live stats (riders online, today's peak, riders this week) and a card for each rider."
+    ]
+  ],
+  [
     '2.74.1',
     'Neon Cyan',
     [

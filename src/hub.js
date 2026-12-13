@@ -10,6 +10,7 @@ import { isBad } from './filter.js';
 import { post, on, esc } from './discord.js';
 import { EV, evTimes } from './event.js';
 import { mergeList } from './merge.js';
+import { hiddenIds, HIDDEN_NM } from './admhide.js';
 
 /* the level curve; the game has the same two lines (a test checks they agree) */
 export const MAXLV = 100;
@@ -86,7 +87,9 @@ export async function hubRoute(request, url, env, originOk, ctx) {
     try { d = JSON.parse(text); } catch (e) { /* falls through */ }
     if (!d || typeof d !== 'object' || typeof d.k !== 'string' || !KEY_RE.test(d.k) || !ACTIONS.has(d.a)) return new Response('Bad request', { status: 400, headers: HDR });
     const stub = env.HUB.get(env.HUB.idFromName('global'));
-    const res = await stub.act(await idOf(d.k), d, request.headers.get('CF-Connecting-IP') || 'unknown');
+    const id = await idOf(d.k);
+    if (typeof d.nm === 'string' && (await hiddenIds(env)).has(id)) d.nm = HIDDEN_NM; /* 2.75: the owner reset this rider's name */
+    const res = await stub.act(id, d, request.headers.get('CF-Connecting-IP') || 'unknown');
     if (res.hit && ctx && on(env, 'DISCORD_CLAUDE')) ctx.waitUntil(claudePost(env, res.hit, url.origin));
     return json(res.body, res.code);
   } catch (e) {
@@ -173,6 +176,8 @@ export class Hub extends DurableObject {
 
   one(sql, ...a) { return this.sql.exec(sql, ...a).toArray()[0] || null; }
   all(sql, ...a) { return this.sql.exec(sql, ...a).toArray(); }
+  /* 2.75: the owner reset a rider's name, or gave it back (src/admin.js, src/admhide.js) */
+  admNm(id, nm) { this.sql.exec('UPDATE pl SET nm = ? WHERE id = ?', nm, id); return true; }
   /* 2.74: the owner gives a rider lv levels of XP (src/admin.js); like linkBoost, progress into the current level is kept */
   admXp(id, lv) {
     const r = this.one('SELECT xp FROM pl WHERE id = ?', id);

@@ -132,5 +132,8 @@ People and matches
   OWNB     owners seen in the room, for the banners        [27]   ownWatch/ownAnn  owner joined / left banners      [27]
   ADM      the owner's settings (bx Double XP until, ru rules) and the Admin panel's state [43]   admTake  apply what the server sent [43]
   admMe/admPub/admBx/admNoItems  owner? public arena? owner's Double XP on? items off? [43]   admShow/admRender/admDo  the panel [43]
+  admWarn  the owner's warning box (#admW, 2.75)            [43]   admModBtns/admWarnAsk  Warn, Mute, Kick, Ban buttons [43]
+  admCard/admCardView  a rider's card in the panel      [43]   admStatsView  live stats at the top of the panel  [43]
+  admClock time of day for the chat log and Recent         [43]
 All the js files are one <script> on the page, so a name made in one file can be used in any other (after its file has run).
 ```

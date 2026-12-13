@@ -8,6 +8,7 @@
 import { DurableObject } from 'cloudflare:workers';
 import { isBad } from './filter.js';
 import { mergeList } from './merge.js';
+import { hiddenIds, HIDDEN_NM } from './admhide.js';
 
 const TOP_EACH = 100;       /* rows sent: the top 100 by kills plus the top 100 by longest life (shared rows count once) */
 const MAX_ROWS = 1000;      /* the board never holds more than this; the lowest scores drop off */
@@ -163,7 +164,9 @@ export async function boardRoute(request, url, env, originOk) {
         pf: d.pf === 'm' || d.pf === 'd' ? d.pf : '',
         rw: int(d.rw, 0, 100000),
       };
-      return reply(await stub.put(await idOf(d.k), v, ip));
+      const id = await idOf(d.k);
+      if ((await hiddenIds(env)).has(id)) v.nm = HIDDEN_NM; /* 2.75: the owner reset this rider's name */
+      return reply(await stub.put(id, v, ip));
     }
     return new Response('Method not allowed', { status: 405, headers: HDR });
   } catch (e) {
@@ -264,6 +267,11 @@ export class Board extends DurableObject {
     for (const r of a.concat(b)) if (!seen.has(r.id)) { seen.add(r.id); out.push(tidy(r)); }
     return out;
   }
+
+  /* 2.75: the owner reset a rider's name (src/admin.js): their row shows "Rider" now, not at their next score */
+  admNm(id, nm) { this.sql.exec('UPDATE lb SET nm = ? WHERE id = ?', nm, id); return true; }
+  /* 2.75: accounts made since t (the Admin panel's stats) */
+  admNew(t) { return this.sql.exec('SELECT COUNT(*) AS n FROM acct WHERE t > ?', t).toArray()[0].n | 0; }
 
   one(id) {
     const r = this.sql.exec(`SELECT ${COLS} FROM lb WHERE id = ?`, id).toArray()[0];

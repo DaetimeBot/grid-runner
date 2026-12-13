@@ -15,29 +15,43 @@
      coins  { id, n }                     pays a rider's linked Discord n casino coins (1 to 100,000), logged
      rules  { w, b, i }                   public arena rules: first to w derezzes (10 to 100, 0: normal), bots off (b: 0), items off (i: 0);
                                           rules: null puts everything back
+   2.75:
+     warn   { by, nm, m }                 a warning only that device sees (it has to press OK); { n } connections reached, or { e: 'gone' }
+     chat   {}                            the last chat lines of every public arena, newest first: [{ room, t, nm, by, id, m, mu }]
+     ban    { by?, id?, nm, min }         by bans the device, id (a rider id) the rider on any device; the arena learns a rider's id from
+                                          the key every game now sends ({ t: 'o' }), so a banned rider on a new phone is removed too
+     unban  { by?, id? }                  lifts both halves of a ban
+     name   { id, on }                    resets a rider's name (everyone sees "Rider", src/admhide.js) or puts it back (on: 0)
+     stats  {}                            online now, today's peak, riders seen today and this week, new accounts this week, top levels
+     card   { id }                        one rider: level, XP, last seen, board numbers, Discord linked, online now, bans, mutes, log
    The settings live in the Status store under 'admcfg' and every public arena gets them at once (Arena.admPush in src/worker.js);
    an arena also reads them when it wakes, and lobbies (tournaments) read them each minute. */
 import { idOf, cleanName } from './board.js';
 import { ownerIds } from './owner.js';
 import { payCoins } from './chal.js';
 import { mask } from './filter.js';
+import { hiddenSet, HIDDEN_NM } from './admhide.js';
+import { dayKey } from './daytime.js';
 
 const HDR = { 'Cache-Control': 'no-store', 'Content-Type': 'application/json' };
 const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: HDR });
 const store = (env) => env.STATUS.get(env.STATUS.idFromName('global'));
 const hub = (env) => env.HUB.get(env.HUB.idFromName('global'));
+const board = (env) => env.BOARD.get(env.BOARD.idFromName('global'));
+const msg160 = (v) => String(v || '').replace(/\s+/g, ' ').trim().slice(0, 160);
 export const MAIN_ROOMS = ['main-1', 'main-2', 'main-3', 'main-4', 'main-5', 'main-6'];
 const BY = /^[a-zA-Z0-9_-]{4,40}$/, RID = /^[a-f0-9]{16}$/;
 
 export async function admCfg(st) {
   let c = {};
   try { c = JSON.parse((await st.get('admcfg')) || '{}') || {}; } catch (e) {}
-  return { boost: +c.boost || 0, mutes: c.mutes || {}, bans: c.bans || {}, rules: c.rules || null };
+  return { boost: +c.boost || 0, mutes: c.mutes || {}, bans: c.bans || {}, rbans: c.rbans || {}, names: c.names || {}, rules: c.rules || null };
 }
 /* drop what has run out, so the list does not grow forever */
 function prune(c, t) {
   if (c.boost && c.boost < t) c.boost = 0;
   for (const [k, v] of Object.entries(c.bans)) if (v.u > 0 && v.u < t) delete c.bans[k];
+  for (const [k, v] of Object.entries(c.rbans)) if (v.u > 0 && v.u < t) delete c.rbans[k];
   return c;
 }
 /* the message every arena gets: the public part (Double XP time left, rules) and the private lists */
@@ -64,6 +78,12 @@ export async function adminRoute(request, env, originOk, ctx, arenaOf) {
     await st.set('admlog', JSON.stringify(L.slice(0, 40)));
   };
   const rider = async (id) => (RID.test(id || '') ? hub(env).one('SELECT id, nm, lv FROM pl WHERE id = ?', id).catch(() => null) : null);
+  const allWho = async () => {
+    const out = [];
+    await Promise.all(MAIN_ROOMS.map(async (r) => { try { for (const p of await arenaOf(r).admWho()) out.push({ room: r, ...p }); } catch (e) {} }));
+    return out;
+  };
+  const isOwner = (id) => ownerIds(env).includes(id);
 
   switch (a) {
     case 'cfg': {
@@ -72,9 +92,7 @@ export async function adminRoute(request, env, originOk, ctx, arenaOf) {
       return json({ ok: 1, cfg: c, now: t, log: L });
     }
     case 'who': {
-      const out = [];
-      await Promise.all(MAIN_ROOMS.map(async (r) => { try { for (const p of await arenaOf(r).admWho()) out.push({ room: r, ...p }); } catch (e) {} }));
-      return json({ ok: 1, list: out });
+      return json({ ok: 1, list: await allWho() });
     }
     case 'ann': {
       const m = String(d.m || '').replace(/\s+/g, ' ').trim().slice(0, 160);
@@ -92,27 +110,33 @@ export async function adminRoute(request, env, originOk, ctx, arenaOf) {
       return json({ ok: 1, cfg: c });
     }
     case 'mute': {
-      const by = String(d.by || '');
+      const by = String(d.by || ''), id = String(d.id || '');
       if (!BY.test(by)) return json({ e: 'bad' }, 400);
       const nm = cleanName(d.nm) || 'Rider';
-      if (d.on) c.mutes[by] = { nm, t }; else delete c.mutes[by];
+      if (d.on) c.mutes[by] = { nm, t, ...(RID.test(id) ? { id } : {}) }; else delete c.mutes[by];
       await save();
       await log((d.on ? 'Muted ' : 'Unmuted ') + nm);
       return json({ ok: 1, cfg: c });
     }
     case 'ban': {
-      const by = String(d.by || ''), min = Math.round(+d.min || 0);
-      if (!BY.test(by) || min < -1 || min > 525600) return json({ e: 'bad' }, 400);
-      const nm = cleanName(d.nm) || 'Rider';
-      c.bans[by] = { nm, t, u: min === -1 ? -1 : t + (min || 2) * 60000 };
-      await save({ kick: by });
+      const by = BY.test(String(d.by || '')) ? String(d.by) : '', id = RID.test(String(d.id || '')) ? String(d.id) : '', min = Math.round(+d.min || 0);
+      if ((!by && !id) || min < -1 || min > 525600) return json({ e: 'bad' }, 400);
+      if (id && isOwner(id)) return json({ e: 'self' });
+      const nm = cleanName(d.nm) || 'Rider', v = { nm, t, u: min === -1 ? -1 : t + (min || 2) * 60000 };
+      if (by) c.bans[by] = { ...v, ...(id ? { id } : {}) };
+      if (id) c.rbans[id] = { ...v, ...(by ? { by } : {}) };
+      await save();
       await log(min === 0 ? 'Kicked ' + nm : min === -1 ? 'Banned ' + nm + ' until unbanned' : `Banned ${nm} for ${min} minutes`);
       return json({ ok: 1, cfg: c });
     }
     case 'unban': {
-      const by = String(d.by || '');
-      const nm = (c.bans[by] && c.bans[by].nm) || 'Rider';
+      let by = String(d.by || ''), id = String(d.id || '');
+      const b = c.bans[by], rb = c.rbans[id];
+      if (b && b.id) id = id || b.id;
+      if (rb && rb.by) by = by || rb.by;
+      const nm = (c.bans[by] && c.bans[by].nm) || (c.rbans[id] && c.rbans[id].nm) || 'Rider';
       delete c.bans[by];
+      delete c.rbans[id];
       await save();
       await log('Unbanned ' + nm);
       return json({ ok: 1, cfg: c });
@@ -162,10 +186,79 @@ export async function adminRoute(request, env, originOk, ctx, arenaOf) {
       await log(c.rules ? 'Arena rules: ' + [c.rules.w ? 'first to ' + c.rules.w : '', c.rules.b === 0 ? 'no bots' : '', c.rules.i === 0 ? 'no items' : ''].filter(Boolean).join(', ') : 'Arena rules back to normal');
       return json({ ok: 1, cfg: c });
     }
+    /* ===== 2.75 ===== */
+    case 'warn': {
+      const by = String(d.by || ''), m = msg160(d.m);
+      if (!BY.test(by)) return json({ e: 'bad' }, 400);
+      if (!m) return json({ e: 'empty' });
+      const nm = cleanName(d.nm) || 'Rider';
+      /* summed after all are back: n += await ... would read n before each wait and lose counts */
+      const got = await Promise.all(MAIN_ROOMS.map((r) => arenaOf(r).admTo(by, { w: mask(m) }).catch(() => 0)));
+      const n = got.reduce((a, x) => a + (x | 0), 0);
+      if (!n) return json({ e: 'gone' });
+      await log(`Warned ${nm}: ${m}`);
+      return json({ ok: 1, n });
+    }
+    case 'chat': {
+      const out = [];
+      await Promise.all(MAIN_ROOMS.map(async (r) => { try { for (const x of await arenaOf(r).admChat()) out.push({ room: r, ...x }); } catch (e) {} }));
+      out.sort((a, b) => b.t - a.t);
+      return json({ ok: 1, list: out.slice(0, 80) });
+    }
+    case 'name': {
+      if (isOwner(String(d.id || ''))) return json({ e: 'self' });
+      const r = await rider(String(d.id || ''));
+      if (!r) return json({ e: 'rider' }, 404);
+      const was = c.names[r.id];
+      if (d.on) c.names[r.id] = { nm: was ? was.nm : r.nm, t };
+      else delete c.names[r.id];
+      const nm = d.on ? HIDDEN_NM : was ? was.nm : r.nm;
+      hiddenSet(c.names);
+      await Promise.all([board(env).admNm(r.id, nm).catch(() => {}), hub(env).admNm(r.id, nm).catch(() => {})]);
+      await save();
+      const real = was ? was.nm : r.nm;
+      await log(d.on ? `Reset ${real}'s name (shown as Rider)` : `Gave ${real} their name back`);
+      return json({ ok: 1, cfg: c, nm: real });
+    }
+    case 'stats': {
+      const who = await allWho(), wk = t - 7 * 86400000, H = hub(env);
+      const seen = new Set(), riding = new Set();
+      for (const w of who) { const k = w.rid || w.by || w.id; seen.add(k); if (w.on) riding.add(k); }
+      let n = null, top = [], fresh = 0;
+      try { n = await H.one('SELECT COUNT(*) AS n, SUM(seen > ?) AS d, SUM(seen > ?) AS w FROM pl', t - 86400000, wk); } catch (e) {}
+      try { top = await H.all('SELECT id, nm, lv FROM pl WHERE seen > ? ORDER BY xp DESC LIMIT 5', wk); } catch (e) {}
+      try { fresh = await board(env).admNew(wk); } catch (e) {}
+      const peak = Math.max(parseInt(await st.get('peak:' + dayKey(t)), 10) || 0, riding.size);
+      return json({ ok: 1, on: seen.size, riding: riding.size, peak, today: (n && n.d) | 0, week: (n && n.w) | 0, all: (n && n.n) | 0, fresh, top });
+    }
+    case 'card': {
+      const id = String(d.id || '');
+      if (!RID.test(id)) return json({ e: 'bad' }, 400);
+      let p = null, b = null, pf = null;
+      try { p = await hub(env).one('SELECT id, nm, lv, xp, seen, room, hide FROM pl WHERE id = ?', id); } catch (e) {}
+      if (!p) return json({ e: 'rider' }, 404);
+      try { b = await board(env).one(id); } catch (e) {}
+      try { pf = await board(env).profile(id); } catch (e) {}
+      let links = {}, L = [];
+      try { links = JSON.parse((await st.get('dlinks')) || '{}'); } catch (e) {}
+      try { L = JSON.parse((await st.get('admlog')) || '[]'); } catch (e) {}
+      const real = c.names[id] ? c.names[id].nm : p.nm;
+      const online = (await allWho()).filter((w) => w.rid === id).map((w) => ({ room: w.room, by: w.by, on: w.on }));
+      const devBans = Object.entries(c.bans).filter(([, v]) => v.id === id).map(([by, v]) => ({ by, u: v.u }));
+      const mutes = Object.entries(c.mutes).filter(([, v]) => v.id === id).map(([by]) => by);
+      return json({
+        ok: 1, id, nm: real, shown: p.nm, lv: p.lv, xp: p.xp, seen: p.seen, room: p.room, owner: isOwner(id) ? 1 : 0,
+        kills: b ? b.kills | 0 : 0, life: b ? b.life || 0 : 0, rw: b ? b.rw | 0 : 0, tw: b ? b.tw | 0 : 0, acct: pf ? 1 : 0, since: pf ? pf.since : 0,
+        discord: links[id] ? 1 : 0, online, ban: c.rbans[id] || null, devBans, mutes, hidden: c.names[id] ? 1 : 0,
+        log: L.filter((x) => x.line.includes(real)).slice(0, 8),
+      });
+    }
     default:
       return json({ e: 'bad' }, 400);
   }
 }
 /* for an arena: is this device banned or muted now */
 export const admBanned = (c, by, t) => !!(c && by && c.bans && c.bans[by] && (c.bans[by].u === -1 || c.bans[by].u > t));
+export const admRidBanned = (c, id, t) => !!(c && id && c.rbans && c.rbans[id] && (c.rbans[id].u === -1 || c.rbans[id].u > t));
+export const admHidden = (c, id) => !!(c && id && c.names && c.names[id]);
 export const admMuted = (c, by) => !!(c && by && c.mutes && c.mutes[by]);

@@ -16,6 +16,7 @@ import { upsert, on, names } from './discord.js';
 import { perfSummary } from './perf.js';
 import { itemsSummary } from './items.js';
 import { bugSummary } from './bugs.js';
+import { dayKey } from './daytime.js';
 
 const EDIT_MS = 30000;     /* least time between two edits of the Discord message */
 const STALE_MS = 90000;    /* an arena silent this long counts as empty */
@@ -167,6 +168,10 @@ export class Status extends DurableObject {
     if (nm === '[]') this.sql.exec('DELETE FROM rooms WHERE room = ?', room);
     else this.sql.exec('INSERT INTO rooms (room, names, t) VALUES (?, ?, ?) ON CONFLICT(room) DO UPDATE SET names = excluded.names, t = excluded.t', room, nm, Date.now());
     if ((old ? old.names : '[]') !== nm) await this.soon();
+    /* 2.75: today's peak of riders on the grid, for the owner's Admin panel */
+    let n = 0;
+    for (const r of this.sql.exec('SELECT names FROM rooms WHERE t > ?', Date.now() - STALE_MS).toArray()) { try { n += JSON.parse(r.names).length; } catch (e) {} }
+    if (n) this.mark('peak:' + dayKey(Date.now()), n);
   }
 
   /* may this tournament post go out? Each key (one tournament opening, one champion) is allowed once, and one address or the whole site can only

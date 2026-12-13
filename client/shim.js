@@ -271,7 +271,7 @@
       var full = {};
       for (var k in self.pres) { full[k] = self.pres[k]; self.sent[k] = JSON.stringify(self.pres[k]); }
       self.pend = {};
-      try { ws.send(JSON.stringify({ t: 'h', u: uid, p: full })); if (OWN.k) ws.send(JSON.stringify({ t: 'o', k: OWN.k })); self.lastSend = now(); } catch (e) {}
+      try { ws.send(JSON.stringify({ t: 'h', u: uid, p: full })); ws.send(JSON.stringify({ t: 'o', k: lbCur })); self.lastSend = now(); } catch (e) {}
     };
     ws.onmessage = function (ev) { if (self.ws === ws) self.rx(ev.data); };
     ws.onclose = function (ev) { if (self.ws === ws) self.lost(ws, ev.code); };
@@ -558,23 +558,21 @@
     } catch (e) {}
   }
   if (WQ.length) wqSched(6000);
-  /* is the rider name in use the owner's? If that changed, tell every open room (an empty key takes the tag away) */
-  function ownCheck() {
+  /* is the rider name in use the owner's? 2.75: every open room is told the key of the name in use whenever it changes (the arena keeps
+     only its hash, the rider id: the owner's bans follow a rider, and the Owner tag needs it) */
+  function ownCheck(sw) {
     var k = lbCur;
+    if (sw) { var all = [root].concat(Array.from(root.kids)); for (var i = 0; i < all.length; i++) all[i].tx({ t: 'o', k: k }); }
     lbId(k).then(function (id) {
       if (k !== lbCur) return;
-      var me = OWN.ids.indexOf(id) >= 0;
-      if (me === OWN.me) return;
-      OWN.me = me; OWN.k = me ? k : '';
-      var all = [root].concat(Array.from(root.kids));
-      for (var i = 0; i < all.length; i++) all[i].tx({ t: 'o', k: OWN.k });
+      OWN.me = OWN.ids.indexOf(id) >= 0; OWN.k = OWN.me ? k : '';
     }, function () {});
   }
   ownCheck();
   function lbUse(k) {
     if (!/^[a-z0-9]{24,32}$/.test(k || '') || k === lbCur) return;
     lbCur = k; LB.gen++; LB.busy = null; LB.mine = null; LB.last = 0;
-    ownCheck();
+    ownCheck(true);
     if (Object.keys(LB.pend).length) { if (LB.timer) { clearTimeout(LB.timer); LB.timer = 0; } lbSend(); } /* the name left behind gets its latest score sent now */
   }
   W.GR_LB = { refresh: lbRefresh, use: lbUse, legacy: function () { return lbKey; }, newKey: function () { return rand(32); },
