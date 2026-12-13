@@ -153,6 +153,9 @@ export class Status extends DurableObject {
   /* raise a number kept under k to v, only if it is higher: true if it was raised (one step, so two claims at once cannot both win) */
   mark(k, v) { const cur = parseInt(this.get(k), 10) || 0; if (cur >= v) return false; this.set(k, String(v)); return true; }
   set(k, v) { this.sql.exec('INSERT INTO meta (k, v) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v', k, String(v)); }
+  /* 2.78.1: set k to b only if it still holds a (what was read before; '' when nothing is kept): false if something changed it since, so
+     two claims at once cannot both build on the same old value (the offline-win payout, src/chal.js) */
+  swap(k, a, b) { if (this.get(k) !== String(a)) return false; this.set(k, b); return true; }
   /* a list kept under k (the Garage shop keeps what each member owns this way). listAdd adds v in one step and says false if it was
      already there, so two buys at once cannot both go through. */
   listGet(k) { try { const l = JSON.parse(this.get(k) || '[]'); return Array.isArray(l) ? l : []; } catch (e) { return []; } }

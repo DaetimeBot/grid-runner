@@ -22,7 +22,12 @@
    - 'claim' takes p, the day (or week) a challenge was finished: up to 7 days back for daily ones, last week for weekly ones.
    - Rounds won while the arena could not see them (no connection) are kept by the game and paid here later, on the honor system like
      online wins, but no faster than a real rider could win them: at least ORW_GAP apart, at most ORW_DAY a day, at most ORW_AGE old.
-     POST /chal { a: 'orw', k, ts: [win times] }  ->  { ok: 1, coins, n } (n of them paid; the rest can never be) or { e: 'link' | 'pay' | 'off' } */
+     POST /chal { a: 'orw', k, ts: [win times] }  ->  { ok: 1, coins, n, dup } (n of them paid now, dup paid before; the rest can never be)
+     or { e: 'link' | 'pay' | 'off' | 'slow' }
+
+   Per Discord member (2.78.1): a challenge is paid once per member, not once per rider (chm:<member>:<day or week>:<id> beside the rider's
+   chc:<rider>:... mark), since /gridlink can move a member's link to a new rider; and the offline-win limits count every win paid to the
+   member (orwPaid), whichever rider or device kept it. */
 import { idOf } from './board.js';
 
 const GUILD = '1376703290284179476';
@@ -134,39 +139,74 @@ function periodOf(p, daily, c) {
   if (!(daily ? back >= 1 && back <= 7 : back === 7)) return null;
   return current(Date.parse(p + 'T12:00:00Z') + AK);
 }
-/* rounds won offline (2.57), or (2.78) before the rider linked Discord, kept by the game for 7 days: paid in one go */
+/* 2.78.1: the matches a Discord member was paid for this way, kept under orw:<member> as { t: every paid win time of the last 7 days
+   (sorted), d: how many were paid on each Alaska day }. Up to 2.78.0 only the last paid time was kept (orw-t, with the day counts in
+   orw-d) and anything older was refused, so wins kept on a second device or by a second rider of the same member, older than one already
+   paid, were never paid. The old keys start the list the first time; nothing writes them now. raw is what was read, for st.swap. */
+async function orwPaid(st, member) {
+  const raw = await st.get('orw:' + member);
+  let o = null;
+  try { o = raw ? JSON.parse(raw) : null; } catch (e) {}
+  if (!o || typeof o !== 'object') {
+    const t0 = parseInt(await st.get('orw-t:' + member), 10) || 0;
+    let d = {};
+    try { d = JSON.parse((await st.get('orw-d:' + member)) || '{}') || {}; } catch (e) {}
+    o = { t: t0 ? [t0] : [], d };
+  }
+  if (!Array.isArray(o.t)) o.t = [];
+  if (!o.d || typeof o.d !== 'object') o.d = {};
+  return { raw, o };
+}
+/* forget what can no longer matter: paid times a win still payable could be within ORW_GAP of, and the day counts of the days those wins
+   can fall on. 9 Alaska days of ORW_DAY is more than the list can ever hold; the cap only keeps a broken value from growing. */
+function orwTrim(o, now) {
+  const cut = now - ORW_AGE - ORW_GAP, old = periods(now - ORW_AGE - DAY).day;
+  o.t = o.t.filter((t) => t >= cut).sort((a, b) => a - b).slice(-(ORW_AGE / DAY + 2) * ORW_DAY);
+  for (const k of Object.keys(o.d)) if (k < old) delete o.d[k];
+}
+/* the payment failed: take those wins off the member's list again, so the next try pays them */
+async function orwUndo(st, member, got) {
+  for (let i = 0; i < 3; i++) {
+    const { raw, o } = await orwPaid(st, member);
+    o.t = o.t.filter((t) => !got.includes(t));
+    for (const t of got) { const day = periods(t).day; if (o.d[day] > 0) o.d[day]--; }
+    if (await st.swap('orw:' + member, raw, JSON.stringify(o))) return;
+  }
+  console.log('chal: could not give back kept wins after a failed payment');
+}
+/* rounds won offline (2.57), or (2.78) before the rider linked Discord, kept by the game for 7 days: paid in one go. A win is paid if no win
+   already paid to the same Discord member is within ORW_GAP of it (before or after, from any rider or device) and its Alaska day has had
+   fewer than ORW_DAY paid. n says how many were paid now, dup how many had been paid already (the very same time: an answer that was lost);
+   the rest can never be paid. */
 async function offlineWins(env, st, id, d) {
   if (!roundOn(env)) return json({ e: 'off' }, 503);
   const now = Date.now();
   const ts = (Array.isArray(d.ts) ? d.ts.slice(0, ORW_MAX) : []).map(Number).filter((t) => Number.isFinite(t) && t <= now + 60000 && t >= now - ORW_AGE).sort((a, b) => a - b);
-  if (!ts.length) return json({ ok: 1, coins: 0, n: 0 });
+  if (!ts.length) return json({ ok: 1, coins: 0, n: 0, dup: 0 });
   const member = await linkOf(st, id);
   if (!member) return json({ e: 'link' }, 403);
-  const tk = 'orw-t:' + member, dk = 'orw-d:' + member;
-  const t0 = parseInt(await st.get(tk), 10) || 0, d0 = (await st.get(dk)) || '{}';
-  let days = {};
-  try { days = JSON.parse(d0) || {}; } catch (e) {}
-  let last = t0, n = 0;
+  const { raw, o } = await orwPaid(st, member), got = [];
+  let dup = 0;
   for (const t of ts) {
+    if (o.t.includes(t)) { if (!got.includes(t)) dup++; continue; }
     const day = periods(t).day;
-    if (t < last + ORW_GAP || (days[day] | 0) >= ORW_DAY) continue;
-    last = t;
-    days[day] = (days[day] | 0) + 1;
-    n++;
+    if (o.t.some((p) => Math.abs(p - t) < ORW_GAP) || (o.d[day] | 0) >= ORW_DAY) continue;
+    o.t.push(t);
+    o.d[day] = (o.d[day] | 0) + 1;
+    got.push(t);
   }
-  if (!n) return json({ ok: 1, coins: 0, n: 0 });
-  if (!(await st.mark(tk, last))) return json({ e: 'slow' }, 429); /* another claim got there first: one step, so two cannot both pay */
-  const old = periods(now - 16 * DAY).day;
-  for (const k of Object.keys(days)) if (k < old) delete days[k];
-  await st.set(dk, JSON.stringify(days));
+  const n = got.length;
+  if (!n) return json({ ok: 1, coins: 0, n: 0, dup });
+  orwTrim(o, now);
+  /* one step: if another claim changed the list since it was read, this one stops, so two at once cannot pay the same wins */
+  if (!(await st.swap('orw:' + member, raw, JSON.stringify(o)))) return json({ e: 'slow' }, 429);
   const coins = n * envN(env.ROUND_COINS, ROUND_COINS);
   const r = await payCoins(env, member, coins, `Grid Runner: won ${n} Public Arena match${n > 1 ? 'es' : ''} while offline or before linking Discord`);
   if (!r.ok) {
-    await st.set(tk, String(t0));
-    await st.set(dk, d0);
+    await orwUndo(st, member, got);
     return json({ e: 'pay', s: r.status }, 502);
   }
-  return json({ ok: 1, coins, n });
+  return json({ ok: 1, coins, n, dup });
 }
 
 export async function chalRoute(request, env, originOk, url, arenaOf) {
@@ -180,11 +220,15 @@ export async function chalRoute(request, env, originOk, url, arenaOf) {
     let d = null; try { d = JSON.parse(text); } catch (e) {}
     if (!d || typeof d.k !== 'string' || !KEY_RE.test(d.k)) return json({ e: 'bad' }, 400);
     const id = await idOf(d.k), st = store(env), c = current();
-    const keyOf = (ch, per = c) => `chc:${id}:${ch.id.startsWith('d-') ? per.day : per.week}:${ch.id}`;
+    const perOf = (ch, per) => (ch.id.startsWith('d-') ? per.day : per.week);
+    const keyOf = (ch, per = c) => `chc:${id}:${perOf(ch, per)}:${ch.id}`;
+    /* 2.78.1: the same challenge paid to this Discord member through any rider ('1'; '0' after a payment that failed) */
+    const memberKey = (member, ch, per = c) => `chm:${member}:${perOf(ch, per)}:${ch.id}`;
+    const memberHas = async (member, ch, per) => (parseInt(await st.get(memberKey(member, ch, per)), 10) || 0) > 0;
     if (d.a === 'list') {
-      const all = [...c.daily, ...c.weekly], claimed = [];
-      for (const ch of all) if (await st.get(keyOf(ch))) claimed.push(ch.id);
-      return json({ day: c.day, week: c.week, ends: { d: c.dEnd, w: c.wEnd }, daily: c.daily, weekly: c.weekly, claimed, linked: !!(await linkOf(st, id)), on: String(env.CHAL ?? '1') !== '0' && !!env.UNB_TOKEN, rp: roundOn(env) ? envN(env.ROUND_COINS, ROUND_COINS) : 0, ...around() });
+      const all = [...c.daily, ...c.weekly], claimed = [], member = await linkOf(st, id);
+      for (const ch of all) if ((await st.get(keyOf(ch))) || (member && (await memberHas(member, ch)))) claimed.push(ch.id);
+      return json({ day: c.day, week: c.week, ends: { d: c.dEnd, w: c.wEnd }, daily: c.daily, weekly: c.weekly, claimed, linked: !!member, on: String(env.CHAL ?? '1') !== '0' && !!env.UNB_TOKEN, rp: roundOn(env) ? envN(env.ROUND_COINS, ROUND_COINS) : 0, ...around() });
     }
     if (d.a === 'round') return roundPrize(env, st, id, d, arenaOf);
     if (d.a === 'orw') {
@@ -201,14 +245,16 @@ export async function chalRoute(request, env, originOk, url, arenaOf) {
     if (!(Number(d.v) >= ch.n)) return json({ e: 'goal' }, 400);
     const member = await linkOf(st, id);
     if (!member) return json({ e: 'link' }, 403);
-    const k = keyOf(ch, per);
-    if (await st.get(k)) return json({ e: 'done' }, 409);
+    const k = keyOf(ch, per), mk = memberKey(member, ch, per);
+    if ((await st.get(k)) || (await memberHas(member, ch, per))) return json({ e: 'done' }, 409);
     const last = parseInt(await st.get('chc-t:' + id), 10) || 0;
     if (Date.now() - last < 3000) return json({ e: 'slow' }, 429);
     await st.set('chc-t:' + id, String(Date.now()));
-    await st.set(k, 'pending'); /* marked before paying, so a double tap cannot pay twice */
+    /* marked before paying, so a double tap cannot pay twice; the member's mark in one step, so two riders at once cannot both be paid */
+    if (!(await st.mark(mk, 1))) return json({ e: 'done' }, 409);
+    await st.set(k, 'pending');
     const r = await payCoins(env, member, ch.r, `Grid Runner challenge: ${ch.txt}`);
-    if (!r.ok) { await st.set(k, ''); return json({ e: 'pay', s: r.status }, 502); }
+    if (!r.ok) { await st.set(k, ''); await st.set(mk, '0'); return json({ e: 'pay', s: r.status }, 502); }
     await st.set(k, String(Date.now()));
     return json({ ok: 1, coins: ch.r });
   } catch (e) { return json({ e: 'down' }, 503); }

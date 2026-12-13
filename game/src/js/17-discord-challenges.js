@@ -555,6 +555,7 @@ async function chSettle() {
   let coins = 0,
     rc = 0,
     rn = 0,
+    rx = 0,
     first = true;
   try {
     for (const d of due) {
@@ -578,12 +579,16 @@ async function chSettle() {
       if (!j || !j.ok || cur !== proKey()) break;
       rc += +j.coins || 0;
       rn += +j.n || 0;
+      rx += Math.max(0, ts.length - (+j.n || 0) - (+j.dup || 0)); /* 2.78.1: refused for good (too close to a paid win, or a full day) */
       wins = orwLoad().filter(t => !ts.includes(t));
       orwSave(wins);
     }
   } finally {
     CHL.settle = false;
   }
+  /* 2.78.1: say so when some kept wins could not be paid, instead of them just going */
+  const why = ' could not be paid: at most ' + ORW_MAXDAY + ' a day, at least 2 minutes apart, for each Discord account',
+    lost = rx + (rx > 1 ? ' matches' : ' match') + ' won earlier' + why;
   if (coins || rc) {
     banner(
       '+' +
@@ -591,14 +596,15 @@ async function chSettle() {
         ' casino coins sent to your Discord balance' +
         (rn
           ? ' (' + rn + (rn > 1 ? ' matches' : ' match') + ' won earlier' + (coins ? ', and finished challenges)' : ')')
-          : ' for finished challenges'),
-      4800
+          : ' for finished challenges') +
+        (rx ? '. ' + (rn ? rx + ' more' + why : lost) : ''),
+      rx ? 7000 : 4800
     );
     try {
       SND.play('perk');
     } catch (e) {}
     shWallet();
-  }
+  } else if (rx) banner(lost + '.', 5600);
   dlBanner();
   if ($('prg').style.display === 'block') prgRender();
 }

@@ -1,6 +1,7 @@
 /* Offline play (2.57): challenges finished on an earlier day or last week can still be claimed, and Public Arena rounds won without a
-   connection are paid later, but no faster than a real rider could win them. Against a dev server and a stand-in for Discord and
-   UnbelievaBoat on 8791:
+   connection are paid later, but no faster than a real rider could win them. 2.78.1: both are counted per Discord member, so a second
+   rider linked to the same member is not paid a challenge again, and an older win kept by that rider is still paid. Against a dev server
+   and a stand-in for Discord and UnbelievaBoat on 8791:
      npx wrangler dev --port 8796 --var DISCORD_TEST_URL:http://localhost:8791/hook --var DISCORD_API_TEST:http://localhost:8791 \
        --var DISCORD_INTERACTIONS_TEST:1 --var DISCORD_BOT_TOKEN:test-token --var UNB_TOKEN:test-unb --var HUB_GAP_MS:300 --var ACCT_OFF:1
      BASE=http://localhost:8796 node test/offline.mjs
@@ -102,8 +103,10 @@ ok(r.j && r.j.e === 'link', 'not linked: nothing is paid', r.j);
 r = await chal({ a: 'orw', k: K, ts: [now - 60 * MIN, now - 59 * MIN, now - 50 * MIN, now - 40 * MIN] });
 ok(r.j && r.j.ok && r.j.n === 3 && r.j.coins === 1500, 'three wins paid; the one a minute after another is not', r.j);
 ok(pays.length === before + 1 && pays.at(-1).cash === 1500 && /3 Public Arena matches while offline/.test(pays.at(-1).reason), 'in one payment', pays.at(-1));
-r = await chal({ a: 'orw', k: K, ts: [now - 60 * MIN, now - 50 * MIN, now - 45 * MIN] });
-ok(r.j && r.j.ok && r.j.n === 0 && r.j.coins === 0, 'the same wins again (or older ones) pay nothing', r.j);
+r = await chal({ a: 'orw', k: K, ts: [now - 60 * MIN, now - 50 * MIN, now - 41 * MIN] });
+ok(r.j && r.j.ok && r.j.n === 0 && r.j.coins === 0 && r.j.dup === 2, 'the same wins again pay nothing (and are counted as paid before), nor one a minute from a paid one', r.j);
+r = await chal({ a: 'orw', k: K, ts: [now - 45 * MIN] });
+ok(r.j && r.j.ok && r.j.n === 1 && r.j.coins === 500, 'an older win more than 2 minutes from every paid one is paid (2.78.1)', r.j);
 r = await chal({ a: 'orw', k: K, ts: [now - 8 * DAY, now + 10 * MIN, 'x'] });
 ok(r.j && r.j.ok && r.j.n === 0, 'wins older than 7 days, in the future or not times are ignored', r.j);
 payStatus = 500;
@@ -129,6 +132,40 @@ for (let b = 1; b < 3; b++) {
 ok(paid === 40, 'at most 40 paid for one day', paid);
 r = await chal({ a: 'orw', k: K3, ts: [now - 30 * MIN] });
 ok(r.j && r.j.n === 1, 'and the next day pays again', r.j);
+
+console.log('== one Discord member, two riders (2.78.1)');
+const K4 = rnd(32);
+await hb(K4, 'Second');
+await sleep(400);
+await link(K4, M); /* /gridlink moves the member's link from K to K4 */
+r = await chal({ a: 'orw', k: K4, ts: [now - 180 * MIN] });
+ok(r.j && r.j.ok && r.j.n === 1, "a win kept by the member's other rider, older than the ones already paid, is paid", r.j);
+r = await chal({ a: 'orw', k: K4, ts: [now - 29 * MIN, now - 180 * MIN] });
+ok(r.j && r.j.ok && r.j.n === 0 && r.j.dup === 1, 'but not one a minute from a win paid through the first rider, nor the same win twice', r.j);
+const K5 = rnd(32);
+await hb(K5, 'Third');
+await sleep(400);
+await link(K5, M3);
+r = await chal({ a: 'orw', k: K5, ts: [at(50)] });
+ok(r.j && r.j.ok && r.j.n === 0, "a day's 40 count for the Discord member, not the rider", r.j);
+r = await chal({ a: 'claim', k: K4, id: today.id, v: today.n });
+ok(r.j && r.j.e === 'done', 'a challenge the member was paid through another rider is not paid again', r.j);
+r = await chal({ a: 'claim', k: K4, id: yId, v: yCh.n, p: y });
+ok(r.j && r.j.e === 'done', 'nor one from an earlier day', r.j);
+r = await post('/chal', { a: 'list', k: K4 });
+ok(r.j && r.j.claimed.includes(today.id), 'and the list shows it as claimed for the new rider', r.j && r.j.claimed);
+const t2 = L.daily[1], nPay = pays.length;
+payStatus = 500;
+r = await chal({ a: 'claim', k: K4, id: t2.id, v: t2.n });
+ok(r.j && r.j.e === 'pay', 'the casino bot does not answer: not paid', r.j);
+payStatus = 200;
+r = await chal({ a: 'claim', k: K4, id: t2.id, v: t2.n });
+ok(r.j && r.j.ok && r.j.coins === t2.r && pays.length === nPay + 1 && pays.at(-1).member === M, 'so the next try still pays it, to the member', r.j);
+await link(K, M); /* and back to the first rider */
+r = await chal({ a: 'claim', k: K, id: t2.id, v: t2.n });
+ok(r.j && r.j.e === 'done', 'which the first rider then cannot claim again', r.j);
+r = await chal({ a: 'claim', k: K5, id: today.id, v: today.n });
+ok(r.j && r.j.ok && pays.at(-1).member === M3, 'another Discord member is still paid for the same challenge', r.j);
 
 srv.close();
 console.log(fails ? `\n${fails} FAILED` : '\nALL PASSED');

@@ -116,6 +116,19 @@ const post = async (path, o) => { const r = await fetch(BASE + path, { method: '
   ok(await p.evaluate(() => !JSON.parse(localStorage.getItem('gr-orw') || '{}')[exKey()]), 'and the device forgets the paid win');
   ok(await p.evaluate((id) => CHL.srv.claimed.includes(id), t.id), "today's finished challenge shows as claimed");
 
+  console.log('== kept wins the server cannot pay (2.78.1)');
+  const n2 = pays.length;
+  await sleep(3200); /* the server takes one claim per rider every 3 seconds */
+  await p.evaluate(() => { const t = Date.now(); orwSave([t - 10 * 60000, t - 9 * 60000]); chLoad(); });
+  ok(await until(() => pays.length === n2 + 1, 15000), 'of two wins a minute apart, one is paid', pays.slice(n2));
+  ok(await until(() => p.evaluate(() => /\+500 casino coins sent to your Discord balance \(1 match won earlier\)\. 1 more could not be paid: at most 40 a day, at least 2 minutes apart/.test($('pk').textContent)), 4000), 'and the banner says the other could not be paid', await p.evaluate(() => $('pk').textContent));
+  ok(await p.evaluate(() => !orwLoad().length), 'the device forgets both');
+  await until(() => p.evaluate(() => !CHL.settle), 4000);
+  await sleep(3200);
+  await p.evaluate(() => { orwSave([Date.now() - 9.5 * 60000]); chLoad(); });
+  ok(await until(() => p.evaluate(() => /^1 match won earlier could not be paid: at most 40 a day, at least 2 minutes apart, for each Discord account\.$/.test($('pk').textContent)), 8000), 'none paid: the banner says so by itself', await p.evaluate(() => $('pk').textContent));
+  ok(pays.length === n2 + 1 && (await p.evaluate(() => !orwLoad().length)), 'nothing more is paid, and the device forgets it');
+
   ok(errs.length === 0, 'no page errors', errs);
   await b.close();
   srv.close();

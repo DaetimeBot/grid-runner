@@ -30,6 +30,15 @@ function verText() {
 }
 const CHANGES = [
   [
+    '2.78.1',
+    'Waiting coins, paid fairly',
+    [
+      'Matches you won offline or before linking Discord are now paid even when they are older than a match already paid to your Discord account, for example wins kept on another device.',
+      'If some kept wins cannot be paid (at most 40 a day, at least 2 minutes apart, for each Discord account), the game now says so instead of dropping them quietly.',
+      'Each challenge pays its casino coins once per Discord account, whichever of your riders is linked.'
+    ]
+  ],
+  [
     '2.78.0',
     'Free colors, and coins waiting for you',
     [
