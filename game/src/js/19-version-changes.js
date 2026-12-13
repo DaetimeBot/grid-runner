@@ -30,6 +30,16 @@ function verText() {
 }
 const CHANGES = [
   [
+    '2.78.0',
+    'Free colors, and coins waiting for you',
+    [
+      'Eight colors are now free for every rider from the start: Neon Cyan, Electric Blue, Synthwave, Laser Red, Tangerine, Toxic Lime, Volt Green and Ghost White. Pick yours in the Garage, Paint.',
+      'New riders start on the standard bike in one of the free colors, never with something left over from whoever rode on the same device before.',
+      'Not linked to Discord yet? The Public Arena matches you win now keep their casino coins for 7 days. Link your rider in Settings, Discord role, to collect them, then spend them in the Garage shop on wheels, bodies, paint and more.',
+      'The win screen, the menu and the Garage show how many coins are waiting for you.'
+    ]
+  ],
+  [
     '2.77.2',
     'Claude Slayer role retired',
     [

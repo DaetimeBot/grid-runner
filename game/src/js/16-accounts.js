@@ -80,16 +80,85 @@ async function acCheck() {
   /* a rider with a name of their own and no password (from before accounts): the URGENT screen, as anyone could take that name */
   acOpen({ name: q.n, key: q.key, q, state: r.j.s, urg: true });
 }
-/* 2.66: a new automatic name for a guest: the same rider (key, level, records), only the name changes */
-function acRename(q) {
-  const nm = 'Rider' + (1000 + Math.floor(Math.random() * 9000)),
+/* 2.78: what this device keeps for a rider under their name key (exKey: '_' while they have no name): exclusives, Claude wins, shop items
+   and the wheels and body on, the service record, the challenge streak, rivals, new-reward marks, matches won before linking (gr-orw) and the
+   challenges (CHS, saved as gr-ch). A rider who changes name takes them along (a guest saving their rider under a name of their own, or a new
+   automatic name), so nothing is lost and no later rider with the old name starts with them. With no 'to', they are only dropped. */
+const AC_BOX = ['gr-ex', 'gr-cw', 'gr-whl', 'gr-svc', 'gr-stk', 'gr-rv', 'gr-newr', 'gr-orw'];
+function acBox(from, to) {
+  if (from === to) return;
+  try {
+    svcFlush();
+  } catch (e) {}
+  for (const id of AC_BOX)
+    try {
+      const o = JSON.parse(ld(id) || '{}');
+      if (!o || typeof o !== 'object' || Array.isArray(o) || (!(from in o) && !(to && to in o))) continue;
+      if (to) {
+        if (from in o) o[to] = o[from];
+        else delete o[to];
+      }
+      delete o[from];
+      sv(id, JSON.stringify(o));
+    } catch (e) {}
+  if (to) {
+    if (CHS[from]) CHS[to] = CHS[from];
+    else delete CHS[to];
+  }
+  delete CHS[from];
+  sv('gr-ch', JSON.stringify(CHS));
+  SVC = null;
+  SH.k = null;
+  RVA = null;
+  nwLoad();
+}
+/* anything kept for name key k on this device */
+function acBoxHas(k) {
+  if (CHS[k]) return true;
+  return AC_BOX.some(id => {
+    try {
+      const o = JSON.parse(ld(id) || '{}');
+      return !!o && typeof o === 'object' && k in o;
+    } catch (e) {
+      return false;
+    }
+  });
+}
+/* 2.78: an automatic name that is free on this device: no rider uses it and nothing is kept for it (another rider's leftovers) */
+function acAutoName() {
+  let nm = '',
+    tk = '';
+  for (let i = 0; i < 30 && (!tk || PRO.p[tk] || acBoxHas(tk)); i++) {
+    nm = 'Rider' + (1000 + Math.floor(Math.random() * 9000));
     tk = nmKey(nm);
-  for (const k in PRO.p) if (PRO.p[k] === q) delete PRO.p[k];
+  }
+  return nm;
+}
+/* 2.66: a new automatic name for a guest: the same rider (key, level, records), only the name changes. 2.78: a name from acAutoName, and
+   what the guest had under the old name goes with them. */
+function acRename(q) {
+  const nm = acAutoName(),
+    tk = nmKey(nm),
+    col = q.c || myCol;
+  let ok = '';
+  for (const k in PRO.p)
+    if (PRO.p[k] === q) {
+      ok = k;
+      delete PRO.p[k];
+    }
+  acBox(ok || '_', tk);
   PRO.p[tk] = q;
   q.n = nm;
   PRO.cur = '';
   AC.pass = tk; /* gSync moves to it without the account screen */
   useName(nm);
+  /* 2.78: a guest with nothing earned yet is made again under the new name (proSave drops a record with no progress that is not in use,
+     and proUse makes a new one): it keeps the guest's color, so the bike does not change color a moment after the page opens */
+  const nq = PRO.p[PRO.cur];
+  if (nq && nq !== q && PAL.includes(col) && colOK(col)) {
+    nq.c = col;
+    if (col !== myCol) setCol(col, true);
+  }
   proSave();
 }
 /* 2.66: asks the guest in use to save their rider, with Not now. By itself only back on the menu after a ride that earned something,
@@ -175,6 +244,18 @@ function acMerged(q, j) {
       delete o[fk];
       sv('gr-svc', JSON.stringify(o));
       SVC = null;
+      /* 2.78: the matches kept for the Discord link (and won offline) and the challenges go to the account too */
+      const w = JSON.parse(ld('gr-orw') || '{}') || {};
+      if (Array.isArray(w[fk])) {
+        w[tk] = [...new Set([...(Array.isArray(w[tk]) ? w[tk] : []), ...w[fk]])].sort((x, y) => x - y).slice(-280);
+        delete w[fk];
+        sv('gr-orw', JSON.stringify(w));
+      }
+      if (CHS[fk]) {
+        if (!CHS[tk]) CHS[tk] = CHS[fk];
+        delete CHS[fk];
+        sv('gr-ch', JSON.stringify(CHS));
+      }
     } catch (e) {}
   acAdopt(nm, j.k, null);
   if (fk !== tk) {
@@ -693,7 +774,13 @@ function acAdopt(name, key, from) {
   proSave();
   let q = PRO.p[nk];
   if (from && from.key === key) {
-    for (const k in PRO.p) if (PRO.p[k] === from) delete PRO.p[k];
+    let ok = '';
+    for (const k in PRO.p)
+      if (PRO.p[k] === from) {
+        ok = k;
+        delete PRO.p[k];
+      }
+    acBox(ok || '_', nk || '_'); /* 2.78: the guest's challenges, items, marks and the rest go with them to the new name */
     q = PRO.p[nk] = from;
     q.n = nm;
   } else if (q) {
@@ -723,6 +810,17 @@ function acLogout() {
     myName = '';
     sv('gr-name', '');
     syncProf();
+    /* 2.78: the new guest starts clean: nothing left from an earlier rider without a name on this device. One who earned something keeps
+       it under an automatic name of their own (as acRename would have given them). */
+    const old = PRO.p[''];
+    if (old && acProg(old)) {
+      const nm = acAutoName(),
+        tk = nmKey(nm);
+      old.n = nm;
+      PRO.p[tk] = old;
+      acBox('_', tk);
+    } else acBox('_');
+    delete PRO.p[''];
     proUse('');
     proSave();
     gDirty = false;

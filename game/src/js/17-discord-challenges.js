@@ -41,8 +41,10 @@ function dlBoost(b) {
 async function dlState() {
   if (!LIVE || DL.busy || !PRO.p[PRO.cur]) return;
   DL.busy = true;
-  const j = await dlCall('state');
+  const cur = proKey(),
+    j = await dlCall('state');
   DL.busy = false;
+  if (cur !== proKey()) return void setTimeout(dlState, 0); /* 2.78: the rider changed while asking: this answer was for the last one */
   if (!j || j.e || j.off) return;
   const was = DL.linked;
   DL.linked = !!j.linked;
@@ -117,9 +119,23 @@ function dlSection(L) {
     mkEl(
       'p',
       '',
-      "Link this rider to Discord and you jump up 10 levels right away (once per rider). The bot also gives you the Grid Rider role in Daetimeboy's Club."
+      "Link this rider to Discord and you jump up 10 levels right away (once per rider). The bot also gives you the Grid Rider role in Daetimeboy's Club." +
+        (LIVE && CHL.srv && CHL.srv.on
+          ? ' The casino coins you earn go to your Discord balance, and you spend them in the Garage shop on wheels, bodies, paint and more.'
+          : '')
     )
   );
+  const cw = DL.linked ? null : coinsWaiting(); /* 2.78 */
+  if (cw && cw.n > 0)
+    L.append(
+      mkEl(
+        'p',
+        'dlcw',
+        '🪙 ' +
+          cw.n.toLocaleString() +
+          ' casino coins are waiting for this rider. Link now to collect them (they are kept for up to 7 days).'
+      )
+    );
   if (DL.linked === null && !DL.busy) dlState();
   if (DL.linked) {
     const k = mkEl('div', 'dlok');
@@ -357,8 +373,10 @@ async function chCall(o) {
 async function chLoad() {
   if (!LIVE || CHL.busy || !PRO.p[PRO.cur]) return;
   CHL.busy = true;
-  const j = await chCall({ a: 'list' });
+  const cur = proKey(),
+    j = await chCall({ a: 'list' });
   CHL.busy = false;
+  if (cur !== proKey()) return void setTimeout(chLoad, 0); /* 2.78: the answer was for the rider before */
   CHL.fail = !(j && Array.isArray(j.daily));
   if (j && Array.isArray(j.daily)) {
     CHL.srv = j;
@@ -417,10 +435,62 @@ function orwSave(l) {
     try {
       o = JSON.parse(ld('gr-orw') || '{}') || {};
     } catch (e) {}
-    if (l.length) o[exKey()] = l.slice(-80);
+    if (l.length) o[exKey()] = l.slice(-280); /* 2.78: 7 days of 40 (the most the server pays), now that wins wait for the link too */
     else delete o[exKey()];
     sv('gr-orw', JSON.stringify(o));
   } catch (e) {}
+}
+/* 2.78: the casino coins this rider earned before linking Discord, waiting on this device for the link: Public Arena matches won (gr-orw,
+   7 days, counted the way the server pays them: ORW_GAPMS apart and at most ORW_MAXDAY a day) and finished challenges whose coins were not
+   claimed (today's and this week's, and those of the last 7 days and of last week, as the server allows). w = matches, c = challenges,
+   n = coins. Nothing while linked (chSettle claims them then) or before the challenge list has come. */
+const ORW_GAPMS = 12e4,
+  ORW_MAXDAY = 40;
+function coinsWaiting() {
+  const s = CHL.srv,
+    r = { n: 0, w: 0, c: 0 };
+  if (!LIVE || !s || s.linked) return r;
+  try {
+    if (s.rp > 0) {
+      let last = 0;
+      const days = {};
+      for (const t of orwLoad().sort((a, b) => a - b)) {
+        const d = new Date(t - 9 * 36e5).toISOString().slice(0, 10);
+        if (t < last + ORW_GAPMS || (days[d] | 0) >= ORW_MAXDAY) continue;
+        last = t;
+        days[d] = (days[d] | 0) + 1;
+        r.w++;
+      }
+      r.n += r.w * (s.rp | 0);
+    }
+    if (s.on) {
+      for (const c of chList())
+        if (chDone(c) && !(s.claimed || []).includes(c.id)) {
+          r.c++;
+          r.n += c.r | 0;
+        }
+      const q = chMine(),
+        p = chPer();
+      for (const [box, ids, daily] of [
+        [q.hd, s.ad, 1],
+        [q.hw, s.aw, 0]
+      ])
+        for (const per of Object.keys(box || {})) {
+          const h = box[per],
+            list = ids && ids[per],
+            back = (Date.parse((daily ? p.day : p.week) + 'T00:00:00Z') - Date.parse(per + 'T00:00:00Z')) / 864e5;
+          if (!h || !h.c || !Array.isArray(list) || !(daily ? back >= 1 && back <= 7 : back === 7)) continue;
+          for (const id of list) {
+            const c = (s.pool || []).find(x => x.id === id);
+            if (c && (+h.c[c.t] || 0) >= c.n && !(h.k || []).includes(id)) {
+              r.c++;
+              r.n += c.r | 0;
+            }
+          }
+        }
+    }
+  } catch (e) {}
+  return r;
 }
 function stkAt(dn) {
   stkLoad();
@@ -471,11 +541,13 @@ async function chSettle() {
   let wins = s.rp > 0 ? orwLoad() : [];
   if (!due.length && !wins.length) return;
   CHL.settle = true;
+  const cur = proKey(); /* 2.78: a rider change stops the claims: the next ones would go out under the new rider */
   const wait = () => new Promise(r => setTimeout(r, 3300)),
     call = async o => {
       let j = await chCall(o);
       if (j && j.e === 'slow') {
         await wait();
+        if (cur !== proKey()) return null;
         j = await chCall(o);
       }
       return j;
@@ -488,6 +560,7 @@ async function chSettle() {
     for (const d of due) {
       if (!first) await wait();
       first = false;
+      if (cur !== proKey()) break;
       const j = await call({ a: 'claim', id: d.c.id, v: d.v, p: d.p });
       if (j && j.ok) coins += +j.coins || d.c.r;
       if (j && (j.ok || j.e === 'done' || (!d.cur && (j.e === 'old' || j.e === 'goal')))) {
@@ -496,12 +569,13 @@ async function chSettle() {
         CHL.dirty = true;
       } else if (j && (j.e === 'link' || j.e === 'off')) break;
     }
-    while (wins.length) {
+    while (wins.length && cur === proKey()) {
       if (!first) await wait();
       first = false;
+      if (cur !== proKey()) break;
       const ts = wins.slice(0, 16),
         j = await call({ a: 'orw', ts });
-      if (!j || !j.ok) break;
+      if (!j || !j.ok || cur !== proKey()) break;
       rc += +j.coins || 0;
       rn += +j.n || 0;
       wins = orwLoad().filter(t => !ts.includes(t));
@@ -516,7 +590,7 @@ async function chSettle() {
         (coins + rc).toLocaleString() +
         ' casino coins sent to your Discord balance' +
         (rn
-          ? ' (' + rn + (rn > 1 ? ' matches' : ' match') + ' won offline' + (coins ? ', and finished challenges)' : ')')
+          ? ' (' + rn + (rn > 1 ? ' matches' : ' match') + ' won earlier' + (coins ? ', and finished challenges)' : ')')
           : ' for finished challenges'),
       4800
     );
@@ -554,7 +628,8 @@ function rpOffer() {
   const n = rpCoins(),
     e = $('rpz'),
     net = window.GR_NET,
-    off = LIVE && !(net && net.state === 'online' && net.tok);
+    off = LIVE && !(net && net.state === 'online' && net.tok),
+    w0 = coinsWaiting().w; /* 2.78: the wins kept for the link before this one */
   RP = null;
   if (off) orwSave([...orwLoad(), Date.now()]); /* 2.57: the arena could not see this win: paid once back online (chSettle) */
   if (!e) return;
@@ -562,10 +637,24 @@ function rpOffer() {
   e.hidden = !n;
   if (!n) return;
   if (!CHL.srv.linked) {
+    /* 2.78: a rider who has not linked Discord yet keeps the prize too: the win waits on this device for 7 days, like one won offline, and
+       chSettle pays it once they link. Said only when the server would pay it (wins less than 2 minutes apart are not). */
+    if (!off) orwSave([...orwLoad(), Date.now()]);
+    const w = coinsWaiting(),
+      kept = w.w > w0;
     e.append(
-      mkEl('b', '', 'MATCH PRIZE'),
-      mkEl('small', '', 'Link Discord in Settings to win ' + n.toLocaleString() + ' casino coins for every Public Arena match.')
+      mkEl('b', '', kept ? 'MATCH PRIZE: ' + n.toLocaleString() + ' COINS SAVED' : 'MATCH PRIZE'),
+      mkEl(
+        'small',
+        '',
+        kept
+          ? 'Link Discord in Settings to collect ' +
+              (w.n > n ? 'your ' + w.n.toLocaleString() + ' waiting coins' : 'them') +
+              ' and spend them in the Garage shop. Kept for 7 days.'
+          : 'Link Discord in Settings to collect ' + n.toLocaleString() + ' casino coins for every Public Arena match you win.'
+      )
     );
+    dlBanner();
     return;
   }
   if (off) {
@@ -744,21 +833,29 @@ function dlBanner() {
   const s = CHL.srv,
     rp = s.on && s.rp > 0 ? (s.rp | 0).toLocaleString() : '';
   if (!s.linked) {
-    e.className = 'lk';
+    /* 2.78: what linking is for: collecting the coins you earn and spending them in the Garage shop. With coins already waiting the card
+       says how many, and comes to the front of the menu cards (fdRank). */
+    const w = coinsWaiting(),
+      wn = w.n.toLocaleString();
+    e.className = 'lk' + (w.n > 0 ? ' cw' : '');
     e.append(
-      mkEl('b', '', rp ? rp + ' COINS PER MATCH WIN' : 'LINK YOUR DISCORD'),
+      mkEl('b', '', w.n > 0 ? '🪙 ' + wn + ' COINS WAITING' : rp ? rp + ' COINS PER MATCH WIN' : 'LINK YOUR DISCORD'),
       /* 2.51: the long text on computers (.flg), a short one on small screens (.fsm), so the menu card box stays low and Play stays in view */
       fdTx(
-        rp
-          ? 'Link your Discord and jump up 10 levels right away, and every Public Arena match you win pays ' +
-              rp +
-              " casino coins in Daetimeboy's Club, with no daily limit. You also get the Grid Rider role, the exclusive Blurple color and coins for challenges."
-          : "Jump up 10 levels right away, get the Grid Rider role in Daetimeboy's Club, the exclusive Blurple color, and casino coins for daily and weekly challenges.",
-        rp
-          ? 'Link your Discord: jump up 10 levels now, and every Public Arena match you win pays ' + rp + ' casino coins.'
-          : 'Jump up 10 levels now, plus the Grid Rider role, the Blurple color and casino coins.'
+        (w.n > 0
+          ? 'You have ' + wn + ' casino coins waiting. Link your Discord to collect them'
+          : rp
+            ? 'Every Public Arena match you win pays ' + rp + ' casino coins. Link your Discord to collect them'
+            : 'Daily and weekly challenges pay casino coins. Link your Discord to collect them') +
+          " and spend them in the Garage shop on wheels, bodies, paint and more. You also jump up 10 levels and get the Grid Rider role in Daetimeboy's Club.",
+        /* short: at most about 85 characters, so the card stays two lines on a 360 x 640 phone and Play stays in view */
+        w.n > 0
+          ? 'Link your Discord to collect them for the Garage shop, plus the Grid Rider role.'
+          : rp
+            ? 'Each Public Arena win pays ' + rp + ' coins. Link Discord to spend them in the Garage.'
+            : 'Coins for challenges to spend in the Garage shop, plus the Grid Rider role.'
       ),
-      btn('Link now', () => acctGo(true), 'lbtn sm go')
+      btn(w.n > 0 ? 'Collect' : 'Link now', () => acctGo(true), 'lbtn sm go')
     );
   } else {
     const r = chReady(),
@@ -794,7 +891,7 @@ const DC_WHAT = [
   ['Grid Rider role', 'Linked riders get the Grid Rider role, so everyone in the club can see who rides.'],
   [
     'Casino coins',
-    'Every Public Arena match you win pays 500 casino coins, with no daily limit, and daily and weekly challenges pay too, once you are linked.'
+    'Every Public Arena match you win pays 500 casino coins, with no daily limit, and daily and weekly challenges pay too. Link your rider to collect them and spend them in the Garage shop.'
   ],
   ['Tournaments', 'Sign-up links before they start, live match results, and who took the crown.'],
   ['Ride together', 'See who is riding right now and get a ping for prime time, so the grid is never empty.'],

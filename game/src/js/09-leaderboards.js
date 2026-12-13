@@ -62,6 +62,8 @@ const PROK = 'gr-pro';
 let PRO = { cur: '', p: {} },
   proLast = '';
 const nmKey = n => clean(n).toLowerCase();
+/* 2.78: the private key of the rider in use: which rider it is (the name key can change while the rider stays the same) */
+const proKey = () => (PRO.p[PRO.cur] || {}).key || '';
 function proInit() {
   let o = null;
   try {
@@ -115,7 +117,9 @@ function proInit() {
 function proUse(name) {
   const kk = nmKey(name);
   let q = PRO.p[kk];
-  if (!q) q = PRO.p[kk] = { n: clean(name), k: 0, b: 0, key: GR_LB.newKey(), x: 0, s: 0, h: 0, d: 0, f: 0, c: 0 };
+  /* 2.78: a new rider starts with the standard bike (Solid trail, no glow, the standard burst, Light Rings and the Classic body come with a
+     record that has none) and a free color of their own */
+  if (!q) q = PRO.p[kk] = { n: clean(name), k: 0, b: 0, key: GR_LB.newKey(), x: 0, s: 0, h: 0, d: 0, f: 0, c: freeCol() };
   PRO.cur = kk;
   q.n = clean(name) || q.n;
   gKills = q.k;

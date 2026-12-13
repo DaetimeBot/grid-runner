@@ -146,5 +146,9 @@ People and matches
   admEv/admSpd/admStorm  the owner's arena event: on? speed factor? item storm? (2.76) [43]   admEvTake  take the event from the server [43]
   admBountyHit  bonus XP for derezzing the bounty rider     [43]   ADM_BOUNTY/ADM_EVN  bounty XP, event names     [43]
   admUid   this device's id (gr-uid), anywhere            [43]   admSchedView/admEvView/admCupView/admGiftView  panel sections [43]
+  freeCol  a random free color, for a new rider (2.78)    [05]   coinsWaiting  coins kept for the Discord link (2.78) [17]
+  ORW_GAPMS/ORW_MAXDAY  how the server pays kept wins     [17]   AC_BOX  the per-name lists on the device (2.78)     [16]
+  acBox    move (or drop) a rider's per-name lists      [16]   acBoxHas  anything kept for that name key?         [16]
+  acAutoName an automatic name free on this device     [16]   proKey  the private key of the rider in use (2.78) [09]
 All the js files are one <script> on the page, so a name made in one file can be used in any other (after its file has run).
 ```

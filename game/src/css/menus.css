@@ -2767,6 +2767,32 @@ body.garage #ov {
   color: #ffd23f;
   text-shadow: 0 1px 4px #000;
 }
+/* 2.78: a rider not linked to Discord: in place of the coins, a gold button to link (with the coins waiting for the link) */
+#gar .gttl .glnk {
+  display: block;
+  margin-top: 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  color: #ffd23f;
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-shadow: 0 1px 4px #000;
+  cursor: pointer;
+}
+#gar .gttl .glnk:focus-visible {
+  outline: 2px solid #ffd23f;
+  outline-offset: 2px;
+}
+/* 2.78: Settings, Discord role: the coins waiting for the link */
+.dlcw {
+  color: #ffd23f;
+  font-weight: 700;
+}
 #gar .gerr {
   margin: 8px 0 0;
   color: #ff8a8a;

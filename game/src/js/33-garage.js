@@ -59,7 +59,7 @@ function garItems(tab) {
         ...h,
         g: h.only ? SHOPG[h.sid] : '',
         d: !x
-          ? 'A starter color.'
+          ? 'Free for every rider.'
           : h.only
             ? SHOPD[h.sid]
             : h.lv
@@ -433,6 +433,20 @@ function garRender() {
   t.append(mkEl('b', '', 'GARAGE'), mkEl('span', '', (clean(gDisp || myName) || 'Rider') + ' · Level ' + PROG.lv));
   const coins = shCoins(); /* 2.56: the rider's casino coins, always in view (only on their own screen) */
   if (coins >= 0) t.append(mkEl('i', 'gcoin', '🪙 ' + coins.toLocaleString() + ' casino coins'));
+  else if (LIVE && SH.srv && SH.srv.on && !SH.srv.linked) {
+    /* 2.78: a rider not linked to Discord: where the coins would be, how to get them (with the coins already waiting for the link) */
+    const w = coinsWaiting(),
+      b = btn(
+        '🪙 ' + (w.n > 0 ? w.n.toLocaleString() + ' coins waiting · Link Discord' : 'Link Discord for casino coins'),
+        () => {
+          garShow(false);
+          acctGo(true);
+        },
+        'glnk'
+      );
+    b.title = 'Link this rider to Discord to collect the casino coins you earn and spend them here';
+    t.append(b);
+  }
   g.querySelectorAll('.gtab').forEach(b => {
     const on = b.dataset.k === tab;
     b.classList.toggle('on', on);

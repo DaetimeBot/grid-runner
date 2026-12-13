@@ -30,7 +30,7 @@ function sesEnd() {
     nw: nwList().filter(x => !S.nw.includes(x)),
     ch: S.ch,
     claim,
-    hint: !!(LIVE && s && s.on && !s.linked && chList().some(chDone))
+    hint: LIVE && s && !s.linked ? coinsWaiting().n : 0 /* 2.78: the coins waiting for a Discord link */
   };
   if (!R.xp && !R.nw.length && !R.ch.length && !R.claim.length) return;
   rwdShow(R);
@@ -80,7 +80,16 @@ function rwdShow(R) {
       L.append(r);
     });
   }
-  if (R.hint) L.append(mkEl('p', 'rws', 'Link Discord in Settings to also get casino coins for your challenges.'));
+  if (R.hint)
+    L.append(
+      mkEl(
+        'p',
+        'rws',
+        '🪙 ' +
+          (+R.hint).toLocaleString() +
+          ' casino coins are waiting for you. Link Discord in Settings to collect them and spend them in the Garage shop.'
+      )
+    );
   if (R.nw.length) {
     L.append(mkEl('h3', '', 'Unlocked'));
     L.append(mkEl('p', 'rws', R.nw.join(', ')));
@@ -448,7 +457,7 @@ function nwUI() {
     btn('Open the Garage', () => garShow(true), 'lbtn sm go')
   );
 }
-/* winnings (2.13): the prize a tournament host typed goes on the winner's list, and on the host's list as something owed. Each entry: i = id, t = time, p = prize, k = w (won) or o (owe), n = the other rider, c = collected or paid. Kept on this device. */
+/* winnings (2.13): the prize a tournament host typed goes on the winner's list, and on the host's list as something owed. Each entry: i = id, t = time, p = prize, k = w (won) or o (owe), n = the other rider, c = collected or paid, r = the rider it came to (exKey, 2.78). Kept on this device. */
 const WNG = { l: [] };
 try {
   const j = JSON.parse(ld('gr-win') || '[]');
@@ -464,7 +473,8 @@ try {
         n: String(e.n || 'a rider').slice(0, 30),
         c: e.c ? 1 : 0,
         v: Math.max(0, Math.min(1000, e.v | 0)),
-        cv: e.cv ? 1 : 0
+        cv: e.cv ? 1 : 0,
+        r: typeof e.r === 'string' ? e.r.slice(0, 40) : ''
       }));
 } catch (e) {}
 function wngSave() {
@@ -480,7 +490,8 @@ function wngAdd(i, k, p, n, v) {
     n: String(n || 'a rider').slice(0, 30),
     c: 0,
     v: Math.max(0, Math.min(1000, v | 0)),
-    cv: 0
+    cv: 0,
+    r: exKey()
   });
   if (WNG.l.length > 100) WNG.l.length = 100;
   wngSave();

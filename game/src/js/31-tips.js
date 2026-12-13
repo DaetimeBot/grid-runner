@@ -14,11 +14,9 @@ const TIPS = [
   [
     'Link Discord',
     () =>
-      'Link your rider in Settings to jump up 10 levels right away' +
-      (CHL.srv && CHL.srv.rp > 0
-        ? ', and every Public Arena match you win pays ' + (CHL.srv.rp | 0).toLocaleString() + ' casino coins'
-        : '') +
-      '.',
+      'Link your rider in Settings to collect the casino coins you earn and spend them in the Garage shop' +
+      (CHL.srv && CHL.srv.rp > 0 ? ' (every Public Arena match you win pays ' + (CHL.srv.rp | 0).toLocaleString() + ')' : '') +
+      ', and jump up 10 levels right away.',
     ['Link now', () => acctGo(true)],
     () => LIVE && typeof DL !== 'undefined' && DL.linked === false
   ],
@@ -82,9 +80,14 @@ const TIPS = [
     () => LIVE
   ],
   [
+    'Your color',
+    BASEPAL.length + ' colors are free for every rider. Pick yours in the Garage, then earn more as you level up.',
+    ['Garage', () => garShow(true)]
+  ],
+  [
     'Rewards',
     'New colors, trails, glows and derez bursts unlock as you level up. Put them on in the Garage.',
-    ['Progress', () => prgShow(true, 'prog')]
+    ['Garage', () => garShow(true)]
   ],
   [
     'Friends',

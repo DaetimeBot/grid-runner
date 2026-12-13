@@ -80,13 +80,8 @@ export const ITEMS = {
   d_lightning: ['Lightning', 20000, 'derez burst'],
   d_meteor: ['Meteor', 20000, 'derez burst'],
   /* 2.55: level rewards, also sold (the game gives them free at their level) */
-  lc_electricblue: ['Electric Blue', 1000, 'paint'],
   lc_seafoam: ['Seafoam', 1000, 'paint'],
   lc_bubblegum: ['Bubblegum', 1000, 'paint'],
-  lc_toxiclime: ['Toxic Lime', 1000, 'paint'],
-  lc_tangerine: ['Tangerine', 1000, 'paint'],
-  lc_ghostwhite: ['Ghost White', 1000, 'paint'],
-  lc_synthwave: ['Synthwave', 1000, 'paint'],
   lc_plasmaviolet: ['Plasma Violet', 1000, 'paint'],
   lc_solarflare: ['Solar Flare', 1000, 'paint'],
   lc_ultraviolet: ['Ultraviolet', 1000, 'paint'],

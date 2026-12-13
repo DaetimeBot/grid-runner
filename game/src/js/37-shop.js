@@ -22,8 +22,14 @@ async function shWallet(force) {
   if (!force && SH.at && performance.now() - SH.at < 8000) return;
   SH.busy = true;
   SH.at = performance.now();
-  const j = await shCall({ a: 'wallet' });
+  const cur = proKey(),
+    j = await shCall({ a: 'wallet' });
   SH.busy = false;
+  if (cur !== proKey()) {
+    /* 2.78: the answer was for the rider before: never handed to this one, who is asked for instead */
+    SH.at = 0;
+    return void setTimeout(shWallet, 0);
+  }
   if (!j || j.e || typeof j.linked !== 'boolean') return;
   SH.srv = j;
   if (j.linked && Array.isArray(j.own)) {
@@ -65,9 +71,11 @@ async function shBuy(tab, s) {
   SH.buy = s.sid;
   SH.msg = '';
   garRender();
-  const j = await shCall({ a: 'buy', id: s.sid });
+  const cur = proKey(),
+    j = await shCall({ a: 'buy', id: s.sid });
   SH.buy = '';
   SH.ask = '';
+  if (cur !== proKey()) return; /* 2.78: bought for the rider before; it stays theirs (their Discord member owns it on the server) */
   if (j && Array.isArray(j.own)) {
     shCur().o = j.own.filter(x => SHOPP[x]);
     shSave();

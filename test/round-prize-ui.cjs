@@ -40,10 +40,12 @@ async function until(f,ms=6000,step=80){const t0=Date.now();while(Date.now()-t0<
   ok(await until(()=>p.evaluate(()=>window.__rp.length>=4&&/\+500/.test($('rpz').innerText+document.body.innerText)),9000),tag+': and the retry goes through');
   await until(()=>p.evaluate(()=>$('win').style.display==='none'),9000);
   /* not linked */
-  await p.evaluate(()=>{CHL.srv.linked=false});const n0=await p.evaluate(()=>window.__rp.length);
-  w=await win();ok(w.rpz&&w.btn.length===0&&/Link Discord in Settings to win 500 casino coins/.test(w.txt),tag+': an unlinked rider is told to link Discord, with no button',w.txt);
+  await p.evaluate(()=>{CHL.srv.linked=false;CHL.srv.on=true;orwSave([])});const n0=await p.evaluate(()=>window.__rp.length);
+  w=await win();ok(w.rpz&&w.btn.length===0&&/500 COINS SAVED/.test(w.txt)&&/Link Discord in Settings to collect them and spend them in the Garage shop/.test(w.txt),tag+': an unlinked rider is told the 500 coins are kept for the link (2.78), with no button',w.txt);
+  ok(await p.evaluate(()=>orwLoad().length===1&&coinsWaiting().n===500),tag+': the win is kept on the device for the link, and counted as 500 coins waiting');
   await until(()=>p.evaluate(()=>$('win').style.display==='none'),9000);
-  ok(await p.evaluate(n=>window.__rp.length===n,n0),tag+': and nothing is claimed for them');
+  ok(await p.evaluate(n=>window.__rp.length===n,n0),tag+': and no claim is sent for it now');
+  await p.evaluate(()=>orwSave([]));
   /* prizes switched off */
   await p.evaluate(()=>{CHL.srv.linked=true;CHL.srv.rp=0});w=await win();ok(!w.rpz,tag+': with prizes off there is no card');
   await until(()=>p.evaluate(()=>$('win').style.display==='none'),9000);

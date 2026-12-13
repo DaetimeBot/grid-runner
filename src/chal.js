@@ -134,7 +134,7 @@ function periodOf(p, daily, c) {
   if (!(daily ? back >= 1 && back <= 7 : back === 7)) return null;
   return current(Date.parse(p + 'T12:00:00Z') + AK);
 }
-/* rounds won offline (2.57), paid in one go */
+/* rounds won offline (2.57), or (2.78) before the rider linked Discord, kept by the game for 7 days: paid in one go */
 async function offlineWins(env, st, id, d) {
   if (!roundOn(env)) return json({ e: 'off' }, 503);
   const now = Date.now();
@@ -160,7 +160,7 @@ async function offlineWins(env, st, id, d) {
   for (const k of Object.keys(days)) if (k < old) delete days[k];
   await st.set(dk, JSON.stringify(days));
   const coins = n * envN(env.ROUND_COINS, ROUND_COINS);
-  const r = await payCoins(env, member, coins, `Grid Runner: won ${n} Public Arena match${n > 1 ? 'es' : ''} while offline`);
+  const r = await payCoins(env, member, coins, `Grid Runner: won ${n} Public Arena match${n > 1 ? 'es' : ''} while offline or before linking Discord`);
   if (!r.ok) {
     await st.set(tk, String(t0));
     await st.set(dk, d0);

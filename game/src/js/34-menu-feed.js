@@ -24,7 +24,7 @@ function fdRank(e) {
     case 'nwr':
       return 3; /* new rewards */
     case 'dlk':
-      return 5; /* link Discord, or challenges */
+      return e.classList.contains('cw') ? 2.5 : 5; /* link Discord (2.78: urgent while coins wait for the link), or challenges */
     case 'dxp':
       return 7;
     default:

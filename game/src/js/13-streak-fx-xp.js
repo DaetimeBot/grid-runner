@@ -250,6 +250,14 @@ function progBind(q) {
   FR.code = '';
   FR.seen = null;
   progUI();
+  /* 2.78: nothing of the last rider stays on screen: this rider's shop items, wheels and body (shCur loads them when the rider changed), no
+     coins until their own wallet answers, and their own challenges and link state, asked for again */
+  shCur();
+  mcoinShow();
+  if (typeof CHL !== 'undefined' && CHL) {
+    CHL.srv = null;
+    CHL.fail = false;
+  }
   if (typeof DL !== 'undefined' && DL) {
     DL.linked = null;
     DL.name = '';
@@ -257,6 +265,7 @@ function progBind(q) {
     setTimeout(() => {
       dlBadge();
       dlState();
+      chLoad();
     }, 300);
   }
   frBadge();

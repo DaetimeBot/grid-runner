@@ -28,10 +28,10 @@ const w = (ms) => new Promise((r) => setTimeout(r, ms));
   /* a tip's button opens the right place */
   await p.evaluate(() => { tipI = TIPS.findIndex((x) => x[0] === 'Rewards') - 1; tipShow(1); });
   ok(await p.evaluate(() => /Rewards:/.test($('tip').innerText)), 'the Rewards tip', await p.evaluate(() => $('tip').innerText));
-  await p.evaluate(() => [...$('tip').querySelectorAll('button')].find((x) => x.textContent === 'Progress').click());
+  await p.evaluate(() => [...$('tip').querySelectorAll('button')].find((x) => x.textContent === 'Garage').click());
   await w(300);
-  ok(await p.evaluate(() => $('prg').style.display === 'block'), 'its button opens Progress');
-  await p.evaluate(() => prgShow(false));
+  ok(await p.evaluate(() => GAR.on), 'its button opens the Garage (2.78), where rewards are put on');
+  await p.evaluate(() => garShow(false));
   /* rotation: a new tip after a while, but not while the pointer is on it */
   const r = await p.evaluate(async () => { tipNext(0); const a = tipI; tipHold = true; tipShow(0); const before = tipI; tipHold = false; return [a, before]; });
   ok(r[0] === r[1], 'showing again with no step keeps the tip');

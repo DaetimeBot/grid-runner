@@ -64,7 +64,7 @@ const gname = (id) => {
   return m ? m[1] : null;
 };
 const ids = Object.keys(ITEMS);
-ok(ids.length === 101 && ids.length === Object.keys(SHOPP).length, '101 items on sale, in the game and on the server', { server: ids.length, game: Object.keys(SHOPP).length });
+ok(ids.length === 96 && ids.length === Object.keys(SHOPP).length, '96 items on sale, in the game and on the server (2.78: five level colors became free)', { server: ids.length, game: Object.keys(SHOPP).length });
 const off = ids.filter((id) => SHOPP[id] !== ITEMS[id][1] || gname(id) !== ITEMS[id][0]);
 ok(!off.length, 'the same names and prices on both sides', off.map((id) => [id, ITEMS[id], SHOPP[id], gname(id)]));
 const tiers = { wheels: [2500, 7500, 20000], body: [5000, 15000, 50000], paint: [1000, 2500, 5000], trail: [2500, 7500, 20000], glow: [2500, 7500, 20000], 'derez burst': [2500, 7500, 20000] };
@@ -75,7 +75,7 @@ ok(marked.length === 42 && marked.every((id) => SHOPP[id]), '42 shop-only paints
 const lv = [...game.matchAll(/'~(\w+)'/g)].map((x) => x[1]);
 const lvl = (id) => +((lineOf(id).match(/^\s*\[(\d+),/) || lineOf(id).match(/^\s*\['[^']+', (\d+)/) || [])[1]);
 const want = (id) => (ITEMS[id][2] === 'paint' ? [1000, 2500, 5000] : [2500, 7500, 20000])[lvl(id) <= 33 ? 0 : lvl(id) <= 66 ? 1 : 2];
-ok(lv.length === 44 && lv.every((id) => ITEMS[id] && ITEMS[id][1] === want(id)), '44 level rewards for sale, priced by their level', lv.filter((id) => !ITEMS[id] || ITEMS[id][1] !== want(id)).map((id) => [id, lvl(id), ITEMS[id]]));
+ok(lv.length === 39 && lv.every((id) => ITEMS[id] && ITEMS[id][1] === want(id)), '39 level rewards for sale, priced by their level', lv.filter((id) => !ITEMS[id] || ITEMS[id][1] !== want(id)).map((id) => [id, lvl(id), ITEMS[id]]));
 ok(!/'[$~](founder|cl\d+|slayer|champ|sw\d)'/.test(game) && !['holo', 'synapse', 'crown', 'singularity'].some((n) => ITEMS['lt_' + n] || ITEMS['lg_' + n] || ITEMS['ld_' + n]), 'exclusives are not sold');
 
 console.log('== not linked');

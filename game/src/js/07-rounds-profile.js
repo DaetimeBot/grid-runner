@@ -266,8 +266,8 @@ function profileUI() {
   inp.addEventListener('keyup', e => e.stopPropagation());
   const h = document.createElement('small');
   h.textContent = LIVE
-    ? 'Other riders see this name. Your name is an account: kills, best ride and level are saved for each name. Typing a new name makes a new account. Pick your color under Progress.'
-    : 'Other riders see this name. Pick your color under Progress.';
+    ? 'Other riders see this name. Your name is an account: kills, best ride and level are saved for each name. Typing a new name makes a new account. Pick your color in the Garage.'
+    : 'Other riders see this name. Pick your color in the Garage.';
   w.append(inp, h);
   return w;
 }

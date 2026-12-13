@@ -164,7 +164,9 @@ function slayerWin(quiet) {
 function exCheck() {
   try {
     if (Date.now() < DXP_END) exGrant('founder');
-    if (WNG.l.some(e => e.k === 'w')) exGrant('champ');
+    /* 2.78: only a win of this rider's own. The list is kept per device, and before 2.78 any rider on the device got Champion from it
+       (entries from then have no rider: whoever won them was given Champion long ago, and the hub keeps it). */
+    if (WNG.l.some(e => e.k === 'w' && e.r && e.r === exKey())) exGrant('champ');
     if (DL.linked) exGrant('discord');
   } catch (e) {}
 }

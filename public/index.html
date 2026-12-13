@@ -7675,6 +7675,32 @@ body.garage #ov {
   color: #ffd23f;
   text-shadow: 0 1px 4px #000;
 }
+/* 2.78: a rider not linked to Discord: in place of the coins, a gold button to link (with the coins waiting for the link) */
+#gar .gttl .glnk {
+  display: block;
+  margin-top: 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  color: #ffd23f;
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-shadow: 0 1px 4px #000;
+  cursor: pointer;
+}
+#gar .gttl .glnk:focus-visible {
+  outline: 2px solid #ffd23f;
+  outline-offset: 2px;
+}
+/* 2.78: Settings, Discord role: the coins waiting for the link */
+.dlcw {
+  color: #ffd23f;
+  font-weight: 700;
+}
 #gar .gerr {
   margin: 8px 0 0;
   color: #ff8a8a;
@@ -9615,7 +9641,7 @@ body.padnav :focus {
 </main>
 </div>
 <script src="/vendor/three.min.js"></script>
-<script>window.GR_BUILD='9a8f8c0ff1';
+<script>window.GR_BUILD='77b3e5c2e0';
 /* Crash reports (2.36): when a JavaScript error happens in a player's browser, tell the site (POST /err, see src/errs.js), so a problem
    on a phone or browser we never tested shows up on the /err page the same day.
    Sent: the game version, the message, the place in the code, phone or computer, browser and system, and whether a ride was on.
@@ -13176,7 +13202,7 @@ let hostId = null,
   pzKey = '';
 const annT = new Map();
 /* ===== levels, XP and rewards (cosmetic only): the tables and state the rest of the game reads ===== */
-const VER = '2.77.2',
+const VER = '2.78.0',
   MAXLV = 100,
   MAXXP = 2e6;
 function NEEDXP(l) {
@@ -13194,21 +13220,15 @@ function lvInfo(xp) {
 function lvOf(xp) {
   return lvInfo(xp).lv;
 }
-const BASEPAL = [0x19e6ff, 0x39ff7a, 0xff3b4e],
-  BASEN = [
-    'Neon Cyan',
-    'Volt Green',
-    'Laser Red'
-  ]; /* the three starter colors (Neon Cyan, Volt Green, Laser Red; renamed in 2.74.1); every other color is earned */
+/* the free colors every rider has from the start (2.78: eight, in the order the Garage shows them). Neon Cyan, Volt Green and Laser Red were
+   the three starter colors (renamed in 2.74.1); Electric Blue, Synthwave, Tangerine, Toxic Lime and Ghost White were level rewards (levels 2
+   to 9) until 2.78, all below the level 11 a rider reaches by linking Discord, so none had to be bought. Neon Cyan stays first: it is the color a rider falls back to. Every other color is earned, bought or exclusive. */
+const BASEPAL = [0x19e6ff, 0x1478ff, 0xff2bd6, 0xff3b4e, 0xff6a1a, 0xc8ff1e, 0x39ff7a, 0xf6fbff],
+  BASEN = ['Neon Cyan', 'Electric Blue', 'Synthwave', 'Laser Red', 'Tangerine', 'Toxic Lime', 'Volt Green', 'Ghost White'];
 /* rider colors unlocked by level: [level, color, name]. 2.25: a new neon palette, every color easy to tell apart on the grid */
 const XCOL = [
-  [2, 0x1478ff, 'Electric Blue', '~lc_electricblue'],
   [3, 0x5effd2, 'Seafoam', '~lc_seafoam'],
   [4, 0xff8fe0, 'Bubblegum', '~lc_bubblegum'],
-  [5, 0xc8ff1e, 'Toxic Lime', '~lc_toxiclime'],
-  [6, 0xff6a1a, 'Tangerine', '~lc_tangerine'],
-  [8, 0xf6fbff, 'Ghost White', '~lc_ghostwhite'],
-  [9, 0xff2bd6, 'Synthwave', '~lc_synthwave'],
   [12, 0x9b4dff, 'Plasma Violet', '~lc_plasmaviolet'],
   [16, 0xff9500, 'Solar Flare', '~lc_solarflare'],
   [20, 0x6a3bff, 'Ultraviolet', '~lc_ultraviolet'],
@@ -13404,13 +13424,8 @@ const SHOPP = {
   d_meteor: 20000,
   /* 2.55: level rewards, also sold for coins (still free at their level); priced by level: paint 1,000 / 2,500 / 5,000, the rest
      2,500 / 7,500 / 20,000 (levels up to 33, up to 66, above) */
-  lc_electricblue: 1000,
   lc_seafoam: 1000,
   lc_bubblegum: 1000,
-  lc_toxiclime: 1000,
-  lc_tangerine: 1000,
-  lc_ghostwhite: 1000,
-  lc_synthwave: 1000,
   lc_plasmaviolet: 1000,
   lc_solarflare: 1000,
   lc_ultraviolet: 1000,
@@ -13467,6 +13482,7 @@ function shCur() {
       o: Array.isArray(q.o) ? q.o.filter(x => typeof x === 'string' && SHOPP[x]) : []
     };
     SH.srv = null;
+    SH.at = 0; /* 2.78: a new rider's wallet can be asked for at once */
     if (SH_READY) shLook(); /* another rider: put their wheels and body on the bike */
   }
   return SH.m;
@@ -13623,7 +13639,10 @@ const TIERFX = [
 ];
 const SHG = new T.RingGeometry(0.9, 1, 40),
   SPG = new T.SphereGeometry(1, 14, 10);
-let myCol = BASEPAL[Math.floor(Math.random() * BASEPAL.length)],
+/* a new rider's color: one of the free colors, picked at random so riders in an arena are easy to tell apart (2.78: also for every new rider
+   record, so a guest made on a device never starts in the last rider's color) */
+const freeCol = () => BASEPAL[Math.floor(Math.random() * BASEPAL.length)];
+let myCol = freeCol(),
   myName = '';
 const remotes = new Map();
 function clean(s) {
@@ -14602,8 +14621,8 @@ function profileUI() {
   inp.addEventListener('keyup', e => e.stopPropagation());
   const h = document.createElement('small');
   h.textContent = LIVE
-    ? 'Other riders see this name. Your name is an account: kills, best ride and level are saved for each name. Typing a new name makes a new account. Pick your color under Progress.'
-    : 'Other riders see this name. Pick your color under Progress.';
+    ? 'Other riders see this name. Your name is an account: kills, best ride and level are saved for each name. Typing a new name makes a new account. Pick your color in the Garage.'
+    : 'Other riders see this name. Pick your color in the Garage.';
   w.append(inp, h);
   return w;
 }
@@ -15666,6 +15685,8 @@ const PROK = 'gr-pro';
 let PRO = { cur: '', p: {} },
   proLast = '';
 const nmKey = n => clean(n).toLowerCase();
+/* 2.78: the private key of the rider in use: which rider it is (the name key can change while the rider stays the same) */
+const proKey = () => (PRO.p[PRO.cur] || {}).key || '';
 function proInit() {
   let o = null;
   try {
@@ -15719,7 +15740,9 @@ function proInit() {
 function proUse(name) {
   const kk = nmKey(name);
   let q = PRO.p[kk];
-  if (!q) q = PRO.p[kk] = { n: clean(name), k: 0, b: 0, key: GR_LB.newKey(), x: 0, s: 0, h: 0, d: 0, f: 0, c: 0 };
+  /* 2.78: a new rider starts with the standard bike (Solid trail, no glow, the standard burst, Light Rings and the Classic body come with a
+     record that has none) and a free color of their own */
+  if (!q) q = PRO.p[kk] = { n: clean(name), k: 0, b: 0, key: GR_LB.newKey(), x: 0, s: 0, h: 0, d: 0, f: 0, c: freeCol() };
   PRO.cur = kk;
   q.n = clean(name) || q.n;
   gKills = q.k;
@@ -16494,7 +16517,9 @@ function slayerWin(quiet) {
 function exCheck() {
   try {
     if (Date.now() < DXP_END) exGrant('founder');
-    if (WNG.l.some(e => e.k === 'w')) exGrant('champ');
+    /* 2.78: only a win of this rider's own. The list is kept per device, and before 2.78 any rider on the device got Champion from it
+       (entries from then have no rider: whoever won them was given Champion long ago, and the hub keeps it). */
+    if (WNG.l.some(e => e.k === 'w' && e.r && e.r === exKey())) exGrant('champ');
     if (DL.linked) exGrant('discord');
   } catch (e) {}
 }
@@ -19540,6 +19565,14 @@ function progBind(q) {
   FR.code = '';
   FR.seen = null;
   progUI();
+  /* 2.78: nothing of the last rider stays on screen: this rider's shop items, wheels and body (shCur loads them when the rider changed), no
+     coins until their own wallet answers, and their own challenges and link state, asked for again */
+  shCur();
+  mcoinShow();
+  if (typeof CHL !== 'undefined' && CHL) {
+    CHL.srv = null;
+    CHL.fail = false;
+  }
   if (typeof DL !== 'undefined' && DL) {
     DL.linked = null;
     DL.name = '';
@@ -19547,6 +19580,7 @@ function progBind(q) {
     setTimeout(() => {
       dlBadge();
       dlState();
+      chLoad();
     }, 300);
   }
   frBadge();
@@ -19921,7 +19955,7 @@ function sesEnd() {
     nw: nwList().filter(x => !S.nw.includes(x)),
     ch: S.ch,
     claim,
-    hint: !!(LIVE && s && s.on && !s.linked && chList().some(chDone))
+    hint: LIVE && s && !s.linked ? coinsWaiting().n : 0 /* 2.78: the coins waiting for a Discord link */
   };
   if (!R.xp && !R.nw.length && !R.ch.length && !R.claim.length) return;
   rwdShow(R);
@@ -19971,7 +20005,16 @@ function rwdShow(R) {
       L.append(r);
     });
   }
-  if (R.hint) L.append(mkEl('p', 'rws', 'Link Discord in Settings to also get casino coins for your challenges.'));
+  if (R.hint)
+    L.append(
+      mkEl(
+        'p',
+        'rws',
+        '🪙 ' +
+          (+R.hint).toLocaleString() +
+          ' casino coins are waiting for you. Link Discord in Settings to collect them and spend them in the Garage shop.'
+      )
+    );
   if (R.nw.length) {
     L.append(mkEl('h3', '', 'Unlocked'));
     L.append(mkEl('p', 'rws', R.nw.join(', ')));
@@ -20339,7 +20382,7 @@ function nwUI() {
     btn('Open the Garage', () => garShow(true), 'lbtn sm go')
   );
 }
-/* winnings (2.13): the prize a tournament host typed goes on the winner's list, and on the host's list as something owed. Each entry: i = id, t = time, p = prize, k = w (won) or o (owe), n = the other rider, c = collected or paid. Kept on this device. */
+/* winnings (2.13): the prize a tournament host typed goes on the winner's list, and on the host's list as something owed. Each entry: i = id, t = time, p = prize, k = w (won) or o (owe), n = the other rider, c = collected or paid, r = the rider it came to (exKey, 2.78). Kept on this device. */
 const WNG = { l: [] };
 try {
   const j = JSON.parse(ld('gr-win') || '[]');
@@ -20355,7 +20398,8 @@ try {
         n: String(e.n || 'a rider').slice(0, 30),
         c: e.c ? 1 : 0,
         v: Math.max(0, Math.min(1000, e.v | 0)),
-        cv: e.cv ? 1 : 0
+        cv: e.cv ? 1 : 0,
+        r: typeof e.r === 'string' ? e.r.slice(0, 40) : ''
       }));
 } catch (e) {}
 function wngSave() {
@@ -20371,7 +20415,8 @@ function wngAdd(i, k, p, n, v) {
     n: String(n || 'a rider').slice(0, 30),
     c: 0,
     v: Math.max(0, Math.min(1000, v | 0)),
-    cv: 0
+    cv: 0,
+    r: exKey()
   });
   if (WNG.l.length > 100) WNG.l.length = 100;
   wngSave();
@@ -20740,16 +20785,85 @@ async function acCheck() {
   /* a rider with a name of their own and no password (from before accounts): the URGENT screen, as anyone could take that name */
   acOpen({ name: q.n, key: q.key, q, state: r.j.s, urg: true });
 }
-/* 2.66: a new automatic name for a guest: the same rider (key, level, records), only the name changes */
-function acRename(q) {
-  const nm = 'Rider' + (1000 + Math.floor(Math.random() * 9000)),
+/* 2.78: what this device keeps for a rider under their name key (exKey: '_' while they have no name): exclusives, Claude wins, shop items
+   and the wheels and body on, the service record, the challenge streak, rivals, new-reward marks, matches won before linking (gr-orw) and the
+   challenges (CHS, saved as gr-ch). A rider who changes name takes them along (a guest saving their rider under a name of their own, or a new
+   automatic name), so nothing is lost and no later rider with the old name starts with them. With no 'to', they are only dropped. */
+const AC_BOX = ['gr-ex', 'gr-cw', 'gr-whl', 'gr-svc', 'gr-stk', 'gr-rv', 'gr-newr', 'gr-orw'];
+function acBox(from, to) {
+  if (from === to) return;
+  try {
+    svcFlush();
+  } catch (e) {}
+  for (const id of AC_BOX)
+    try {
+      const o = JSON.parse(ld(id) || '{}');
+      if (!o || typeof o !== 'object' || Array.isArray(o) || (!(from in o) && !(to && to in o))) continue;
+      if (to) {
+        if (from in o) o[to] = o[from];
+        else delete o[to];
+      }
+      delete o[from];
+      sv(id, JSON.stringify(o));
+    } catch (e) {}
+  if (to) {
+    if (CHS[from]) CHS[to] = CHS[from];
+    else delete CHS[to];
+  }
+  delete CHS[from];
+  sv('gr-ch', JSON.stringify(CHS));
+  SVC = null;
+  SH.k = null;
+  RVA = null;
+  nwLoad();
+}
+/* anything kept for name key k on this device */
+function acBoxHas(k) {
+  if (CHS[k]) return true;
+  return AC_BOX.some(id => {
+    try {
+      const o = JSON.parse(ld(id) || '{}');
+      return !!o && typeof o === 'object' && k in o;
+    } catch (e) {
+      return false;
+    }
+  });
+}
+/* 2.78: an automatic name that is free on this device: no rider uses it and nothing is kept for it (another rider's leftovers) */
+function acAutoName() {
+  let nm = '',
+    tk = '';
+  for (let i = 0; i < 30 && (!tk || PRO.p[tk] || acBoxHas(tk)); i++) {
+    nm = 'Rider' + (1000 + Math.floor(Math.random() * 9000));
     tk = nmKey(nm);
-  for (const k in PRO.p) if (PRO.p[k] === q) delete PRO.p[k];
+  }
+  return nm;
+}
+/* 2.66: a new automatic name for a guest: the same rider (key, level, records), only the name changes. 2.78: a name from acAutoName, and
+   what the guest had under the old name goes with them. */
+function acRename(q) {
+  const nm = acAutoName(),
+    tk = nmKey(nm),
+    col = q.c || myCol;
+  let ok = '';
+  for (const k in PRO.p)
+    if (PRO.p[k] === q) {
+      ok = k;
+      delete PRO.p[k];
+    }
+  acBox(ok || '_', tk);
   PRO.p[tk] = q;
   q.n = nm;
   PRO.cur = '';
   AC.pass = tk; /* gSync moves to it without the account screen */
   useName(nm);
+  /* 2.78: a guest with nothing earned yet is made again under the new name (proSave drops a record with no progress that is not in use,
+     and proUse makes a new one): it keeps the guest's color, so the bike does not change color a moment after the page opens */
+  const nq = PRO.p[PRO.cur];
+  if (nq && nq !== q && PAL.includes(col) && colOK(col)) {
+    nq.c = col;
+    if (col !== myCol) setCol(col, true);
+  }
   proSave();
 }
 /* 2.66: asks the guest in use to save their rider, with Not now. By itself only back on the menu after a ride that earned something,
@@ -20835,6 +20949,18 @@ function acMerged(q, j) {
       delete o[fk];
       sv('gr-svc', JSON.stringify(o));
       SVC = null;
+      /* 2.78: the matches kept for the Discord link (and won offline) and the challenges go to the account too */
+      const w = JSON.parse(ld('gr-orw') || '{}') || {};
+      if (Array.isArray(w[fk])) {
+        w[tk] = [...new Set([...(Array.isArray(w[tk]) ? w[tk] : []), ...w[fk]])].sort((x, y) => x - y).slice(-280);
+        delete w[fk];
+        sv('gr-orw', JSON.stringify(w));
+      }
+      if (CHS[fk]) {
+        if (!CHS[tk]) CHS[tk] = CHS[fk];
+        delete CHS[fk];
+        sv('gr-ch', JSON.stringify(CHS));
+      }
     } catch (e) {}
   acAdopt(nm, j.k, null);
   if (fk !== tk) {
@@ -21353,7 +21479,13 @@ function acAdopt(name, key, from) {
   proSave();
   let q = PRO.p[nk];
   if (from && from.key === key) {
-    for (const k in PRO.p) if (PRO.p[k] === from) delete PRO.p[k];
+    let ok = '';
+    for (const k in PRO.p)
+      if (PRO.p[k] === from) {
+        ok = k;
+        delete PRO.p[k];
+      }
+    acBox(ok || '_', nk || '_'); /* 2.78: the guest's challenges, items, marks and the rest go with them to the new name */
     q = PRO.p[nk] = from;
     q.n = nm;
   } else if (q) {
@@ -21383,6 +21515,17 @@ function acLogout() {
     myName = '';
     sv('gr-name', '');
     syncProf();
+    /* 2.78: the new guest starts clean: nothing left from an earlier rider without a name on this device. One who earned something keeps
+       it under an automatic name of their own (as acRename would have given them). */
+    const old = PRO.p[''];
+    if (old && acProg(old)) {
+      const nm = acAutoName(),
+        tk = nmKey(nm);
+      old.n = nm;
+      PRO.p[tk] = old;
+      acBox('_', tk);
+    } else acBox('_');
+    delete PRO.p[''];
     proUse('');
     proSave();
     gDirty = false;
@@ -21771,8 +21914,10 @@ function dlBoost(b) {
 async function dlState() {
   if (!LIVE || DL.busy || !PRO.p[PRO.cur]) return;
   DL.busy = true;
-  const j = await dlCall('state');
+  const cur = proKey(),
+    j = await dlCall('state');
   DL.busy = false;
+  if (cur !== proKey()) return void setTimeout(dlState, 0); /* 2.78: the rider changed while asking: this answer was for the last one */
   if (!j || j.e || j.off) return;
   const was = DL.linked;
   DL.linked = !!j.linked;
@@ -21847,9 +21992,23 @@ function dlSection(L) {
     mkEl(
       'p',
       '',
-      "Link this rider to Discord and you jump up 10 levels right away (once per rider). The bot also gives you the Grid Rider role in Daetimeboy's Club."
+      "Link this rider to Discord and you jump up 10 levels right away (once per rider). The bot also gives you the Grid Rider role in Daetimeboy's Club." +
+        (LIVE && CHL.srv && CHL.srv.on
+          ? ' The casino coins you earn go to your Discord balance, and you spend them in the Garage shop on wheels, bodies, paint and more.'
+          : '')
     )
   );
+  const cw = DL.linked ? null : coinsWaiting(); /* 2.78 */
+  if (cw && cw.n > 0)
+    L.append(
+      mkEl(
+        'p',
+        'dlcw',
+        '🪙 ' +
+          cw.n.toLocaleString() +
+          ' casino coins are waiting for this rider. Link now to collect them (they are kept for up to 7 days).'
+      )
+    );
   if (DL.linked === null && !DL.busy) dlState();
   if (DL.linked) {
     const k = mkEl('div', 'dlok');
@@ -22087,8 +22246,10 @@ async function chCall(o) {
 async function chLoad() {
   if (!LIVE || CHL.busy || !PRO.p[PRO.cur]) return;
   CHL.busy = true;
-  const j = await chCall({ a: 'list' });
+  const cur = proKey(),
+    j = await chCall({ a: 'list' });
   CHL.busy = false;
+  if (cur !== proKey()) return void setTimeout(chLoad, 0); /* 2.78: the answer was for the rider before */
   CHL.fail = !(j && Array.isArray(j.daily));
   if (j && Array.isArray(j.daily)) {
     CHL.srv = j;
@@ -22147,10 +22308,62 @@ function orwSave(l) {
     try {
       o = JSON.parse(ld('gr-orw') || '{}') || {};
     } catch (e) {}
-    if (l.length) o[exKey()] = l.slice(-80);
+    if (l.length) o[exKey()] = l.slice(-280); /* 2.78: 7 days of 40 (the most the server pays), now that wins wait for the link too */
     else delete o[exKey()];
     sv('gr-orw', JSON.stringify(o));
   } catch (e) {}
+}
+/* 2.78: the casino coins this rider earned before linking Discord, waiting on this device for the link: Public Arena matches won (gr-orw,
+   7 days, counted the way the server pays them: ORW_GAPMS apart and at most ORW_MAXDAY a day) and finished challenges whose coins were not
+   claimed (today's and this week's, and those of the last 7 days and of last week, as the server allows). w = matches, c = challenges,
+   n = coins. Nothing while linked (chSettle claims them then) or before the challenge list has come. */
+const ORW_GAPMS = 12e4,
+  ORW_MAXDAY = 40;
+function coinsWaiting() {
+  const s = CHL.srv,
+    r = { n: 0, w: 0, c: 0 };
+  if (!LIVE || !s || s.linked) return r;
+  try {
+    if (s.rp > 0) {
+      let last = 0;
+      const days = {};
+      for (const t of orwLoad().sort((a, b) => a - b)) {
+        const d = new Date(t - 9 * 36e5).toISOString().slice(0, 10);
+        if (t < last + ORW_GAPMS || (days[d] | 0) >= ORW_MAXDAY) continue;
+        last = t;
+        days[d] = (days[d] | 0) + 1;
+        r.w++;
+      }
+      r.n += r.w * (s.rp | 0);
+    }
+    if (s.on) {
+      for (const c of chList())
+        if (chDone(c) && !(s.claimed || []).includes(c.id)) {
+          r.c++;
+          r.n += c.r | 0;
+        }
+      const q = chMine(),
+        p = chPer();
+      for (const [box, ids, daily] of [
+        [q.hd, s.ad, 1],
+        [q.hw, s.aw, 0]
+      ])
+        for (const per of Object.keys(box || {})) {
+          const h = box[per],
+            list = ids && ids[per],
+            back = (Date.parse((daily ? p.day : p.week) + 'T00:00:00Z') - Date.parse(per + 'T00:00:00Z')) / 864e5;
+          if (!h || !h.c || !Array.isArray(list) || !(daily ? back >= 1 && back <= 7 : back === 7)) continue;
+          for (const id of list) {
+            const c = (s.pool || []).find(x => x.id === id);
+            if (c && (+h.c[c.t] || 0) >= c.n && !(h.k || []).includes(id)) {
+              r.c++;
+              r.n += c.r | 0;
+            }
+          }
+        }
+    }
+  } catch (e) {}
+  return r;
 }
 function stkAt(dn) {
   stkLoad();
@@ -22201,11 +22414,13 @@ async function chSettle() {
   let wins = s.rp > 0 ? orwLoad() : [];
   if (!due.length && !wins.length) return;
   CHL.settle = true;
+  const cur = proKey(); /* 2.78: a rider change stops the claims: the next ones would go out under the new rider */
   const wait = () => new Promise(r => setTimeout(r, 3300)),
     call = async o => {
       let j = await chCall(o);
       if (j && j.e === 'slow') {
         await wait();
+        if (cur !== proKey()) return null;
         j = await chCall(o);
       }
       return j;
@@ -22218,6 +22433,7 @@ async function chSettle() {
     for (const d of due) {
       if (!first) await wait();
       first = false;
+      if (cur !== proKey()) break;
       const j = await call({ a: 'claim', id: d.c.id, v: d.v, p: d.p });
       if (j && j.ok) coins += +j.coins || d.c.r;
       if (j && (j.ok || j.e === 'done' || (!d.cur && (j.e === 'old' || j.e === 'goal')))) {
@@ -22226,12 +22442,13 @@ async function chSettle() {
         CHL.dirty = true;
       } else if (j && (j.e === 'link' || j.e === 'off')) break;
     }
-    while (wins.length) {
+    while (wins.length && cur === proKey()) {
       if (!first) await wait();
       first = false;
+      if (cur !== proKey()) break;
       const ts = wins.slice(0, 16),
         j = await call({ a: 'orw', ts });
-      if (!j || !j.ok) break;
+      if (!j || !j.ok || cur !== proKey()) break;
       rc += +j.coins || 0;
       rn += +j.n || 0;
       wins = orwLoad().filter(t => !ts.includes(t));
@@ -22246,7 +22463,7 @@ async function chSettle() {
         (coins + rc).toLocaleString() +
         ' casino coins sent to your Discord balance' +
         (rn
-          ? ' (' + rn + (rn > 1 ? ' matches' : ' match') + ' won offline' + (coins ? ', and finished challenges)' : ')')
+          ? ' (' + rn + (rn > 1 ? ' matches' : ' match') + ' won earlier' + (coins ? ', and finished challenges)' : ')')
           : ' for finished challenges'),
       4800
     );
@@ -22284,7 +22501,8 @@ function rpOffer() {
   const n = rpCoins(),
     e = $('rpz'),
     net = window.GR_NET,
-    off = LIVE && !(net && net.state === 'online' && net.tok);
+    off = LIVE && !(net && net.state === 'online' && net.tok),
+    w0 = coinsWaiting().w; /* 2.78: the wins kept for the link before this one */
   RP = null;
   if (off) orwSave([...orwLoad(), Date.now()]); /* 2.57: the arena could not see this win: paid once back online (chSettle) */
   if (!e) return;
@@ -22292,10 +22510,24 @@ function rpOffer() {
   e.hidden = !n;
   if (!n) return;
   if (!CHL.srv.linked) {
+    /* 2.78: a rider who has not linked Discord yet keeps the prize too: the win waits on this device for 7 days, like one won offline, and
+       chSettle pays it once they link. Said only when the server would pay it (wins less than 2 minutes apart are not). */
+    if (!off) orwSave([...orwLoad(), Date.now()]);
+    const w = coinsWaiting(),
+      kept = w.w > w0;
     e.append(
-      mkEl('b', '', 'MATCH PRIZE'),
-      mkEl('small', '', 'Link Discord in Settings to win ' + n.toLocaleString() + ' casino coins for every Public Arena match.')
+      mkEl('b', '', kept ? 'MATCH PRIZE: ' + n.toLocaleString() + ' COINS SAVED' : 'MATCH PRIZE'),
+      mkEl(
+        'small',
+        '',
+        kept
+          ? 'Link Discord in Settings to collect ' +
+              (w.n > n ? 'your ' + w.n.toLocaleString() + ' waiting coins' : 'them') +
+              ' and spend them in the Garage shop. Kept for 7 days.'
+          : 'Link Discord in Settings to collect ' + n.toLocaleString() + ' casino coins for every Public Arena match you win.'
+      )
     );
+    dlBanner();
     return;
   }
   if (off) {
@@ -22474,21 +22706,29 @@ function dlBanner() {
   const s = CHL.srv,
     rp = s.on && s.rp > 0 ? (s.rp | 0).toLocaleString() : '';
   if (!s.linked) {
-    e.className = 'lk';
+    /* 2.78: what linking is for: collecting the coins you earn and spending them in the Garage shop. With coins already waiting the card
+       says how many, and comes to the front of the menu cards (fdRank). */
+    const w = coinsWaiting(),
+      wn = w.n.toLocaleString();
+    e.className = 'lk' + (w.n > 0 ? ' cw' : '');
     e.append(
-      mkEl('b', '', rp ? rp + ' COINS PER MATCH WIN' : 'LINK YOUR DISCORD'),
+      mkEl('b', '', w.n > 0 ? '🪙 ' + wn + ' COINS WAITING' : rp ? rp + ' COINS PER MATCH WIN' : 'LINK YOUR DISCORD'),
       /* 2.51: the long text on computers (.flg), a short one on small screens (.fsm), so the menu card box stays low and Play stays in view */
       fdTx(
-        rp
-          ? 'Link your Discord and jump up 10 levels right away, and every Public Arena match you win pays ' +
-              rp +
-              " casino coins in Daetimeboy's Club, with no daily limit. You also get the Grid Rider role, the exclusive Blurple color and coins for challenges."
-          : "Jump up 10 levels right away, get the Grid Rider role in Daetimeboy's Club, the exclusive Blurple color, and casino coins for daily and weekly challenges.",
-        rp
-          ? 'Link your Discord: jump up 10 levels now, and every Public Arena match you win pays ' + rp + ' casino coins.'
-          : 'Jump up 10 levels now, plus the Grid Rider role, the Blurple color and casino coins.'
+        (w.n > 0
+          ? 'You have ' + wn + ' casino coins waiting. Link your Discord to collect them'
+          : rp
+            ? 'Every Public Arena match you win pays ' + rp + ' casino coins. Link your Discord to collect them'
+            : 'Daily and weekly challenges pay casino coins. Link your Discord to collect them') +
+          " and spend them in the Garage shop on wheels, bodies, paint and more. You also jump up 10 levels and get the Grid Rider role in Daetimeboy's Club.",
+        /* short: at most about 85 characters, so the card stays two lines on a 360 x 640 phone and Play stays in view */
+        w.n > 0
+          ? 'Link your Discord to collect them for the Garage shop, plus the Grid Rider role.'
+          : rp
+            ? 'Each Public Arena win pays ' + rp + ' coins. Link Discord to spend them in the Garage.'
+            : 'Coins for challenges to spend in the Garage shop, plus the Grid Rider role.'
       ),
-      btn('Link now', () => acctGo(true), 'lbtn sm go')
+      btn(w.n > 0 ? 'Collect' : 'Link now', () => acctGo(true), 'lbtn sm go')
     );
   } else {
     const r = chReady(),
@@ -22524,7 +22764,7 @@ const DC_WHAT = [
   ['Grid Rider role', 'Linked riders get the Grid Rider role, so everyone in the club can see who rides.'],
   [
     'Casino coins',
-    'Every Public Arena match you win pays 500 casino coins, with no daily limit, and daily and weekly challenges pay too, once you are linked.'
+    'Every Public Arena match you win pays 500 casino coins, with no daily limit, and daily and weekly challenges pay too. Link your rider to collect them and spend them in the Garage shop.'
   ],
   ['Tournaments', 'Sign-up links before they start, live match results, and who took the crown.'],
   ['Ride together', 'See who is riding right now and get a ping for prime time, so the grid is never empty.'],
@@ -23462,6 +23702,16 @@ function verText() {
   return 'v' + VER + (b ? ' · ' + b : LIVE ? '' : ' · Claude');
 }
 const CHANGES = [
+  [
+    '2.78.0',
+    'Free colors, and coins waiting for you',
+    [
+      'Eight colors are now free for every rider from the start: Neon Cyan, Electric Blue, Synthwave, Laser Red, Tangerine, Toxic Lime, Volt Green and Ghost White. Pick yours in the Garage, Paint.',
+      'New riders start on the standard bike in one of the free colors, never with something left over from whoever rode on the same device before.',
+      'Not linked to Discord yet? The Public Arena matches you win now keep their casino coins for 7 days. Link your rider in Settings, Discord role, to collect them, then spend them in the Garage shop on wheels, bodies, paint and more.',
+      'The win screen, the menu and the Garage show how many coins are waiting for you.'
+    ]
+  ],
   [
     '2.77.2',
     'Claude Slayer role retired',
@@ -30123,11 +30373,9 @@ const TIPS = [
   [
     'Link Discord',
     () =>
-      'Link your rider in Settings to jump up 10 levels right away' +
-      (CHL.srv && CHL.srv.rp > 0
-        ? ', and every Public Arena match you win pays ' + (CHL.srv.rp | 0).toLocaleString() + ' casino coins'
-        : '') +
-      '.',
+      'Link your rider in Settings to collect the casino coins you earn and spend them in the Garage shop' +
+      (CHL.srv && CHL.srv.rp > 0 ? ' (every Public Arena match you win pays ' + (CHL.srv.rp | 0).toLocaleString() + ')' : '') +
+      ', and jump up 10 levels right away.',
     ['Link now', () => acctGo(true)],
     () => LIVE && typeof DL !== 'undefined' && DL.linked === false
   ],
@@ -30191,9 +30439,14 @@ const TIPS = [
     () => LIVE
   ],
   [
+    'Your color',
+    BASEPAL.length + ' colors are free for every rider. Pick yours in the Garage, then earn more as you level up.',
+    ['Garage', () => garShow(true)]
+  ],
+  [
     'Rewards',
     'New colors, trails, glows and derez bursts unlock as you level up. Put them on in the Garage.',
-    ['Progress', () => prgShow(true, 'prog')]
+    ['Garage', () => garShow(true)]
   ],
   [
     'Friends',
@@ -30555,7 +30808,7 @@ function garItems(tab) {
         ...h,
         g: h.only ? SHOPG[h.sid] : '',
         d: !x
-          ? 'A starter color.'
+          ? 'Free for every rider.'
           : h.only
             ? SHOPD[h.sid]
             : h.lv
@@ -30929,6 +31182,20 @@ function garRender() {
   t.append(mkEl('b', '', 'GARAGE'), mkEl('span', '', (clean(gDisp || myName) || 'Rider') + ' · Level ' + PROG.lv));
   const coins = shCoins(); /* 2.56: the rider's casino coins, always in view (only on their own screen) */
   if (coins >= 0) t.append(mkEl('i', 'gcoin', '🪙 ' + coins.toLocaleString() + ' casino coins'));
+  else if (LIVE && SH.srv && SH.srv.on && !SH.srv.linked) {
+    /* 2.78: a rider not linked to Discord: where the coins would be, how to get them (with the coins already waiting for the link) */
+    const w = coinsWaiting(),
+      b = btn(
+        '🪙 ' + (w.n > 0 ? w.n.toLocaleString() + ' coins waiting · Link Discord' : 'Link Discord for casino coins'),
+        () => {
+          garShow(false);
+          acctGo(true);
+        },
+        'glnk'
+      );
+    b.title = 'Link this rider to Discord to collect the casino coins you earn and spend them here';
+    t.append(b);
+  }
   g.querySelectorAll('.gtab').forEach(b => {
     const on = b.dataset.k === tab;
     b.classList.toggle('on', on);
@@ -31069,7 +31336,7 @@ function fdRank(e) {
     case 'nwr':
       return 3; /* new rewards */
     case 'dlk':
-      return 5; /* link Discord, or challenges */
+      return e.classList.contains('cw') ? 2.5 : 5; /* link Discord (2.78: urgent while coins wait for the link), or challenges */
     case 'dxp':
       return 7;
     default:
@@ -31760,8 +32027,14 @@ async function shWallet(force) {
   if (!force && SH.at && performance.now() - SH.at < 8000) return;
   SH.busy = true;
   SH.at = performance.now();
-  const j = await shCall({ a: 'wallet' });
+  const cur = proKey(),
+    j = await shCall({ a: 'wallet' });
   SH.busy = false;
+  if (cur !== proKey()) {
+    /* 2.78: the answer was for the rider before: never handed to this one, who is asked for instead */
+    SH.at = 0;
+    return void setTimeout(shWallet, 0);
+  }
   if (!j || j.e || typeof j.linked !== 'boolean') return;
   SH.srv = j;
   if (j.linked && Array.isArray(j.own)) {
@@ -31803,9 +32076,11 @@ async function shBuy(tab, s) {
   SH.buy = s.sid;
   SH.msg = '';
   garRender();
-  const j = await shCall({ a: 'buy', id: s.sid });
+  const cur = proKey(),
+    j = await shCall({ a: 'buy', id: s.sid });
   SH.buy = '';
   SH.ask = '';
+  if (cur !== proKey()) return; /* 2.78: bought for the rider before; it stays theirs (their Discord member owns it on the server) */
   if (j && Array.isArray(j.own)) {
     shCur().o = j.own.filter(x => SHOPP[x]);
     shSave();

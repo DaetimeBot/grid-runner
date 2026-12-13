@@ -1,5 +1,5 @@
 /* ===== levels, XP and rewards (cosmetic only): the tables and state the rest of the game reads ===== */
-const VER = '2.77.2',
+const VER = '2.78.0',
   MAXLV = 100,
   MAXXP = 2e6;
 function NEEDXP(l) {
@@ -17,21 +17,15 @@ function lvInfo(xp) {
 function lvOf(xp) {
   return lvInfo(xp).lv;
 }
-const BASEPAL = [0x19e6ff, 0x39ff7a, 0xff3b4e],
-  BASEN = [
-    'Neon Cyan',
-    'Volt Green',
-    'Laser Red'
-  ]; /* the three starter colors (Neon Cyan, Volt Green, Laser Red; renamed in 2.74.1); every other color is earned */
+/* the free colors every rider has from the start (2.78: eight, in the order the Garage shows them). Neon Cyan, Volt Green and Laser Red were
+   the three starter colors (renamed in 2.74.1); Electric Blue, Synthwave, Tangerine, Toxic Lime and Ghost White were level rewards (levels 2
+   to 9) until 2.78, all below the level 11 a rider reaches by linking Discord, so none had to be bought. Neon Cyan stays first: it is the color a rider falls back to. Every other color is earned, bought or exclusive. */
+const BASEPAL = [0x19e6ff, 0x1478ff, 0xff2bd6, 0xff3b4e, 0xff6a1a, 0xc8ff1e, 0x39ff7a, 0xf6fbff],
+  BASEN = ['Neon Cyan', 'Electric Blue', 'Synthwave', 'Laser Red', 'Tangerine', 'Toxic Lime', 'Volt Green', 'Ghost White'];
 /* rider colors unlocked by level: [level, color, name]. 2.25: a new neon palette, every color easy to tell apart on the grid */
 const XCOL = [
-  [2, 0x1478ff, 'Electric Blue', '~lc_electricblue'],
   [3, 0x5effd2, 'Seafoam', '~lc_seafoam'],
   [4, 0xff8fe0, 'Bubblegum', '~lc_bubblegum'],
-  [5, 0xc8ff1e, 'Toxic Lime', '~lc_toxiclime'],
-  [6, 0xff6a1a, 'Tangerine', '~lc_tangerine'],
-  [8, 0xf6fbff, 'Ghost White', '~lc_ghostwhite'],
-  [9, 0xff2bd6, 'Synthwave', '~lc_synthwave'],
   [12, 0x9b4dff, 'Plasma Violet', '~lc_plasmaviolet'],
   [16, 0xff9500, 'Solar Flare', '~lc_solarflare'],
   [20, 0x6a3bff, 'Ultraviolet', '~lc_ultraviolet'],
@@ -227,13 +221,8 @@ const SHOPP = {
   d_meteor: 20000,
   /* 2.55: level rewards, also sold for coins (still free at their level); priced by level: paint 1,000 / 2,500 / 5,000, the rest
      2,500 / 7,500 / 20,000 (levels up to 33, up to 66, above) */
-  lc_electricblue: 1000,
   lc_seafoam: 1000,
   lc_bubblegum: 1000,
-  lc_toxiclime: 1000,
-  lc_tangerine: 1000,
-  lc_ghostwhite: 1000,
-  lc_synthwave: 1000,
   lc_plasmaviolet: 1000,
   lc_solarflare: 1000,
   lc_ultraviolet: 1000,
@@ -290,6 +279,7 @@ function shCur() {
       o: Array.isArray(q.o) ? q.o.filter(x => typeof x === 'string' && SHOPP[x]) : []
     };
     SH.srv = null;
+    SH.at = 0; /* 2.78: a new rider's wallet can be asked for at once */
     if (SH_READY) shLook(); /* another rider: put their wheels and body on the bike */
   }
   return SH.m;
@@ -446,7 +436,10 @@ const TIERFX = [
 ];
 const SHG = new T.RingGeometry(0.9, 1, 40),
   SPG = new T.SphereGeometry(1, 14, 10);
-let myCol = BASEPAL[Math.floor(Math.random() * BASEPAL.length)],
+/* a new rider's color: one of the free colors, picked at random so riders in an arena are easy to tell apart (2.78: also for every new rider
+   record, so a guest made on a device never starts in the last rider's color) */
+const freeCol = () => BASEPAL[Math.floor(Math.random() * BASEPAL.length)];
+let myCol = freeCol(),
   myName = '';
 const remotes = new Map();
 function clean(s) {

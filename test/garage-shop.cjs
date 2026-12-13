@@ -1,5 +1,5 @@
 /* The Garage shop in the browser. Wheels (2.53): the Wheels tab, previews, the camera turning to the side, buying with casino coins (two
-   taps, not linked, not enough coins, the casino failing), the Decoy copy. Bodies, paint, trails, glows and bursts (2.54): the Body tab,
+   taps, not linked, not enough coins, the casino failing). (The Decoy copy checks went with the Decoy item in 2.70.) Bodies, paint, trails, glows and bursts (2.54): the Body tab,
    prices in every tab, buying one of each, a level reward bought early and an exclusive not for sale (2.55), a paint that changes color, everything staying after a reload, and another rider seeing it all.
    Needs Playwright, Node 22, and a dev server talking to a stand-in for Discord and UnbelievaBoat that this test runs on 8791:
      npx wrangler dev --port 8796 --var DISCORD_TEST_URL:http://localhost:8791/hook --var DISCORD_API_TEST:http://localhost:8791 \
@@ -154,7 +154,6 @@ const press = (pg, label) => pg.evaluate((l) => { const b = [...document.querySe
   ok(await pg.evaluate(() => GAR.on), 'tapping it opens the Garage');
   await pg.click('#gar .gback');
   await w(300);
-  ok(await pg.evaluate(() => (() => { const k = (g) => { let n = 0; g.traverse((o) => { if (o.isMesh) n++; }); return n; }; const l = new T.MeshBasicMaterial(), d = 2 * (k(whMake(2, l)) - k(whMake(0, l))); return d !== 0 && k(decoyMk(0xffffff, 2, 0)) === k(decoyMk(0xffffff, 0, 0)) + d; })()), 'a Decoy copy gets the same wheels');
 
   console.log('== bodies (2.54)');
   await pg.click('#garm');
@@ -192,14 +191,14 @@ const press = (pg, label) => pg.evaluate((l) => { const b = [...document.querySe
     'fifteen paints only for coins, the ten that change color shown with their colors (2.55: six more)',
     sp
   );
-  ok(pc.includes('Sakura\u{1FA99}') && pc.includes('Plasma Violet\u{1FA99}') && pc.includes('Parchment\u{1F512}'), 'level colors can be bought too (2.55); exclusives stay locked', pc);
+  ok(pc.includes('Sakura\u{1FA99}') && pc.includes('Plasma Violet\u{1FA99}') && pc.includes('Toxic Lime') && !pc.includes('Toxic Lime\u{1FA99}') && pc.includes('Parchment\u{1F512}'), 'level colors can be bought too (2.55); exclusives stay locked; Toxic Lime is free (2.78)', pc);
   const ord = await pg.evaluate(() => {
     const L = [...document.querySelectorAll('#gar .gi')].map((x) => x.getAttribute('aria-label').split(',')[0]),
       lv = XCOL.filter((x) => !x[3] || x[3][0] === '~').map((x) => L.indexOf(x[2])),
       ex = XCOL.filter((x) => x[3] && x[3][0] !== '$' && x[3][0] !== '~').map((x) => L.indexOf(x[2]));
     return { cobalt: L.indexOf('Cobalt Sky'), cosmic: L.indexOf('Cosmic'), lastLevel: Math.max(...lv), firstEx: Math.min(...ex), n: lv.length };
   });
-  ok(ord.n === 24 && ord.cobalt > ord.lastLevel && ord.cosmic < ord.firstEx, 'after the level colors and before the exclusives', ord);
+  ok(ord.n === 19 && ord.cobalt > ord.lastLevel && ord.cosmic < ord.firstEx, 'after the level colors and before the exclusives', ord);
   const items = [
     ['paint', 'Prism', '5,000', 'Prism paint', () => myCol === 0xff40a0],
     ['trail', 'Nebula', '20,000', 'Nebula trail', () => PROG.sty === 11],
@@ -246,7 +245,6 @@ const press = (pg, label) => pg.evaluate((l) => { const b = [...document.querySe
   ok(new Set(ph).size >= 3, 'and the paint changes color again once the preview is over', ph.map((x) => x.toString(16)));
   await pg.click('#gar .gback');
   await w(300);
-  ok(await pg.evaluate(() => (() => { const k = (g) => { let n = 0; g.traverse((o) => { if (o.isMesh) n++; }); return n; }; const b = (i) => bodyMake(i, 0xffffff).reduce((n, o) => n + k(o), 0), i = BODY.findIndex((_, j) => b(j) !== b(0)); return i > 0 && k(decoyMk(0xffffff, 0, i)) === k(decoyMk(0xffffff, 0, 0)) + b(i) - b(0); })()), 'a Decoy copy gets the same body');
   await pg.reload();
   await w(3000);
   s = await pg.evaluate(() => ({ whi: P.whi, wh: whEq(), bdi: P.bdi, bd: bdEq(), col: myCol, sty: PROG.sty, gfx: PROG.gfx, bfx: PROG.bfx }));
