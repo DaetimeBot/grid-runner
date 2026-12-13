@@ -4,7 +4,8 @@
    Needs Playwright and a dev server with accounts ON and short limits:
      npx wrangler dev --port 8798 --var LB_MIN_MS:300 --var LB_CACHE_MS:0 --var ACCT_RPM:5000 --var ACCT_NEW_DAY:5000
    Run: SITE=http://localhost:8798 OFFSITE=http://localhost:8799 node test/accounts.cjs     (OFFSITE: a server started with --var ACCT_OFF:1)
-   The passwords here are made-up test values for this app. */
+   The passwords here are made-up test values for this app.
+   2.78: the waits for a page and for the account screen are long (90 s, 20 s): with several WebGL pages open a slower PC needs more than 6 s. */
 const rename=async(p,v)=>{await p.evaluate(()=>pnlOpen().forEach(id=>PNL[id]()));await p.click('#mpen');await p.fill('#nedi',v);await p.press('#nedi','Enter');}; /* 2.64.1: the pencil opens the name editor */
 const {chromium}=require('playwright');
 const SITE=process.env.SITE||'http://localhost:8798',OFFSITE=process.env.OFFSITE||'';
@@ -18,8 +19,8 @@ const api=async(b)=>{const r=await fetch(SITE+'/acct',{method:'POST',headers:{'C
  const mk=async(name,seed,opt)=>{const ctx=await br.newContext({viewport:(opt&&opt.vp)||{width:1100,height:760}});
   if(seed)await ctx.addInitScript(s=>{if(!localStorage.getItem('gr-pro')){localStorage.setItem('gr-name',s.name);localStorage.setItem('gr-pro',JSON.stringify({cur:'',p:{[s.name.toLowerCase()]:{n:s.name,k:s.k,b:s.b,key:s.key,x:s.x,s:0,gf:0,bf:0,h:0,d:1,f:1,c:0}}}))}},seed);
   const p=await ctx.newPage();p.on('pageerror',e=>errs.push(name+' PAGEERR '+e.message));p.on('console',m=>{if(m.type()==='error'&&!/fonts|favicon|400|429|401|409|net::ERR/i.test(m.text()))errs.push(name+' console '+m.text())});
-  await p.route('**/fonts.*/**',r=>r.abort());await p.goto((opt&&opt.site)||SITE);return{ctx,p}};
- const gate=async(p,t)=>{try{await p.waitForFunction(()=>getComputedStyle(document.getElementById('acg')).display!=='none',null,{timeout:t||6000});return true}catch(e){return false}};
+  await p.route('**/fonts.*/**',r=>r.abort());await p.goto((opt&&opt.site)||SITE,{timeout:90000});return{ctx,p}};
+ const gate=async(p,t)=>{try{await p.waitForFunction(()=>getComputedStyle(document.getElementById('acg')).display!=='none',null,{timeout:t||20000});return true}catch(e){return false}};
  const open=p=>p.evaluate(()=>getComputedStyle(document.getElementById('acg')).display!=='none');
  const waitClosed=async(p,t)=>{const e=Date.now()+(t||6000);while(Date.now()<e){if(!(await open(p)))return true;await sleep(150)}return false};
  const txt=p=>p.evaluate(()=>document.getElementById('acg').innerText);
