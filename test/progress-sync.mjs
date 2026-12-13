@@ -17,7 +17,7 @@ const GUILD = '1376703290284179476';
 
 /* ---- a stand-in for Discord: the webhook, and the bot API for roles ---- */
 const posts = [], puts = [];
-const roles = [{ id: 'r-rider', name: 'Grid Rider' }, { id: 'r-copper', name: 'Grid Copper' }, { id: 'r-silver', name: 'Grid Silver' }, { id: 'r-gold', name: 'Grid Gold' }, { id: 'r-plat', name: 'Grid Platinum' }, { id: 'r-dia', name: 'Grid Diamond' }, { id: 'r-god', name: 'Grid God' }, { id: 'r-slayer', name: '🧠 Claude Slayer' }];
+const roles = [{ id: 'r-rider', name: 'Grid Rider' }, { id: 'r-slayer', name: '🧠 Claude Slayer' }];
 const srv = http.createServer((req, res) => {
   let b = '';
   req.on('data', (c) => (b += c));

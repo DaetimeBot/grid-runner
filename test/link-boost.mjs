@@ -1,5 +1,6 @@
 /* The Discord link bonus (2.45): linking gives +10 levels, once per rider and once per Discord member, and riders who linked before the
-   bonus existed get it too. This test starts its own dev servers (port 8793, a fresh state folder) and a stand-in for Discord (port 8792):
+   bonus existed get it too. Since 2.77.1 every linked rider gets the one role Grid Rider, whatever their level (test/link-role.mjs covers
+   links stored under the old level ladder). This test starts its own dev servers (port 8793, a fresh state folder) and a stand-in for Discord (port 8792):
    first with LINK_BOOST:0 (riders link the old way), then again on the same state with the bonus on, as the update does on the live site.
      node test/link-boost.mjs          (Node 22, from the repo folder; takes about a minute) */
 import http from 'node:http';
@@ -18,7 +19,7 @@ const xpAt = (lv) => { let x = 0; for (let l = 1; l < lv; l++) x += need(l); ret
 
 /* ---- a stand-in for Discord: the webhook and the bot API for roles ---- */
 const puts = [];
-const roles = [{ id: 'r-rider', name: 'Grid Rider' }, { id: 'r-copper', name: 'Grid Copper' }, { id: 'r-silver', name: 'Grid Silver' }, { id: 'r-gold', name: 'Grid Gold' }, { id: 'r-plat', name: 'Grid Platinum' }, { id: 'r-dia', name: 'Grid Diamond' }, { id: 'r-god', name: 'Grid God' }];
+const roles = [{ id: 'r-rider', name: 'Grid Rider' }, { id: 'r-other', name: 'Members' }];
 const srv = http.createServer((req, res) => {
   let b = '';
   req.on('data', (c) => (b += c));
@@ -89,8 +90,8 @@ try {
   await fetch(BASE + '/__scheduled?cron=0+*/2+*+*+*');
   for (let i = 0; i < 60 && (await me(B)).lv !== 13; i++) await sleep(150);
   ok((await me(B)).lv === 13, 'B, who has not opened the game, gets it from the 2-hour check');
-  for (let i = 0; i < 40 && !puts.some((x) => x.m === 'PUT' && x.member === 'm2' && x.role === 'r-copper'); i++) await sleep(100);
-  ok(puts.some((x) => x.m === 'PUT' && x.member === 'm2' && x.role === 'r-copper'), 'and the same check moves their role up to Grid Copper');
+  await sleep(1500); /* the role step comes right after the bonus in the same check */
+  ok(!puts.some((x) => x.member === 'm2'), 'and the same check leaves their role alone: Grid Rider at any level (2.77.1)', puts);
   const s2 = await linkState(B);
   ok(Array.isArray(s2.bst) && s2.bst[1] === 13, 'B sees the bonus the next time the game opens', s2);
 
@@ -98,7 +99,9 @@ try {
   const C = rnd(32), D = rnd(32);
   await fr(C, 0, 'NewC'); await fr(D, 0, 'NewD');
   msg = await link(C, 'm3');
-  ok(/Linking bonus: \*\*\+10 levels\*\* \(1 → 11\)/.test(msg) && /Grid Copper/.test(msg), 'a new link says +10 levels and gives the role for the new level', msg);
+  ok(/Linking bonus: \*\*\+10 levels\*\* \(1 → 11\)/.test(msg) && /You now have \*\*Grid Rider\*\*\./.test(msg), 'a new link says +10 levels and gives Grid Rider', msg);
+  ok(!/Copper|Silver|God|moves up|as you level/.test(msg), 'and no longer lists a level ladder', msg);
+  ok(puts.some((x) => x.m === 'PUT' && x.member === 'm3' && x.role === 'r-rider') && !puts.some((x) => x.role === 'r-other'), 'the bot put Grid Rider on them and touched no other role', puts);
   ok((await me(C)).lv === 11, 'C is level 11');
   ok((await linkState(C)).bst, 'the game shows it too');
   await unlink('m3');

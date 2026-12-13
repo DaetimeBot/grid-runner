@@ -614,14 +614,14 @@ The server invite is `DC_INV` in `game/src/js/17-discord-challenges.js` (a perma
 - The **Discord** button in the main menu (side menu on computers, bottom bar on phones) is always there. It opens a short panel (`#dci`, `dcShow`) on what riders can do in Daetimeboy's Club, with a **Join the Discord** button that opens the invite in a new tab.
 - A rider on their first visit who came in on a friend's link (`?m=` match or `?s=` sign-up) is noted by `client/shim.js` (`gr-dcw`), and gets a **Welcome to the Grid** card on the menu (`#dcw`, `dcCard`) with the invite. It stays until they join or close it. Riders who have played before do not get it.
 
-The invite itself gives no role. The bot gives the Grid Rider level role when a rider links with `/link` from Progress. Test: `SITE=http://localhost:8799 node test/discord-invite.cjs` with `npx wrangler dev --port 8799 --var ACCT_OFF:1`.
+The invite itself gives no role. The bot gives the Grid Rider role when a rider links with `/gridlink` (the code is in Settings, Discord role). Test: `SITE=http://localhost:8799 node test/discord-invite.cjs` with `npx wrangler dev --port 8799 --var ACCT_OFF:1`.
 
 ## +10 levels for linking Discord (version 2.45)
 
 Linking a rider to Discord gives +10 levels of XP (progress into the current level is kept, capped at level 100). It is given by the server, because the hub refuses a sudden XP jump reported by a game: `Hub.linkBoost(id)` in `src/hub.js` (`LINK_LEVELS`, the `lb` column marks a rider who had it) called through `boost()` in `src/link.js`, which also allows it only once per Discord member (`dlb:<member>` in the Status store), so unlinking and linking other riders gives nothing more.
 
-- On `/gridlink` the bonus is given before the level role is picked, and the bot's reply says "Linking bonus: +10 levels (3 → 13)".
-- Riders who linked before 2.45 get it the next time the game asks for their link state (on load and when the window gets focus), or at the 2-hour role check (`linkTick`), which then also moves their role up.
+- On `/gridlink` the bonus is given before the role, and the bot's reply says "Linking bonus: +10 levels (3 → 13)".
+- Riders who linked before 2.45 get it the next time the game asks for their link state (on load and when the window gets focus), or at the 2-hour role check (`linkTick`).
 - The game is told once (`bst` in the `/dlink` state answer, kept in `dlbs:<rider>` until then): `dlBoost` shows "Discord bonus: +10 levels for linking!", sets the new XP and unlocks the rewards on the way.
 - `LINK_BOOST=0` on the Worker turns the bonus off.
 
@@ -778,7 +778,7 @@ Playing without a connection already kept XP, levels, unlocks, leaderboard total
 
 ## Account moves to Settings (version 2.58)
 
-The bottom of Progress held the rider's account parts. They now sit in **Settings**, in a section called **Account** after the game settings (`acctSet`, drawn by `renderSet`): **Your rider names** (switch between the names on this device), **Discord level role** (Link Discord, the code to type in Discord), **Password** (the change password and log out part, `acSection`, when accounts are on), **Back up this name** (the recovery code) and **Restore a name**.
+The bottom of Progress held the rider's account parts. They now sit in **Settings**, in a section called **Account** after the game settings (`acctSet`, drawn by `renderSet`): **Your rider names** (switch between the names on this device), **Discord role** (Link Discord, the code to type in Discord; called Discord level role before 2.77.1), **Password** (the change password and log out part, `acSection`, when accounts are on), **Back up this name** (the recovery code) and **Restore a name**.
 
 - Progress keeps a short note with an **Open Account** button. Every "Link Discord" button (the Discord badge on the menu card, the menu alert, the tip, the Challenges tab, the Garage) opens Settings at the Discord part (`acctGo(true)`); `acctGo()` opens it at Account.
 - Texts that said "Link Discord in Progress" now say Settings, in the game, in `/gridlink` (its code box hint and the expired-code answer; Discord gets the new command text at the next 2-hourly check) and in the casino channel message (`INFO_V` 7).
@@ -813,6 +813,16 @@ Every rider shows an **emblem** (a small badge) and a **calling card** (a wide b
 - **Claude's look:** every duel (and every rematch) Claude gets a new emblem and calling card drawn from a random seed (`cldNew`, `CLK`): a sigil (one of three frames, 5 to 9 arms of rays, petals or links, a core), a neural-net card with its strongest path lit, one of six warm or violet color sets, a title such as "The Patient Architect" and a sigil number. The duel opens with his card ("Your opponent"), and it shows when he derezzes you or you derez him.
 - The in-match leaderboard shows each rider's emblem; bots have none.
 - Tests: `test/killcards.cjs` (a real derez between two riders, bots, the setting, the leaderboard, Claude's looks and the duel).
+
+## One Discord role: Grid Rider (version 2.77.1)
+
+Linking a rider to Discord used to give a role that climbed with the rider's level: Grid Rider, then Grid Copper (10), Silver (25), Gold (40), Platinum (60), Diamond (80) and God (100). Those six rank roles were deleted from Daetimeboy's Club, and now **every linked rider gets the one role Grid Rider**, whatever their level.
+
+- **The bot** (`src/link.js`): `TIERS` is just `[[1, 'Grid Rider']]`, so `tierOf` is always 0 and nothing moves as a rider levels. The `/gridlink` reply says "You now have **Grid Rider**" (with Claude Slayer when they have it) and no longer lists the ladder; `/gridlink` and `/gridunlink` describe the Grid Rider role (Discord gets the new text at the next 2-hourly check). `/dlink/setup` makes only Grid Rider if it is missing, so it never brings the old roles back.
+- **Riders linked before:** their stored link still has their old tier number (`t`). The next 2-hourly check (`linkTick`) gives them Grid Rider (they already have it) and sets `t` to 0. The remembered role ids (`dlroles`) held seven entries; `roleIds` reads them again from Discord when their count does not match `TIERS`, so the bot stops trying to remove the deleted roles, and `/gridunlink` still removes Grid Rider.
+- Unchanged: the +10 levels for linking, Claude Slayer, Live Degen and the boost roles.
+- **The game:** the Settings part is now called **Discord role** (`dlSection`; `acctGo(true)` finds it by that name), and the menu card, the Discord panel ("Grid Rider role"), the welcome card, the badge's tooltip and the "linked" banner say Grid Rider instead of a level role that climbs from Copper to God. The in-game tier effects (the Copper to God glow, sparks and halos, `TIER`) and the Grid God emblem are not Discord roles and did not change.
+- Tests: `node test/link-boost.mjs` (a link, the bonus and the 2-hour check all give only Grid Rider, the reply has no ladder, and a link stored with an old tier is moved to Grid Rider) and `test/progress-sync.mjs`, `test/menu-feed.cjs`, `test/settings-account.cjs` with the new texts.
 
 ## Item guide (version 2.77.0)
 

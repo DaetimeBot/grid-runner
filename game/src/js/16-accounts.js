@@ -1003,7 +1003,7 @@ function acctGo(dl) {
   prgShow(false);
   showSet(true);
   setTimeout(() => {
-    const h = dl ? [...document.querySelectorAll('#stg h2')].find(x => /Discord level role/.test(x.textContent)) : $('stac');
+    const h = dl ? [...document.querySelectorAll('#stg h2')].find(x => /Discord role/.test(x.textContent)) : $('stac');
     if (h) h.scrollIntoView({ block: 'start' });
   }, 60);
 }

@@ -1,4 +1,5 @@
-/* ===== Discord level roles (live site): a code from here, typed as /link CODE in the Discord server, gives a level role that moves up as you level ===== */
+/* ===== Discord link (live site): a code from here, typed as /gridlink CODE in the Discord server, gives the Grid Rider role (one role for
+   every linked rider since 2.77.1; before, it climbed with the rider's level from Copper to God) ===== */
 var DL = { code: '', exp: 0, err: '', busy: false, linked: null, name: '', req: false, nd: 0 }; /* req, nd: 2.66.2, see dlMissing */
 async function dlCall(a) {
   const q = PRO.p[PRO.cur];
@@ -51,7 +52,7 @@ async function dlState() {
   else mcoinShow();
   if (DL.linked && was === false) {
     DL.code = '';
-    banner('Discord linked' + (DL.name ? ' as ' + DL.name : '') + '. Your level role is on its way.', 4200);
+    banner('Discord linked' + (DL.name ? ' as ' + DL.name : '') + '. Your Grid Rider role is on its way.', 4200);
     try {
       SND.play('perk');
     } catch (e) {}
@@ -94,7 +95,7 @@ function dlBadge() {
   b.append(ic, mkEl('span', '', DL.linked ? 'Discord linked' + (DL.name ? ' \u00b7 ' + DL.name : '') : 'Discord not linked \u00b7 Link'));
   b.title = DL.linked
     ? 'This rider is linked to Discord' + (DL.name ? ' as ' + DL.name : '')
-    : 'Link this rider to Discord for your level role and casino coins';
+    : 'Link this rider to Discord for the Grid Rider role and casino coins';
   b.onclick = () => acctGo(true);
 }
 /* 2.66.2: riding in a tournament (hosting, joining, signing up or scheduling) needs a linked Discord, where the server can link one */
@@ -112,11 +113,11 @@ setInterval(() => {
 function dlSection(L) {
   if (!PRO.p[PRO.cur]) return;
   L.append(
-    mkEl('h2', 'sub', 'Discord level role'),
+    mkEl('h2', 'sub', 'Discord role'),
     mkEl(
       'p',
       '',
-      "Link this rider to Discord and you jump up 10 levels right away (once per rider). The bot also gives you a role for your level in Daetimeboy's Club: Grid Rider, then Copper at 10, Silver 25, Gold 40, Platinum 60, Diamond 80 and God at 100. It moves up by itself as you level."
+      "Link this rider to Discord and you jump up 10 levels right away (once per rider). The bot also gives you the Grid Rider role in Daetimeboy's Club."
     )
   );
   if (DL.linked === null && !DL.busy) dlState();
@@ -751,11 +752,11 @@ function dlBanner() {
         rp
           ? 'Link your Discord and jump up 10 levels right away, and every Public Arena match you win pays ' +
               rp +
-              " casino coins in Daetimeboy's Club, with no daily limit. You also get a level role that climbs with you, the exclusive Blurple color and coins for challenges."
-          : "Jump up 10 levels right away, get a level role in Daetimeboy's Club that climbs with you (Copper to God), the exclusive Blurple color, and casino coins for daily and weekly challenges.",
+              " casino coins in Daetimeboy's Club, with no daily limit. You also get the Grid Rider role, the exclusive Blurple color and coins for challenges."
+          : "Jump up 10 levels right away, get the Grid Rider role in Daetimeboy's Club, the exclusive Blurple color, and casino coins for daily and weekly challenges.",
         rp
           ? 'Link your Discord: jump up 10 levels now, and every Public Arena match you win pays ' + rp + ' casino coins.'
-          : 'Jump up 10 levels right away, plus a level role, the Blurple color and casino coins.'
+          : 'Jump up 10 levels now, plus the Grid Rider role, the Blurple color and casino coins.'
       ),
       btn('Link now', () => acctGo(true), 'lbtn sm go')
     );
@@ -790,7 +791,7 @@ const DC_INV = 'https://discord.gg/vQZ5Vnk9sD';
 const DC_ON = LIVE; /* a permanent invite (never expires, no use limit), checked 2026-12-08 */
 const DC_WHAT = [
   ['+10 levels', 'Link your rider from Settings, Account and jump up 10 levels right away.'],
-  ['Level roles', 'Linked riders get a role that climbs with them: Grid Rider, then Copper, Silver, Gold, Platinum, Diamond and God.'],
+  ['Grid Rider role', 'Linked riders get the Grid Rider role, so everyone in the club can see who rides.'],
   [
     'Casino coins',
     'Every Public Arena match you win pays 500 casino coins, with no daily limit, and daily and weekly challenges pay too, once you are linked.'
@@ -846,7 +847,7 @@ function dcCard() {
     mkEl(
       'small',
       '',
-      "A friend brought you here. Join the riders in Daetimeboy's Club on Discord: level roles, casino coins, tournaments and people to ride with."
+      "A friend brought you here. Join the riders in Daetimeboy's Club on Discord: the Grid Rider role, casino coins, tournaments and people to ride with."
     ),
     btn('Join the Discord', dcOpen, 'lbtn sm go'),
     btn('What is there?', () => dcShow(true), 'lbtn sm'),

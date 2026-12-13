@@ -84,7 +84,7 @@ const state = () => {
       return { go: g.bottom, vh: innerHeight, dlk: d && !d.hidden ? d.innerText : '' };
     });
     ok(lay.go <= lay.vh, 'Play is on the first screen at 1280 x 800', lay);
-    ok(!lay.dlk || /Copper to God/.test(lay.dlk), 'the Discord card has its full text on a computer', lay.dlk);
+    ok(!lay.dlk || (/Daetimeboy's Club/.test(lay.dlk) && /Grid Rider role/.test(lay.dlk)), 'the Discord card has its full text on a computer', lay.dlk);
     await p.evaluate(() => fdShow(FD.ids[0]));
     await p.screenshot({ path: D + 'menu-feed-computer.png' });
     await c.close();
@@ -99,7 +99,7 @@ const state = () => {
       return { go: Math.round(g.bottom), bar: side ? innerHeight : Math.round(nav.top), dlk: d && !d.hidden ? d.innerText : '', n: FD.ids.length, sw: document.documentElement.scrollWidth, iw: innerWidth };
     });
     ok(r.go <= r.bar, nm + ': Play is on the first screen, above the bottom bar', r);
-    ok(!r.dlk || (/plus a level role|pays \d/.test(r.dlk) && !/Copper to God/.test(r.dlk)), nm + ': the Discord card has its short text', r.dlk);
+    ok(!r.dlk || (/plus the Grid Rider role|pays \d/.test(r.dlk) && !/Daetimeboy's Club/.test(r.dlk)), nm + ': the Discord card has its short text', r.dlk);
     ok(r.sw <= r.iw, nm + ': nothing sticks out sideways', r);
     const tp = await p.evaluate(() => { const t = $('tip'), up = matchMedia('(max-width: 860px) and (min-height: 521px)').matches; return { up, inBox: t.parentElement === $('mfeed'), below: t.getBoundingClientRect().top > $('tgo').getBoundingClientRect().bottom, inert: t.inert, hidden: t.hidden }; });
     ok(tp.up ? !tp.inBox && tp.below && !tp.inert : tp.inBox, nm + (tp.up ? ': held upright, the tip is under the ride cards, not in the box' : ': held sideways, the tip stays in the box (hidden there)'), tp);

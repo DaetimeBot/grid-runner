@@ -30,6 +30,14 @@ function verText() {
 }
 const CHANGES = [
   [
+    '2.77.1',
+    'One Discord role: Grid Rider',
+    [
+      'Discord: every linked rider now gets the Grid Rider role, whatever their level. The rank roles (Copper to God) are retired.',
+      'Not linked yet? Link your rider in Settings, Discord role, to get it.'
+    ]
+  ],
+  [
     '2.77.0',
     'Item guide',
     [

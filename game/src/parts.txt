@@ -23,7 +23,7 @@ js/13-streak-fx-xp.js         # killstreak effects, colors, rider progress, XP a
 js/14-prime-rivals.js         # nightly prime time and the XP multiplier, derez messages, rivals
 js/15-rewards-badges.js       # Rewards earned box, next reward, profile badges and streak, profile card, progress UI
 js/16-accounts.js             # accounts (rider names with passwords)
-js/17-discord-challenges.js   # Discord level roles, daily and weekly challenges, Public Arena round prizes
+js/17-discord-challenges.js   # Discord link (Grid Rider role), daily and weekly challenges, Public Arena round prizes
 js/18-friends-messages.js     # the arena live card, friends, the friends list, direct messages
 js/19-version-changes.js      # ping, the version box and the CHANGES list (patch notes)
 js/20-wire-up-lobbies.js      # wiring up buttons and panels, friends and private lobbies
