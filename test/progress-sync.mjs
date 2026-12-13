@@ -3,8 +3,8 @@
        --var DISCORD_INTERACTIONS_TEST:1 --var DISCORD_BOT_TOKEN:test-token --var HUB_GAP_MS:300 --var ACCT_OFF:1 --var TS_AHEAD_MS:1500 --var TS_REMIND_MS:2500
      BASE=http://localhost:8796 node test/progress-sync.mjs
    Use a fresh local state (a new --persist-to folder). It covers: the hub keeping the exclusives (only ever more) and the Claude win count (only up,
-   and not faster than duels can be won), the game and the hub agreeing on the bit numbers and the ladder, the ladder posts in Discord, the
-   Claude Slayer role from the hub's copy, and the scheduled-tournament posts (sign-up link, reminder, start, lobby open with a join link). Needs Node 22. */
+   and not faster than duels can be won), the game and the hub agreeing on the bit numbers and the ladder, the ladder posts in Discord, that no
+   Claude Slayer role is given any more (retired in 2.77.2), and the scheduled-tournament posts (sign-up link, reminder, start, lobby open with a join link). Needs Node 22. */
 import http from 'node:http';
 import { readFileSync } from 'node:fs';
 
@@ -16,13 +16,14 @@ const rnd = (n) => Array.from({ length: n }, () => 'abcdefghijklmnopqrstuvwxyz01
 const GUILD = '1376703290284179476';
 
 /* ---- a stand-in for Discord: the webhook, and the bot API for roles ---- */
-const posts = [], puts = [];
+const posts = [], puts = [], reqs = [];
 const roles = [{ id: 'r-rider', name: 'Grid Rider' }, { id: 'r-slayer', name: '🧠 Claude Slayer' }];
 const srv = http.createServer((req, res) => {
   let b = '';
   req.on('data', (c) => (b += c));
   req.on('end', () => {
     let j; try { j = JSON.parse(b); } catch (e) { j = {}; }
+    reqs.push(req.method + ' ' + req.url);
     const json = (o, c = 200) => { res.writeHead(c, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(o)); };
     if (req.url.startsWith('/hook')) { posts.push(j); res.writeHead(204); res.end(); return; }
     if (req.method === 'GET' && /\/guilds\/\d+\/roles$/.test(req.url)) return json(roles);
@@ -116,8 +117,8 @@ await fr(E, { cw: 4000, nm: 'Cheater' });
 await gap(); await fr(E, { cw: 4000, nm: 'Cheater' });
 ok((await me(E)).cw <= 150 + 6 && !said(/Cheater/, mark), 'a made-up count is capped at 150 and posts nothing');
 
-/* ---- the Claude Slayer role from the hub ---- */
-console.log('== Claude Slayer from the account');
+/* ---- 2.77.2: the Claude Slayer role in Discord is retired (the stand-in still has one, to show the bot leaves it alone) ---- */
+console.log('== no Claude Slayer role any more');
 async function link(k, member) {
   const j = await (await fetch(BASE + '/dlink', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ a: 'code', k }) })).json();
   const i = { type: 2, guild_id: GUILD, member: { user: { id: member, username: member } }, data: { name: 'gridlink', options: [{ name: 'code', value: j.code }] } };
@@ -128,15 +129,17 @@ const F = rnd(32), G = rnd(32);
 await fr(F, { ex: slayerBit, nm: 'SlayerFirst', xp: 500 });
 await fr(G, { ex: 1, nm: 'NoSlayer', xp: 500 });
 let msg = await link(F, 'm100');
-ok(/Claude Slayer/.test(msg || ''), 'linking after beating Hard says the Claude Slayer role is theirs', msg);
-ok(puts.some((x) => x.m === 'PUT' && x.member === 'm100' && x.role === 'r-slayer'), 'and the role was put on them');
+ok(/Linked to/.test(msg || '') && /Grid Rider/.test(msg) && !/Claude Slayer/.test(msg), 'linking after beating Hard gives Grid Rider and says nothing about Claude Slayer', msg);
+ok(puts.some((x) => x.m === 'PUT' && x.member === 'm100' && x.role === 'r-rider') && !puts.some((x) => x.role === 'r-slayer'), 'only Grid Rider was put on them', puts);
+const sl = await (await fetch(BASE + '/dlink', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ a: 'slayer', k: F }) })).json();
+ok(sl.off === 1 && !puts.some((x) => x.role === 'r-slayer'), 'a Hard win reported by an older page gives nothing', sl);
 msg = await link(G, 'm200');
-ok(msg && /Linked to/.test(msg) && !/Claude Slayer/.test(msg), 'a rider without it is linked without the role', msg);
-ok(!puts.some((x) => x.member === 'm200' && x.role === 'r-slayer'), 'and did not get it');
+ok(msg && /Linked to/.test(msg) && !/Claude Slayer/.test(msg), 'a rider without it is linked the same way', msg);
 await gap(); await fr(G, { ex: 1 | slayerBit, nm: 'NoSlayer', xp: 500 }); /* later, on another device, they beat Hard */
 await fetch(BASE + '/__scheduled?cron=0+*/2+*+*+*');
-for (let i = 0; i < 40 && !puts.some((x) => x.member === 'm200' && x.role === 'r-slayer'); i++) await sleep(100);
-ok(puts.some((x) => x.m === 'PUT' && x.member === 'm200' && x.role === 'r-slayer'), 'the 2-hour check gives the role to a linked rider who earned it elsewhere');
+await sleep(2000);
+ok(!puts.some((x) => x.role === 'r-slayer'), 'the 2-hour check does not give it either', puts);
+ok(!reqs.some((x) => /^POST .*\/roles$/.test(x)), 'and the bot never makes a role', reqs.filter((x) => /roles/.test(x)));
 
 /* ---- scheduled tournaments in Discord ---- */
 console.log('== scheduled tournaments: sign-up link, reminder, start, lobby open');

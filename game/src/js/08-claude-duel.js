@@ -533,18 +533,7 @@ function duelWinRewards() {
       const e = EXR.find(x => x[0] === k);
       return e[1] + ' (' + exRewards(k).join(', ') + ')';
     };
-    banner(
-      'Exclusive' +
-        (got.length > 1 ? 's' : '') +
-        ' unlocked: ' +
-        got.map(nm).join('  -  ') +
-        (got.includes('slayer')
-          ? DL.linked
-            ? '. The Claude Slayer role is yours in Discord'
-            : '. Link Discord for the Claude Slayer role'
-          : ''),
-      7000
-    );
+    banner('Exclusive' + (got.length > 1 ? 's' : '') + ' unlocked: ' + got.map(nm).join('  -  '), 7000);
     try {
       SND.play('perk');
       lvCelebrate(P, 0xffd23f, true);

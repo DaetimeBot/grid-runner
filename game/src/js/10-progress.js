@@ -156,24 +156,10 @@ function exGrant(k, quiet) {
   refreshSw();
   return true;
 }
-/* beating Claude on Hard: the Neural glow, and the Claude Slayer role in Discord when the rider is linked */
-async function slayerWin(quiet) {
+/* beating Claude on Hard: the Neural glow (2.77.2: the Claude Slayer role in Discord is retired, so nothing is sent to /dlink any more) */
+function slayerWin(quiet) {
   exGrant('slayer', quiet);
-  if (!quiet)
-    banner(
-      'CLAUDE SLAYER. You beat Claude on Hard. Neural glow unlocked' +
-        (DL.linked ? ' and the Claude Slayer role is yours in Discord' : '; link Discord for the Claude Slayer role'),
-      6000
-    );
-  const q = PRO.p[PRO.cur];
-  if (!LIVE || !q || !q.key) return;
-  try {
-    await fetch('/dlink', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ a: 'slayer', k: q.key })
-    });
-  } catch (e) {}
+  if (!quiet) banner('CLAUDE SLAYER. You beat Claude on Hard. Neural glow unlocked.', 6000);
 }
 function exCheck() {
   try {

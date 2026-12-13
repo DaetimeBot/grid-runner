@@ -30,6 +30,14 @@ function verText() {
 }
 const CHANGES = [
   [
+    '2.77.2',
+    'Claude Slayer role retired',
+    [
+      'Discord: the Claude Slayer role is retired. Grid Rider is now the one role for linked riders.',
+      'Beating Claude on Hard still unlocks Claude Slayer in the game, with the Neural glow.'
+    ]
+  ],
+  [
     '2.77.1',
     'One Discord role: Grid Rider',
     [

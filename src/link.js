@@ -4,18 +4,21 @@
    In the Discord server they type /gridlink CODE (named so it does not clash with Birthday Bot's /link). Discord sends that to POST /discord/interactions (signed; the signature is checked with
    the app's public key), the code is matched to the rider, and the bot gives the Grid Rider role. /gridunlink undoes it.
    Levels come from the friends hub (src/hub.js), which already keeps every rider's level with the same sanity limits as the game (for the +10 level bonus).
-   Every 2 hours (the Live Degen cron) the bot checks each linked rider: the bonus, Claude Slayer, and a role it could not give before.
+   Every 2 hours (the Live Degen cron) the bot checks each linked rider: the bonus, and a role it could not give before.
 
    2.77.1: one role for every linked rider. Until then the role climbed with the rider's level (Grid Rider, then Copper 10, Silver 25, Gold 40,
    Platinum 60, Diamond 80, God 100); those six roles were deleted from the server. TIERS keeps its shape (a list with one entry) so tierOf
    is always 0. Links stored before keep their old tier number in t, so the next 2-hour check gives each of them Grid Rider (they already
    have it) and their t becomes 0; the remembered role ids (dlroles) are read again when their count does not match TIERS.
+   2.77.2: the Claude Slayer role (for beating Claude on Hard, made by the bot the first time) is retired too and was deleted from the server.
+   The bot no longer gives it on /gridlink or at the 2-hour check, and the game's report of a Hard win (POST /dlink { a: 'slayer' }, still sent
+   by pages opened before 2.77.2) is answered with { off: 1 } and never makes the role again. Beating Hard still unlocks the in-game reward.
+   Leftovers that nothing reads any more: dlslayer (the old role id) and s on stored links.
 
    Needs DISCORD_BOT_TOKEN (already set), the bot holding Manage Roles above Grid Rider, and a role named Grid Rider in the server (matched by name).
    In the Discord developer portal the app's Interactions Endpoint URL must be https://<site>/discord/interactions.
    DISCORD_LINK=0 turns the whole thing off. */
 import { idOf } from './board.js';
-import { EX_SLAYER } from './hub.js';
 
 const APP = '1579467892431261746';
 const GUILD = '1376703290284179476';
@@ -80,22 +83,6 @@ async function clearRoles(env, st, member) {
   for (const id of ids) if (id) await fetch(`${apiBase(env)}/guilds/${g}/members/${member}/roles/${id}`, { method: 'DELETE', headers: H });
 }
 
-/* the Claude Slayer role (made the first time it is needed) for a Discord member. Returns { ok: 1 } or { e, s? }. */
-async function giveSlayer(env, st, member) {
-  const g = env.DEGEN_GUILD || GUILD, api = apiBase(env), H = bot(env);
-  let rid = await st.get('dlslayer');
-  if (!rid) {
-    const rs = await (await fetch(`${api}/guilds/${g}/roles`, { headers: H })).json();
-    const x = Array.isArray(rs) ? rs.find((q) => /claude slayer/i.test(q.name || '')) : null;
-    if (x) rid = x.id;
-    else { const m = await fetch(`${api}/guilds/${g}/roles`, { method: 'POST', headers: { ...H, 'X-Audit-Log-Reason': 'Grid Runner: beat Claude on Hard' }, body: JSON.stringify({ name: '🧠 Claude Slayer', color: 0xd97757, hoist: true, permissions: '0' }) }); if (m.ok) rid = (await m.json()).id; }
-    if (rid) await st.set('dlslayer', rid);
-  }
-  if (!rid) return { e: 'role' };
-  const r = await fetch(`${api}/guilds/${g}/members/${member}/roles/${rid}`, { method: 'PUT', headers: { ...H, 'X-Audit-Log-Reason': 'Grid Runner: beat Claude on Hard' } });
-  return r.ok ? { ok: 1 } : { e: 'add', s: r.status };
-}
-
 /* POST /dlink { a: 'code', k }  ->  { code, ttl, linked }   or  { a: 'state', k } -> { linked } */
 export async function dlinkRoute(request, env, originOk, url) {
   if (off(env)) return json({ off: 1 });
@@ -116,11 +103,7 @@ export async function dlinkRoute(request, env, originOk, url) {
       /* tr (2.66.2): tournaments need a linked Discord here (the same test as mayEnter in tsched.js: linking can be done) */
       return json({ linked: !!L[id], name: L[id] ? L[id].n || '' : '', tr: env.DISCORD_BOT_TOKEN ? 1 : 0, ...(Array.isArray(bst) ? { bst } : {}) });
     }
-    if (d.a === 'slayer') { /* beat Claude on Hard (reported by the game, honor system): the Claude Slayer role, made the first time */
-      if (!L[id] || !env.DISCORD_BOT_TOKEN) return json({ e: 'link' });
-      const r = await giveSlayer(env, st, L[id].d);
-      return json(r.ok ? { ok: 1 } : { e: r.e, ...(r.s ? { s: r.s } : {}) });
-    }
+    if (d.a === 'slayer') return json({ off: 1 }); /* a Hard win from a page opened before 2.77.2: the Claude Slayer role is retired */
     if (d.a !== 'code') return json({ e: 'bad' }, 400);
     const rider = await riderOf(env, id);
     if (!rider) return json({ e: 'norider' }, 404); /* the hub has not seen this rider yet: play a round first */
@@ -183,16 +166,11 @@ export async function interactions(request, env) {
       const why = await setRole(env, st, member, tier);
       const dn = String(i.member?.nick || i.member?.user?.global_name || i.member?.user?.username || '').slice(0, 32);
       L[c.id] = { d: member, t: why ? -1 : tier, n: dn };
-      let slayer = false;
-      if ((rider.ex | 0) & EX_SLAYER) { /* they beat Claude on Hard before linking: the role is theirs now */
-        slayer = !!(await giveSlayer(env, st, member)).ok;
-        if (slayer) L[c.id].s = 1;
-      }
       await st.set('dlinks', JSON.stringify(L));
       const gift = bo && bo.to > bo.from ? ` 🎁 Linking bonus: **+${bo.to - bo.from} levels** (${bo.from} → ${bo.to}).` : '';
       if (why) return say(`Linked to **${rider.nm}** (level ${rider.lv}).${gift} The bot could not give the role yet (${why}). It will try again within 2 hours.`);
-      if (gift) return say(`Linked to **${rider.nm}**.${gift} You now have **${TIERS[tier][1]}**${slayer ? ' and **Claude Slayer**' : ''}.`);
-      return say(`Linked to **${rider.nm}**, level ${rider.lv}. You now have **${TIERS[tier][1]}**${slayer ? ' and **Claude Slayer**' : ''}.`);
+      if (gift) return say(`Linked to **${rider.nm}**.${gift} You now have **${TIERS[tier][1]}**.`);
+      return say(`Linked to **${rider.nm}**, level ${rider.lv}. You now have **${TIERS[tier][1]}**.`);
     }
     return say('Unknown command.');
   } catch (e) { return say('Grid Runner is busy. Try again in a moment.'); }
@@ -215,7 +193,6 @@ export async function linkTick(env) {
       await boost(env, st, id, v.d); /* riders linked before 2.45 */
       const rider = await riderOf(env, id);
       if (!rider) continue;
-      if (((rider.ex | 0) & EX_SLAYER) && !v.s && (await giveSlayer(env, st, v.d)).ok) { v.s = 1; changed = true; } /* beat Claude on Hard before linking, or on another device */
       const tier = tierOf(rider.lv | 0);
       if (tier === v.t) continue;
       if (!(await setRole(env, st, v.d, tier))) { v.t = tier; changed = true; }

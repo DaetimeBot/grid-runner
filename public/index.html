@@ -9615,7 +9615,7 @@ body.padnav :focus {
 </main>
 </div>
 <script src="/vendor/three.min.js"></script>
-<script>window.GR_BUILD='6616bcd5c4';
+<script>window.GR_BUILD='9a8f8c0ff1';
 /* Crash reports (2.36): when a JavaScript error happens in a player's browser, tell the site (POST /err, see src/errs.js), so a problem
    on a phone or browser we never tested shows up on the /err page the same day.
    Sent: the game version, the message, the place in the code, phone or computer, browser and system, and whether a ride was on.
@@ -13176,7 +13176,7 @@ let hostId = null,
   pzKey = '';
 const annT = new Map();
 /* ===== levels, XP and rewards (cosmetic only): the tables and state the rest of the game reads ===== */
-const VER = '2.77.1',
+const VER = '2.77.2',
   MAXLV = 100,
   MAXXP = 2e6;
 function NEEDXP(l) {
@@ -15482,18 +15482,7 @@ function duelWinRewards() {
       const e = EXR.find(x => x[0] === k);
       return e[1] + ' (' + exRewards(k).join(', ') + ')';
     };
-    banner(
-      'Exclusive' +
-        (got.length > 1 ? 's' : '') +
-        ' unlocked: ' +
-        got.map(nm).join('  -  ') +
-        (got.includes('slayer')
-          ? DL.linked
-            ? '. The Claude Slayer role is yours in Discord'
-            : '. Link Discord for the Claude Slayer role'
-          : ''),
-      7000
-    );
+    banner('Exclusive' + (got.length > 1 ? 's' : '') + ' unlocked: ' + got.map(nm).join('  -  '), 7000);
     try {
       SND.play('perk');
       lvCelebrate(P, 0xffd23f, true);
@@ -16497,24 +16486,10 @@ function exGrant(k, quiet) {
   refreshSw();
   return true;
 }
-/* beating Claude on Hard: the Neural glow, and the Claude Slayer role in Discord when the rider is linked */
-async function slayerWin(quiet) {
+/* beating Claude on Hard: the Neural glow (2.77.2: the Claude Slayer role in Discord is retired, so nothing is sent to /dlink any more) */
+function slayerWin(quiet) {
   exGrant('slayer', quiet);
-  if (!quiet)
-    banner(
-      'CLAUDE SLAYER. You beat Claude on Hard. Neural glow unlocked' +
-        (DL.linked ? ' and the Claude Slayer role is yours in Discord' : '; link Discord for the Claude Slayer role'),
-      6000
-    );
-  const q = PRO.p[PRO.cur];
-  if (!LIVE || !q || !q.key) return;
-  try {
-    await fetch('/dlink', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ a: 'slayer', k: q.key })
-    });
-  } catch (e) {}
+  if (!quiet) banner('CLAUDE SLAYER. You beat Claude on Hard. Neural glow unlocked.', 6000);
 }
 function exCheck() {
   try {
@@ -22554,7 +22529,7 @@ const DC_WHAT = [
   ['Tournaments', 'Sign-up links before they start, live match results, and who took the crown.'],
   ['Ride together', 'See who is riding right now and get a ping for prime time, so the grid is never empty.'],
   ['First to know', 'New versions and what changed, and a place to report bugs and share ideas.'],
-  ['Special roles', 'Beat Claude on Hard for the Claude Slayer role, and the exclusive Blurple trail color for linking.']
+  ['Blurple color', 'Linking also unlocks the exclusive Blurple color for your bike.']
 ];
 function dcOpen() {
   sv('gr-dcw', '0');
@@ -23487,6 +23462,14 @@ function verText() {
   return 'v' + VER + (b ? ' · ' + b : LIVE ? '' : ' · Claude');
 }
 const CHANGES = [
+  [
+    '2.77.2',
+    'Claude Slayer role retired',
+    [
+      'Discord: the Claude Slayer role is retired. Grid Rider is now the one role for linked riders.',
+      'Beating Claude on Hard still unlocks Claude Slayer in the game, with the Neural glow.'
+    ]
+  ],
   [
     '2.77.1',
     'One Discord role: Grid Rider',
@@ -30200,10 +30183,7 @@ const TIPS = [
     'Turbo fills your boost bar and gives 2.5 seconds of free top speed. Use it to cut in front of a rival.',
     ['Item guide', () => itgShow(true, 1)]
   ],
-  [
-    'Claude duel',
-    'Beat Claude on Hard in a 1v1 duel to unlock the Neural glow' + (LIVE ? ' and the Claude Slayer role in Discord' : '') + '.'
-  ],
+  ['Claude duel', 'Beat Claude on Hard in a 1v1 duel to unlock the Neural glow.'],
   [
     'Challenges',
     'Daily and weekly challenges give XP to everyone' + (LIVE ? ', and casino coins once you have linked Discord' : '') + '.',

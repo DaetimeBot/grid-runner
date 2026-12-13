@@ -453,7 +453,7 @@ The Leaderboard, Global leaderboard, Settings, Friends and Progress panels (and 
 
 **2.38.3:** on page load the game hands out Founder (and Champion, Linked) if they are due. That first check now waits for the hub to answer (at most 10 s), so a rider signing in on a new device gets their exclusives back quietly instead of seeing the Holo trail marked NEW again.
 
-**Discord and the Claude ladder.** When a check-in takes a rider past 5, 10, 25, 50 or 100 wins, the Worker posts it to the feed (`DISCORD_CLAUDE=0` turns that off). The Claude Slayer role (`giveSlayer` in `src/link.js`) is now also given from the hub's `ex` bit: when a rider links with `/gridlink`, and by the 2-hourly link check for riders who beat Claude on Hard on another device or before linking.
+**Discord and the Claude ladder.** When a check-in takes a rider past 5, 10, 25, 50 or 100 wins, the Worker posts it to the feed (`DISCORD_CLAUDE=0` turns that off). The Claude Slayer role (`giveSlayer` in `src/link.js`) was also given from the hub's `ex` bit: when a rider linked with `/gridlink`, and by the 2-hourly link check for riders who beat Claude on Hard on another device or before linking. That Discord role was retired in 2.77.2 (see "Claude Slayer role retired"); beating Hard still unlocks the in-game Claude Slayer reward.
 
 **Public Arena round prizes (2.29).** Winning a public round (first to 30, `checkWin`, `room===mainRoom` and no private match) shows a prize card on the win screen (`#rpz`, `rpOffer`); the player collects it there, or `rpAuto` collects it when the next round starts (or when they leave). For now the only kind is casino coins (`RPK`, `ROUND_COINS` = 500 in `src/chal.js`, `ROUND_PRIZE=0` turns it off); sportsbook units are left out because The Bookie has no API. The arena gives every connection a secret (`tok` in the welcome message, kept in `GR_NET.tok`) and remembers which connection reached 30 first (`roundWin()`), and `POST /chal { a: 'round' }` pays only that connection's rider, once per round (`Status.mark`), within 3 minutes. The casino channel gets one pinned "earn coins on Grid Runner" message (`casinoInfo` in `src/degen.js`, edited in place when its text changes, `CASINO_INFO=0` turns it off).
 
@@ -814,13 +814,21 @@ Every rider shows an **emblem** (a small badge) and a **calling card** (a wide b
 - The in-match leaderboard shows each rider's emblem; bots have none.
 - Tests: `test/killcards.cjs` (a real derez between two riders, bots, the setting, the leaderboard, Claude's looks and the duel).
 
+## Claude Slayer role retired (version 2.77.2)
+
+The 🧠 Claude Slayer role in Daetimeboy's Club (for beating Claude on Hard, made by the bot the first time someone earned it) is retired and was deleted from the server, which took it off everyone who had it. Grid Rider is now the only role the bot gives for linking (Live Degen, from `src/degen.js`, did not change).
+
+- **The bot** (`src/link.js`): `giveSlayer` is gone. `/gridlink` no longer gives the role or mentions it, and the 2-hourly check (`linkTick`) no longer gives it to riders who beat Hard before linking or on another device. The game's report of a Hard win (`POST /dlink { a: 'slayer' }`) is still answered for pages opened before 2.77.2, with `{ off: 1 }`, and never makes the role again. The remembered role id (`dlslayer`) and the `s` mark on stored links are left in the store; nothing reads them.
+- **The game:** beating Claude on Hard still unlocks the in-game **Claude Slayer** reward (the Neural glow, `EXR` `slayer`), its badge and emblem goals. What is gone is the Discord part: `slayerWin` sends nothing to `/dlink` and its banner just says the Neural glow is unlocked; the duel win banner, the Claude duel tip and the Discord panel no longer mention the role (the panel's "Special roles" line is now "Blurple color", so it still lists 7 things).
+- Tests: `node test/link-role.mjs` and `test/progress-sync.mjs` check that linking, the 2-hour check and an older page's Hard-win report give no Claude Slayer and make no role.
+
 ## One Discord role: Grid Rider (version 2.77.1)
 
 Linking a rider to Discord used to give a role that climbed with the rider's level: Grid Rider, then Grid Copper (10), Silver (25), Gold (40), Platinum (60), Diamond (80) and God (100). Those six rank roles were deleted from Daetimeboy's Club, and now **every linked rider gets the one role Grid Rider**, whatever their level.
 
 - **The bot** (`src/link.js`): `TIERS` is just `[[1, 'Grid Rider']]`, so `tierOf` is always 0 and nothing moves as a rider levels. The `/gridlink` reply says "You now have **Grid Rider**" (with Claude Slayer when they have it) and no longer lists the ladder; `/gridlink` and `/gridunlink` describe the Grid Rider role (Discord gets the new text at the next 2-hourly check). `/dlink/setup` makes only Grid Rider if it is missing, so it never brings the old roles back.
 - **Riders linked before:** their stored link still has their old tier number (`t`). The next 2-hourly check (`linkTick`) gives them Grid Rider (they already have it) and sets `t` to 0. The remembered role ids (`dlroles`) held seven entries; `roleIds` reads them again from Discord when their count does not match `TIERS`, so the bot stops trying to remove the deleted roles, and `/gridunlink` still removes Grid Rider.
-- Unchanged: the +10 levels for linking, Claude Slayer, Live Degen and the boost roles.
+- Unchanged: the +10 levels for linking, Claude Slayer (retired in 2.77.2) and Live Degen.
 - **The game:** the Settings part is now called **Discord role** (`dlSection`; `acctGo(true)` finds it by that name), and the menu card, the Discord panel ("Grid Rider role"), the welcome card, the badge's tooltip and the "linked" banner say Grid Rider instead of a level role that climbs from Copper to God. The in-game tier effects (the Copper to God glow, sparks and halos, `TIER`) and the Grid God emblem are not Discord roles and did not change.
 - Tests: `node test/link-boost.mjs` (a link, the bonus and the 2-hour check all give only Grid Rider, the reply has no ladder, and a link stored with an old tier is moved to Grid Rider) and `test/progress-sync.mjs`, `test/menu-feed.cjs`, `test/settings-account.cjs` with the new texts.
 

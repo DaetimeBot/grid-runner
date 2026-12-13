@@ -1,5 +1,6 @@
 /* One Discord role for every linked rider (2.77.1, src/link.js): Grid Rider at any level, and riders linked under the old level ladder
-   (Grid Rider, Copper 10 ... God 100, deleted from the server) move to it cleanly. No dev server: it bundles src/link.js with esbuild
+   (Grid Rider, Copper 10 ... God 100, deleted from the server) move to it cleanly. 2.77.2: no Claude Slayer role any more, for riders
+   who beat Claude on Hard before or after linking, or from an older page reporting a Hard win. No dev server: it bundles src/link.js with esbuild
    (a stand-in for cloudflare:workers), and gives it a stand-in store, hub and Discord API.
      node test/link-role.mjs        (from the repo folder, after npm install) */
 import { build } from 'esbuild';
@@ -23,14 +24,15 @@ const L = await import(pathToFileURL(file).href);
 /* ---- stand-ins: the Status store, the friends hub, and Discord ---- */
 const mem = new Map();
 const st = { get: async (k) => mem.get(k) ?? '', set: async (k, v) => { mem.set(k, String(v)); } };
-const riders = { r1: { nm: 'Cook', lv: 47, ex: 0 }, r2: { nm: 'Est', lv: 12, ex: 0 }, r3: { nm: 'unc', lv: 5, ex: 0 }, r4: { nm: 'Newbie', lv: 64, ex: 0 } };
+const SLAYER = 1 << 5; /* EX_SLAYER in src/hub.js: beat Claude on Hard */
+const riders = { r1: { nm: 'Cook', lv: 47, ex: SLAYER }, r2: { nm: 'Est', lv: 12, ex: 0 }, r3: { nm: 'unc', lv: 5, ex: 0 }, r4: { nm: 'Newbie', lv: 64, ex: SLAYER } };
 const env = {
   DISCORD_BOT_TOKEN: 'test-token', DISCORD_API_TEST: 'http://localhost:9', DISCORD_INTERACTIONS_TEST: '1', LINK_BOOST: '0',
   STATUS: { idFromName: () => 'g', get: () => st },
   HUB: { idFromName: () => 'g', get: () => ({ one: async (sql, id) => (riders[id] ? { ...riders[id] } : null), linkBoost: async () => null }) },
 };
 const OLD = ['r-copper', 'r-silver', 'r-gold', 'r-plat', 'r-dia', 'r-god'];
-let roles = [{ id: 'r-rider', name: 'Grid Rider' }, { id: 'r-member', name: 'Member' }, { id: 'r-degen', name: 'Live Degen' }]; /* the server after the six rank roles went */
+let roles = [{ id: 'r-rider', name: 'Grid Rider' }, { id: 'r-member', name: 'Member' }, { id: 'r-degen', name: 'Live Degen' }, { id: 'r-slayer', name: '🧠 Claude Slayer' }]; /* the server after the six rank roles went */
 const calls = [];
 globalThis.fetch = async (url, o = {}) => {
   url = String(url);
@@ -65,6 +67,7 @@ ok(rc.includes('PUT m1/roles/r-rider') && rc.includes('PUT m2/roles/r-rider'), '
 ok(!rc.some((x) => / m3\//.test(x)), 'unc (already on Grid Rider) is left alone', rc);
 ok(!rc.some((x) => OLD.some((o) => x.endsWith('/' + o))) && !rc.some((x) => x.startsWith('DELETE')), 'nothing tries to give or take the deleted roles', rc);
 const links = JSON.parse(mem.get('dlinks'));
+ok(!rc.some((x) => x.endsWith('/r-slayer')) && !calls.some((c) => c.m === 'POST'), 'Cook beat Claude on Hard, and the check gives no Claude Slayer and makes no role (2.77.2)', rc);
 ok(['r1', 'r2', 'r3'].every((k) => links[k].t === 0) && links.r2.n === 'Est x 99' && links.r1.d === 'm1', 'every stored link is on tier 0, names and members kept', links);
 
 calls.length = 0;
@@ -75,9 +78,13 @@ console.log('== linking and unlinking');
 mem.set('dlc:ABCDEF', JSON.stringify({ id: 'r4', t: Date.now() }));
 calls.length = 0;
 let msg = await say({ name: 'gridlink', options: [{ name: 'code', value: 'ABCDEF' }] }, 'm4');
-ok(/^Linked to \*\*Newbie\*\*, level 64\. You now have \*\*Grid Rider\*\*\.$/.test(msg), 'a level 64 rider links and gets Grid Rider; the reply has no ladder', msg);
+ok(/^Linked to \*\*Newbie\*\*, level 64\. You now have \*\*Grid Rider\*\*\.$/.test(msg), 'a level 64 rider who beat Hard links and gets Grid Rider; the reply has no ladder and no Claude Slayer', msg);
 ok(roleCalls().join() === 'PUT m4/roles/r-rider', 'only Grid Rider is put on them', roleCalls());
 ok(JSON.parse(mem.get('dlinks')).r4.t === 0, 'their link is stored on tier 0');
+calls.length = 0;
+const k4 = 'abcdefghijklmnopqrstuvwx12';
+const sl = await (await L.dlinkRoute(new Request('http://localhost/dlink', { method: 'POST', body: JSON.stringify({ a: 'slayer', k: k4 }) }), env, () => true, new URL('http://localhost/dlink'))).json();
+ok(sl.off === 1 && !calls.some((c) => /roles/.test(c.url)), 'a Hard win reported by a page from before 2.77.2 gives nothing and makes no role', [sl, calls]);
 calls.length = 0;
 msg = await say({ name: 'gridunlink' }, 'm1');
 ok(/Grid Rider role is gone/.test(msg) && !/level role/.test(msg), 'unlinking says the Grid Rider role is gone', msg);

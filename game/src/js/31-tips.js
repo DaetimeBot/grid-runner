@@ -74,10 +74,7 @@ const TIPS = [
     'Turbo fills your boost bar and gives 2.5 seconds of free top speed. Use it to cut in front of a rival.',
     ['Item guide', () => itgShow(true, 1)]
   ],
-  [
-    'Claude duel',
-    'Beat Claude on Hard in a 1v1 duel to unlock the Neural glow' + (LIVE ? ' and the Claude Slayer role in Discord' : '') + '.'
-  ],
+  ['Claude duel', 'Beat Claude on Hard in a 1v1 duel to unlock the Neural glow.'],
   [
     'Challenges',
     'Daily and weekly challenges give XP to everyone' + (LIVE ? ', and casino coins once you have linked Discord' : '') + '.',

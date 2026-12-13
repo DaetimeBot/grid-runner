@@ -799,7 +799,7 @@ const DC_WHAT = [
   ['Tournaments', 'Sign-up links before they start, live match results, and who took the crown.'],
   ['Ride together', 'See who is riding right now and get a ping for prime time, so the grid is never empty.'],
   ['First to know', 'New versions and what changed, and a place to report bugs and share ideas.'],
-  ['Special roles', 'Beat Claude on Hard for the Claude Slayer role, and the exclusive Blurple trail color for linking.']
+  ['Blurple color', 'Linking also unlocks the exclusive Blurple color for your bike.']
 ];
 function dcOpen() {
   sv('gr-dcw', '0');
