@@ -814,6 +814,17 @@ Every rider shows an **emblem** (a small badge) and a **calling card** (a wide b
 - The in-match leaderboard shows each rider's emblem; bots have none.
 - Tests: `test/killcards.cjs` (a real derez between two riders, bots, the setting, the leaderboard, Claude's looks and the duel).
 
+## Main menu, Friends, Leaderboard, Progress, Garage and Settings (version 2.84.0)
+
+The main menu keeps the three modes together and adds **Play with friends** beside the mode choices. On phones it sits alongside Play. **What's new** marks unread notes without opening a dialog. The refresh alert for an older client is separate.
+
+- **Friends** holds the Discord community and rider link. Hosts can invite a visible online friend to their private match. The relay checks the host, accepted friendship and current availability. Invitations use existing message limits and a one-minute cooldown per pair. An expired invite never starts a match. Friend and match codes have distinct labels and a manual copy fallback.
+- **Leaderboard** has Global and Friends views for kills, longest ride, wins and tournament wins. Global positions use the returned board order. Riders beyond the displayed top 15 get an outside-list indication. The Friends board ranks the rider and their accepted friends without the global cutoff.
+- **Progress** opens on the latest unlock, next reward and active challenge. Record, Challenges and Winnings are separate tabs. Try on from a ride summary or Progress previews that reward on the bike. The Garage has All, Owned and New filters. Viewing an item clears only its own NEW mark. Previewing does not spend coins or equip an item.
+- **Settings** groups Gameplay, Controls, Audio & Voice, Display & Performance and Account. Ping measures a round trip to the relay. FPS, average and worst frame time measure local rendering. Account recovery codes stay masked by default. General tips and pickup notices remain separate choices.
+
+Run `node test/settings-sections.cjs` and `node test/reward-previews.cjs` on the assembled game. For local browser checks use `test/discord-invite.cjs`, `test/social-panels.cjs` and `test/settings-account.cjs` with the local server options in their headers. These use simulated riders.
+
 ## Quieter item pickups (version 2.83.0)
 
 **Settings → Item pickup pop-ups** is on by default. Switch it off to hide both the item cards and the short pickup messages. After three notices across all items, **Hide pickup pop-ups** also appears with the notice and in the pause menu. The pause shortcut works with a controller. The item roll, held item, use controls, Item guide and gameplay messages still work.

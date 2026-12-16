@@ -1,5 +1,5 @@
 /* ===== Tips on the main menu (2.46): one tip at a time, a new one every 15 seconds (paused while the pointer is on it), and Next tip to skip.
-   Tips that do not fit the rider are left out (Discord only for riders not linked, prime time only on the live site), and a tip can carry a
+   Tips that do not fit the rider are left out (prime time only on the live site), and a tip can carry a
    button that opens the right place. TIPS is the list: [short label, text (a string or a function), optional [button text, action], optional
    test for whether it shows]. ===== */
 const TIP_MS = 15000;
@@ -11,15 +11,6 @@ const primeAt = () => {
   }
 };
 const TIPS = [
-  [
-    'Link Discord',
-    () =>
-      'Link your rider in Settings to collect the casino coins you earn and spend them in the Garage shop' +
-      (CHL.srv && CHL.srv.rp > 0 ? ' (every Public Arena match you win pays ' + (CHL.srv.rp | 0).toLocaleString() + ')' : '') +
-      ', and jump up 10 levels right away.',
-    ['Link now', () => acctGo(true)],
-    () => LIVE && typeof DL !== 'undefined' && DL.linked === false
-  ],
   [
     'Prime time',
     () =>

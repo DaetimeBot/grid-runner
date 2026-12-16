@@ -1,4 +1,4 @@
-/* ===== The owner's Admin panel (2.74). Only the owner (Cook; client/shim.js GR_OWN.me) sees it: a tile on the main menu and an Admin
+/* ===== The owner's Admin panel (2.74). Only the owner (Cook; client/shim.js GR_OWN.me) sees it: an entry in the main menu navigation and an Admin
    button in the ride's top bar. Every action goes to POST /admin (src/admin.js), which checks the owner's private key, so the page only
    hides the panel from everyone else; it cannot be used by them.
    Every rider's game also takes what the owner sets, from the server only ('adm' events from peer 'srv', and GR_NET.adm on connecting):
@@ -197,20 +197,15 @@ function admEntry() {
   }
   if (b) b.style.display = me ? '' : 'none';
   let t = $('tadm');
-  if (!t && me && $('mtiles')) {
-    t = mkEl('section', 'mtile madm');
+  if (!t && me && $('mnav')) {
+    t = btn('', () => admShow(true), '');
     t.id = 'tadm';
-    const body = mkEl('div', 'mbody');
-    body.append(
-      mkEl('span', 'mk', 'Owner only'),
-      mkEl('h3', '', 'Admin panel'),
-      mkEl('p', '', 'Release health, next-round rules, live stats, announcements and rider controls.')
-    );
-    t.append(body);
-    t.tabIndex = 0;
-    t.onclick = () => admShow(true);
-    t.onkeydown = e => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), admShow(true));
-    $('mtiles').append(t);
+    t.setAttribute('aria-label', 'Admin panel');
+    t.title = 'Admin panel';
+    t.innerHTML =
+      '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 8 3v6q0 6-8 11-8-5-8-11V5zM8 11l3 3 5-5"/></svg>';
+    t.append(mkEl('span', 'mnl', 'Admin'));
+    $('mnav').append(t);
   }
   if (t) t.style.display = me ? '' : 'none';
 }
@@ -299,6 +294,7 @@ function admShow(on, quick = run) {
     P.scrollTop = 0;
     ADM.msg = '';
     admRender();
+    if (!run) P.querySelector('.pnx')?.focus({ preventScroll: true });
     admRefresh(true);
     admLoadRules();
     if (!quick) admLoadHealth();
@@ -313,7 +309,7 @@ function admShow(on, quick = run) {
         admLoadRules();
       }
     }, 400);
-  }
+  } else if (!run) $('tadm')?.focus({ preventScroll: true });
 }
 /* Refresh only the rules section when another arena finishes. Leave the other inputs alone. */
 async function admLoadRules() {

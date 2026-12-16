@@ -94,7 +94,7 @@ async function mk(browser,store){
  /* ---------- the ping line and the setting ---------- */
  const FP=await A.page.evaluate(async()=>{GFX.fps=true;applyGfx();await new Promise(r=>setTimeout(r,1500));return fpsEl.textContent});
  ok(/FPS, worst frame \d+ ms, ping \d+ ms \(varies \d+\), \d+ updates\/s sent/.test(FP),'the FPS counter shows ping, how much it varies, and the send rate',FP);
- await A.page.evaluate(()=>{GFX.fps=false;applyGfx();toMenu();showSet(true)});
+ await A.page.evaluate(()=>{GFX.fps=false;applyGfx();toMenu();showSet(true,'display')});
  const set1=await A.page.evaluate(()=>({txt:$('stg').innerText,ll:GFX.ll,want:LLX.want,on:LLX.on}));
  ok(/Low latency display/.test(set1.txt)&&set1.ll===false&&set1.want===false,'Settings has Low latency display, off by default',set1);
  await A.page.evaluate(()=>{[...document.querySelectorAll('#stg .sr')].find(r=>/Low latency display/.test(r.textContent)).querySelectorAll('button')[0].click()});

@@ -1,0 +1,266 @@
+/* Rankings and private matches */
+#frd,
+#glb {
+  box-sizing: border-box;
+  width: min(530px, 96vw);
+  background: #030d17;
+  border: 1px solid #176579;
+  border-radius: 16px;
+  padding: 18px;
+  scrollbar-width: thin;
+  scrollbar-color: #186174 #051622;
+}
+#glb {
+  scroll-padding-top: 54px;
+}
+#glb h2,
+#frd h2.frh {
+  font-size: 19px;
+  color: var(--cy);
+  min-height: 38px;
+  margin: 0 0 10px;
+}
+#frd .frn {
+  color: #87dfea;
+  font-size: 12px;
+}
+#gscope {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+#gscope button,
+#glb .tabs button {
+  border-radius: 8px;
+  min-height: 38px;
+  font:
+    700 14px/1.16 system-ui,
+    sans-serif;
+  padding: 5px 9px;
+}
+#gscope button {
+  min-width: 24%;
+}
+#gscope button[hidden],
+#frd #fradd[hidden],
+#frd #frsend:empty {
+  display: none;
+}
+#gscope #ginfo {
+  margin-left: auto;
+  min-width: 0;
+  border-color: transparent;
+  color: #8dddf4;
+}
+#gscope #ginfo[aria-expanded='true'] {
+  border-color: var(--cy);
+}
+#glb .tabs {
+  display: grid;
+  grid-template-columns: 0.68fr 1.35fr 0.76fr 1.35fr;
+  gap: 5px;
+  margin: 10px 0;
+}
+#glb .tabs button {
+  min-width: 0;
+  white-space: normal;
+  padding: 4px 2px;
+}
+#glb .tabs button.on {
+  background: #0a3344;
+  border-color: #16d6f3;
+  color: #88f5ff;
+}
+#glb #grules p,
+#glr .gnotice,
+#glr .gmsg,
+#frd .frhint,
+#frd .frnote,
+#frd #frmsg,
+#frd #frtm,
+.frmanual {
+  font:
+    500 14px/1.42 system-ui,
+    sans-serif;
+  letter-spacing: 0;
+  margin: 6px 0;
+  color: #acd4e4;
+}
+#glr .gmsg,
+#frd #frmsg,
+#frd #frtm,
+#frd #frsend,
+.frmanual {
+  color: #ffda77;
+}
+#glr .gpin {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  box-sizing: border-box;
+  min-height: 42px;
+  margin: 8px 0 14px;
+  padding: 7px 42px 7px 12px;
+  font:
+    600 14px/1.3 system-ui,
+    sans-serif;
+  background: #1c1c1a;
+  color: #fff0c3;
+  border-radius: 9px;
+  border: 1px solid #795e27;
+  box-shadow: 0 4px 12px #030d17;
+}
+#glr .gpin b {
+  color: #ffda77;
+}
+#glr .gpin span:nth-child(3) {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+#glr .row.ghd {
+  padding-top: 0;
+  background: none;
+  border: none;
+}
+#glr .grec {
+  font:
+    600 14px/1.2 system-ui,
+    sans-serif;
+  min-height: 38px;
+}
+#frd .frplay {
+  min-height: 44px;
+  border: 1px solid var(--cy);
+  background: #073040;
+  border-radius: 9px;
+  color: #91f6ff;
+  font-size: 14px;
+}
+#frd .frf1 {
+  flex-wrap: wrap;
+}
+#frd .frcd {
+  font:
+    600 13px/1.2 system-ui,
+    sans-serif;
+  margin: 0;
+  flex: 1 1 auto;
+}
+#frd .frcd b {
+  font-family: Orbitron, sans-serif;
+  margin-left: auto;
+}
+#frd .frcp,
+#frd .frmo {
+  flex: none;
+  min-width: 36px;
+  min-height: 36px;
+}
+#frd .frl1 .fri {
+  flex: none;
+  min-height: 30px;
+  font:
+    600 13px/1.1 system-ui,
+    sans-serif;
+}
+#frd .fradw .lrow input {
+  font:
+    500 15px/1.35 system-ui,
+    sans-serif;
+  min-width: 0;
+}
+#frd .fradw .lrow button {
+  min-height: 40px;
+}
+#frd .dmm .lbtn {
+  display: block;
+  margin-top: 6px;
+  min-height: 38px;
+}
+#lobby .lcode {
+  flex-wrap: wrap;
+}
+#lobby .frpick {
+  margin: 4px 0;
+  min-height: 38px;
+}
+.frmanual {
+  display: block;
+  flex: 1 0 100%;
+}
+.frmanual input {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  margin: 6px 0;
+  font:
+    500 15px system-ui,
+    sans-serif;
+  user-select: text;
+  -webkit-user-select: text;
+}
+@media (max-width: 480px) {
+  #glb,
+  #frd {
+    padding: 12px;
+  }
+  #glb .tabs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #glr .gpin {
+    gap: 6px;
+    font-size: 13px;
+    padding-left: 8px;
+  }
+  #frd .frhost .frmain {
+    display: grid;
+    grid-template-columns: min-content minmax(0, 1fr);
+    gap: 3px 6px;
+    padding: 3px 0;
+  }
+  #frd .frhost .frs1 {
+    grid-column: 2;
+    text-align: left;
+  }
+  #frd .frhost .rvs {
+    grid-column: 2;
+  }
+  #frd .frhost .frwho .lvb,
+  #frd .frhost .frwho .emb {
+    display: none;
+  }
+  #frd .frhost .frj {
+    padding: 8px;
+  }
+}
+@media (pointer: coarse) {
+  #glb .tabs button,
+  #gscope button,
+  #frd .frl1 .fri,
+  #frd .frj {
+    min-height: 40px;
+  }
+}
+@media (max-height: 520px) {
+  #glb,
+  #frd {
+    max-height: 94vh;
+    padding: 10px 14px;
+  }
+  #glb h2,
+  #frd h2.frh {
+    font-size: 16px;
+    min-height: 32px;
+    margin: 0 0 5px;
+  }
+  #glb .tabs {
+    margin: 6px 0;
+  }
+  #glr .gpin {
+    margin: 4px 0 8px;
+    min-height: 34px;
+  }
+}

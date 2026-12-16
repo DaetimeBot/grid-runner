@@ -124,7 +124,7 @@ const inside = (v) => v.bike[0] >= v.open[0] - 2 && v.bike[2] <= v.open[2] + 2 &
     await w(400);
     const back = await pg.evaluate(() => ({ on: GAR.on, menu: getComputedStyle($('ov')).visibility, bike: P.g.visible, wall: P.pts.length, sty: P.sty, col: P.col === myCol, nw: nwList().length, t: $('garm').innerText }));
     ok(!back.on && back.menu === "visible" && !back.bike && back.wall === 0 && back.sty === 0 && back.col, nm + ': Back returns to the menu and puts your real look back', back);
-    ok(back.nw === 0, nm + ': having seen the Garage clears the new-reward marks', back);
+    ok(await pg.evaluate(() => nwHas('Flame glow')), nm + ': leaving the Garage preserves an unviewed glow', back);
     await w(900);
     ok(await pg.evaluate(() => cam.fov > GAR_FOV + 15 && !(cam.view && cam.view.enabled)), nm + ': the menu camera gets its own lens and framing back');
     /* Escape, and the Progress card */

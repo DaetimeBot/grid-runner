@@ -1,5 +1,5 @@
-/* ===== the menu card box (2.51): the info cards on the main menu (Level Rush, Double XP week, prime time, Discord, new rewards,
-   tournaments starting, the welcome card, tips) share one box and show one at a time, with dots and arrows, a swipe on phones, and a slow
+/* ===== the menu card box (2.51): the info cards on the main menu (Level Rush, Double XP week, prime time, coins, new rewards,
+   tournaments starting, tips) share one box and show one at a time, with dots and arrows, a swipe on phones, and a slow
    turn on their own. Each card keeps its own code and its hidden attribute; this only picks which one is on top. The others stay in place,
    see-through and inert, so the box is as tall as its tallest card and the Play button under it never jumps. ===== */
 var FD = { i: '', ids: [], urg: [], key: '', at: 0, hold: 0, menu: false, sx: null, sy: 0 };
@@ -19,8 +19,6 @@ function fdRank(e) {
       return e.classList.contains('rdy') ? 1 : 4; /* Level Rush: a reward to redeem, or the event */
     case 'prm':
       return e.classList.contains('on') ? 1.5 : 8; /* prime time now, or when it is */
-    case 'dcw':
-      return 2; /* a new rider who came on a friend's link */
     case 'nwr':
       return 3; /* new rewards */
     case 'dlk':
@@ -130,7 +128,7 @@ const FD_PH = matchMedia('(max-width: 860px) and (min-height: 521px)');
 function fdTip() {
   const t = $('tip'),
     f = $('mfeed'),
-    h = $('mhd');
+    h = $('modeHead');
   if (!t || !f || !h) return;
   if (FD_PH.matches && t.parentElement === f) {
     h.before(t);

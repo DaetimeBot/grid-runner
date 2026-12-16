@@ -263,9 +263,30 @@ export class Board extends DurableObject {
     const cols = COLS;
     const a = this.sql.exec(`SELECT ${cols} FROM lb WHERE kills > 0 ORDER BY kills DESC, t ASC LIMIT ?`, TOP_EACH).toArray();
     const b = this.sql.exec(`SELECT ${cols} FROM lb WHERE life > 0 ORDER BY life DESC, t ASC LIMIT ?`, TOP_EACH).toArray();
-    const seen = new Set(), out = [];
-    for (const r of a.concat(b)) if (!seen.has(r.id)) { seen.add(r.id); out.push(tidy(r)); }
-    return out;
+    /* Preserve each SQL ordering, including ties. One rider might be #1 on one board
+       and outside the returned top 100 on the other. */
+    const rows = new Map();
+    a.forEach((r, i) => rows.set(r.id, { ...tidy(r), kr: i + 1, lr: 0 }));
+    b.forEach((r, i) => {
+      const row = rows.get(r.id) || { ...tidy(r), kr: 0 };
+      row.lr = i + 1;
+      rows.set(r.id, row);
+    });
+    return [...rows.values()];
+  }
+
+  /* Friends only. The Hub supplies the accepted ids (never a list suggested by the client).
+     Left joins keep riders with wins but no current lb row. No global top-list limits here. */
+  circle(ids) {
+    const rows = [];
+    for (let i = 0; i < ids.length; i += 80) {
+      const part = ids.slice(i, i + 80);
+      rows.push(...this.sql.exec(
+        `WITH people(id) AS (VALUES ${part.map(() => '(?)').join(',')})
+         SELECT p.id, lb.nm, lb.pf, lb.kills, lb.life, rwn.n AS rw, wct.n AS tw, (SELECT 1 FROM acct WHERE acct.id = p.id) AS ac
+         FROM people p LEFT JOIN lb ON p.id = lb.id LEFT JOIN rwn ON p.id = rwn.id LEFT JOIN wct ON p.id = wct.id`, ...part).toArray());
+    }
+    return rows;
   }
 
   /* 2.75: the owner reset a rider's name (src/admin.js): their row shows "Rider" now, not at their next score */

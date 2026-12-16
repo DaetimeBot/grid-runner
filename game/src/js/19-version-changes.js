@@ -30,6 +30,17 @@ function verText() {
 }
 const CHANGES = [
   [
+    '2.84.0',
+    'A new ride menu and Garage',
+    [
+      'Start a private match from Play with friends on the menu. Invite online friends from your lobby and find Discord in Friends.',
+      'See your next reward and challenges in Progress. Preview a new unlock on your bike, or filter the Garage by New and Owned.',
+      'Compare your longest ride, wins and derezzes with friends or the global leaders.',
+      'Settings now has five sections. Check ping and frame timing together in Display & Performance, or manage your rider in Account.',
+      'Open the version badge for release notes whenever you like.'
+    ]
+  ],
+  [
     '2.83.0',
     'Quieter item pickups',
     [
@@ -1177,6 +1188,7 @@ function wnShow(on) {
   L.style.display = on ? 'block' : 'none';
   if (!on) return;
   $('ver').classList.remove('nw');
+  sv('gr-notes', VER);
   L.textContent = '';
   L.append(mkEl('h2', '', 'Grid Runner ' + verText()));
   if (PROG.seedAmt > 0)
@@ -1204,35 +1216,7 @@ function wnShow(on) {
   x.onclick = () => wnShow(false);
   L.append(x);
 }
-/* A small box on the first start of a new version: read the patch notes now, or skip and open them later from the version label. */
-function wnAsk(on) {
-  const L = $('wnp');
-  L.style.display = on ? 'block' : 'none';
-  if (!on) return;
-  L.textContent = '';
-  L.append(mkEl('h2', '', 'Updated to version ' + VER));
-  L.append(mkEl('p', 'nx', CHANGES[0][1] + '.'));
-  L.append(mkEl('p', '', 'Want to read the patch notes? You can open them any time by tapping the version at the bottom of the menu.'));
-  const r = mkEl('div', 'lrow'),
-    a = mkEl('button', 'lbtn go', 'Read patch notes'),
-    b = mkEl('button', 'lbtn', 'Not now');
-  a.type = 'button';
-  b.type = 'button';
-  a.onclick = () => {
-    wnAsk(false);
-    wnShow(true);
-  };
-  b.onclick = () => wnAsk(false);
-  r.append(a, b);
-  L.append(r);
-  setTimeout(() => {
-    try {
-      a.focus({ preventScroll: true });
-    } catch (e) {}
-  }, 60);
-}
 setInterval(() => {
-  if (run && $('wnp').style.display === 'block') wnAsk(false);
   if (run && $('dmn').style.display === 'block') dmnShow(false);
 }, 400);
 setInterval(() => {

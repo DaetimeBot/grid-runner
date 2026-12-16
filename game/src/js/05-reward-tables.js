@@ -1,5 +1,5 @@
 /* ===== levels, XP and rewards (cosmetic only): the tables and state the rest of the game reads ===== */
-const VER = '2.83.0',
+const VER = '2.84.0',
   MAXLV = 100,
   MAXXP = 2e6;
 function NEEDXP(l) {
@@ -303,7 +303,7 @@ function shOwn(id) {
 const EXR = [
   ['founder', 'Founder', 'Play during the beta, before the end of December 21, 2026'],
   ['champ', 'Champion', 'Win a tournament'],
-  ['discord', 'Linked', 'Link your rider to Discord (Settings, Discord role)'],
+  ['discord', 'Linked', 'Link your rider to Discord in Friends'],
   ['streak15', 'Unstoppable', 'Get a 15-derez streak'],
   ['duelist', 'Duelist', 'Beat Claude in a duel'],
   ['slayer', 'Claude Slayer', 'Beat Claude on Hard (it learns your moves)'],

@@ -23,7 +23,7 @@ const PATCH=name=>{window.__me=name;window.__at={};const t0=GR_VOICE.tick;GR_VOI
 const dbg=r=>r.ev(()=>GR_VOICE.debug());
 const setAt=async(R,at)=>{for(const r of R)await r.ev(a=>{window.__at=a},at)};
 const OFF=()=>{try{if(!localStorage.getItem('gr-voice'))localStorage.setItem('gr-voice','{"on":0,"live":1,"lc":1}')}catch(e){}}; /* voice is on by default since 2.19; the first part of this test is a rider who had it off (and who opened their mic before: since 2.66.6 it starts muted, and a muted mic is not asked for) */
-const turnOn=async r=>{await r.page.click('#stgm');await r.page.click('#stg .sr:has(.sl:text-is("Voice chat")) button:text-is("On")');await sleep(400);await r.page.click('#stgx')};
+const turnOn=async r=>{await r.page.click('#stgm');await r.page.click('#stg [data-panel="audio"]');await r.page.click('#stg .sr:has(.sl:text-is("Voice chat")) button:text-is("On")');await sleep(400);await r.page.click('#stgx')};
 
 (async()=>{const b=await chromium.launch({args:ARGS});
  console.log('== voice off means nothing is switched on');
@@ -76,7 +76,7 @@ const turnOn=async r=>{await r.page.click('#stgm');await r.page.click('#stg .sr:
  ok(await A.ev(()=>GR_VOICE.cfg.live===1&&document.activeElement.id==='chi'&&$('chi').value==='vvv'),'typing v in the chat box does not toggle the mic',await A.ev(()=>[GR_VOICE.cfg.live,$('chi').value]));
  await A.page.keyboard.press('Escape');
  console.log('== settings screenshot');
- await A.page.click('#stgb');await A.page.evaluate(()=>{const h=[...document.querySelectorAll('#stg h2')].find(x=>x.textContent==='Voice chat');h.scrollIntoView()});await sleep(500);
+ await A.page.click('#stgb');await A.page.click('#stg [data-panel="audio"]');await A.page.evaluate(()=>{const h=[...document.querySelectorAll('#stg h2')].find(x=>x.textContent==='Voice chat');h.scrollIntoView()});await sleep(500);
  await A.page.screenshot({path:OUT+'/gr-voice_settings2.png'});
  const sb=await A.ev(()=>{const e=$('stg');return{sh:e.scrollHeight,ch:e.clientHeight,ow:e.scrollWidth>e.clientWidth}});ok(!sb.ow,'no sideways scrolling in Settings',sb);
  await A.page.click('#stgx');

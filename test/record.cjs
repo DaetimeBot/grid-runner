@@ -31,7 +31,7 @@ const ARGS = ['--ignore-gpu-blocklist', '--use-gl=angle', '--use-angle=swiftshad
     tiles: [...document.querySelectorAll('#prg .rst span')].map((x) => x.textContent),
     subs: [...document.querySelectorAll('#prg h2.sub')].map((x) => x.textContent)
   }));
-  ok(r0.h === 'Combat Record' && r0.tab[0] === 'Record', 'Progress opens on the Combat Record, in a tab called Record', r0);
+  ok(r0.h === 'Combat Record' && r0.tab[0] === 'Overview' && r0.tab[1] === 'Record', 'Progress keeps the Combat Record in its Record tab', r0);
   ok(r0.name === 'Veteran' && r0.lv && r0.bar, 'the dog tag has the name, the level and the XP bar', r0);
   ok(['Derezzes', 'Real riders derezzed', 'Public Arena wins', 'Longest ride', 'Claude duels won', 'Tournaments won', 'Daily streak', 'Best derez streak', 'Challenges done', 'Medals'].every((x) => r0.tiles.includes(x)), 'the service record has its ten numbers', r0.tiles);
   ok(['Service record', 'Medals', 'Earn XP'].every((x) => r0.subs.includes(x)), 'with medals and how to earn XP', r0.subs);

@@ -4758,7 +4758,7 @@ body.inmenu #bst2 {
   }
 }
 
-/* ===== 2.74: the owner's Admin panel (#adp), its main menu tile (#tadm) and the owner's announcements (#admA) ===== */
+/* ===== 2.74: the owner's Admin panel (#adp), its main menu button (#tadm) and the owner's announcements (#admA) ===== */
 #adp {
   position: fixed;
   left: 50%;
@@ -5033,13 +5033,7 @@ body.inmenu #bst2 {
   border-color: #ffd23f !important;
   color: #ffd23f !important;
 }
-#tadm {
-  border-color: #ffd23f;
-  box-shadow: 0 0 18px rgba(255, 210, 63, 0.25);
-  cursor: pointer;
-}
-#tadm h3,
-#tadm .mk {
+#mnav #tadm {
   color: #ffd23f;
 }
 #admA {
@@ -9842,6 +9836,1499 @@ body.inmenu #itcOff {
     padding-right: 48px;
   }
 }
+/* 2.84: private play stays next to the modes on a wide screen and beside Play in portrait. */
+#modeHead,
+#rideActions,
+#ov #mprivate:not([hidden]),
+.communityActions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+#modeHead {
+  justify-content: space-between;
+}
+#rideActions {
+  margin-top: auto;
+}
+#ov #rideActions #go {
+  margin-top: 0;
+  flex: 1;
+}
+#ov #mprivate {
+  justify-content: center;
+  padding: 0 18px;
+  min-height: 44px;
+  font:
+    700 13px/1.25 Orbitron,
+    sans-serif;
+  color: #b1f6ff;
+  border: 1px solid #31bdd8;
+  background: #073044;
+  box-shadow: inset 0 0 16px #0cc6ff0d;
+  border-radius: 8px;
+  cursor: pointer;
+}
+#ov #mprivate:hover {
+  background: #10516a;
+  color: white;
+}
+#ov #mprivate:focus-visible,
+#frCommunity button:focus-visible {
+  outline: 3px solid var(--or);
+  outline-offset: 2px;
+}
+#ov .mtile p,
+#frd p.frhint,
+#frLink p,
+#dci .dcl span,
+#wn li,
+#ov #mcar,
+#ov #plv small,
+#ov .msub {
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  font-weight: 500;
+  line-height: 1.4;
+}
+#ov .mtile p {
+  font-size: 15px;
+}
+#ov #plv .tp {
+  display: none;
+}
+#ov #plv small,
+#ov #mcar {
+  font-size: 13px;
+}
+#ov #mcard {
+  background: linear-gradient(125deg, #15102a, #0b101f);
+  border-color: #54407f;
+}
+#ov #ver {
+  font:
+    600 12px/1.35 'Segoe UI',
+    system-ui,
+    sans-serif;
+  color: #add7e8;
+}
+#ov #ver.nw {
+  border-color: #ffc353;
+  color: #ffda7e;
+}
+#ov #ver.nw::after {
+  content: 'NEW';
+  font-size: 10px;
+}
+#ov #mnav button:hover {
+  background: #0c2735;
+}
+#frd,
+body #prg,
+#glb,
+#stg,
+#wn,
+#dci,
+#lobby,
+#rwd {
+  background-color: #05121d;
+  box-shadow:
+    0 0 0 120vmax #000711a8,
+    0 12px 46px #000b,
+    0 0 20px #1ecaff1a;
+  border-radius: 14px;
+}
+#frCommunity {
+  border-top: 1px solid #203c53;
+  padding-top: 12px;
+  margin-top: 12px;
+}
+#frCommunity .communityActions {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+#frCommunity .communityActions button {
+  flex: 1 1 auto;
+  min-height: 40px;
+  padding: 6px 8px;
+  font-size: 12px;
+}
+#frCommunity #dcm {
+  color: #c9ccff;
+  border-color: #8087ff;
+  background: #171d40;
+}
+#frLink {
+  margin-top: 14px;
+  scroll-margin: 16px;
+}
+#frLink p {
+  font-size: 14px;
+  color: #b4cfe3;
+  margin: 8px 0;
+}
+#frLink input {
+  width: 0;
+  flex: 1;
+  min-width: 0;
+  user-select: all;
+}
+#frLink .lrow {
+  display: flex;
+  gap: 8px;
+}
+#frLink .dlok {
+  display: grid;
+  gap: 6px;
+  color: #9bffa7;
+  margin: 10px 0;
+}
+#frLink .dlok span {
+  color: #a7c7d5;
+}
+#frLink .lbtn {
+  min-height: 40px;
+}
+@media (min-width: 861px) and (min-height: 521px) {
+  #mmain {
+    gap: 14px;
+    padding-top: 20px;
+  }
+  #mtiles {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  #ov #modeHead {
+    min-height: 44px;
+  }
+  #ov #how {
+    margin-top: auto;
+  }
+  #ov #mcard {
+    gap: 9px;
+  }
+  #ov .mbody {
+    gap: 10px;
+    padding: clamp(14px, 1.5vw, 22px);
+  }
+  #ov #mnow:not(:empty) {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+  }
+  #ov .mgo:has(#alive:not([hidden])) .mimg {
+    height: 76px;
+  }
+  #ov .mgo:has(#alive:not([hidden])) .mimg svg {
+    max-height: 72px;
+  }
+  #ov .mgo:has(#alive:not([hidden])) p {
+    display: none;
+  }
+}
+@media (min-width: 861px) and (max-width: 1100px) and (min-height: 521px) {
+  #mside {
+    width: calc(216px + max(20px, var(--sal)));
+  }
+  #mmain {
+    padding-inline: 16px max(16px, var(--sar));
+  }
+  #mtiles {
+    gap: 10px;
+  }
+  #ov .mbody {
+    padding: 12px;
+    gap: 8px;
+  }
+  #ov .mtile h3 {
+    font-size: 18px;
+  }
+  #ov .mk {
+    font-size: 11px;
+    letter-spacing: 0.1em;
+  }
+  #ov .mtile p {
+    font-size: 14px;
+  }
+  #ov #tnm {
+    font-size: 13px;
+  }
+}
+@media (max-width: 860px), (max-height: 520px) {
+  #modeHead {
+    display: none;
+  }
+  #ov #mfeed {
+    row-gap: 1px;
+  }
+  #ov #mfeed > :not(.fnav):not([hidden]) {
+    padding-block: 6px;
+    min-height: 34px;
+  }
+  #ov #mfeed small:not(#dxp small) {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    line-height: 1.22;
+  }
+  #ov #mfeed .fnav {
+    min-height: 22px;
+  }
+  #ov #mfeed #dxp {
+    border-radius: 9px;
+  }
+  #ov #mprivate {
+    padding-inline: 10px;
+    gap: 7px;
+    font-size: 12px;
+  }
+  #ov #mcard {
+    gap: 5px 10px;
+    padding: 9px 12px;
+  }
+  #ov #mcar,
+  #ov #plv .nxr,
+  #ov #plv .bdr {
+    display: none;
+  }
+  #ov #plv {
+    gap: 5px;
+  }
+  #ov #ver {
+    font-size: 12px;
+  }
+}
+@media (max-width: 860px) and (min-height: 521px) {
+  #ov,
+  #ov.dx {
+    row-gap: 9px;
+    padding-top: calc(env(safe-area-inset-top, 0px) + 9px);
+  }
+  #ov #mav {
+    width: 34px;
+    height: 34px;
+    align-self: center;
+  }
+  #ov #plv {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 4px 6px;
+  }
+  #ov #plv small {
+    grid-row: 1;
+    grid-column: 2;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  #ov #plv .xpbar {
+    grid-row: 2;
+    grid-column: 1/-1;
+    width: 100%;
+    height: 5px;
+  }
+  #ov #plv .p1 {
+    line-height: 1.3;
+    letter-spacing: 0.025em;
+  }
+  #ov #mgst,
+  #ov #mcoin {
+    grid-column: 2/4;
+    min-height: 30px;
+  }
+  #ov #rideActions {
+    margin: 5px 0 0;
+    gap: 8px;
+  }
+  #ov #rideActions #mprivate {
+    min-height: 48px;
+    flex: 1.5;
+  }
+  #ov #rideActions #go {
+    min-width: 80px;
+  }
+  #ov #tgo .mimg {
+    display: flex;
+    position: absolute;
+    right: 12px;
+    top: 9px;
+    height: 44px;
+    width: 104px;
+    border: 0;
+    background: none;
+    pointer-events: none;
+  }
+  #ov #tgo .mimg svg {
+    height: 42px;
+    width: 94px;
+  }
+  #ov #tgo .mbody {
+    padding: 12px 14px;
+    gap: 6px;
+  }
+  #ov #tgo h3 {
+    font-size: clamp(17px, 5.2vw, 20px);
+  }
+  #ov #tgo #itgb {
+    min-height: 40px;
+    margin-top: 3px;
+    padding-block: 5px;
+  }
+  #ov #tdu,
+  #ov #tnt {
+    padding: 14px;
+    row-gap: 8px;
+  }
+  #ov #tdu .dfi {
+    font:
+      500 14px/1.3 'Segoe UI',
+      system-ui,
+      sans-serif;
+  }
+  #ov #mnav button {
+    font-weight: 600;
+  }
+  #ov #mnav .mnl {
+    font-size: clamp(10px, 3vw, 12px);
+  }
+  #ov #alive {
+    order: 2;
+  }
+  #ov #itgb {
+    order: 3;
+  }
+  #ov #mnow {
+    order: 1;
+  }
+}
+@media (max-width: 365px) and (min-height: 521px) {
+  #mprivate svg,
+  #ov #plv small {
+    display: none;
+  }
+  #ov #mprivate {
+    padding: 4px;
+    font-size: 11px;
+  }
+  #ov #mcard {
+    padding: 8px;
+  }
+  #ov #tgo .mimg {
+    width: 76px;
+  }
+  #ov #mnav button:first-child {
+    flex: 1.2;
+  }
+}
+@media (max-height: 520px) {
+  #ov #rideActions {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+  }
+  #ov #rideActions #go {
+    flex: none;
+  }
+  #ov #mprivate {
+    min-height: 39px;
+    font-size: 11px;
+    padding: 4px;
+  }
+  #mprivate svg {
+    display: none;
+  }
+  #ov #mfeed {
+    row-gap: 0;
+  }
+  #ov #mfeed > :not(.fnav):not([hidden]) {
+    padding-block: 4px;
+  }
+  #ov #mside {
+    gap: 6px;
+  }
+  #ov #mcard {
+    padding: 6px 8px;
+  }
+  #ov .mbody {
+    padding: 9px;
+    gap: 5px;
+  }
+  #ov #mnow {
+    order: 1;
+  }
+  #ov #alive {
+    order: 2;
+  }
+  #ov #itgb {
+    order: 3;
+  }
+}
+
+/* Keep the reward action beside its title. Short landscape has room for status below the Play buttons. */
+@media (max-width: 860px), (max-height: 520px) {
+  #ov #mfeed #nwr:not([hidden]) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 3px 6px;
+    padding-inline: 10px;
+  }
+  #ov #mfeed #nwr b {
+    font-size: 11px;
+    line-height: 1.3;
+    white-space: normal;
+  }
+  #ov #mfeed #nwr small {
+    grid-column: 1;
+    line-height: 1.3;
+  }
+  #ov #mfeed #nwr button {
+    grid-column: 2;
+    grid-row: 1/3;
+    min-height: 38px;
+    padding: 5px 8px;
+    font-size: 11px;
+  }
+}
+@media (max-height: 520px) {
+  #ov #mnow {
+    font:
+      600 12px/1.25 'Segoe UI',
+      system-ui,
+      sans-serif;
+  }
+  #ov #mnow span {
+    line-height: 1.3;
+  }
+  #ov #mtiles .mk {
+    font-size: 10px;
+    letter-spacing: 0.05em;
+  }
+  #ov #mtiles .mbody {
+    padding: 8px;
+    gap: 4px;
+  }
+  #ov #tgo #itgb {
+    margin-top: 2px;
+  }
+  #ov #tgo:has(#alive:not([hidden])) #mnow {
+    display: none;
+  }
+  #ov #mfeed #tip {
+    padding: 4px 8px;
+  }
+}
+@media (max-width: 365px) and (min-height: 521px) {
+  #ov #mfeed {
+    row-gap: 10px;
+  }
+  body.inmenu #pk {
+    font:
+      600 13px/1.25 'Segoe UI',
+      system-ui,
+      sans-serif;
+    padding-inline: 10px;
+  }
+}
+
+@media (max-width: 860px) and (min-height: 521px) {
+  #ov #mnav:has(#tadm) button:first-child {
+    flex: 1.22;
+  }
+  #ov #mnav:has(#tadm) .mnl {
+    font-size: clamp(9px, 2.7vw, 11px);
+  }
+}
+@media (max-height: 520px) and (max-width: 720px) {
+  #ov #mnav:has(#tadm) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-auto-flow: row;
+  }
+}
+/* Progress overview and exact reward previews */
+#prg {
+  width: min(484px, calc(100vw - 56px));
+  border-color: #ad89ff;
+  border-radius: 14px;
+}
+#prg .prgHead {
+  color: #d5b8ff;
+  margin: 0 0 8px;
+}
+#prg .tl {
+  display: grid;
+  grid-template-columns: 1fr 0.84fr 1.24fr 1.04fr;
+  gap: 5px;
+  margin-bottom: 14px;
+}
+#prg .tl .lbtn {
+  min-height: 38px;
+  padding: 4px 2px;
+  font:
+    700 14px/1.1 system-ui,
+    sans-serif;
+  letter-spacing: 0;
+  border-color: #8267bf;
+  color: #e2d2ff;
+  border-radius: 7px;
+}
+#prg .tl .lbtn.go,
+#prg .tl .lbtn:hover {
+  color: #130723;
+  background: #c6a3ff;
+  border-color: #c6a3ff;
+}
+#prg .prgClose {
+  margin-top: 14px;
+}
+#prg .rtag .ccard {
+  min-height: 54px;
+}
+#prg .recGoal {
+  --tone: #ffd23f;
+  background: linear-gradient(105deg, #ffcf4412, #0b141f);
+  border: 1px solid #ffd23f54;
+  padding: 12px 14px;
+  border-radius: 10px;
+  margin-top: 10px;
+}
+#prg .recNext {
+  --tone: #c8a2ff;
+  background: linear-gradient(105deg, #9552ff21, #0b141f);
+  border-color: #b88cff59;
+}
+#prg .recActive {
+  --tone: #19e6ff;
+  background: linear-gradient(105deg, #19e6ff17, #0b141f);
+  border-color: #19e6ff59;
+  display: grid;
+  gap: 7px;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+}
+#prg .recGoal h3 {
+  font:
+    800 11px/1.3 Orbitron,
+    sans-serif;
+  color: var(--tone);
+  margin: 0 0 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.11em;
+}
+#prg .recActive h3 {
+  margin: 0;
+}
+#prg .recActive .lbtn {
+  grid-row: 1;
+  grid-column: 2;
+}
+#prg .recActive :is(.recGoalLine, .xpbar),
+#prg .recActive > b {
+  grid-column: 1/-1;
+}
+#prg .recActive .xpbar {
+  margin: 0;
+  height: 6px;
+}
+#prg .recActive .xpbar i {
+  background: #19e6ff;
+}
+#prg .recGoalLine,
+.rewardRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+#prg .recGoal b,
+.rewardRow b {
+  font:
+    700 16px/1.3 system-ui,
+    sans-serif;
+  color: white;
+  overflow-wrap: anywhere;
+}
+#prg .recGoalLine span,
+.rewardRow span {
+  font:
+    600 13px/1.3 system-ui,
+    sans-serif;
+  color: #b4def1;
+  text-align: right;
+}
+#prg .recGoalLine span {
+  flex: none;
+}
+.rewardRow + .rewardRow {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid #ffffff24;
+}
+.rewardRow .rewardNew {
+  color: #ffd23f;
+  font:
+    800 11px/1.2 system-ui,
+    sans-serif;
+  letter-spacing: 0.06em;
+}
+.rewardRow .lbtn {
+  flex: none;
+  margin-left: auto;
+}
+#prg .recLinks {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 12px;
+}
+#prg .recLinks .lbtn {
+  padding: 8px 4px;
+}
+#prg .recLinks .lbtn:last-child {
+  border-color: #ff9cf6;
+  color: #ffbdf8;
+  background: #ff3df213;
+}
+#prg .rw:has(.recPreviews) {
+  flex-wrap: wrap;
+}
+#prg .rw:has(.recPreviews) > span {
+  flex: 1 1 45%;
+}
+#prg .recPreviews {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+#prg .rw,
+#prg p,
+#prg .rst small,
+#gar .gfd {
+  font-family: system-ui, sans-serif;
+  font-size: 14px;
+  line-height: 1.35;
+}
+#prg .rw:not(.on) {
+  color: #90b8c6;
+}
+#prg .recGoal .lbtn,
+#rwd .rewardRow .lbtn,
+#prg .recPreviews .lbtn {
+  min-height: 34px;
+  font-size: 11px;
+}
+#prg .recLatest .lbtn,
+#rwd .rewardRow .lbtn {
+  background: #ffd23f;
+  color: #100c01;
+  border-color: #ffd23f;
+}
+@media (max-width: 480px) {
+  #prg {
+    padding: 12px;
+    width: calc(100vw - 46px);
+  }
+  #prg .tl {
+    gap: 4px;
+  }
+  #prg .tl .lbtn {
+    font-size: 12px;
+    min-height: 40px;
+  }
+  #prg .recGoal {
+    padding: 9px 10px;
+  }
+  #prg .recGoal b,
+  .rewardRow b {
+    font-size: 15px;
+  }
+  #prg .recLinks .lbtn {
+    font-size: 12px;
+  }
+  #prg .recGoal .lbtn,
+  #rwd .rewardRow .lbtn {
+    min-height: 38px;
+    padding-inline: 8px;
+  }
+  #prg .rtag .ccard {
+    max-height: 64px;
+  }
+}
+@media (max-width: 360px) {
+  #prg .tl .lbtn {
+    font-size: 11px;
+  }
+  #prg .recLinks .lbtn {
+    font-size: 11px;
+  }
+  #prg .recGoal h3 {
+    font-size: 10px;
+  }
+}
+/* A horizontal rider card leaves room for both rewards on phones held sideways. */
+@media (min-width: 540px) and (max-height: 480px) {
+  #prg {
+    padding: 12px;
+    width: min(672px, calc(100vw - 60px - var(--sal) - var(--sar)));
+  }
+  #prg .prgHead {
+    float: left;
+    padding-right: 12px;
+    font-size: 16px;
+    min-height: 38px;
+  }
+  #prg .tl {
+    margin: 0 45px 10px 0;
+    gap: 4px;
+  }
+  #prg .tl .lbtn {
+    font-size: 12px;
+  }
+  #prg .rtag {
+    clear: both;
+    display: grid;
+    grid-template-columns: 44% 1fr;
+    align-items: center;
+    gap: 2px 12px;
+    margin: 0;
+  }
+  #prg .rtag .ccard {
+    grid-column: 1;
+    grid-row: 1/4;
+    height: 57px;
+  }
+  #prg .rtag .ccn b {
+    font-size: 13px;
+  }
+  #prg .rtag .prgt,
+  #prg .rtag .rxp {
+    margin: 0;
+  }
+  #prg .recPair {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  #prg .recGoal {
+    margin-top: 8px;
+    padding: 8px 10px;
+  }
+  #prg .recGoal b {
+    font-size: 14px;
+  }
+  #prg .recNext:only-child {
+    grid-column: 1/-1;
+  }
+  #prg .recNext .recGoalLine {
+    min-height: 34px;
+  }
+  #prg .recActive {
+    grid-template-columns: auto 1fr auto;
+    column-gap: 12px;
+  }
+  #prg .recActive .lbtn {
+    grid-column: 3;
+  }
+  #prg .recActive .recGoalLine {
+    grid-row: 1;
+    grid-column: 2;
+  }
+}
+/* Filters stay in reach above the scrolling inventory. */
+#gar .gfilters {
+  display: grid;
+  flex: none;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  margin-top: 9px;
+  padding: 3px;
+  background: #0b1e2b;
+  border-radius: 9px;
+}
+#gar .gfilter {
+  height: 32px;
+  background: transparent;
+  border: 0;
+  border-radius: 7px;
+  font:
+    700 13px/1 system-ui,
+    sans-serif;
+  color: #acd9eb;
+  cursor: pointer;
+}
+#gar .gfilter[aria-pressed='true'] {
+  background: #17405a;
+  color: #fff;
+  box-shadow: inset 0 0 0 1px #19e6ff96;
+}
+#gar .gfilter:focus-visible,
+#gar .gi:focus-visible,
+#gar .gtab:focus-visible {
+  outline: 2px solid white;
+  outline-offset: -2px;
+}
+@media (max-aspect-ratio: 21/20), (max-width: 700px) {
+  #gar.gmin .gfilters {
+    display: none;
+  }
+}
+#gar .gemptyView {
+  grid-column: 1/-1;
+  padding-top: 12px;
+  text-align: center;
+  font:
+    600 14px system-ui,
+    sans-serif;
+  color: #a2ccda;
+}
+#gar .gEquip {
+  flex: 1;
+  min-height: 40px;
+}
+#gar .gfoot {
+  overflow-y: auto;
+  max-height: 44%;
+  touch-action: pan-y;
+}
+#gar.gmin .gfoot {
+  max-height: 28vh;
+}
+#gar .gitems.gcards {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+#gar .gcards .gi b {
+  overflow-wrap: anywhere;
+}
+@media (max-height: 700px) and (orientation: portrait) {
+  #gar:not(.gmin) .gpan {
+    height: 46vh;
+  }
+  #gar .gfilters {
+    margin-top: 5px;
+    padding: 2px;
+  }
+  #gar .gfilter {
+    height: 28px;
+  }
+  #gar .gitems {
+    margin: 5px 0;
+  }
+  #gar .gfoot {
+    padding-top: 5px;
+  }
+  #gar .gfd {
+    font-size: 12px;
+    margin: 2px 0 6px;
+  }
+}
+@media (min-width: 540px) and (max-height: 440px) {
+  #gar .gpan,
+  #gar.gmin .gpan {
+    left: auto;
+    top: 0;
+    bottom: 0;
+    height: auto;
+    width: 46vw;
+    box-sizing: border-box;
+    border-radius: 0;
+    border-top: 0;
+    border-left: 1px solid #ff3df280;
+    padding: 8px max(9px, var(--sar)) max(8px, env(safe-area-inset-bottom, 0px)) 9px;
+  }
+  #gar .ghandle,
+  #gar .ghint {
+    display: none;
+  }
+  #gar.gmin .gtabs,
+  #gar.gmin .gfilters,
+  #gar.gmin .gitems {
+    display: grid;
+  }
+  #gar.gmin .gfoot {
+    max-height: 44%;
+  }
+  #gar .gtab {
+    height: 32px;
+    font:
+      700 12px system-ui,
+      sans-serif;
+  }
+  #gar .gfilters {
+    margin-top: 5px;
+    padding: 2px;
+  }
+  #gar .gfilter {
+    height: 28px;
+  }
+  #gar .gitems {
+    margin: 6px 0;
+  }
+  #gar .gitems.gsw {
+    grid-template-columns: repeat(auto-fill, minmax(35px, 1fr));
+    gap: 7px;
+  }
+  #gar .gcards .gi {
+    padding: 7px;
+  }
+  #gar .gcards .gi b {
+    font-size: 12px;
+  }
+  #gar .gfoot {
+    padding-top: 6px;
+  }
+  #gar .gfd {
+    font-size: 12px;
+    margin: 3px 0 6px;
+  }
+  #gar .gfn b {
+    font-size: 13px;
+  }
+  #gar .gtop {
+    max-width: 49vw;
+    gap: 7px;
+  }
+  #gar .gttl b {
+    font-size: 15px;
+  }
+  #gar .gttl span,
+  #gar .gttl .glnk,
+  #gar .gttl .gcoin {
+    font-size: 11px;
+  }
+}
+@media (min-width: 540px) and (max-width: 650px) and (max-height: 440px) {
+  #gar .gtab {
+    font-size: 10px;
+  }
+}
+
+/* The ride summary must leave the phone's Play button available for the next ride. */
+@media (max-width: 860px) and (min-height: 521px) {
+  body.inmenu #rwd {
+    box-sizing: border-box;
+    width: min(460px, calc(100vw - 20px));
+    top: max(10px, env(safe-area-inset-top, 0px));
+    transform: translateX(-50%);
+    max-height: min(42dvh, max(164px, calc(var(--playTop, 38dvh) - 22px - env(safe-area-inset-top, 0px))));
+    padding: 14px;
+    overscroll-behavior: contain;
+    box-shadow:
+      0 10px 34px #000a,
+      0 0 20px #ffd23f22;
+  }
+}
+/* Settings keeps navigation and Done in view while a single section scrolls. */
+#stg,
+body.inmenu #stg {
+  width: min(670px, calc(100vw - 16px));
+  box-sizing: border-box;
+  height: min(720px, calc(100vh - 20px));
+  max-height: calc(100dvh - 16px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+  padding: 0;
+  background: #040c16;
+  scroll-padding-top: 116px;
+  overscroll-behavior: contain;
+}
+#stg .sthd {
+  position: sticky;
+  top: 0;
+  z-index: 6;
+  background: linear-gradient(#0a1c2d, #08131f);
+  border-bottom: 1px solid var(--dim);
+  flex-wrap: wrap;
+  margin: 0;
+  padding: 10px 16px 12px;
+  gap: 8px;
+}
+#stg .sthd h2 {
+  margin: 0;
+  color: var(--cy);
+}
+#stg .stSaved {
+  font:
+    500 13px system-ui,
+    sans-serif;
+  color: #a7c7d8;
+}
+#stg #stgx {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  margin: 0 0 0 auto;
+}
+#stg .stNav {
+  display: flex;
+  width: 100%;
+  gap: 5px;
+}
+#stg .stChoice {
+  flex: 1 0 auto;
+  font:
+    700 14px system-ui,
+    sans-serif;
+  min-height: 40px;
+  padding: 4px 7px;
+  color: #c9edff;
+  border: 1px solid #264961;
+  border-radius: 5px;
+  background: #0c2031;
+  cursor: pointer;
+}
+#stg .stChoice[aria-pressed='true'] {
+  color: var(--void);
+  background: var(--cy);
+  border-color: var(--cy);
+}
+#stg .stChoice:hover {
+  border-color: var(--cy);
+}
+#stg button:focus-visible {
+  outline: 2px solid var(--or);
+  outline-offset: 1px;
+}
+#stg .stShort {
+  display: none;
+}
+#stg .stSection {
+  padding: 8px 18px;
+}
+#stg p {
+  font:
+    500 14px/1.4 system-ui,
+    sans-serif;
+  color: #aeccdf;
+  margin: 5px 0 9px;
+}
+#stg p.stWarn,
+#stg p.stVersion {
+  text-align: center;
+  font-size: 13px;
+  padding: 0 8px;
+}
+#stg p.stWarn {
+  color: var(--or);
+}
+#stg h2.sub {
+  margin: 12px 0 6px;
+  padding-top: 12px;
+  font-size: 14px;
+  color: var(--cy);
+}
+#stg h2.sub:first-child {
+  margin-top: 3px;
+  padding-top: 2px;
+  border-top: 0;
+}
+#stg .sr {
+  margin-top: 6px;
+}
+#stg .sl,
+#stg .sg {
+  font:
+    650 15px/1.3 system-ui,
+    sans-serif;
+}
+#stg .tabs,
+#stg .sr .tabs {
+  gap: 4px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+#stg .sg + .tabs {
+  justify-content: flex-start;
+}
+#stg .tabs button,
+#stg .sr .tabs button {
+  font:
+    700 14px system-ui,
+    sans-serif;
+  min-height: 38px;
+  min-width: 53px;
+  padding: 5px 11px;
+}
+#stg .fv input {
+  height: 34px;
+}
+#stg .stReadings {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  margin: 8px 0;
+}
+#stg .stReadings div {
+  background: #0b2031;
+  padding: 8px 2px;
+  text-align: center;
+  border-radius: 4px;
+}
+#stg .stReadings dt {
+  color: #adcfe4;
+  font:
+    600 13px system-ui,
+    sans-serif;
+}
+#stg .stReadings dd {
+  margin: 3px 0 0;
+  font:
+    700 18px system-ui,
+    sans-serif;
+  color: var(--cy);
+  font-variant-numeric: tabular-nums;
+}
+:is(#acg, #stg) .acBackup input {
+  flex: 1;
+  min-width: 0;
+}
+:is(#acg, #stg) .acBackup .lbtn {
+  min-height: 40px;
+}
+@media (pointer: coarse) {
+  #stg .tabs button,
+  #stg .sr .tabs button {
+    min-height: 40px;
+  }
+}
+@media (max-width: 650px) {
+  #stg .stLong {
+    display: none;
+  }
+  #stg .stShort {
+    display: inline;
+  }
+  #stg .sthd {
+    padding: 6px 8px 8px;
+    gap: 6px;
+  }
+  #stg #stgx {
+    padding: 5px 12px;
+    font-size: 12px;
+  }
+  #stg .stSaved {
+    font-size: 12px;
+  }
+  #stg .stChoice {
+    font-size: 13px;
+    padding: 2px;
+  }
+  #stg .stNav {
+    gap: 3px;
+  }
+  #stg .stSection {
+    padding: 8px 10px;
+  }
+  #stg .tabs button,
+  #stg .sr .tabs button {
+    min-width: 43px;
+    padding: 4px 8px;
+    font-size: 13px;
+  }
+  #stg .stReadings dt {
+    font-size: 11px;
+  }
+  #stg .stReadings dd {
+    font-size: 14px;
+  }
+}
+@media (max-width: 410px) {
+  #stg .stChoice {
+    font-size: 12px;
+  }
+  #stg .sthd h2 {
+    font-size: 16px;
+  }
+  #stg .tabs button,
+  #stg .sr .tabs button {
+    padding: 4px 6px;
+  }
+  #stg .sl {
+    font-size: 14px;
+  }
+}
+@media (max-width: 365px) {
+  #stg .stSaved {
+    max-width: 92px;
+  }
+  #stg .stChoice {
+    font-size: 11px;
+  }
+  #stg .stReadings {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-height: 460px) {
+  #stg .sthd {
+    padding: 3px 8px 5px;
+    gap: 4px;
+  }
+  #stg .stSection {
+    padding-top: 3px;
+  }
+}
+
+@media (max-width: 860px) and (min-height: 521px) {
+  body.inmenu #stg {
+    max-height: calc(100dvh - 2 * (72px + max(env(safe-area-inset-top, 0px), env(safe-area-inset-bottom, 0px))));
+  }
+}
+/* Rankings and private matches */
+#frd,
+#glb {
+  box-sizing: border-box;
+  width: min(530px, 96vw);
+  background: #030d17;
+  border: 1px solid #176579;
+  border-radius: 16px;
+  padding: 18px;
+  scrollbar-width: thin;
+  scrollbar-color: #186174 #051622;
+}
+#glb {
+  scroll-padding-top: 54px;
+}
+#glb h2,
+#frd h2.frh {
+  font-size: 19px;
+  color: var(--cy);
+  min-height: 38px;
+  margin: 0 0 10px;
+}
+#frd .frn {
+  color: #87dfea;
+  font-size: 12px;
+}
+#gscope {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+#gscope button,
+#glb .tabs button {
+  border-radius: 8px;
+  min-height: 38px;
+  font:
+    700 14px/1.16 system-ui,
+    sans-serif;
+  padding: 5px 9px;
+}
+#gscope button {
+  min-width: 24%;
+}
+#gscope button[hidden],
+#frd #fradd[hidden],
+#frd #frsend:empty {
+  display: none;
+}
+#gscope #ginfo {
+  margin-left: auto;
+  min-width: 0;
+  border-color: transparent;
+  color: #8dddf4;
+}
+#gscope #ginfo[aria-expanded='true'] {
+  border-color: var(--cy);
+}
+#glb .tabs {
+  display: grid;
+  grid-template-columns: 0.68fr 1.35fr 0.76fr 1.35fr;
+  gap: 5px;
+  margin: 10px 0;
+}
+#glb .tabs button {
+  min-width: 0;
+  white-space: normal;
+  padding: 4px 2px;
+}
+#glb .tabs button.on {
+  background: #0a3344;
+  border-color: #16d6f3;
+  color: #88f5ff;
+}
+#glb #grules p,
+#glr .gnotice,
+#glr .gmsg,
+#frd .frhint,
+#frd .frnote,
+#frd #frmsg,
+#frd #frtm,
+.frmanual {
+  font:
+    500 14px/1.42 system-ui,
+    sans-serif;
+  letter-spacing: 0;
+  margin: 6px 0;
+  color: #acd4e4;
+}
+#glr .gmsg,
+#frd #frmsg,
+#frd #frtm,
+#frd #frsend,
+.frmanual {
+  color: #ffda77;
+}
+#glr .gpin {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  box-sizing: border-box;
+  min-height: 42px;
+  margin: 8px 0 14px;
+  padding: 7px 42px 7px 12px;
+  font:
+    600 14px/1.3 system-ui,
+    sans-serif;
+  background: #1c1c1a;
+  color: #fff0c3;
+  border-radius: 9px;
+  border: 1px solid #795e27;
+  box-shadow: 0 4px 12px #030d17;
+}
+#glr .gpin b {
+  color: #ffda77;
+}
+#glr .gpin span:nth-child(3) {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+#glr .row.ghd {
+  padding-top: 0;
+  background: none;
+  border: none;
+}
+#glr .grec {
+  font:
+    600 14px/1.2 system-ui,
+    sans-serif;
+  min-height: 38px;
+}
+#frd .frplay {
+  min-height: 44px;
+  border: 1px solid var(--cy);
+  background: #073040;
+  border-radius: 9px;
+  color: #91f6ff;
+  font-size: 14px;
+}
+#frd .frf1 {
+  flex-wrap: wrap;
+}
+#frd .frcd {
+  font:
+    600 13px/1.2 system-ui,
+    sans-serif;
+  margin: 0;
+  flex: 1 1 auto;
+}
+#frd .frcd b {
+  font-family: Orbitron, sans-serif;
+  margin-left: auto;
+}
+#frd .frcp,
+#frd .frmo {
+  flex: none;
+  min-width: 36px;
+  min-height: 36px;
+}
+#frd .frl1 .fri {
+  flex: none;
+  min-height: 30px;
+  font:
+    600 13px/1.1 system-ui,
+    sans-serif;
+}
+#frd .fradw .lrow input {
+  font:
+    500 15px/1.35 system-ui,
+    sans-serif;
+  min-width: 0;
+}
+#frd .fradw .lrow button {
+  min-height: 40px;
+}
+#frd .dmm .lbtn {
+  display: block;
+  margin-top: 6px;
+  min-height: 38px;
+}
+#lobby .lcode {
+  flex-wrap: wrap;
+}
+#lobby .frpick {
+  margin: 4px 0;
+  min-height: 38px;
+}
+.frmanual {
+  display: block;
+  flex: 1 0 100%;
+}
+.frmanual input {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  margin: 6px 0;
+  font:
+    500 15px system-ui,
+    sans-serif;
+  user-select: text;
+  -webkit-user-select: text;
+}
+@media (max-width: 480px) {
+  #glb,
+  #frd {
+    padding: 12px;
+  }
+  #glb .tabs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #glr .gpin {
+    gap: 6px;
+    font-size: 13px;
+    padding-left: 8px;
+  }
+  #frd .frhost .frmain {
+    display: grid;
+    grid-template-columns: min-content minmax(0, 1fr);
+    gap: 3px 6px;
+    padding: 3px 0;
+  }
+  #frd .frhost .frs1 {
+    grid-column: 2;
+    text-align: left;
+  }
+  #frd .frhost .rvs {
+    grid-column: 2;
+  }
+  #frd .frhost .frwho .lvb,
+  #frd .frhost .frwho .emb {
+    display: none;
+  }
+  #frd .frhost .frj {
+    padding: 8px;
+  }
+}
+@media (pointer: coarse) {
+  #glb .tabs button,
+  #gscope button,
+  #frd .frl1 .fri,
+  #frd .frj {
+    min-height: 40px;
+  }
+}
+@media (max-height: 520px) {
+  #glb,
+  #frd {
+    max-height: 94vh;
+    padding: 10px 14px;
+  }
+  #glb h2,
+  #frd h2.frh {
+    font-size: 16px;
+    min-height: 32px;
+    margin: 0 0 5px;
+  }
+  #glb .tabs {
+    margin: 6px 0;
+  }
+  #glr .gpin {
+    margin: 4px 0 8px;
+    min-height: 34px;
+  }
+}
 </style></head><body>
 <canvas id="c"></canvas>
 <div id="hv"></div><div id="hud"><div class="t" id="kills"><span id="k">0</span><small>Derezzes, first to 30<br><b id="stk"></b><b id="lvl"></b></small></div>
@@ -9852,32 +11339,32 @@ body.inmenu #itcOff {
 <div id="upd" class="ui" role="alert"></div><div id="eta" class="ui" role="status"></div><div id="tcd" class="ui" role="alert"></div><div id="tnp" class="ui" role="dialog" aria-label="Tournament"></div><div id="win"><h2 id="wt"></h2><p>Final standings. The next match starts in a few seconds.</p><div id="wr"></div><div id="wb"></div><div id="rpz" hidden></div></div>
 <div id="hb" class="ui"><button id="hbt" class="ui" type="button" aria-haspopup="true" aria-expanded="false">Menu</button><button id="lbb" class="ui">Leaderboard (Tab)</button><button id="glbb" class="ui">Global leaderboard</button><button id="stgb" class="ui">Settings</button><button id="tqb" class="ui" style="display:none">Tournament</button><button id="chb" class="ui">Chat</button><button id="qcb" class="ui" aria-expanded="false" aria-controls="qc">Quick chat</button><button id="micb" class="ui" type="button" style="display:none"></button><button id="pzb" class="ui" type="button" title="Pause (Esc)" aria-label="Pause"></button><button id="mutb" class="ui mutbtn"></button></div>
 <div id="vox" aria-hidden="true"></div><div id="vinfo" class="ui" role="status" hidden><p></p><button type="button" aria-label="Close">&times;</button></div><div id="pz" class="ui"></div><div id="itg" class="ui" role="dialog" aria-modal="true" aria-labelledby="itgh" style="display:none"></div><div id="stg" class="ui"></div><div id="fps"></div>
-<div id="acg" class="ui" role="dialog" aria-modal="true" aria-label="Account"></div><div id="lobby" class="ui"></div><div id="dci" class="ui" role="dialog" aria-label="Join our Discord"></div><div id="prg" class="ui" role="dialog" aria-label="Progress and rewards"></div><div id="frd" class="ui" role="dialog" aria-label="Friends"></div><div id="wn" class="ui" role="dialog" aria-label="What is new"></div><div id="wnp" class="ui" role="dialog" aria-label="Update info"></div><div id="rwd" class="ui" role="dialog" aria-label="Rewards earned"></div><div id="dmn" class="ui" role="dialog" aria-label="New messages"></div><div id="inv" class="ui"></div><div id="lcol"><div id="chl" role="log" aria-live="polite" aria-label="Chat"></div><div id="kf"></div></div><div id="perks"></div><div id="pk"></div><div id="sc" aria-live="polite"></div><div id="spb" class="ui"></div><div id="ann" role="status" aria-live="polite"></div><div id="hint"></div>
+<div id="acg" class="ui" role="dialog" aria-modal="true" aria-label="Account"></div><div id="lobby" class="ui"></div><div id="dci" class="ui" role="dialog" aria-label="Join our Discord"></div><div id="prg" class="ui" role="dialog" aria-label="Progress and rewards"></div><div id="frd" class="ui" role="dialog" aria-label="Friends"></div><div id="wn" class="ui" role="dialog" aria-label="What is new"></div><div id="rwd" class="ui" role="dialog" aria-label="Rewards earned"></div><div id="dmn" class="ui" role="dialog" aria-label="New messages"></div><div id="inv" class="ui"></div><div id="lcol"><div id="chl" role="log" aria-live="polite" aria-label="Chat"></div><div id="kf"></div></div><div id="perks"></div><div id="pk"></div><div id="sc" aria-live="polite"></div><div id="spb" class="ui"></div><div id="ann" role="status" aria-live="polite"></div><div id="hint"></div>
 <div id="qc" class="ui" role="dialog" aria-label="Quick chat phrases"></div><form id="chf" class="ui" autocomplete="off"><input id="chi" maxlength="100" placeholder="Message the other riders" aria-label="Chat message" enterkeyhint="send"><button type="submit" class="chs">Send</button><button type="button" id="cht"></button><div id="chq"></div></form>
-<div id="glb" class="ui"><h2>Global leaderboard</h2><p>Human riders only. The top 15 on each board.</p><div class="tabs" role="group" aria-label="Leaderboard type"><button type="button" data-t="kills" class="on" aria-pressed="true">Kills</button><button type="button" data-t="life" aria-pressed="false">Game time</button><button type="button" data-t="rw" aria-pressed="false">Wins</button><button type="button" data-t="tw" aria-pressed="false">Tourney wins</button></div><div id="glr"></div><button id="glx">Close</button></div>
+<div id="glb" class="ui"><h2>Leaderboard</h2><div id="gscope" role="group" aria-label="Rankings"><button type="button" class="lbtn sm go" aria-pressed="true">Global</button><button type="button" class="lbtn sm" aria-pressed="false">Friends</button><button type="button" id="ginfo" class="lbtn sm" aria-expanded="false" aria-controls="grules">Rules</button></div><div id="grules" hidden></div><div class="tabs" role="group" aria-label="Leaderboard type"><button type="button" data-t="kills" class="on" aria-pressed="true">Kills</button><button type="button" data-t="life" aria-pressed="false">Longest ride</button><button type="button" data-t="rw" aria-pressed="false">Wins</button><button type="button" data-t="tw" aria-pressed="false">Tourney wins</button></div><div id="glr"></div><button id="glx">Close</button></div>
 <button id="itm" type="button" aria-label="Use item"><span id="itmi"></span><b id="itmn"></b><small id="itmk"></small></button><div id="itc" hidden></div><button id="bst">BOOST</button><button id="bst2" aria-label="Boost">BOOST</button>
 <div id="ov" class="dx">
 <aside id="mside">
 <div id="mbrand"><h1>Grid Runner</h1><div id="tag">Neon light-wall arena</div></div>
-<div id="mcard"><div id="mrow"><span id="mav" aria-hidden="true"></span><button id="mpen" type="button" aria-label="Change rider name"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19l1-4 9-9 3 3-9 9z"/></svg></button></div><div id="mcar"></div><button id="mgst" type="button" hidden></button><button id="mdl" type="button" hidden></button><button id="mcoin" type="button" hidden></button></div>
-<nav id="mnav" aria-label="Menu"><button id="glm" type="button"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffd23f" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 5H5v1.5A3 3 0 0 0 8 9.5M16 5h3v1.5a3 3 0 0 1-3 3"/><path d="M12 13v4M8.5 20h7M10 17h4"/></svg><span class="mnl">Leaderboard</span></button><button id="prgm" type="button"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#b88cff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19v-6M12 19V8M19 19V4"/></svg><span class="mnl">Progress</span></button><button id="garm" type="button"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ff9cf6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10l9-6 9 6"/><path d="M5 9v11h14V9"/><circle cx="9" cy="16.5" r="1.8"/><circle cx="15" cy="16.5" r="1.8"/><path d="M9 16.5h6"/></svg><span class="mnl">Garage</span></button><button id="frm" type="button" class="frb"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#19e6ff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c.6-3.3 3-5 6-5s5.4 1.7 6 5"/><circle cx="17" cy="9" r="2.4"/><path d="M16.5 14.2c2.5.2 4 1.7 4.5 4.3"/></svg><span class="mnl">Friends</span></button><button id="stgm" type="button"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#8fc2d3" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg><span class="mnl">Settings</span></button><button id="dcm" type="button" hidden><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#8f9bff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-7l-5 4v-4H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/><circle cx="9" cy="11" r="1"/><circle cx="15" cy="11" r="1"/></svg><span class="mnl">Discord</span></button></nav>
+<div id="mcard"><div id="mrow"><span id="mav" aria-hidden="true"></span><button id="mpen" type="button" aria-label="Change rider name"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19l1-4 9-9 3 3-9 9z"/></svg></button></div><div id="mcar"></div><button id="mgst" type="button" hidden></button><button id="mcoin" type="button" hidden></button></div>
+<nav id="mnav" aria-label="Menu"><button id="glm" type="button"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffd23f" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 5H5v1.5A3 3 0 0 0 8 9.5M16 5h3v1.5a3 3 0 0 1-3 3"/><path d="M12 13v4M8.5 20h7M10 17h4"/></svg><span class="mnl">Leaderboard</span></button><button id="prgm" type="button"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#b88cff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19v-6M12 19V8M19 19V4"/></svg><span class="mnl">Progress</span></button><button id="garm" type="button"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ff9cf6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10l9-6 9 6"/><path d="M5 9v11h14V9"/><circle cx="9" cy="16.5" r="1.8"/><circle cx="15" cy="16.5" r="1.8"/><path d="M9 16.5h6"/></svg><span class="mnl">Garage</span></button><button id="frm" type="button" class="frb"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#19e6ff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c.6-3.3 3-5 6-5s5.4 1.7 6 5"/><circle cx="17" cy="9" r="2.4"/><path d="M16.5 14.2c2.5.2 4 1.7 4.5 4.3"/></svg><span class="mnl">Friends</span></button><button id="stgm" type="button"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#8fc2d3" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg><span class="mnl">Settings</span></button></nav>
 <div id="mfoot"><div id="mst"></div><div id="mbtn"><button id="fsm" class="ui" type="button" hidden></button><button id="mutm" class="ui mutbtn"></button></div></div>
 <button id="ver" type="button" aria-label="Game version and what is new"></button>
 </aside>
 <main id="mmain">
-<div id="mfeed" role="region" aria-roledescription="carousel" aria-label="News"><div id="evb" role="status" hidden></div><div id="dxp" role="status"><b>DOUBLE XP WEEK</b><small>All early beta testers earn 2x XP on everything. <i id="dxpt"></i></small></div><div id="prm" role="status" hidden></div><div id="dcw" role="status" hidden></div><div id="dlk" role="status" hidden></div><div id="nwr" role="status" hidden></div><div id="tsa" role="status" hidden></div><div id="tip" role="note" aria-label="Tip" hidden></div><div class="fnav"></div></div>
+<div id="mfeed" role="region" aria-roledescription="carousel" aria-label="News"><div id="evb" role="status" hidden></div><div id="dxp" role="status"><b>DOUBLE XP WEEK</b><small>All early beta testers earn 2x XP on everything. <i id="dxpt"></i></small></div><div id="prm" role="status" hidden></div><div id="dlk" role="status" hidden></div><div id="nwr" role="status" hidden></div><div id="tsa" role="status" hidden></div><div id="tip" role="note" aria-label="Tip" hidden></div><div class="fnav"></div></div>
 <p id="intro">Ride the open grid and trap rivals behind your solid light wall. First to <span class="arenaTarget">30</span> derezzes wins the match, and walls and towers end your run too. Ride close beside a rival's wall to slipstream for a speed boost. Anyone who opens this page joins your arena, on PC or phone. Want a quieter fight? Duel Claude one on one, or start a private match with friends.</p>
-<h2 id="mhd">Choose how to ride</h2>
+<div id="modeHead"><h2 id="mhd">Choose how to ride</h2></div>
 <div id="mtiles">
-<section id="tgo" class="mtile mgo"><div class="mimg"><svg aria-hidden="true" viewBox="0 0 220 120"><path d="M12 108V64h80V18h116" fill="none" stroke="#19e6ff" stroke-width="4" stroke-linejoin="round"/><path d="M208 108h-60V70h50V40" fill="none" stroke="#ff7a18" stroke-width="4" stroke-linejoin="round"/><circle cx="208" cy="18" r="6" fill="#19e6ff"/><circle cx="198" cy="40" r="6" fill="#ff7a18"/></svg></div><div class="mbody"><span class="mk">Public arena</span><h3>Start riding</h3><p>Jump into the live arena with riders on PC and phone. First to <span class="arenaTarget">30</span> derezzes wins the match.</p><span id="mnow"></span><div id="alive" hidden></div><button id="go" type="button">Play</button><button id="itgb" class="ui" type="button"><span class="igcube sm" aria-hidden="true">?</span><span class="igbt"><b class="igbl">What&#39;s in the item boxes?</b><b class="igbs">Item guide</b><small>7 items and how to use them</small></span><span class="nw">NEW</span><svg class="igcv" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button></div></section>
+<section id="tgo" class="mtile mgo"><div class="mimg"><svg aria-hidden="true" viewBox="0 0 220 120"><path d="M12 108V64h80V18h116" fill="none" stroke="#19e6ff" stroke-width="4" stroke-linejoin="round"/><path d="M208 108h-60V70h50V40" fill="none" stroke="#ff7a18" stroke-width="4" stroke-linejoin="round"/><circle cx="208" cy="18" r="6" fill="#19e6ff"/><circle cx="198" cy="40" r="6" fill="#ff7a18"/></svg></div><div class="mbody"><span class="mk">Public arena</span><h3>Start riding</h3><p>Jump into the live arena with riders on PC and phone. First to <span class="arenaTarget">30</span> derezzes wins the match.</p><span id="mnow"></span><div id="alive" hidden></div><div id="rideActions"><button id="go" type="button">Play</button><button type="button" id="mprivate" hidden aria-controls="lobby"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="9" cy="7" r="4"/><path d="M2 21v-2a7 7 0 0 1 14 0v2M19 6v8M15 10h8"/></svg>Play with friends</button></div><button id="itgb" class="ui" type="button"><span class="igcube sm" aria-hidden="true">?</span><span class="igbt"><b class="igbl">What&#39;s in the item boxes?</b><b class="igbs">Item guide</b><small>7 items and how to use them</small></span><span class="nw">NEW</span><svg class="igcv" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button></div></section>
 <section id="tdu" class="mtile mdu"><div class="mimg"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4l9 9M13 13l-3 3M5 19l5-5M20 4l-9 9M11 13l3 3M19 19l-5-5"/></svg></div><div class="mbody"><span class="mk">One on one</span><h3>1v1 duel vs Claude</h3><p>Claude learns how humans ride and studies your moves as you play. Beat it on Hard for the Claude Slayer reward.</p><button id="duel" type="button">Duel</button></div></section>
-<section id="tnt" class="mtile mtn" style="display:none"><div class="mimg"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h5v4H4zM4 15h5v4H4zM15 10h5v4h-5z"/><path d="M9 7h3v10H9M12 12h3"/></svg></div><div class="mbody"><span class="mk">Private, with friends</span><h3>Tournament</h3><p>Brackets for 2 riders or more, no limit. Host one now or schedule it for later, and sign up for upcoming ones.</p><span class="msub">Brackets with friends and a prize pool</span><small id="tsn" hidden></small><button id="tnm" type="button" style="display:none">Host or sign up</button></div></section>
+<section id="tnt" class="mtile mtn" style="display:none"><div class="mimg"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h5v4H4zM4 15h5v4H4zM15 10h5v4h-5z"/><path d="M9 7h3v10H9M12 12h3"/></svg></div><div class="mbody"><span class="mk">Competitive brackets</span><h3>Tournament</h3><p>Host a bracket now, schedule one for later or sign up for an upcoming tournament.</p><span class="msub">Scheduled and live brackets</span><small id="tsn" hidden></small><button id="tnm" type="button" style="display:none">Host or sign up</button></div></section>
 </div>
 <div id="how"></div>
 </main>
 </div>
 <script src="/vendor/three.min.js"></script>
-<script>window.GR_BUILD='cad7efacab';
+<script>window.GR_BUILD='3f40fa08df';
 /* Crash reports (2.36): when a JavaScript error happens in a player's browser, tell the site (POST /err, see src/errs.js), so a problem
    on a phone or browser we never tested shows up on the /err page the same day.
    Sent: the game version, the message, the place in the code, phone or computer, browser and system, and whether a ride was on.
@@ -10031,8 +11518,6 @@ window.GR_BAD=isBad;window.GR_MASK=mask;})();
     /* and  https://site/?s=K7M2Q  opens the scheduled tournaments with that one highlighted (the sign-up link in Discord) */
     var sc = (q.get('s') || '').toUpperCase();
     if (/^[A-HJ-NP-Z2-9]{5}$/.test(sc)) sv('gr-tq', sc);
-    /* a new rider who came in on a friend's match or sign-up link gets the Discord welcome card on the menu (2.43) */
-    if (fresh && (q.has('m') || q.has('s'))) sv('gr-dcw', '1');
     if ((q.has('m') || q.has('s')) && history.replaceState) history.replaceState(null, '', location.pathname);
   } catch (e) {}
 
@@ -10457,8 +11942,12 @@ window.GR_BAD=isBad;window.GR_MASK=mask;})();
         .then(function (r) { if (!r.ok) throw new Error('lb ' + r.status); return r.json(); })
         .then(function (j) {
           if (g !== LB.gen) return; /* the rider switched names while this was on its way */
-          var rows = (j && Array.isArray(j.rows) ? j.rows : []).filter(function (r) { return r.id !== me; }).slice(0, 400);
-          if (j && j.mine) rows.push(j.mine); /* the server's copy of my row is always the latest */
+          var rows = (j && Array.isArray(j.rows) ? j.rows : []).slice(0, 400);
+          /* Keep the ranked snapshot intact. Fresh personal stats still load from LB.mine, but
+             appending them to a capped board must never invent a place or change a tied rank. */
+          if (j && j.mine && !rows.some(function (r) { return r.id === me; })) {
+            rows.push(Object.assign({}, j.mine, { kr: 0, lr: 0 }));
+          }
           /* my own row carries my id, so the game can highlight it */
           LB.rows = rows.map(function (r) { return lbDoc(r.id === me ? uid : r.id, r); });
           LB.mine = j && j.mine ? lbDoc(uid, j.mine) : null;
@@ -13198,7 +14687,7 @@ const kTyping = e => {
   return g === 'INPUT' || g === 'TEXTAREA' || g === 'SELECT' || !!(t && t.isContentEditable);
 };
 const kPanel = e =>
-  !!(e.target && e.target.closest && e.target.closest('#adp,#itg,#stg,#lobby,#glb,#lb,#win,#tnp,#inv,#pz,#prg,#frd,#wn,#wnp,#dmn'));
+  !!(e.target && e.target.closest && e.target.closest('#adp,#itg,#stg,#lobby,#glb,#lb,#win,#tnp,#inv,#pz,#prg,#frd,#wn,#dci,#dmn'));
 let kCap = null,
   kMsg = '';
 function kHow() {
@@ -13465,7 +14954,7 @@ let hostId = null,
   pzKey = '';
 const annT = new Map();
 /* ===== levels, XP and rewards (cosmetic only): the tables and state the rest of the game reads ===== */
-const VER = '2.83.0',
+const VER = '2.84.0',
   MAXLV = 100,
   MAXXP = 2e6;
 function NEEDXP(l) {
@@ -13769,7 +15258,7 @@ function shOwn(id) {
 const EXR = [
   ['founder', 'Founder', 'Play during the beta, before the end of December 21, 2026'],
   ['champ', 'Champion', 'Win a tournament'],
-  ['discord', 'Linked', 'Link your rider to Discord (Settings, Discord role)'],
+  ['discord', 'Linked', 'Link your rider to Discord in Friends'],
   ['streak15', 'Unstoppable', 'Get a 15-derez streak'],
   ['duelist', 'Duelist', 'Beat Claude in a duel'],
   ['slayer', 'Claude Slayer', 'Beat Claude on Hard (it learns your moves)'],
@@ -16274,15 +17763,18 @@ function gWinRender(el) {
     el.append(d);
   }
 }
-/* 2.41: one layout for every tab (Kills, Game time, Wins, Tourney wins): the same note line, legend, header and 16 row slots (the top 15,
-   then your own row if you are further down), so switching tabs only changes the names and numbers, never the shape of the panel. */
+/* The global list is capped. Ask for the entire accepted friend group only when that scope is open. */
 const GTAB = {
   kills: {
     col: 'Kills',
     note: 'Career derezzes, riders and bots, since the grid opened.',
     empty: 'No scores yet. Derez a rider or bot to get on the board.'
   },
-  life: { col: 'Game time', note: 'Your longest single life.', empty: 'No times yet. Ride to get on the board.' },
+  life: {
+    col: 'Longest ride',
+    note: 'Your longest single ride, in minutes and seconds.',
+    empty: 'No times yet. Ride to get on the board.'
+  },
   rw: {
     col: 'Wins',
     note: 'Public Arena matches won. Bot wins do not count.',
@@ -16296,8 +17788,49 @@ const GTAB = {
 };
 const G_ROWS = 15;
 let gRecent = false;
+let gCircle = null;
+async function gCircleLoad() {
+  const group = gCircle;
+  if (!group || group.busy) return;
+  group.busy = true;
+  try {
+    const j = await GR_FR.call({ a: 'board' });
+    if (group !== gCircle || group.key !== proKey()) return;
+    if (!j.ok || !j.self || !Array.isArray(j.board) || !Array.isArray(j.friends)) throw Error('No scores');
+    const who = new Map(j.friends.map(f => [f.id, f]));
+    if (!j.board.some(r => r.id === j.self) || j.board.length !== who.size + 1) throw Error('Incomplete group');
+    group.rows = j.board.map(r => {
+      const me = r.id === j.self,
+        f = me ? j.me : who.get(r.id);
+      return { ...r, me, nm: r.nm || (me ? myName : f.nm), lv: f.lv, em: f.em };
+    });
+    group.err = false;
+    frApply(j);
+  } catch (e) {
+    group.err = true;
+  } finally {
+    group.busy = false;
+    if (group === gCircle) gRender();
+  }
+}
+function gScope(friends) {
+  gCircle = friends ? { key: proKey() } : null;
+  [...$('gscope').children].slice(0, 2).forEach((b, i) => {
+    b.classList.toggle('go', Boolean(i) === friends);
+    b.setAttribute('aria-pressed', Boolean(i) === friends);
+  });
+  $('glb').scrollTop = 0;
+  gRender();
+  if (friends) gCircleLoad();
+}
 /* the rows of a tab, best first: { id, nm, pf, txt, tw (tournament wins, for the trophy), p (last prize) } */
 function gList(tab) {
+  if (gCircle) {
+    return (gCircle.rows || [])
+      .filter(r => r[tab] > 0)
+      .sort((a, b) => b[tab] - a[tab] || a.id.localeCompare(b.id))
+      .map(r => ({ ...r, id: r.me ? gMe : r.id, txt: tab === 'life' ? fmtT(r.life) : String(r[tab]), tw: tab === 'tw' ? 0 : r.tw }));
+  }
   const byId = id => gRows.find(r => r.id === id);
   const twOf = id => {
     const r = byId(id);
@@ -16321,10 +17854,11 @@ function gList(tab) {
       em: (byId(r.id) || {}).em || r.em
     }));
   }
-  const key = tab === 'life' ? 'life' : 'kills';
+  const key = tab === 'life' ? 'life' : 'kills',
+    pos = tab === 'life' ? 'lr' : 'kr';
   return gRows
-    .filter(r => (+r[key] || 0) > 0)
-    .sort((a, b) => (+b[key] || 0) - (+a[key] || 0))
+    .filter(r => (+r[key] || 0) > 0 && r[pos] !== 0)
+    .sort((a, b) => a[pos] - b[pos] || (+b[key] || 0) - (+a[key] || 0))
     .map(r => ({
       id: r.id,
       nm: r.nm,
@@ -16373,7 +17907,7 @@ function gRowEl(r, i) {
     const c = mkEl('span', 'ga');
     d.append(c);
     if (r.id && r.id !== gMe) {
-      const rel = frRel(r.id),
+      const rel = gCircle ? 'friend' : frRel(r.id),
         nm = clean(r.nm) || 'that rider';
       /* 2.63: a word and an icon; on a phone only the icon shows, so the name has room */
       const ic = (e, w, d) => {
@@ -16423,35 +17957,40 @@ function gRowEl(r, i) {
   }
   return d;
 }
-/* an empty slot, the height of a row, so every tab has the same 16 */
-function gGap(t) {
-  const d = mkEl('div', 'row gr gempty' + (t ? ' gmsgrow' : '')),
-    a = mkEl('span', 'gn', t || ' ');
-  d.append(a, mkEl('span', 'gv', ' '));
-  if (!t) d.setAttribute('aria-hidden', 'true');
-  return d;
-}
 function gBoard(el) {
   const T = GTAB[gTab] || GTAB.kills,
     L = gList(gTab);
-  const nt = mkEl(
-    'p',
-    'wnote gnote' + (gMsg ? ' gmsg' : ''),
-    gMsg || T.note
-  ); /* a message (Sending..., Saved) takes the note line for a moment */
-  nt.setAttribute('role', 'status');
-  el.append(nt);
+  const ready = gCircle ? !!gCircle.rows : gState === 'ok';
+  const mi = L.findIndex(r => r.id === gMe);
+  /* A position within the displayed global 15 is known. Beyond that the global data
+     is truncated, while the friend group always includes every eligible rider. */
+  const status = !ready
+    ? 'Loading…'
+    : mi >= 0 && (gCircle || mi < G_ROWS)
+      ? '#' + (mi + 1)
+      : !gCircle && L.length >= G_ROWS
+        ? 'Outside top 15'
+        : 'No score yet';
+  const me = mkEl('div', 'gpin');
+  me.setAttribute('role', 'status');
+  me.append(mkEl('span', '', gCircle ? 'You · Friends' : 'You · Global'), mkEl('b', '', status));
+  if (mi >= 0) me.append(mkEl('span', '', L[mi].txt));
+  el.append(me);
+  if (gMsg) {
+    const note = mkEl('p', 'gmsg', gMsg);
+    note.setAttribute('role', 'status');
+    el.append(note);
+  }
+  if (gCircle && gCircle.rows?.length === 1) el.append(mkEl('p', 'gnotice', 'Add friends to compare scores with them.'));
   const hd = mkEl('div', 'row ghd' + (FR.on ? '' : ' na'));
-  hd.append(mkEl('span', 'gn', 'Rider'), mkEl('span', 'gv', T.col));
+  hd.append(mkEl('span', 'gn', 'Rider'), mkEl('span', 'gv', gTab === 'life' ? 'Time' : gTab === 'tw' ? 'Wins' : T.col));
   if (FR.on) hd.append(mkEl('span', 'ga'));
   hd.setAttribute('aria-hidden', 'true');
   el.append(hd);
   const show = L.slice(0, G_ROWS);
   show.forEach((r, i) => el.append(gRowEl(r, i)));
-  for (let i = show.length; i < G_ROWS; i++)
-    el.append(gGap(i === 0 ? (gState === 'ok' ? T.empty : gState === 'slow' ? 'Cannot reach the leaderboard yet.' : 'Loading...') : ''));
-  const mi = L.findIndex(r => r.id === gMe);
-  el.append(mi >= G_ROWS ? gRowEl(L[mi], mi) : gGap(''));
+  if (!show.length) el.append(mkEl('p', 'gnotice', ready ? T.empty : gState === 'slow' ? 'Cannot reach the leaderboard yet.' : 'Loading…'));
+  if (gCircle) return;
   el.append(
     btn(
       gRecent ? 'Hide recent tournament wins' : 'Recent tournament wins and prizes',
@@ -16495,9 +18034,19 @@ function gRender() {
   const el = $('glr');
   if (!el || $('glb').style.display !== 'block') return;
   el.textContent = '';
-  const lg = el.previousElementSibling;
-  if (lg && lg.classList.contains('pfl')) lg.style.display = '';
-  if (gState === 'off') {
+  if (gCircle && gCircle.key !== proKey()) return gScope(true);
+  $('grules').querySelector('p').textContent =
+    (gCircle ? 'You and your accepted friends. ' : 'Human riders only. ') +
+    'Top 15 per board. Each rider name has a separate record. Scores are reported by the game on the honor system. ' +
+    GTAB[gTab].note;
+  if (gCircle?.err) {
+    el.append(
+      mkEl('p', 'gnotice', 'Could not load friend scores.'),
+      btn('Try again', () => gScope(true))
+    );
+    return;
+  }
+  if (!gCircle && gState === 'off') {
     el.textContent = LIVE
       ? 'Cannot reach the global leaderboard right now. Try again in a moment.'
       : 'The global leaderboard is not available here.';
@@ -16511,14 +18060,22 @@ function showG(on) {
   clearInterval(gPoll);
   if (on) {
     gMsg = '';
-    gRender();
+    gScope(false);
     if (FR.on) frSync();
     if (window.GR_LB) {
       GR_LB.refresh();
-      gPoll = setInterval(() => GR_LB.refresh(), 20000);
+      gPoll = setInterval(() => (gCircle ? gCircleLoad() : GR_LB.refresh()), 20000);
     }
-  }
+  } else gCircle = null;
 }
+$('gscope').children[0].onclick = () => gScope(false);
+$('gscope').children[1].onclick = () => gScope(true);
+$('gscope').children[1].hidden = !FR.on;
+$('grules').append(mkEl('p'), $('glb').querySelector('.pfl'));
+$('ginfo').onclick = () => {
+  $('grules').hidden = !$('grules').hidden;
+  $('ginfo').setAttribute('aria-expanded', !$('grules').hidden);
+};
 $('glbb').onclick = () => showG($('glb').style.display !== 'block');
 $('glx').onclick = () => showG(false);
 $('glm').onclick = () => showG(true);
@@ -16560,9 +18117,6 @@ addEventListener('gr-wins', () => {
   } catch (e) {}
   if ($('glb').style.display === 'block' && (gTab === 'win' || gTab === 'tw' || gTab === 'rw' || gRows.some(r => r.tw > 0))) gRender();
 });
-if (LIVE)
-  $('glb').querySelector('p').textContent =
-    "Human riders only, the top 15 on each board. Each rider name is an account with its own record; scores are reported by each rider's game (the honor system).";
 (async () => {
   try {
     if (!window.claude) {
@@ -20322,6 +21876,8 @@ function rwdShow(R) {
   L.style.display = R ? 'block' : 'none';
   if (!R) return;
   L.textContent = '';
+  L.style.setProperty('--playTop', $('go').getBoundingClientRect().top + 'px');
+  L.scrollTop = 0;
   L.append(mkEl('h2', '', 'Rewards earned'));
   const coins = R.claim.reduce((a, c) => a + c.r, 0),
     x = mkEl('div', 'rwx', R.xp ? '+' + R.xp.toLocaleString() + ' XP' : '+' + coins.toLocaleString() + ' coins');
@@ -20345,6 +21901,10 @@ function rwdShow(R) {
         (nr ? '. Next at level ' + nr[0] + ': ' + nr[1] : '')
     )
   );
+  if (R.nw.length) {
+    L.append(mkEl('h3', '', 'Unlocked'));
+    R.nw.forEach(name => L.append(nwRow(name)));
+  }
   if (R.ch.length || R.claim.length) {
     L.append(mkEl('h3', '', 'Challenges'));
     R.ch.forEach(c => {
@@ -20367,13 +21927,9 @@ function rwdShow(R) {
         'rws',
         '🪙 ' +
           (+R.hint).toLocaleString() +
-          ' casino coins are waiting for you. Link Discord in Settings to collect them and spend them in the Garage shop.'
+          ' casino coins are waiting for you. Link Discord in Friends to collect them and spend them in the Garage shop.'
       )
     );
-  if (R.nw.length) {
-    L.append(mkEl('h3', '', 'Unlocked'));
-    L.append(mkEl('p', 'rws', R.nw.join(', ')));
-  }
   const row = mkEl('div', 'lrow'),
     ok = btn('Nice', () => rwdShow(null), 'lbtn go');
   row.append(ok);
@@ -20383,7 +21939,7 @@ function rwdShow(R) {
         'See them in Progress',
         () => {
           rwdShow(null);
-          prgShow(true, 'prog');
+          prgShow(true);
         },
         'lbtn'
       )
@@ -20394,7 +21950,7 @@ function rwdShow(R) {
   } catch (e) {}
   setTimeout(() => {
     try {
-      ok.focus({ preventScroll: true });
+      if (L.style.display === 'block' && ok.isConnected && !L.contains(document.activeElement)) ok.focus({ preventScroll: true });
     } catch (e) {}
   }, 60);
 }
@@ -20434,16 +21990,16 @@ async function rwdClaim(list) {
 function nextRew(lv) {
   const c = [];
   XCOL.forEach(x => {
-    if (x[0] <= MAXLV) c.push([x[0], x[2] + ' color']);
+    if (x[0] <= MAXLV && !shEarly(x[3])) c.push([x[0], x[2] + ' color']);
   });
   STY.forEach(x => {
-    if (x[1] <= MAXLV) c.push([x[1], x[0] + ' trail']);
+    if (x[1] <= MAXLV && !shEarly(x[2])) c.push([x[1], x[0] + ' trail']);
   });
   GLOW.forEach(x => {
-    if (x[1] <= MAXLV) c.push([x[1], x[0] + ' glow']);
+    if (x[1] <= MAXLV && !shEarly(x[3])) c.push([x[1], x[0] + ' glow']);
   });
   DBR.forEach(x => {
-    if (x[1] <= MAXLV) c.push([x[1], x[0] + ' derez burst']);
+    if (x[1] <= MAXLV && !shEarly(x[3])) c.push([x[1], x[0] + ' derez burst']);
   });
   TIER.forEach(x => c.push([x[0], x[1] + ' tier']));
   RANK.forEach(x => c.push([x[0], 'the ' + x[1] + ' title']));
@@ -20669,18 +22225,20 @@ function rewardMap() {
   return [...m.entries()].filter(e => e[0] <= MAXLV).sort((a, b) => a[0] - b[0]);
 }
 function prgShow(on, tab) {
-  const was = $('prg').style.display === 'block';
-  if (on && tab) PTAB = tab;
-  $('prg').style.display = on ? 'block' : 'none';
-  if (on) prgRender();
-  else if (was && NWS) {
-    NWS = false;
-    nwClear();
+  const panel = $('prg');
+  panel.style.display = on ? 'block' : 'none';
+  if (on) {
+    PTAB = tab || 'home';
+    nwLoad();
+    panel.scrollTop = 0;
+    prgRender();
+    panel.querySelector('.tl .go')?.focus({ preventScroll: true });
+  } else if (panel.contains(document.activeElement) && !run) {
+    $('prgm')?.focus({ preventScroll: true });
   }
 }
-/* new rewards (2.24.3): anything unlocked by a level-up or an exclusive is kept per rider until Progress is opened and closed again, with a menu alert, a count on the Progress button and NEW tags */
-var NWR = {},
-  NWS = false;
+/* The saved names are the original per-rider gr-newr list, in unlock order. A preview retires just its own mark. */
+var NWR = {};
 function nwLoad() {
   try {
     NWR = JSON.parse(ld('gr-newr') || '{}') || {};
@@ -20702,20 +22260,67 @@ function nwAdd(a) {
   a.forEach(x => {
     if (!l.includes(x)) l.push(x);
   });
-  NWR[exKey()] = l.slice(-40);
+  NWR[exKey()] = l;
+  sv('gr-newr', JSON.stringify(NWR));
+  nwRemember(a);
+  nwUI();
+}
+function nwRemember(names) {
+  const record = svc();
+  record.lastUnlock = names.slice().reverse().find(nwCosmetic) || names[names.length - 1];
+  SVC.dirty = true;
+  svcFlush();
+}
+function nwClear(name) {
+  nwLoad();
+  if (!nwHas(name)) return;
+  if (!svc().lastUnlock) nwRemember(nwList());
+  const rest = nwList().filter(n => n !== name);
+  if (rest.length) NWR[exKey()] = rest;
+  else delete NWR[exKey()];
   sv('gr-newr', JSON.stringify(NWR));
   nwUI();
 }
-function nwClear() {
-  nwLoad();
-  if (!nwList().length) return;
-  delete NWR[exKey()];
-  sv('gr-newr', JSON.stringify(NWR));
-  nwUI();
+function nwCosmetic(name) {
+  return / (color|trail|glow|derez burst)$/.test(name) && !name.includes(' tier: ');
+}
+/* Resolve the name in the current rider's inventory. A stale mark never turns into a Buy button. */
+function nwRow(name) {
+  const row = mkEl('div', 'rewardRow'),
+    item = garReward(name);
+  row.append(mkEl('b', '', name));
+  if (nwHas(name)) row.append(mkEl('small', 'rewardNew', 'NEW'));
+  if (item) {
+    if (run) row.append(mkEl('span', '', 'Try on from the main menu'));
+    else {
+      const b = btn('Try on', () => garOpenReward(name), 'lbtn sm go');
+      b.setAttribute('aria-label', 'Try on ' + name + ' in Garage');
+      row.append(b);
+    }
+  } else {
+    const note = nwCosmetic(name) ? 'Unavailable for this rider' : 'Applied automatically';
+    if (nwHas(name)) {
+      const b = btn(
+        'View',
+        () => {
+          nwClear(name);
+          row.querySelector('.rewardNew')?.remove();
+          b.replaceWith(mkEl('span', '', note));
+          row.tabIndex = -1;
+          row.focus({ preventScroll: true });
+        },
+        'lbtn sm'
+      );
+      b.setAttribute('aria-label', 'View ' + name);
+      row.append(b);
+    } else row.append(mkEl('span', '', note));
+  }
+  return row;
 }
 function nwUI() {
   const l = nwList(),
-    n = l.length,
+    wear = l.filter(nwCosmetic),
+    n = wear.length,
     b = $('garm'); /* 2.50: new rewards are equipped in the Garage */
   if (b) {
     b.classList.toggle('nw', n > 0);
@@ -20725,16 +22330,22 @@ function nwUI() {
   }
   const e = $('nwr');
   if (!e) return;
-  if (!n) {
+  if (!l.length) {
     e.hidden = true;
     return;
   }
   e.hidden = false;
   e.textContent = '';
   e.append(
-    mkEl('b', '', n === 1 ? 'NEW REWARD UNLOCKED' : n + ' NEW REWARDS UNLOCKED'),
-    mkEl('small', '', l.slice(0, 4).join(', ') + (n > 4 ? ' and ' + (n - 4) + ' more' : '') + '. Try them on in the Garage.'),
-    btn('Open the Garage', () => garShow(true), 'lbtn sm go')
+    mkEl('b', '', l.length === 1 ? 'NEW REWARD UNLOCKED' : l.length + ' NEW REWARDS UNLOCKED'),
+    mkEl('small', '', (wear.at(-1) || l.at(-1)) + (l.length > 1 ? ' and ' + (l.length - 1) + ' more' : '')),
+    btn(
+      n ? 'Open the Garage' : 'View progress',
+      () => {
+        if (!n || !garOpenReward(wear.at(-1))) prgShow(true);
+      },
+      'lbtn sm go'
+    )
   );
 }
 /* winnings (2.13): the prize a tournament host typed goes on the winner's list, and on the host's list as something owed. Each entry: i = id, t = time, p = prize, k = w (won) or o (owe), n = the other rider, c = collected or paid, r = the rider it came to (exKey, 2.78). Kept on this device. */
@@ -21510,35 +23121,7 @@ function acRender() {
         'There is no email on file. If you ever forget your password, this code is the only way back in. Copy it somewhere safe and keep it private: whoever has it can use your name.'
       )
     );
-    const rc = recCode(),
-      r1 = mkEl('div', 'lrow'),
-      ri = mkEl('input');
-    ri.readOnly = true;
-    ri.value = rc;
-    ri.setAttribute('aria-label', 'Your recovery code');
-    ri.onfocus = () => ri.select();
-    ri.addEventListener('keydown', e => e.stopPropagation());
-    ri.addEventListener('keyup', e => e.stopPropagation());
-    const cb = btn(
-      'Copy',
-      () => {
-        try {
-          navigator.clipboard.writeText(rc);
-        } catch (e) {
-          try {
-            ri.select();
-            document.execCommand('copy');
-          } catch (x) {}
-        }
-        cb.textContent = 'Copied';
-        setTimeout(() => {
-          cb.textContent = 'Copy';
-        }, 1500);
-      },
-      'lbtn sm'
-    );
-    r1.append(ri, cb);
-    box.append(r1);
+    box.append(acBackup('Your recovery code'));
     const d = btn(
       'Start riding',
       () => {
@@ -21574,7 +23157,7 @@ function acRender() {
           t.why
             ? 'Tournaments are for riders with an account, and you are riding as a guest' +
                 (t.q && t.q.n ? ', ' + t.q.n : '') +
-                '. Pick a rider name and a password to enter. Your level and rewards come with you. To sign up for scheduled tournaments you also link your Discord (Settings).'
+                '. Pick a rider name and a password to enter. Your level and rewards come with you. For scheduled tournaments, link Discord in Friends.'
             : 'You are riding as a guest' +
                 (t.q && t.q.n ? ', ' + t.q.n : '') +
                 '. Pick a rider name and a password to keep your level and rewards and to ride on any device. Nobody else can use your name once it is yours.'
@@ -21698,7 +23281,7 @@ function acRender() {
     )
   );
   acField(box, 'Rider name', 'name', { ac: 'username', nm: 'username', max: 16, enter: go });
-  acField(box, 'Recovery code', 'code', { ac: 'off', enter: go });
+  acField(box, 'Recovery code', 'code', { ac: 'off', enter: go }).type = 'password';
   acField(box, 'New password (8 or more characters)', 'pw', { pw: 1, ac: 'new-password', nm: 'password', enter: go });
   acField(box, 'Type it again', 'pw2', { pw: 1, ac: 'new-password', nm: 'password2', enter: go });
   acShow(box);
@@ -22040,8 +23623,46 @@ function progRestore(raw, force) {
   useName(n);
   return 'ok';
 }
-/* ===== 2.58: the Account part of Settings (it was at the bottom of Progress): rider names on this device, the Discord link, the password,
-   and the recovery code to back up and restore a name ===== */
+/* Recovery material only enters the page after an explicit reveal. */
+function acBackup(label) {
+  const line = mkEl('div', 'lrow acBackup'),
+    field = mkEl('input');
+  field.readOnly = true;
+  field.placeholder = '••••••••••••';
+  field.autocomplete = 'off';
+  field.setAttribute('aria-label', label);
+  field.onfocus = () => field.select();
+  field.addEventListener('keydown', e => e.stopPropagation());
+  field.addEventListener('keyup', e => e.stopPropagation());
+  const reveal = btn(
+    'Reveal',
+    () => {
+      field.value = field.value ? '' : recCode();
+      reveal.textContent = field.value ? 'Hide' : 'Reveal';
+      reveal.setAttribute('aria-pressed', String(!!field.value));
+    },
+    'lbtn sm'
+  );
+  reveal.setAttribute('aria-pressed', 'false');
+  const copy = btn(
+    'Copy',
+    async () => {
+      try {
+        await navigator.clipboard.writeText(recCode());
+        copy.textContent = 'Copied';
+      } catch (e) {
+        say(field.value ? 'Select the code and copy it manually.' : 'Reveal the code to copy it manually.');
+      }
+      setTimeout(() => {
+        copy.textContent = 'Copy';
+      }, 1500);
+    },
+    'lbtn sm'
+  );
+  line.append(field, reveal, copy);
+  return line;
+}
+/* Account settings: rider names, password, backup and restore. */
 function acctSet(L) {
   if (!LIVE || !window.GR_LB) return;
   const A = mkEl('div', 'acct');
@@ -22082,7 +23703,6 @@ function acctBody(L) {
         );
       L.append(d);
     });
-  dlSection(L);
   acSection(L);
   L.append(
     mkEl('h2', 'sub', 'Back up this name'),
@@ -22092,39 +23712,12 @@ function acctBody(L) {
       'Progress is kept in this browser and on the game server. If you clear your browser data or play on another device, this recovery code brings the name back with its level and records. Keep it private: whoever has it can use this name.'
     )
   );
-  const rc = recCode(),
-    r1 = mkEl('div', 'lrow'),
-    ri = mkEl('input');
-  ri.readOnly = true;
-  ri.value = rc;
-  ri.setAttribute('aria-label', 'Recovery code for this name');
-  ri.onfocus = () => ri.select();
-  ri.addEventListener('keydown', e => e.stopPropagation());
-  ri.addEventListener('keyup', e => e.stopPropagation());
-  const cb = btn(
-    'Copy',
-    () => {
-      try {
-        navigator.clipboard.writeText(rc);
-      } catch (e) {
-        try {
-          ri.select();
-          document.execCommand('copy');
-        } catch (x) {}
-      }
-      cb.textContent = 'Copied';
-      setTimeout(() => {
-        cb.textContent = 'Copy';
-      }, 1500);
-    },
-    'lbtn sm'
-  );
-  r1.append(ri, cb);
-  L.append(r1);
+  L.append(acBackup('Recovery code for this name'));
   L.append(mkEl('h2', 'sub', 'Restore a name'));
   const r2 = mkEl('div', 'lrow'),
     inp = mkEl('input'),
     msg = mkEl('p', '');
+  inp.type = 'password';
   inp.placeholder = 'Paste a recovery code';
   inp.setAttribute('aria-label', 'Recovery code to restore');
   inp.autocomplete = 'off';
@@ -22156,75 +23749,51 @@ function acRefresh() {
   if ($('stg').style.display === 'block') renderSet();
   prgRender();
 }
-/* open Settings at the Account part (or, with dl, at its Discord link) */
+/* Open Account in Settings or the linking controls in Friends. */
 function acctGo(dl) {
   prgShow(false);
-  showSet(true);
-  setTimeout(() => {
-    const h = dl ? [...document.querySelectorAll('#stg h2')].find(x => /Discord role/.test(x.textContent)) : $('stac');
-    if (h) h.scrollIntoView({ block: 'start' });
-  }, 60);
+  if (dl) {
+    showSet(false);
+    lobHide();
+    frShow(true);
+    frLinkOpen();
+  } else showSet(true, 'account');
 }
 function prgRender() {
   const L = $('prg');
   if (L.style.display !== 'block') return;
-  const top = L.scrollTop;
+  const top = L.scrollTop,
+    focused = L.contains(document.activeElement) ? document.activeElement : null;
   L.textContent = '';
-  const i = lvInfo(PROG.xp);
+  L.setAttribute('role', 'dialog');
+  L.setAttribute('aria-label', 'Progress');
+  L.append(mkEl('h2', 'prgHead', 'Progress'));
   const tb = mkEl('div', 'lrow tl');
+  tb.setAttribute('role', 'group');
+  tb.setAttribute('aria-label', 'Progress views');
   [
+    ['home', 'Overview'],
     ['prog', 'Record'],
     ['ch', 'Challenges' + (chReady() ? ' ' + chReady() : '')],
     ['win', 'Winnings' + (wngOpen() ? ' ' + wngOpen() : '')]
   ].forEach(([k, n]) => {
-    const b = btn(
-      n,
-      () => {
-        PTAB = k;
-        prgRender();
-      },
-      'lbtn sm' + (PTAB === k ? ' go' : '')
-    );
+    const b = btn(n, () => prgShow(true, k), 'lbtn sm' + (PTAB === k ? ' go' : ''));
     b.setAttribute('aria-pressed', PTAB === k);
     tb.append(b);
   });
   L.append(tb);
-  if (PTAB === 'ch') {
-    chRender(L);
-    const x = mkEl('button', 'lbtn go', 'Close');
-    x.type = 'button';
-    x.style.marginTop = '14px';
-    x.onclick = () => prgShow(false);
-    L.append(x);
-    L.scrollTop = top;
-    return;
-  }
-  if (PTAB === 'win') {
-    wngBody(L);
-    const x = mkEl('button', 'lbtn go', 'Close');
-    x.type = 'button';
-    x.style.marginTop = '14px';
-    x.onclick = () => prgShow(false);
-    L.append(x);
-    L.scrollTop = top;
-    return;
-  }
-  recRender(L); /* 2.59: the Combat Record (js/38-record.js) */
-  if (LIVE && window.GR_LB) {
-    const ac = mkEl('div', 'pacc');
-    ac.append(
-      mkEl('span', '', 'Rider names, your backup code, your password and the Discord link are in Settings, under Account.'),
-      btn('Open Account', () => acctGo(), 'lbtn sm')
-    );
-    L.append(ac);
-  }
-  const x = mkEl('button', 'lbtn go', 'Close');
-  x.type = 'button';
-  x.style.marginTop = '14px';
-  x.onclick = () => prgShow(false);
-  L.append(x);
+  if (PTAB === 'ch') chRender(L);
+  else if (PTAB === 'win') wngBody(L);
+  else if (PTAB === 'prog') recRender(L);
+  else recHome(L);
+  if (PTAB !== 'home') L.append(btn('Close', () => prgShow(false), 'lbtn go prgClose'));
   progUI();
   L.scrollTop = top;
+  if (focused) {
+    const key = e => e.getAttribute('aria-label') || e.textContent;
+    const same = [...L.querySelectorAll('button,summary')].find(e => key(e) === key(focused));
+    (same || tb.querySelector('.go'))?.focus({ preventScroll: true });
+  }
 }
 /* ===== Discord link (live site): a code from here, typed as /gridlink CODE in the Discord server, gives the Grid Rider role (one role for
    every linked rider since 2.77.1; before, it climbed with the rider's level from Copper to God) ===== */
@@ -22277,6 +23846,7 @@ async function dlState() {
   const was = DL.linked;
   DL.linked = !!j.linked;
   DL.name = j.name || '';
+  if (DL.linked) DL.code = '';
   dlBadge();
   if (DL.linked) shWallet(); /* 2.56: the coins on the menu card (at most every 8 s) */
   else mcoinShow();
@@ -22303,30 +23873,56 @@ async function dlState() {
   }
   if (typeof dlBanner === 'function') dlBanner();
 }
-function dlBadge() {
-  const b = $('mdl');
-  if (!b) return;
-  if (!LIVE || !PRO.p[PRO.cur] || DL.linked === null) {
-    b.hidden = true;
-    return;
-  }
-  b.hidden = false;
-  b.textContent = '';
-  const ic = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  ic.setAttribute('viewBox', '0 0 24 24');
-  ic.setAttribute('aria-hidden', 'true');
-  const pa = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-  pa.setAttribute(
-    'd',
-    'M19 5.6A16 16 0 0 0 15 4.4l-.5 1a14.6 14.6 0 0 0-5 0l-.5-1A16 16 0 0 0 5 5.6 16.8 16.8 0 0 0 2 17a16 16 0 0 0 4.9 2.5l1-1.6a10 10 0 0 1-1.6-.8l.4-.3a11.4 11.4 0 0 0 10.6 0l.4.3a10 10 0 0 1-1.6.8l1 1.6A16 16 0 0 0 22 17a16.8 16.8 0 0 0-3-11.4zM8.8 14.6a1.9 1.9 0 1 1 1.7-1.9 1.8 1.8 0 0 1-1.7 1.9zm6.4 0a1.9 1.9 0 1 1 1.7-1.9 1.8 1.8 0 0 1-1.7 1.9z'
+/* Discord has a single home in Friends. The link opens in place, even when a claim took the rider here. */
+function frCommunity(L) {
+  if (!DC_ON) return;
+  const box = mkEl('section'),
+    row = mkEl('div', 'communityActions'),
+    link = btn('Link Discord', () => frLinkOpen($('frLink').hidden), 'lbtn sm'),
+    body = mkEl('div');
+  box.id = 'frCommunity';
+  box.setAttribute('aria-label', 'Community');
+  link.id = 'frDiscord';
+  link.setAttribute('aria-controls', 'frLink');
+  link.setAttribute('aria-expanded', 'false');
+  body.id = 'frLink';
+  body.hidden = true;
+  const join = btn(
+    'Discord community',
+    () => {
+      frShow(false);
+      dcShow(true);
+    },
+    'lbtn sm'
   );
-  ic.append(pa);
-  b.className = DL.linked ? 'on' : 'off';
-  b.append(ic, mkEl('span', '', DL.linked ? 'Discord linked' + (DL.name ? ' \u00b7 ' + DL.name : '') : 'Discord not linked \u00b7 Link'));
-  b.title = DL.linked
-    ? 'This rider is linked to Discord' + (DL.name ? ' as ' + DL.name : '')
-    : 'Link this rider to Discord for the Grid Rider role and casino coins';
-  b.onclick = () => acctGo(true);
+  join.id = 'dcm';
+  row.append(join, link);
+  box.append(row, body);
+  L.append(box);
+  dlBadge();
+}
+function frLinkOpen(on = true) {
+  const body = $('frLink');
+  if (!body) return;
+  body.hidden = !on;
+  $('frDiscord').setAttribute('aria-expanded', String(on));
+  dlBadge();
+  if (on) {
+    $('frDiscord').focus({ preventScroll: true });
+    $('frCommunity').scrollIntoView({ block: 'nearest' });
+  }
+}
+function dlBadge() {
+  const b = $('frDiscord'),
+    body = $('frLink');
+  if (!b || !body) return;
+  b.textContent = DL.linked ? 'Discord linked ✓' : 'Link Discord';
+  if (body.hidden || $('frd').style.display !== 'block') return;
+  const key = JSON.stringify([PRO.cur, DL.linked, DL.name, DL.exp, DL.err, DL.exp > Date.now(), coinsWaiting().n]);
+  if (body._state === key) return;
+  body._state = key;
+  body.textContent = '';
+  dlSection(body);
 }
 /* 2.66.2: riding in a tournament (hosting, joining, signing up or scheduling) needs a linked Discord, where the server can link one */
 function dlMissing() {
@@ -22384,11 +23980,15 @@ function dlSection(L) {
     c.addEventListener('keydown', e => e.stopPropagation());
     const cb = btn(
       'Copy',
-      () => {
+      async () => {
         try {
-          navigator.clipboard.writeText(DL.code);
-        } catch (e) {}
-        cb.textContent = 'Copied';
+          await navigator.clipboard.writeText(c.value);
+          cb.textContent = 'Copied';
+        } catch {
+          c.focus();
+          c.select();
+          cb.textContent = 'Copy manually';
+        }
         setTimeout(() => {
           cb.textContent = 'Copy';
         }, 1500);
@@ -22411,7 +24011,9 @@ function dlSection(L) {
     async () => {
       b.disabled = true;
       DL.err = '';
+      const rider = proKey();
       const j = await dlCall('code');
+      if (proKey() !== rider) return;
       if (j && j.code) {
         DL.code = j.code;
         DL.exp = Date.now() + (j.ttl || 900) * 1000;
@@ -22424,7 +24026,9 @@ function dlSection(L) {
               : j && j.off
                 ? 'Discord linking is switched off right now.'
                 : 'Could not get a code. Try again in a moment.';
-      acRefresh();
+      b.disabled = false;
+      dlBadge();
+      $('frLink')?.querySelector('input')?.focus();
     },
     'lbtn sm go'
   );
@@ -22564,7 +24168,7 @@ function chAdd(t, v, max) {
               ? (x ? ', and ' : '') +
                 (CHL.srv.linked
                   ? 'claim +' + c.r + ' casino coins in Progress, Challenges'
-                  : 'link Discord in Settings to claim +' + c.r + ' casino coins')
+                  : 'link Discord in Friends to claim +' + c.r + ' casino coins')
               : ''),
           4200
         );
@@ -22846,7 +24450,7 @@ addEventListener('grnet', () => {
 const RPK = [['c', 'casino coins']];
 var RP = null;
 const RPERR = {
-  link: 'Link Discord in Settings to collect.',
+  link: 'Link Discord in Friends to collect.',
   notyou: 'The server saw another rider reach 30 first, so no prize this match.',
   late: "Too late to collect this match's prize.",
   done: 'Already collected.',
@@ -22882,10 +24486,10 @@ function rpOffer(tok) {
         'small',
         '',
         kept
-          ? 'Link Discord in Settings to collect ' +
+          ? 'Link Discord in Friends to collect ' +
               (w.n > n ? 'your ' + w.n.toLocaleString() + ' waiting coins' : 'them') +
               ' and spend them in the Garage shop. Kept for 7 days.'
-          : 'Link Discord in Settings to collect ' + n.toLocaleString() + ' casino coins for every Public Arena match you win.'
+          : 'Link Discord in Friends to collect ' + n.toLocaleString() + ' casino coins for every Public Arena match you win.'
       )
     );
     dlBanner();
@@ -23061,8 +24665,7 @@ function chRender(L) {
   sec('Daily', s.daily, s.ends.d);
   sec('Weekly', s.weekly, s.ends.w);
 }
-/* the main menu alert: link Discord (and what it gives), or, once linked, how many challenges are ready to claim. Since 2.44 it leads with
-   the Public Arena round prize (CHL.srv.rp coins per round win, no daily limit) when the server pays one. */
+/* Only show unlinked riders a collection reminder when they actually have a balance waiting. */
 function dlBanner() {
   const e = $('dlk');
   if (!e) return;
@@ -23075,29 +24678,16 @@ function dlBanner() {
   const s = CHL.srv,
     rp = s.on && s.rp > 0 ? (s.rp | 0).toLocaleString() : '';
   if (!s.linked) {
-    /* 2.78: what linking is for: collecting the coins you earn and spending them in the Garage shop. With coins already waiting the card
-       says how many, and comes to the front of the menu cards (fdRank). */
-    const w = coinsWaiting(),
-      wn = w.n.toLocaleString();
-    e.className = 'lk' + (w.n > 0 ? ' cw' : '');
+    const w = coinsWaiting();
+    if (!w.n) {
+      e.hidden = true;
+      return;
+    }
+    e.className = 'lk cw';
     e.append(
-      mkEl('b', '', w.n > 0 ? '🪙 ' + wn + ' COINS WAITING' : rp ? rp + ' COINS PER MATCH WIN' : 'LINK YOUR DISCORD'),
-      /* 2.51: the long text on computers (.flg), a short one on small screens (.fsm), so the menu card box stays low and Play stays in view */
-      fdTx(
-        (w.n > 0
-          ? 'You have ' + wn + ' casino coins waiting. Link your Discord to collect them'
-          : rp
-            ? 'Every Public Arena match you win pays ' + rp + ' casino coins. Link your Discord to collect them'
-            : 'Daily and weekly challenges pay casino coins. Link your Discord to collect them') +
-          " and spend them in the Garage shop on wheels, bodies, paint and more. You also jump up 10 levels and get the Grid Rider role in Daetimeboy's Club.",
-        /* short: at most about 85 characters, so the card stays two lines on a 360 x 640 phone and Play stays in view */
-        w.n > 0
-          ? 'Link your Discord to collect them for the Garage shop, plus the Grid Rider role.'
-          : rp
-            ? 'Each Public Arena win pays ' + rp + ' coins. Link Discord to spend them in the Garage.'
-            : 'Coins for challenges to spend in the Garage shop, plus the Grid Rider role.'
-      ),
-      btn(w.n > 0 ? 'Collect' : 'Link now', () => acctGo(true), 'lbtn sm go')
+      mkEl('b', '', '🪙 ' + w.n.toLocaleString() + ' COINS WAITING'),
+      fdTx('Collect your match rewards in Friends to spend them in the Garage.', 'Collect in Friends.'),
+      btn('Collect', () => acctGo(true), 'lbtn sm go')
     );
   } else {
     const r = chReady(),
@@ -23123,13 +24713,11 @@ setInterval(() => {
   if (!document.hidden && $('ov') && getComputedStyle($('ov')).display !== 'none') chLoad();
 }, 120000);
 
-/* ===== 2.43: the Discord invite. The Discord button on the main menu is always there (live site), opens what the server offers and the
-   invite link (DC_INV). A new rider who came in on a friend's match or sign-up link (client/shim.js sets gr-dcw) also gets a welcome card
-   on the menu until they join or close it. ===== */
+/* The club invitation is opened from Friends. */
 const DC_INV = 'https://discord.gg/vQZ5Vnk9sD';
 const DC_ON = LIVE; /* a permanent invite (never expires, no use limit), checked 2026-12-08 */
 const DC_WHAT = [
-  ['+10 levels', 'Link your rider from Settings, Account and jump up 10 levels right away.'],
+  ['+10 levels', 'Link your rider in Friends and jump up 10 levels right away.'],
   ['Grid Rider role', 'Linked riders get the Grid Rider role, so everyone in the club can see who rides.'],
   [
     'Casino coins',
@@ -23141,14 +24729,16 @@ const DC_WHAT = [
   ['Blurple color', 'Linking also unlocks the exclusive Blurple color for your bike.']
 ];
 function dcOpen() {
-  sv('gr-dcw', '0');
-  dcCard();
   window.open(DC_INV, '_blank', 'noopener');
 }
 function dcShow(on) {
   const L = $('dci');
   L.style.display = on ? 'block' : 'none';
-  if (!on) return;
+  if (!on) {
+    frShow(true);
+    $('dcm')?.focus();
+    return;
+  }
   L.textContent = '';
   L.append(mkEl('h2', '', "Daetimeboy's Club on Discord"), mkEl('p', '', 'The home of Grid Runner riders. Here is what you can do there:'));
   const ul = mkEl('ul', 'dcl');
@@ -23165,39 +24755,6 @@ function dcShow(on) {
   );
   L.append(r);
 }
-function dcCard() {
-  const e = $('dcw');
-  if (!e) return;
-  e.hidden = !(DC_ON && ld('gr-dcw') === '1');
-  if (e.hidden) return;
-  e.textContent = '';
-  const x = btn(
-    '',
-    () => {
-      sv('gr-dcw', '0');
-      dcCard();
-    },
-    'dcx'
-  );
-  x.setAttribute('aria-label', 'Close');
-  x.textContent = '\u00d7';
-  e.append(
-    mkEl('b', '', 'WELCOME TO THE GRID'),
-    mkEl(
-      'small',
-      '',
-      "A friend brought you here. Join the riders in Daetimeboy's Club on Discord: the Grid Rider role, casino coins, tournaments and people to ride with."
-    ),
-    btn('Join the Discord', dcOpen, 'lbtn sm go'),
-    btn('What is there?', () => dcShow(true), 'lbtn sm'),
-    x
-  );
-}
-if (DC_ON) {
-  $('dcm').hidden = false;
-  $('dcm').onclick = () => dcShow($('dci').style.display !== 'block'); /* Esc and a click outside close it (20-wire-up-lobbies.js) */
-}
-dcCard();
 /* ===== the Public Arena live card on the main menu (2.24): who is riding, the round scores, a countdown to the next round, and a queue for it ===== */
 var AL = { d: null, q: false, re0: 0, t: 0, busy: false };
 const ovOn = () => {
@@ -23312,6 +24869,9 @@ setInterval(() => {
 }, 500);
 /* ===== friends (live site): every rider name has a friend code; requests are accepted by the other side ===== */
 const FRERR = {
+  invited: 'An invite was sent recently. Wait a minute before inviting again.',
+  nohost: 'You need to be hosting a private lobby. Try again when it connects.',
+  offline: 'That friend is no longer online.',
   bad: 'That message was not sent: the language filter blocked it.',
   empty: 'Write something first.',
   nofriend: 'You can only message friends.',
@@ -23558,9 +25118,74 @@ function frAddVis(focus) {
   const on = frAddShown();
   w.classList.toggle('on', on);
   b.setAttribute('aria-expanded', on ? 'true' : 'false');
+  b.hidden = on && FR.addOpen === 0;
   if (focus && on) {
     const i = w.querySelector('input');
     if (i) i.focus();
+  }
+}
+/* Clipboard access may be unavailable or denied. Keep the exact value selectable
+   without leaving the panel, including the full link on small screens. */
+async function frCopy(button, value, label, box) {
+  if (!value || button.dataset.copying) return;
+  const old = button.innerHTML,
+    title = button.title,
+    aria = button.getAttribute('aria-label');
+  button.dataset.copying = '1';
+  box.querySelector('.frmanual')?.remove();
+  try {
+    await navigator.clipboard.writeText(value);
+  } catch (e) {
+    delete button.dataset.copying;
+    const fallback = mkEl('label', 'frmanual', 'Select and copy the ' + label + ' below.');
+    const inp = mkEl('input');
+    inp.readOnly = true;
+    inp.value = value;
+    inp.onfocus = () => inp.select();
+    fallback.append(inp);
+    box.append(fallback);
+    inp.focus();
+    inp.select();
+    return;
+  }
+  if (button.classList.contains('frcp')) button.innerHTML = FRI.ok;
+  else button.textContent = 'Copied';
+  button.title = 'Copied';
+  button.setAttribute('aria-label', 'Copied');
+  button.classList.add('did');
+  setTimeout(() => {
+    delete button.dataset.copying;
+    button.innerHTML = old;
+    button.title = title;
+    if (aria) button.setAttribute('aria-label', aria);
+    else button.removeAttribute('aria-label');
+    button.classList.remove('did');
+  }, 1600);
+}
+function frHosting() {
+  return LIVE && !!lob.r && !TN && !lob.started && lob.r.open() && lob.members.some(p => p.isMe && p.sameTab && p.peer === lobHost());
+}
+async function frInvite(f) {
+  const session = lob,
+    key = proKey(),
+    msg = $('frsend');
+  if (!frHosting() || !FR.snap?.friends.some(x => x.id === f.id && x.on) || session.inv.has(f.id) || session.sending.has(f.id)) return;
+  session.sending.add(f.id);
+  msg.textContent = 'Sending invite…';
+  frList();
+  let sent = false;
+  try {
+    const j = await GR_FR.call({ a: 'invite', to: f.id, code: session.code });
+    if (key !== proKey() || session !== lob) return;
+    sent = !!j.ok;
+    msg.textContent = sent ? 'Invite sent to ' + (f.nm || 'your friend') + '.' : FRERR[j.err] || 'Could not send that invite.';
+    frApply(j);
+  } catch (e) {
+    msg.textContent = e?.status === 429 ? FRERR.slow : 'Could not reach the friends service.';
+  } finally {
+    session.sending.delete(f.id);
+    if (sent) session.inv.add(f.id);
+    if (session === lob) frList();
   }
 }
 function frBuild() {
@@ -23575,6 +25200,10 @@ function frBuild() {
     const play = btn('Play with friends', openFriendMatch, 'lbtn frplay');
     play.setAttribute('aria-controls', 'lobby');
     L.append(play);
+    const msg = mkEl('p', 'frnote', frHosting() ? 'Hosting match ' + lob.code + ' · Invite an online friend.' : '');
+    msg.id = 'frsend';
+    msg.setAttribute('role', 'status');
+    L.append(msg);
   }
   const list = mkEl('div');
   list.id = 'frl';
@@ -23597,20 +25226,9 @@ function frBuild() {
   code.id = 'frcode';
   code.style.userSelect = 'text';
   code.style.webkitUserSelect = 'text';
-  const cp = frIc('frcp', FRI.cp, 'Copy friend code', () => {
-    try {
-      navigator.clipboard.writeText(FR.code);
-    } catch (e) {}
-    cp.innerHTML = FRI.ok;
-    cp.classList.add('did');
-    cp.title = 'Copied';
-    setTimeout(() => {
-      cp.innerHTML = FRI.cp;
-      cp.classList.remove('did');
-      cp.title = 'Copy friend code';
-    }, 1500);
-  });
-  c.append(mkEl('span', '', 'Your code'), code, cp);
+  const cp = frIc('frcp', FRI.cp, 'Copy friend code', () => frCopy(cp, FR.code, 'friend code', ft));
+  cp.disabled = !FR.code;
+  c.append(mkEl('span', '', 'Your friend code'), code, cp);
   r1.append(add, c);
   ft.append(r1);
   const aw = mkEl('div', 'fradw'),
@@ -23618,7 +25236,7 @@ function frBuild() {
     inp = mkEl('input'),
     msg = mkEl('p', '');
   aw.id = 'fradw';
-  inp.placeholder = 'Friend code';
+  inp.placeholder = 'Friend code · 6 characters';
   inp.maxLength = 8;
   inp.autocomplete = 'off';
   inp.setAttribute('aria-label', 'Friend code to add');
@@ -23636,16 +25254,7 @@ function frBuild() {
   });
   inp.addEventListener('keyup', e => e.stopPropagation());
   row.append(inp, btn('Add', go, 'lbtn go'));
-  aw.append(
-    row,
-    mkEl(
-      'p',
-      'frhint',
-      'Friends belong to your rider name, ' +
-        (gDisp || myName || 'Rider') +
-        '. You can also press Add friend next to a rider on the Global leaderboard.'
-    )
-  );
+  aw.append(row, mkEl('p', 'frhint', 'You can also add a rider from the leaderboard.'));
   ft.append(aw, msg);
   const vis = mkEl('button', 'frvis');
   vis.type = 'button';
@@ -23665,6 +25274,7 @@ function frBuild() {
   vt();
   ft.append(vis);
   L.append(ft);
+  frCommunity(L);
   frList();
 }
 /* the friends list is saved on this device (names and levels only) so it still shows when the service cannot be reached */
@@ -23715,7 +25325,10 @@ function frList() {
   const e = $('frl');
   if (!e || $('frd').style.display !== 'block') return;
   const cd = $('frcode');
-  if (cd && FR.code) cd.textContent = FR.code;
+  if (cd && FR.code) {
+    cd.textContent = FR.code;
+    cd.nextElementSibling.disabled = false;
+  }
   e.textContent = '';
   let s = FR.snap;
   const hn = $('frn');
@@ -23754,8 +25367,8 @@ function frList() {
     d.append(l);
     e.append(d);
   });
-  if (!s.friends.length && !s.reqs.length)
-    e.append(mkEl('p', 'frnote', 'No friends yet. Add one with their code, or from the Global leaderboard.'));
+  if (!s.friends.length && !s.reqs.length) e.append(mkEl('p', 'frnote', 'No friends yet. Share your friend code or enter theirs.'));
+  const hosting = frHosting();
   [...s.friends]
     .sort((a, b) => (b.un | 0) - (a.un | 0) || (b.on | 0) - (a.on | 0) || String(a.nm).localeCompare(String(b.nm)))
     .forEach(f => {
@@ -23784,6 +25397,15 @@ function frList() {
       }
       l.append(m);
       if (f.on && f.room) l.append(btn('Join', () => frJoin(f), 'lbtn sm go frj'));
+      if (hosting && f.on && f.room !== 'lb-' + lob.code.toLowerCase()) {
+        const sent = lob.inv.has(f.id),
+          busy = lob.sending.has(f.id),
+          invite = btn(sent ? 'Invited' : busy ? 'Sending…' : 'Invite', () => frInvite(f), 'lbtn sm fri');
+        invite.disabled = sent || busy;
+        invite.title = (sent ? 'Invited ' : 'Invite ') + nm;
+        l.classList.add('frhost');
+        l.append(invite);
+      }
       const mo = frIc('frmo', FRI.more, 'More for ' + nm, () => {
         FR.menu = FR.menu === f.id ? '' : f.id;
         frList();
@@ -23908,6 +25530,28 @@ function frThDraw() {
   for (const m of T.msgs) {
     const d = mkEl('div', 'dmm ' + (m.me ? 'me' : 'th'));
     d.append(document.createTextNode(m.tx), mkEl('small', '', dmTime(m.t)));
+    const match = m.inv && !m.me && /^Private match invite: ([A-HJ-NP-Z2-9]{4,8})$/.exec(m.tx);
+    if (match && Date.now() - m.t < 300000) {
+      const code = match[1];
+      d.append(
+        btn(
+          'Join match',
+          () => {
+            if (Date.now() - m.t >= 300000) {
+              $('frtm').textContent = 'Ask for a new invite.';
+              return;
+            }
+            if (run || (lob.r && lob.code !== code)) {
+              $('frtm').textContent = 'Leave your current ride or lobby first.';
+              return;
+            }
+            openFriendMatch();
+            if (!lob.r) enterLobby(code, false, false, true);
+          },
+          'lbtn sm go'
+        )
+      );
+    }
     b.append(d);
   }
   if (stick) b.scrollTop = b.scrollHeight;
@@ -23925,7 +25569,7 @@ async function frThLoad(first) {
       for (const m of j.th.msgs) {
         if (!(m.n > T.last)) continue;
         T.last = m.n;
-        T.msgs.push({ n: m.n, me: m.me ? 1 : 0, t: +m.t || 0, tx: String(m.tx || '') });
+        T.msgs.push({ n: m.n, me: m.me ? 1 : 0, inv: m.inv === 1, t: +m.t || 0, tx: String(m.tx || '') });
         add++;
       }
       if (T.msgs.length > 100) T.msgs.splice(0, T.msgs.length - 100);
@@ -23993,7 +25637,7 @@ function dmNotify() {
   if (mx <= FR.noted) return;
   if (FR.noted > 0 && Date.now() - FR.dmnT < 45000) return;
   if (
-    ['prg', 'frd', 'wn', 'wnp', 'glb', 'lobby', 'stg', 'pz', 'win', 'lb', 'inv', 'itg'].some(id => {
+    ['prg', 'frd', 'wn', 'dci', 'glb', 'lobby', 'stg', 'pz', 'win', 'lb', 'inv', 'itg'].some(id => {
       const e = $(id);
       return e && getComputedStyle(e).display !== 'none';
     })
@@ -24082,6 +25726,17 @@ function verText() {
   return 'v' + VER + (b ? ' · ' + b : LIVE ? '' : ' · Claude');
 }
 const CHANGES = [
+  [
+    '2.84.0',
+    'A new ride menu and Garage',
+    [
+      'Start a private match from Play with friends on the menu. Invite online friends from your lobby and find Discord in Friends.',
+      'See your next reward and challenges in Progress. Preview a new unlock on your bike, or filter the Garage by New and Owned.',
+      'Compare your longest ride, wins and derezzes with friends or the global leaders.',
+      'Settings now has five sections. Check ping and frame timing together in Display & Performance, or manage your rider in Account.',
+      'Open the version badge for release notes whenever you like.'
+    ]
+  ],
   [
     '2.83.0',
     'Quieter item pickups',
@@ -25230,6 +26885,7 @@ function wnShow(on) {
   L.style.display = on ? 'block' : 'none';
   if (!on) return;
   $('ver').classList.remove('nw');
+  sv('gr-notes', VER);
   L.textContent = '';
   L.append(mkEl('h2', '', 'Grid Runner ' + verText()));
   if (PROG.seedAmt > 0)
@@ -25257,53 +26913,33 @@ function wnShow(on) {
   x.onclick = () => wnShow(false);
   L.append(x);
 }
-/* A small box on the first start of a new version: read the patch notes now, or skip and open them later from the version label. */
-function wnAsk(on) {
-  const L = $('wnp');
-  L.style.display = on ? 'block' : 'none';
-  if (!on) return;
-  L.textContent = '';
-  L.append(mkEl('h2', '', 'Updated to version ' + VER));
-  L.append(mkEl('p', 'nx', CHANGES[0][1] + '.'));
-  L.append(mkEl('p', '', 'Want to read the patch notes? You can open them any time by tapping the version at the bottom of the menu.'));
-  const r = mkEl('div', 'lrow'),
-    a = mkEl('button', 'lbtn go', 'Read patch notes'),
-    b = mkEl('button', 'lbtn', 'Not now');
-  a.type = 'button';
-  b.type = 'button';
-  a.onclick = () => {
-    wnAsk(false);
-    wnShow(true);
-  };
-  b.onclick = () => wnAsk(false);
-  r.append(a, b);
-  L.append(r);
-  setTimeout(() => {
-    try {
-      a.focus({ preventScroll: true });
-    } catch (e) {}
-  }, 60);
-}
 setInterval(() => {
-  if (run && $('wnp').style.display === 'block') wnAsk(false);
   if (run && $('dmn').style.display === 'block') dmnShow(false);
 }, 400);
 setInterval(() => {
   if (!run) dmNotify();
 }, 1500);
 /* ===== wire up ===== */
-$('prgm').onclick = () => prgShow(true, 'prog');
+$('prgm').onclick = () => prgShow(true, 'home');
 $('garm').onclick = () => garShow(true);
 if (FR.on) $('frm').onclick = () => frShow(true);
 else $('frm').style.display = 'none';
-$('ver').textContent = verText();
+$('mprivate').onclick = openFriendMatch;
+{
+  const desktop = matchMedia('(min-width: 861px) and (min-height: 521px)');
+  const place = () => $(desktop.matches ? 'modeHead' : 'rideActions').append($('mprivate'));
+  place();
+  desktop.addEventListener('change', place);
+}
+$('ver').textContent = "What's new · v" + VER;
+$('ver').title = verText();
 $('ver').onclick = () => wnShow(true);
 {
   const pc = mkEl('button', '');
   pc.id = 'plv';
   pc.type = 'button';
   pc.setAttribute('aria-label', 'Open progress and rewards');
-  pc.onclick = () => prgShow(true, 'prog');
+  pc.onclick = () => prgShow(true, 'home');
   $('mrow').after(pc);
 }
 addEventListener(
@@ -25322,7 +26958,7 @@ addEventListener(
       pfd: () => pfHide() /* 2.48: the profile card sits above the leaderboard, so it closes first */,
       evp: () => evClose(),
       dmn: () => dmnShow(false),
-      wnp: () => wnAsk(false),
+
       wn: () => wnShow(false),
       prg: () => prgShow(false),
       frd: () => frShow(false),
@@ -25360,7 +26996,7 @@ const PNL = {
     rwd: () => rwdShow(null),
     lobby: () => lobHide(),
     wn: () => wnShow(false),
-    wnp: () => wnAsk(false),
+
     evp: () => evClose(),
     itg: () => itgShow(false),
     pfd: () => pfHide() /* 2.48: last, so a tap outside the profile card closes the card before the leaderboard under it */
@@ -25429,7 +27065,7 @@ function pnlX(id) {
   add();
   new MutationObserver(add).observe(el, { childList: true });
 }
-['lb', 'glb', 'prg', 'frd', 'wn', 'wnp', 'dci', 'rwd', 'lobby', 'itg'].forEach(pnlX);
+['lb', 'glb', 'prg', 'frd', 'wn', 'dci', 'rwd', 'lobby', 'itg'].forEach(pnlX);
 /* tap or click outside an open panel (patch notes, update box, progress, friends) closes it; that click is swallowed so it cannot also press a menu button underneath */
 addEventListener(
   'pointerdown',
@@ -25438,7 +27074,7 @@ addEventListener(
     if (!t || !t.closest || t.closest('#ver,#prgm,#frm,#plv')) return;
     const open = [
       ['dmn', () => dmnShow(false)],
-      ['wnp', () => wnAsk(false)],
+
       ['wn', () => wnShow(false)],
       ['prg', () => prgShow(false)],
       ['frd', () => frShow(false)]
@@ -25471,21 +27107,13 @@ if (FR.on) {
   });
   addEventListener('pagehide', () => frSync(true));
 }
-{
-  const seen = ld('gr-ver');
-  if (seen !== VER) {
-    sv('gr-ver', VER);
-    $('ver').classList.add('nw');
-    if (PROG.seedAmt > 0 || seen)
-      setTimeout(() => {
-        if (!run) wnAsk(true);
-      }, 600);
-  }
-}
+/* The version badge stays marked until the rider opens the notes. The live refresh alert is separate. */
+if (ld('gr-ver') !== VER) sv('gr-ver', VER);
+$('ver').classList.toggle('nw', ld('gr-notes') !== VER);
 /* friends + private lobbies: a lobby is a named room; the host's start signal begins the match for everyone in it */
 const ALPH = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789',
   CODE_RE = /^[A-HJ-NP-Z2-9]{4,8}$/;
-const lobNew = () => ({ r: null, code: null, rd: 0, members: [], started: false, unsubs: [], inv: new Set() });
+const lobNew = () => ({ r: null, code: null, rd: 0, members: [], started: false, unsubs: [], inv: new Set(), sending: new Set() });
 let lob = lobNew(),
   friends = [],
   fDoc = null,
@@ -25638,7 +27266,7 @@ function startMatch(sec) {
     .emit('go', { c: lob.code, g: lobCfg(), s: typeof sec === 'number' ? sec | 0 : 0 })
     .catch(() => lobMsg('Only contributors can start a private match.'));
 }
-async function enterLobby(code, host, tour) {
+async function enterLobby(code, host, tour, fromInvite = false) {
   code = String(code || '')
     .toUpperCase()
     .replace(/[^A-Z0-9]/g, '')
@@ -25651,9 +27279,25 @@ async function enterLobby(code, host, tour) {
     lobMsg('Private matches need the live room feature, which is not available here.');
     return;
   }
+  if (fromInvite && (run || lob.r)) return;
   if (lob.r) await leaveLobby();
+  const prior = lob,
+    rider = PRO.cur;
   try {
     const nr = await rootRoom.join('lb-' + code.toLowerCase());
+    /* An old invitation must not create a new empty lobby or replace a match the
+       rider entered while the handshake was in flight. Manual codes keep their old behavior. */
+    if (fromInvite) {
+      if (run || lob !== prior || PRO.cur !== rider || $('lobby').style.display !== 'block') {
+        await nr.leave();
+        return;
+      }
+      if (!nr.peers().some(p => !p.isMe && p.presence?.hs && !p.presence.tn && !p.presence.pl)) {
+        lobMsg('This invite has ended. Ask your friend for a new one.');
+        await nr.leave();
+        return;
+      }
+    }
     lob = lobNew();
     lob.r = nr;
     lob.code = code;
@@ -25795,7 +27439,7 @@ function renderLobby() {
         'p',
         '',
         LIVE
-          ? 'Create a match and share the code or link with friends. If you already have a code, enter it below.'
+          ? 'Create a lobby to invite friends, or enter a match code from your host.'
           : 'Play only with the people you invite. Create a private match, then invite friends with a code or from your friends list. Or enter a code to join one.'
       )
     );
@@ -25823,40 +27467,16 @@ function renderLobby() {
       me = lob.members.find(p => p.isMe && p.sameTab),
       imHost = !!me && me.peer === hp,
       riding = lob.members.some(p => p.presence && p.presence.pl);
-    L.append(mkEl('h2', 'sub', 'Invite with a code'));
+    L.append(mkEl('h2', 'sub', tour ? 'Tournament code' : 'Match code'));
     const c = mkEl('div', 'lcode'),
       code = mkEl('b', '', lob.code);
     code.style.userSelect = 'text';
     code.style.webkitUserSelect = 'text';
-    const cp = btn(
-      'Copy',
-      () => {
-        try {
-          navigator.clipboard.writeText(lob.code);
-        } catch (e) {}
-        cp.textContent = 'Copied';
-        setTimeout(() => {
-          cp.textContent = 'Copy';
-        }, 1500);
-      },
-      'lbtn sm'
-    );
+    const cp = btn('Copy', () => frCopy(cp, code.textContent, tour ? 'tournament code' : 'match code', c), 'lbtn sm');
     c.append(code, cp);
     if (LIVE) {
       const url = location.origin + location.pathname + '?m=' + lob.code,
-        lk = btn(
-          'Copy link',
-          () => {
-            try {
-              navigator.clipboard.writeText(url);
-            } catch (e) {}
-            lk.textContent = 'Copied';
-            setTimeout(() => {
-              lk.textContent = 'Copy link';
-            }, 1500);
-          },
-          'lbtn sm'
-        );
+        lk = btn('Copy link', () => frCopy(lk, url, 'invite link', c), 'lbtn sm');
       c.append(lk);
       if (navigator.share)
         c.append(
@@ -25870,6 +27490,17 @@ function renderLobby() {
         );
     }
     L.append(c, mkEl('p', '', LIVE ? 'Friends can open the link to join.' : 'Friends can join from their friends list or with the code.'));
+    if (LIVE && FR.on && imHost && !tour && !lob.started)
+      L.append(
+        btn(
+          'Invite friends',
+          () => {
+            lobHide();
+            frShow(true);
+          },
+          'lbtn go frpick'
+        )
+      );
     L.append(mkEl('h2', 'sub', tour ? 'Riders in the queue' : 'Riders in this match'));
     const list = mkEl('div');
     lob.members.forEach(p => {
@@ -26135,7 +27766,7 @@ const tnWatcher = p => !!(p && p.presence && (p.presence.gu || p.presence.nd));
 function tnMay() {
   if (acNeed('tour')) return false;
   if (dlMissing()) {
-    lobMsg('Link your Discord to ride in tournaments: Settings, Link Discord. You can still watch.');
+    lobMsg('Link your Discord to ride in tournaments: Friends, Link Discord. You can still watch.');
     return false;
   }
   return true;
@@ -27090,7 +28721,7 @@ async function dlyClaim() {
     } else if (j && ['done', 'notyou', 'late', 'gone', 'notin', 'bad'].includes(j.e)) {
       drop = true;
       DLY.msg[x.c] = j.e === 'done' ? 'Tournament coins: already paid' : 'No tournament coins for this one';
-    } else if (j && j.e === 'link') DLY.msg[x.c] = 'Link your Discord to get the tournament coins (Settings, Link Discord).';
+    } else if (j && j.e === 'link') DLY.msg[x.c] = 'Link your Discord to get the tournament coins (Friends, Link Discord).';
     if (drop) DLY.p = DLY.p.filter(y => y !== x);
     await new Promise(r => setTimeout(r, 1700)); /* the server takes one request every 1.5 s from a rider */
   }
@@ -27132,7 +28763,7 @@ const TSERR = {
   key: 'Pick a rider name first.',
   slow: 'One moment, try again.',
   acct: 'Tournaments are for riders with an account. Save your rider first (the Guest button on the menu card).',
-  discord: 'Link your Discord to sign up for tournaments: Settings, Link Discord.',
+  discord: 'Link your Discord to sign up for tournaments: Friends, Link Discord.',
   daily: 'The Daily Tournament cannot be cancelled. Leave it instead.',
   down: 'Could not reach the server. Try again.'
 };
@@ -27545,6 +29176,7 @@ function tqUi() {
   m.textContent = q ? 'Tournament queue (' + n + ')' : 'Host or sign up';
 }
 function tnmShow(on) {
+  $('mprivate').hidden = !on;
   $('tnm').style.display = on ? '' : 'none';
   $('tnt').style.display = on ? '' : 'none';
 }
@@ -29106,7 +30738,7 @@ if (VC) {
     vInfo('');
   };
   $('micb').onclick = e => {
-    if (VC.micState() === 'none') showSet(true);
+    if (VC.micState() === 'none') showSet(true, 'audio');
     else VC.toggleMic();
     micBtn();
     try {
@@ -29121,7 +30753,8 @@ if (VC) {
   };
   VC.onchange = () => {
     micBtn();
-    if ($('stg').style.display === 'block' && !(document.activeElement && document.activeElement.type === 'range')) renderSet();
+    if ($('stg').style.display === 'block' && stTab === 'audio' && !(document.activeElement && document.activeElement.type === 'range'))
+      renderSet();
   };
   setInterval(() => {
     micBtn();
@@ -29136,18 +30769,85 @@ if (VC) {
     micBtn();
   });
 }
+/* Measure the actual drawn frames after the FPS limiter, even on the menu or with the HUD counter off. */
+let stTab = 'gameplay',
+  stPerf = null;
+function stFrame(ms) {
+  const s = stPerf;
+  if (!s) return;
+  if (document.hidden || !(ms > 0) || ms >= 1000) {
+    s.n = s.ms = s.worst = 0;
+    return;
+  }
+  s.n++;
+  s.ms += ms;
+  s.worst = Math.max(ms, s.worst);
+  if (s.ms < 1000) return;
+  const relay = LIVE && (room || mainRoom);
+  const ping = relay?.rtt > 0 && (!relay.open || relay.open()) ? Math.round(relay.rtt) + ' ms' : '—';
+  s.fields[0].textContent = ping;
+  s.fields[1].textContent = Math.round((1000 * s.n) / s.ms);
+  s.fields[2].textContent = (s.ms / s.n).toFixed(1) + ' ms';
+  s.fields[3].textContent = Math.round(s.worst) + ' ms';
+  s.n = s.ms = s.worst = 0;
+}
+function stSelect(name) {
+  const host = $('stg');
+  stTab = name;
+  kCap = null;
+  kMsg = '';
+  const key = host.querySelector('[data-panel="' + name + '"]');
+  renderSet();
+  host.scrollTop = 0;
+  if (key) host.querySelector('[data-panel="' + name + '"]')?.focus({ preventScroll: true });
+}
 function renderSet() {
-  const L = $('stg'),
+  const host = $('stg'),
+    top = host.scrollTop,
     a = document.activeElement,
-    grp = a && a.parentNode && a.parentNode.getAttribute ? a.parentNode.getAttribute('aria-label') : null,
+    grp = host.contains(a) && a.parentNode?.getAttribute('aria-label'),
     idx = grp ? [...a.parentNode.children].indexOf(a) : -1;
-  L.textContent = '';
+  host.textContent = '';
+  host.setAttribute('role', 'dialog');
+  host.setAttribute('aria-label', 'Settings');
+  stPerf = null;
+  const sections = [
+    ['gameplay', 'Gameplay'],
+    ['controls', 'Controls'],
+    ['audio', 'Audio & Voice', 'Audio'],
+    ['display', 'Display & Performance', 'Display'],
+    ['account', 'Account']
+  ];
+  const nav = mkEl('div', 'stNav');
+  nav.setAttribute('role', 'group');
+  nav.setAttribute('aria-label', 'Settings sections');
+  for (const [id, title, compact] of sections) {
+    const tab = btn('', () => stSelect(id), 'stChoice');
+    tab.dataset.panel = id;
+    tab.setAttribute('aria-controls', 'st-' + id);
+    tab.setAttribute('aria-pressed', String(stTab === id));
+    tab.setAttribute('aria-label', title);
+    tab.append(mkEl('span', 'stLong', title), mkEl('span', 'stShort', compact || title));
+    nav.append(tab);
+  }
   const hd = mkEl('div', 'sthd'),
     xt = mkEl('button', 'stgxt', 'Done');
   xt.type = 'button';
+  xt.id = 'stgx';
   xt.onclick = () => showSet(false);
-  hd.append(mkEl('h2', '', 'Settings'), xt);
-  L.append(hd, mkEl('p', '', 'Saved in this browser.'));
+  hd.append(mkEl('h2', '', 'Settings'), mkEl('span', 'stSaved', STO.ok ? 'Saved in this browser' : 'Changes won’t be saved'), xt, nav);
+  host.append(hd);
+  if (!STO.ok)
+    host.append(mkEl('p', 'stWarn', 'Your choices will reset when you reopen the game. Check that your browser allows saved site data.'));
+  const panel = id => {
+    const e = mkEl('section', 'stSection');
+    e.id = 'st-' + id;
+    e.hidden = stTab !== id;
+    e.setAttribute('aria-label', sections.find(entry => entry[0] === id)[1]);
+    host.append(e);
+    return e;
+  };
+  let L = panel('gameplay');
   const put = (k, v) => {
     kCap = null;
     SET[k] = v;
@@ -29186,6 +30886,16 @@ function renderSet() {
       ['Off', 0]
     ];
   L.append(
+    mkEl('h2', 'sub', 'Ride'),
+    row('Tips', oo, SET.tips ? 1 : 0, v => put('tips', !!v)),
+    row('Item pickup pop-ups', oo, SET.pickups ? 1 : 0, v => put('pickups', !!v)),
+    row('Name tags', oo, SET.nt ? 1 : 0, v => put('nt', !!v)),
+    row('Kill cards', oo, SET.kc ? 1 : 0, v => put('kc', !!v)),
+    row('Chat', oo, chatOff ? 0 : 1, v => {
+      setChat(!v);
+      renderSet();
+    }),
+    mkEl('h2', 'sub', 'View'),
     row(
       'Camera',
       [
@@ -29242,22 +30952,19 @@ function renderSet() {
             v => put('mmp', v)
           )
         ]
-      : []),
-    row('Chat', oo, chatOff ? 0 : 1, v => {
-      setChat(!v);
-      renderSet();
-    }),
-    row('Tips', oo, SET.tips ? 1 : 0, v => put('tips', !!v)),
-    row('Item pickup pop-ups', oo, SET.pickups ? 1 : 0, v => put('pickups', !!v)),
-    row('Name tags', oo, SET.nt ? 1 : 0, v => put('nt', !!v)),
-    row('Kill cards', oo, SET.kc ? 1 : 0, v => put('kc', !!v))
+      : [])
   );
-  L.append(row('Rider effects', oo, SET.fx ? 1 : 0, v => put('fx', !!v)));
-  if (LIVE) L.append(row('Ping display', oo, SET.png ? 1 : 0, v => put('png', !!v)));
-  if (IS_MOBILE) L.append(row('Left boost', oo, SET.lb ? 1 : 0, v => put('lb', !!v)));
-  if (IS_MOBILE && navigator.vibrate) L.append(row('Vibration', oo, SET.vib ? 1 : 0, v => put('vib', !!v)));
   /* 2.71.9: computers too; the row is redrawn when fullscreen starts or ends (fsShow) */
   if (FS_OK) L.append(row('Fullscreen', oo, fsEl() ? 1 : 0, v => fsSet(!!v)));
+  L = panel('controls');
+  if (IS_MOBILE) {
+    L.append(
+      mkEl('h2', 'sub', 'Touch controls'),
+      mkEl('p', '', 'Tap left or right to turn. Hold Boost to accelerate. Tap the item slot to use what you’re holding.')
+    );
+    L.append(row('Left boost', oo, SET.lb ? 1 : 0, v => put('lb', !!v)));
+    if (navigator.vibrate) L.append(row('Vibration', oo, SET.vib ? 1 : 0, v => put('vib', !!v)));
+  }
   if (!IS_MOBILE) {
     L.append(
       mkEl('h2', 'sub', 'Controls'),
@@ -29286,6 +30993,7 @@ function renderSet() {
       row('Controller rumble', oo, SET.vib ? 1 : 0, v => put('vib', !!v))
     );
   }
+  L = panel('audio');
   L.append(
     mkEl('h2', 'sub', 'Sound'),
     row('Mute', oo, SNS.mute, v => sndPut('mute', v)),
@@ -29296,6 +31004,34 @@ function renderSet() {
     row('Announcer', oo, SNS.ann, v => sndPut('ann', v))
   );
   if (VCX) voiceSet(L, row, oo);
+  else L.append(mkEl('h2', 'sub', 'Voice chat'), mkEl('p', '', 'Voice chat is available when playing online.'));
+  L = panel('display');
+  const readings = mkEl('dl', 'stReadings');
+  const fields = ['Ping', 'FPS', 'Avg frame', 'Worst frame'].map(label => {
+    const value = mkEl('dd', '', '—');
+    const pair = mkEl('div', '');
+    pair.append(mkEl('dt', '', label), value);
+    readings.append(pair);
+    return value;
+  });
+  if (stTab === 'display') stPerf = { n: 0, ms: 0, worst: 0, fields };
+  L.append(
+    mkEl('h2', 'sub', 'Performance'),
+    readings,
+    mkEl('p', '', 'Frame times and FPS update each second. Ping measures a round trip to the relay when connected.')
+  );
+  if (LIVE) L.append(row('Ping display', oo, SET.png ? 1 : 0, v => put('png', !!v)));
+  L.append(
+    row('FPS counter', oo, GFX.fps ? 1 : 0, v => set('fps', !!v)),
+    mkEl(
+      'p',
+      '',
+      GFX.fps && LIVE
+        ? 'Shows FPS, worst frame, ping, ping variation and position updates sent per second.'
+        : 'Show FPS and the slowest frame on your screen.'
+    )
+  );
+  L.append(row('Rider effects', oo, SET.fx ? 1 : 0, v => put('fx', !!v)));
   L.append(
     mkEl('h2', 'sub', 'Graphics'),
     mkEl('div', 'sg', 'FPS limit'),
@@ -29369,14 +31105,6 @@ function renderSet() {
     ),
     row('Speed streaks', oo, GFX.st ? 1 : 0, v => set('st', v ? 1 : 0)),
     mkEl('p', '', 'Lines of light rush past while you boost.'),
-    row('FPS counter', oo, GFX.fps ? 1 : 0, v => set('fps', !!v)),
-    mkEl(
-      'p',
-      '',
-      GFX.fps
-        ? 'The counter also shows your ping to the relay, how much it varies, and how many position updates you send each second.'
-        : 'Shows FPS, and on the live site your ping.'
-    ),
     row('Low latency display', oo, GFX.ll ? 1 : 0, v => set('ll', !!v)),
     mkEl(
       'p',
@@ -29390,33 +31118,30 @@ function renderSet() {
             : 'Off by default. In Chrome and Edge, turning it on saves about a frame of delay. A few screens or graphics setups may show slight tearing or glitches; turn it off again if you see any. It takes effect the next time you open the page.'
     )
   );
-  acctSet(L);
-  L.append(mkEl('p', '', 'Grid Runner ' + verText() + '.'));
-  const sn = mkEl(
-    'p',
-    '',
-    STO.ok
-      ? 'Your settings are saved on this device, in this browser.'
-      : 'This browser is not keeping saved settings (a private window, or site data is blocked or cleared). Your choices will reset next time you open the game.'
-  );
-  if (!STO.ok) sn.style.color = '#ff7a18';
-  L.append(sn);
-  const x = mkEl('button', '', 'Close');
-  x.id = 'stgx';
-  x.type = 'button';
-  x.onclick = () => showSet(false);
-  L.append(x);
+  L = panel('account');
+  if (LIVE && window.GR_LB) acctSet(L);
+  else
+    L.append(
+      mkEl('h2', 'sub', 'Account'),
+      mkEl('p', '', 'Rider accounts are available in the online game. Offline progress stays in this browser.')
+    );
+  host.append(mkEl('p', 'stVersion', 'Grid Runner ' + verText()));
+  host.scrollTop = top;
   if (grp) {
-    const g = L.querySelector('[aria-label="' + grp + '"]');
-    if (g && g.children[idx]) g.children[idx].focus();
+    const g = host.querySelector('[aria-label="' + grp + '"]');
+    if (g && g.children[idx]) g.children[idx].focus({ preventScroll: true });
   }
 }
-function showSet(on) {
+function showSet(on, section = 'gameplay') {
   kCap = null;
   kMsg = '';
   $('stg').style.display = on ? 'block' : 'none';
   if (VC) VC.preview(!!on);
-  if (on) renderSet();
+  if (on) stSelect(section);
+  else {
+    stPerf = null;
+    $('stg').textContent = '';
+  }
 }
 $('stgb').onclick = $('stgm').onclick = () => showSet($('stg').style.display !== 'block');
 addEventListener('keydown', e => {
@@ -30555,6 +32280,7 @@ function loop(t) {
     lastDraw = el > iv * 2 ? t : lastDraw + iv;
   }
   const fms = t - last;
+  if (stPerf) stFrame(fms);
   if (GFX.q === 4 && run) autoTick(t);
   if (run && !paused) rfTick(t);
   else if (rfT) rfRest(); /* 2.71.8: a slow phone's floor reflection (27-pause-menu.js) */
@@ -30804,7 +32530,7 @@ if (LIVE) {
 chunks();
 requestAnimationFrame(loop);
 /* ===== Tips on the main menu (2.46): one tip at a time, a new one every 15 seconds (paused while the pointer is on it), and Next tip to skip.
-   Tips that do not fit the rider are left out (Discord only for riders not linked, prime time only on the live site), and a tip can carry a
+   Tips that do not fit the rider are left out (prime time only on the live site), and a tip can carry a
    button that opens the right place. TIPS is the list: [short label, text (a string or a function), optional [button text, action], optional
    test for whether it shows]. ===== */
 const TIP_MS = 15000;
@@ -30816,15 +32542,6 @@ const primeAt = () => {
   }
 };
 const TIPS = [
-  [
-    'Link Discord',
-    () =>
-      'Link your rider in Settings to collect the casino coins you earn and spend them in the Garage shop' +
-      (CHL.srv && CHL.srv.rp > 0 ? ' (every Public Arena match you win pays ' + (CHL.srv.rp | 0).toLocaleString() + ')' : '') +
-      ', and jump up 10 levels right away.',
-    ['Link now', () => acctGo(true)],
-    () => LIVE && typeof DL !== 'undefined' && DL.linked === false
-  ],
   [
     'Prime time',
     () =>
@@ -31198,7 +32915,23 @@ setInterval(evAuto, 3000);
    Glow and Derez. Tapping an item shows it on the bike right away, even a locked one; Equip keeps it. Some items in every tab are bought
    with casino coins instead of unlocked (the shop: 37-shop.js, prices in SHOPP). The color, trail style, glow, derez burst, wheels and body
    all reach other riders through presence. GAR.pv is what the bike shows while the Garage is open. ===== */
-var GAR = { on: false, tab: 'paint', pv: null, a: 0, bt: 0, seen: false, pt: 0.26, zm: 1, av: 0, drag: 0, spin: 1, z: 1, dn: 0, aim: null };
+var GAR = {
+  on: false,
+  tab: 'paint',
+  filter: 'all',
+  notice: '',
+  pv: null,
+  a: 0,
+  bt: 0,
+  pt: 0.26,
+  zm: 1,
+  av: 0,
+  drag: 0,
+  spin: 1,
+  z: 1,
+  dn: 0,
+  aim: null
+};
 /* 2.52 camera: a close-up lens (vertical field of view in degrees) and the bike's size, so the camera can stand at the distance where the
    bike fills the open part of the screen (GAR_FILL of its smaller side) on any screen. a = turn, pt = height (radians above level),
    zm = zoom (drag, wheel, pinch), av = spin left over from a drag, spin = how much of the slow turn is on. */
@@ -31262,7 +32995,7 @@ function garItems(tab) {
               : x[3]
                 ? 'An exclusive color.'
                 : 'Unlocks at level ' + x[0] + '.',
-        nw: !!x && !h.only && nwHas(x[2] + ' color')
+        nw: !h.only && nwHas(n + ' color')
       };
     });
   if (tab === 'wheels' || tab === 'body')
@@ -31305,13 +33038,33 @@ const garEq = tab =>
           : tab === 'glow'
             ? PROG.gfx
             : PROG.bfx;
-function garShow(on) {
+/* Reward names use the same suffixes as levelUp and exRewards, including older saved colors. */
+function garRewardName(tab, x) {
+  return x.n + (tab === 'paint' ? ' color' : tab === 'derez' ? ' derez burst' : ' ' + tab);
+}
+function garReward(name) {
+  if (!nwCosmetic(name)) return null;
+  const tab = name.endsWith(' color') ? 'paint' : name.endsWith(' trail') ? 'trail' : name.endsWith(' glow') ? 'glow' : 'derez';
+  const x = garItems(tab).find(x => x.ok && garRewardName(tab, x) === name);
+  return x ? { tab, v: x.v } : null;
+}
+function garOpenReward(name) {
+  const item = garReward(name);
+  if (!item || run || !document.body.classList.contains('inmenu')) return false;
+  rwdShow(null);
+  garShow(true, item);
+  return GAR.on;
+}
+function garShow(on, item) {
   if (on === GAR.on) return;
   if (on && (run || !document.body.classList.contains('inmenu'))) return;
   if (on) {
     ['prg', 'glb', 'frd', 'stg', 'pfd', 'evp'].forEach(id => $(id) && $(id).style.display === 'block' && (PNL[id] || (() => {}))());
     if ($('evp')) $('evp').style.display = 'none';
     GAR.on = true;
+    GAR.filter = 'all';
+    GAR.notice = '';
+    if (item) GAR.tab = item.tab;
     GAR.pv = { col: myCol, sty: PROG.sty, gfx: PROG.gfx, bfx: PROG.bfx, wh: whEq(), bd: bdEq() };
     SH.msg = SH.ask = '';
     shWallet();
@@ -31325,18 +33078,15 @@ function garShow(on) {
     garRender();
     document.body.classList.add('garage');
     $('gar').style.display = 'flex';
-    const f = $('gar').querySelector('.gtab.on');
-    if (f) f.focus({ preventScroll: true });
+    if (item) garPick(item.tab, item.v);
+    const f = $('gar').querySelector(item ? '.gEquip' : '.gtab.on') || $('gar').querySelector('.gi.sel');
+    f?.focus({ preventScroll: true });
   } else {
     GAR.on = false;
     document.body.classList.remove('garage');
     if ($('gar')) $('gar').style.display = 'none';
     garStage(false);
     cam.clearViewOffset();
-    if (NWS) {
-      NWS = false;
-      nwClear();
-    }
     progUI();
     if ($('garm')) $('garm').focus({ preventScroll: true });
   }
@@ -31406,7 +33156,7 @@ function garCam(dt) {
     g = $('gar'),
     pn = g && g.querySelector('.gpan'),
     tp = g && g.querySelector('.gtop'),
-    side = W > H * 1.05 && W > 700;
+    side = (W >= H * 1.05 && W > 700) || (W >= 540 && H <= 440);
   let x0 = 0,
     x1 = W,
     y0 = 0,
@@ -31550,7 +33300,16 @@ function garBuild() {
       'ghint',
       matchMedia('(pointer: coarse)').matches ? 'Drag to look around · pinch to zoom' : 'Drag to look around · scroll to zoom'
     );
-  pan.append(hd, tabs, items, foot, hint);
+  const filters = mkEl('div', 'gfilters');
+  filters.setAttribute('role', 'group');
+  filters.setAttribute('aria-label', 'Show items');
+  for (const label of ['All', 'Owned', 'New']) {
+    const k = label.toLowerCase();
+    const b = btn(label, () => garFilter(k), 'gfilter');
+    b.dataset.filter = k;
+    filters.append(b);
+  }
+  pan.append(hd, tabs, filters, items, foot, hint);
   g.append(stage, top, pan);
   document.body.append(g);
 }
@@ -31559,6 +33318,7 @@ function garSide() {
   GAR.aim = Math.PI / 2 + Math.PI * Math.round((GAR.a - Math.PI / 2) / Math.PI);
 }
 function garTab(k) {
+  if (GAR.tab !== k) GAR.notice = '';
   GAR.tab = k;
   SH.ask = SH.msg = '';
   shWallet();
@@ -31567,14 +33327,42 @@ function garTab(k) {
   const it = $('gar').querySelector('.gitems');
   if (it) it.scrollTop = 0;
 }
+/* New follows the first marked tab when the current tab has no new items. Only a deliberate preview retires a mark. */
+function garFilter(mode) {
+  GAR.filter = mode;
+  GAR.notice = '';
+  let tab = GAR.tab;
+  if (mode === 'new') {
+    const fresh = k => garItems(k).some(x => x.ok && x.nw);
+    if (!fresh(tab)) tab = GTABS.find(([k]) => fresh(k))?.[0] || tab;
+  }
+  if (mode !== 'all') {
+    for (const [k] of GTABS) {
+      const key = garKey[k];
+      if (!garItems(k).some(x => x.v === GAR.pv[key] && x.ok && (mode === 'owned' || x.nw))) GAR.pv[key] = garEq(k);
+    }
+    garApply();
+  }
+  garTab(tab);
+}
 /* tapping an item: show it on the bike */
 function garPick(tab, v) {
+  if (!GAR.on || GAR.tab !== tab) return;
+  const x = garItems(tab).find(x => x.v === v);
+  if (!x) return;
   GAR.pv[garKey[tab]] = v;
   SH.ask = SH.msg = '';
   if (tab === 'paint' || tab === 'trail' || tab === 'wheels' || tab === 'body') garApply();
   if (tab === 'wheels' || tab === 'body') garSide();
   if (tab === 'derez') garBoom();
+  if (x.ok && x.nw) {
+    GAR.notice = garRewardName(tab, x);
+    nwClear(GAR.notice);
+  }
   garRender();
+  const selected = $('gar').querySelector('.gi.sel');
+  selected?.scrollIntoView({ block: 'nearest' });
+  selected?.focus({ preventScroll: true });
 }
 function garBoom() {
   if (!GAR.on) return;
@@ -31593,6 +33381,7 @@ function garBoom() {
   }, 450);
 }
 function garEquip(tab, v) {
+  if (!garItems(tab).some(x => x.ok && x.v === v)) return;
   if (tab === 'paint') setCol(v);
   else if (tab === 'wheels' || tab === 'body') {
     shCur()[tab === 'body' ? 'b' : 'e'] = v;
@@ -31600,6 +33389,7 @@ function garEquip(tab, v) {
   } else if (tab === 'trail') PROG.sty = v;
   else if (tab === 'glow') PROG.gfx = v;
   else PROG.bfx = v;
+  if (LIVE) proSave();
   SND.play('ding');
   refreshSw();
   garRender();
@@ -31619,20 +33409,23 @@ function garRender() {
   const g = $('gar');
   if (!g || !GAR.on) return;
   const tab = GAR.tab,
-    L = garItems(tab),
+    L = garItems(tab).filter(
+      x => GAR.filter === 'all' || (x.ok && (GAR.filter === 'owned' || x.nw || GAR.notice === garRewardName(tab, x)))
+    ),
     eq = garEq(tab),
     pv = GAR.pv[garKey[tab]];
-  if (L.some(x => x.nw)) NWS = true;
+  const active = document.activeElement,
+    refocus = active.closest('#gar .gi,#gar .gfoot,#gar .glnk');
   const t = g.querySelector('.gttl');
   t.textContent = '';
   t.append(mkEl('b', '', 'GARAGE'), mkEl('span', '', (clean(gDisp || myName) || 'Rider') + ' · Level ' + PROG.lv));
   const coins = shCoins(); /* 2.56: the rider's casino coins, always in view (only on their own screen) */
   if (coins >= 0) t.append(mkEl('i', 'gcoin', '🪙 ' + coins.toLocaleString() + ' casino coins'));
-  else if (LIVE && SH.srv && SH.srv.on && !SH.srv.linked) {
+  else if (LIVE && SH.srv && SH.srv.on && !SH.srv.linked && coinsWaiting().n > 0) {
     /* 2.78: a rider not linked to Discord: where the coins would be, how to get them (with the coins already waiting for the link) */
     const w = coinsWaiting(),
       b = btn(
-        '🪙 ' + (w.n > 0 ? w.n.toLocaleString() + ' coins waiting · Link Discord' : 'Link Discord for casino coins'),
+        '🪙 ' + w.n.toLocaleString() + ' coins waiting · Collect in Friends',
         () => {
           garShow(false);
           acctGo(true);
@@ -31651,6 +33444,7 @@ function garRender() {
       garItems(b.dataset.k).some(x => x.nw)
     );
   });
+  g.querySelectorAll('.gfilter').forEach(b => b.setAttribute('aria-pressed', b.dataset.filter === GAR.filter));
   const it = g.querySelector('.gitems');
   it.textContent = '';
   it.className = 'gitems ' + (tab === 'paint' ? 'gsw' : 'gcards');
@@ -31677,9 +33471,29 @@ function garRender() {
     b.onclick = () => garPick(tab, x.v);
     it.append(b);
   }
-  const s = L.find(x => x.v === pv) || L[0],
+  const s = L.find(x => x.v === pv),
     f = g.querySelector('.gfoot');
   f.textContent = '';
+  if (!s) {
+    const more = GTABS.find(([k]) => k !== tab && garItems(k).some(x => x.nw && x.ok));
+    if (!L.length) {
+      const empty = mkEl('div', 'gemptyView', 'Nothing new in ' + GTABS.find(([k]) => k === tab)[1] + '.');
+      it.append(empty);
+      const label = more ? 'See new ' + more[1].toLowerCase() : 'Show all items';
+      f.append(
+        btn(
+          label,
+          () => {
+            if (more) garTab(more[0]);
+            else garFilter('all');
+            g.querySelector('.gtab.on')?.focus({ preventScroll: true });
+          },
+          'lbtn sm'
+        )
+      );
+    } else f.append(mkEl('p', 'gfd', 'Pick an item to preview it on your bike.'));
+    return;
+  }
   const nm = mkEl('div', 'gfn');
   if (tab === 'paint') {
     const sw = mkEl('span', 'gfc');
@@ -31697,13 +33511,19 @@ function garRender() {
   f.append(nm, mkEl('p', 'gfd', s.d));
   const row = mkEl('div', 'lrow gfb');
   if (s.v === eq) row.append(mkEl('span', 'geq', '✓ Equipped'));
-  else if (s.ok) row.append(btn('Equip', () => garEquip(tab, s.v), 'lbtn go'));
+  else if (s.ok) row.append(btn('Equip', () => garEquip(tab, s.v), 'lbtn go gEquip'));
   else if (s.price) garShop(tab, row, s);
   else row.append(mkEl('span', 'glkt', '\u{1F512} ' + s.lk + (GAR.pv[garKey[tab]] !== eq ? '. Preview only.' : '')));
   if (tab === 'derez') row.append(btn('Play again', garBoom, 'lbtn'));
   if (SH.msg) f.append(mkEl('p', 'gfd gerr', SH.msg));
   if (tab === 'glow' && !SET.fx) f.append(mkEl('p', 'gfd', 'Rider effects are off in Settings, so glows are hidden.'));
   f.append(row);
+  if (refocus) {
+    const same = [...g.querySelectorAll('.gfoot button,.glnk')].find(b => b.textContent === active.textContent && !b.disabled);
+    const target = same || it.querySelector('.gi.sel') || g.querySelector('.gtab.on');
+    target?.focus({ preventScroll: true });
+    target?.scrollIntoView({ block: 'nearest' });
+  }
 }
 /* the footer for an item from the shop this rider does not own yet: the price, then Buy (two taps, so coins are never spent by accident),
    or what stands in the way (not linked to Discord, not enough coins, the shop closed) */
@@ -31756,8 +33576,8 @@ function garShop(tab, row, s) {
       )
     );
 }
-/* ===== the menu card box (2.51): the info cards on the main menu (Level Rush, Double XP week, prime time, Discord, new rewards,
-   tournaments starting, the welcome card, tips) share one box and show one at a time, with dots and arrows, a swipe on phones, and a slow
+/* ===== the menu card box (2.51): the info cards on the main menu (Level Rush, Double XP week, prime time, coins, new rewards,
+   tournaments starting, tips) share one box and show one at a time, with dots and arrows, a swipe on phones, and a slow
    turn on their own. Each card keeps its own code and its hidden attribute; this only picks which one is on top. The others stay in place,
    see-through and inert, so the box is as tall as its tallest card and the Play button under it never jumps. ===== */
 var FD = { i: '', ids: [], urg: [], key: '', at: 0, hold: 0, menu: false, sx: null, sy: 0 };
@@ -31777,8 +33597,6 @@ function fdRank(e) {
       return e.classList.contains('rdy') ? 1 : 4; /* Level Rush: a reward to redeem, or the event */
     case 'prm':
       return e.classList.contains('on') ? 1.5 : 8; /* prime time now, or when it is */
-    case 'dcw':
-      return 2; /* a new rider who came on a friend's link */
     case 'nwr':
       return 3; /* new rewards */
     case 'dlk':
@@ -31888,7 +33706,7 @@ const FD_PH = matchMedia('(max-width: 860px) and (min-height: 521px)');
 function fdTip() {
   const t = $('tip'),
     f = $('mfeed'),
-    h = $('mhd');
+    h = $('modeHead');
   if (!t || !f || !h) return;
   if (FD_PH.matches && t.parentElement === f) {
     h.before(t);
@@ -32661,7 +34479,7 @@ if ($('mcoin')) {
 var SH_READY = true;
 shCur();
 shLook();
-/* ===== 2.59: the Combat Record, the first tab of Progress: a rider's dog tag (name, rank, level, XP), their service record in numbers,
+/* ===== 2.59: the Combat Record, the Record tab of Progress: a rider's dog tag (name, rank, level, XP), their service record in numbers,
    their medals (the exclusive rewards), the next promotions, and the rest of what Progress showed before.
    SVC keeps the new service record counters per rider name on this device (gr-svc), counted from 2.59 on: real riders derezzed (hk), the
    best derez streak in one ride (bs), challenges done (cd) and Claude duels won on Hard (ch). ===== */
@@ -32720,9 +34538,8 @@ function recStats() {
   ];
 }
 
-function recRender(L) {
-  const nm = LIVE && (gDisp || myName) ? gDisp || myName : 'Rider';
-  L.append(mkEl('h2', 'rech', 'Combat Record'));
+function recTag(L) {
+  const nm = gDisp || myName || 'Rider';
   /* the dog tag */
   {
     const tag = mkEl('div', 'rtag'),
@@ -32741,18 +34558,89 @@ function recRender(L) {
     tag.append(top, t, bar, xt);
     L.append(tag);
   }
-  {
-    const nl = nwList();
-    if (nl.length) {
-      NWS = true;
-      const d = mkEl('div', 'nwbox');
-      d.append(
-        mkEl('b', '', nl.length === 1 ? 'New reward' : 'New rewards'),
-        mkEl('span', '', nl.join(', ')),
-        mkEl('small', '', 'Try them on and equip them in the Garage.')
-      );
-      L.append(d);
-    }
+}
+
+/* Keep the next two goals on screen even when one level jump earned a long list of rewards. */
+function recHome(L) {
+  recTag(L);
+  const pair = mkEl('div', 'recPair'),
+    pending = nwList().slice().reverse(),
+    latest = svc().lastUnlock || pending[0],
+    lastLevel =
+      !latest &&
+      rewardMap()
+        .filter(([lv]) => lv <= PROG.lv)
+        .at(-1),
+    shown = latest || lastLevel?.[1][0],
+    next = nextRew(PROG.lv),
+    block = (label, cls, parent = L) => {
+      const d = mkEl('div', 'recGoal ' + cls);
+      d.append(mkEl('h3', '', label));
+      parent.append(d);
+      return d;
+    };
+  L.append(pair);
+  if (shown) block(latest ? 'Latest unlock' : 'Latest level reward', 'recLatest', pair).append(nwRow(shown));
+  const up = block('Next reward', 'recNext', pair);
+  if (next) {
+    const row = mkEl('div', 'recGoalLine');
+    row.append(mkEl('b', '', next[1]), mkEl('span', '', 'Level ' + next[0]));
+    up.append(row);
+  } else up.append(mkEl('b', '', 'All level rewards unlocked'));
+  const list = chList(),
+    active = list.filter(c => !chDone(c)).sort((a, b) => chVal(b) / b.n - chVal(a) / a.n)[0],
+    goal = block(active ? (active.id[0] === 'd' ? 'Daily challenge' : 'Weekly challenge') : 'Challenges', 'recActive');
+  if (active) {
+    const val = chVal(active),
+      bar = mkEl('div', 'xpbar'),
+      fill = mkEl('i'),
+      line = mkEl('div', 'recGoalLine');
+    fill.style.width = (100 * val) / active.n + '%';
+    bar.append(fill);
+    line.append(
+      mkEl('b', '', active.txt),
+      mkEl('span', '', active.t === 'time' ? fmtT(val) + ' / ' + fmtT(active.n) : Math.floor(val) + ' / ' + active.n)
+    );
+    goal.append(line, bar);
+  } else
+    goal.append(
+      mkEl('b', '', list.length ? 'All current challenges complete' : CHL.busy ? 'Loading challenges…' : 'No challenges available')
+    );
+  const jump = btn(chReady() ? 'Claim rewards' : 'All challenges', () => prgShow(true, 'ch'), 'lbtn sm');
+  goal.append(jump);
+  const rest = pending.filter(name => name !== shown);
+  if (rest.length) {
+    const more = block('More new rewards · ' + rest.length, 'recLatest');
+    rest.forEach(name => more.append(nwRow(name)));
+    if (!active) L.append(goal);
+  }
+  const links = mkEl('div', 'recLinks');
+  links.append(btn('Stats & medals', () => prgShow(true, 'prog'), 'lbtn'));
+  if (!run) links.append(btn('Open Garage', () => garShow(true), 'lbtn'));
+  L.append(links);
+}
+
+/* Each earned cosmetic in the full record can be previewed without hunting through a Garage tab. */
+function recPreviews(row, names) {
+  if (run) return;
+  const items = names.filter(name => garReward(name));
+  if (!items.length) return;
+  const actions = mkEl('div', 'recPreviews');
+  items.forEach(name => {
+    const b = btn(items.length === 1 ? 'Try on' : name, () => garOpenReward(name), 'lbtn sm');
+    b.setAttribute('aria-label', 'Try on ' + name + ' in Garage');
+    actions.append(b);
+  });
+  row.append(actions);
+}
+
+function recRender(L) {
+  L.append(mkEl('h2', 'rech', 'Combat Record'));
+  recTag(L);
+  const nl = nwList();
+  if (nl.length) {
+    const b = btn(nl.length === 1 ? '1 new reward' : nl.length + ' new rewards', () => prgShow(true), 'lbtn sm');
+    L.append(b);
   }
   /* the service record */
   L.append(mkEl('h2', 'sub', 'Service record'));
@@ -32815,6 +34703,7 @@ function recRender(L) {
           exRewards(k).join(', ') + (on ? '  -  earned' : '  -  ' + how + (CLN[k] ? ' (' + Math.min(CWN, CLN[k]) + '/' + CLN[k] + ')' : ''))
         )
       );
+      if (on) recPreviews(d, exRewards(k));
       box.append(d);
     });
     L.append(box);
@@ -32832,7 +34721,7 @@ function recRender(L) {
     )
   );
   /* 2.50: paint, trail, glow and derez burst are picked in the Garage */
-  {
+  if (!run) {
     const gc = mkEl('div', 'pgar');
     gc.append(
       mkEl('b', '', 'Garage'),
@@ -32875,9 +34764,10 @@ function recRender(L) {
     rewardMap().forEach(([l, r]) => {
       const x = mkEl('div', 'rw' + (PROG.lv >= l ? ' on' : '') + (r.some(nwHas) ? ' nwr' : ''));
       x.append(mkEl('b', '', 'Lv ' + l), mkEl('span', '', r.join(', ')));
+      if (PROG.lv >= l) recPreviews(x, r);
       d.append(x);
     });
-    if (rewardMap().some(([, r]) => r.some(nwHas))) d.open = true;
+    s.tabIndex = 0;
     L.append(d);
   }
 }
@@ -34064,6 +35954,54 @@ function padTop(e) {
   const t = document.elementFromPoint(x, y);
   return !!t && (host.contains(t) || t.contains(host) || (!!t.closest('#itg .igliv') && $('itg').contains(e)));
 }
+/* When a menu dialog opens, its controls own navigation until Back. A keyboard
+   or controller user returns to the button they pressed, including on phones. */
+const menuPanels = ['acg', 'pfd', 'itg', 'dci', 'stg', 'frd', 'wn', 'prg', 'glb', 'lobby', 'rwd'];
+function menuPanel() {
+  if (GAR.on) return $('gar');
+  if (padShown('adp')) return $('adp');
+  if (padShown('dmn') || padShown('tnp') || padShown('evp')) return null;
+  const id = menuPanels.find(padShown);
+  return id ? $(id) : null;
+}
+{
+  let last = null,
+    opener = null;
+  const sync = () => {
+    const active = menuPanel();
+    if (active === last) return;
+    const cur = document.activeElement;
+    if (active) {
+      if (!last && cur?.closest('#ov,#pz,#hb')) opener = cur;
+      if (!active.contains(cur) && !padShown('upd') && ['glb', 'frd', 'stg', 'lobby', 'wn', 'dci'].includes(active.id)) {
+        const first = active.querySelector('.stChoice[aria-pressed="true"],#gscope button,.frplay,.lbtn:not([disabled])');
+        const target = active.id === 'wn' ? active.querySelector('.pnx') : first;
+        if (target?.getClientRects().length) target.focus({ preventScroll: true });
+      }
+    } else {
+      if (opener?.getClientRects().length && (!cur || cur === document.body || last?.contains(cur))) opener.focus({ preventScroll: true });
+      opener = null;
+    }
+    last = active;
+  };
+  const panels = new MutationObserver(sync);
+  for (const id of menuPanels) if ($(id)) panels.observe($(id), { attributes: true, attributeFilter: ['style'] });
+  addEventListener('keydown', e => {
+    if (e.code !== 'Tab' || kCap || padShown('upd')) return;
+    const el = menuPanel();
+    if (!el || !['glb', 'frd', 'stg', 'lobby', 'wn', 'dci', 'prg', 'gar', 'adp'].includes(el.id)) return;
+    const controls = [...el.querySelectorAll('button, input, a[href], select, textarea, [tabindex]')].filter(
+      c => !c.disabled && c.tabIndex >= 0 && c.getClientRects().length
+    );
+    if (!controls.length) return;
+    const first = controls[0],
+      end = controls[controls.length - 1];
+    if (!controls.includes(document.activeElement) || document.activeElement === (e.shiftKey ? first : end)) {
+      e.preventDefault();
+      (e.shiftKey ? end : first).focus();
+    }
+  });
+}
 function padCands() {
   const out = [];
   for (const e of document.querySelectorAll('button,a[href],input:not([type="hidden"]),select,textarea,[tabindex]')) {
@@ -34078,12 +36016,8 @@ function padCands() {
       continue;
     if (padTop(e)) out.push(e);
   }
-  /* 2.77: the Item guide is a dialog: while it is up, only its own buttons (the menu behind it stays put) */
-  const G = $('itg');
-  if (G && G.style.display === 'block') {
-    const g = out.filter(e => G.contains(e) || e.closest('#upd')); /* the update banner sits above it */
-    if (g.length) return g;
-  }
+  const dialog = menuPanel();
+  if (dialog) return out.filter(e => dialog.contains(e) || e.closest('#upd'));
   return out;
 }
 function padFocus(e) {
@@ -34919,7 +36853,7 @@ for (const m of TM.values()) {
 TM.clear();
 ckey = '';
 chunks();
-/* ===== The owner's Admin panel (2.74). Only the owner (Cook; client/shim.js GR_OWN.me) sees it: a tile on the main menu and an Admin
+/* ===== The owner's Admin panel (2.74). Only the owner (Cook; client/shim.js GR_OWN.me) sees it: an entry in the main menu navigation and an Admin
    button in the ride's top bar. Every action goes to POST /admin (src/admin.js), which checks the owner's private key, so the page only
    hides the panel from everyone else; it cannot be used by them.
    Every rider's game also takes what the owner sets, from the server only ('adm' events from peer 'srv', and GR_NET.adm on connecting):
@@ -35118,20 +37052,15 @@ function admEntry() {
   }
   if (b) b.style.display = me ? '' : 'none';
   let t = $('tadm');
-  if (!t && me && $('mtiles')) {
-    t = mkEl('section', 'mtile madm');
+  if (!t && me && $('mnav')) {
+    t = btn('', () => admShow(true), '');
     t.id = 'tadm';
-    const body = mkEl('div', 'mbody');
-    body.append(
-      mkEl('span', 'mk', 'Owner only'),
-      mkEl('h3', '', 'Admin panel'),
-      mkEl('p', '', 'Release health, next-round rules, live stats, announcements and rider controls.')
-    );
-    t.append(body);
-    t.tabIndex = 0;
-    t.onclick = () => admShow(true);
-    t.onkeydown = e => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), admShow(true));
-    $('mtiles').append(t);
+    t.setAttribute('aria-label', 'Admin panel');
+    t.title = 'Admin panel';
+    t.innerHTML =
+      '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 8 3v6q0 6-8 11-8-5-8-11V5zM8 11l3 3 5-5"/></svg>';
+    t.append(mkEl('span', 'mnl', 'Admin'));
+    $('mnav').append(t);
   }
   if (t) t.style.display = me ? '' : 'none';
 }
@@ -35220,6 +37149,7 @@ function admShow(on, quick = run) {
     P.scrollTop = 0;
     ADM.msg = '';
     admRender();
+    if (!run) P.querySelector('.pnx')?.focus({ preventScroll: true });
     admRefresh(true);
     admLoadRules();
     if (!quick) admLoadHealth();
@@ -35234,7 +37164,7 @@ function admShow(on, quick = run) {
         admLoadRules();
       }
     }, 400);
-  }
+  } else if (!run) $('tadm')?.focus({ preventScroll: true });
 }
 /* Refresh only the rules section when another arena finishes. Leave the other inputs alone. */
 async function admLoadRules() {

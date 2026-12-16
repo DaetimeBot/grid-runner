@@ -76,6 +76,54 @@ function padTop(e) {
   const t = document.elementFromPoint(x, y);
   return !!t && (host.contains(t) || t.contains(host) || (!!t.closest('#itg .igliv') && $('itg').contains(e)));
 }
+/* When a menu dialog opens, its controls own navigation until Back. A keyboard
+   or controller user returns to the button they pressed, including on phones. */
+const menuPanels = ['acg', 'pfd', 'itg', 'dci', 'stg', 'frd', 'wn', 'prg', 'glb', 'lobby', 'rwd'];
+function menuPanel() {
+  if (GAR.on) return $('gar');
+  if (padShown('adp')) return $('adp');
+  if (padShown('dmn') || padShown('tnp') || padShown('evp')) return null;
+  const id = menuPanels.find(padShown);
+  return id ? $(id) : null;
+}
+{
+  let last = null,
+    opener = null;
+  const sync = () => {
+    const active = menuPanel();
+    if (active === last) return;
+    const cur = document.activeElement;
+    if (active) {
+      if (!last && cur?.closest('#ov,#pz,#hb')) opener = cur;
+      if (!active.contains(cur) && !padShown('upd') && ['glb', 'frd', 'stg', 'lobby', 'wn', 'dci'].includes(active.id)) {
+        const first = active.querySelector('.stChoice[aria-pressed="true"],#gscope button,.frplay,.lbtn:not([disabled])');
+        const target = active.id === 'wn' ? active.querySelector('.pnx') : first;
+        if (target?.getClientRects().length) target.focus({ preventScroll: true });
+      }
+    } else {
+      if (opener?.getClientRects().length && (!cur || cur === document.body || last?.contains(cur))) opener.focus({ preventScroll: true });
+      opener = null;
+    }
+    last = active;
+  };
+  const panels = new MutationObserver(sync);
+  for (const id of menuPanels) if ($(id)) panels.observe($(id), { attributes: true, attributeFilter: ['style'] });
+  addEventListener('keydown', e => {
+    if (e.code !== 'Tab' || kCap || padShown('upd')) return;
+    const el = menuPanel();
+    if (!el || !['glb', 'frd', 'stg', 'lobby', 'wn', 'dci', 'prg', 'gar', 'adp'].includes(el.id)) return;
+    const controls = [...el.querySelectorAll('button, input, a[href], select, textarea, [tabindex]')].filter(
+      c => !c.disabled && c.tabIndex >= 0 && c.getClientRects().length
+    );
+    if (!controls.length) return;
+    const first = controls[0],
+      end = controls[controls.length - 1];
+    if (!controls.includes(document.activeElement) || document.activeElement === (e.shiftKey ? first : end)) {
+      e.preventDefault();
+      (e.shiftKey ? end : first).focus();
+    }
+  });
+}
 function padCands() {
   const out = [];
   for (const e of document.querySelectorAll('button,a[href],input:not([type="hidden"]),select,textarea,[tabindex]')) {
@@ -90,12 +138,8 @@ function padCands() {
       continue;
     if (padTop(e)) out.push(e);
   }
-  /* 2.77: the Item guide is a dialog: while it is up, only its own buttons (the menu behind it stays put) */
-  const G = $('itg');
-  if (G && G.style.display === 'block') {
-    const g = out.filter(e => G.contains(e) || e.closest('#upd')); /* the update banner sits above it */
-    if (g.length) return g;
-  }
+  const dialog = menuPanel();
+  if (dialog) return out.filter(e => dialog.contains(e) || e.closest('#upd'));
   return out;
 }
 function padFocus(e) {

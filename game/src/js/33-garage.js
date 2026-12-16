@@ -3,7 +3,23 @@
    Glow and Derez. Tapping an item shows it on the bike right away, even a locked one; Equip keeps it. Some items in every tab are bought
    with casino coins instead of unlocked (the shop: 37-shop.js, prices in SHOPP). The color, trail style, glow, derez burst, wheels and body
    all reach other riders through presence. GAR.pv is what the bike shows while the Garage is open. ===== */
-var GAR = { on: false, tab: 'paint', pv: null, a: 0, bt: 0, seen: false, pt: 0.26, zm: 1, av: 0, drag: 0, spin: 1, z: 1, dn: 0, aim: null };
+var GAR = {
+  on: false,
+  tab: 'paint',
+  filter: 'all',
+  notice: '',
+  pv: null,
+  a: 0,
+  bt: 0,
+  pt: 0.26,
+  zm: 1,
+  av: 0,
+  drag: 0,
+  spin: 1,
+  z: 1,
+  dn: 0,
+  aim: null
+};
 /* 2.52 camera: a close-up lens (vertical field of view in degrees) and the bike's size, so the camera can stand at the distance where the
    bike fills the open part of the screen (GAR_FILL of its smaller side) on any screen. a = turn, pt = height (radians above level),
    zm = zoom (drag, wheel, pinch), av = spin left over from a drag, spin = how much of the slow turn is on. */
@@ -67,7 +83,7 @@ function garItems(tab) {
               : x[3]
                 ? 'An exclusive color.'
                 : 'Unlocks at level ' + x[0] + '.',
-        nw: !!x && !h.only && nwHas(x[2] + ' color')
+        nw: !h.only && nwHas(n + ' color')
       };
     });
   if (tab === 'wheels' || tab === 'body')
@@ -110,13 +126,33 @@ const garEq = tab =>
           : tab === 'glow'
             ? PROG.gfx
             : PROG.bfx;
-function garShow(on) {
+/* Reward names use the same suffixes as levelUp and exRewards, including older saved colors. */
+function garRewardName(tab, x) {
+  return x.n + (tab === 'paint' ? ' color' : tab === 'derez' ? ' derez burst' : ' ' + tab);
+}
+function garReward(name) {
+  if (!nwCosmetic(name)) return null;
+  const tab = name.endsWith(' color') ? 'paint' : name.endsWith(' trail') ? 'trail' : name.endsWith(' glow') ? 'glow' : 'derez';
+  const x = garItems(tab).find(x => x.ok && garRewardName(tab, x) === name);
+  return x ? { tab, v: x.v } : null;
+}
+function garOpenReward(name) {
+  const item = garReward(name);
+  if (!item || run || !document.body.classList.contains('inmenu')) return false;
+  rwdShow(null);
+  garShow(true, item);
+  return GAR.on;
+}
+function garShow(on, item) {
   if (on === GAR.on) return;
   if (on && (run || !document.body.classList.contains('inmenu'))) return;
   if (on) {
     ['prg', 'glb', 'frd', 'stg', 'pfd', 'evp'].forEach(id => $(id) && $(id).style.display === 'block' && (PNL[id] || (() => {}))());
     if ($('evp')) $('evp').style.display = 'none';
     GAR.on = true;
+    GAR.filter = 'all';
+    GAR.notice = '';
+    if (item) GAR.tab = item.tab;
     GAR.pv = { col: myCol, sty: PROG.sty, gfx: PROG.gfx, bfx: PROG.bfx, wh: whEq(), bd: bdEq() };
     SH.msg = SH.ask = '';
     shWallet();
@@ -130,18 +166,15 @@ function garShow(on) {
     garRender();
     document.body.classList.add('garage');
     $('gar').style.display = 'flex';
-    const f = $('gar').querySelector('.gtab.on');
-    if (f) f.focus({ preventScroll: true });
+    if (item) garPick(item.tab, item.v);
+    const f = $('gar').querySelector(item ? '.gEquip' : '.gtab.on') || $('gar').querySelector('.gi.sel');
+    f?.focus({ preventScroll: true });
   } else {
     GAR.on = false;
     document.body.classList.remove('garage');
     if ($('gar')) $('gar').style.display = 'none';
     garStage(false);
     cam.clearViewOffset();
-    if (NWS) {
-      NWS = false;
-      nwClear();
-    }
     progUI();
     if ($('garm')) $('garm').focus({ preventScroll: true });
   }
@@ -211,7 +244,7 @@ function garCam(dt) {
     g = $('gar'),
     pn = g && g.querySelector('.gpan'),
     tp = g && g.querySelector('.gtop'),
-    side = W > H * 1.05 && W > 700;
+    side = (W >= H * 1.05 && W > 700) || (W >= 540 && H <= 440);
   let x0 = 0,
     x1 = W,
     y0 = 0,
@@ -355,7 +388,16 @@ function garBuild() {
       'ghint',
       matchMedia('(pointer: coarse)').matches ? 'Drag to look around · pinch to zoom' : 'Drag to look around · scroll to zoom'
     );
-  pan.append(hd, tabs, items, foot, hint);
+  const filters = mkEl('div', 'gfilters');
+  filters.setAttribute('role', 'group');
+  filters.setAttribute('aria-label', 'Show items');
+  for (const label of ['All', 'Owned', 'New']) {
+    const k = label.toLowerCase();
+    const b = btn(label, () => garFilter(k), 'gfilter');
+    b.dataset.filter = k;
+    filters.append(b);
+  }
+  pan.append(hd, tabs, filters, items, foot, hint);
   g.append(stage, top, pan);
   document.body.append(g);
 }
@@ -364,6 +406,7 @@ function garSide() {
   GAR.aim = Math.PI / 2 + Math.PI * Math.round((GAR.a - Math.PI / 2) / Math.PI);
 }
 function garTab(k) {
+  if (GAR.tab !== k) GAR.notice = '';
   GAR.tab = k;
   SH.ask = SH.msg = '';
   shWallet();
@@ -372,14 +415,42 @@ function garTab(k) {
   const it = $('gar').querySelector('.gitems');
   if (it) it.scrollTop = 0;
 }
+/* New follows the first marked tab when the current tab has no new items. Only a deliberate preview retires a mark. */
+function garFilter(mode) {
+  GAR.filter = mode;
+  GAR.notice = '';
+  let tab = GAR.tab;
+  if (mode === 'new') {
+    const fresh = k => garItems(k).some(x => x.ok && x.nw);
+    if (!fresh(tab)) tab = GTABS.find(([k]) => fresh(k))?.[0] || tab;
+  }
+  if (mode !== 'all') {
+    for (const [k] of GTABS) {
+      const key = garKey[k];
+      if (!garItems(k).some(x => x.v === GAR.pv[key] && x.ok && (mode === 'owned' || x.nw))) GAR.pv[key] = garEq(k);
+    }
+    garApply();
+  }
+  garTab(tab);
+}
 /* tapping an item: show it on the bike */
 function garPick(tab, v) {
+  if (!GAR.on || GAR.tab !== tab) return;
+  const x = garItems(tab).find(x => x.v === v);
+  if (!x) return;
   GAR.pv[garKey[tab]] = v;
   SH.ask = SH.msg = '';
   if (tab === 'paint' || tab === 'trail' || tab === 'wheels' || tab === 'body') garApply();
   if (tab === 'wheels' || tab === 'body') garSide();
   if (tab === 'derez') garBoom();
+  if (x.ok && x.nw) {
+    GAR.notice = garRewardName(tab, x);
+    nwClear(GAR.notice);
+  }
   garRender();
+  const selected = $('gar').querySelector('.gi.sel');
+  selected?.scrollIntoView({ block: 'nearest' });
+  selected?.focus({ preventScroll: true });
 }
 function garBoom() {
   if (!GAR.on) return;
@@ -398,6 +469,7 @@ function garBoom() {
   }, 450);
 }
 function garEquip(tab, v) {
+  if (!garItems(tab).some(x => x.ok && x.v === v)) return;
   if (tab === 'paint') setCol(v);
   else if (tab === 'wheels' || tab === 'body') {
     shCur()[tab === 'body' ? 'b' : 'e'] = v;
@@ -405,6 +477,7 @@ function garEquip(tab, v) {
   } else if (tab === 'trail') PROG.sty = v;
   else if (tab === 'glow') PROG.gfx = v;
   else PROG.bfx = v;
+  if (LIVE) proSave();
   SND.play('ding');
   refreshSw();
   garRender();
@@ -424,20 +497,23 @@ function garRender() {
   const g = $('gar');
   if (!g || !GAR.on) return;
   const tab = GAR.tab,
-    L = garItems(tab),
+    L = garItems(tab).filter(
+      x => GAR.filter === 'all' || (x.ok && (GAR.filter === 'owned' || x.nw || GAR.notice === garRewardName(tab, x)))
+    ),
     eq = garEq(tab),
     pv = GAR.pv[garKey[tab]];
-  if (L.some(x => x.nw)) NWS = true;
+  const active = document.activeElement,
+    refocus = active.closest('#gar .gi,#gar .gfoot,#gar .glnk');
   const t = g.querySelector('.gttl');
   t.textContent = '';
   t.append(mkEl('b', '', 'GARAGE'), mkEl('span', '', (clean(gDisp || myName) || 'Rider') + ' · Level ' + PROG.lv));
   const coins = shCoins(); /* 2.56: the rider's casino coins, always in view (only on their own screen) */
   if (coins >= 0) t.append(mkEl('i', 'gcoin', '🪙 ' + coins.toLocaleString() + ' casino coins'));
-  else if (LIVE && SH.srv && SH.srv.on && !SH.srv.linked) {
+  else if (LIVE && SH.srv && SH.srv.on && !SH.srv.linked && coinsWaiting().n > 0) {
     /* 2.78: a rider not linked to Discord: where the coins would be, how to get them (with the coins already waiting for the link) */
     const w = coinsWaiting(),
       b = btn(
-        '🪙 ' + (w.n > 0 ? w.n.toLocaleString() + ' coins waiting · Link Discord' : 'Link Discord for casino coins'),
+        '🪙 ' + w.n.toLocaleString() + ' coins waiting · Collect in Friends',
         () => {
           garShow(false);
           acctGo(true);
@@ -456,6 +532,7 @@ function garRender() {
       garItems(b.dataset.k).some(x => x.nw)
     );
   });
+  g.querySelectorAll('.gfilter').forEach(b => b.setAttribute('aria-pressed', b.dataset.filter === GAR.filter));
   const it = g.querySelector('.gitems');
   it.textContent = '';
   it.className = 'gitems ' + (tab === 'paint' ? 'gsw' : 'gcards');
@@ -482,9 +559,29 @@ function garRender() {
     b.onclick = () => garPick(tab, x.v);
     it.append(b);
   }
-  const s = L.find(x => x.v === pv) || L[0],
+  const s = L.find(x => x.v === pv),
     f = g.querySelector('.gfoot');
   f.textContent = '';
+  if (!s) {
+    const more = GTABS.find(([k]) => k !== tab && garItems(k).some(x => x.nw && x.ok));
+    if (!L.length) {
+      const empty = mkEl('div', 'gemptyView', 'Nothing new in ' + GTABS.find(([k]) => k === tab)[1] + '.');
+      it.append(empty);
+      const label = more ? 'See new ' + more[1].toLowerCase() : 'Show all items';
+      f.append(
+        btn(
+          label,
+          () => {
+            if (more) garTab(more[0]);
+            else garFilter('all');
+            g.querySelector('.gtab.on')?.focus({ preventScroll: true });
+          },
+          'lbtn sm'
+        )
+      );
+    } else f.append(mkEl('p', 'gfd', 'Pick an item to preview it on your bike.'));
+    return;
+  }
   const nm = mkEl('div', 'gfn');
   if (tab === 'paint') {
     const sw = mkEl('span', 'gfc');
@@ -502,13 +599,19 @@ function garRender() {
   f.append(nm, mkEl('p', 'gfd', s.d));
   const row = mkEl('div', 'lrow gfb');
   if (s.v === eq) row.append(mkEl('span', 'geq', '✓ Equipped'));
-  else if (s.ok) row.append(btn('Equip', () => garEquip(tab, s.v), 'lbtn go'));
+  else if (s.ok) row.append(btn('Equip', () => garEquip(tab, s.v), 'lbtn go gEquip'));
   else if (s.price) garShop(tab, row, s);
   else row.append(mkEl('span', 'glkt', '\u{1F512} ' + s.lk + (GAR.pv[garKey[tab]] !== eq ? '. Preview only.' : '')));
   if (tab === 'derez') row.append(btn('Play again', garBoom, 'lbtn'));
   if (SH.msg) f.append(mkEl('p', 'gfd gerr', SH.msg));
   if (tab === 'glow' && !SET.fx) f.append(mkEl('p', 'gfd', 'Rider effects are off in Settings, so glows are hidden.'));
   f.append(row);
+  if (refocus) {
+    const same = [...g.querySelectorAll('.gfoot button,.glnk')].find(b => b.textContent === active.textContent && !b.disabled);
+    const target = same || it.querySelector('.gi.sel') || g.querySelector('.gtab.on');
+    target?.focus({ preventScroll: true });
+    target?.scrollIntoView({ block: 'nearest' });
+  }
 }
 /* the footer for an item from the shop this rider does not own yet: the price, then Buy (two taps, so coins are never spent by accident),
    or what stands in the way (not linked to Discord, not enough coins, the shop closed) */

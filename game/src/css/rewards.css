@@ -1,0 +1,472 @@
+/* Progress overview and exact reward previews */
+#prg {
+  width: min(484px, calc(100vw - 56px));
+  border-color: #ad89ff;
+  border-radius: 14px;
+}
+#prg .prgHead {
+  color: #d5b8ff;
+  margin: 0 0 8px;
+}
+#prg .tl {
+  display: grid;
+  grid-template-columns: 1fr 0.84fr 1.24fr 1.04fr;
+  gap: 5px;
+  margin-bottom: 14px;
+}
+#prg .tl .lbtn {
+  min-height: 38px;
+  padding: 4px 2px;
+  font:
+    700 14px/1.1 system-ui,
+    sans-serif;
+  letter-spacing: 0;
+  border-color: #8267bf;
+  color: #e2d2ff;
+  border-radius: 7px;
+}
+#prg .tl .lbtn.go,
+#prg .tl .lbtn:hover {
+  color: #130723;
+  background: #c6a3ff;
+  border-color: #c6a3ff;
+}
+#prg .prgClose {
+  margin-top: 14px;
+}
+#prg .rtag .ccard {
+  min-height: 54px;
+}
+#prg .recGoal {
+  --tone: #ffd23f;
+  background: linear-gradient(105deg, #ffcf4412, #0b141f);
+  border: 1px solid #ffd23f54;
+  padding: 12px 14px;
+  border-radius: 10px;
+  margin-top: 10px;
+}
+#prg .recNext {
+  --tone: #c8a2ff;
+  background: linear-gradient(105deg, #9552ff21, #0b141f);
+  border-color: #b88cff59;
+}
+#prg .recActive {
+  --tone: #19e6ff;
+  background: linear-gradient(105deg, #19e6ff17, #0b141f);
+  border-color: #19e6ff59;
+  display: grid;
+  gap: 7px;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+}
+#prg .recGoal h3 {
+  font:
+    800 11px/1.3 Orbitron,
+    sans-serif;
+  color: var(--tone);
+  margin: 0 0 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.11em;
+}
+#prg .recActive h3 {
+  margin: 0;
+}
+#prg .recActive .lbtn {
+  grid-row: 1;
+  grid-column: 2;
+}
+#prg .recActive :is(.recGoalLine, .xpbar),
+#prg .recActive > b {
+  grid-column: 1/-1;
+}
+#prg .recActive .xpbar {
+  margin: 0;
+  height: 6px;
+}
+#prg .recActive .xpbar i {
+  background: #19e6ff;
+}
+#prg .recGoalLine,
+.rewardRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+#prg .recGoal b,
+.rewardRow b {
+  font:
+    700 16px/1.3 system-ui,
+    sans-serif;
+  color: white;
+  overflow-wrap: anywhere;
+}
+#prg .recGoalLine span,
+.rewardRow span {
+  font:
+    600 13px/1.3 system-ui,
+    sans-serif;
+  color: #b4def1;
+  text-align: right;
+}
+#prg .recGoalLine span {
+  flex: none;
+}
+.rewardRow + .rewardRow {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid #ffffff24;
+}
+.rewardRow .rewardNew {
+  color: #ffd23f;
+  font:
+    800 11px/1.2 system-ui,
+    sans-serif;
+  letter-spacing: 0.06em;
+}
+.rewardRow .lbtn {
+  flex: none;
+  margin-left: auto;
+}
+#prg .recLinks {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 12px;
+}
+#prg .recLinks .lbtn {
+  padding: 8px 4px;
+}
+#prg .recLinks .lbtn:last-child {
+  border-color: #ff9cf6;
+  color: #ffbdf8;
+  background: #ff3df213;
+}
+#prg .rw:has(.recPreviews) {
+  flex-wrap: wrap;
+}
+#prg .rw:has(.recPreviews) > span {
+  flex: 1 1 45%;
+}
+#prg .recPreviews {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+#prg .rw,
+#prg p,
+#prg .rst small,
+#gar .gfd {
+  font-family: system-ui, sans-serif;
+  font-size: 14px;
+  line-height: 1.35;
+}
+#prg .rw:not(.on) {
+  color: #90b8c6;
+}
+#prg .recGoal .lbtn,
+#rwd .rewardRow .lbtn,
+#prg .recPreviews .lbtn {
+  min-height: 34px;
+  font-size: 11px;
+}
+#prg .recLatest .lbtn,
+#rwd .rewardRow .lbtn {
+  background: #ffd23f;
+  color: #100c01;
+  border-color: #ffd23f;
+}
+@media (max-width: 480px) {
+  #prg {
+    padding: 12px;
+    width: calc(100vw - 46px);
+  }
+  #prg .tl {
+    gap: 4px;
+  }
+  #prg .tl .lbtn {
+    font-size: 12px;
+    min-height: 40px;
+  }
+  #prg .recGoal {
+    padding: 9px 10px;
+  }
+  #prg .recGoal b,
+  .rewardRow b {
+    font-size: 15px;
+  }
+  #prg .recLinks .lbtn {
+    font-size: 12px;
+  }
+  #prg .recGoal .lbtn,
+  #rwd .rewardRow .lbtn {
+    min-height: 38px;
+    padding-inline: 8px;
+  }
+  #prg .rtag .ccard {
+    max-height: 64px;
+  }
+}
+@media (max-width: 360px) {
+  #prg .tl .lbtn {
+    font-size: 11px;
+  }
+  #prg .recLinks .lbtn {
+    font-size: 11px;
+  }
+  #prg .recGoal h3 {
+    font-size: 10px;
+  }
+}
+/* A horizontal rider card leaves room for both rewards on phones held sideways. */
+@media (min-width: 540px) and (max-height: 480px) {
+  #prg {
+    padding: 12px;
+    width: min(672px, calc(100vw - 60px - var(--sal) - var(--sar)));
+  }
+  #prg .prgHead {
+    float: left;
+    padding-right: 12px;
+    font-size: 16px;
+    min-height: 38px;
+  }
+  #prg .tl {
+    margin: 0 45px 10px 0;
+    gap: 4px;
+  }
+  #prg .tl .lbtn {
+    font-size: 12px;
+  }
+  #prg .rtag {
+    clear: both;
+    display: grid;
+    grid-template-columns: 44% 1fr;
+    align-items: center;
+    gap: 2px 12px;
+    margin: 0;
+  }
+  #prg .rtag .ccard {
+    grid-column: 1;
+    grid-row: 1/4;
+    height: 57px;
+  }
+  #prg .rtag .ccn b {
+    font-size: 13px;
+  }
+  #prg .rtag .prgt,
+  #prg .rtag .rxp {
+    margin: 0;
+  }
+  #prg .recPair {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  #prg .recGoal {
+    margin-top: 8px;
+    padding: 8px 10px;
+  }
+  #prg .recGoal b {
+    font-size: 14px;
+  }
+  #prg .recNext:only-child {
+    grid-column: 1/-1;
+  }
+  #prg .recNext .recGoalLine {
+    min-height: 34px;
+  }
+  #prg .recActive {
+    grid-template-columns: auto 1fr auto;
+    column-gap: 12px;
+  }
+  #prg .recActive .lbtn {
+    grid-column: 3;
+  }
+  #prg .recActive .recGoalLine {
+    grid-row: 1;
+    grid-column: 2;
+  }
+}
+/* Filters stay in reach above the scrolling inventory. */
+#gar .gfilters {
+  display: grid;
+  flex: none;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  margin-top: 9px;
+  padding: 3px;
+  background: #0b1e2b;
+  border-radius: 9px;
+}
+#gar .gfilter {
+  height: 32px;
+  background: transparent;
+  border: 0;
+  border-radius: 7px;
+  font:
+    700 13px/1 system-ui,
+    sans-serif;
+  color: #acd9eb;
+  cursor: pointer;
+}
+#gar .gfilter[aria-pressed='true'] {
+  background: #17405a;
+  color: #fff;
+  box-shadow: inset 0 0 0 1px #19e6ff96;
+}
+#gar .gfilter:focus-visible,
+#gar .gi:focus-visible,
+#gar .gtab:focus-visible {
+  outline: 2px solid white;
+  outline-offset: -2px;
+}
+@media (max-aspect-ratio: 21/20), (max-width: 700px) {
+  #gar.gmin .gfilters {
+    display: none;
+  }
+}
+#gar .gemptyView {
+  grid-column: 1/-1;
+  padding-top: 12px;
+  text-align: center;
+  font:
+    600 14px system-ui,
+    sans-serif;
+  color: #a2ccda;
+}
+#gar .gEquip {
+  flex: 1;
+  min-height: 40px;
+}
+#gar .gfoot {
+  overflow-y: auto;
+  max-height: 44%;
+  touch-action: pan-y;
+}
+#gar.gmin .gfoot {
+  max-height: 28vh;
+}
+#gar .gitems.gcards {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+#gar .gcards .gi b {
+  overflow-wrap: anywhere;
+}
+@media (max-height: 700px) and (orientation: portrait) {
+  #gar:not(.gmin) .gpan {
+    height: 46vh;
+  }
+  #gar .gfilters {
+    margin-top: 5px;
+    padding: 2px;
+  }
+  #gar .gfilter {
+    height: 28px;
+  }
+  #gar .gitems {
+    margin: 5px 0;
+  }
+  #gar .gfoot {
+    padding-top: 5px;
+  }
+  #gar .gfd {
+    font-size: 12px;
+    margin: 2px 0 6px;
+  }
+}
+@media (min-width: 540px) and (max-height: 440px) {
+  #gar .gpan,
+  #gar.gmin .gpan {
+    left: auto;
+    top: 0;
+    bottom: 0;
+    height: auto;
+    width: 46vw;
+    box-sizing: border-box;
+    border-radius: 0;
+    border-top: 0;
+    border-left: 1px solid #ff3df280;
+    padding: 8px max(9px, var(--sar)) max(8px, env(safe-area-inset-bottom, 0px)) 9px;
+  }
+  #gar .ghandle,
+  #gar .ghint {
+    display: none;
+  }
+  #gar.gmin .gtabs,
+  #gar.gmin .gfilters,
+  #gar.gmin .gitems {
+    display: grid;
+  }
+  #gar.gmin .gfoot {
+    max-height: 44%;
+  }
+  #gar .gtab {
+    height: 32px;
+    font:
+      700 12px system-ui,
+      sans-serif;
+  }
+  #gar .gfilters {
+    margin-top: 5px;
+    padding: 2px;
+  }
+  #gar .gfilter {
+    height: 28px;
+  }
+  #gar .gitems {
+    margin: 6px 0;
+  }
+  #gar .gitems.gsw {
+    grid-template-columns: repeat(auto-fill, minmax(35px, 1fr));
+    gap: 7px;
+  }
+  #gar .gcards .gi {
+    padding: 7px;
+  }
+  #gar .gcards .gi b {
+    font-size: 12px;
+  }
+  #gar .gfoot {
+    padding-top: 6px;
+  }
+  #gar .gfd {
+    font-size: 12px;
+    margin: 3px 0 6px;
+  }
+  #gar .gfn b {
+    font-size: 13px;
+  }
+  #gar .gtop {
+    max-width: 49vw;
+    gap: 7px;
+  }
+  #gar .gttl b {
+    font-size: 15px;
+  }
+  #gar .gttl span,
+  #gar .gttl .glnk,
+  #gar .gttl .gcoin {
+    font-size: 11px;
+  }
+}
+@media (min-width: 540px) and (max-width: 650px) and (max-height: 440px) {
+  #gar .gtab {
+    font-size: 10px;
+  }
+}
+
+/* The ride summary must leave the phone's Play button available for the next ride. */
+@media (max-width: 860px) and (min-height: 521px) {
+  body.inmenu #rwd {
+    box-sizing: border-box;
+    width: min(460px, calc(100vw - 20px));
+    top: max(10px, env(safe-area-inset-top, 0px));
+    transform: translateX(-50%);
+    max-height: min(42dvh, max(164px, calc(var(--playTop, 38dvh) - 22px - env(safe-area-inset-top, 0px))));
+    padding: 14px;
+    overscroll-behavior: contain;
+    box-shadow:
+      0 10px 34px #000a,
+      0 0 20px #ffd23f22;
+  }
+}

@@ -42,6 +42,8 @@ function rwdShow(R) {
   L.style.display = R ? 'block' : 'none';
   if (!R) return;
   L.textContent = '';
+  L.style.setProperty('--playTop', $('go').getBoundingClientRect().top + 'px');
+  L.scrollTop = 0;
   L.append(mkEl('h2', '', 'Rewards earned'));
   const coins = R.claim.reduce((a, c) => a + c.r, 0),
     x = mkEl('div', 'rwx', R.xp ? '+' + R.xp.toLocaleString() + ' XP' : '+' + coins.toLocaleString() + ' coins');
@@ -65,6 +67,10 @@ function rwdShow(R) {
         (nr ? '. Next at level ' + nr[0] + ': ' + nr[1] : '')
     )
   );
+  if (R.nw.length) {
+    L.append(mkEl('h3', '', 'Unlocked'));
+    R.nw.forEach(name => L.append(nwRow(name)));
+  }
   if (R.ch.length || R.claim.length) {
     L.append(mkEl('h3', '', 'Challenges'));
     R.ch.forEach(c => {
@@ -87,13 +93,9 @@ function rwdShow(R) {
         'rws',
         '🪙 ' +
           (+R.hint).toLocaleString() +
-          ' casino coins are waiting for you. Link Discord in Settings to collect them and spend them in the Garage shop.'
+          ' casino coins are waiting for you. Link Discord in Friends to collect them and spend them in the Garage shop.'
       )
     );
-  if (R.nw.length) {
-    L.append(mkEl('h3', '', 'Unlocked'));
-    L.append(mkEl('p', 'rws', R.nw.join(', ')));
-  }
   const row = mkEl('div', 'lrow'),
     ok = btn('Nice', () => rwdShow(null), 'lbtn go');
   row.append(ok);
@@ -103,7 +105,7 @@ function rwdShow(R) {
         'See them in Progress',
         () => {
           rwdShow(null);
-          prgShow(true, 'prog');
+          prgShow(true);
         },
         'lbtn'
       )
@@ -114,7 +116,7 @@ function rwdShow(R) {
   } catch (e) {}
   setTimeout(() => {
     try {
-      ok.focus({ preventScroll: true });
+      if (L.style.display === 'block' && ok.isConnected && !L.contains(document.activeElement)) ok.focus({ preventScroll: true });
     } catch (e) {}
   }, 60);
 }
@@ -154,16 +156,16 @@ async function rwdClaim(list) {
 function nextRew(lv) {
   const c = [];
   XCOL.forEach(x => {
-    if (x[0] <= MAXLV) c.push([x[0], x[2] + ' color']);
+    if (x[0] <= MAXLV && !shEarly(x[3])) c.push([x[0], x[2] + ' color']);
   });
   STY.forEach(x => {
-    if (x[1] <= MAXLV) c.push([x[1], x[0] + ' trail']);
+    if (x[1] <= MAXLV && !shEarly(x[2])) c.push([x[1], x[0] + ' trail']);
   });
   GLOW.forEach(x => {
-    if (x[1] <= MAXLV) c.push([x[1], x[0] + ' glow']);
+    if (x[1] <= MAXLV && !shEarly(x[3])) c.push([x[1], x[0] + ' glow']);
   });
   DBR.forEach(x => {
-    if (x[1] <= MAXLV) c.push([x[1], x[0] + ' derez burst']);
+    if (x[1] <= MAXLV && !shEarly(x[3])) c.push([x[1], x[0] + ' derez burst']);
   });
   TIER.forEach(x => c.push([x[0], x[1] + ' tier']));
   RANK.forEach(x => c.push([x[0], 'the ' + x[1] + ' title']));
@@ -389,18 +391,20 @@ function rewardMap() {
   return [...m.entries()].filter(e => e[0] <= MAXLV).sort((a, b) => a[0] - b[0]);
 }
 function prgShow(on, tab) {
-  const was = $('prg').style.display === 'block';
-  if (on && tab) PTAB = tab;
-  $('prg').style.display = on ? 'block' : 'none';
-  if (on) prgRender();
-  else if (was && NWS) {
-    NWS = false;
-    nwClear();
+  const panel = $('prg');
+  panel.style.display = on ? 'block' : 'none';
+  if (on) {
+    PTAB = tab || 'home';
+    nwLoad();
+    panel.scrollTop = 0;
+    prgRender();
+    panel.querySelector('.tl .go')?.focus({ preventScroll: true });
+  } else if (panel.contains(document.activeElement) && !run) {
+    $('prgm')?.focus({ preventScroll: true });
   }
 }
-/* new rewards (2.24.3): anything unlocked by a level-up or an exclusive is kept per rider until Progress is opened and closed again, with a menu alert, a count on the Progress button and NEW tags */
-var NWR = {},
-  NWS = false;
+/* The saved names are the original per-rider gr-newr list, in unlock order. A preview retires just its own mark. */
+var NWR = {};
 function nwLoad() {
   try {
     NWR = JSON.parse(ld('gr-newr') || '{}') || {};
@@ -422,20 +426,67 @@ function nwAdd(a) {
   a.forEach(x => {
     if (!l.includes(x)) l.push(x);
   });
-  NWR[exKey()] = l.slice(-40);
+  NWR[exKey()] = l;
+  sv('gr-newr', JSON.stringify(NWR));
+  nwRemember(a);
+  nwUI();
+}
+function nwRemember(names) {
+  const record = svc();
+  record.lastUnlock = names.slice().reverse().find(nwCosmetic) || names[names.length - 1];
+  SVC.dirty = true;
+  svcFlush();
+}
+function nwClear(name) {
+  nwLoad();
+  if (!nwHas(name)) return;
+  if (!svc().lastUnlock) nwRemember(nwList());
+  const rest = nwList().filter(n => n !== name);
+  if (rest.length) NWR[exKey()] = rest;
+  else delete NWR[exKey()];
   sv('gr-newr', JSON.stringify(NWR));
   nwUI();
 }
-function nwClear() {
-  nwLoad();
-  if (!nwList().length) return;
-  delete NWR[exKey()];
-  sv('gr-newr', JSON.stringify(NWR));
-  nwUI();
+function nwCosmetic(name) {
+  return / (color|trail|glow|derez burst)$/.test(name) && !name.includes(' tier: ');
+}
+/* Resolve the name in the current rider's inventory. A stale mark never turns into a Buy button. */
+function nwRow(name) {
+  const row = mkEl('div', 'rewardRow'),
+    item = garReward(name);
+  row.append(mkEl('b', '', name));
+  if (nwHas(name)) row.append(mkEl('small', 'rewardNew', 'NEW'));
+  if (item) {
+    if (run) row.append(mkEl('span', '', 'Try on from the main menu'));
+    else {
+      const b = btn('Try on', () => garOpenReward(name), 'lbtn sm go');
+      b.setAttribute('aria-label', 'Try on ' + name + ' in Garage');
+      row.append(b);
+    }
+  } else {
+    const note = nwCosmetic(name) ? 'Unavailable for this rider' : 'Applied automatically';
+    if (nwHas(name)) {
+      const b = btn(
+        'View',
+        () => {
+          nwClear(name);
+          row.querySelector('.rewardNew')?.remove();
+          b.replaceWith(mkEl('span', '', note));
+          row.tabIndex = -1;
+          row.focus({ preventScroll: true });
+        },
+        'lbtn sm'
+      );
+      b.setAttribute('aria-label', 'View ' + name);
+      row.append(b);
+    } else row.append(mkEl('span', '', note));
+  }
+  return row;
 }
 function nwUI() {
   const l = nwList(),
-    n = l.length,
+    wear = l.filter(nwCosmetic),
+    n = wear.length,
     b = $('garm'); /* 2.50: new rewards are equipped in the Garage */
   if (b) {
     b.classList.toggle('nw', n > 0);
@@ -445,16 +496,22 @@ function nwUI() {
   }
   const e = $('nwr');
   if (!e) return;
-  if (!n) {
+  if (!l.length) {
     e.hidden = true;
     return;
   }
   e.hidden = false;
   e.textContent = '';
   e.append(
-    mkEl('b', '', n === 1 ? 'NEW REWARD UNLOCKED' : n + ' NEW REWARDS UNLOCKED'),
-    mkEl('small', '', l.slice(0, 4).join(', ') + (n > 4 ? ' and ' + (n - 4) + ' more' : '') + '. Try them on in the Garage.'),
-    btn('Open the Garage', () => garShow(true), 'lbtn sm go')
+    mkEl('b', '', l.length === 1 ? 'NEW REWARD UNLOCKED' : l.length + ' NEW REWARDS UNLOCKED'),
+    mkEl('small', '', (wear.at(-1) || l.at(-1)) + (l.length > 1 ? ' and ' + (l.length - 1) + ' more' : '')),
+    btn(
+      n ? 'Open the Garage' : 'View progress',
+      () => {
+        if (!n || !garOpenReward(wear.at(-1))) prgShow(true);
+      },
+      'lbtn sm go'
+    )
   );
 }
 /* winnings (2.13): the prize a tournament host typed goes on the winner's list, and on the host's list as something owed. Each entry: i = id, t = time, p = prize, k = w (won) or o (owe), n = the other rider, c = collected or paid, r = the rider it came to (exKey, 2.78). Kept on this device. */

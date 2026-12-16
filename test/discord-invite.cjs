@@ -1,41 +1,96 @@
-/* 2.43: the Discord invite on the main menu, and the welcome card for new riders who came in on a friend's link.
-   Needs the Worker:  npx wrangler dev --port 8799 --var ACCT_OFF:1   then   SITE=http://localhost:8799 node test/discord-invite.cjs
-   (the check that Join opens the invite reaches discord.com, so it needs a connection). */
-const {chromium}=require('playwright');const SITE=process.env.SITE||'http://localhost:8799',D=require('os').tmpdir()+'/';
-let n=0,f=0;const ok=(c,m)=>{n++;if(!c)f++;console.log((c?'ok   ':'FAIL ')+m)};const w=ms=>new Promise(r=>setTimeout(r,ms));
-(async()=>{const b=await chromium.launch();const errs=[];
-/* window.GR_NOEV (2.50.1): no Level Rush card popping up over the menu, where it would take the first tap */
-const pg=async(url,ctx)=>{const c=ctx||await b.newContext({viewport:{width:1280,height:850}});if(!c.__noev){c.__noev=1;await c.addInitScript(()=>{window.GR_NOEV=1})}const p=await c.newPage();p.on('pageerror',e=>errs.push(e.message));await p.goto(url);await w(2500);return [p,c]};
-// 1 plain new visitor
-let [p,c]=await pg(SITE+'/');
-ok(await p.evaluate(()=>!$('dcm').hidden&&$('dcm').offsetParent!==null),'the Discord button is on the main menu');
-ok(await p.evaluate(()=>$('dcw').hidden),'no welcome card for someone who did not come from a friend');
-await p.click('#dcm');await w(300);
-ok(await p.evaluate(()=>$('dci').style.display==='block'&&$('dci').querySelectorAll('li').length===7&&/Join the Discord/.test($('dci').innerText)),'it opens the panel with what you can do and a Join button');
-await p.screenshot({path:D+'dci.png'});
-const [pop]=await Promise.all([c.waitForEvent('page'),p.locator('#dci button',{hasText:'Join the Discord'}).click()]);
-ok(/vQZ5Vnk9sD/.test(pop.url()),'Join opens the invite link in a new tab: '+pop.url());await pop.close();
-await c.close();
-// 2 new visitor from a friend's match link
-[p,c]=await pg(SITE+'/?m=ABCDE');
-await p.evaluate(()=>{try{lobLeave&&lobLeave()}catch(e){};$('lobby').style.display='none'});await w(300);
-ok(await p.evaluate(()=>!$('dcw').hidden&&/A friend brought you here/.test($('dcw').innerText)),'a new rider from a friend link gets the welcome card');
-await p.screenshot({path:D+'dcw.png'});
-await p.reload();await w(2500);
-ok(await p.evaluate(()=>!$('dcw').hidden),'it stays until they act on it');
-await p.evaluate(()=>fdShow('dcw'));/* 2.51: one card at a time in the menu box */await p.click('#dcw .dcx');await w(200);
-ok(await p.evaluate(()=>$('dcw').hidden),'closing it hides it');
-await p.reload();await w(2500);
-ok(await p.evaluate(()=>$('dcw').hidden&&!$('dcm').hidden),'and it stays closed, while the menu button stays');
-await c.close();
-// 3 returning rider with a friend link: no card
-const c3=await b.newContext({viewport:{width:1280,height:850}});await c3.addInitScript(()=>{if(!localStorage.getItem('gr-name'))localStorage.setItem('gr-name','Oldie')});
-[p]=await pg(SITE+'/?m=ABCDE',c3);
-ok(await p.evaluate(()=>$('dcw').hidden),'a rider who has played before gets no welcome card from a link');
-// 4 phone
-const c4=await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});[p]=await pg(SITE+'/?s=ABCDE',c4);
-await p.evaluate(()=>{document.querySelectorAll('#lobby,#prg').forEach(e=>e.style.display='none')});await w(300);
-await p.screenshot({path:D+'dcw-phone.png'});
-ok(await p.evaluate(()=>!$('dcm').hidden),'the button is there on a phone too');
-ok(errs.length===0,'no page errors '+errs.join(' | '));
-console.log(f?'FAILED '+f:'ALL OK '+n);await b.close();process.exit(f?1:0)})();
+/* Menu, release badge and community entry points (2.84). Run with a local Wrangler, ACCT_OFF:1.
+   SITE=http://localhost:8787 node test/discord-invite.cjs. No real Discord link or account needed. */
+const { chromium } = require('playwright');
+const assert = require('node:assert/strict');
+const site = process.env.SITE || 'http://localhost:8787';
+assert(['localhost', '127.0.0.1'].includes(new URL(site).hostname));
+(async () => {
+  const browser = await chromium.launch();
+  try {
+    for (const [width, height] of [
+      [1366, 820],
+      [390, 844],
+      [320, 568],
+      [844, 390]
+    ]) {
+      const mobile = width < 900;
+      const c = await browser.newContext({ viewport: { width, height }, hasTouch: mobile, isMobile: mobile, serviceWorkers: 'block' });
+      const p = await c.newPage();
+      const errors = [];
+      p.on('pageerror', e => errors.push(e.message));
+      await c.route('**/*', r => (new URL(r.request().url()).origin === new URL(site).origin ? r.continue() : r.abort()));
+      await p.addInitScript(() => {
+        window.GR_NOEV = 1;
+        localStorage.setItem('gr-name', 'Pilot');
+        localStorage.setItem('gr-ver', '2.83.0');
+        localStorage.setItem('gr-dcw', '1');
+        localStorage.setItem('gr-ex', '{"pilot":1}');
+        localStorage.setItem('gr-acask', String(Date.now()));
+        window.open = (url, target, opts) => {
+          window.__invite = [url, target, opts];
+        };
+      });
+      p.setDefaultTimeout(9000);
+      await p.goto(site);
+      await p.waitForFunction(() => rootRoom?.open() && $('mprivate').offsetWidth);
+      await p.waitForTimeout(750);
+      assert(
+        await p.evaluate(
+          () =>
+            !$('wnp') &&
+            !$('dcw') &&
+            !$('mdl') &&
+            !document.querySelector('#mnav #dcm') &&
+            $('ver').classList.contains('nw') &&
+            !pnlOpen().length
+        )
+      );
+      const click = sel => (mobile ? p.tap(sel) : p.click(sel));
+      const fits = await p.evaluate(() => {
+        nwAdd(['Gradient trail', 'Seafoam color']);
+        fdSync(true);
+        const bar = getComputedStyle($('mnav')).position === 'fixed' ? $('mnav').getBoundingClientRect().top : innerHeight;
+        return ['go', 'mprivate'].every(id => {
+          const b = $(id).getBoundingClientRect();
+          return b.height >= 38 && b.top >= 0 && b.bottom <= bar && b.right <= innerWidth && b.left >= 0;
+        });
+      });
+      assert(fits, 'both public and private play visible before scrolling at ' + width);
+      await click('#mprivate');
+      await p.locator('#lobby').waitFor({ state: 'visible' });
+      assert.match(await p.innerText('#lobby'), /Create match[\s\S]+Join by code/);
+      assert(await p.evaluate(() => $('lobby').contains(document.activeElement) && padCands().every(x => $('lobby').contains(x))));
+      await p.keyboard.press('Escape');
+      await click('#frm');
+      await p.locator('#frCommunity').waitFor({ state: 'visible' });
+      assert(await p.evaluate(() => $('frd').contains(document.activeElement)));
+      await click('#frDiscord');
+      assert(await p.isVisible('#frLink'));
+      await click('#dcm');
+      assert.equal(await p.locator('#dci li').count(), 7);
+      await p.getByRole('button', { name: 'Join the Discord', exact: true }).click();
+      const args = await p.evaluate(() => __invite);
+      assert.match(args[0], /^https:\/\/discord\.gg\//);
+      assert.deepEqual(args.slice(1), ['_blank', 'noopener']);
+      await p.keyboard.press('Escape');
+      assert(await p.evaluate(() => document.activeElement === $('dcm') && !$('dci').offsetWidth));
+      await p.keyboard.press('Escape');
+      await p.evaluate(() => $('ver').scrollIntoView({ block: 'center' }));
+      await click('#ver');
+      assert(await p.evaluate(() => padShown('wn') && !$('ver').classList.contains('nw') && ld('gr-notes') === VER));
+      await p.keyboard.press('Escape');
+      assert(!(await p.isVisible('#wn')));
+      await p.reload();
+      await p.waitForFunction(() => !!$('go').onclick);
+      assert(await p.evaluate(() => !$('ver').classList.contains('nw')));
+      assert.deepEqual(errors, []);
+      console.log('ok', width, height, 'public and private play, community, focus, notes and persistence');
+      await c.close();
+    }
+  } finally {
+    await browser.close();
+  }
+})().catch(e => {
+  console.error(e);
+  process.exitCode = 1;
+});

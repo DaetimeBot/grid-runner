@@ -35,8 +35,8 @@ const errs=[];
    ok(m.panel.sw<=m.panel.cw+1,tag+' '+tab+': the panel does not scroll sideways',m.panel);
   }
   const hs=[];for(const tab of ['kills','life','rw','tw']){await p.evaluate(t=>document.querySelector('#glb .tabs button[data-t='+t+']').click(),tab);await sleep(250);
-   hs.push(await p.evaluate(()=>({h:Math.round(document.getElementById('glr').getBoundingClientRect().height),n:document.querySelectorAll('#glr > .row').length,x:Math.round(document.querySelector('#glr .grec').getBoundingClientRect().top-document.getElementById('glr').getBoundingClientRect().top)})))}
-  ok(new Set(hs.map(x=>x.h)).size===1&&new Set(hs.map(x=>x.x)).size===1&&hs.every(x=>x.n===17),tag+': all four tabs have the same shape (a header and 16 rows, same height, so nothing jumps when switching)',hs);
+   hs.push(await p.evaluate(()=>({n:document.querySelectorAll('#glr .row.gr').length, expected:Math.min(15,gList(gTab).length),empty:document.querySelectorAll('#glr .gempty').length,rank:document.querySelector('#glr .gpin').innerText})))}
+  ok(hs.every(x=>x.n===x.expected&&!x.empty&&x.rank.includes('Global')),tag+': all four boards show the personal summary and only populated rows',hs);
   await p.screenshot({path:require('os').tmpdir()+'/gr-leaderboard-columns_'+tag.replace(' ','_')+'.png'});
   await ctx.close()}
  ok(!errs.length,'no page errors',errs.slice(0,5));

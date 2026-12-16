@@ -296,15 +296,18 @@ function gWinRender(el) {
     el.append(d);
   }
 }
-/* 2.41: one layout for every tab (Kills, Game time, Wins, Tourney wins): the same note line, legend, header and 16 row slots (the top 15,
-   then your own row if you are further down), so switching tabs only changes the names and numbers, never the shape of the panel. */
+/* The global list is capped. Ask for the entire accepted friend group only when that scope is open. */
 const GTAB = {
   kills: {
     col: 'Kills',
     note: 'Career derezzes, riders and bots, since the grid opened.',
     empty: 'No scores yet. Derez a rider or bot to get on the board.'
   },
-  life: { col: 'Game time', note: 'Your longest single life.', empty: 'No times yet. Ride to get on the board.' },
+  life: {
+    col: 'Longest ride',
+    note: 'Your longest single ride, in minutes and seconds.',
+    empty: 'No times yet. Ride to get on the board.'
+  },
   rw: {
     col: 'Wins',
     note: 'Public Arena matches won. Bot wins do not count.',
@@ -318,8 +321,49 @@ const GTAB = {
 };
 const G_ROWS = 15;
 let gRecent = false;
+let gCircle = null;
+async function gCircleLoad() {
+  const group = gCircle;
+  if (!group || group.busy) return;
+  group.busy = true;
+  try {
+    const j = await GR_FR.call({ a: 'board' });
+    if (group !== gCircle || group.key !== proKey()) return;
+    if (!j.ok || !j.self || !Array.isArray(j.board) || !Array.isArray(j.friends)) throw Error('No scores');
+    const who = new Map(j.friends.map(f => [f.id, f]));
+    if (!j.board.some(r => r.id === j.self) || j.board.length !== who.size + 1) throw Error('Incomplete group');
+    group.rows = j.board.map(r => {
+      const me = r.id === j.self,
+        f = me ? j.me : who.get(r.id);
+      return { ...r, me, nm: r.nm || (me ? myName : f.nm), lv: f.lv, em: f.em };
+    });
+    group.err = false;
+    frApply(j);
+  } catch (e) {
+    group.err = true;
+  } finally {
+    group.busy = false;
+    if (group === gCircle) gRender();
+  }
+}
+function gScope(friends) {
+  gCircle = friends ? { key: proKey() } : null;
+  [...$('gscope').children].slice(0, 2).forEach((b, i) => {
+    b.classList.toggle('go', Boolean(i) === friends);
+    b.setAttribute('aria-pressed', Boolean(i) === friends);
+  });
+  $('glb').scrollTop = 0;
+  gRender();
+  if (friends) gCircleLoad();
+}
 /* the rows of a tab, best first: { id, nm, pf, txt, tw (tournament wins, for the trophy), p (last prize) } */
 function gList(tab) {
+  if (gCircle) {
+    return (gCircle.rows || [])
+      .filter(r => r[tab] > 0)
+      .sort((a, b) => b[tab] - a[tab] || a.id.localeCompare(b.id))
+      .map(r => ({ ...r, id: r.me ? gMe : r.id, txt: tab === 'life' ? fmtT(r.life) : String(r[tab]), tw: tab === 'tw' ? 0 : r.tw }));
+  }
   const byId = id => gRows.find(r => r.id === id);
   const twOf = id => {
     const r = byId(id);
@@ -343,10 +387,11 @@ function gList(tab) {
       em: (byId(r.id) || {}).em || r.em
     }));
   }
-  const key = tab === 'life' ? 'life' : 'kills';
+  const key = tab === 'life' ? 'life' : 'kills',
+    pos = tab === 'life' ? 'lr' : 'kr';
   return gRows
-    .filter(r => (+r[key] || 0) > 0)
-    .sort((a, b) => (+b[key] || 0) - (+a[key] || 0))
+    .filter(r => (+r[key] || 0) > 0 && r[pos] !== 0)
+    .sort((a, b) => a[pos] - b[pos] || (+b[key] || 0) - (+a[key] || 0))
     .map(r => ({
       id: r.id,
       nm: r.nm,
@@ -395,7 +440,7 @@ function gRowEl(r, i) {
     const c = mkEl('span', 'ga');
     d.append(c);
     if (r.id && r.id !== gMe) {
-      const rel = frRel(r.id),
+      const rel = gCircle ? 'friend' : frRel(r.id),
         nm = clean(r.nm) || 'that rider';
       /* 2.63: a word and an icon; on a phone only the icon shows, so the name has room */
       const ic = (e, w, d) => {
@@ -445,35 +490,40 @@ function gRowEl(r, i) {
   }
   return d;
 }
-/* an empty slot, the height of a row, so every tab has the same 16 */
-function gGap(t) {
-  const d = mkEl('div', 'row gr gempty' + (t ? ' gmsgrow' : '')),
-    a = mkEl('span', 'gn', t || ' ');
-  d.append(a, mkEl('span', 'gv', ' '));
-  if (!t) d.setAttribute('aria-hidden', 'true');
-  return d;
-}
 function gBoard(el) {
   const T = GTAB[gTab] || GTAB.kills,
     L = gList(gTab);
-  const nt = mkEl(
-    'p',
-    'wnote gnote' + (gMsg ? ' gmsg' : ''),
-    gMsg || T.note
-  ); /* a message (Sending..., Saved) takes the note line for a moment */
-  nt.setAttribute('role', 'status');
-  el.append(nt);
+  const ready = gCircle ? !!gCircle.rows : gState === 'ok';
+  const mi = L.findIndex(r => r.id === gMe);
+  /* A position within the displayed global 15 is known. Beyond that the global data
+     is truncated, while the friend group always includes every eligible rider. */
+  const status = !ready
+    ? 'Loading…'
+    : mi >= 0 && (gCircle || mi < G_ROWS)
+      ? '#' + (mi + 1)
+      : !gCircle && L.length >= G_ROWS
+        ? 'Outside top 15'
+        : 'No score yet';
+  const me = mkEl('div', 'gpin');
+  me.setAttribute('role', 'status');
+  me.append(mkEl('span', '', gCircle ? 'You · Friends' : 'You · Global'), mkEl('b', '', status));
+  if (mi >= 0) me.append(mkEl('span', '', L[mi].txt));
+  el.append(me);
+  if (gMsg) {
+    const note = mkEl('p', 'gmsg', gMsg);
+    note.setAttribute('role', 'status');
+    el.append(note);
+  }
+  if (gCircle && gCircle.rows?.length === 1) el.append(mkEl('p', 'gnotice', 'Add friends to compare scores with them.'));
   const hd = mkEl('div', 'row ghd' + (FR.on ? '' : ' na'));
-  hd.append(mkEl('span', 'gn', 'Rider'), mkEl('span', 'gv', T.col));
+  hd.append(mkEl('span', 'gn', 'Rider'), mkEl('span', 'gv', gTab === 'life' ? 'Time' : gTab === 'tw' ? 'Wins' : T.col));
   if (FR.on) hd.append(mkEl('span', 'ga'));
   hd.setAttribute('aria-hidden', 'true');
   el.append(hd);
   const show = L.slice(0, G_ROWS);
   show.forEach((r, i) => el.append(gRowEl(r, i)));
-  for (let i = show.length; i < G_ROWS; i++)
-    el.append(gGap(i === 0 ? (gState === 'ok' ? T.empty : gState === 'slow' ? 'Cannot reach the leaderboard yet.' : 'Loading...') : ''));
-  const mi = L.findIndex(r => r.id === gMe);
-  el.append(mi >= G_ROWS ? gRowEl(L[mi], mi) : gGap(''));
+  if (!show.length) el.append(mkEl('p', 'gnotice', ready ? T.empty : gState === 'slow' ? 'Cannot reach the leaderboard yet.' : 'Loading…'));
+  if (gCircle) return;
   el.append(
     btn(
       gRecent ? 'Hide recent tournament wins' : 'Recent tournament wins and prizes',
@@ -517,9 +567,19 @@ function gRender() {
   const el = $('glr');
   if (!el || $('glb').style.display !== 'block') return;
   el.textContent = '';
-  const lg = el.previousElementSibling;
-  if (lg && lg.classList.contains('pfl')) lg.style.display = '';
-  if (gState === 'off') {
+  if (gCircle && gCircle.key !== proKey()) return gScope(true);
+  $('grules').querySelector('p').textContent =
+    (gCircle ? 'You and your accepted friends. ' : 'Human riders only. ') +
+    'Top 15 per board. Each rider name has a separate record. Scores are reported by the game on the honor system. ' +
+    GTAB[gTab].note;
+  if (gCircle?.err) {
+    el.append(
+      mkEl('p', 'gnotice', 'Could not load friend scores.'),
+      btn('Try again', () => gScope(true))
+    );
+    return;
+  }
+  if (!gCircle && gState === 'off') {
     el.textContent = LIVE
       ? 'Cannot reach the global leaderboard right now. Try again in a moment.'
       : 'The global leaderboard is not available here.';
@@ -533,14 +593,22 @@ function showG(on) {
   clearInterval(gPoll);
   if (on) {
     gMsg = '';
-    gRender();
+    gScope(false);
     if (FR.on) frSync();
     if (window.GR_LB) {
       GR_LB.refresh();
-      gPoll = setInterval(() => GR_LB.refresh(), 20000);
+      gPoll = setInterval(() => (gCircle ? gCircleLoad() : GR_LB.refresh()), 20000);
     }
-  }
+  } else gCircle = null;
 }
+$('gscope').children[0].onclick = () => gScope(false);
+$('gscope').children[1].onclick = () => gScope(true);
+$('gscope').children[1].hidden = !FR.on;
+$('grules').append(mkEl('p'), $('glb').querySelector('.pfl'));
+$('ginfo').onclick = () => {
+  $('grules').hidden = !$('grules').hidden;
+  $('ginfo').setAttribute('aria-expanded', !$('grules').hidden);
+};
 $('glbb').onclick = () => showG($('glb').style.display !== 'block');
 $('glx').onclick = () => showG(false);
 $('glm').onclick = () => showG(true);
@@ -582,9 +650,6 @@ addEventListener('gr-wins', () => {
   } catch (e) {}
   if ($('glb').style.display === 'block' && (gTab === 'win' || gTab === 'tw' || gTab === 'rw' || gRows.some(r => r.tw > 0))) gRender();
 });
-if (LIVE)
-  $('glb').querySelector('p').textContent =
-    "Human riders only, the top 15 on each board. Each rider name is an account with its own record; scores are reported by each rider's game (the honor system).";
 (async () => {
   try {
     if (!window.claude) {

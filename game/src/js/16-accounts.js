@@ -450,35 +450,7 @@ function acRender() {
         'There is no email on file. If you ever forget your password, this code is the only way back in. Copy it somewhere safe and keep it private: whoever has it can use your name.'
       )
     );
-    const rc = recCode(),
-      r1 = mkEl('div', 'lrow'),
-      ri = mkEl('input');
-    ri.readOnly = true;
-    ri.value = rc;
-    ri.setAttribute('aria-label', 'Your recovery code');
-    ri.onfocus = () => ri.select();
-    ri.addEventListener('keydown', e => e.stopPropagation());
-    ri.addEventListener('keyup', e => e.stopPropagation());
-    const cb = btn(
-      'Copy',
-      () => {
-        try {
-          navigator.clipboard.writeText(rc);
-        } catch (e) {
-          try {
-            ri.select();
-            document.execCommand('copy');
-          } catch (x) {}
-        }
-        cb.textContent = 'Copied';
-        setTimeout(() => {
-          cb.textContent = 'Copy';
-        }, 1500);
-      },
-      'lbtn sm'
-    );
-    r1.append(ri, cb);
-    box.append(r1);
+    box.append(acBackup('Your recovery code'));
     const d = btn(
       'Start riding',
       () => {
@@ -514,7 +486,7 @@ function acRender() {
           t.why
             ? 'Tournaments are for riders with an account, and you are riding as a guest' +
                 (t.q && t.q.n ? ', ' + t.q.n : '') +
-                '. Pick a rider name and a password to enter. Your level and rewards come with you. To sign up for scheduled tournaments you also link your Discord (Settings).'
+                '. Pick a rider name and a password to enter. Your level and rewards come with you. For scheduled tournaments, link Discord in Friends.'
             : 'You are riding as a guest' +
                 (t.q && t.q.n ? ', ' + t.q.n : '') +
                 '. Pick a rider name and a password to keep your level and rewards and to ride on any device. Nobody else can use your name once it is yours.'
@@ -638,7 +610,7 @@ function acRender() {
     )
   );
   acField(box, 'Rider name', 'name', { ac: 'username', nm: 'username', max: 16, enter: go });
-  acField(box, 'Recovery code', 'code', { ac: 'off', enter: go });
+  acField(box, 'Recovery code', 'code', { ac: 'off', enter: go }).type = 'password';
   acField(box, 'New password (8 or more characters)', 'pw', { pw: 1, ac: 'new-password', nm: 'password', enter: go });
   acField(box, 'Type it again', 'pw2', { pw: 1, ac: 'new-password', nm: 'password2', enter: go });
   acShow(box);
@@ -980,8 +952,46 @@ function progRestore(raw, force) {
   useName(n);
   return 'ok';
 }
-/* ===== 2.58: the Account part of Settings (it was at the bottom of Progress): rider names on this device, the Discord link, the password,
-   and the recovery code to back up and restore a name ===== */
+/* Recovery material only enters the page after an explicit reveal. */
+function acBackup(label) {
+  const line = mkEl('div', 'lrow acBackup'),
+    field = mkEl('input');
+  field.readOnly = true;
+  field.placeholder = '••••••••••••';
+  field.autocomplete = 'off';
+  field.setAttribute('aria-label', label);
+  field.onfocus = () => field.select();
+  field.addEventListener('keydown', e => e.stopPropagation());
+  field.addEventListener('keyup', e => e.stopPropagation());
+  const reveal = btn(
+    'Reveal',
+    () => {
+      field.value = field.value ? '' : recCode();
+      reveal.textContent = field.value ? 'Hide' : 'Reveal';
+      reveal.setAttribute('aria-pressed', String(!!field.value));
+    },
+    'lbtn sm'
+  );
+  reveal.setAttribute('aria-pressed', 'false');
+  const copy = btn(
+    'Copy',
+    async () => {
+      try {
+        await navigator.clipboard.writeText(recCode());
+        copy.textContent = 'Copied';
+      } catch (e) {
+        say(field.value ? 'Select the code and copy it manually.' : 'Reveal the code to copy it manually.');
+      }
+      setTimeout(() => {
+        copy.textContent = 'Copy';
+      }, 1500);
+    },
+    'lbtn sm'
+  );
+  line.append(field, reveal, copy);
+  return line;
+}
+/* Account settings: rider names, password, backup and restore. */
 function acctSet(L) {
   if (!LIVE || !window.GR_LB) return;
   const A = mkEl('div', 'acct');
@@ -1022,7 +1032,6 @@ function acctBody(L) {
         );
       L.append(d);
     });
-  dlSection(L);
   acSection(L);
   L.append(
     mkEl('h2', 'sub', 'Back up this name'),
@@ -1032,39 +1041,12 @@ function acctBody(L) {
       'Progress is kept in this browser and on the game server. If you clear your browser data or play on another device, this recovery code brings the name back with its level and records. Keep it private: whoever has it can use this name.'
     )
   );
-  const rc = recCode(),
-    r1 = mkEl('div', 'lrow'),
-    ri = mkEl('input');
-  ri.readOnly = true;
-  ri.value = rc;
-  ri.setAttribute('aria-label', 'Recovery code for this name');
-  ri.onfocus = () => ri.select();
-  ri.addEventListener('keydown', e => e.stopPropagation());
-  ri.addEventListener('keyup', e => e.stopPropagation());
-  const cb = btn(
-    'Copy',
-    () => {
-      try {
-        navigator.clipboard.writeText(rc);
-      } catch (e) {
-        try {
-          ri.select();
-          document.execCommand('copy');
-        } catch (x) {}
-      }
-      cb.textContent = 'Copied';
-      setTimeout(() => {
-        cb.textContent = 'Copy';
-      }, 1500);
-    },
-    'lbtn sm'
-  );
-  r1.append(ri, cb);
-  L.append(r1);
+  L.append(acBackup('Recovery code for this name'));
   L.append(mkEl('h2', 'sub', 'Restore a name'));
   const r2 = mkEl('div', 'lrow'),
     inp = mkEl('input'),
     msg = mkEl('p', '');
+  inp.type = 'password';
   inp.placeholder = 'Paste a recovery code';
   inp.setAttribute('aria-label', 'Recovery code to restore');
   inp.autocomplete = 'off';
@@ -1096,73 +1078,49 @@ function acRefresh() {
   if ($('stg').style.display === 'block') renderSet();
   prgRender();
 }
-/* open Settings at the Account part (or, with dl, at its Discord link) */
+/* Open Account in Settings or the linking controls in Friends. */
 function acctGo(dl) {
   prgShow(false);
-  showSet(true);
-  setTimeout(() => {
-    const h = dl ? [...document.querySelectorAll('#stg h2')].find(x => /Discord role/.test(x.textContent)) : $('stac');
-    if (h) h.scrollIntoView({ block: 'start' });
-  }, 60);
+  if (dl) {
+    showSet(false);
+    lobHide();
+    frShow(true);
+    frLinkOpen();
+  } else showSet(true, 'account');
 }
 function prgRender() {
   const L = $('prg');
   if (L.style.display !== 'block') return;
-  const top = L.scrollTop;
+  const top = L.scrollTop,
+    focused = L.contains(document.activeElement) ? document.activeElement : null;
   L.textContent = '';
-  const i = lvInfo(PROG.xp);
+  L.setAttribute('role', 'dialog');
+  L.setAttribute('aria-label', 'Progress');
+  L.append(mkEl('h2', 'prgHead', 'Progress'));
   const tb = mkEl('div', 'lrow tl');
+  tb.setAttribute('role', 'group');
+  tb.setAttribute('aria-label', 'Progress views');
   [
+    ['home', 'Overview'],
     ['prog', 'Record'],
     ['ch', 'Challenges' + (chReady() ? ' ' + chReady() : '')],
     ['win', 'Winnings' + (wngOpen() ? ' ' + wngOpen() : '')]
   ].forEach(([k, n]) => {
-    const b = btn(
-      n,
-      () => {
-        PTAB = k;
-        prgRender();
-      },
-      'lbtn sm' + (PTAB === k ? ' go' : '')
-    );
+    const b = btn(n, () => prgShow(true, k), 'lbtn sm' + (PTAB === k ? ' go' : ''));
     b.setAttribute('aria-pressed', PTAB === k);
     tb.append(b);
   });
   L.append(tb);
-  if (PTAB === 'ch') {
-    chRender(L);
-    const x = mkEl('button', 'lbtn go', 'Close');
-    x.type = 'button';
-    x.style.marginTop = '14px';
-    x.onclick = () => prgShow(false);
-    L.append(x);
-    L.scrollTop = top;
-    return;
-  }
-  if (PTAB === 'win') {
-    wngBody(L);
-    const x = mkEl('button', 'lbtn go', 'Close');
-    x.type = 'button';
-    x.style.marginTop = '14px';
-    x.onclick = () => prgShow(false);
-    L.append(x);
-    L.scrollTop = top;
-    return;
-  }
-  recRender(L); /* 2.59: the Combat Record (js/38-record.js) */
-  if (LIVE && window.GR_LB) {
-    const ac = mkEl('div', 'pacc');
-    ac.append(
-      mkEl('span', '', 'Rider names, your backup code, your password and the Discord link are in Settings, under Account.'),
-      btn('Open Account', () => acctGo(), 'lbtn sm')
-    );
-    L.append(ac);
-  }
-  const x = mkEl('button', 'lbtn go', 'Close');
-  x.type = 'button';
-  x.style.marginTop = '14px';
-  x.onclick = () => prgShow(false);
-  L.append(x);
+  if (PTAB === 'ch') chRender(L);
+  else if (PTAB === 'win') wngBody(L);
+  else if (PTAB === 'prog') recRender(L);
+  else recHome(L);
+  if (PTAB !== 'home') L.append(btn('Close', () => prgShow(false), 'lbtn go prgClose'));
   progUI();
   L.scrollTop = top;
+  if (focused) {
+    const key = e => e.getAttribute('aria-label') || e.textContent;
+    const same = [...L.querySelectorAll('button,summary')].find(e => key(e) === key(focused));
+    (same || tb.querySelector('.go'))?.focus({ preventScroll: true });
+  }
 }

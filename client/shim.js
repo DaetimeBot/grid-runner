@@ -35,8 +35,6 @@
     /* and  https://site/?s=K7M2Q  opens the scheduled tournaments with that one highlighted (the sign-up link in Discord) */
     var sc = (q.get('s') || '').toUpperCase();
     if (/^[A-HJ-NP-Z2-9]{5}$/.test(sc)) sv('gr-tq', sc);
-    /* a new rider who came in on a friend's match or sign-up link gets the Discord welcome card on the menu (2.43) */
-    if (fresh && (q.has('m') || q.has('s'))) sv('gr-dcw', '1');
     if ((q.has('m') || q.has('s')) && history.replaceState) history.replaceState(null, '', location.pathname);
   } catch (e) {}
 
@@ -461,8 +459,12 @@
         .then(function (r) { if (!r.ok) throw new Error('lb ' + r.status); return r.json(); })
         .then(function (j) {
           if (g !== LB.gen) return; /* the rider switched names while this was on its way */
-          var rows = (j && Array.isArray(j.rows) ? j.rows : []).filter(function (r) { return r.id !== me; }).slice(0, 400);
-          if (j && j.mine) rows.push(j.mine); /* the server's copy of my row is always the latest */
+          var rows = (j && Array.isArray(j.rows) ? j.rows : []).slice(0, 400);
+          /* Keep the ranked snapshot intact. Fresh personal stats still load from LB.mine, but
+             appending them to a capped board must never invent a place or change a tied rank. */
+          if (j && j.mine && !rows.some(function (r) { return r.id === me; })) {
+            rows.push(Object.assign({}, j.mine, { kr: 0, lr: 0 }));
+          }
           /* my own row carries my id, so the game can highlight it */
           LB.rows = rows.map(function (r) { return lbDoc(r.id === me ? uid : r.id, r); });
           LB.mine = j && j.mine ? lbDoc(uid, j.mine) : null;

@@ -1,16 +1,24 @@
 /* ===== wire up ===== */
-$('prgm').onclick = () => prgShow(true, 'prog');
+$('prgm').onclick = () => prgShow(true, 'home');
 $('garm').onclick = () => garShow(true);
 if (FR.on) $('frm').onclick = () => frShow(true);
 else $('frm').style.display = 'none';
-$('ver').textContent = verText();
+$('mprivate').onclick = openFriendMatch;
+{
+  const desktop = matchMedia('(min-width: 861px) and (min-height: 521px)');
+  const place = () => $(desktop.matches ? 'modeHead' : 'rideActions').append($('mprivate'));
+  place();
+  desktop.addEventListener('change', place);
+}
+$('ver').textContent = "What's new · v" + VER;
+$('ver').title = verText();
 $('ver').onclick = () => wnShow(true);
 {
   const pc = mkEl('button', '');
   pc.id = 'plv';
   pc.type = 'button';
   pc.setAttribute('aria-label', 'Open progress and rewards');
-  pc.onclick = () => prgShow(true, 'prog');
+  pc.onclick = () => prgShow(true, 'home');
   $('mrow').after(pc);
 }
 addEventListener(
@@ -29,7 +37,7 @@ addEventListener(
       pfd: () => pfHide() /* 2.48: the profile card sits above the leaderboard, so it closes first */,
       evp: () => evClose(),
       dmn: () => dmnShow(false),
-      wnp: () => wnAsk(false),
+
       wn: () => wnShow(false),
       prg: () => prgShow(false),
       frd: () => frShow(false),
@@ -67,7 +75,7 @@ const PNL = {
     rwd: () => rwdShow(null),
     lobby: () => lobHide(),
     wn: () => wnShow(false),
-    wnp: () => wnAsk(false),
+
     evp: () => evClose(),
     itg: () => itgShow(false),
     pfd: () => pfHide() /* 2.48: last, so a tap outside the profile card closes the card before the leaderboard under it */
@@ -136,7 +144,7 @@ function pnlX(id) {
   add();
   new MutationObserver(add).observe(el, { childList: true });
 }
-['lb', 'glb', 'prg', 'frd', 'wn', 'wnp', 'dci', 'rwd', 'lobby', 'itg'].forEach(pnlX);
+['lb', 'glb', 'prg', 'frd', 'wn', 'dci', 'rwd', 'lobby', 'itg'].forEach(pnlX);
 /* tap or click outside an open panel (patch notes, update box, progress, friends) closes it; that click is swallowed so it cannot also press a menu button underneath */
 addEventListener(
   'pointerdown',
@@ -145,7 +153,7 @@ addEventListener(
     if (!t || !t.closest || t.closest('#ver,#prgm,#frm,#plv')) return;
     const open = [
       ['dmn', () => dmnShow(false)],
-      ['wnp', () => wnAsk(false)],
+
       ['wn', () => wnShow(false)],
       ['prg', () => prgShow(false)],
       ['frd', () => frShow(false)]
@@ -178,21 +186,13 @@ if (FR.on) {
   });
   addEventListener('pagehide', () => frSync(true));
 }
-{
-  const seen = ld('gr-ver');
-  if (seen !== VER) {
-    sv('gr-ver', VER);
-    $('ver').classList.add('nw');
-    if (PROG.seedAmt > 0 || seen)
-      setTimeout(() => {
-        if (!run) wnAsk(true);
-      }, 600);
-  }
-}
+/* The version badge stays marked until the rider opens the notes. The live refresh alert is separate. */
+if (ld('gr-ver') !== VER) sv('gr-ver', VER);
+$('ver').classList.toggle('nw', ld('gr-notes') !== VER);
 /* friends + private lobbies: a lobby is a named room; the host's start signal begins the match for everyone in it */
 const ALPH = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789',
   CODE_RE = /^[A-HJ-NP-Z2-9]{4,8}$/;
-const lobNew = () => ({ r: null, code: null, rd: 0, members: [], started: false, unsubs: [], inv: new Set() });
+const lobNew = () => ({ r: null, code: null, rd: 0, members: [], started: false, unsubs: [], inv: new Set(), sending: new Set() });
 let lob = lobNew(),
   friends = [],
   fDoc = null,
@@ -345,7 +345,7 @@ function startMatch(sec) {
     .emit('go', { c: lob.code, g: lobCfg(), s: typeof sec === 'number' ? sec | 0 : 0 })
     .catch(() => lobMsg('Only contributors can start a private match.'));
 }
-async function enterLobby(code, host, tour) {
+async function enterLobby(code, host, tour, fromInvite = false) {
   code = String(code || '')
     .toUpperCase()
     .replace(/[^A-Z0-9]/g, '')
@@ -358,9 +358,25 @@ async function enterLobby(code, host, tour) {
     lobMsg('Private matches need the live room feature, which is not available here.');
     return;
   }
+  if (fromInvite && (run || lob.r)) return;
   if (lob.r) await leaveLobby();
+  const prior = lob,
+    rider = PRO.cur;
   try {
     const nr = await rootRoom.join('lb-' + code.toLowerCase());
+    /* An old invitation must not create a new empty lobby or replace a match the
+       rider entered while the handshake was in flight. Manual codes keep their old behavior. */
+    if (fromInvite) {
+      if (run || lob !== prior || PRO.cur !== rider || $('lobby').style.display !== 'block') {
+        await nr.leave();
+        return;
+      }
+      if (!nr.peers().some(p => !p.isMe && p.presence?.hs && !p.presence.tn && !p.presence.pl)) {
+        lobMsg('This invite has ended. Ask your friend for a new one.');
+        await nr.leave();
+        return;
+      }
+    }
     lob = lobNew();
     lob.r = nr;
     lob.code = code;
@@ -502,7 +518,7 @@ function renderLobby() {
         'p',
         '',
         LIVE
-          ? 'Create a match and share the code or link with friends. If you already have a code, enter it below.'
+          ? 'Create a lobby to invite friends, or enter a match code from your host.'
           : 'Play only with the people you invite. Create a private match, then invite friends with a code or from your friends list. Or enter a code to join one.'
       )
     );
@@ -530,40 +546,16 @@ function renderLobby() {
       me = lob.members.find(p => p.isMe && p.sameTab),
       imHost = !!me && me.peer === hp,
       riding = lob.members.some(p => p.presence && p.presence.pl);
-    L.append(mkEl('h2', 'sub', 'Invite with a code'));
+    L.append(mkEl('h2', 'sub', tour ? 'Tournament code' : 'Match code'));
     const c = mkEl('div', 'lcode'),
       code = mkEl('b', '', lob.code);
     code.style.userSelect = 'text';
     code.style.webkitUserSelect = 'text';
-    const cp = btn(
-      'Copy',
-      () => {
-        try {
-          navigator.clipboard.writeText(lob.code);
-        } catch (e) {}
-        cp.textContent = 'Copied';
-        setTimeout(() => {
-          cp.textContent = 'Copy';
-        }, 1500);
-      },
-      'lbtn sm'
-    );
+    const cp = btn('Copy', () => frCopy(cp, code.textContent, tour ? 'tournament code' : 'match code', c), 'lbtn sm');
     c.append(code, cp);
     if (LIVE) {
       const url = location.origin + location.pathname + '?m=' + lob.code,
-        lk = btn(
-          'Copy link',
-          () => {
-            try {
-              navigator.clipboard.writeText(url);
-            } catch (e) {}
-            lk.textContent = 'Copied';
-            setTimeout(() => {
-              lk.textContent = 'Copy link';
-            }, 1500);
-          },
-          'lbtn sm'
-        );
+        lk = btn('Copy link', () => frCopy(lk, url, 'invite link', c), 'lbtn sm');
       c.append(lk);
       if (navigator.share)
         c.append(
@@ -577,6 +569,17 @@ function renderLobby() {
         );
     }
     L.append(c, mkEl('p', '', LIVE ? 'Friends can open the link to join.' : 'Friends can join from their friends list or with the code.'));
+    if (LIVE && FR.on && imHost && !tour && !lob.started)
+      L.append(
+        btn(
+          'Invite friends',
+          () => {
+            lobHide();
+            frShow(true);
+          },
+          'lbtn go frpick'
+        )
+      );
     L.append(mkEl('h2', 'sub', tour ? 'Riders in the queue' : 'Riders in this match'));
     const list = mkEl('div');
     lob.members.forEach(p => {

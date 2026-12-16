@@ -1,0 +1,502 @@
+/* 2.84: private play stays next to the modes on a wide screen and beside Play in portrait. */
+#modeHead,
+#rideActions,
+#ov #mprivate:not([hidden]),
+.communityActions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+#modeHead {
+  justify-content: space-between;
+}
+#rideActions {
+  margin-top: auto;
+}
+#ov #rideActions #go {
+  margin-top: 0;
+  flex: 1;
+}
+#ov #mprivate {
+  justify-content: center;
+  padding: 0 18px;
+  min-height: 44px;
+  font:
+    700 13px/1.25 Orbitron,
+    sans-serif;
+  color: #b1f6ff;
+  border: 1px solid #31bdd8;
+  background: #073044;
+  box-shadow: inset 0 0 16px #0cc6ff0d;
+  border-radius: 8px;
+  cursor: pointer;
+}
+#ov #mprivate:hover {
+  background: #10516a;
+  color: white;
+}
+#ov #mprivate:focus-visible,
+#frCommunity button:focus-visible {
+  outline: 3px solid var(--or);
+  outline-offset: 2px;
+}
+#ov .mtile p,
+#frd p.frhint,
+#frLink p,
+#dci .dcl span,
+#wn li,
+#ov #mcar,
+#ov #plv small,
+#ov .msub {
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  font-weight: 500;
+  line-height: 1.4;
+}
+#ov .mtile p {
+  font-size: 15px;
+}
+#ov #plv .tp {
+  display: none;
+}
+#ov #plv small,
+#ov #mcar {
+  font-size: 13px;
+}
+#ov #mcard {
+  background: linear-gradient(125deg, #15102a, #0b101f);
+  border-color: #54407f;
+}
+#ov #ver {
+  font:
+    600 12px/1.35 'Segoe UI',
+    system-ui,
+    sans-serif;
+  color: #add7e8;
+}
+#ov #ver.nw {
+  border-color: #ffc353;
+  color: #ffda7e;
+}
+#ov #ver.nw::after {
+  content: 'NEW';
+  font-size: 10px;
+}
+#ov #mnav button:hover {
+  background: #0c2735;
+}
+#frd,
+body #prg,
+#glb,
+#stg,
+#wn,
+#dci,
+#lobby,
+#rwd {
+  background-color: #05121d;
+  box-shadow:
+    0 0 0 120vmax #000711a8,
+    0 12px 46px #000b,
+    0 0 20px #1ecaff1a;
+  border-radius: 14px;
+}
+#frCommunity {
+  border-top: 1px solid #203c53;
+  padding-top: 12px;
+  margin-top: 12px;
+}
+#frCommunity .communityActions {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+#frCommunity .communityActions button {
+  flex: 1 1 auto;
+  min-height: 40px;
+  padding: 6px 8px;
+  font-size: 12px;
+}
+#frCommunity #dcm {
+  color: #c9ccff;
+  border-color: #8087ff;
+  background: #171d40;
+}
+#frLink {
+  margin-top: 14px;
+  scroll-margin: 16px;
+}
+#frLink p {
+  font-size: 14px;
+  color: #b4cfe3;
+  margin: 8px 0;
+}
+#frLink input {
+  width: 0;
+  flex: 1;
+  min-width: 0;
+  user-select: all;
+}
+#frLink .lrow {
+  display: flex;
+  gap: 8px;
+}
+#frLink .dlok {
+  display: grid;
+  gap: 6px;
+  color: #9bffa7;
+  margin: 10px 0;
+}
+#frLink .dlok span {
+  color: #a7c7d5;
+}
+#frLink .lbtn {
+  min-height: 40px;
+}
+@media (min-width: 861px) and (min-height: 521px) {
+  #mmain {
+    gap: 14px;
+    padding-top: 20px;
+  }
+  #mtiles {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  #ov #modeHead {
+    min-height: 44px;
+  }
+  #ov #how {
+    margin-top: auto;
+  }
+  #ov #mcard {
+    gap: 9px;
+  }
+  #ov .mbody {
+    gap: 10px;
+    padding: clamp(14px, 1.5vw, 22px);
+  }
+  #ov #mnow:not(:empty) {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+  }
+  #ov .mgo:has(#alive:not([hidden])) .mimg {
+    height: 76px;
+  }
+  #ov .mgo:has(#alive:not([hidden])) .mimg svg {
+    max-height: 72px;
+  }
+  #ov .mgo:has(#alive:not([hidden])) p {
+    display: none;
+  }
+}
+@media (min-width: 861px) and (max-width: 1100px) and (min-height: 521px) {
+  #mside {
+    width: calc(216px + max(20px, var(--sal)));
+  }
+  #mmain {
+    padding-inline: 16px max(16px, var(--sar));
+  }
+  #mtiles {
+    gap: 10px;
+  }
+  #ov .mbody {
+    padding: 12px;
+    gap: 8px;
+  }
+  #ov .mtile h3 {
+    font-size: 18px;
+  }
+  #ov .mk {
+    font-size: 11px;
+    letter-spacing: 0.1em;
+  }
+  #ov .mtile p {
+    font-size: 14px;
+  }
+  #ov #tnm {
+    font-size: 13px;
+  }
+}
+@media (max-width: 860px), (max-height: 520px) {
+  #modeHead {
+    display: none;
+  }
+  #ov #mfeed {
+    row-gap: 1px;
+  }
+  #ov #mfeed > :not(.fnav):not([hidden]) {
+    padding-block: 6px;
+    min-height: 34px;
+  }
+  #ov #mfeed small:not(#dxp small) {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    line-height: 1.22;
+  }
+  #ov #mfeed .fnav {
+    min-height: 22px;
+  }
+  #ov #mfeed #dxp {
+    border-radius: 9px;
+  }
+  #ov #mprivate {
+    padding-inline: 10px;
+    gap: 7px;
+    font-size: 12px;
+  }
+  #ov #mcard {
+    gap: 5px 10px;
+    padding: 9px 12px;
+  }
+  #ov #mcar,
+  #ov #plv .nxr,
+  #ov #plv .bdr {
+    display: none;
+  }
+  #ov #plv {
+    gap: 5px;
+  }
+  #ov #ver {
+    font-size: 12px;
+  }
+}
+@media (max-width: 860px) and (min-height: 521px) {
+  #ov,
+  #ov.dx {
+    row-gap: 9px;
+    padding-top: calc(env(safe-area-inset-top, 0px) + 9px);
+  }
+  #ov #mav {
+    width: 34px;
+    height: 34px;
+    align-self: center;
+  }
+  #ov #plv {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 4px 6px;
+  }
+  #ov #plv small {
+    grid-row: 1;
+    grid-column: 2;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  #ov #plv .xpbar {
+    grid-row: 2;
+    grid-column: 1/-1;
+    width: 100%;
+    height: 5px;
+  }
+  #ov #plv .p1 {
+    line-height: 1.3;
+    letter-spacing: 0.025em;
+  }
+  #ov #mgst,
+  #ov #mcoin {
+    grid-column: 2/4;
+    min-height: 30px;
+  }
+  #ov #rideActions {
+    margin: 5px 0 0;
+    gap: 8px;
+  }
+  #ov #rideActions #mprivate {
+    min-height: 48px;
+    flex: 1.5;
+  }
+  #ov #rideActions #go {
+    min-width: 80px;
+  }
+  #ov #tgo .mimg {
+    display: flex;
+    position: absolute;
+    right: 12px;
+    top: 9px;
+    height: 44px;
+    width: 104px;
+    border: 0;
+    background: none;
+    pointer-events: none;
+  }
+  #ov #tgo .mimg svg {
+    height: 42px;
+    width: 94px;
+  }
+  #ov #tgo .mbody {
+    padding: 12px 14px;
+    gap: 6px;
+  }
+  #ov #tgo h3 {
+    font-size: clamp(17px, 5.2vw, 20px);
+  }
+  #ov #tgo #itgb {
+    min-height: 40px;
+    margin-top: 3px;
+    padding-block: 5px;
+  }
+  #ov #tdu,
+  #ov #tnt {
+    padding: 14px;
+    row-gap: 8px;
+  }
+  #ov #tdu .dfi {
+    font:
+      500 14px/1.3 'Segoe UI',
+      system-ui,
+      sans-serif;
+  }
+  #ov #mnav button {
+    font-weight: 600;
+  }
+  #ov #mnav .mnl {
+    font-size: clamp(10px, 3vw, 12px);
+  }
+  #ov #alive {
+    order: 2;
+  }
+  #ov #itgb {
+    order: 3;
+  }
+  #ov #mnow {
+    order: 1;
+  }
+}
+@media (max-width: 365px) and (min-height: 521px) {
+  #mprivate svg,
+  #ov #plv small {
+    display: none;
+  }
+  #ov #mprivate {
+    padding: 4px;
+    font-size: 11px;
+  }
+  #ov #mcard {
+    padding: 8px;
+  }
+  #ov #tgo .mimg {
+    width: 76px;
+  }
+  #ov #mnav button:first-child {
+    flex: 1.2;
+  }
+}
+@media (max-height: 520px) {
+  #ov #rideActions {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+  }
+  #ov #rideActions #go {
+    flex: none;
+  }
+  #ov #mprivate {
+    min-height: 39px;
+    font-size: 11px;
+    padding: 4px;
+  }
+  #mprivate svg {
+    display: none;
+  }
+  #ov #mfeed {
+    row-gap: 0;
+  }
+  #ov #mfeed > :not(.fnav):not([hidden]) {
+    padding-block: 4px;
+  }
+  #ov #mside {
+    gap: 6px;
+  }
+  #ov #mcard {
+    padding: 6px 8px;
+  }
+  #ov .mbody {
+    padding: 9px;
+    gap: 5px;
+  }
+  #ov #mnow {
+    order: 1;
+  }
+  #ov #alive {
+    order: 2;
+  }
+  #ov #itgb {
+    order: 3;
+  }
+}
+
+/* Keep the reward action beside its title. Short landscape has room for status below the Play buttons. */
+@media (max-width: 860px), (max-height: 520px) {
+  #ov #mfeed #nwr:not([hidden]) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 3px 6px;
+    padding-inline: 10px;
+  }
+  #ov #mfeed #nwr b {
+    font-size: 11px;
+    line-height: 1.3;
+    white-space: normal;
+  }
+  #ov #mfeed #nwr small {
+    grid-column: 1;
+    line-height: 1.3;
+  }
+  #ov #mfeed #nwr button {
+    grid-column: 2;
+    grid-row: 1/3;
+    min-height: 38px;
+    padding: 5px 8px;
+    font-size: 11px;
+  }
+}
+@media (max-height: 520px) {
+  #ov #mnow {
+    font:
+      600 12px/1.25 'Segoe UI',
+      system-ui,
+      sans-serif;
+  }
+  #ov #mnow span {
+    line-height: 1.3;
+  }
+  #ov #mtiles .mk {
+    font-size: 10px;
+    letter-spacing: 0.05em;
+  }
+  #ov #mtiles .mbody {
+    padding: 8px;
+    gap: 4px;
+  }
+  #ov #tgo #itgb {
+    margin-top: 2px;
+  }
+  #ov #tgo:has(#alive:not([hidden])) #mnow {
+    display: none;
+  }
+  #ov #mfeed #tip {
+    padding: 4px 8px;
+  }
+}
+@media (max-width: 365px) and (min-height: 521px) {
+  #ov #mfeed {
+    row-gap: 10px;
+  }
+  body.inmenu #pk {
+    font:
+      600 13px/1.25 'Segoe UI',
+      system-ui,
+      sans-serif;
+    padding-inline: 10px;
+  }
+}
+
+@media (max-width: 860px) and (min-height: 521px) {
+  #ov #mnav:has(#tadm) button:first-child {
+    flex: 1.22;
+  }
+  #ov #mnav:has(#tadm) .mnl {
+    font-size: clamp(9px, 2.7vw, 11px);
+  }
+}
+@media (max-height: 520px) and (max-width: 720px) {
+  #ov #mnav:has(#tadm) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-auto-flow: row;
+  }
+}

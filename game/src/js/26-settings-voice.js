@@ -554,7 +554,7 @@ if (VC) {
     vInfo('');
   };
   $('micb').onclick = e => {
-    if (VC.micState() === 'none') showSet(true);
+    if (VC.micState() === 'none') showSet(true, 'audio');
     else VC.toggleMic();
     micBtn();
     try {
@@ -569,7 +569,8 @@ if (VC) {
   };
   VC.onchange = () => {
     micBtn();
-    if ($('stg').style.display === 'block' && !(document.activeElement && document.activeElement.type === 'range')) renderSet();
+    if ($('stg').style.display === 'block' && stTab === 'audio' && !(document.activeElement && document.activeElement.type === 'range'))
+      renderSet();
   };
   setInterval(() => {
     micBtn();
@@ -584,18 +585,85 @@ if (VC) {
     micBtn();
   });
 }
+/* Measure the actual drawn frames after the FPS limiter, even on the menu or with the HUD counter off. */
+let stTab = 'gameplay',
+  stPerf = null;
+function stFrame(ms) {
+  const s = stPerf;
+  if (!s) return;
+  if (document.hidden || !(ms > 0) || ms >= 1000) {
+    s.n = s.ms = s.worst = 0;
+    return;
+  }
+  s.n++;
+  s.ms += ms;
+  s.worst = Math.max(ms, s.worst);
+  if (s.ms < 1000) return;
+  const relay = LIVE && (room || mainRoom);
+  const ping = relay?.rtt > 0 && (!relay.open || relay.open()) ? Math.round(relay.rtt) + ' ms' : '—';
+  s.fields[0].textContent = ping;
+  s.fields[1].textContent = Math.round((1000 * s.n) / s.ms);
+  s.fields[2].textContent = (s.ms / s.n).toFixed(1) + ' ms';
+  s.fields[3].textContent = Math.round(s.worst) + ' ms';
+  s.n = s.ms = s.worst = 0;
+}
+function stSelect(name) {
+  const host = $('stg');
+  stTab = name;
+  kCap = null;
+  kMsg = '';
+  const key = host.querySelector('[data-panel="' + name + '"]');
+  renderSet();
+  host.scrollTop = 0;
+  if (key) host.querySelector('[data-panel="' + name + '"]')?.focus({ preventScroll: true });
+}
 function renderSet() {
-  const L = $('stg'),
+  const host = $('stg'),
+    top = host.scrollTop,
     a = document.activeElement,
-    grp = a && a.parentNode && a.parentNode.getAttribute ? a.parentNode.getAttribute('aria-label') : null,
+    grp = host.contains(a) && a.parentNode?.getAttribute('aria-label'),
     idx = grp ? [...a.parentNode.children].indexOf(a) : -1;
-  L.textContent = '';
+  host.textContent = '';
+  host.setAttribute('role', 'dialog');
+  host.setAttribute('aria-label', 'Settings');
+  stPerf = null;
+  const sections = [
+    ['gameplay', 'Gameplay'],
+    ['controls', 'Controls'],
+    ['audio', 'Audio & Voice', 'Audio'],
+    ['display', 'Display & Performance', 'Display'],
+    ['account', 'Account']
+  ];
+  const nav = mkEl('div', 'stNav');
+  nav.setAttribute('role', 'group');
+  nav.setAttribute('aria-label', 'Settings sections');
+  for (const [id, title, compact] of sections) {
+    const tab = btn('', () => stSelect(id), 'stChoice');
+    tab.dataset.panel = id;
+    tab.setAttribute('aria-controls', 'st-' + id);
+    tab.setAttribute('aria-pressed', String(stTab === id));
+    tab.setAttribute('aria-label', title);
+    tab.append(mkEl('span', 'stLong', title), mkEl('span', 'stShort', compact || title));
+    nav.append(tab);
+  }
   const hd = mkEl('div', 'sthd'),
     xt = mkEl('button', 'stgxt', 'Done');
   xt.type = 'button';
+  xt.id = 'stgx';
   xt.onclick = () => showSet(false);
-  hd.append(mkEl('h2', '', 'Settings'), xt);
-  L.append(hd, mkEl('p', '', 'Saved in this browser.'));
+  hd.append(mkEl('h2', '', 'Settings'), mkEl('span', 'stSaved', STO.ok ? 'Saved in this browser' : 'Changes won’t be saved'), xt, nav);
+  host.append(hd);
+  if (!STO.ok)
+    host.append(mkEl('p', 'stWarn', 'Your choices will reset when you reopen the game. Check that your browser allows saved site data.'));
+  const panel = id => {
+    const e = mkEl('section', 'stSection');
+    e.id = 'st-' + id;
+    e.hidden = stTab !== id;
+    e.setAttribute('aria-label', sections.find(entry => entry[0] === id)[1]);
+    host.append(e);
+    return e;
+  };
+  let L = panel('gameplay');
   const put = (k, v) => {
     kCap = null;
     SET[k] = v;
@@ -634,6 +702,16 @@ function renderSet() {
       ['Off', 0]
     ];
   L.append(
+    mkEl('h2', 'sub', 'Ride'),
+    row('Tips', oo, SET.tips ? 1 : 0, v => put('tips', !!v)),
+    row('Item pickup pop-ups', oo, SET.pickups ? 1 : 0, v => put('pickups', !!v)),
+    row('Name tags', oo, SET.nt ? 1 : 0, v => put('nt', !!v)),
+    row('Kill cards', oo, SET.kc ? 1 : 0, v => put('kc', !!v)),
+    row('Chat', oo, chatOff ? 0 : 1, v => {
+      setChat(!v);
+      renderSet();
+    }),
+    mkEl('h2', 'sub', 'View'),
     row(
       'Camera',
       [
@@ -690,22 +768,19 @@ function renderSet() {
             v => put('mmp', v)
           )
         ]
-      : []),
-    row('Chat', oo, chatOff ? 0 : 1, v => {
-      setChat(!v);
-      renderSet();
-    }),
-    row('Tips', oo, SET.tips ? 1 : 0, v => put('tips', !!v)),
-    row('Item pickup pop-ups', oo, SET.pickups ? 1 : 0, v => put('pickups', !!v)),
-    row('Name tags', oo, SET.nt ? 1 : 0, v => put('nt', !!v)),
-    row('Kill cards', oo, SET.kc ? 1 : 0, v => put('kc', !!v))
+      : [])
   );
-  L.append(row('Rider effects', oo, SET.fx ? 1 : 0, v => put('fx', !!v)));
-  if (LIVE) L.append(row('Ping display', oo, SET.png ? 1 : 0, v => put('png', !!v)));
-  if (IS_MOBILE) L.append(row('Left boost', oo, SET.lb ? 1 : 0, v => put('lb', !!v)));
-  if (IS_MOBILE && navigator.vibrate) L.append(row('Vibration', oo, SET.vib ? 1 : 0, v => put('vib', !!v)));
   /* 2.71.9: computers too; the row is redrawn when fullscreen starts or ends (fsShow) */
   if (FS_OK) L.append(row('Fullscreen', oo, fsEl() ? 1 : 0, v => fsSet(!!v)));
+  L = panel('controls');
+  if (IS_MOBILE) {
+    L.append(
+      mkEl('h2', 'sub', 'Touch controls'),
+      mkEl('p', '', 'Tap left or right to turn. Hold Boost to accelerate. Tap the item slot to use what you’re holding.')
+    );
+    L.append(row('Left boost', oo, SET.lb ? 1 : 0, v => put('lb', !!v)));
+    if (navigator.vibrate) L.append(row('Vibration', oo, SET.vib ? 1 : 0, v => put('vib', !!v)));
+  }
   if (!IS_MOBILE) {
     L.append(
       mkEl('h2', 'sub', 'Controls'),
@@ -734,6 +809,7 @@ function renderSet() {
       row('Controller rumble', oo, SET.vib ? 1 : 0, v => put('vib', !!v))
     );
   }
+  L = panel('audio');
   L.append(
     mkEl('h2', 'sub', 'Sound'),
     row('Mute', oo, SNS.mute, v => sndPut('mute', v)),
@@ -744,6 +820,34 @@ function renderSet() {
     row('Announcer', oo, SNS.ann, v => sndPut('ann', v))
   );
   if (VCX) voiceSet(L, row, oo);
+  else L.append(mkEl('h2', 'sub', 'Voice chat'), mkEl('p', '', 'Voice chat is available when playing online.'));
+  L = panel('display');
+  const readings = mkEl('dl', 'stReadings');
+  const fields = ['Ping', 'FPS', 'Avg frame', 'Worst frame'].map(label => {
+    const value = mkEl('dd', '', '—');
+    const pair = mkEl('div', '');
+    pair.append(mkEl('dt', '', label), value);
+    readings.append(pair);
+    return value;
+  });
+  if (stTab === 'display') stPerf = { n: 0, ms: 0, worst: 0, fields };
+  L.append(
+    mkEl('h2', 'sub', 'Performance'),
+    readings,
+    mkEl('p', '', 'Frame times and FPS update each second. Ping measures a round trip to the relay when connected.')
+  );
+  if (LIVE) L.append(row('Ping display', oo, SET.png ? 1 : 0, v => put('png', !!v)));
+  L.append(
+    row('FPS counter', oo, GFX.fps ? 1 : 0, v => set('fps', !!v)),
+    mkEl(
+      'p',
+      '',
+      GFX.fps && LIVE
+        ? 'Shows FPS, worst frame, ping, ping variation and position updates sent per second.'
+        : 'Show FPS and the slowest frame on your screen.'
+    )
+  );
+  L.append(row('Rider effects', oo, SET.fx ? 1 : 0, v => put('fx', !!v)));
   L.append(
     mkEl('h2', 'sub', 'Graphics'),
     mkEl('div', 'sg', 'FPS limit'),
@@ -817,14 +921,6 @@ function renderSet() {
     ),
     row('Speed streaks', oo, GFX.st ? 1 : 0, v => set('st', v ? 1 : 0)),
     mkEl('p', '', 'Lines of light rush past while you boost.'),
-    row('FPS counter', oo, GFX.fps ? 1 : 0, v => set('fps', !!v)),
-    mkEl(
-      'p',
-      '',
-      GFX.fps
-        ? 'The counter also shows your ping to the relay, how much it varies, and how many position updates you send each second.'
-        : 'Shows FPS, and on the live site your ping.'
-    ),
     row('Low latency display', oo, GFX.ll ? 1 : 0, v => set('ll', !!v)),
     mkEl(
       'p',
@@ -838,33 +934,30 @@ function renderSet() {
             : 'Off by default. In Chrome and Edge, turning it on saves about a frame of delay. A few screens or graphics setups may show slight tearing or glitches; turn it off again if you see any. It takes effect the next time you open the page.'
     )
   );
-  acctSet(L);
-  L.append(mkEl('p', '', 'Grid Runner ' + verText() + '.'));
-  const sn = mkEl(
-    'p',
-    '',
-    STO.ok
-      ? 'Your settings are saved on this device, in this browser.'
-      : 'This browser is not keeping saved settings (a private window, or site data is blocked or cleared). Your choices will reset next time you open the game.'
-  );
-  if (!STO.ok) sn.style.color = '#ff7a18';
-  L.append(sn);
-  const x = mkEl('button', '', 'Close');
-  x.id = 'stgx';
-  x.type = 'button';
-  x.onclick = () => showSet(false);
-  L.append(x);
+  L = panel('account');
+  if (LIVE && window.GR_LB) acctSet(L);
+  else
+    L.append(
+      mkEl('h2', 'sub', 'Account'),
+      mkEl('p', '', 'Rider accounts are available in the online game. Offline progress stays in this browser.')
+    );
+  host.append(mkEl('p', 'stVersion', 'Grid Runner ' + verText()));
+  host.scrollTop = top;
   if (grp) {
-    const g = L.querySelector('[aria-label="' + grp + '"]');
-    if (g && g.children[idx]) g.children[idx].focus();
+    const g = host.querySelector('[aria-label="' + grp + '"]');
+    if (g && g.children[idx]) g.children[idx].focus({ preventScroll: true });
   }
 }
-function showSet(on) {
+function showSet(on, section = 'gameplay') {
   kCap = null;
   kMsg = '';
   $('stg').style.display = on ? 'block' : 'none';
   if (VC) VC.preview(!!on);
-  if (on) renderSet();
+  if (on) stSelect(section);
+  else {
+    stPerf = null;
+    $('stg').textContent = '';
+  }
 }
 $('stgb').onclick = $('stgm').onclick = () => showSet($('stg').style.display !== 'block');
 addEventListener('keydown', e => {

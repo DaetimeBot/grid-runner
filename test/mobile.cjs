@@ -60,7 +60,7 @@ async function open(browser,opts){const ctx=await browser.newContext(opts);const
   const sx=await rect(page,'.stgxt');ok(sx&&sx.disp!=='none'&&sx.h>=40,'Settings has a Done button',sx);
   await page.evaluate(()=>{document.getElementById('stg').scrollTop=9999});await page.waitForTimeout(250);
   const sx2=await rect(page,'.stgxt'),sp=await rect(page,'#stg');ok(sx2&&sp&&sx2.t>=sp.t-2&&sx2.b<=sp.t+110,'Done stays at the top while Settings is scrolled',[sx2,sp&&sp.t]);
-  const seg=await page.evaluate(()=>[...document.querySelectorAll('#stg .sr .tabs button')].map(b=>b.getBoundingClientRect().height));
+  const seg=await page.evaluate(()=>[...document.querySelectorAll('#stg .stSection:not([hidden]) .sr .tabs button')].map(b=>b.getBoundingClientRect().height));
   ok(seg.length>5&&seg.every(h=>h>=39),'Settings On/Off buttons are at least 40px tall',seg.slice(0,4));
   if(SHOTS)await page.screenshot({path:SH+'phone-settings.png'});
   await page.tap('.stgxt');await page.waitForTimeout(300);

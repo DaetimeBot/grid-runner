@@ -49,6 +49,7 @@ async function dlState() {
   const was = DL.linked;
   DL.linked = !!j.linked;
   DL.name = j.name || '';
+  if (DL.linked) DL.code = '';
   dlBadge();
   if (DL.linked) shWallet(); /* 2.56: the coins on the menu card (at most every 8 s) */
   else mcoinShow();
@@ -75,30 +76,56 @@ async function dlState() {
   }
   if (typeof dlBanner === 'function') dlBanner();
 }
-function dlBadge() {
-  const b = $('mdl');
-  if (!b) return;
-  if (!LIVE || !PRO.p[PRO.cur] || DL.linked === null) {
-    b.hidden = true;
-    return;
-  }
-  b.hidden = false;
-  b.textContent = '';
-  const ic = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  ic.setAttribute('viewBox', '0 0 24 24');
-  ic.setAttribute('aria-hidden', 'true');
-  const pa = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-  pa.setAttribute(
-    'd',
-    'M19 5.6A16 16 0 0 0 15 4.4l-.5 1a14.6 14.6 0 0 0-5 0l-.5-1A16 16 0 0 0 5 5.6 16.8 16.8 0 0 0 2 17a16 16 0 0 0 4.9 2.5l1-1.6a10 10 0 0 1-1.6-.8l.4-.3a11.4 11.4 0 0 0 10.6 0l.4.3a10 10 0 0 1-1.6.8l1 1.6A16 16 0 0 0 22 17a16.8 16.8 0 0 0-3-11.4zM8.8 14.6a1.9 1.9 0 1 1 1.7-1.9 1.8 1.8 0 0 1-1.7 1.9zm6.4 0a1.9 1.9 0 1 1 1.7-1.9 1.8 1.8 0 0 1-1.7 1.9z'
+/* Discord has a single home in Friends. The link opens in place, even when a claim took the rider here. */
+function frCommunity(L) {
+  if (!DC_ON) return;
+  const box = mkEl('section'),
+    row = mkEl('div', 'communityActions'),
+    link = btn('Link Discord', () => frLinkOpen($('frLink').hidden), 'lbtn sm'),
+    body = mkEl('div');
+  box.id = 'frCommunity';
+  box.setAttribute('aria-label', 'Community');
+  link.id = 'frDiscord';
+  link.setAttribute('aria-controls', 'frLink');
+  link.setAttribute('aria-expanded', 'false');
+  body.id = 'frLink';
+  body.hidden = true;
+  const join = btn(
+    'Discord community',
+    () => {
+      frShow(false);
+      dcShow(true);
+    },
+    'lbtn sm'
   );
-  ic.append(pa);
-  b.className = DL.linked ? 'on' : 'off';
-  b.append(ic, mkEl('span', '', DL.linked ? 'Discord linked' + (DL.name ? ' \u00b7 ' + DL.name : '') : 'Discord not linked \u00b7 Link'));
-  b.title = DL.linked
-    ? 'This rider is linked to Discord' + (DL.name ? ' as ' + DL.name : '')
-    : 'Link this rider to Discord for the Grid Rider role and casino coins';
-  b.onclick = () => acctGo(true);
+  join.id = 'dcm';
+  row.append(join, link);
+  box.append(row, body);
+  L.append(box);
+  dlBadge();
+}
+function frLinkOpen(on = true) {
+  const body = $('frLink');
+  if (!body) return;
+  body.hidden = !on;
+  $('frDiscord').setAttribute('aria-expanded', String(on));
+  dlBadge();
+  if (on) {
+    $('frDiscord').focus({ preventScroll: true });
+    $('frCommunity').scrollIntoView({ block: 'nearest' });
+  }
+}
+function dlBadge() {
+  const b = $('frDiscord'),
+    body = $('frLink');
+  if (!b || !body) return;
+  b.textContent = DL.linked ? 'Discord linked ✓' : 'Link Discord';
+  if (body.hidden || $('frd').style.display !== 'block') return;
+  const key = JSON.stringify([PRO.cur, DL.linked, DL.name, DL.exp, DL.err, DL.exp > Date.now(), coinsWaiting().n]);
+  if (body._state === key) return;
+  body._state = key;
+  body.textContent = '';
+  dlSection(body);
 }
 /* 2.66.2: riding in a tournament (hosting, joining, signing up or scheduling) needs a linked Discord, where the server can link one */
 function dlMissing() {
@@ -156,11 +183,15 @@ function dlSection(L) {
     c.addEventListener('keydown', e => e.stopPropagation());
     const cb = btn(
       'Copy',
-      () => {
+      async () => {
         try {
-          navigator.clipboard.writeText(DL.code);
-        } catch (e) {}
-        cb.textContent = 'Copied';
+          await navigator.clipboard.writeText(c.value);
+          cb.textContent = 'Copied';
+        } catch {
+          c.focus();
+          c.select();
+          cb.textContent = 'Copy manually';
+        }
         setTimeout(() => {
           cb.textContent = 'Copy';
         }, 1500);
@@ -183,7 +214,9 @@ function dlSection(L) {
     async () => {
       b.disabled = true;
       DL.err = '';
+      const rider = proKey();
       const j = await dlCall('code');
+      if (proKey() !== rider) return;
       if (j && j.code) {
         DL.code = j.code;
         DL.exp = Date.now() + (j.ttl || 900) * 1000;
@@ -196,7 +229,9 @@ function dlSection(L) {
               : j && j.off
                 ? 'Discord linking is switched off right now.'
                 : 'Could not get a code. Try again in a moment.';
-      acRefresh();
+      b.disabled = false;
+      dlBadge();
+      $('frLink')?.querySelector('input')?.focus();
     },
     'lbtn sm go'
   );
@@ -336,7 +371,7 @@ function chAdd(t, v, max) {
               ? (x ? ', and ' : '') +
                 (CHL.srv.linked
                   ? 'claim +' + c.r + ' casino coins in Progress, Challenges'
-                  : 'link Discord in Settings to claim +' + c.r + ' casino coins')
+                  : 'link Discord in Friends to claim +' + c.r + ' casino coins')
               : ''),
           4200
         );
@@ -618,7 +653,7 @@ addEventListener('grnet', () => {
 const RPK = [['c', 'casino coins']];
 var RP = null;
 const RPERR = {
-  link: 'Link Discord in Settings to collect.',
+  link: 'Link Discord in Friends to collect.',
   notyou: 'The server saw another rider reach 30 first, so no prize this match.',
   late: "Too late to collect this match's prize.",
   done: 'Already collected.',
@@ -654,10 +689,10 @@ function rpOffer(tok) {
         'small',
         '',
         kept
-          ? 'Link Discord in Settings to collect ' +
+          ? 'Link Discord in Friends to collect ' +
               (w.n > n ? 'your ' + w.n.toLocaleString() + ' waiting coins' : 'them') +
               ' and spend them in the Garage shop. Kept for 7 days.'
-          : 'Link Discord in Settings to collect ' + n.toLocaleString() + ' casino coins for every Public Arena match you win.'
+          : 'Link Discord in Friends to collect ' + n.toLocaleString() + ' casino coins for every Public Arena match you win.'
       )
     );
     dlBanner();
@@ -833,8 +868,7 @@ function chRender(L) {
   sec('Daily', s.daily, s.ends.d);
   sec('Weekly', s.weekly, s.ends.w);
 }
-/* the main menu alert: link Discord (and what it gives), or, once linked, how many challenges are ready to claim. Since 2.44 it leads with
-   the Public Arena round prize (CHL.srv.rp coins per round win, no daily limit) when the server pays one. */
+/* Only show unlinked riders a collection reminder when they actually have a balance waiting. */
 function dlBanner() {
   const e = $('dlk');
   if (!e) return;
@@ -847,29 +881,16 @@ function dlBanner() {
   const s = CHL.srv,
     rp = s.on && s.rp > 0 ? (s.rp | 0).toLocaleString() : '';
   if (!s.linked) {
-    /* 2.78: what linking is for: collecting the coins you earn and spending them in the Garage shop. With coins already waiting the card
-       says how many, and comes to the front of the menu cards (fdRank). */
-    const w = coinsWaiting(),
-      wn = w.n.toLocaleString();
-    e.className = 'lk' + (w.n > 0 ? ' cw' : '');
+    const w = coinsWaiting();
+    if (!w.n) {
+      e.hidden = true;
+      return;
+    }
+    e.className = 'lk cw';
     e.append(
-      mkEl('b', '', w.n > 0 ? '🪙 ' + wn + ' COINS WAITING' : rp ? rp + ' COINS PER MATCH WIN' : 'LINK YOUR DISCORD'),
-      /* 2.51: the long text on computers (.flg), a short one on small screens (.fsm), so the menu card box stays low and Play stays in view */
-      fdTx(
-        (w.n > 0
-          ? 'You have ' + wn + ' casino coins waiting. Link your Discord to collect them'
-          : rp
-            ? 'Every Public Arena match you win pays ' + rp + ' casino coins. Link your Discord to collect them'
-            : 'Daily and weekly challenges pay casino coins. Link your Discord to collect them') +
-          " and spend them in the Garage shop on wheels, bodies, paint and more. You also jump up 10 levels and get the Grid Rider role in Daetimeboy's Club.",
-        /* short: at most about 85 characters, so the card stays two lines on a 360 x 640 phone and Play stays in view */
-        w.n > 0
-          ? 'Link your Discord to collect them for the Garage shop, plus the Grid Rider role.'
-          : rp
-            ? 'Each Public Arena win pays ' + rp + ' coins. Link Discord to spend them in the Garage.'
-            : 'Coins for challenges to spend in the Garage shop, plus the Grid Rider role.'
-      ),
-      btn(w.n > 0 ? 'Collect' : 'Link now', () => acctGo(true), 'lbtn sm go')
+      mkEl('b', '', '🪙 ' + w.n.toLocaleString() + ' COINS WAITING'),
+      fdTx('Collect your match rewards in Friends to spend them in the Garage.', 'Collect in Friends.'),
+      btn('Collect', () => acctGo(true), 'lbtn sm go')
     );
   } else {
     const r = chReady(),
@@ -895,13 +916,11 @@ setInterval(() => {
   if (!document.hidden && $('ov') && getComputedStyle($('ov')).display !== 'none') chLoad();
 }, 120000);
 
-/* ===== 2.43: the Discord invite. The Discord button on the main menu is always there (live site), opens what the server offers and the
-   invite link (DC_INV). A new rider who came in on a friend's match or sign-up link (client/shim.js sets gr-dcw) also gets a welcome card
-   on the menu until they join or close it. ===== */
+/* The club invitation is opened from Friends. */
 const DC_INV = 'https://discord.gg/vQZ5Vnk9sD';
 const DC_ON = LIVE; /* a permanent invite (never expires, no use limit), checked 2026-12-08 */
 const DC_WHAT = [
-  ['+10 levels', 'Link your rider from Settings, Account and jump up 10 levels right away.'],
+  ['+10 levels', 'Link your rider in Friends and jump up 10 levels right away.'],
   ['Grid Rider role', 'Linked riders get the Grid Rider role, so everyone in the club can see who rides.'],
   [
     'Casino coins',
@@ -913,14 +932,16 @@ const DC_WHAT = [
   ['Blurple color', 'Linking also unlocks the exclusive Blurple color for your bike.']
 ];
 function dcOpen() {
-  sv('gr-dcw', '0');
-  dcCard();
   window.open(DC_INV, '_blank', 'noopener');
 }
 function dcShow(on) {
   const L = $('dci');
   L.style.display = on ? 'block' : 'none';
-  if (!on) return;
+  if (!on) {
+    frShow(true);
+    $('dcm')?.focus();
+    return;
+  }
   L.textContent = '';
   L.append(mkEl('h2', '', "Daetimeboy's Club on Discord"), mkEl('p', '', 'The home of Grid Runner riders. Here is what you can do there:'));
   const ul = mkEl('ul', 'dcl');
@@ -937,36 +958,3 @@ function dcShow(on) {
   );
   L.append(r);
 }
-function dcCard() {
-  const e = $('dcw');
-  if (!e) return;
-  e.hidden = !(DC_ON && ld('gr-dcw') === '1');
-  if (e.hidden) return;
-  e.textContent = '';
-  const x = btn(
-    '',
-    () => {
-      sv('gr-dcw', '0');
-      dcCard();
-    },
-    'dcx'
-  );
-  x.setAttribute('aria-label', 'Close');
-  x.textContent = '\u00d7';
-  e.append(
-    mkEl('b', '', 'WELCOME TO THE GRID'),
-    mkEl(
-      'small',
-      '',
-      "A friend brought you here. Join the riders in Daetimeboy's Club on Discord: the Grid Rider role, casino coins, tournaments and people to ride with."
-    ),
-    btn('Join the Discord', dcOpen, 'lbtn sm go'),
-    btn('What is there?', () => dcShow(true), 'lbtn sm'),
-    x
-  );
-}
-if (DC_ON) {
-  $('dcm').hidden = false;
-  $('dcm').onclick = () => dcShow($('dci').style.display !== 'block'); /* Esc and a click outside close it (20-wire-up-lobbies.js) */
-}
-dcCard();

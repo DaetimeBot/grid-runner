@@ -25,8 +25,8 @@ const api=async(b)=>{const r=await fetch(SITE+'/acct',{method:'POST',headers:{'C
  const waitClosed=async(p,t)=>{const e=Date.now()+(t||6000);while(Date.now()<e){if(!(await open(p)))return true;await sleep(150)}return false};
  const txt=p=>p.evaluate(()=>document.getElementById('acg').innerText);
  const fill=async(p,o)=>{for(const k of Object.keys(o))await p.fill('#acf-'+k,o[k])};
- const guestAsk=async p=>{await p.waitForSelector('#mgst:not([hidden])',{timeout:6000});await p.click('#mgst');return gate(p,3000)}; /* 2.66: the Guest button on the menu card */
- const press=async(p,re)=>{await p.evaluate(re=>{const b=[...document.querySelectorAll('#acg button')].find(x=>new RegExp(re,'i').test(x.textContent));if(!b)throw new Error('no button '+re);b.click()},re.source||re)};
+ const guestAsk=async p=>{await p.waitForSelector('#mgst:not([hidden])',{timeout:20000});await p.click('#mgst');return gate(p,3000)}; /* 2.66: the Guest button on the menu card */
+ const press=async(p,re)=>{await p.evaluate(re=>{const b=[...document.querySelectorAll('#acg button')].find(x=>new RegExp(re,'i').test(x.textContent));if(!b)throw new Error('no button '+re);b.click()},re.source||re);await p.waitForFunction(()=>!AC.busy,null,{timeout:20000})};
 
  /* ===== a brand new rider: a guest who rides at once (2.66), and is asked back at the menu ===== */
  const A=await mk('A');
@@ -57,11 +57,14 @@ const api=async(b)=>{const r=await fetch(SITE+'/acct',{method:'POST',headers:{'C
  ok(/kept by the game/.test(await txt(A.p)),'a name the game keeps for itself is refused');
  await fill(A.p,{name:nm,pw:PW,pw2:PW});await press(A.p,/Create account/);await sleep(900);
  t=await txt(A.p);
- ok(/You are protected/.test(t)&&/GRK1\./.test(await A.p.inputValue('#acg input[readonly]')),'the account is made, and the recovery code is shown to save',t.slice(0,120));
+ ok(/You are protected/.test(t)&&!(await A.p.inputValue('#acg input[readonly]')),'the account is made with recovery masked');
+ await press(A.p,/^Reveal$/);
+ ok(/^GRK1\./.test(await A.p.inputValue('#acg input[readonly]')),'Reveal makes the recovery code available to save');
  const sA=await A.p.evaluate(()=>({n:myName,cur:PRO.cur,a:PRO.p[PRO.cur]&&PRO.p[PRO.cur].a,key:PRO.p[PRO.cur]&&PRO.p[PRO.cur].key,box:document.querySelector('#ov .prof input').value}));
  ok(sA.n===nm&&sA.a===1&&sA.box===nm,'the rider now has that name and is marked protected',sA);
  ok(sA.key===g0.key,'the account is the guest rider itself: the same private key, so their level and records stay',[sA.key,g0.key]);
  const code=await A.p.inputValue('#acg input[readonly]');
+ await press(A.p,/^Hide$/);
  await press(A.p,/Start riding/);await sleep(200);
  ok(!(await open(A.p))&&!(await A.p.evaluate(()=>document.getElementById('ov').inert)),'Start riding closes it and gives the menu back');
  ok(await A.p.evaluate(()=>document.getElementById('mgst').hidden),'and the Guest button is gone');
@@ -79,6 +82,7 @@ const api=async(b)=>{const r=await fetch(SITE+'/acct',{method:'POST',headers:{'C
  const sB=await B.p.evaluate(()=>({n:myName,a:PRO.p[PRO.cur]&&PRO.p[PRO.cur].a,key:PRO.p[PRO.cur]&&PRO.p[PRO.cur].key}));
  ok(await waitClosed(B.p),'the right password (name in any case) lets the rider in');
  ok(sB.n===nm&&sB.a===1&&sB.key===sA.key,'it is the same rider: same name as made, same private key, so the same leaderboard row',sB);
+ await B.ctx.close();
 
  /* ===== an existing rider, the URGENT screen ===== */
  const vet='Vet '+tag,vkey=rnd(32);
@@ -103,6 +107,7 @@ const api=async(b)=>{const r=await fetch(SITE+'/acct',{method:'POST',headers:{'C
  let lv2=null;for(let i=0;i<14&&!(lv2&&lv2.x>=900);i++){await sleep(1000);lv2=await V2.p.evaluate(()=>({x:PROG.xp,k:gKills,n:myName}))}
  ok(lv2&&lv2.n===vet&&lv2.x>=900&&lv2.k>=50,'logging in on a second device brings the level (XP) and kills back',lv2);
  await V2.ctx.close();
+ await V.ctx.close();
 
  /* ===== a rider who still has the automatic name ===== */
  const au='Rider'+(1000+Math.floor(Math.random()*8999)),AU=await mk('AU',{name:au,k:12,b:8,key:rnd(32),x:200});
@@ -133,6 +138,7 @@ const api=async(b)=>{const r=await fetch(SITE+'/acct',{method:'POST',headers:{'C
  const sC=await C.p.evaluate(()=>({n:myName,k:gKills,key:PRO.p[PRO.cur].key,a:PRO.p[PRO.cur].a,old:!!PRO.p[nmKey('x')]}));
  ok(/You are protected/.test(await txt(C.p))&&sC.n===nm3&&sC.k===20&&sC.key===key2&&sC.a===1,'the second rider keeps their kills and key under the new name',sC);
  await press(C.p,/Start riding/);
+ await C.ctx.close();
 
  /* ===== a name already on the leaderboard under somebody else ===== */
  const held='Hold '+tag,hk=rnd(32);
@@ -143,6 +149,7 @@ const api=async(b)=>{const r=await fetch(SITE+'/acct',{method:'POST',headers:{'C
  t=await txt(H.p);
  ok(/already on the leaderboard under another rider/.test(t)&&await H.p.evaluate(()=>document.getElementById('acf-name').value==='')&&await H.p.evaluate(()=>!document.getElementById('acf-name').readOnly),'it explains, and the name box is empty and open',t.slice(0,200));
 
+ await H.ctx.close();
  /* ===== forgot the password ===== */
  const F=await mk('F');await guestAsk(F.p);await press(F.p,/already have an account/);await sleep(100);await press(F.p,/Forgot password/);await sleep(150);
  t=await txt(F.p);ok(/Set a new password/.test(t),'Forgot password opens the reset screen');
@@ -154,18 +161,19 @@ const api=async(b)=>{const r=await fetch(SITE+'/acct',{method:'POST',headers:{'C
  ok(/for "Zed/.test(await txt(F.p)),'a code for a different name is refused');
  await fill(F.p,{name:nm,code,pw:PW3,pw2:PW3});await press(F.p,/Set new password/);await sleep(1500);
  ok(await waitClosed(F.p),'the right recovery code sets the new password and logs the rider in');
+ await F.ctx.close();
  ok((await api({a:'login',u:nm,p:PW3})).j.ok&&(await api({a:'login',u:nm,p:PW})).s===401,'and the new password is the one that works now');
 
  /* ===== change the password and log out, from Settings, Account (2.58; it was in Progress) ===== */
  await A.p.evaluate(()=>acctGo());await sleep(300);
  const acc=await A.p.evaluate(()=>document.getElementById('stg').innerText);
  ok(/Account/.test(acc)&&/Password/.test(acc)&&/protected by a password/.test(acc)&&/Change password/.test(acc),'Settings has an Account section with the password',acc.slice(0,60));
- const pws=await A.p.$$('#stg input[type=password]');
+ const pws=await A.p.$$('#stac > input[type=password]');
  ok(pws.length===3,'with three password boxes');
  await pws[0].fill('wrong-old-pass');await pws[1].fill(PW2);await pws[2].fill(PW2);
  await A.p.evaluate(()=>[...document.querySelectorAll('#stg button')].find(b=>/Change password/.test(b.textContent)).click());await sleep(800);
  ok(/Wrong name or password/.test(await A.p.evaluate(()=>document.getElementById('stg').innerText)),'the wrong current password changes nothing');
- const pw2s=await A.p.$$('#stg input[type=password]');
+ const pw2s=await A.p.$$('#stac > input[type=password]');
  await pw2s[0].fill(PW3);await pw2s[1].fill(PW2);await pw2s[2].fill(PW2);
  await A.p.evaluate(()=>[...document.querySelectorAll('#stg button')].find(b=>/Change password/.test(b.textContent)).click());await sleep(900);
  ok(/Password changed/.test(await A.p.evaluate(()=>document.getElementById('stg').innerText))&&(await api({a:'login',u:nm,p:PW2})).j.ok,'the right one changes it');
@@ -231,6 +239,7 @@ const api=async(b)=>{const r=await fetch(SITE+'/acct',{method:'POST',headers:{'C
  ok(!(await open(R.p)),'while a ride is on, a waiting account screen stays hidden');
  await R.p.evaluate(()=>{run=false});await sleep(1500);
  ok(await gate(R.p,2000),'and appears when the rider is back at the menu');
+ await R.ctx.close();
 
  /* ===== phone size ===== */
  const M=await mk('M',null,{vp:{width:360,height:640}});await guestAsk(M.p);

@@ -4741,7 +4741,7 @@ body.inmenu #bst2 {
   }
 }
 
-/* ===== 2.74: the owner's Admin panel (#adp), its main menu tile (#tadm) and the owner's announcements (#admA) ===== */
+/* ===== 2.74: the owner's Admin panel (#adp), its main menu button (#tadm) and the owner's announcements (#admA) ===== */
 #adp {
   position: fixed;
   left: 50%;
@@ -5016,13 +5016,7 @@ body.inmenu #bst2 {
   border-color: #ffd23f !important;
   color: #ffd23f !important;
 }
-#tadm {
-  border-color: #ffd23f;
-  box-shadow: 0 0 18px rgba(255, 210, 63, 0.25);
-  cursor: pointer;
-}
-#tadm h3,
-#tadm .mk {
+#mnav #tadm {
   color: #ffd23f;
 }
 #admA {

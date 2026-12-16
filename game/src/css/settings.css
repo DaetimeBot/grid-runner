@@ -1,0 +1,253 @@
+/* Settings keeps navigation and Done in view while a single section scrolls. */
+#stg,
+body.inmenu #stg {
+  width: min(670px, calc(100vw - 16px));
+  box-sizing: border-box;
+  height: min(720px, calc(100vh - 20px));
+  max-height: calc(100dvh - 16px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+  padding: 0;
+  background: #040c16;
+  scroll-padding-top: 116px;
+  overscroll-behavior: contain;
+}
+#stg .sthd {
+  position: sticky;
+  top: 0;
+  z-index: 6;
+  background: linear-gradient(#0a1c2d, #08131f);
+  border-bottom: 1px solid var(--dim);
+  flex-wrap: wrap;
+  margin: 0;
+  padding: 10px 16px 12px;
+  gap: 8px;
+}
+#stg .sthd h2 {
+  margin: 0;
+  color: var(--cy);
+}
+#stg .stSaved {
+  font:
+    500 13px system-ui,
+    sans-serif;
+  color: #a7c7d8;
+}
+#stg #stgx {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  margin: 0 0 0 auto;
+}
+#stg .stNav {
+  display: flex;
+  width: 100%;
+  gap: 5px;
+}
+#stg .stChoice {
+  flex: 1 0 auto;
+  font:
+    700 14px system-ui,
+    sans-serif;
+  min-height: 40px;
+  padding: 4px 7px;
+  color: #c9edff;
+  border: 1px solid #264961;
+  border-radius: 5px;
+  background: #0c2031;
+  cursor: pointer;
+}
+#stg .stChoice[aria-pressed='true'] {
+  color: var(--void);
+  background: var(--cy);
+  border-color: var(--cy);
+}
+#stg .stChoice:hover {
+  border-color: var(--cy);
+}
+#stg button:focus-visible {
+  outline: 2px solid var(--or);
+  outline-offset: 1px;
+}
+#stg .stShort {
+  display: none;
+}
+#stg .stSection {
+  padding: 8px 18px;
+}
+#stg p {
+  font:
+    500 14px/1.4 system-ui,
+    sans-serif;
+  color: #aeccdf;
+  margin: 5px 0 9px;
+}
+#stg p.stWarn,
+#stg p.stVersion {
+  text-align: center;
+  font-size: 13px;
+  padding: 0 8px;
+}
+#stg p.stWarn {
+  color: var(--or);
+}
+#stg h2.sub {
+  margin: 12px 0 6px;
+  padding-top: 12px;
+  font-size: 14px;
+  color: var(--cy);
+}
+#stg h2.sub:first-child {
+  margin-top: 3px;
+  padding-top: 2px;
+  border-top: 0;
+}
+#stg .sr {
+  margin-top: 6px;
+}
+#stg .sl,
+#stg .sg {
+  font:
+    650 15px/1.3 system-ui,
+    sans-serif;
+}
+#stg .tabs,
+#stg .sr .tabs {
+  gap: 4px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+#stg .sg + .tabs {
+  justify-content: flex-start;
+}
+#stg .tabs button,
+#stg .sr .tabs button {
+  font:
+    700 14px system-ui,
+    sans-serif;
+  min-height: 38px;
+  min-width: 53px;
+  padding: 5px 11px;
+}
+#stg .fv input {
+  height: 34px;
+}
+#stg .stReadings {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  margin: 8px 0;
+}
+#stg .stReadings div {
+  background: #0b2031;
+  padding: 8px 2px;
+  text-align: center;
+  border-radius: 4px;
+}
+#stg .stReadings dt {
+  color: #adcfe4;
+  font:
+    600 13px system-ui,
+    sans-serif;
+}
+#stg .stReadings dd {
+  margin: 3px 0 0;
+  font:
+    700 18px system-ui,
+    sans-serif;
+  color: var(--cy);
+  font-variant-numeric: tabular-nums;
+}
+:is(#acg, #stg) .acBackup input {
+  flex: 1;
+  min-width: 0;
+}
+:is(#acg, #stg) .acBackup .lbtn {
+  min-height: 40px;
+}
+@media (pointer: coarse) {
+  #stg .tabs button,
+  #stg .sr .tabs button {
+    min-height: 40px;
+  }
+}
+@media (max-width: 650px) {
+  #stg .stLong {
+    display: none;
+  }
+  #stg .stShort {
+    display: inline;
+  }
+  #stg .sthd {
+    padding: 6px 8px 8px;
+    gap: 6px;
+  }
+  #stg #stgx {
+    padding: 5px 12px;
+    font-size: 12px;
+  }
+  #stg .stSaved {
+    font-size: 12px;
+  }
+  #stg .stChoice {
+    font-size: 13px;
+    padding: 2px;
+  }
+  #stg .stNav {
+    gap: 3px;
+  }
+  #stg .stSection {
+    padding: 8px 10px;
+  }
+  #stg .tabs button,
+  #stg .sr .tabs button {
+    min-width: 43px;
+    padding: 4px 8px;
+    font-size: 13px;
+  }
+  #stg .stReadings dt {
+    font-size: 11px;
+  }
+  #stg .stReadings dd {
+    font-size: 14px;
+  }
+}
+@media (max-width: 410px) {
+  #stg .stChoice {
+    font-size: 12px;
+  }
+  #stg .sthd h2 {
+    font-size: 16px;
+  }
+  #stg .tabs button,
+  #stg .sr .tabs button {
+    padding: 4px 6px;
+  }
+  #stg .sl {
+    font-size: 14px;
+  }
+}
+@media (max-width: 365px) {
+  #stg .stSaved {
+    max-width: 92px;
+  }
+  #stg .stChoice {
+    font-size: 11px;
+  }
+  #stg .stReadings {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-height: 460px) {
+  #stg .sthd {
+    padding: 3px 8px 5px;
+    gap: 4px;
+  }
+  #stg .stSection {
+    padding-top: 3px;
+  }
+}
+
+@media (max-width: 860px) and (min-height: 521px) {
+  body.inmenu #stg {
+    max-height: calc(100dvh - 2 * (72px + max(env(safe-area-inset-top, 0px), env(safe-area-inset-bottom, 0px))));
+  }
+}

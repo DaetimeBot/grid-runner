@@ -6,6 +6,10 @@
 page-top.html                 # doctype, head, meta tags, and the opening <style>
 css/base.css                  # styles: game screen, HUD, panels, leaderboard, lobby, settings
 css/menus.css                 # styles: main menu (2.18) and everything added after it
+css/ride-menu.css             # shared panel and main menu layout
+css/rewards.css
+css/settings.css
+css/social.css
 page-body.html                # the page markup (menus, panels, HUD), the three.js tag, and the opening <script>
 js/01-setup.js                # graphics settings, renderer, glow, the arena (floor, walls, towers), cycles and light walls
 js/02-lagcomp.js              # lag compensation, particles

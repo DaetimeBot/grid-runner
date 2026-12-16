@@ -112,6 +112,9 @@ setInterval(() => {
 }, 500);
 /* ===== friends (live site): every rider name has a friend code; requests are accepted by the other side ===== */
 const FRERR = {
+  invited: 'An invite was sent recently. Wait a minute before inviting again.',
+  nohost: 'You need to be hosting a private lobby. Try again when it connects.',
+  offline: 'That friend is no longer online.',
   bad: 'That message was not sent: the language filter blocked it.',
   empty: 'Write something first.',
   nofriend: 'You can only message friends.',
@@ -358,9 +361,74 @@ function frAddVis(focus) {
   const on = frAddShown();
   w.classList.toggle('on', on);
   b.setAttribute('aria-expanded', on ? 'true' : 'false');
+  b.hidden = on && FR.addOpen === 0;
   if (focus && on) {
     const i = w.querySelector('input');
     if (i) i.focus();
+  }
+}
+/* Clipboard access may be unavailable or denied. Keep the exact value selectable
+   without leaving the panel, including the full link on small screens. */
+async function frCopy(button, value, label, box) {
+  if (!value || button.dataset.copying) return;
+  const old = button.innerHTML,
+    title = button.title,
+    aria = button.getAttribute('aria-label');
+  button.dataset.copying = '1';
+  box.querySelector('.frmanual')?.remove();
+  try {
+    await navigator.clipboard.writeText(value);
+  } catch (e) {
+    delete button.dataset.copying;
+    const fallback = mkEl('label', 'frmanual', 'Select and copy the ' + label + ' below.');
+    const inp = mkEl('input');
+    inp.readOnly = true;
+    inp.value = value;
+    inp.onfocus = () => inp.select();
+    fallback.append(inp);
+    box.append(fallback);
+    inp.focus();
+    inp.select();
+    return;
+  }
+  if (button.classList.contains('frcp')) button.innerHTML = FRI.ok;
+  else button.textContent = 'Copied';
+  button.title = 'Copied';
+  button.setAttribute('aria-label', 'Copied');
+  button.classList.add('did');
+  setTimeout(() => {
+    delete button.dataset.copying;
+    button.innerHTML = old;
+    button.title = title;
+    if (aria) button.setAttribute('aria-label', aria);
+    else button.removeAttribute('aria-label');
+    button.classList.remove('did');
+  }, 1600);
+}
+function frHosting() {
+  return LIVE && !!lob.r && !TN && !lob.started && lob.r.open() && lob.members.some(p => p.isMe && p.sameTab && p.peer === lobHost());
+}
+async function frInvite(f) {
+  const session = lob,
+    key = proKey(),
+    msg = $('frsend');
+  if (!frHosting() || !FR.snap?.friends.some(x => x.id === f.id && x.on) || session.inv.has(f.id) || session.sending.has(f.id)) return;
+  session.sending.add(f.id);
+  msg.textContent = 'Sending invite…';
+  frList();
+  let sent = false;
+  try {
+    const j = await GR_FR.call({ a: 'invite', to: f.id, code: session.code });
+    if (key !== proKey() || session !== lob) return;
+    sent = !!j.ok;
+    msg.textContent = sent ? 'Invite sent to ' + (f.nm || 'your friend') + '.' : FRERR[j.err] || 'Could not send that invite.';
+    frApply(j);
+  } catch (e) {
+    msg.textContent = e?.status === 429 ? FRERR.slow : 'Could not reach the friends service.';
+  } finally {
+    session.sending.delete(f.id);
+    if (sent) session.inv.add(f.id);
+    if (session === lob) frList();
   }
 }
 function frBuild() {
@@ -375,6 +443,10 @@ function frBuild() {
     const play = btn('Play with friends', openFriendMatch, 'lbtn frplay');
     play.setAttribute('aria-controls', 'lobby');
     L.append(play);
+    const msg = mkEl('p', 'frnote', frHosting() ? 'Hosting match ' + lob.code + ' · Invite an online friend.' : '');
+    msg.id = 'frsend';
+    msg.setAttribute('role', 'status');
+    L.append(msg);
   }
   const list = mkEl('div');
   list.id = 'frl';
@@ -397,20 +469,9 @@ function frBuild() {
   code.id = 'frcode';
   code.style.userSelect = 'text';
   code.style.webkitUserSelect = 'text';
-  const cp = frIc('frcp', FRI.cp, 'Copy friend code', () => {
-    try {
-      navigator.clipboard.writeText(FR.code);
-    } catch (e) {}
-    cp.innerHTML = FRI.ok;
-    cp.classList.add('did');
-    cp.title = 'Copied';
-    setTimeout(() => {
-      cp.innerHTML = FRI.cp;
-      cp.classList.remove('did');
-      cp.title = 'Copy friend code';
-    }, 1500);
-  });
-  c.append(mkEl('span', '', 'Your code'), code, cp);
+  const cp = frIc('frcp', FRI.cp, 'Copy friend code', () => frCopy(cp, FR.code, 'friend code', ft));
+  cp.disabled = !FR.code;
+  c.append(mkEl('span', '', 'Your friend code'), code, cp);
   r1.append(add, c);
   ft.append(r1);
   const aw = mkEl('div', 'fradw'),
@@ -418,7 +479,7 @@ function frBuild() {
     inp = mkEl('input'),
     msg = mkEl('p', '');
   aw.id = 'fradw';
-  inp.placeholder = 'Friend code';
+  inp.placeholder = 'Friend code · 6 characters';
   inp.maxLength = 8;
   inp.autocomplete = 'off';
   inp.setAttribute('aria-label', 'Friend code to add');
@@ -436,16 +497,7 @@ function frBuild() {
   });
   inp.addEventListener('keyup', e => e.stopPropagation());
   row.append(inp, btn('Add', go, 'lbtn go'));
-  aw.append(
-    row,
-    mkEl(
-      'p',
-      'frhint',
-      'Friends belong to your rider name, ' +
-        (gDisp || myName || 'Rider') +
-        '. You can also press Add friend next to a rider on the Global leaderboard.'
-    )
-  );
+  aw.append(row, mkEl('p', 'frhint', 'You can also add a rider from the leaderboard.'));
   ft.append(aw, msg);
   const vis = mkEl('button', 'frvis');
   vis.type = 'button';
@@ -465,6 +517,7 @@ function frBuild() {
   vt();
   ft.append(vis);
   L.append(ft);
+  frCommunity(L);
   frList();
 }
 /* the friends list is saved on this device (names and levels only) so it still shows when the service cannot be reached */
@@ -515,7 +568,10 @@ function frList() {
   const e = $('frl');
   if (!e || $('frd').style.display !== 'block') return;
   const cd = $('frcode');
-  if (cd && FR.code) cd.textContent = FR.code;
+  if (cd && FR.code) {
+    cd.textContent = FR.code;
+    cd.nextElementSibling.disabled = false;
+  }
   e.textContent = '';
   let s = FR.snap;
   const hn = $('frn');
@@ -554,8 +610,8 @@ function frList() {
     d.append(l);
     e.append(d);
   });
-  if (!s.friends.length && !s.reqs.length)
-    e.append(mkEl('p', 'frnote', 'No friends yet. Add one with their code, or from the Global leaderboard.'));
+  if (!s.friends.length && !s.reqs.length) e.append(mkEl('p', 'frnote', 'No friends yet. Share your friend code or enter theirs.'));
+  const hosting = frHosting();
   [...s.friends]
     .sort((a, b) => (b.un | 0) - (a.un | 0) || (b.on | 0) - (a.on | 0) || String(a.nm).localeCompare(String(b.nm)))
     .forEach(f => {
@@ -584,6 +640,15 @@ function frList() {
       }
       l.append(m);
       if (f.on && f.room) l.append(btn('Join', () => frJoin(f), 'lbtn sm go frj'));
+      if (hosting && f.on && f.room !== 'lb-' + lob.code.toLowerCase()) {
+        const sent = lob.inv.has(f.id),
+          busy = lob.sending.has(f.id),
+          invite = btn(sent ? 'Invited' : busy ? 'Sending…' : 'Invite', () => frInvite(f), 'lbtn sm fri');
+        invite.disabled = sent || busy;
+        invite.title = (sent ? 'Invited ' : 'Invite ') + nm;
+        l.classList.add('frhost');
+        l.append(invite);
+      }
       const mo = frIc('frmo', FRI.more, 'More for ' + nm, () => {
         FR.menu = FR.menu === f.id ? '' : f.id;
         frList();
@@ -708,6 +773,28 @@ function frThDraw() {
   for (const m of T.msgs) {
     const d = mkEl('div', 'dmm ' + (m.me ? 'me' : 'th'));
     d.append(document.createTextNode(m.tx), mkEl('small', '', dmTime(m.t)));
+    const match = m.inv && !m.me && /^Private match invite: ([A-HJ-NP-Z2-9]{4,8})$/.exec(m.tx);
+    if (match && Date.now() - m.t < 300000) {
+      const code = match[1];
+      d.append(
+        btn(
+          'Join match',
+          () => {
+            if (Date.now() - m.t >= 300000) {
+              $('frtm').textContent = 'Ask for a new invite.';
+              return;
+            }
+            if (run || (lob.r && lob.code !== code)) {
+              $('frtm').textContent = 'Leave your current ride or lobby first.';
+              return;
+            }
+            openFriendMatch();
+            if (!lob.r) enterLobby(code, false, false, true);
+          },
+          'lbtn sm go'
+        )
+      );
+    }
     b.append(d);
   }
   if (stick) b.scrollTop = b.scrollHeight;
@@ -725,7 +812,7 @@ async function frThLoad(first) {
       for (const m of j.th.msgs) {
         if (!(m.n > T.last)) continue;
         T.last = m.n;
-        T.msgs.push({ n: m.n, me: m.me ? 1 : 0, t: +m.t || 0, tx: String(m.tx || '') });
+        T.msgs.push({ n: m.n, me: m.me ? 1 : 0, inv: m.inv === 1, t: +m.t || 0, tx: String(m.tx || '') });
         add++;
       }
       if (T.msgs.length > 100) T.msgs.splice(0, T.msgs.length - 100);
@@ -793,7 +880,7 @@ function dmNotify() {
   if (mx <= FR.noted) return;
   if (FR.noted > 0 && Date.now() - FR.dmnT < 45000) return;
   if (
-    ['prg', 'frd', 'wn', 'wnp', 'glb', 'lobby', 'stg', 'pz', 'win', 'lb', 'inv', 'itg'].some(id => {
+    ['prg', 'frd', 'wn', 'dci', 'glb', 'lobby', 'stg', 'pz', 'win', 'lb', 'inv', 'itg'].some(id => {
       const e = $(id);
       return e && getComputedStyle(e).display !== 'none';
     })

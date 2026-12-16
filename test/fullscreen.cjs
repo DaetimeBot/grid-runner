@@ -80,10 +80,10 @@ async function ride(p) {
     ok(r.svg, 'it shows the "make bigger" corners while not in fullscreen', r);
     /* the live site's connection status beside the buttons: a long one ("Offline, solo ride only") puts the two buttons under it,
        together, never past the sidebar's edge (it hides what sticks out) */
-    /* a sidebar as full as the live site's (Friends, Discord, Report a bug) */
+    /* a sidebar as full as the live site's (Friends, Report a bug) */
     await p.evaluate(() => {
       $('frm').style.display = '';
-      $('dcm').hidden = false;
+
       const f = document.createElement('button');
       f.id = 'fbmb';
       f.textContent = 'Report a bug';
@@ -324,7 +324,7 @@ async function ride(p) {
     /* phones held upright and sideways, with a sidebar as full as the live site's and every connection status */
     await p.evaluate(() => {
       $('frm').style.display = '';
-      $('dcm').hidden = false;
+
       const f = document.createElement('button');
       f.id = 'fbmb';
       f.textContent = 'Report a bug';

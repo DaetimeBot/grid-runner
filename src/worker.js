@@ -691,6 +691,15 @@ export class Arena extends DurableObject {
     return this.dres;
   }
 
+  /* Same private host election as lobHost. The friends service receives only
+     a yes/no result, and never exposes any rider's key or room membership. */
+  canInvite(rid) {
+    const peers = [...this.peerMap().values()].filter(s => !s.rej);
+    if (!peers.length || peers.some(s => s.pres.tn || s.pres.pl)) return false;
+    const host = peers.sort((a, b) => (b.pres.hs | 0) - (a.pres.hs | 0) || (a.id < b.id ? -1 : 1))[0];
+    return !!rid && host.room.startsWith('lb-') && host.rid === rid;
+  }
+
   async summary() {
     await this.admLoad();
     const t = now(), riders = [];

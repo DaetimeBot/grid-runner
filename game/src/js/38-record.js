@@ -1,4 +1,4 @@
-/* ===== 2.59: the Combat Record, the first tab of Progress: a rider's dog tag (name, rank, level, XP), their service record in numbers,
+/* ===== 2.59: the Combat Record, the Record tab of Progress: a rider's dog tag (name, rank, level, XP), their service record in numbers,
    their medals (the exclusive rewards), the next promotions, and the rest of what Progress showed before.
    SVC keeps the new service record counters per rider name on this device (gr-svc), counted from 2.59 on: real riders derezzed (hk), the
    best derez streak in one ride (bs), challenges done (cd) and Claude duels won on Hard (ch). ===== */
@@ -57,9 +57,8 @@ function recStats() {
   ];
 }
 
-function recRender(L) {
-  const nm = LIVE && (gDisp || myName) ? gDisp || myName : 'Rider';
-  L.append(mkEl('h2', 'rech', 'Combat Record'));
+function recTag(L) {
+  const nm = gDisp || myName || 'Rider';
   /* the dog tag */
   {
     const tag = mkEl('div', 'rtag'),
@@ -78,18 +77,89 @@ function recRender(L) {
     tag.append(top, t, bar, xt);
     L.append(tag);
   }
-  {
-    const nl = nwList();
-    if (nl.length) {
-      NWS = true;
-      const d = mkEl('div', 'nwbox');
-      d.append(
-        mkEl('b', '', nl.length === 1 ? 'New reward' : 'New rewards'),
-        mkEl('span', '', nl.join(', ')),
-        mkEl('small', '', 'Try them on and equip them in the Garage.')
-      );
-      L.append(d);
-    }
+}
+
+/* Keep the next two goals on screen even when one level jump earned a long list of rewards. */
+function recHome(L) {
+  recTag(L);
+  const pair = mkEl('div', 'recPair'),
+    pending = nwList().slice().reverse(),
+    latest = svc().lastUnlock || pending[0],
+    lastLevel =
+      !latest &&
+      rewardMap()
+        .filter(([lv]) => lv <= PROG.lv)
+        .at(-1),
+    shown = latest || lastLevel?.[1][0],
+    next = nextRew(PROG.lv),
+    block = (label, cls, parent = L) => {
+      const d = mkEl('div', 'recGoal ' + cls);
+      d.append(mkEl('h3', '', label));
+      parent.append(d);
+      return d;
+    };
+  L.append(pair);
+  if (shown) block(latest ? 'Latest unlock' : 'Latest level reward', 'recLatest', pair).append(nwRow(shown));
+  const up = block('Next reward', 'recNext', pair);
+  if (next) {
+    const row = mkEl('div', 'recGoalLine');
+    row.append(mkEl('b', '', next[1]), mkEl('span', '', 'Level ' + next[0]));
+    up.append(row);
+  } else up.append(mkEl('b', '', 'All level rewards unlocked'));
+  const list = chList(),
+    active = list.filter(c => !chDone(c)).sort((a, b) => chVal(b) / b.n - chVal(a) / a.n)[0],
+    goal = block(active ? (active.id[0] === 'd' ? 'Daily challenge' : 'Weekly challenge') : 'Challenges', 'recActive');
+  if (active) {
+    const val = chVal(active),
+      bar = mkEl('div', 'xpbar'),
+      fill = mkEl('i'),
+      line = mkEl('div', 'recGoalLine');
+    fill.style.width = (100 * val) / active.n + '%';
+    bar.append(fill);
+    line.append(
+      mkEl('b', '', active.txt),
+      mkEl('span', '', active.t === 'time' ? fmtT(val) + ' / ' + fmtT(active.n) : Math.floor(val) + ' / ' + active.n)
+    );
+    goal.append(line, bar);
+  } else
+    goal.append(
+      mkEl('b', '', list.length ? 'All current challenges complete' : CHL.busy ? 'Loading challenges…' : 'No challenges available')
+    );
+  const jump = btn(chReady() ? 'Claim rewards' : 'All challenges', () => prgShow(true, 'ch'), 'lbtn sm');
+  goal.append(jump);
+  const rest = pending.filter(name => name !== shown);
+  if (rest.length) {
+    const more = block('More new rewards · ' + rest.length, 'recLatest');
+    rest.forEach(name => more.append(nwRow(name)));
+    if (!active) L.append(goal);
+  }
+  const links = mkEl('div', 'recLinks');
+  links.append(btn('Stats & medals', () => prgShow(true, 'prog'), 'lbtn'));
+  if (!run) links.append(btn('Open Garage', () => garShow(true), 'lbtn'));
+  L.append(links);
+}
+
+/* Each earned cosmetic in the full record can be previewed without hunting through a Garage tab. */
+function recPreviews(row, names) {
+  if (run) return;
+  const items = names.filter(name => garReward(name));
+  if (!items.length) return;
+  const actions = mkEl('div', 'recPreviews');
+  items.forEach(name => {
+    const b = btn(items.length === 1 ? 'Try on' : name, () => garOpenReward(name), 'lbtn sm');
+    b.setAttribute('aria-label', 'Try on ' + name + ' in Garage');
+    actions.append(b);
+  });
+  row.append(actions);
+}
+
+function recRender(L) {
+  L.append(mkEl('h2', 'rech', 'Combat Record'));
+  recTag(L);
+  const nl = nwList();
+  if (nl.length) {
+    const b = btn(nl.length === 1 ? '1 new reward' : nl.length + ' new rewards', () => prgShow(true), 'lbtn sm');
+    L.append(b);
   }
   /* the service record */
   L.append(mkEl('h2', 'sub', 'Service record'));
@@ -152,6 +222,7 @@ function recRender(L) {
           exRewards(k).join(', ') + (on ? '  -  earned' : '  -  ' + how + (CLN[k] ? ' (' + Math.min(CWN, CLN[k]) + '/' + CLN[k] + ')' : ''))
         )
       );
+      if (on) recPreviews(d, exRewards(k));
       box.append(d);
     });
     L.append(box);
@@ -169,7 +240,7 @@ function recRender(L) {
     )
   );
   /* 2.50: paint, trail, glow and derez burst are picked in the Garage */
-  {
+  if (!run) {
     const gc = mkEl('div', 'pgar');
     gc.append(
       mkEl('b', '', 'Garage'),
@@ -212,9 +283,10 @@ function recRender(L) {
     rewardMap().forEach(([l, r]) => {
       const x = mkEl('div', 'rw' + (PROG.lv >= l ? ' on' : '') + (r.some(nwHas) ? ' nwr' : ''));
       x.append(mkEl('b', '', 'Lv ' + l), mkEl('span', '', r.join(', ')));
+      if (PROG.lv >= l) recPreviews(x, r);
       d.append(x);
     });
-    if (rewardMap().some(([, r]) => r.some(nwHas))) d.open = true;
+    s.tabIndex = 0;
     L.append(d);
   }
 }

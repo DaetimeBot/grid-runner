@@ -2,7 +2,7 @@
    Eight free colors (none of them for sale), a new rider's standard bike and free color, a guest made after a logout starting clean,
    Champion only for the rider's own tournament win, the per-name lists moving with a guest who saves their rider under a new name, a new
    automatic name that avoids another rider's leftovers, late server answers that never land on the next rider, and an unlinked match win
-   kept and counted for the link (the win screen, the menu card, the Garage, Settings and the Rewards earned box).
+   kept and counted for the link (the win screen, the menu card, the Garage, Friends and the Rewards earned box).
    Needs Playwright and a dev server with accounts ON:
      npx wrangler dev --port 8785 --var LB_MIN_MS:300 --var LB_CACHE_MS:0 --var ACCT_RPM:5000 --var ACCT_NEW_DAY:5000 --var HUB_GAP_MS:300
    Run: SITE=http://localhost:8785 node test/new-rider-loadout.cjs   (use a fresh local state) */
@@ -227,7 +227,7 @@ const ARGS = ['--mute-audio', '--ignore-gpu-blocklist', '--use-gl=angle', '--use
     rpOffer();
     return { txt: $('rpz').innerText, orw: orwLoad().length, cw: coinsWaiting(), btn: $('rpz').querySelectorAll('button').length };
   });
-  ok(/MATCH PRIZE: 500 COINS SAVED/.test(w1.txt) && /Link Discord in Settings to collect them and spend them in the Garage shop\. Kept for 7 days\./.test(w1.txt), 'the win screen says the 500 coins are kept for the link', w1);
+  ok(/MATCH PRIZE: 500 COINS SAVED/.test(w1.txt) && /Link Discord in Friends to collect them and spend them in the Garage shop\. Kept for 7 days\./.test(w1.txt), 'the win screen says the 500 coins are kept for the link', w1);
   ok(w1.orw === 1 && w1.cw.n === 500 && w1.cw.w === 1 && !w1.btn, 'the win is kept on the device and counted as 500 coins waiting', w1);
   const w2 = await p.evaluate(() => {
     rpOffer();
@@ -246,20 +246,21 @@ const ARGS = ['--mute-audio', '--ignore-gpu-blocklist', '--use-gl=angle', '--use
     return { hidden: e.hidden, cls: e.className, txt: e.innerText, rank: fdRank(e), btn: e.querySelector('button').textContent };
   });
   ok(!card.hidden && /\bcw\b/.test(card.cls) && /1,500 COINS WAITING/.test(card.txt) && card.rank <= 3 && card.btn === 'Collect', 'the menu card says 1,500 coins are waiting and comes to the front', card);
-  ok(/collect them/.test(card.txt) && /Garage shop/.test(card.txt), 'and says linking collects them for the Garage shop', card.txt);
+  ok(/Collect.*Friends/.test(card.txt), 'the card points to Friends for collection', card.txt);
+  await p.evaluate(() => $('dlk').querySelector('button').click());
   const st = await p.evaluate(() => {
-    const d = document.createElement('div');
-    dlSection(d);
-    return d.innerText;
+    const body = $('frLink');
+    return !!body && !body.hidden && /1,500 casino coins are waiting for this rider/.test(body.innerText) && /spend them in the Garage shop/.test(body.innerText);
   });
-  ok(/1,500 casino coins are waiting for this rider/.test(st) && /spend them in the Garage shop/.test(st), 'Settings, Discord role, says so too', st);
+  ok(st, 'Collect opens the linking section in Friends with the waiting amount');
+  await p.evaluate(() => frShow(false));
   const rw = await p.evaluate(() => {
     rwdShow({ xp: 50, lv0: 1, lv: 1, k: 1, nw: [], ch: [], claim: [], hint: coinsWaiting().n });
     const t = $('rwd').innerText;
     rwdShow(null);
     return t;
   });
-  ok(/1,500 casino coins are waiting for you\. Link Discord in Settings to collect them and spend them in the Garage shop\./.test(rw), 'and the Rewards earned box after a ride', rw);
+  ok(/1,500 casino coins are waiting for you\. Link Discord in Friends to collect them and spend them in the Garage shop\./.test(rw), 'and the Rewards earned box after a ride', rw);
   await p.evaluate(() => {
     const of = window.fetch;
     window.fetch = async (u, o) =>
@@ -272,15 +273,17 @@ const ARGS = ['--mute-audio', '--ignore-gpu-blocklist', '--use-gl=angle', '--use
     const x = $('gar').querySelector('.glnk');
     return { t: x.textContent, gc: !!$('gar').querySelector('.gcoin') };
   });
-  ok(gl.t === '🪙 1,500 coins waiting · Link Discord' && !gl.gc, 'the Garage shows the coins waiting with a Link Discord button, where the coins would be', gl);
+  ok(gl.t === '🪙 1,500 coins waiting · Collect in Friends' && !gl.gc, 'the Garage shows the coins waiting with a Collect in Friends button', gl);
   await p.evaluate(() => $('gar').querySelector('.glnk').click());
-  ok(await until(() => p.evaluate(() => !GAR.on && $('stg').style.display === 'block')), 'which leaves the Garage for Settings, Discord role');
+  ok(await until(() => p.evaluate(() => !GAR.on && $('frd').style.display === 'block' && !$('frLink').hidden)), 'which leaves the Garage for the Discord link in Friends');
   const nolink = await p.evaluate(() => {
     orwSave([]);
-    PNL.stg && PNL.stg();
-    return coinsWaiting().n;
+    frShow(false);
+    dlBanner();
+    garShow(true);
+    return coinsWaiting().n === 0 && $('dlk').hidden && !$('gar').querySelector('.glnk');
   });
-  ok(nolink === 0, 'with nothing waiting the count is 0', nolink);
+  ok(nolink, 'with nothing waiting there is no collection prompt in the Garage or on the menu');
 
   ok(!errs.length, 'no page errors', errs);
   await b.close();

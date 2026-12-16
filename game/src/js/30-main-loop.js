@@ -7,6 +7,7 @@ function loop(t) {
     lastDraw = el > iv * 2 ? t : lastDraw + iv;
   }
   const fms = t - last;
+  if (stPerf) stFrame(fms);
   if (GFX.q === 4 && run) autoTick(t);
   if (run && !paused) rfTick(t);
   else if (rfT) rfRest(); /* 2.71.8: a slow phone's floor reflection (27-pause-menu.js) */

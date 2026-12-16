@@ -41,9 +41,11 @@ const PADJS = `(() => {
   const W = ms => p.waitForTimeout(ms || 120);
   const tap = async (i, ms) => {
     await p.evaluate(i => __set(i, true), i);
-    await W(ms || 90);
+    await p.waitForFunction(i => PAD.prev[i] === true, i);
+    if(ms) await W(ms);
     await p.evaluate(i => __set(i, false), i);
-    await W(90);
+    await p.waitForFunction(i => !PAD.prev[i], i);
+    await W(60);
   };
   const A = 0, B = 1, X = 2, Y = 3, LB = 4, RB = 5, LT = 6, RT = 7, VIEW = 8, MENU = 9, UP = 12, DOWN = 13, LEFT = 14, RIGHT = 15;
 
@@ -78,10 +80,14 @@ const PADJS = `(() => {
   /* Settings through the pad: focus its button and press A */
   await p.evaluate(() => { const s = [...document.querySelectorAll('button')].find(e => /^Settings$/.test(e.textContent.trim()) && e.offsetParent); window.__stgBtn = !!s; s && s.focus(); });
   await tap(A);
+  ok(await p.evaluate(() => document.activeElement.dataset.panel==='gameplay' && padCands().every(e=>e.closest('#stg'))), 'opening Settings transfers navigation into Gameplay');
+  await tap(RIGHT);await tap(A);
+  ok(await p.evaluate(()=>stTab==='controls' && document.activeElement.dataset.panel==='controls'),'D-pad and A open Controls and keep focus in the section bar');
   const st = await p.evaluate(() => { const g = document.getElementById('stg'); return { open: getComputedStyle(g).display !== 'none', txt: g.textContent }; });
   ok(st.open && /Controller/.test(st.txt) && /Connected: Xbox Wireless Controller/.test(st.txt) && /hold View/.test(st.txt) && /Controller rumble/.test(st.txt), 'Settings shows the controller, its buttons and Controller rumble', st.txt.slice(0, 120));
   await tap(B);
   ok(await p.evaluate(() => getComputedStyle(document.getElementById('stg')).display === 'none'), 'B closes Settings');
+  ok(await p.evaluate(()=>document.activeElement.id==='stgm'),'B returns focus to the Settings opener');
   await tap(MENU);
   await p.waitForFunction(() => run && P.alive, null, { timeout: 8000 }).catch(() => {});
   ok(await p.evaluate(() => run && P.alive), 'Menu on the main menu starts a ride');

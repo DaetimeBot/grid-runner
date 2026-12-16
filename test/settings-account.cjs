@@ -1,4 +1,4 @@
-/* The Account part of Settings (2.58): rider names, the Discord link, backing up and restoring a name moved there from Progress.
+/* Account settings, recovery privacy, and Discord account linking in Friends.
    Needs Playwright with Chromium and a dev server with accounts off:
      npx wrangler dev --port 8799 --var HUB_GAP_MS:300 --var ACCT_OFF:1
      SITE=http://localhost:8799 node test/settings-account.cjs */
@@ -8,7 +8,7 @@ let fails = 0;
 const ok = (c, m, x) => { if (!c) { fails++; console.log('  FAIL', m, x !== undefined ? JSON.stringify(x) : ''); } else console.log('  ok  ', m); };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const ARGS = ['--ignore-gpu-blocklist', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'];
-const PARTS = ['Your rider names', 'Discord role', 'Back up this name', 'Restore a name'];
+const PARTS = ['Your rider names', 'Back up this name', 'Restore a name'];
 
 (async () => {
   const b = await chromium.launch({ args: ARGS }), errs = [];
@@ -25,31 +25,42 @@ const PARTS = ['Your rider names', 'Discord role', 'Back up this name', 'Restore
     const shown = (id) => p.evaluate((i) => document.getElementById(i).style.display === 'block', id);
 
     await p.click('#stgm');
-    await sleep(300);
-    const sh = await heads('#stg');
-    ok(sh.includes('Account') && PARTS.every((x) => sh.includes(x)), tag + ': Settings has Account, with rider names, Discord, back up and restore', sh);
-    ok(sh.indexOf('Account') > sh.indexOf('Graphics'), tag + ': after the game settings');
-    ok(await p.evaluate(() => /^GRK1\./.test(document.querySelector('#stac input[readonly]').value)), tag + ': the recovery code is there to copy');
-    await p.click('#stgm').catch(() => p.evaluate(() => showSet(false)));
-    await p.evaluate(() => showSet(false));
-
+    await p.click('#stg [data-panel="account"]');
+    const sh = await heads('#st-account');
+    ok(sh.includes('Account') && PARTS.every((x) => sh.includes(x)), tag + ': Account has rider names, back up and restore', sh);
+    ok(!await p.evaluate(() => /Discord/.test($('stg').textContent)), tag + ': no duplicate Discord prompts in Settings');
+    const masked = () => p.evaluate(() => document.querySelector('#stac input[readonly]').value === '');
+    ok(await masked(), tag + ': recovery code is absent by default');
+    const recovery = p.locator('#stac .acBackup');
+    await recovery.getByText('Reveal').click();
+    ok(await p.evaluate(() => !!recCode() && document.querySelector('#stac input[readonly]').value === recCode()),tag + ': Reveal shows this rider’s code');
+    await recovery.getByText('Hide').click();
+    ok(await masked(), tag + ': Hide clears the field');
+    await p.evaluate(() => {
+      Object.defineProperty(navigator,'clipboard',{value:{writeText:async text => {window.copiedThisRider = !!text && text === recCode();}}});
+    });
+    await recovery.getByText('Copy').click();
+    ok(await p.evaluate(() => window.copiedThisRider) && await masked(),tag + ': explicit Copy works while masked');
+    await recovery.getByText('Reveal').click();
+    await p.click('#stg [data-panel="gameplay"]');
+    await p.click('#stg [data-panel="account"]');
+    ok(await masked(), tag + ': leaving Account clears the revealed code');
+    await p.click('#stgx');
     await p.evaluate(() => prgShow(true, 'prog'));
     await sleep(300);
     const ph = await heads('#prg');
-    ok(PARTS.every((x) => !ph.includes(x)), tag + ': Progress no longer has them', ph);
-    ok(await p.evaluate(() => /in Settings, under Account/.test($('prg').innerText)), tag + ': it says where they are');
-    await p.evaluate(() => [...document.querySelectorAll('#prg button')].find((x) => x.textContent === 'Open Account').click());
-    await sleep(500);
-    ok((await shown('stg')) && !(await shown('prg')), tag + ': Open Account closes Progress and opens Settings');
-    const vis = (sel) => p.evaluate((s) => { const h = typeof s === 'string' && s[0] === '#' ? document.querySelector(s) : [...document.querySelectorAll('#stg h2')].find((x) => x.textContent === s); const r = h.getBoundingClientRect(), hd = document.querySelector('#stg .sthd').getBoundingClientRect(); return r.top >= Math.max(0, getComputedStyle(document.querySelector('#stg .sthd')).position === 'sticky' ? hd.bottom - 2 : 0) && r.bottom <= innerHeight; }, sel);
-    ok(await vis('Account'), tag + ': at the Account heading, not hidden under the Settings header');
-    await p.evaluate(() => showSet(false));
-
-    await p.evaluate(() => $('mdl').click());
-    await sleep(500);
-    ok((await shown('stg')) && (await vis('Discord role')), tag + ': the Discord badge on the menu card opens Settings at the Discord link');
-    await p.evaluate(() => [...document.querySelectorAll('#stg button')].find((x) => /Link Discord|New code/.test(x.textContent)).click());
-    ok(await (async () => { for (let i = 0; i < 40; i++) { if (await p.evaluate(() => /Play a match first|gridlink in any channel|Could not get a code|Wait a few seconds/.test($('stg').innerText))) return true; await sleep(150); } return false; })(), tag + ': Link Discord answers right there in Settings');
+    ok(PARTS.every((x) => !ph.includes(x)) && !(await p.getByText('Open Account',{exact:true}).count()), tag + ': Progress has no duplicate account settings or prompt',ph);
+    await p.evaluate(() => acctGo());
+    ok((await shown('stg')) && !(await shown('prg')), tag + ': Account shortcut closes Progress and opens Settings');
+    ok(await p.evaluate(() => {
+      const r = document.querySelector('#stac h2').getBoundingClientRect(), hd = document.querySelector('#stg .sthd').getBoundingClientRect();
+      return r.top >= hd.bottom - 2 && r.bottom <= innerHeight;
+    }),tag + ': Account heading starts below the sticky header');
+    await p.evaluate(() => acctGo(true));
+    ok(!(await shown('stg')) && (await shown('frd')) && (await p.isVisible('#frLink')), tag + ': linking shortcut opens Friends at Discord and closes Settings');
+    await p.locator('#frLink button').filter({hasText:/Link Discord|New code/}).first().click();
+    ok(await (async () => { for (let i = 0; i < 40; i++) { if (await p.evaluate(() => /Play a match first|gridlink in any channel|Could not get a code|Wait a few seconds/.test($('frLink').innerText))) return true; await sleep(150); } return false; })(), tag + ': Link Discord answers inline in Friends');
+    await p.evaluate(() => {frShow(false);acctGo();});
 
     await p.evaluate(() => { const i = document.querySelector('#stac input[placeholder="Paste a recovery code"]'); i.value = 'nonsense'; [...document.querySelectorAll('#stac button')].find((x) => x.textContent === 'Restore').click(); });
     await sleep(200);

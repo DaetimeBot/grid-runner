@@ -84,7 +84,7 @@ async function dlyClaim() {
     } else if (j && ['done', 'notyou', 'late', 'gone', 'notin', 'bad'].includes(j.e)) {
       drop = true;
       DLY.msg[x.c] = j.e === 'done' ? 'Tournament coins: already paid' : 'No tournament coins for this one';
-    } else if (j && j.e === 'link') DLY.msg[x.c] = 'Link your Discord to get the tournament coins (Settings, Link Discord).';
+    } else if (j && j.e === 'link') DLY.msg[x.c] = 'Link your Discord to get the tournament coins (Friends, Link Discord).';
     if (drop) DLY.p = DLY.p.filter(y => y !== x);
     await new Promise(r => setTimeout(r, 1700)); /* the server takes one request every 1.5 s from a rider */
   }
@@ -126,7 +126,7 @@ const TSERR = {
   key: 'Pick a rider name first.',
   slow: 'One moment, try again.',
   acct: 'Tournaments are for riders with an account. Save your rider first (the Guest button on the menu card).',
-  discord: 'Link your Discord to sign up for tournaments: Settings, Link Discord.',
+  discord: 'Link your Discord to sign up for tournaments: Friends, Link Discord.',
   daily: 'The Daily Tournament cannot be cancelled. Leave it instead.',
   down: 'Could not reach the server. Try again.'
 };
@@ -539,6 +539,7 @@ function tqUi() {
   m.textContent = q ? 'Tournament queue (' + n + ')' : 'Host or sign up';
 }
 function tnmShow(on) {
+  $('mprivate').hidden = !on;
   $('tnm').style.display = on ? '' : 'none';
   $('tnt').style.display = on ? '' : 'none';
 }

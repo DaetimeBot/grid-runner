@@ -88,7 +88,7 @@ const tnWatcher = p => !!(p && p.presence && (p.presence.gu || p.presence.nd));
 function tnMay() {
   if (acNeed('tour')) return false;
   if (dlMissing()) {
-    lobMsg('Link your Discord to ride in tournaments: Settings, Link Discord. You can still watch.');
+    lobMsg('Link your Discord to ride in tournaments: Friends, Link Discord. You can still watch.');
     return false;
   }
   return true;

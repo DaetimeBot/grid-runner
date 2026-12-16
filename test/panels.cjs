@@ -23,7 +23,7 @@ async function press(p,mobile,x,y){if(mobile)await p.touchscreen.tap(x,y);else a
   const tag=mobile?'phone':'desktop';
   console.log('== '+tag+': the menu');
   const {ctx,p}=await open(b,mobile);
-  const panels=[['glb','glm','Global leaderboard'],['stg','stgm','Settings'],['frd','frm','Friends'],['prg','prgm','Progress'],['dci','dcm','Discord box'],
+  const panels=[['glb','glm','Global leaderboard'],['stg','stgm','Settings'],['frd','frm','Friends'],['prg','prgm','Progress'],['dci',"=frShow(true);document.getElementById('dcm').click()",'Discord box'],
    ['rwd','=rwdShow({xp:120,lv0:1,lv:1,k:3,nw:[],ch:[],claim:[],hint:false})','Rewards earned box'],['lobby','=tqOpen()','Tournament screen']];
   for(const [id,opener,name] of panels){
    /* an opener is a menu button's id, or (=...) what the game runs to show the panel */
@@ -56,10 +56,11 @@ async function press(p,mobile,x,y){if(mobile)await p.touchscreen.tap(x,y);else a
    ok(await until(async()=>!(await shown(p,id))),tag+': '+name+' closes with it');
    /* Esc */
    if(!mobile){await op();await until(()=>shown(p,id));await sleep(150);await p.keyboard.press('Escape');ok(await until(async()=>!(await shown(p,id))),tag+': Esc closes '+name)}
+   if(id==='dci')await p.evaluate(()=>frShow(false));
   }
   if(!mobile){
    /* 2.56.1: with one panel open, pressing another menu button closes it (that press does nothing else), so two are never open at once */
-   const NAV=[['dcm','dci'],['glm','glb'],['prgm','prg'],['frm','frd'],['stgm','stg']],ids=['dci','glb','prg','frd','stg','wn','rwd','lobby'];
+   const NAV=[['glm','glb'],['prgm','prg'],['frm','frd'],['stgm','stg']],ids=['dci','glb','prg','frd','stg','wn','rwd','lobby'];
    const opn=()=>p.evaluate(ids=>ids.filter(i=>{const e=document.getElementById(i);return e&&getComputedStyle(e).display!=='none'}),ids);
    const two=[];
    for(const [a,pa] of NAV)for(const [bb,pb] of NAV){if(a===bb)continue;
@@ -68,8 +69,8 @@ async function press(p,mobile,x,y){if(mobile)await p.touchscreen.tap(x,y);else a
     if(o.length){await p.keyboard.press('Escape');await sleep(150)}
    }
    ok(!two.length,'desktop: a panel open and another menu button pressed: the panel closes and nothing is left open',two);
-   await p.click('#dcm');await until(async()=>(await opn()).includes('dci'));await p.click('#stgm');await sleep(200);await p.click('#stgm');
-   ok(await until(async()=>(await opn()).join()==='stg'),'desktop: from the Discord box, Settings opens with a second press, and the box is gone',await opn());
+   await p.click('#frm'); await p.click('#dcm');await until(async()=>(await opn()).includes('dci'));await p.keyboard.press('Escape');await until(async()=>(await opn()).includes('frd'));await p.keyboard.press('Escape');await p.click('#stgm');
+   ok(await until(async()=>(await opn()).join()==='stg'),'desktop: from the Discord box, Back returns through Friends before Settings opens',await opn());
    await p.keyboard.press('Escape');await sleep(200);
    /* the corner x stays in view when a panel scrolls */
    await p.evaluate(()=>document.getElementById('stgm').click());await sleep(200);

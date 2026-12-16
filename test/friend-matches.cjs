@@ -32,7 +32,7 @@ async function fits(p, selector) {
 async function friends(p) {
   await p.click('#frm');
   await fits(p, '#frd');
-  await button(p, 'Play with friends').click();
+  await p.locator('#frd .frplay').click();
   await fits(p, '#lobby');
   assert.equal(await p.isVisible('#frd'), false);
 }

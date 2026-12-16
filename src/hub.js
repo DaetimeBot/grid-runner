@@ -58,7 +58,7 @@ const CODE_RE = /^[A-HJ-NP-Z2-9]{6}$/;
 const ROOM_RE = /^(main-[1-9]|lb-[a-z0-9]{4,8})$/;
 const ALPH = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const HDR = { 'Cache-Control': 'no-store', 'Content-Type': 'application/json' };
-const ACTIONS = new Set(['hb', 'add', 'addid', 'acc', 'dec', 'rm', 'msg', 'th', 'evc']);
+const ACTIONS = new Set(['hb', 'add', 'addid', 'acc', 'dec', 'rm', 'msg', 'th', 'evc', 'board', 'invite']);
 /* direct messages: friends only, kept on the server until read (and a while after) */
 const MSG_LEN = 200;           /* characters per message */
 const MSG_KEEP = 100;          /* messages kept per pair of friends; older ones drop off */
@@ -66,6 +66,7 @@ const MSG_UNREAD_MAX = 50;     /* unread messages one rider can have waiting fro
 const MSG_GAP_MS = 800;        /* least time between two messages from one rider */
 const MSG_PER_MIN = 20;        /* messages one rider can send per minute */
 const TH_SHOW = 60;            /* messages sent back when a conversation is opened */
+const INVITE = '\u001f'; /* stripped from typed messages, added only by the Hub after verifying a host */
 
 const num = (v, lo, hi, d = 0) => (typeof v === 'number' && Number.isFinite(v) ? Math.max(lo, Math.min(hi, v)) : d);
 const int = (v, lo, hi, d = 0) => Math.round(num(v, lo, hi, d));
@@ -90,6 +91,12 @@ export async function hubRoute(request, url, env, originOk, ctx) {
     const id = await idOf(d.k);
     if (typeof d.nm === 'string' && (await hiddenIds(env)).has(id)) d.nm = HIDDEN_NM; /* 2.75: the owner reset this rider's name */
     const res = await stub.act(id, d, request.headers.get('CF-Connecting-IP') || 'unknown');
+    if (d.a === 'board' && res.body.ok) {
+      const group = [id, ...res.body.friends.map(f => f.id)];
+      const board = env.BOARD.get(env.BOARD.idFromName('global'));
+      res.body.board = await board.circle(group);
+      res.body.self = id;
+    }
     if (res.hit && ctx && on(env, 'DISCORD_CLAUDE')) ctx.waitUntil(claudePost(env, res.hit, url.origin));
     return json(res.body, res.code);
   } catch (e) {
@@ -299,7 +306,7 @@ export class Hub extends DurableObject {
       const f = fr.find((x) => x.id === u.a);
       if (!f) continue;
       const m = this.one('SELECT tx, t FROM dm WHERE n = ?', u.mx);
-      f.un = u.n; f.ux = u.mx; f.lm = m ? m.tx.slice(0, 80) : ''; f.lt = m ? m.t : 0;
+      f.un = u.n; f.ux = u.mx; f.lm = m ? m.tx.replace(INVITE, '').slice(0, 80) : ''; f.lt = m ? m.t : 0;
       unread += u.n;
     }
     const reqs = this.sql.exec('SELECT p.id AS id, p.code AS code, p.nm AS nm, p.lv AS lv, p.c AS c FROM fr f JOIN pl p ON p.id = f.a WHERE f.b = ? AND f.st = 0 ORDER BY f.t DESC LIMIT ?', id, MAX_IN).toArray();
@@ -364,7 +371,7 @@ export class Hub extends DurableObject {
     if (this.sent.size > 1000) for (const [k, x] of this.sent) if (t - x.last > 120000) this.sent.delete(k);
     if (this.count('SELECT COUNT(*) AS n FROM dm WHERE a = ? AND b = ? AND rd = 0', id, to) >= this.dm.unread) return 'full';
     q.last = t; q.n++;
-    this.sql.exec('INSERT INTO dm (a, b, t, tx, rd) VALUES (?, ?, ?, ?, 0)', id, to, t, tx);
+    this.sql.exec('INSERT INTO dm (a, b, t, tx, rd) VALUES (?, ?, ?, ?, 0)', id, to, t, d.a === 'invite' ? INVITE + tx : tx);
     this.sql.exec('DELETE FROM dm WHERE n IN (SELECT n FROM dm WHERE (a = ? AND b = ?) OR (a = ? AND b = ?) ORDER BY n DESC LIMIT -1 OFFSET ?)', id, to, to, id, this.dm.keep);
     return '';
   }
@@ -379,10 +386,10 @@ export class Hub extends DurableObject {
       : this.sql.exec('SELECT n, a, t, tx, rd FROM (SELECT n, a, t, tx, rd FROM dm WHERE (a = ? AND b = ?) OR (a = ? AND b = ?) ORDER BY n DESC LIMIT ?) ORDER BY n ASC', id, o, o, id, TH_SHOW).toArray();
     this.sql.exec('UPDATE dm SET rd = 1 WHERE a = ? AND b = ? AND rd = 0', o, id);
     /* rd tells the sender's side whether their message has been read */
-    return { id: o, msgs: rows.map((r) => ({ n: r.n, me: r.a === id ? 1 : 0, t: r.t, tx: r.tx, rd: r.rd })) };
+    return { id: o, msgs: rows.map((r) => ({ n: r.n, me: r.a === id ? 1 : 0, t: r.t, tx: r.tx.replace(INVITE, ''), rd: r.rd, ...(r.tx.startsWith(INVITE) ? { inv: 1 } : {}) })) };
   }
 
-  act(id, d, ip) {
+  async act(id, d, ip) {
     const t = Date.now();
     let b = this.ips.get(ip);
     if (!b || t - b.t > 60000) b = { t, n: 0 };
@@ -432,6 +439,16 @@ export class Hub extends DurableObject {
         this.sql.exec('DELETE FROM fr WHERE (a = ? AND b = ?) OR (a = ? AND b = ?)', id, o, o, id);
         this.sql.exec('DELETE FROM dm WHERE (a = ? AND b = ?) OR (a = ? AND b = ?)', id, o, o, id);
       }
+    } else if (d.a === 'invite') {
+      /* An invitation is a filtered friend message. Also require a visible online recipient
+         and limit invitations to one per pair per minute, even across reloads. */
+      const to = typeof d.to === 'string' && ID_RE.test(d.to) ? d.to : '';
+      const code = typeof d.code === 'string' && /^[A-HJ-NP-Z2-9]{4,8}$/.test(d.code) ? d.code : '';
+      if (!to || !code || !this.friends(id, to)) err = 'nofriend';
+      else if (!await this.env.ARENA.get(this.env.ARENA.idFromName('lb-' + code.toLowerCase())).canInvite(id)) err = 'nohost';
+      else if (!this.one('SELECT 1 FROM pl WHERE id = ? AND hide = 0 AND seen > ?', to, t - this.onlineMs)) err = 'offline';
+      else if (this.one("SELECT 1 FROM dm WHERE a = ? AND b = ? AND t > ? AND substr(tx, 1, 1) = ? LIMIT 1", id, to, t - 60000, INVITE)) err = 'invited';
+      else err = this.send(id, { a: 'invite', to, tx: 'Private match invite: ' + code }, Date.now());
     } else if (d.a === 'msg') {
       err = this.send(id, d, t);
     }

@@ -1,6 +1,6 @@
-/* The menu card box (2.51): the main menu's info cards (Level Rush, Double XP week, prime time, Discord, new rewards, tips...) share one box
+/* The menu card box (2.51): the main menu's info cards (Level Rush, Double XP week, prime time, coins, new rewards, tips...) share one box
    and show one at a time. Checks one card on top and the rest inert, a steady height, dots and arrows, a swipe, the slow turn and what stops
-   it, urgent cards coming to the front, starting again from the top when the menu comes back, the short Discord text on small screens, and
+   it, urgent cards coming to the front, starting again from the top when the menu comes back, no duplicate Discord prompt, and
    that Play is on the first screen on a computer and on phones.
    Needs Playwright and a dev server:  npx wrangler dev --port 8799 --var ACCT_OFF:1
    Run:  SITE=http://localhost:8799 node test/menu-feed.cjs   (screenshots go to the system temp folder) */
@@ -61,11 +61,11 @@ const state = () => {
     await p.mouse.move(640, 780);
     /* a new reward comes to the front; the card on top hiding moves on */
     const ur = await p.evaluate(async () => {
-      nwClear(); await new Promise((r) => setTimeout(r, 50));
+      nwList().forEach(nwClear); await new Promise((r) => setTimeout(r, 50));
       const low = FD.ids.filter((k) => k !== 'nwr').slice(-1)[0]; fdShow(low);
       nwAdd(['Flame glow']); nwUI(); await new Promise((r) => setTimeout(r, 50));
       const o = { jump: FD.i };
-      nwClear(); nwUI(); await new Promise((r) => setTimeout(r, 50));
+      nwList().forEach(nwClear); nwUI(); await new Promise((r) => setTimeout(r, 50));
       o.after = FD.i; o.gone = !FD.ids.includes('nwr');
       return o;
     });
@@ -84,7 +84,7 @@ const state = () => {
       return { go: g.bottom, vh: innerHeight, dlk: d && !d.hidden ? d.innerText : '' };
     });
     ok(lay.go <= lay.vh, 'Play is on the first screen at 1280 x 800', lay);
-    ok(!lay.dlk || (/Daetimeboy's Club/.test(lay.dlk) && /Grid Rider role/.test(lay.dlk)), 'the Discord card has its full text on a computer', lay.dlk);
+    ok(!/Link your Discord|Link now/i.test(lay.dlk),'the news carousel does not duplicate Discord linking',lay.dlk);
     await p.evaluate(() => fdShow(FD.ids[0]));
     await p.screenshot({ path: D + 'menu-feed-computer.png' });
     await c.close();
@@ -99,7 +99,7 @@ const state = () => {
       return { go: Math.round(g.bottom), bar: side ? innerHeight : Math.round(nav.top), dlk: d && !d.hidden ? d.innerText : '', n: FD.ids.length, sw: document.documentElement.scrollWidth, iw: innerWidth };
     });
     ok(r.go <= r.bar, nm + ': Play is on the first screen, above the bottom bar', r);
-    ok(!r.dlk || (/plus the Grid Rider role|pays \d/.test(r.dlk) && !/Daetimeboy's Club/.test(r.dlk)), nm + ': the Discord card has its short text', r.dlk);
+    ok(!/Link your Discord|Link now/i.test(r.dlk),nm+': Discord linking stays in Friends',r.dlk);
     ok(r.sw <= r.iw, nm + ': nothing sticks out sideways', r);
     const tp = await p.evaluate(() => { const t = $('tip'), up = matchMedia('(max-width: 860px) and (min-height: 521px)').matches; return { up, inBox: t.parentElement === $('mfeed'), below: t.getBoundingClientRect().top > $('tgo').getBoundingClientRect().bottom, inert: t.inert, hidden: t.hidden }; });
     ok(tp.up ? !tp.inBox && tp.below && !tp.inert : tp.inBox, nm + (tp.up ? ': held upright, the tip is under the ride cards, not in the box' : ': held sideways, the tip stays in the box (hidden there)'), tp);
