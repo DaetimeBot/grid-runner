@@ -214,11 +214,13 @@ canvas {
     animation: mdfade 1.9s forwards;
   }
 }
-#msg {
+#msgArea {
   position: absolute;
   top: 22%;
   width: 100%;
   text-align: center;
+}
+#msg {
   font-size: 20px;
   color: var(--or);
   text-shadow: 0 0 14px var(--or);
@@ -9667,7 +9669,7 @@ body.padnav :focus {
     font-size: 12px;
   }
 }
-/* in a ride: the note beside the item slot, the first times each item comes up. Text only: a tap on it still turns the bike */
+/* The pickup note lets taps turn the bike except on the explicit opt-out. */
 #itc {
   position: fixed;
   z-index: 3;
@@ -9689,6 +9691,64 @@ body.padnav :focus {
 }
 #itc[hidden] {
   display: none;
+}
+#itcOff {
+  display: block;
+  margin: 7px auto 0;
+  padding: 6px 9px;
+  border: 1px solid rgba(25, 230, 255, 0.65);
+  border-radius: 6px;
+  background: rgba(2, 12, 21, 0.96);
+  font:
+    700 11px/1.3 Orbitron,
+    sans-serif;
+  color: var(--cy);
+  pointer-events: auto;
+  touch-action: manipulation;
+  cursor: pointer;
+}
+#itcOff:is(:hover, :focus-visible) {
+  color: var(--void);
+  background: var(--cy);
+}
+#msg:not([data-pickup]) + #itcOff,
+body.paused #itcOff,
+body.inmenu #itcOff {
+  display: none;
+}
+/* Keep the short pickup and its action together below the starting tips on phones. */
+@media (max-width: 640px) and (orientation: portrait) {
+  #msgArea:has(#msg[data-pickup]) {
+    top: 34%;
+  }
+}
+@media (max-height: 460px) and (orientation: landscape) {
+  #msgArea:has(#msg[data-pickup]) {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: calc(100% - 222px);
+    left: 111px;
+  }
+  #msg[data-pickup] {
+    font-size: 12px;
+    line-height: 1.25;
+    background: rgba(2, 6, 13, 0.8);
+    padding: 3px;
+    border-radius: 4px;
+    text-wrap: balance;
+  }
+  #msgArea #itcOff {
+    margin: 0;
+    flex: 0 0 106px;
+    padding: 4px;
+  }
+}
+@media (pointer: coarse) {
+  #itcOff {
+    min-height: 40px;
+  }
 }
 #itc .ich {
   display: flex;
@@ -9775,7 +9835,7 @@ body.padnav :focus {
 <canvas id="c"></canvas>
 <div id="hv"></div><div id="hud"><div class="t" id="kills"><span id="k">0</span><small>Derezzes, first to 30<br><b id="stk"></b><b id="lvl"></b></small></div>
 <div class="t" id="spd"><b id="slip"></b><div><span id="s">0</span><small> mph</small></div></div>
-<div class="t" id="rd"></div><div id="msg"></div><div id="md"></div><div id="bar"><i id="be"></i></div></div>
+<div class="t" id="rd"></div><div id="msgArea"><div id="msg"></div></div><div id="md"></div><div id="bar"><i id="be"></i></div></div>
 <canvas id="mm" width="300" height="300"></canvas><div id="flash"></div><div id="lvup" role="status"></div>
 <div id="lb" class="ui"><h2>Leaderboard</h2><p>Free for all. First to 30 derezzes wins the match.</p><div id="lbr"></div><button id="lbx">Close</button></div>
 <div id="upd" class="ui" role="alert"></div><div id="eta" class="ui" role="status"></div><div id="tcd" class="ui" role="alert"></div><div id="tnp" class="ui" role="dialog" aria-label="Tournament"></div><div id="win"><h2 id="wt"></h2><p>Final standings. The next match starts in a few seconds.</p><div id="wr"></div><div id="wb"></div><div id="rpz" hidden></div></div>
@@ -9784,7 +9844,7 @@ body.padnav :focus {
 <div id="acg" class="ui" role="dialog" aria-modal="true" aria-label="Account"></div><div id="lobby" class="ui"></div><div id="dci" class="ui" role="dialog" aria-label="Join our Discord"></div><div id="prg" class="ui" role="dialog" aria-label="Progress and rewards"></div><div id="frd" class="ui" role="dialog" aria-label="Friends"></div><div id="wn" class="ui" role="dialog" aria-label="What is new"></div><div id="wnp" class="ui" role="dialog" aria-label="Update info"></div><div id="rwd" class="ui" role="dialog" aria-label="Rewards earned"></div><div id="dmn" class="ui" role="dialog" aria-label="New messages"></div><div id="inv" class="ui"></div><div id="lcol"><div id="chl" role="log" aria-live="polite" aria-label="Chat"></div><div id="kf"></div></div><div id="perks"></div><div id="pk"></div><div id="sc" aria-live="polite"></div><div id="spb" class="ui"></div><div id="ann" role="status" aria-live="polite"></div><div id="hint"></div>
 <div id="qc" class="ui" role="dialog" aria-label="Quick chat phrases"></div><form id="chf" class="ui" autocomplete="off"><input id="chi" maxlength="100" placeholder="Message the other riders" aria-label="Chat message" enterkeyhint="send"><button type="submit" class="chs">Send</button><button type="button" id="cht"></button><div id="chq"></div></form>
 <div id="glb" class="ui"><h2>Global leaderboard</h2><p>Human riders only. The top 15 on each board.</p><div class="tabs" role="group" aria-label="Leaderboard type"><button type="button" data-t="kills" class="on" aria-pressed="true">Kills</button><button type="button" data-t="life" aria-pressed="false">Game time</button><button type="button" data-t="rw" aria-pressed="false">Wins</button><button type="button" data-t="tw" aria-pressed="false">Tourney wins</button></div><div id="glr"></div><button id="glx">Close</button></div>
-<button id="itm" type="button" aria-label="Use item"><span id="itmi"></span><b id="itmn"></b><small id="itmk"></small></button><div id="itc" aria-hidden="true" hidden></div><button id="bst">BOOST</button><button id="bst2" aria-label="Boost">BOOST</button>
+<button id="itm" type="button" aria-label="Use item"><span id="itmi"></span><b id="itmn"></b><small id="itmk"></small></button><div id="itc" hidden></div><button id="bst">BOOST</button><button id="bst2" aria-label="Boost">BOOST</button>
 <div id="ov" class="dx">
 <aside id="mside">
 <div id="mbrand"><h1>Grid Runner</h1><div id="tag">Neon light-wall arena</div></div>
@@ -9893,6 +9953,7 @@ const SET = (() => {
       fov: Number.isFinite(o.fov) ? Math.max(80, Math.min(120, Math.round(o.fov / 5) * 5)) : 100,
       mm: [0, 1, 2].includes(o.mm) ? o.mm : o.mm === false ? 0 : 1,
       tips: o.tips !== false,
+      pickups: o.pickups !== false,
       nt: o.nt !== false,
       vib: o.vib !== false,
       kc: o.kc !== false /* 2.61: kill cards */,
@@ -10652,8 +10713,10 @@ function showHint() {
     h.style.opacity = 0;
   }, 7000);
 }
-function say(t, ms) {
+function say(t, ms, pickup = false) {
   const m = $('msg');
+  /* Only the current pickup owns the opt-out. A newer game message always takes its place. */
+  m.toggleAttribute('data-pickup', pickup);
   m.textContent = t;
   /* 2.65.2: this line is part of the riding screen, which is hidden while the main menu is open, so messages there ("Welcome", a reward,
      "Friend request sent") were never seen. On the menu the message is a banner on its own box instead, up longer for long ones. */
@@ -10663,7 +10726,10 @@ function say(t, ms) {
   }
   m.style.opacity = 1;
   clearTimeout(mt);
-  mt = setTimeout(() => (m.style.opacity = 0), ms || 2200);
+  mt = setTimeout(() => {
+    m.style.opacity = 0;
+    m.removeAttribute('data-pickup');
+  }, ms || 2200);
 }
 /* ---- sound: everything is synthesized with Web Audio (no audio files). Switches and volume live in Settings ---- */
 const SNK = 'gr-snd';
@@ -11955,7 +12021,7 @@ let hostId = null,
   pzKey = '';
 const annT = new Map();
 /* ===== levels, XP and rewards (cosmetic only): the tables and state the rest of the game reads ===== */
-const VER = '2.82.0',
+const VER = '2.83.0',
   MAXLV = 100,
   MAXXP = 2e6;
 function NEEDXP(l) {
@@ -17497,10 +17563,10 @@ function itemStep(dt) {
       itmPend = 0;
       hudI = '';
       itgLast = itm;
-      /* 2.77: the first 3 times each item comes up, a note beside the slot says what it does (itcStart); after that the short message */
-      if (!itcStart(itm)) {
+      /* Pickup help is separate from the roll, item slot and use messages. */
+      if (SET.pickups && !itcStart(itm)) {
         const k = itLbl();
-        say(
+        itcMessage(
           ITM[itm][0] + (PAD && PAD.act ? ': press ' + itPadBtn() : IS_MOBILE && k === 'TAP' ? ': tap the item' : k ? ': press ' + k : '')
         );
       }
@@ -22573,6 +22639,14 @@ function verText() {
 }
 const CHANGES = [
   [
+    '2.83.0',
+    'Quieter item pickups',
+    [
+      'Choose Item pickup pop-ups in Settings to turn pickup help off or back on. After three pickup notices you can also hide them from the ride.',
+      'Your item slot, controls, Item guide and messages about using an item stay available.'
+    ]
+  ],
+  [
     '2.82.0',
     'Next-round arena rules',
     [
@@ -27639,6 +27713,10 @@ function renderSet() {
     if (k === 'png') applyPing();
     if (k === 'fx') fxAll();
     if (k === 'tips' && !v) $('hint').style.opacity = 0;
+    if (k === 'pickups') {
+      if (!v) itcDismiss();
+      if (menuOpen) itcPauseButton();
+    }
     if (k === 'vib' && v) {
       try {
         navigator.vibrate && navigator.vibrate(30);
@@ -27726,6 +27804,7 @@ function renderSet() {
       renderSet();
     }),
     row('Tips', oo, SET.tips ? 1 : 0, v => put('tips', !!v)),
+    row('Item pickup pop-ups', oo, SET.pickups ? 1 : 0, v => put('pickups', !!v)),
     row('Name tags', oo, SET.nt ? 1 : 0, v => put('nt', !!v)),
     row('Kill cards', oo, SET.kc ? 1 : 0, v => put('kc', !!v))
   );
@@ -28013,6 +28092,7 @@ function pzShow() {
   if (LIVE) pzMutes(c);
   pzRide(c);
   p.append(c);
+  itcPauseButton();
   p.style.display = 'flex';
   const t = live ? 'Close menu' : 'Resume';
   $('pzb').setAttribute('aria-label', t);
@@ -28380,6 +28460,7 @@ function resumeGame() {
 }
 function toMenu(keep) {
   if (!run) return;
+  itcDismiss();
   if (ADM?.open) admShow(false);
   $('nextRules')?.remove();
   setTimeout(sesEnd, 80); /* 2.33: the Rewards earned box, unless another ride starts at once */
@@ -34845,15 +34926,73 @@ let itcId = 0,
   itcUp = false,
   itcN = false /* this note has been counted (gr-its): only once it is really seen */,
   itcSky = 0; /* upright phones: -1 above the slot, 1 in the sky, 0 not picked yet */
-const itcSeen = () => (String(ld('gr-its') || '') + '0000000').slice(0, 7);
+const itcSeen = () => (String(ld('gr-its') || '').replace(/\D/g, '0') + '0000000').slice(0, 7);
+/* gr-its counts detailed cards per item. gr-itn also counts short notices, only up to the first three in total. */
+let itcHits = Math.min(
+  ITC_N,
+  Math.max(
+    +ld('gr-itn') || 0,
+    [...itcSeen()].reduce((sum, n) => sum + +n, 0)
+  )
+);
+function itcRecord() {
+  if (itcHits >= ITC_N) return;
+  itcHits++;
+  sv('gr-itn', String(itcHits));
+}
+function itcDismiss() {
+  itcHide();
+  itcId = 0;
+  const m = $('msg');
+  if (m.hasAttribute('data-pickup')) {
+    clearTimeout(mt);
+    m.removeAttribute('data-pickup');
+    m.textContent = '';
+    m.style.opacity = 0;
+  }
+}
+function itcDisable() {
+  SET.pickups = false;
+  sv('gr-set', JSON.stringify(SET));
+  itcDismiss();
+}
+/* A rider can take their time in the pause menu. Gamepad directions and buttons stay with the bike during a ride. */
+function itcPauseButton() {
+  const guide = $('pz').querySelector('.itgp');
+  $('pz').querySelector('.itcPause')?.remove();
+  if (guide && SET.pickups && itcHits >= ITC_N) {
+    guide.after(
+      btn(
+        'Hide pickup pop-ups',
+        () => {
+          itcDisable();
+          itcPauseButton();
+          guide.focus({ preventScroll: true });
+        },
+        'lbtn pzbt itcPause'
+      )
+    );
+  }
+}
+/* Share one control between the card and the message. The rest of the note still lets taps turn the bike. */
+const itcOff = btn('Hide pickup pop-ups', itcDisable, 'ui');
+itcOff.id = 'itcOff';
+itcOff.onpointerdown = e => e.preventDefault();
+function itcMessage(text, ms, counted = false) {
+  if (!SET.pickups) return;
+  if (!counted && !menuOpen) itcRecord();
+  say(text, ms, true);
+  if (itcHits >= ITC_N) $('msgArea').append(itcOff);
+}
 /* called when a roll ends (itemStep): true if the note shows, so the short message is not needed */
 function itcStart(i) {
-  if (!SET.tips || !i) return false;
+  if (!SET.pickups || !i) return false;
+  itcDismiss();
+  if (!SET.tips) return false;
   if (+itcSeen()[i - 1] >= ITC_N) return false;
   itcN = false;
   itcId = i;
   itcT = now + ITC_S;
-  itcHide();
   return true;
 }
 const itcAct = () => {
@@ -34869,6 +35008,7 @@ const itcMore = () =>
 function itcCount() {
   if (itcN || !itcId) return;
   itcN = true;
+  itcRecord();
   const s = itcSeen().split('');
   s[itcId - 1] = String(Math.min(9, +s[itcId - 1] + 1));
   sv('gr-its', s.join(''));
@@ -34884,7 +35024,7 @@ function itcHide() {
 function itcTick(show) {
   const x = $('itc');
   if (!x || !itcId) return;
-  if (!SET.tips) {
+  if (!SET.pickups || !SET.tips) {
     itcHide();
     itcId = 0;
     return;
@@ -34914,13 +35054,14 @@ function itcTick(show) {
     if (ld('gr-itg') !== '1') x.append(mkEl('small', '', itcMore()));
     x.hidden = false;
     itcCount();
+    if (itcHits >= ITC_N) x.append(itcOff);
   }
   if (!itcPlace(x)) {
     /* no room above the slot (a short phone held upright): the same words as a message instead */
     itcHide();
     itcCount();
     const a = itcAct().replace('tap it', 'tap the item');
-    say(ITM[itcId][0] + ': ' + ITM[itcId][2] + (a ? '. ' + a[0].toUpperCase() + a.slice(1) : ''), 4000);
+    itcMessage(ITM[itcId][0] + ': ' + ITM[itcId][2] + (a ? '. ' + a[0].toUpperCase() + a.slice(1) : ''), 4000, true);
     itcId = 0;
   }
 }

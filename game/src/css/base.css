@@ -208,11 +208,13 @@ canvas {
     animation: mdfade 1.9s forwards;
   }
 }
-#msg {
+#msgArea {
   position: absolute;
   top: 22%;
   width: 100%;
   text-align: center;
+}
+#msg {
   font-size: 20px;
   color: var(--or);
   text-shadow: 0 0 14px var(--or);

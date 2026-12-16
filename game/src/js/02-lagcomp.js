@@ -208,8 +208,10 @@ function showHint() {
     h.style.opacity = 0;
   }, 7000);
 }
-function say(t, ms) {
+function say(t, ms, pickup = false) {
   const m = $('msg');
+  /* Only the current pickup owns the opt-out. A newer game message always takes its place. */
+  m.toggleAttribute('data-pickup', pickup);
   m.textContent = t;
   /* 2.65.2: this line is part of the riding screen, which is hidden while the main menu is open, so messages there ("Welcome", a reward,
      "Friend request sent") were never seen. On the menu the message is a banner on its own box instead, up longer for long ones. */
@@ -219,5 +221,8 @@ function say(t, ms) {
   }
   m.style.opacity = 1;
   clearTimeout(mt);
-  mt = setTimeout(() => (m.style.opacity = 0), ms || 2200);
+  mt = setTimeout(() => {
+    m.style.opacity = 0;
+    m.removeAttribute('data-pickup');
+  }, ms || 2200);
 }

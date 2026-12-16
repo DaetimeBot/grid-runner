@@ -605,6 +605,10 @@ function renderSet() {
     if (k === 'png') applyPing();
     if (k === 'fx') fxAll();
     if (k === 'tips' && !v) $('hint').style.opacity = 0;
+    if (k === 'pickups') {
+      if (!v) itcDismiss();
+      if (menuOpen) itcPauseButton();
+    }
     if (k === 'vib' && v) {
       try {
         navigator.vibrate && navigator.vibrate(30);
@@ -692,6 +696,7 @@ function renderSet() {
       renderSet();
     }),
     row('Tips', oo, SET.tips ? 1 : 0, v => put('tips', !!v)),
+    row('Item pickup pop-ups', oo, SET.pickups ? 1 : 0, v => put('pickups', !!v)),
     row('Name tags', oo, SET.nt ? 1 : 0, v => put('nt', !!v)),
     row('Kill cards', oo, SET.kc ? 1 : 0, v => put('kc', !!v))
   );

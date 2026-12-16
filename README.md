@@ -814,6 +814,14 @@ Every rider shows an **emblem** (a small badge) and a **calling card** (a wide b
 - The in-match leaderboard shows each rider's emblem; bots have none.
 - Tests: `test/killcards.cjs` (a real derez between two riders, bots, the setting, the leaderboard, Claude's looks and the duel).
 
+## Quieter item pickups (version 2.83.0)
+
+**Settings → Item pickup pop-ups** is on by default. Switch it off to hide both the item cards and the short pickup messages. After three notices across all items, **Hide pickup pop-ups** also appears with the notice and in the pause menu. The pause shortcut works with a controller. The item roll, held item, use controls, Item guide and gameplay messages still work.
+
+The browser saves the preference in `gr-set`. The count in `gr-itn` stops at three and includes cards already seen in `gr-its`. Turning help back on resumes the old per-item counts. With pickup help on, the separate Tips switch still controls the detailed cards. Turning Tips off leaves the short pickup messages on.
+
+Run `node test/pickup-popups.cjs` and `node test/item-guide.cjs` after building to check both settings, the guide, desktop, phone and controller behavior.
+
 ## Next-round arena rules (version 2.82.0)
 
 Open **Admin panel → Public arena rules** on the main menu. Select one arena or all six. Choose a score target, bots and items, then **Queue next round**. The Now and Next rows show which arenas have different rules. Replace or cancel the queue any time before that arena finishes. Each arena switches at its own next recorded finish, including a bot win. An idle arena waits for its first finish. Changes queued during a break wait for the following finish.

@@ -84,6 +84,7 @@ const SET = (() => {
       fov: Number.isFinite(o.fov) ? Math.max(80, Math.min(120, Math.round(o.fov / 5) * 5)) : 100,
       mm: [0, 1, 2].includes(o.mm) ? o.mm : o.mm === false ? 0 : 1,
       tips: o.tips !== false,
+      pickups: o.pickups !== false,
       nt: o.nt !== false,
       vib: o.vib !== false,
       kc: o.kc !== false /* 2.61: kill cards */,

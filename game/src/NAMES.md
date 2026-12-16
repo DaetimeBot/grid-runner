@@ -49,6 +49,8 @@ Items and effects
   ITG      the Item guide's cards (chips, text, tip) (2.77) [44]   itgShow/itgRow/itgSet  open or close it / a row / open one item [44]
   itgOpen/itgBack/itgLast  open item / focus to return to / last item held [44]   itgPct/itgHow  an item's odds / the Use it line [44]
   itc...   the note beside the item slot: itcStart/itcTick/itcPlace, ITC_N times, ITC_S seconds, itcSky upright spot [44]
+  itcHits  pickup notices seen, capped at three (gr-itn) [44]    itcOff  opt-out button shared by the card and short pickup [44]
+  itcMessage/itcDismiss  show short pickup help / clear pickup help only [44]   SET.pickups  pickup pop-ups enabled [01]
   itLbl    what the item slot calls the use button: X, TAP or the key [44]   MNP/mnpTick  the white ring where a held Mine lands [44]
   PAD.act  the controller was used last (the slot says X) [41]   mineMkOwn  your own Mine, drawn white            [12]
   PAD.ps   a PlayStation pad (its X boosts, Square uses the item) [41]   itPadBtn  the pad's item button: Square or X [44]

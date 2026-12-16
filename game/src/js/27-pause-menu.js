@@ -79,6 +79,7 @@ function pzShow() {
   if (LIVE) pzMutes(c);
   pzRide(c);
   p.append(c);
+  itcPauseButton();
   p.style.display = 'flex';
   const t = live ? 'Close menu' : 'Resume';
   $('pzb').setAttribute('aria-label', t);
@@ -446,6 +447,7 @@ function resumeGame() {
 }
 function toMenu(keep) {
   if (!run) return;
+  itcDismiss();
   if (ADM?.open) admShow(false);
   $('nextRules')?.remove();
   setTimeout(sesEnd, 80); /* 2.33: the Rewards earned box, unless another ride starts at once */

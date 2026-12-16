@@ -441,10 +441,10 @@ function itemStep(dt) {
       itmPend = 0;
       hudI = '';
       itgLast = itm;
-      /* 2.77: the first 3 times each item comes up, a note beside the slot says what it does (itcStart); after that the short message */
-      if (!itcStart(itm)) {
+      /* Pickup help is separate from the roll, item slot and use messages. */
+      if (SET.pickups && !itcStart(itm)) {
         const k = itLbl();
-        say(
+        itcMessage(
           ITM[itm][0] + (PAD && PAD.act ? ': press ' + itPadBtn() : IS_MOBILE && k === 'TAP' ? ': tap the item' : k ? ': press ' + k : '')
         );
       }

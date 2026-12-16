@@ -314,15 +314,73 @@ let itcId = 0,
   itcUp = false,
   itcN = false /* this note has been counted (gr-its): only once it is really seen */,
   itcSky = 0; /* upright phones: -1 above the slot, 1 in the sky, 0 not picked yet */
-const itcSeen = () => (String(ld('gr-its') || '') + '0000000').slice(0, 7);
+const itcSeen = () => (String(ld('gr-its') || '').replace(/\D/g, '0') + '0000000').slice(0, 7);
+/* gr-its counts detailed cards per item. gr-itn also counts short notices, only up to the first three in total. */
+let itcHits = Math.min(
+  ITC_N,
+  Math.max(
+    +ld('gr-itn') || 0,
+    [...itcSeen()].reduce((sum, n) => sum + +n, 0)
+  )
+);
+function itcRecord() {
+  if (itcHits >= ITC_N) return;
+  itcHits++;
+  sv('gr-itn', String(itcHits));
+}
+function itcDismiss() {
+  itcHide();
+  itcId = 0;
+  const m = $('msg');
+  if (m.hasAttribute('data-pickup')) {
+    clearTimeout(mt);
+    m.removeAttribute('data-pickup');
+    m.textContent = '';
+    m.style.opacity = 0;
+  }
+}
+function itcDisable() {
+  SET.pickups = false;
+  sv('gr-set', JSON.stringify(SET));
+  itcDismiss();
+}
+/* A rider can take their time in the pause menu. Gamepad directions and buttons stay with the bike during a ride. */
+function itcPauseButton() {
+  const guide = $('pz').querySelector('.itgp');
+  $('pz').querySelector('.itcPause')?.remove();
+  if (guide && SET.pickups && itcHits >= ITC_N) {
+    guide.after(
+      btn(
+        'Hide pickup pop-ups',
+        () => {
+          itcDisable();
+          itcPauseButton();
+          guide.focus({ preventScroll: true });
+        },
+        'lbtn pzbt itcPause'
+      )
+    );
+  }
+}
+/* Share one control between the card and the message. The rest of the note still lets taps turn the bike. */
+const itcOff = btn('Hide pickup pop-ups', itcDisable, 'ui');
+itcOff.id = 'itcOff';
+itcOff.onpointerdown = e => e.preventDefault();
+function itcMessage(text, ms, counted = false) {
+  if (!SET.pickups) return;
+  if (!counted && !menuOpen) itcRecord();
+  say(text, ms, true);
+  if (itcHits >= ITC_N) $('msgArea').append(itcOff);
+}
 /* called when a roll ends (itemStep): true if the note shows, so the short message is not needed */
 function itcStart(i) {
-  if (!SET.tips || !i) return false;
+  if (!SET.pickups || !i) return false;
+  itcDismiss();
+  if (!SET.tips) return false;
   if (+itcSeen()[i - 1] >= ITC_N) return false;
   itcN = false;
   itcId = i;
   itcT = now + ITC_S;
-  itcHide();
   return true;
 }
 const itcAct = () => {
@@ -338,6 +396,7 @@ const itcMore = () =>
 function itcCount() {
   if (itcN || !itcId) return;
   itcN = true;
+  itcRecord();
   const s = itcSeen().split('');
   s[itcId - 1] = String(Math.min(9, +s[itcId - 1] + 1));
   sv('gr-its', s.join(''));
@@ -353,7 +412,7 @@ function itcHide() {
 function itcTick(show) {
   const x = $('itc');
   if (!x || !itcId) return;
-  if (!SET.tips) {
+  if (!SET.pickups || !SET.tips) {
     itcHide();
     itcId = 0;
     return;
@@ -383,13 +442,14 @@ function itcTick(show) {
     if (ld('gr-itg') !== '1') x.append(mkEl('small', '', itcMore()));
     x.hidden = false;
     itcCount();
+    if (itcHits >= ITC_N) x.append(itcOff);
   }
   if (!itcPlace(x)) {
     /* no room above the slot (a short phone held upright): the same words as a message instead */
     itcHide();
     itcCount();
     const a = itcAct().replace('tap it', 'tap the item');
-    say(ITM[itcId][0] + ': ' + ITM[itcId][2] + (a ? '. ' + a[0].toUpperCase() + a.slice(1) : ''), 4000);
+    itcMessage(ITM[itcId][0] + ': ' + ITM[itcId][2] + (a ? '. ' + a[0].toUpperCase() + a.slice(1) : ''), 4000, true);
     itcId = 0;
   }
 }

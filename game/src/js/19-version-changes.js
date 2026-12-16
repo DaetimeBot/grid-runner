@@ -30,6 +30,14 @@ function verText() {
 }
 const CHANGES = [
   [
+    '2.83.0',
+    'Quieter item pickups',
+    [
+      'Choose Item pickup pop-ups in Settings to turn pickup help off or back on. After three pickup notices you can also hide them from the ride.',
+      'Your item slot, controls, Item guide and messages about using an item stay available.'
+    ]
+  ],
+  [
     '2.82.0',
     'Next-round arena rules',
     [
