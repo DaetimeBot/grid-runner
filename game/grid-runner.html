@@ -1322,12 +1322,53 @@ body.inmenu #pk.at {
   color: var(--dim);
   letter-spacing: 0.06em;
 }
-#itm.roll {
+#itm.long {
+  padding-inline: 1px;
+}
+#itm.long b {
+  font:
+    800 11px/1.1 system-ui,
+    sans-serif;
+  max-width: 100%;
+  letter-spacing: 0;
+  text-wrap: balance;
+}
+#itfx {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  max-width: min(230px, 42vw);
+  margin-top: 5px;
+  font:
+    750 12px/1.35 system-ui,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+  text-shadow: none;
+}
+#itfx span {
+  border-left: 3px solid currentColor;
+  border-radius: 3px;
+  padding: 1px 5px;
+  color: var(--ic);
+  background: rgba(2, 10, 20, 0.9);
+  white-space: nowrap;
+}
+#itfx .urgent {
+  color: var(--void);
+  background: var(--or);
+  border-color: #fff;
+}
+@media (max-width: 650px), (max-height: 520px) {
+  #itfx {
+    font-size: 11px;
+  }
+}
+#itm.roll svg {
   animation: itr 0.3s linear infinite;
 }
 @keyframes itr {
   50% {
-    transform: translateX(-50%) scale(1.06);
+    transform: scale(1.06);
   }
 }
 @media (max-width: 520px) {
@@ -1336,7 +1377,7 @@ body.inmenu #pk.at {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  #itm.roll {
+  #itm.roll svg {
     animation: none;
   }
 }
@@ -9313,6 +9354,24 @@ body.padnav :focus {
   padding-right: calc(18px + env(safe-area-inset-right, 0px) / 2);
   overscroll-behavior: contain;
 }
+/* Keep the title behind the fixed Close button as the twelve rows scroll.
+   When another rider joins, the live warning occupies this space instead. */
+#itg:not(:has(.igliv)) #itgh {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: #02060d;
+  box-shadow:
+    0 -18px 0 #02060d,
+    0 4px 0 #02060d;
+}
+#itg .igt span,
+#itg p,
+#itg .igg li {
+  font-family: system-ui, sans-serif;
+  font-size: 14px;
+  line-height: 1.4;
+}
 #itg .igtop {
   display: grid;
   grid-template-columns: 44px minmax(0, 1fr);
@@ -12051,7 +12110,7 @@ body.padnav :is(#stg, #lobby, #frd, #gar, #prg, #glb, #dci, #adp) :focus {
 }
 </style></head><body>
 <canvas id="c"></canvas>
-<div id="hv"></div><div id="hud"><div class="t" id="kills"><span id="k">0</span><small>Derezzes, first to 30<br><b id="stk"></b><b id="lvl"></b></small></div>
+<div id="hv"></div><div id="hud"><div class="t" id="kills"><span id="k">0</span><small>Derezzes, first to 30<br><b id="stk"></b><b id="lvl"></b></small><div id="itfx"></div></div>
 <div class="t" id="spd"><b id="slip"></b><div><span id="s">0</span><small> mph</small></div></div>
 <div class="t" id="rd"></div><div id="msgArea"><div id="msg"></div></div><div id="md"></div><div id="bar"><i id="be"></i></div></div>
 <canvas id="mm" width="300" height="300"></canvas><div id="flash"></div><div id="lvup" role="status"></div>
@@ -12081,7 +12140,7 @@ body.padnav :is(#stg, #lobby, #frd, #gar, #prg, #glb, #dci, #adp) :focus {
 <button type="button" id="alToggle" aria-controls="alDetails" aria-expanded="false"><span id="alFlag">LIVE</span><span id="alLead"></span><b id="alScore"></b><svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6l5 5 5-5"/></svg></button>
 <button type="button" id="alQueue" aria-pressed="false">Queue for next match</button>
 <div id="alDetails" hidden><div class="als"></div><div class="alh"></div><div class="all" id="alRows" role="region" aria-label="Match standings"></div></div>
-</div><button id="itgb" class="ui" type="button"><span class="igcube sm" aria-hidden="true">?</span><span class="igbt"><b class="igbl">What&#39;s in the item boxes?</b><b class="igbs">Item guide</b><small>7 items and how to use them</small></span><span class="nw">NEW</span><svg class="igcv" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button></div></section>
+</div><button id="itgb" class="ui" type="button"><span class="igcube sm" aria-hidden="true">?</span><span class="igbt"><b class="igbl">What&#39;s in the item boxes?</b><b class="igbs">Item guide</b><small>12 items and how to use them</small></span><span class="nw">NEW</span><svg class="igcv" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button></div></section>
 <section id="tdu" class="mtile mdu"><div class="mimg"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4l9 9M13 13l-3 3M5 19l5-5M20 4l-9 9M11 13l3 3M19 19l-5-5"/></svg></div><div class="mbody"><span class="mk">One on one</span><h3>1v1 duel vs Claude</h3><button id="duelInfo" type="button" aria-controls="duelCopy" aria-expanded="false" aria-label="Duel difficulty details">Details<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></button><p>Claude learns how humans ride and studies your moves as you play. Beat it on Hard for the Claude Slayer reward.</p><button id="duel" type="button">Duel</button></div></section>
 <section id="tnt" class="mtile mtn" style="display:none"><div class="mimg"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h5v4H4zM4 15h5v4H4zM15 10h5v4h-5z"/><path d="M9 7h3v10H9M12 12h3"/></svg></div><div class="mbody"><span class="mk">Competitive brackets</span><h3>Tournament</h3><p>Host a bracket now, schedule one for later or sign up for an upcoming tournament.</p><span class="msub">Scheduled and live brackets</span><small id="tsn" hidden></small><button id="tnm" type="button" style="display:none">Host or sign up</button></div></section>
 </div>
@@ -12455,6 +12514,8 @@ const H = (x, z) => {
   },
   CH = 70;
 function tw(cx, cz) {
+  // The duel and smaller tournament maps retain their original dimensions and sight lines.
+  if (HALF === 450) return arenaPlans[arenaLayoutId].get((cx + 64) * 256 + cz + 64) || null;
   if (!cx && !cz) return null;
   if (Math.abs(cx * CH) > HALF - 45 || Math.abs(cz * CH) > HALF - 45) return null;
   if (H(cx, cz) > 0.2) return null;
@@ -12622,6 +12683,7 @@ function clearPts(c) {
 }
 function addPt(c, x = c.p.x, z = c.p.z) {
   const q = { x, z, i: c.nid++ };
+  if (typeof itemCutPoint === 'function') itemCutPoint(q);
   c.pts.push(q);
   const k = gk(Math.floor(x / GS), Math.floor(z / GS));
   let a = c.cells.get(k);
@@ -12653,7 +12715,7 @@ function trailFill(c) {
     p[o + 1] = 0.05;
     p[o + 2] = q.z;
     p[o + 3] = q.x;
-    p[o + 4] = 1.7;
+    p[o + 4] = q.cutUntil > now ? 0.05 : 1.7;
     p[o + 5] = q.z;
     if (s) styFill(c, q.i, cl, o);
   }
@@ -12707,25 +12769,252 @@ function hit(x, z, self, skip) {
         if (!a) continue;
         for (let j = 0; j < a.length; j++) {
           const q = a[j];
-          if (q.i < lim && (q.x - x) ** 2 + (q.z - z) ** 2 < 1.3) return c;
+          if (q.i < lim && !(q.cutUntil > now) && (q.x - x) ** 2 + (q.z - z) ** 2 < 1.3) return c;
         }
       }
   }
   return null;
 }
-const free = (x, z) =>
+/* The room chooses one layout per match. A quarter turn preserves both lanes
+   and pickup opportunities. The 70-unit grid also indexes the minimap and bots.
+   In each quadrant the first two towers frame a 46.6-unit shortcut. Cross-grid
+   lanes halfway between tower rows and the open center cross always stay clear. */
+let arenaLayoutId = 0;
+const arenaPlans = [
   [
-    [0, 0],
-    [9, 0],
-    [-9, 0],
-    [0, 9],
-    [0, -9]
-  ].every(o => !hit(x + o[0], z + o[1], null, 0));
-const apart = (c, x, z) => C.every(o => o === c || !o.alive || Math.hypot(o.p.x - x, o.p.z - z) > (c.isP ? 45 : 80));
-const clr = (x, z, a, m) => {
-  for (let d = 6; d <= m; d += 6) if (hit(x + Math.sin(a) * d, z + Math.cos(a) * d, null, 0)) return d;
-  return m;
-};
+    [3, 3],
+    [4, 3],
+    [2, 1],
+    [1, 4],
+    [5, 1],
+    [4, 5]
+  ],
+  [
+    [2, 4],
+    [3, 4],
+    [3, 1],
+    [5, 2],
+    [1, 2],
+    [5, 5]
+  ],
+  [
+    [4, 2],
+    [4, 3],
+    [1, 3],
+    [2, 5],
+    [5, 5],
+    [2, 1]
+  ]
+].map(plan => {
+  const towers = new Map();
+  plan.forEach(([x, z], i) => {
+    const s = [22, 22, 14, 18, 16, 20][i],
+      h = [36, 36, 18, 46, 28, 59][i];
+    for (let n = 0; n < 4; n++) {
+      towers.set((x + 64) * 256 + z + 64, { x: x * CH, z: z * CH, s, h, o: i < 2 || i === 4 });
+      [x, z] = [-z, x];
+    }
+  });
+  return towers;
+});
+let arenaCache = null;
+function arenaTowers() {
+  if (!arenaCache || arenaCache.half !== HALF || arenaCache.index !== arenaLayoutId) {
+    const towers = [];
+    for (let x = -7; x <= 7; x++)
+      for (let z = -7; z <= 7; z++) {
+        const t = tw(x, z);
+        if (t) towers.push(t);
+      }
+    arenaCache = { half: HALF, index: arenaLayoutId, towers };
+  }
+  return arenaCache.towers;
+}
+function arenaLayout(index) {
+  const id = Number.isInteger(index) && index >= 0 && index < arenaPlans.length ? index : 0;
+  if (id !== arenaLayoutId) {
+    arenaLayoutId = id;
+    for (const m of TM.values()) {
+      S.remove(m);
+      disp(m);
+    }
+    TM.clear();
+    TWC.clear();
+    ckey = '';
+    bxLayout();
+  } else if (bxHalf !== HALF) bxLayout();
+}
+/* Three diagonally spaced boxes per stop. Even a glancing pickup, 4.47
+   units off center, has an unobstructed lane through every stop in either
+   axis and at least 192 units to the boundary in the standard arena. */
+function bxLayout() {
+  for (const b of BX) bxFree(b);
+  BX.length = 0;
+  const stops = [
+    [
+      [35, 105],
+      [245, 105]
+    ],
+    [
+      [35, 245],
+      [175, 175]
+    ],
+    [
+      [35, 105],
+      [175, 245]
+    ]
+  ];
+  // Smaller brackets don't play with items. Keep their hidden boxes in bounds.
+  const scale = Math.min(1, (HALF - 64) / 257);
+  for (let [x, z] of stops[arenaLayoutId]) {
+    for (let n = 0; n < 4; n++) {
+      for (const k of [-12, 0, 12]) {
+        BX.push({ x: (x + k) * scale, z: (z + (n % 2 ? -k : k)) * scale, id: BX.length, until: 0, gone: false, g: null, t0: -9 });
+      }
+      [x, z] = [-z, x];
+    }
+  }
+  bxHalf = HALF;
+}
+/* Test a whole corridor, not a few sample points. Keep the widest portrait
+   camera behind it, a turn to either side anywhere in the first 60 units
+   (including the 26 and 52 marks), and two full seconds of boost clear. */
+const arenaDirs = [
+  [0, 1],
+  [1, 0],
+  [0, -1],
+  [-1, 0]
+];
+function arenaLane(x, z, q, runway) {
+  const [dx, dz] = arenaDirs[q];
+  if (Math.abs(x) > HALF - 64 || Math.abs(z) > HALF - 64 || x * dx + z * dz + runway > HALF - 4) return false;
+  for (const t of arenaTowers()) {
+    const u = t.x - x,
+      v = t.z - z,
+      a = u * dx + v * dz,
+      b = Math.abs(u * dz - v * dx),
+      r = t.s / 2 + 3;
+    if (a < -26 - r || a > runway + r) continue;
+    if (b < r || (a >= -r && a <= 60 + r && b < 58 + r)) return false;
+  }
+  return true;
+}
+/* Build a conservative occupancy map only when spawning. Marks whole
+   four-unit cells for every point (including temporary cuts that may close).
+   Ignore one's own old trail, which is cleared at the same instant. */
+const arenaWalls = new Uint8Array(256 * 256);
+function arenaBlock(x, z, ex, ez) {
+  const l = Math.floor((Math.min(x, ex) - 2) / 4) + 128,
+    r = Math.floor((Math.max(x, ex) + 2) / 4) + 128;
+  const b = Math.floor((Math.min(z, ez) - 2) / 4) + 128,
+    t = Math.floor((Math.max(z, ez) + 2) / 4) + 128;
+  for (let iz = b; iz <= t; iz++) for (let ix = l; ix <= r; ix++) if (arenaWalls[iz * 256 + ix]) return true;
+  return false;
+}
+function arenaTraffic(c) {
+  const bikes = [],
+    mines = [];
+  arenaWalls.fill(0);
+  for (const o of C) {
+    if (o === c) continue;
+    if (!o.off) {
+      if (o.alive) bikes.push(o.p);
+      // A late join can have authoritative positions before the first netStep.
+      if (o.net?.al && now - o.net.t < 1) bikes.push(o.net);
+      if (o.mines) for (const m of o.mines) mines.push(m);
+    }
+    for (const p of o.pts) arenaWalls[(128 + Math.floor(p.z / 4)) * 256 + 128 + Math.floor(p.x / 4)] = 1;
+  }
+  return { bikes, mines };
+}
+function arenaRisk(c, x, z, q, runway, traffic) {
+  const [dx, dz] = arenaDirs[q];
+  let risk = 0;
+  for (const p of traffic.bikes) {
+    const a = p.x - x,
+      b = p.z - z,
+      d = a * dx + b * dz;
+    if (a * a + b * b < (c.isP ? 45 * 45 : 80 * 80)) risk += 40;
+    // Avoid launching into another rider's line.
+    if (d > 0 && d < runway && Math.abs(a * dz - b * dx) < 26) risk += 8;
+  }
+  for (const m of traffic.mines) {
+    const a = m[0] - x,
+      b = m[1] - z,
+      d = a * dx + b * dz,
+      w = Math.abs(a * dz - b * dx);
+    if (d >= -8 && ((d < 68 && w < 66) || (d < runway + 8 && w < 8))) risk += 10;
+  }
+  // Prefer an entirely clear lane. If congestion makes that impossible,
+  // prioritize the unprotected part after ordinary 1.1s grace expires.
+  if (arenaBlock(x, z, x, z)) risk += 80;
+  if (arenaBlock(x - 4 * dx, z - 4 * dz, x + 58 * dx, z + 58 * dz)) risk += 4;
+  if (arenaBlock(x + 58 * dx, z + 58 * dz, x + runway * dx, z + runway * dz)) risk += 24;
+  for (const k of [0, 26, 52]) {
+    const u = x + k * dx,
+      v = z + k * dz;
+    if (arenaBlock(u - 58 * dz, v - 58 * dx, u + 58 * dz, v + 58 * dx)) risk += 3;
+  }
+  return risk;
+}
+/* A second, independent search covers the whole grid even with a stuck RNG.
+   Build the valid list once per board and speed. No unchecked clamp fallback. */
+function arenaReserves(runway) {
+  arenaTowers();
+  if (arenaCache.runway !== runway) {
+    const lanes = [];
+    for (let x = 64 - HALF; x <= HALF - 64; x += 32)
+      for (let z = 64 - HALF; z <= HALF - 64; z += 32) for (let q = 0; q < 4; q++) if (arenaLane(x, z, q, runway)) lanes.push({ x, z, q });
+    arenaCache.runway = runway;
+    arenaCache.lanes = lanes;
+  }
+  return arenaCache.lanes;
+}
+function arenaStart(c, first) {
+  // Even an immediate held boost with slipstream, high streak and Speed Round.
+  const runway = Math.ceil(2 * BST * (1 + SLBB) * 1.06 * admSpd());
+  const traffic = arenaTraffic(c);
+  let best = null,
+    minRisk = Infinity;
+  function consider(x, z, q) {
+    const risk = arenaRisk(c, x, z, q, runway, traffic);
+    if (risk < minRisk) {
+      minRisk = risk;
+      best = { x, z, h: (q * Math.PI) / 2, crowded: risk > 0 };
+    }
+    return risk === 0;
+  }
+  for (let k = 0; k < 32; k++) {
+    const a = Math.random() * Math.PI * 2;
+    const d = c.isP ? (first ? Math.random() * Math.min(220, HALF - 64) : 30 + Math.random() * 80) : 90 + Math.random() * 110;
+    const base = c.isP ? c.p : P.p;
+    const x = (first ? 0 : base.x) + Math.cos(a) * d,
+      z = (first ? 0 : base.z) + Math.sin(a) * d;
+    const start = Math.floor(Math.random() * 4);
+    for (let j = 0; j < 4; j++) {
+      const q = (start + j) % 4;
+      if (arenaLane(x, z, q, runway) && consider(x, z, q)) return best;
+    }
+  }
+  const lanes = arenaReserves(runway),
+    start = Math.floor(Math.random() * lanes.length);
+  const n = Math.min(128, lanes.length);
+  for (let i = 0; i < n; i++) {
+    const { x, z, q } = lanes[(start + Math.floor((i * lanes.length) / n)) % lanes.length];
+    if (consider(x, z, q)) break;
+  }
+  return best;
+}
+/* Match the main chase camera exactly before its next eased update. */
+function arenaSnapCam() {
+  const pa = cam.aspect < 1 ? Math.min(0.6, 1 - cam.aspect) : 0,
+    cm = CAMM[SET.cam],
+    d = (10 + pa * 9) * cm[0],
+    x = Math.sin(P.a),
+    z = Math.cos(P.a);
+  cam.position.set(P.p.x - x * d, (4.4 + pa * 3.5) * cm[1], P.p.z - z * d);
+  cam.lookAt(P.p.x + x * (12 + pa * 8), 1.5, P.p.z + z * (12 + pa * 8));
+}
 /* ===== lag compensation =====
    A rider's new wall reaches your screen one trip across the network after it was laid, so you can drive through the spot before the wall is
    even drawn for you. Whenever a wall point of another rider appears, this looks back over the last moments of your own ride: if you were on
@@ -12755,20 +13044,25 @@ function segD2(px, pz, ax, az, bx, bz) {
   return x * x + z * z;
 }
 function retro(c, q) {
-  if (!LAGC || !run || paused || duel || !P.alive || PH.length < 2) return;
-  const W = lagOf(c);
-  if (W <= 0) return;
-  const t0 = now - W;
+  if (q.cutUntil > now || !LAGC || !run || paused || duel || !P.alive || PH.length < 2) return;
+  const W = lagOf(c),
+    safeUntil = Math.max(invT, P.wipeT || 0);
+  if (W <= 0 || now < safeUntil) return;
+  const t0 = Math.max(now - W, safeUntil);
   let got = false;
   for (let i = PH.length - 1; i > 0; i--) {
     const a = PH[i];
     if (a.t < t0) break;
-    if (segD2(q.x, q.z, a.x, a.z, PH[i - 1].x, PH[i - 1].z) < 1.3) {
+    // A delayed trail can arrive after grace ends. Only the part of this
+    // segment ridden AFTER protection ended can count as a collision.
+    const b = PH[i - 1],
+      u = b.t < safeUntil ? (safeUntil - b.t) / (a.t - b.t) : 0;
+    if (segD2(q.x, q.z, a.x, a.z, b.x + (a.x - b.x) * u, b.z + (a.z - b.z) * u) < 1.3) {
       got = true;
       break;
     }
   }
-  if (!got || now < invT) return;
+  if (!got) return;
   if (shield) {
     shield = false;
     invT = now + 0.8;
@@ -12780,33 +13074,7 @@ function retro(c, q) {
   kill(P, c);
 }
 function spawn(c, first) {
-  /* pick a free spot AND a heading with lots of open road ahead and room to turn, so nobody spawns facing a wall */
-  let bx = null,
-    bs = -1e9;
-  for (let k = 0; k < 70 && bs < 175; k++) {
-    const a = Math.random() * 6.283,
-      d = c.isP ? (first ? Math.random() * 220 : 30 + Math.random() * 60) : 90 + Math.random() * 110,
-      b = c.isP ? (first ? { x: 0, z: 0 } : c.p) : P.p,
-      x = b.x + Math.cos(a) * d,
-      z = b.z + Math.sin(a) * d;
-    if (Math.abs(x) > HALF - 40 || Math.abs(z) > HALF - 40 || !free(x, z) || (k < 50 && !apart(c, x, z))) continue;
-    for (let q = 0; q < 4; q++) {
-      const h = (q * Math.PI) / 2,
-        f = clr(x, z, h, 170),
-        sd = Math.max(clr(x, z, h + Math.PI / 2, 60), clr(x, z, h - Math.PI / 2, 60)),
-        sc = f + 0.5 * sd + Math.random() * 8;
-      if (sc > bs) {
-        bs = sc;
-        bx = { x, z, h };
-      }
-    }
-  }
-  if (!bx) {
-    const m = HALF - 40,
-      x = Math.max(-m, Math.min(m, c.isP ? c.p.x : P.p.x + 100)),
-      z = Math.max(-m, Math.min(m, c.isP ? c.p.z : P.p.z + 100));
-    bx = { x, z, h: Math.abs(x) > Math.abs(z) ? (x > 0 ? -Math.PI / 2 : Math.PI / 2) : z > 0 ? Math.PI : 0 };
-  }
+  const bx = arenaStart(c, first);
   c.p.set(bx.x, 0, bx.z);
   c.a = bx.h;
   c.v = 52;
@@ -12823,9 +13091,14 @@ function spawn(c, first) {
   if (c.isP) {
     PH.length = 0;
     specOn = false;
-    invT = Math.max(invT, now + (rkOf(P) ? 3 : 1.1)); /* 2.66.4: 3 seconds for a new rider */
+    turnQ.length = 0;
+    arenaSnapCam();
+    const rookie = rkOf(P),
+      extra = bx.crowded && !rookie && invT < now + 2.15;
+    invT = Math.max(invT, now + (rookie ? 3 : extra ? 2.15 : 1.1));
+    if (extra && SET.tips && $('msg').style.opacity !== '1') say('Crowded grid · extra spawn protection', 1600);
     SND.play('spawn');
-  } else c.inv = now + 1.1;
+  } else c.inv = now + (bx.crowded ? 2.15 : 1.1);
 }
 /* particles */
 const PR = [];
@@ -13427,6 +13700,8 @@ function kill(c, by) {
   /* 2.77: an item's derez names the item ("Derezzed by Ember's Mine"); itDz sets dzIt right before this call */
   const zi = dzIt;
   dzIt = 0;
+  if (itemSecondChance(c, zi, by)) return;
+  itemDeath(c);
   if (c.kind === 'me') {
     padRumble(280, 0.9, 0.6); /* 2.65: a controller shakes when you are derezzed */
     P.streak = 0;
@@ -13516,7 +13791,7 @@ function slipScan(c) {
             dx = q.x - px,
             dz = q.z - pz,
             d2 = dx * dx + dz * dz;
-          if (d2 > SLR * SLR) continue;
+          if (q.cutUntil > now || d2 > SLR * SLR) continue;
           const d = Math.sqrt(d2),
             s = 1 - (d - SLNEAR) / (SLR - SLNEAR);
           if (s <= best) continue;
@@ -13565,7 +13840,7 @@ function step(c, dt, tn, bo) {
     (c.kind === 'ai' ? D.sp : 1) *
     ((c.streak | 0) >= 8 ? 1.06 : 1) *
     (1 + (bo ? SLBB : SLB) * c.slip) *
-    (now < (c.stun || 0) ? 0.55 : 1) *
+    (now < (c.brakeT || 0) ? 0.5 : now < (c.stun || 0) ? 0.55 : 1) *
     admSpd(); /* 2.76: the owner's speed round (js/43-admin.js), public arena only */
   c.v += (sp - c.v) * Math.min(1, dt * 4.5);
   c.p.x += Math.sin(c.a) * c.v * dt;
@@ -13631,7 +13906,7 @@ function aiTurn(c) {
   }
   /* 2.70: a bot with no item goes for a box: once level with one off to the side it turns toward it (so it rides straight through), and
      while one is straight ahead it holds its line */
-  if (!t && !duel && !c.itm && now >= (c.itmT || 0) && !tnOn()) {
+  if (!t && !duel && !c.itm && now >= (c.itmT || 0) && !tnOn() && !admNoItems()) {
     const sa = Math.sin(c.a),
       ca = Math.cos(c.a);
     for (const b of BX) {
@@ -13789,7 +14064,7 @@ function drawMM() {
     /* 2.71.7: counted through rather than for...of, which left a small object behind for every trail point */
     for (let i = 0, a = c.pts, n = a.length; i < n; i++) {
       const q = a[i];
-      if (Math.abs(q.x - P.p.x) > RNG * 1.5 || Math.abs(q.z - P.p.z) > RNG * 1.5) {
+      if (q.cutUntil > now || Math.abs(q.x - P.p.x) > RNG * 1.5 || Math.abs(q.z - P.p.z) > RNG * 1.5) {
         pen = 0;
         continue;
       }
@@ -14226,6 +14501,12 @@ $('go').onclick = () => {
   $('ov').style.display = 'none';
   if (!lob.started) $('lobby').style.display = 'none';
   run = true;
+  if (!duel) arenaLayout(!lob.started && room === mainRoom ? mainRoom?.layout || 0 : 0);
+  itemReset();
+  if (!duel && !tnOn()) {
+    if (room?.peers) ingest({ peers: room.peers() });
+    room?.tx?.({ t: 'boxes' });
+  }
   admRuleTick();
   applyMm();
   $('hb').style.display = 'flex';
@@ -14264,7 +14545,7 @@ let hostId = null,
   pzKey = '';
 const annT = new Map();
 /* ===== levels, XP and rewards (cosmetic only): the tables and state the rest of the game reads ===== */
-const VER = '2.85.2',
+const VER = '2.86.0',
   MAXLV = 100,
   MAXXP = 2e6;
 function NEEDXP(l) {
@@ -14381,26 +14662,38 @@ const GLOW = [
   ['Thundercloud', 999, 'A storm cloud follows you, with rain and lightning', '$g_thunder'],
   ['Orbit', 999, 'Three orbs of light circle you, leaving trails', '$g_orbit']
 ];
-/* item boxes (2.8): [name, color, what it does]. 2.70: seven items: Slow Zone became part of the Pulse (it leaves a slowing field
-   behind) and Decoy is gone. Their numbers stay as they were (8 and 9 are free). The box types of 2.70.0 (red, blue, green) are gone
-   again in 2.71: every box is a mystery box that can give any item. */
-const SHIELD_S = 8; /* the Shield item only lasts this long, so nobody can hide behind it */
-const PULR = 75,
-  PULK = 30,
+/* Mystery box item IDs are shared with the network, telemetry and saved pickup history. */
+const SHIELD_S = 8,
+  PULR = 65,
+  PULK = 25,
+  PULS = 1.5,
+  PULD = 0.25,
   LZL = 130,
   LZW = 2.6,
-  SZR = 26 /* the Pulse's slowing field: its radius, and how long it stays (PZT) */,
-  PZT = 5;
-/* 2.77: the third field is the short line the Item guide (44-item-guide.js) and the caption beside the item slot show */
+  SZR = 22,
+  PZT = 3,
+  AIR_BRAKE_S = 1,
+  BLINK_D = 32,
+  CHANCE_S = 12,
+  BREAK_S = 2.2,
+  BREAK_R = 9,
+  BREAK_D = 42,
+  CHARGE_S = 4;
+/* Short descriptions are shared by the Item guide and optional pickup cards. */
 const ITM = [
   null,
-  ['Turbo', 0xffb347, 'Full boost bar and 2.5 seconds of free top speed'],
-  ['Shield', 0x7ff0ff, 'Blocks one hit for ' + SHIELD_S + ' seconds. Not towers or the edge'],
-  ['Phase', 0xb18cff, '3 seconds through light walls. Not towers or the edge'],
+  ['Turbo', 0xffb347, 'Full bar and 2.5 s of boost. Use again to cancel'],
+  ['Shield', 0x7ff0ff, 'One trail or item hit for ' + SHIELD_S + ' s. Avoid towers and edges'],
+  ['Phase', 0xb18cff, '3 seconds through light walls. Avoid towers and edges'],
   ['Mine', 0xff4d6d, 'Drops just ahead. Derezzes other players, never you'],
   ['Pulse', 0x5cf2ff, 'Derezzes riders right beside you, slows those near'],
-  ['Laser', 0xff3df2, 'Beam straight ahead: derezzes the first rider it hits'],
-  ['Trail Wipe', 0x9dff7a, 'Erases your own light wall. Other walls stay']
+  ['Laser', 0xff3df2, 'Hits the first rider ahead. Towers block the beam'],
+  ['Trail Wipe', 0x9dff7a, 'Erases your trail and lets you cross trails for 1 s'],
+  ['Air Brake', 0x79c7ff, 'Half speed for ' + AIR_BRAKE_S + ' s to line up a turn'],
+  ['Blink', 0xc694ff, 'Jump ' + BLINK_D + ' units ahead through light walls if safe'],
+  ['Second Chance', 0xffbd7a, 'One rescue from a fatal hit within ' + CHANCE_S + ' s'],
+  ['Trail Breaker', 0xadff47, 'Opens a gap in a nearby trail for ' + BREAK_S + ' s'],
+  ['Overcharge', 0xffdf56, 'Free boost on demand for ' + CHARGE_S + ' s']
 ];
 const DBR = [
   ['Standard', 1, 'The usual burst, bigger with your tier'],
@@ -15347,10 +15640,15 @@ function emitDerez(to, n) {
 }
 let nsN = 0,
   netAl = 1;
+let itemUrgent = false;
 const sendGap = () => (LIVE && remotes.size <= 5 ? 0.033 : 0.05);
 /* how often the position goes out: 30 times a second while the arena is small (up to 6 riders, live site only), 20 otherwise. A turn or a crash goes out at once. */
 function netSend(urgent) {
   if (!room || duel || (over && LIVE && room === mainRoom)) return;
+  if (itemUrgent) {
+    urgent = true;
+    itemUrgent = false;
+  }
   const al = P.alive ? 1 : 0;
   if (al !== netAl) {
     netAl = al;
@@ -15400,6 +15698,7 @@ let mainRoom = null;
     mainRoom = r;
     r.onPeers(ingest);
     r.on('round', arenaResult);
+    r.on('boxes', m => arenaBoxSync(r, m));
     r.on('derez', m => {
       const d = m.data;
       if (room === r && run && !duel && !over && d && d.to === myPeer && !m.isMe) {
@@ -15611,20 +15910,60 @@ function checkWin() {
   const rs = rows(),
     w = rs[0];
   if (!w || w.k < WIN) return;
+  /* Private matches decide locally. Flush the winning human or bot score
+     even when the regular send interval has not elapsed before the break. */
+  if (room && lob.started && room === lob.r) netSend(true);
   finishMatch(rs, WIN, 7000);
+}
+/* Late joins receive a snapshot from the active room. Normal pickups still
+   arrive through presence, and never shorten an already known cooldown. */
+function arenaBoxSync(r, m) {
+  if (r !== room || m.peer !== 'srv' || !run || duel || tnOn() || over || admNoItems() || !Array.isArray(m.data)) return;
+  for (const [id, ms] of m.data) {
+    const b = BX[id];
+    if (!b || !(ms > 0 && ms <= 10000)) continue;
+    b.until = Math.max(b.gone ? b.until : 0, now + ms / 1000);
+    b.gone = true;
+  }
+}
+function arenaRestart(welcomed = false) {
+  resetScores();
+  itemReset();
+  if (!lob.started) arenaLayout(LIVE && room === mainRoom ? mainRoom?.layout || 0 : (arenaLayoutId + 1) % 3);
+  admRuleTick();
+  grace = now + 3;
+  invT = 0;
+  /* Old paths must never span the new geometry, even if the previous bot host left. */
+  for (const c of C) {
+    clearTrail(c);
+    c.wp.length = 0;
+    c.tcs = undefined;
+    c.net = null;
+    c.alive = c.g.visible = false;
+    c.inv = 0;
+    c.t = 0;
+  }
+  if (welcomed && room?.peers) ingest({ peers: room.peers() });
+  spawn(P, true);
+  for (const c of AIs) if (isHost && !c.off) spawn(c, false);
 }
 /* The shim delivers each public result once. A reconnect can recover it during the break using the original connection. */
 function arenaResult(m) {
   if (!LIVE || m.peer !== 'srv' || !run || duel || room !== mainRoom || lob.started || tnOn()) return;
   const d = m.data;
-  if (!m.previous || over) return;
+  if (over) return;
+  if (!m.previous) {
+    /* Joining a friend can start the ride while the new socket is still opening. */
+    if (arenaLayoutId !== mainRoom.layout || m.hopped) arenaRestart(true);
+    return;
+  }
   if (!d.left) {
     /* Catch up after a longer outage without replaying the old podium over a new match. */
     if (d.peer === m.previous.id) {
       rewardMatch(m.previous.tok);
       rpAuto();
     }
-    resetScores();
+    arenaRestart(true);
     return;
   }
   const rs = rows(),
@@ -15666,12 +16005,8 @@ function finishMatch(rs, win, delay, tok) {
     $('nextRules')?.remove();
     rpAuto();
     over = false;
-    resetScores();
-    admRuleTick();
-    itemReset();
-    grace = now + 3;
+    arenaRestart();
     $('win').style.display = 'none';
-    spawn(P, false);
     say('New match');
   }, delay);
 }
@@ -16491,6 +16826,7 @@ function duelReset() {
     c.e = 1;
     c.dv = 0;
   });
+  arenaSnapCam();
 }
 function duelKill(c) {
   if (duelOver) return;
@@ -16664,6 +17000,10 @@ addEventListener('keydown', e => {
 });
 function startDuel() {
   duel = true;
+  /* The public watch feed must not supply riders, old paths or a bot host here. */
+  for (const id of [...remotes.keys()]) dropRemote(id);
+  AIs[0].off = false;
+  AIs[0].net = null;
   D = diffD(dname);
   dser.me = dser.bot = 0;
   BR.s = { L: 0, R: 0, ns: 0, nn: 0 };
@@ -19444,12 +19784,12 @@ function burstFx(st, p, col) {
     }, 460);
   }
 }
-/* ===== item boxes (2.8). 24 boxes sit at fixed spots, the same on every screen (the spots come from a small integer hash of the arena size, nothing is random).
+/* ===== item boxes (2.8). 24 boxes use shared spots for the current layout (46-arena.js).
    Drive through one and an item rolls; riders who are behind get the better ones. A box someone takes is gone for everybody for 10 seconds: the taker's presence carries
    ib=[counter, box] and every screen hides it. Mines (mn) and the Pulse (pu) travel the same way. Like walls, every hit is decided on the screen of the rider it hits.
    2.70: the bots pick up and use items too (aiItems, run by the game that hosts them, which sends their item events in ax and their
    mines in am). Item counts go to /items (IST, itStatSend). 2.71: the box types of 2.70.0 (red Attack, blue Defense, green Movement)
-   are gone again: every box is a rainbow mystery box that can give any of the seven items. ===== */
+   are gone again: every box is a rainbow mystery box that can give any of the twelve items. ===== */
 const BXN = 24,
   BXR = 10,
   MINEL = 30,
@@ -19468,7 +19808,12 @@ const ITI = [
   '<circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v4M12 17.5v4M2.5 12h4M17.5 12h4M5.3 5.3l2.8 2.8M15.9 15.9l2.8 2.8M18.7 5.3l-2.8 2.8M8.1 15.9l-2.8 2.8"/>',
   '<circle cx="12" cy="12" r="2"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="10"/>',
   '<path d="M2.5 12h15M14.5 7.5l5.5 4.5-5.5 4.5"/>',
-  '<path d="M4 20h16M7.5 16.5L16 8l3 3-8.5 8.5H7.5z"/>'
+  '<path d="M4 20h16M7.5 16.5L16 8l3 3-8.5 8.5H7.5z"/>',
+  '<path d="M11 6l-6 6 6 6M18 6l-6 6 6 6M3 5v14"/>',
+  '<path d="M2 8h5M1 12h5M2 16h5M11 5l6 7-6 7M17 5l6 7-6 7"/>',
+  '<path d="M4 11a8 8 0 1 1 1 5M3 5v6h6M12 8v8M8 12h8"/>',
+  '<path d="M3 3h6v6H3zM3 15h6v6H3zM15 3h6v6h-6zM15 15h6v6h-6zM9 12h6"/>',
+  '<path d="M14 2L4 14h7l-1 8 10-12h-7z"/>'
 ];
 const BX = [],
   BXG = new T.BoxGeometry(4.4, 4.4, 4.4),
@@ -19511,31 +19856,6 @@ function bxFree(b) {
     if (n.material) n.material.dispose();
   });
   b.g = null;
-}
-function bxLayout() {
-  for (const b of BX) bxFree(b);
-  BX.length = 0;
-  const m = HALF - 90;
-  let id = 0;
-  for (let gx = 0; gx < 3; gx++)
-    for (let gz = 0; gz < 3; gz++) {
-      if (gx === 1 && gz === 1) continue; /* the middle is where riders start */
-      const s = gx * 3 + gz + 1,
-        fx = (gx - 1) * 0.62 + (bh(s * 7 + 1) - 0.5) * 0.3,
-        fz = (gz - 1) * 0.62 + (bh(s * 7 + 2) - 0.5) * 0.3,
-        a = bh(s * 7 + 3) * Math.PI;
-      for (let k = -1; k <= 1; k++) {
-        let x = fx * m + Math.sin(a) * k * 8,
-          z = fz * m + Math.cos(a) * k * 8;
-        for (let q = 0; q < 12 && bxTowerAt(x, z); q++) {
-          const d = (q % 2 ? -1 : 1) * (1 + (q >> 1)) * 10;
-          x += Math.cos(a) * d;
-          z -= Math.sin(a) * d;
-        } /* a tower in the way: slide along the row */
-        BX.push({ x, z, id: id++, until: 0, gone: false, g: null, t0: -9 });
-      }
-    }
-  bxHalf = HALF;
 }
 function bxMk(b) {
   const G = new T.Group(),
@@ -19593,7 +19913,7 @@ function bxTake(b) {
   bxSeq = (bxSeq + 1) % 1000;
   bxId = b.id;
   itmPend = itemPick();
-  itmRoll = now + 0.9;
+  itmRoll = now + 0.35;
   IST.bx++;
   IST.p[itmPend]++;
   SND.play('box');
@@ -19607,7 +19927,8 @@ function bxTick(t) {
       b.gone = false;
       b.t0 = now;
     }
-    const vis = on && !b.gone && Math.hypot(b.x - cam.position.x, b.z - cam.position.z) < 340;
+    const wait = b.until - now - (admStorm() ? BXR * 0.75 : 0);
+    const vis = on && (!b.gone || wait < 1) && Math.hypot(b.x - cam.position.x, b.z - cam.position.z) < 340;
     if (!vis) {
       if (b.g) b.g.visible = false;
       continue;
@@ -19617,6 +19938,11 @@ function bxTick(t) {
       u = G.userData,
       s = Math.min(1, (now - b.t0) / 0.45);
     G.visible = true;
+    /* The existing disc and beam charge up a second before pickup.
+       Keep the cube hidden until it can actually be taken. */
+    u.c.visible = !b.gone;
+    u.m[2].opacity = b.gone ? 0.12 + 0.63 * (1 - wait) : 0.85;
+    u.m[3].opacity = b.gone ? 0.1 * (1 - wait) : 0.16;
     u.c.rotation.y = t * 1.3 + b.id;
     u.c.position.y = 3.4 + Math.sin(t * 2 + b.id) * 0.5;
     u.c.scale.setScalar(Math.max(0.01, s));
@@ -19624,52 +19950,273 @@ function bxTick(t) {
     for (const m of u.m) m.color.copy(_tc);
   }
 }
-/* what an item roll gives: leaders get weaker items, riders behind get the strong ones. back: how far behind (0 leader, 1 last);
-   without it, from the standings. */
-const ITW = [null, [26, 24], [22, 12], [14, 22], [28, 10], [4, 22], [10, 20], [18, 12]];
-function itemPick(back) {
-  const rs = rows(),
-    n = rs.length,
-    rk = Math.max(
-      0,
-      rs.findIndex(r => r.me)
-    ),
-    bk = back !== undefined ? back : n > 1 ? rk / (n - 1) : 0.5,
-    L = ITM.map((x, i) => i).filter(Boolean);
-  let tot = 0;
-  const w = [];
-  for (const i of L) {
-    const v = ITW[i][0] + (ITW[i][1] - ITW[i][0]) * bk;
-    w.push(v);
-    tot += v;
+/* Order matches ITM. The rank accounts for a third of the catch-up
+   bonus. A deficit of a quarter of the match goal unlocks the rest. */
+const ITW = [null, [15, 10], [14, 6], [8, 13], [9, 4], [4, 10], [7, 10], [9, 6], [9, 6], [7, 10], [4, 9], [7, 8], [7, 8]];
+function itemPick(back, c = P) {
+  if (back === undefined) {
+    const rs = rows(),
+      i = Math.max(
+        0,
+        rs.findIndex(r => (c === P ? r.me : r.bot === AIs.indexOf(c)))
+      ),
+      gap = Math.max(0, (rs[0]?.k || 0) - (rs[i]?.k || 0));
+    back = rs.length <= 1 ? 0.5 : (i / (rs.length - 1) + 2 * Math.min(1, gap / Math.max(3, WIN / 4))) / 3;
   }
-  let r = Math.random() * tot;
-  for (let j = 0; j < L.length; j++) {
-    r -= w[j];
-    if (r <= 0) return L[j];
+  const weights = [];
+  let total = 0;
+  for (let id = 1; id < ITW.length; id++) {
+    if (
+      (id === 2 && (c === P ? shield : c.sh)) ||
+      (id === 10 && now < c.chanceT) ||
+      (id === 11 && now < c.breakT) ||
+      (id === 12 && now < c.chargeT) ||
+      (id === c.itemLast && c.itemRepeat >= 2)
+    )
+      continue;
+    const [a, b] = ITW[id];
+    total += a + (b - a) * back;
+    weights.push([id, total]);
   }
-  return L[0];
+  const roll = Math.random() * total;
+  const id = weights.find(pair => roll < pair[1])[0];
+  c.itemRepeat = id === c.itemLast ? c.itemRepeat + 1 : 1;
+  c.itemLast = id;
+  return id;
+}
+/* Blink skips only light walls. Check every unit through the landing and
+   leave at least 30 more units to turn, clear of solids, mines and traffic.
+   Starting another trail on landing also avoids a phantom wall over the jump. */
+function itemBlinkSafe(c) {
+  const fx = Math.sin(c.a),
+    fz = Math.cos(c.a),
+    x = c.p.x + fx * BLINK_D,
+    z = c.p.z + fz * BLINK_D;
+  for (let d = 1; d <= BLINK_D + 30; d++) {
+    const obstacle = hit(c.p.x + fx * d, c.p.z + fz * d, c, 12);
+    if (obstacle === 'w' || (d >= BLINK_D - 1 && obstacle && obstacle !== c)) return false;
+  }
+  for (const o of C) {
+    if (o === c || o.off) continue;
+    if (o.alive && segD2(o.p.x, o.p.z, x, z, x + fx * 30, z + fz * 30) < 100) return false;
+    for (const m of o.mines || []) if (segD2(m[0], m[1], x, z, x + fx * 30, z + fz * 30) < (MINER + 1) ** 2) return false;
+  }
+  return true;
+}
+function itemJump(c) {
+  c.jumpSeq = ((c.jumpSeq | 0) + 1) % 1000;
+  itemUrgent = true;
+  c.g.position.copy(c.p);
+  if (c === P) {
+    bxPx = c.p.x;
+    bxPz = c.p.z;
+    PH.length = 0;
+  } else c.bxp = null;
+}
+/* A sequence change and the post-jump position share the same presence.
+   netCorners has already consumed the corner counter on this packet. */
+function itemJumpNet(c, pp, i) {
+  const seq = pp.jp?.[i];
+  if (!Number.isInteger(seq) || seq < 0 || seq > 999) return;
+  const moved = c.jumped !== undefined && seq !== c.jumped;
+  c.jumped = seq;
+  if (!moved || !c.net) return;
+  clearTrail(c);
+  c.wp.length = 0;
+  c.p.set(c.net.x, 0, c.net.z);
+  c.hx = Math.sin(c.net.a);
+  c.hz = Math.cos(c.net.a);
+  c.a = c.net.a;
+  c.g.position.copy(c.p);
+  if (SET.fx && run && c.net.al) wipeFx(c.p, ITM[9][1]);
+}
+/* Existing points and new points share one timed circular opening. Each
+   owner can sustain only one. Delayed/repeated packets never extend it. */
+var itemGaps = new Map();
+function itemCutPoint(q) {
+  if (!itemGaps?.size) return;
+  for (const g of itemGaps.values()) {
+    if (g.until > now && (q.x - g.x) ** 2 + (q.z - g.z) ** 2 < BREAK_R ** 2) q.cutUntil = Math.max(q.cutUntil || 0, g.until);
+  }
+}
+function itemRedrawCuts() {
+  for (const c of C) {
+    let changed = false;
+    for (const q of c.pts) {
+      const before = q.cutUntil || 0;
+      if (before) q.cutUntil = 0;
+      itemCutPoint(q);
+      if ((q.cutUntil || 0) !== before) changed = true;
+    }
+    if (changed) trailFill(c);
+  }
+}
+function itemCutTick() {
+  if (!itemGaps.size) return;
+  let changed = false;
+  for (const [c, g] of itemGaps)
+    if (g.until <= now || !C.includes(c)) {
+      itemGaps.delete(c);
+      changed = true;
+    }
+  if (changed) itemRedrawCuts();
+}
+function itemGap(c, x, z, sec) {
+  c.breakT = now + sec;
+  itemGaps.set(c, { x, z, until: c.breakT });
+  itemRedrawCuts();
+  if (SET.fx) shock({ x, z }, ITM[11][1], BREAK_R * 1.5);
+}
+function itemGapNet(c, pp, i) {
+  const list = pp.br;
+  if (Array.isArray(list))
+    for (let j = 0; j + 3 < list.length && j < 20; j += 4) {
+      if (list[j] !== i) continue;
+      const x = list[j + 1],
+        z = list[j + 2],
+        ms = list[j + 3];
+      if (!Number.isFinite(x) || !Number.isFinite(z) || Math.abs(x) > HALF || Math.abs(z) > HALF || !(ms > 0 && ms <= BREAK_S * 1000))
+        break;
+      if (c.lastGap?.x !== x || c.lastGap.z !== z) {
+        c.lastGap = { x, z };
+        itemGap(c, x, z, ms / 1000);
+      }
+      return;
+    }
+  c.lastGap = null;
+  if (itemGaps.delete(c)) itemRedrawCuts();
+}
+function itemBreaker(c) {
+  const fx = Math.sin(c.a),
+    fz = Math.cos(c.a);
+  let best = Infinity,
+    p = null;
+  for (const o of C) {
+    if (!o.alive || o.off) continue;
+    for (const q of o.pts) {
+      if ((o === c && q.i >= c.nid - 12) || q.cutUntil > now) continue;
+      const dx = q.x - c.p.x,
+        dz = q.z - c.p.z,
+        d2 = dx * dx + dz * dz;
+      if (d2 > BREAK_D ** 2 || dx * fx + dz * fz <= 0) continue;
+      const score = d2 + (Math.abs(dx * fz - dz * fx) > BREAK_R * 0.6 ? BREAK_D ** 2 : 0);
+      if (score < best) {
+        best = score;
+        p = q;
+      }
+    }
+  }
+  if (!p) return false;
+  itemGap(c, Math.round(p.x * 10) / 10, Math.round(p.z * 10) / 10, BREAK_S);
+  itemUrgent = true;
+  return true;
+}
+/* Shared player/bot actions. A failed jump or missing target spends
+   neither the item nor its use count. */
+function itemExtra(c, id) {
+  let sound = 'boost',
+    msg = '';
+  if (id === 8) {
+    c.brakeT = now + AIR_BRAKE_S;
+    c.v = Math.min(c.v, SPD * 0.5 * admSpd());
+    msg = 'Air Brake · half speed for 1s';
+    sound = 'turn';
+  } else if (id === 9) {
+    if (!itemBlinkSafe(c)) {
+      if (c === P) say('Unsafe landing · Blink kept');
+      return false;
+    }
+    clearTrail(c);
+    c.p.x += Math.sin(c.a) * BLINK_D;
+    c.p.z += Math.cos(c.a) * BLINK_D;
+    itemJump(c);
+    sound = 'spawn';
+    msg = 'Blink';
+  } else if (id === 10) {
+    c.chanceT = now + CHANCE_S;
+    sound = 'shield';
+    msg = 'Second Chance · one rescue for 12s';
+  } else if (id === 11) {
+    if (!itemBreaker(c)) {
+      if (c === P) say('No trail ahead · Trail Breaker kept');
+      return false;
+    }
+    sound = 'wipe';
+    msg = 'Trail gap open';
+  } else if (id === 12) {
+    c.chargeT = now + CHARGE_S;
+    c.e = 1;
+    msg = 'Overcharge · free boost for 4s';
+  } else return false;
+  if (c === P) {
+    SND.play(sound);
+    say(msg);
+  }
+  if (SET.fx) shock(c.p, ITM[id][1], 16);
+  return true;
+}
+/* Called by kill() before any score, death or streak changes. */
+function itemSecondChance(c, id, by) {
+  if (!(now < c.chanceT) || !c.alive || !run || duel || tnOn() || admNoItems()) return false;
+  c.chanceT = 0;
+  if (id) {
+    const counts = by?.kind === 'ai' ? IST.y : IST.x;
+    counts[id] = Math.max(0, counts[id] - 1);
+  }
+  c.stun = 0;
+  c.tb = 0;
+  if (c === P) {
+    turboT = 0;
+    turnQ.length = 0;
+  }
+  spawn(c, false);
+  itemJump(c);
+  if (SET.fx) wipeFx(c.p, ITM[10][1]);
+  if (c === P) say('Second Chance saved you');
+  return true;
+}
+function itemDeath(c) {
+  c.chanceT = c.wipeT = c.brakeT = c.chargeT = c.breakT = 0;
+  if (itemGaps.delete(c)) itemRedrawCuts();
+  if (c === P) {
+    shieldT = 0;
+    szT = 0;
+    itcDismiss();
+  } else {
+    c.tb = c.phT = c.stun = c.shT = c.zT = c.itm = 0;
+    c.bxp = null;
+  }
 }
 function itemUse() {
-  if (!run || paused || !P.alive || duel || tnOn() || admNoItems() || itm <= 0 || now < itmRoll) return;
+  if (!run || paused || over || !P.alive || duel || tnOn() || admNoItems()) return;
+  if (now < turboT && !itm) {
+    turboT = 0;
+    hudI = '';
+    say('Turbo off');
+    return;
+  }
+  if (itm <= 0 || now < itmRoll) return;
   const id = itm;
+  if (id === 2 && shield && !shieldT) {
+    say('Shield already active · item kept');
+    return;
+  }
+  if (id >= 8 && !itemExtra(P, id)) return;
   itm = 0;
   IST.u[id]++;
   if (id === 1) {
     P.e = 1;
     turboT = now + 2.5;
     SND.play('boost');
-    say('Turbo! 2.5 seconds of free boost');
+    say('Turbo · use again to cancel');
     if (SET.fx) shock(P.p, 0xffb347, 22);
   } else if (id === 2) {
-    /* 2.77: a killstreak shield (shieldT 0) already lasts until it blocks a hit, so this one adds nothing: say so instead of a timer that
-       never shows */
-    const had = shield && !shieldT;
-    if (!shield || shieldT) shieldT = now + SHIELD_S;
+    shieldT = now + SHIELD_S;
     shield = true;
     SND.play('shield');
-    say(had ? 'You already had a shield, so this one adds nothing' : 'Shield: blocks one hit for ' + SHIELD_S + ' seconds');
+    say('Shield · one hit for 8s, except towers and edges');
   } else if (id === 3) {
+    if (now >= phaseT) P.prePhase = invT;
     phaseT = now + 3;
     invT = Math.max(invT, phaseT + 0.05);
     SND.play('spawn');
@@ -19697,19 +20244,21 @@ function itemUse() {
     laserFire(lzx, lzz, lza, P);
   } else if (id === 7) {
     wiSeq = (wiSeq + 1) % 1000;
+    P.wipeT = now + 1;
     clearTrail(P);
     wipeFx(P.p, 0x9dff7a);
     SND.play('wipe');
-    say('Trail wiped');
+    say('Trail wiped · 1s through trails');
   }
   hudI = '';
 }
 function pulseHit(x, z, from) {
+  if (!itemPlaying()) return;
   shock({ x, z }, 0x5cf2ff, PULR * 0.95);
   shock({ x, z }, 0xffffff, PULR * 0.6);
   shock({ x, z }, 0xff4d6d, PULK);
   if (Math.hypot(P.p.x - x, P.p.z - z) < 260) SND.play('pulse', { v: from === P ? 1 : 0.7 });
-  if (from !== P && run && !duel && P.alive && Math.hypot(P.p.x - x, P.p.z - z) < PULR) {
+  if (from !== P && P.alive && now >= invT && Math.hypot(P.p.x - x, P.p.z - z) < PULR) {
     if (shield) {
       itSave();
       shield = false;
@@ -19721,8 +20270,8 @@ function pulseHit(x, z, from) {
       itDz(5, from);
       kill(P, from);
     } else {
-      P.stun = now + 2;
-      P.e = Math.max(0, P.e - 0.5);
+      P.stun = now + PULS;
+      if (!(now < P.chargeT)) P.e = Math.max(0, P.e - PULD);
       say('Pulse! You are slowed' + (from && from.nm ? ' by ' + from.nm : ''));
       const f = $('flash');
       if (f) {
@@ -19737,17 +20286,17 @@ function pulseHit(x, z, from) {
     for (const a of AIs)
       if (!a.off && a.alive && a !== from) {
         const d = Math.hypot(a.p.x - x, a.p.z - z);
-        if (d < PULK && now >= (a.inv || 0)) {
-          if (a.sh) {
-            a.sh = false;
-            a.inv = now + 0.8;
-          } else {
-            itDz(5, from);
-            kill(a, from);
-            continue;
-          }
+        if (d >= PULR || now < (a.inv || 0)) continue;
+        if (a.sh) {
+          a.sh = false;
+          a.inv = now + 0.8;
+        } else if (d < PULK) {
+          itDz(5, from);
+          kill(a, from);
+        } else {
+          a.stun = now + PULS;
+          a.e = Math.max(0, (a.e || 0) - PULD);
         }
-        if (d < PULR) a.stun = now + 2;
       }
 }
 function mineBoom(x, z) {
@@ -19866,13 +20415,17 @@ function phTick(c, t) {
   if (c.phb) shieldAnim(c.phb, t, on);
 }
 /* every frame while riding: pick up boxes, finish a roll, trip mines, expire my mines; the host also runs the bots' items */
+function itemPlaying() {
+  return run && !paused && !over && !duel && !tnOn() && !admNoItems();
+}
 function itemStep(dt) {
-  if (duel || !run || tnOn() || admNoItems()) return;
+  itemCutTick();
+  if (!itemPlaying()) return;
   const px = P.p.x,
     pz = P.p.z;
   IST.sec += dt;
   if (P.alive) {
-    if (!itm && !itmPend && now >= itmRoll) {
+    if (!itm && !itmPend && now >= itmRoll && now >= turboT) {
       const jump = (px - bxPx) ** 2 + (pz - bxPz) ** 2 > 900;
       for (const b of BX) {
         if (b.gone) continue;
@@ -19925,7 +20478,7 @@ function itemStep(dt) {
     }
   }
   /* slowing fields: a Pulse's, from any rider or bot but our own */
-  if (P.alive) {
+  if (P.alive && now >= invT) {
     let zin = 0;
     for (const c of C) {
       const Z = c === P ? null : zoneOf(c);
@@ -19952,13 +20505,13 @@ function itemStep(dt) {
       for (const a of AIs)
         if (!a.off && a.alive)
           for (const [Z, o] of zs)
-            if (o !== a && (a.p.x - Z[0]) ** 2 + (a.p.z - Z[1]) ** 2 < SZR * SZR) {
+            if (o !== a && now >= (a.inv || 0) && (a.p.x - Z[0]) ** 2 + (a.p.z - Z[1]) ** 2 < SZR * SZR) {
               a.stun = Math.max(a.stun || 0, now + 0.25);
               break;
             }
   }
-  bxPx = px;
-  bxPz = pz;
+  bxPx = P.p.x;
+  bxPz = P.p.z;
   for (let i = P.mines.length - 1; i >= 0; i--) {
     const m = P.mines[i];
     let boom = now - m[2] > MINEL ? -1 : 0;
@@ -20017,6 +20570,12 @@ function mineSpot(x0, z0, a) {
    state; its mines go out in am. The other screens show them and decide their own hits, as for riders. ===== */
 const AI_MINES = 2;
 function aiItemClear(c) {
+  if (c.shT) c.sh = false;
+  if (c.phT && c.inv === c.phT + 0.05) c.inv = c.prePhase || 0;
+  itemDeath(c);
+  c.lastGap = null;
+  c.jumped = undefined;
+  c.ix = null;
   c.itm = 0;
   c.itmT = 0;
   c.mines = [];
@@ -20032,11 +20591,13 @@ function aiEv(c, k, x, z, a) {
   c.ix = [c.axs, k, Math.round(x * 10) / 10, Math.round(z * 10) / 10, Math.round(Math.atan2(Math.sin(a), Math.cos(a)) * 1000) / 1000];
 }
 function aiItems() {
+  if (!itemPlaying()) return;
   for (const c of AIs) {
     if (c.axh !== 0) {
       /* we just became the bots' host: start them clean */
       aiItemClear(c);
       c.axh = 0;
+      c.axs = 0;
     }
     if (c.off) continue;
     if (c.shT && now >= c.shT) {
@@ -20061,9 +20622,9 @@ function aiItems() {
           b.gone = true;
           b.until = now + BXR;
           bxPop(b);
-          c.itm = itemPick(0.5);
+          c.itm = itemPick(undefined, c);
           c.itmH = now;
-          c.itmT = now + 1.3 + Math.random(); /* the roll, and a moment to think */
+          c.itmT = now + 0.65 + Math.random() * 0.6; /* the roll, and a moment to think */
           aiEv(c, -(b.id + 1), b.x, b.z, 0);
           break;
         }
@@ -20081,6 +20642,11 @@ function aiWants(c) {
   const id = c.itm,
     held = now - c.itmH,
     H2 = Math.PI / 2;
+  if (id === 8) return clearDist(c, 0, 65) < 46 || held > 6;
+  if (id === 9) return held > 1 && itemBlinkSafe(c);
+  if (id === 10) return true;
+  if (id === 11) return true;
+  if (id === 12) return c.e < 0.8 || held > 4;
   if (id === 2) return true;
   if (id === 1) return held > 1.8 + (c.k % 3);
   if (id === 3 || id === 7) {
@@ -20109,6 +20675,12 @@ function aiWants(c) {
   return false;
 }
 function aiFire(c, id) {
+  if (!itemPlaying() || !c.alive || c.off) return;
+  if (id >= 8 && !itemExtra(c, id)) {
+    /* Avoid an empty arena leaving bots permanently stuck with a Breaker. */
+    if (now - c.itmH > 20) c.itm = 0;
+    return;
+  }
   c.itm = 0;
   IST.bu[id]++;
   const x = c.p.x,
@@ -20121,6 +20693,7 @@ function aiFire(c, id) {
     if (!c.sh || c.shT) c.shT = now + SHIELD_S;
     c.sh = true;
   } else if (id === 3) {
+    if (now >= (c.phT || 0)) c.prePhase = c.inv;
     c.phT = now + 3;
     c.inv = Math.max(c.inv || 0, c.phT + 0.05);
   } else if (id === 4) {
@@ -20132,6 +20705,7 @@ function aiFire(c, id) {
     c.zT = now + PZT;
   } else if (id === 6) laserFire(x, z, a, c);
   else if (id === 7) {
+    c.wipeT = now + 1;
     clearTrail(c);
     wipeFx(c.p, 0x9dff7a);
   }
@@ -20164,7 +20738,7 @@ function aiMines(c) {
   }
 }
 /* what the host sends about its bots: per bot [event counter, event, x, z, angle, flags (1 shield, 2 phase)], where the event is an item
-   number (1 to 7) or -(box + 1) for a box taken; and their mines as [bot, x, z, ...] */
+   number (1 to 12) or -(box + 1) for a box taken; and their mines as [bot, x, z, ...] */
 function aiItemOut() {
   const ax = [],
     am = [];
@@ -20177,8 +20751,9 @@ function aiItemOut() {
 }
 /* the other screens: the host's bot items */
 function aiItemNet(pp, host) {
-  const ax = pp.ax,
-    am = pp.am;
+  const on = itemPlaying(),
+    ax = pp.ax,
+    am = on ? pp.am : null;
   AIs.forEach((c, i) => {
     if (c.axh !== host) {
       /* a new host counts its own events: take its counters as they are */
@@ -20186,16 +20761,20 @@ function aiItemNet(pp, host) {
       c.axh = host;
       c.axs = undefined;
     }
+    if (on) {
+      itemJumpNet(c, pp, i + 1);
+      itemGapNet(c, pp, i + 1);
+    }
     const o = i * 6;
     if (Array.isArray(ax) && ax.length >= o + 6) {
       const sq = +ax[o] | 0,
         fl = +ax[o + 5] | 0;
-      c.sd = fl & 1 ? 1 : 0;
-      c.ph = fl & 2 ? 1 : 0;
+      c.sd = on && fl & 1 ? 1 : 0;
+      c.ph = on && fl & 2 ? 1 : 0;
       if (c.axs === undefined) c.axs = sq;
       else if (sq !== c.axs) {
         c.axs = sq;
-        aiItemFx(c, +ax[o + 1] | 0, +ax[o + 2] || 0, +ax[o + 3] || 0, +ax[o + 4] || 0);
+        if (on) aiItemFx(c, +ax[o + 1] | 0, +ax[o + 2] || 0, +ax[o + 3] || 0, +ax[o + 4] || 0);
       }
     } else c.sd = c.ph = 0;
     c.mines = [];
@@ -20317,9 +20896,17 @@ function lzTick() {
 }
 /* the beam hits the first rider on the line, as seen on this screen; only the rider (or the host, for a bot) acts on it */
 function laserFire(x, z, a, from) {
+  if (!itemPlaying()) return;
   const fx = Math.sin(a),
     fz = Math.cos(a);
-  let best = null;
+  let best = null,
+    range = LZL;
+  for (let d = 1; d < LZL; d++) {
+    if (hit(x + fx * d, z + fz * d, null, 0) === 'w') {
+      range = d;
+      break;
+    }
+  }
   if (!duel && !tnOn())
     for (const c of C) {
       if (c === from || !c.alive || c.off || !c.g.visible) continue;
@@ -20327,9 +20914,12 @@ function laserFire(x, z, a, from) {
         dz = c.p.z - z,
         t = dx * fx + dz * fz,
         l = Math.abs(dx * fz - dz * fx);
-      if (t > 1 && t < LZL && l < LZW && (!best || t < best.t)) best = { c, t };
+      if (t > 1 && t < range && l < LZW && (!best || t < best.t)) best = { c, t };
     }
-  lzFx(x, z, a, best ? best.t : LZL);
+  const end = best ? best.t : range;
+  lzFx(x, z, a, end);
+  if (SET.fx && (best || range < LZL)) shock({ x: x + fx * end, z: z + fz * end }, ITM[6][1], 8);
+  if (from === P) say(best ? 'Laser · rider in line' : range < LZL ? 'Laser · blocked' : 'Laser · clear lane');
   if (Math.hypot(P.p.x - x, P.p.z - z) < 300) SND.play('laser', { v: from === P ? 1 : 0.7 });
   if (!best || !run) return;
   const c = best.c;
@@ -20421,6 +21011,19 @@ function zoneSync(c, t) {
   }
 }
 function itemReset() {
+  if (itemGaps.size) {
+    itemGaps.clear();
+    itemRedrawCuts();
+  }
+  if (phaseT && invT === phaseT + 0.05) invT = P.prePhase || 0;
+  if (shieldT) shield = false;
+  itemDeath(P);
+  inZ = 0;
+  for (const c of remotes.values()) {
+    c.zone = c.lastGap = null;
+    c.mines = [];
+    c.ph = 0;
+  }
   szT = 0;
   for (const c of AIs) aiItemClear(c);
   itm = 0;
@@ -20440,10 +21043,20 @@ function itemReset() {
   hudI = '';
 }
 function itemOut() {
+  const jp = [P.jumpSeq | 0, 0, 0, 0, 0],
+    br = [];
+  if (isHost) AIs.forEach((a, i) => (jp[i + 1] = a.jumpSeq | 0));
+  for (const [owner, g] of itemGaps) {
+    if (owner !== P && (!isHost || owner.kind !== 'ai')) continue;
+    const i = owner === P ? 0 : 1 + AIs.indexOf(owner);
+    if (g.until > now) br.push(i, g.x, g.z, Math.min(2200, Math.ceil((g.until - now) * 10) * 100));
+  }
   const mn = [mnSeq];
   for (const m of P.mines) mn.push(Math.round(m[0] * 10) / 10, Math.round(m[1] * 10) / 10);
   return {
     ib: [bxSeq, bxId],
+    jp,
+    br,
     mn,
     pu: [puSeq, Math.round(pux), Math.round(puz)],
     ph: now < phaseT ? 1 : 0,
@@ -20454,16 +21067,21 @@ function itemOut() {
   };
 }
 function itemNet(c, pp) {
+  const on = itemPlaying();
+  if (on) {
+    itemJumpNet(c, pp, 0);
+    itemGapNet(c, pp, 0);
+  }
   const ib = pp.ib;
   if (Array.isArray(ib) && ib.length >= 2) {
     const sq = +ib[0] | 0;
     if (c.ibs === undefined) c.ibs = sq;
     else if (sq !== c.ibs) {
       c.ibs = sq;
-      bxRemote(+ib[1] | 0);
+      if (on) bxRemote(+ib[1] | 0);
     }
   }
-  const mn = pp.mn;
+  const mn = on ? pp.mn : null;
   if (Array.isArray(mn) && mn.length % 2 === 1 && mn.length <= 7) {
     const L = [];
     for (let i = 1; i + 1 < mn.length; i += 2) {
@@ -20479,17 +21097,17 @@ function itemNet(c, pp) {
     if (c.pus === undefined) c.pus = sq;
     else if (sq !== c.pus) {
       c.pus = sq;
-      pulseHit(+pu[1] || 0, +pu[2] || 0, c);
+      if (on) pulseHit(+pu[1] || 0, +pu[2] || 0, c);
     }
   }
-  c.ph = pp.ph ? 1 : 0;
+  c.ph = on && pp.ph ? 1 : 0;
   const lz = pp.lz;
   if (Array.isArray(lz) && lz.length >= 4) {
     const sq = +lz[0] | 0;
     if (c.lzs === undefined) c.lzs = sq;
     else if (sq !== c.lzs) {
       c.lzs = sq;
-      laserFire(+lz[1] || 0, +lz[2] || 0, +lz[3] || 0, c);
+      if (on) laserFire(+lz[1] || 0, +lz[2] || 0, +lz[3] || 0, c);
     }
   }
   if (pp.wi !== undefined) {
@@ -20497,28 +21115,55 @@ function itemNet(c, pp) {
     if (c.wis === undefined) c.wis = sq;
     else if (sq !== c.wis) {
       c.wis = sq;
-      clearTrail(c);
-      c.wp.length = 0;
-      wipeFx(c.p, 0x9dff7a);
+      if (on) {
+        clearTrail(c);
+        c.wp.length = 0;
+        wipeFx(c.p, 0x9dff7a);
+      }
     }
   }
-  const sz = pp.sz;
+  const sz = on ? pp.sz : null;
   c.zone = Array.isArray(sz) && sz.length >= 2 && Number.isFinite(+sz[0]) && Number.isFinite(+sz[1]) ? [+sz[0], +sz[1]] : null;
 }
-/* the item slot on the screen */
-/* 2.77: after the slot is drawn (so the note can be placed beside it), the note and the white ring where a held Mine will land
-   (44-item-guide.js) */
+/* Item effects belong to the status display, independent of optional pickup help.
+   Only update the text at visible timer ticks. A new pickup never covers Phase. */
+const itmTimers = [
+  [3, 'Phase', () => phaseT],
+  [7, 'Wipe', () => P.wipeT],
+  [8, 'Brake', () => P.brakeT],
+  [11, 'Gap', () => P.breakT],
+  [1, 'Turbo', () => turboT],
+  [12, 'Overcharge', () => P.chargeT],
+  [10, 'Rescue', () => P.chanceT]
+].map(([id, label, until]) => {
+  const e = mkEl('span');
+  e.hidden = true;
+  e.style.setProperty('--ic', hx(ITM[id][1]));
+  e.title = ITM[id][0];
+  $('itfx').append(e);
+  return { id, label, until, e, prev: 0 };
+});
 function itmUi() {
-  const show = itmSlot();
+  const on = run && P.alive && !duel && !over && !paused && !tnOn() && !admNoItems();
+  for (const t of itmTimers) {
+    const left = on && t.until() > now ? Math.ceil((t.until() - now) * 10 - 1e-6) : 0;
+    if (left === t.prev) continue;
+    t.prev = left;
+    t.e.hidden = !left;
+    if (!left) continue;
+    const urgent = t.id === 3 && left <= 10;
+    t.e.classList.toggle('urgent', urgent);
+    t.e.textContent = t.label + ' ' + (left / 10).toFixed(1) + 's' + (urgent ? ' !' : '');
+  }
+  const show = itmSlot(on);
   itcTick(show);
   mnpTick(show);
 }
-function itmSlot() {
+function itmSlot(on) {
   const e = $('itm');
-  if (!e) return false;
-  const rolling = now < itmRoll,
-    show = run && P.alive && !duel && !paused && !tnOn() && !admNoItems() && (itm > 0 || itmPend > 0 || rolling);
-  if (!show) {
+  const rolling = now < itmRoll || !!itmPend,
+    cancel = !rolling && !itm && now < turboT;
+  if (!on || !(itm > 0 || rolling || cancel)) {
     if (e.style.display !== 'none') {
       e.style.display = 'none';
       hudI = '';
@@ -20526,20 +21171,18 @@ function itmSlot() {
     return false;
   }
   const lb = itLbl(),
-    id = rolling || itmPend ? 1 + (((now * 12) | 0) % (ITM.length - 1)) : itm,
-    key = (rolling ? 'r' : 'h') + id + lb;
+    id = rolling ? 1 + (((now * 12) | 0) % (ITM.length - 1)) : cancel ? 1 : itm,
+    key = (rolling ? 'r' : cancel ? 'c' : 'h') + id + lb;
   if (key === hudI && e.style.display === 'flex') return true;
   hudI = key;
   e.style.display = 'flex';
-  e.classList.toggle('roll', rolling || !!itmPend);
-  e.style.setProperty('--ic', '#' + ITM[id][1].toString(16).padStart(6, '0'));
-  $('itmi').innerHTML =
-    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-    ITI[id] +
-    '</svg>';
-  $('itmn').textContent = rolling || itmPend ? '...' : ITM[id][0].toUpperCase();
-  $('itmk').textContent = rolling || itmPend ? '' : lb;
-  e.setAttribute('aria-label', rolling || itmPend ? 'Rolling an item' : 'Use item: ' + ITM[id][0]);
+  e.classList.toggle('roll', rolling);
+  e.classList.toggle('long', ITM[id][0].length > 7);
+  e.style.setProperty('--ic', itgCol(id));
+  $('itmi').innerHTML = itgIc(id);
+  $('itmn').textContent = rolling ? '...' : cancel ? 'CANCEL' : ITM[id][0].toUpperCase();
+  $('itmk').textContent = rolling ? '' : lb;
+  e.setAttribute('aria-label', rolling ? 'Rolling an item' : cancel ? 'Cancel Turbo' : 'Use item: ' + ITM[id][0]);
   return true;
 }
 $('itm').addEventListener('pointerdown', e => {
@@ -25241,6 +25884,15 @@ function verText() {
 }
 const CHANGES = [
   [
+    '2.86.0',
+    'Arena & Item Overhaul',
+    [
+      'Three rotating public arenas, clearer tower edges and safer spawns with room to turn. The camera snaps behind your bike when you return.',
+      'Mystery boxes roll faster. Try Air Brake, Blink, Second Chance, Trail Breaker and Overcharge alongside seven rebalanced favorites.',
+      'Earn a little XP and boost for a Close Call, Thread the Needle or Escape Artist. These moves never change the match score.'
+    ]
+  ],
+  [
     '2.85.2',
     'Quicker turn updates',
     [
@@ -26889,6 +27541,7 @@ async function enterLobby(code, host, tour, fromInvite = false, fromFriend = fal
           else beginLobbyGame(d.g);
         }
       }),
+      nr.on('boxes', m => arenaBoxSync(nr, m)),
       nr.on('derez', m => {
         if (room === nr) derezH(m);
       }),
@@ -31020,6 +31673,7 @@ function applyAI(m) {
       c.net = null;
       clearTrail(c);
     } else if (!on && !c.off) {
+      aiItemClear(c);
       c.off = true;
       c.alive = false;
       c.g.visible = false;
@@ -31249,6 +31903,7 @@ function toMenu(keep) {
       room.presence(VC ? { me: 0, ai: 0, vc: 0 } : { me: 0, ai: 0 }).catch(() => {});
     } catch (e) {}
   }
+  itemReset();
   run = false;
   paused = false;
   menuOpen = false;
@@ -31877,6 +32532,133 @@ if (LIVE) {
   const ft = $('mfoot');
   if (ft) ft.parentNode.insertBefore(b, ft);
 }
+/* Close passes award only energy and ordinary XP. Cooldowns use the ride clock
+   and survive crashes, round resets and menu trips. No score or kill events. */
+const passes = { next: 0, recent: [], sites: new Map(), last: null, gap: null, escape: null, scan: 0 };
+function passReward(label, site, amount) {
+  if (now < passes.next || now < (passes.sites.get(site) || 0)) return;
+  passes.recent = passes.recent.filter(t => now - t < 60);
+  if (passes.recent.length >= 4) return;
+  passes.recent.push(now);
+  passes.sites.set(site, now + 60);
+  passes.next = now + 9;
+  P.e = Math.min(1, P.e + amount * 0.025);
+  xpAdd(amount, SET.tips ? label : '');
+}
+/* Check for two different live opponents' trails approaching from distinct
+   directions. Query the same spatial cells as hit(), ignoring cut segments. */
+function passTrails(x, z) {
+  if (now < passes.scan) return;
+  passes.scan = now + 0.05;
+  let first = null,
+    nearby = false,
+    trapped = false;
+  for (const c of C) {
+    if (c === P || !c.alive || c.off || !c.cells.size) continue;
+    let closest = 14 * 14,
+      dx = 0,
+      dz = 0;
+    for (let ix = Math.floor((x - 14) / GS); ix <= Math.floor((x + 14) / GS); ix++) {
+      for (let iz = Math.floor((z - 14) / GS); iz <= Math.floor((z + 14) / GS); iz++) {
+        const cell = c.cells.get(gk(ix, iz));
+        if (!cell) continue;
+        for (const q of cell) {
+          if (now < q.cutUntil) continue;
+          const u = q.x - x,
+            v = q.z - z,
+            d = u * u + v * v;
+          if (d < closest) {
+            closest = d;
+            dx = u;
+            dz = v;
+          }
+        }
+      }
+    }
+    if (closest < 196) nearby = true;
+    if (closest <= 100 && closest > 1.3) {
+      if (!first) first = { dx, dz };
+      else if (first.dx * dx + first.dz * dz <= 0) {
+        trapped = true;
+        break;
+      }
+    }
+  }
+  const e = passes.escape;
+  if (e && now - e.t > 1.4) passes.escape = null;
+  if (trapped && !passes.escape) passes.escape = { x, z, t: now };
+  else if (e && !nearby && passes.escape && (x - e.x) ** 2 + (z - e.z) ** 2 > 18 ** 2) {
+    passes.escape = null;
+    passReward('Escape Artist', 'trails', 4);
+  }
+}
+function closePassTick() {
+  const s = passes;
+  if (!P.alive || duel || tnOn() || document.hidden || now < invT || now < P.wipeT || now < s.next || P.v < 45) {
+    s.last = s.gap = s.escape = null;
+    return;
+  }
+  const { x, z } = P.p,
+    dx = Math.round(Math.sin(P.a)),
+    dz = Math.round(Math.cos(P.a)),
+    prev = s.last;
+  s.last = { x, z, dx, dz };
+  if (!prev || Math.hypot(x - prev.x, z - prev.z) > 22) {
+    s.gap = s.escape = null;
+    return;
+  }
+  passTrails(x, z);
+  if (now < s.next) return;
+  const along = x * dx + z * dz,
+    cross = x * dz - z * dx,
+    old = prev.x * dx + prev.z * dz;
+  /* A pass must cross the far face on one continuous heading. Approaching
+     a tower, turning away early or spawning inside a corridor earns nothing. */
+  if (s.gap) {
+    const g = s.gap;
+    if (dx !== g.dx || dz !== g.dz || Math.abs(cross - g.cross) > 0.15 || now - g.t > 1) s.gap = null;
+    else if (along >= g.exit) {
+      s.gap = null;
+      passReward(g.needle ? 'Thread the Needle' : 'Close Call', g.site, g.needle ? 3 : 2);
+      return;
+    } else return;
+  }
+  const towers = arenaTowers();
+  for (const a of towers) {
+    const center = a.x * dx + a.z * dz,
+      r = a.s / 2 + 0.7,
+      d = along - center;
+    if (d < -r || d >= r) continue;
+    const lateral = a.x * dz - a.z * dx,
+      off = Math.abs(cross - lateral) - r;
+    if (off <= 0 || off > 24) continue;
+    const turned = dx !== prev.dx || dz !== prev.dz;
+    if (old > center - r && !(turned && off <= 4 && d < r * 0.35)) continue;
+    const twin =
+      a.s === 22 &&
+      towers.find(
+        b =>
+          b !== a &&
+          b.s === 22 &&
+          b.x * dx + b.z * dz === center &&
+          Math.abs(lateral - (b.x * dz - b.z * dx)) === 70 &&
+          (cross - lateral) * (cross - (b.x * dz - b.z * dx)) < 0
+      );
+    if (!twin && off > 4) continue;
+    if (twin && old > center - r) continue;
+    const id = t => t.x + ',' + t.z;
+    s.gap = {
+      dx,
+      dz,
+      cross,
+      exit: center + r,
+      t: now,
+      needle: !!twin,
+      site: arenaLayoutId + ':' + (twin ? [id(a), id(twin)].sort().join('/') : id(a))
+    };
+    break;
+  }
+}
 function loop(t) {
   requestAnimationFrame(loop);
   if (GFX.cap) {
@@ -31919,7 +32701,7 @@ function loop(t) {
   /* never negative: the first frame of a ride can be stamped slightly before the moment it started */ last = t;
   if (!paused) now += dt;
   padPoll(); /* 2.65: a controller (js/41-gamepad.js) */
-  if (run && !paused) {
+  if (run && !paused && !over) {
     perfFrame(fms, t); /* 2.39: frame times and ping for /perf (28-perf.js) */
     let tn = 0,
       tf = 0;
@@ -31933,8 +32715,9 @@ function loop(t) {
       tf = dt > 0 ? Math.max(0, Math.min(1, (tt - t0) / dt)) : 0;
       P.lt = t0 + tf * dt;
     }
+    if (now < (P.chargeT || 0)) P.e = 1;
     const tb = now < turboT,
-      sn = now < (P.stun || 0),
+      sn = now < (P.stun || 0) || now < (P.brakeT || 0),
       bk = boostKey(),
       bo = ((bk && P.e > 0.02) || tb) && !sn;
     if (P.alive) {
@@ -31951,7 +32734,10 @@ function loop(t) {
     boPrev = bo;
     bkPrev = bk;
     SND.tick(P.alive, P.v, bo, P.slip || 0, dt);
-    P.e = Math.max(0, Math.min(1, P.e + (bo && !tb ? (P.streak >= 3 ? -0.2 : -0.3) : P.streak >= 5 ? 0.2 : 0.1) * dt));
+    P.e =
+      now < (P.chargeT || 0)
+        ? 1
+        : Math.max(0, Math.min(1, P.e + (bo && !tb ? (P.streak >= 3 ? -0.2 : -0.3) : P.streak >= 5 ? 0.2 : 0.1) * dt));
     if (duel && duelRound && now >= duelT) duelResolve();
     for (const c of C.slice()) {
       if (c.off) continue;
@@ -31970,19 +32756,21 @@ function loop(t) {
         tnn = tn;
         bz = bo;
       } else {
+        if (now < (c.chargeT || 0)) c.e = 1;
         const d = Math.hypot(P.p.x - c.p.x, P.p.z - c.p.z),
           s = c.streak | 0,
           want =
             (duel && D.vor ? !!c.bw && d > 10 : d < 60 * D.boostR && d > 15 && !rkOf(P)) /* 2.66.4: not at a new rider */ &&
             c.e > 0.02 &&
-            !(now < (c.stun || 0));
-        c.e = Math.max(0, Math.min(1, c.e + (want ? (s >= 3 ? -0.2 : -0.3) : s >= 5 ? 0.2 : 0.1) * dt));
+            !(now < (c.stun || 0) || now < (c.brakeT || 0));
+        c.e = now < (c.chargeT || 0) ? 1 : Math.max(0, Math.min(1, c.e + (want ? (s >= 3 ? -0.2 : -0.3) : s >= 5 ? 0.2 : 0.1) * dt));
         tnn = duel ? duelTurn(c) : aiTurn(c);
-        bz = want || (now < (c.tb || 0) && !(now < (c.stun || 0))); /* 2.70: a bot's Turbo item */
+        bz = want || (now < (c.tb || 0) && !(now < (c.stun || 0) || now < (c.brakeT || 0))); /* 2.70: a bot's Turbo item */
       }
       /* small sub-steps keep every move under ~1.7 units, so a slow frame can't skip over a light wall */
       c.slipT = slipScan(c);
       /* your own turn is placed at the moment of the key press: ride up to it, turn, and ride the rest of the frame */
+      const jumpBefore = c.jumpSeq;
       const sgs =
         c.isP && tnn && tf > 0.04
           ? [
@@ -31992,14 +32780,14 @@ function loop(t) {
           : [[dt, tnn]];
       let off = 0;
       for (const sg of sgs) {
-        if (!c.alive) break;
+        if (!c.alive || c.jumpSeq !== jumpBefore) break;
         const sd = sg[0],
           ns = Math.min(8, Math.max(1, Math.ceil(((c.v + 8) * sd) / 1.7)));
-        for (let q = 0; q < ns && c.alive; q++) {
+        for (let q = 0; q < ns && c.alive && c.jumpSeq === jumpBefore; q++) {
           step(c, sd / ns, q ? 0 : sg[1], bz);
           if (c === P) phPush(now - dt + off + ((q + 1) * sd) / ns, c.p.x, c.p.z);
           const h = hit(c.p.x, c.p.z, c, 12);
-          if (h && !(h !== 'w' && (c === P ? now < invT : now < (c.inv || 0)))) {
+          if (h && !(h !== 'w' && (now < (c.wipeT || 0) || (c === P ? now < invT : now < (c.inv || 0))))) {
             if (h !== 'w' && (c === P ? shield : c.sh)) {
               if (c === P) {
                 itSave(); /* 2.70: counted for /items when it was the Shield item */
@@ -32020,6 +32808,7 @@ function loop(t) {
       c.inner.visible = !(now < (c === P ? invT : c.inv || 0)) || (c === P && now < phaseT) || ((now * 14) | 0) % 2 === 0;
     }
     chunks();
+    closePassTick();
     itemStep(dt);
     if (P.alive && !duel) {
       chAdd('time', dt);
@@ -32056,7 +32845,7 @@ function loop(t) {
     tnStep();
     checkWin();
     hudStreak();
-  } else if (paused) SND.tick(false, 0, false, 0, dt);
+  } else if (paused || over) SND.tick(false, 0, false, 0, dt);
   const fw = { x: Math.sin(P.va), z: Math.cos(P.va) };
   const pa = cam.aspect < 1 ? Math.min(0.6, 1 - cam.aspect) : 0;
   if (GAR.on && run) garShow(false); /* a ride started (a tournament move): leave the Garage */
@@ -32166,10 +32955,10 @@ const TIPS = [
   /* 2.77: every item tip opens the Item guide on its item */
   [
     'Items',
-    'Ride through a rainbow ? box for an item. Riders further behind get more Pulses, Phases and Lasers.',
+    'Ride through a rainbow ? box. Your position and the gap to the leader both affect the roll.',
     ['Item guide', () => itgShow(true)]
   ],
-  ['Items', 'Boxed in? The Trail Wipe item erases your own wall behind you, so you can ride out.', ['Item guide', () => itgShow(true, 7)]],
+  ['Items', 'Trail Wipe erases your wall and gives you one second to cross other trails.', ['Item guide', () => itgShow(true, 7)]],
   [
     'Items',
     'Phase lets you ride through light walls for 3 seconds, but not through towers or the edge of the grid.',
@@ -32190,15 +32979,28 @@ const TIPS = [
     "Holding a Mine? The white ring shows where it lands. Your own Mines can't hurt you; red ones are other riders'.",
     ['Item guide', () => itgShow(true, 4)]
   ],
+  ['Items', 'A Laser fires up to ' + LZL + ' units through light walls. Towers stop it.', ['Item guide', () => itgShow(true, 6)]],
   [
     'Items',
-    'A Laser fires ' + LZL + ' units straight ahead, through walls and towers. Line up behind a rival first.',
-    ['Item guide', () => itgShow(true, 6)]
+    'Turbo fills your bar and gives you 2.5 seconds of boost. Use the item control again to cancel.',
+    ['Item guide', () => itgShow(true, 1)]
+  ],
+  ['Items', 'Air Brake cuts your speed in half for a second to help you line up your exit.', ['Item guide', () => itgShow(true, 8)]],
+  ['Items', 'Aim Blink at open ground across a light wall. You keep it if the landing is unsafe.', ['Item guide', () => itgShow(true, 9)]],
+  [
+    'Items',
+    'Arm Second Chance before entering traffic to survive one fatal hit within ' + CHANCE_S + ' seconds.',
+    ['Item guide', () => itgShow(true, 10)]
   ],
   [
     'Items',
-    'Turbo fills your boost bar and gives 2.5 seconds of free top speed. Use it to cut in front of a rival.',
-    ['Item guide', () => itgShow(true, 1)]
+    'Trail Breaker opens a gap for ' + BREAK_S + ' seconds. Cross the trail before the gap closes.',
+    ['Item guide', () => itgShow(true, 11)]
+  ],
+  [
+    'Items',
+    'With Overcharge, boost as often as you want for ' + CHARGE_S + ' seconds. Release for corners.',
+    ['Item guide', () => itgShow(true, 12)]
   ],
   ['Claude duel', 'Beat Claude on Hard in a 1v1 duel to unlock the Neural glow.'],
   [
@@ -36096,7 +36898,7 @@ function padHow(h) {
 const PAD_MAP = [
   ['Turn left / right', 'D-pad, LB / RB (L1 / R1) or the left stick'],
   ['Boost', 'A (Cross), RT or LT (R2 or L2)'],
-  ['Use item', 'X (Square) or D-pad down'],
+  ['Use item', 'X (Square) or D-pad down. Press again to cancel Turbo.'],
   ['Watch a rider', 'Y (Triangle) after a derez'],
   ['Ride again', 'A while watching'],
   ['Leaderboard', 'hold View (Share)'],
@@ -36408,11 +37210,16 @@ arenaG.children.forEach(o => {
 /* ---------- towers: glowing bands every few floors, scattered lit windows, and light where they meet the floor ---------- */
 const LK_TOWER = function (sh) {
   sh.uniforms.uLC = { value: this.userData.lc };
+  sh.uniforms.uHalfSide = { value: this.userData.halfSide };
+  sh.uniforms.uTowerT = IS_MOBILE || GFX.q === 0 || matchMedia('(prefers-reduced-motion: reduce)').matches ? { value: 0 } : LK.t;
   sh.vertexShader =
-    'varying vec3 vLW;\n' +
-    sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvLW = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+    'varying vec3 vLW;\nvarying vec2 vSide;\n' +
+    sh.vertexShader.replace(
+      '#include <begin_vertex>',
+      '#include <begin_vertex>\nvSide = position.xz; vLW = (modelMatrix * vec4(transformed, 1.0)).xyz;'
+    );
   sh.fragmentShader =
-    'uniform vec3 uLC;\nvarying vec3 vLW;\n' +
+    'uniform vec3 uLC;\nuniform float uHalfSide, uTowerT;\nvarying vec3 vLW;\nvarying vec2 vSide;\n' +
     sh.fragmentShader.replace(
       '#include <color_fragment>',
       `#include <color_fragment>
@@ -36421,12 +37228,18 @@ const LK_TOWER = function (sh) {
   vec2 lkF = fract(vec2(lkA, vLW.y / 1.8));
   float lkW = step(0.78, fract(sin(dot(lkC, vec2(12.9898, 78.233))) * 43758.5453)) * step(0.22, lkF.x) * step(lkF.x, 0.78) * step(0.3, lkF.y) * step(lkF.y, 0.7);
   float lkBand = smoothstep(0.09, 0.0, abs(fract(vLW.y / 9.0) - 0.5) - 0.01);
-  float lkFoot = smoothstep(2.5, 0.0, vLW.y);
-  diffuseColor.rgb += uLC * (lkW * 0.32 + lkBand * 0.5 + lkFoot * 0.35);`
+  // Keep corner rails and the ground line readable without bloom or extra meshes.
+  float edge = uHalfSide - min(abs(vSide.x), abs(vSide.y));
+  float rail = 1.0 - smoothstep(0.12, 0.66, edge);
+  float sweep = 1.0 - smoothstep(0.0, 0.15, abs(fract(vLW.y / 16.0 - uTowerT * 0.45) - 0.5));
+  float foot = 1.0 - smoothstep(0.22, 0.48, abs(vLW.y - 0.32));
+  diffuseColor.rgb += uLC * (lkW * 0.28 + lkBand * 0.45 + foot * 0.8 + rail * (0.82 + sweep * 0.4));
+  diffuseColor.rgb += rail * (0.10 + sweep * 0.22);`
     );
 };
 function lkTw(b, col) {
   b.material.userData.lc = new T.Color(col);
+  b.material.userData.halfSide = b.geometry.parameters.width / 2;
   b.material.onBeforeCompile = LK_TOWER;
   b.material.needsUpdate = true;
 }
@@ -36826,6 +37639,9 @@ function admRuleTick() {
   if (!ADM) return;
   const ru = ADM.ru,
     pub = admPub();
+  const noItems = admNoItems();
+  if (noItems && !ADM.itemsOff) itemReset();
+  ADM.itemsOff = noItems;
   /* Keep the finished score and its denominator together until resetScores runs. */
   if (!pub || !over) matchTarget(pub || !run ? arenaTarget() : 30);
   const nob = pub && !!ru && ru.b === 0;
@@ -37799,90 +38615,125 @@ padding:16px 18px;background:rgba(14,4,4,.97);border:1px solid #ff7a59;border-ra
 #admW p{margin:0 0 12px;font-size:15px;line-height:1.4}`;
   document.head.append(css);
 })();
-/* ===== the Item guide (2.77): what is in the item boxes and how to use each item well, so every rider can play them to their advantage.
-   It opens from "What's in the item boxes?" under Play, from Item guide in the pause menu (on the item you hold), and from an item tip on the
-   main menu. In a ride, the first 3 times each item comes up, a short note beside the item slot (#itc) says what it does, and while you
-   hold a Mine a white ring on the floor shows where it will land. All the numbers come from the game's own constants, so they never drift. ===== */
+/* Reach and duration constants are shared with the game. The quick card always uses ITM. */
 const ITG_MPH = v => Math.round(v * 2.23694);
-/* per item: chips (the numbers at a glance), what it does, and how to use it well */
 const ITG = [
   null,
   {
-    c: ['2.5 s top speed', 'Full boost bar'],
+    c: ['2.5 s top speed', 'Full boost bar', 'Use again to cancel'],
     l:
-      'Fills your boost bar and gives you 2.5 seconds at boost speed (' +
+      'Turbo refills your boost bar and takes you to ' +
       ITG_MPH(BST) +
-      ' mph instead of ' +
-      ITG_MPH(SPD) +
-      ') without using any of it. If a Pulse slows you, the speed stops until the slow wears off.',
-    t: 'Use it to cut in front of a rival so they ride into your wall, or to win the race to a gap or a box. It refills an empty bar too.'
+      ' mph for up to 2.5 seconds without draining it. A Pulse can still slow you.',
+    t: 'Use the item again to end Turbo before a turn or to pick up another box. On a phone, tap Cancel.'
   },
   {
-    c: [SHIELD_S + ' seconds', 'Blocks 1 hit', 'Not towers or the edge'],
+    c: [SHIELD_S + ' seconds', 'Blocks 1 hit', 'Avoid towers and edges'],
     l:
-      'For ' +
-      SHIELD_S +
-      ' seconds, the next light wall (yours too), Mine, Laser or Pulse that would derez you is blocked instead, and the shield is used up. A Pulse uses it up from as far as ' +
+      'Your next light wall, Mine, Laser or Pulse hit consumes the shield. Even a Pulse at the edge of its ' +
       PULR +
-      ' units away. Towers and the edge of the grid still derez you. The seconds left show under your derez count, top left. If a killstreak already gave you a shield, save this one: it adds nothing.',
-    t: "Use it just before you squeeze through a tight gap or cross a red Mine, not once you're already in trouble."
+      '-unit range can spend it. Towers and the arena edge are still fatal.',
+    t: 'Check the timer under your score before crossing a trail. A shield from a streak lasts until it blocks a hit.'
   },
   {
-    c: ['3 seconds', 'Through light walls', 'Not towers or the edge'],
-    l: "For 3 seconds, light walls pass right through you, other riders' Mines and Lasers can't hurt you (a Laser stops at you), and a Pulse can only slow you, not derez you. Towers and the edge of the grid still derez you. There is no countdown, so count to three and don't start a crossing at the last moment.",
-    t: "Use it when you're boxed in with no way out, or to cut straight through a tangle of walls toward a rival."
+    c: ['3 seconds', 'Through light walls', 'Avoid towers and edges'],
+    l: 'Cross any light wall for 3 seconds. Mines, Lasers and Pulse blasts cannot hit you. Towers and the arena edge are still fatal.',
+    t: 'Watch the Phase timer under your score. When it turns orange, you have one second or less to reach open ground.'
   },
   {
     c: ['Lands ' + MINED + ' ahead', 'Lasts ' + MINEL + ' s', 'Up to 3 out', 'Safe for you'],
     l:
-      'While you hold a Mine, a white ring on the floor shows where it will land: ' +
+      'The white ring marks the landing spot ' +
       MINED +
-      ' units ahead of you (a third of a second of riding), pulled back from towers and the edge. Another player who rides into its ring is derezzed. It lasts ' +
-      MINEL +
-      ' seconds, and you can have 3 out at once; a fourth removes your oldest. Your own Mines can never hurt you, so ride over them freely: on your screen they are white. Red Mines belong to other riders and bots: steer around the ring, or cross it with a Shield or Phase.',
-    t: 'Drop it right after you pass a box or slip through a gap: riders following you take the same line. With a rival riding toward you, drop it and turn away: they ride straight into it.'
+      ' units ahead, pulled back near a tower or edge. Your white Mines are safe for you. Red Mines belong to rivals. A fourth Mine replaces your oldest.',
+    t: 'Drop one in a gap as a rider follows you through. Shield and Phase let you cross a rival’s Mine.'
   },
   {
     c: ['Derez within ' + PULK, 'Slow within ' + PULR, 'Field ' + PZT + ' s'],
     l:
-      'Goes off where you are. Riders and bots within ' +
+      'Riders within ' +
       PULK +
-      ' units (less than half a second of riding) are derezzed. Those within ' +
+      ' units are derezzed. Up to ' +
       PULR +
-      " are slowed to about half speed for 2 seconds, can't boost, and lose half a boost bar. It leaves a blue field for " +
+      ' units away, the Pulse slows them, blocks boost for ' +
+      PULS +
+      ' seconds and drains ' +
+      PULD * 100 +
+      '% of a boost bar. A Shield or Phase blocks the blast.',
+    t:
+      'Fire as a rival closes in. Your blue field slows other riders within ' +
+      SZR +
+      ' units for another ' +
       PZT +
-      " seconds that slows anyone else who rides into it; your own field doesn't slow you. A Shield blocks it; Phase stops the derez but not the slow.",
-    t: "Ride right up beside a rival or into a crowd, then fire. It's the comeback item: riders at the back get it most."
+      ' seconds. You can ride through it freely.'
   },
   {
-    c: [LZL + ' ahead', 'Through walls and towers', 'First rider only'],
+    c: [LZL + ' ahead', 'Blocked by towers', 'First rider only'],
     l:
-      'Fires a beam ' +
+      'The beam travels up to ' +
       LZL +
-      ' units straight ahead (about 1.75 seconds of riding). It goes through light walls and towers and derezzes the first rider or bot in its path. A Shield blocks it. A rider in Phase, or just back from a derez, is safe, and the beam stops at them.',
-    t: 'Line up behind a rival, or ride straight at one, then fire. It only shoots forward, so riding side by side is too late.'
+      ' units through light walls. It stops at a tower or the first rider in its path. A Shield, Phase or spawn protection can save that rider.',
+    t: 'Line up behind your rival and wait until you have a clear lane. A second rider behind them is safe.'
   },
   {
-    c: ['Your wall only', 'Instant'],
-    l: "Erases your whole light wall at once, on every screen, and a new one starts behind you. Other riders' walls stay.",
-    t: "Use it when your own wall has boxed you in. It also frees anyone you were trapping, so don't wipe while a rival is cornered."
+    c: ['Erase your trail', 'Cross trails for 1 s'],
+    l: 'Clear your whole trail and cross any light wall for one second. Other riders keep their walls. Mines, towers and edges are still dangerous.',
+    t: 'Use it just before a crossing. Erasing your wall can also free a rival you had boxed in.'
+  },
+  {
+    c: ['Half speed', AIR_BRAKE_S + ' second'],
+    l: 'Slow to half speed for one second while you steer. Your bike keeps moving and every obstacle still counts.',
+    t: 'Tap it before a tight turn to line up the exit, or let a rider alongside you move ahead.'
+  },
+  {
+    c: [BLINK_D + ' ahead', 'Safe landing only'],
+    l:
+      'Jump ' +
+      BLINK_D +
+      ' units straight ahead, crossing light walls and clearing your old trail. Towers block the jump. If the landing is unsafe, you keep Blink.',
+    t: 'Face the open lane beyond a wall first. You keep your heading after you land.'
+  },
+  {
+    c: ['1 rescue', CHANCE_S + ' seconds'],
+    l:
+      'Use the item to arm a rescue for ' +
+      CHANCE_S +
+      ' seconds. A fatal hit during that time moves you to a clear spot. The rescue is then spent.',
+    t: 'Arm it before you enter traffic. Watch its timer under your score so you know how long you have cover.'
+  },
+  {
+    c: ['Reach ' + BREAK_D, 'Radius ' + BREAK_R, BREAK_S + ' seconds'],
+    l:
+      'Open a gap in a light wall up to ' +
+      BREAK_D +
+      ' units ahead. The gap lasts ' +
+      BREAK_S +
+      ' seconds. If there is no trail in range, you keep the item.',
+    t: 'Aim at the trail you want to cross and turn clear before the gap closes. Other riders can use the gap too.'
+  },
+  {
+    c: [CHARGE_S + ' seconds', 'Free boost'],
+    l:
+      'Overcharge refills your bar. Use your usual boost control for ' +
+      CHARGE_S +
+      ' seconds without spending energy. You choose when to speed up and when to coast.',
+    t: 'Boost across open lanes, release for turns, then boost again while the timer is running.'
   }
 ];
-const ITG_INTRO =
-    'Ride through a rainbow ? box to get an item. It rolls for about a second, then waits in your item slot until you use it.',
-  ITG_DZ =
-    'Derez means knocked out: a light wall, a tower, the edge of the grid or an item derezzes you, and you come back a moment later.',
+const ITG_INTRO = 'Ride through a rainbow ? box. One of 12 items lands in your slot after a 0.35-second roll.',
+  ITG_DZ = 'Derez means knocked out. You return to the grid a moment later.',
   ITG_GOOD = [
-    'You hold one item at a time. You keep it until you use it, but lose it if you are derezzed or the match ends.',
+    'You hold one item at a time. You lose it when you are derezzed or the match ends.',
     BXN +
-      ' boxes sit in rows of three, in the same spots every match. Nearby ones show as small white squares on the minimap. A taken box comes back after ' +
+      ' boxes share the grid. Some move between rounds. White squares on the minimap mark nearby boxes. A taken box normally returns in ' +
       BXR +
       ' seconds.',
-    'Bots pick up boxes and use items too.',
-    'Your place matters: leaders get more Mines and Shields, riders at the back get more Pulses, Phases and Lasers. When everyone is tied, as at the start of a match, you roll like the leader.'
+    'Bots can pick up and use items too. No items in Claude duels, tournaments or arenas with items switched off.',
+    'The chances below each item are estimates. Your position and score gap both affect the roll. You cannot roll the same item three times in a row.',
+    'To hide pickup notices, switch off Item pickup pop-ups under Gameplay in Settings. You can still open this guide from Pause.'
   ],
-  ITG_FOOT = 'No items in Claude duels or tournaments, or when the arena is set to no items.',
-  ITG_LIVE = 'The game is still running: your bike keeps riding while this is open.';
+  ITG_FOOT = 'Towers and the arena edge always stop your bike, even during Phase.',
+  ITG_LIVE = 'The game is still running. Your bike keeps riding while this is open.';
 /* small top-down pictures for the three items where distance matters, drawn to scale from the constants */
 function itgDg(i) {
   const f = 'font-family="Orbitron,Segoe UI,Arial,sans-serif" font-size="10"';
@@ -37895,7 +38746,7 @@ function itgDg(i) {
 <text x="8" y="91" fill="#cfeefa">1. drop it</text><text x="72" y="26" fill="#cfeefa">2. turn away</text>
 <text x="160" y="45" fill="#dfeaf2" text-anchor="middle">lasts ${MINEL} s</text><text x="241" y="62" fill="#ffc48f" text-anchor="middle">rival: derezzed</text></svg>`;
   if (i === 5) {
-    /* the two rings to scale: 75 units is 40 px */
+    /* the two rings use the same scale */
     const r1 = 40,
       r0 = Math.round((r1 * PULK) / PULR);
     return `<svg class="dg" viewBox="0 0 300 96" aria-hidden="true" ${f}>
@@ -37903,17 +38754,17 @@ function itgDg(i) {
 <circle cx="62" cy="48" r="${r0}" fill="rgba(255,77,109,.28)" stroke="#ff4d6d" stroke-width="2"/><path d="M62 41l-5 9h10z" fill="#fff"/>
 <circle cx="73" cy="38" r="3.5" fill="#ff7a18"/><path d="M69 34l8 8M77 34l-8 8" stroke="#fff" stroke-width="1.4"/><circle cx="92" cy="70" r="3.5" fill="#ff7a18"/>
 <rect x="128" y="14" width="12" height="12" rx="2" fill="rgba(255,77,109,.35)" stroke="#ff4d6d"/><text x="148" y="24" fill="#ffb3c0">${PULK} units: derezzed</text>
-<rect x="128" y="40" width="12" height="12" rx="6" fill="rgba(92,242,255,.15)" stroke="#5cf2ff"/><text x="148" y="50" fill="#bff8ff">${PULR} units: slowed 2 s</text>
+<rect x="128" y="40" width="12" height="12" rx="6" fill="rgba(92,242,255,.15)" stroke="#5cf2ff"/><text x="148" y="50" fill="#bff8ff">${PULR} units: slowed ${PULS} s</text>
 <rect x="128" y="66" width="12" height="12" rx="6" fill="rgba(60,120,255,.35)" stroke="#6c9bff"/><text x="148" y="76" fill="#c9d8ff">field: slows for ${PZT} s</text></svg>`;
   }
   if (i === 6)
     return `<svg class="dg" viewBox="0 0 300 84" aria-hidden="true" ${f}>
-<path d="M8 38v12l13-6z" fill="#fff"/><path d="M23 44H197" stroke="#ff3df2" stroke-width="4"/>
-<path d="M212 44H290" stroke="#ff3df2" stroke-width="1.2" stroke-dasharray="3 4" opacity=".7"/><path d="M290 36v16" stroke="#ff3df2" stroke-width="1.5"/>
-<path d="M80 28V60" stroke="#ff7a18" stroke-width="3"/><rect x="116" y="31" width="26" height="26" fill="none" stroke="#3aa7c4" stroke-width="1.5"/>
-<path d="M198 44l13-6v12z" fill="#ff7a18"/><path d="M198 35l13 18M211 35l-13 18" stroke="#fff" stroke-width="1.5"/><path d="M244 44l13-6v12z" fill="#ff7a18" opacity=".8"/>
-<text x="8" y="16" fill="#ffb3f9">reach: ${LZL} units</text><text x="80" y="76" fill="#cfeefa" text-anchor="middle">wall</text>
-<text x="129" y="76" fill="#cfeefa" text-anchor="middle">tower</text><text x="204" y="26" fill="#ffb3f9" text-anchor="middle">derezzed</text>
+<path d="M8 38v12l13-6z" fill="#fff"/><path d="M23 44H151" stroke="#ff3df2" stroke-width="4"/>
+<path d="M80 28V60" stroke="#ff7a18" stroke-width="3"/>
+<path d="M152 44l13-6v12z" fill="#ff7a18"/><path d="M152 35l13 18M163 35l-13 18" stroke="#fff" stroke-width="1.5"/>
+<path d="M244 44l13-6v12z" fill="#ff7a18" opacity=".8"/>
+<text x="8" y="16" fill="#ffb3f9">Reach up to ${LZL} units</text><text x="80" y="76" fill="#cfeefa" text-anchor="middle">light wall</text>
+<text x="158" y="76" fill="#ffb3f9" text-anchor="middle">derezzed</text>
 <text x="250" y="76" fill="#cfeefa" text-anchor="middle">safe</text></svg>`;
   return '';
 }
@@ -38012,8 +38863,8 @@ function itgShow(on, id) {
   r.append(btn('Close', () => itgShow(false), 'lbtn'));
   L.append(r);
   L.style.display = 'block';
-  const lv = L.querySelector('.igliv');
-  L.style.scrollPaddingTop = lv ? Math.round(parseFloat(getComputedStyle(L).paddingTop) + lv.offsetHeight + 8) + 'px' : '';
+  const sticky = L.querySelector('.igliv') || h;
+  L.style.scrollPaddingTop = Math.round(parseFloat(getComputedStyle(L).paddingTop) + sticky.offsetHeight + 8) + 'px';
   L.scrollTop = 0;
   itgSet(id > 0 && id < ITM.length ? id : 0, true);
   setTimeout(() => {
@@ -38051,7 +38902,7 @@ function itgRow(i) {
   d.append(mkEl('p', '', g.l));
   const tp = mkEl('p', 'tp');
   tp.append(mkEl('b', '', 'USE IT WELL'), g.t);
-  d.append(tp, mkEl('p', 'od', 'From a box: ' + itgPct(i, 0) + '% when you lead, ' + itgPct(i, 1) + "% when you're last"));
+  d.append(tp, mkEl('p', 'od', 'Base odds · ' + itgPct(i, 0) + '% leading · ' + itgPct(i, 1) + '% far behind'));
   return [b, d];
 }
 /* one item open at a time; opening the guide on an item puts that row at the top of the box */
@@ -38069,8 +38920,7 @@ function itgSet(i, first) {
   const L = $('itg'),
     /* room at the top for the corner x and the live warning, which stay in view, so they never sit on the row's arrow */
     x = L.querySelector('.pnx'),
-    lv = L.querySelector('.igliv'),
-    gap = 12 + Math.max(x ? x.offsetHeight + 4 : 0, lv ? lv.offsetHeight + 8 : 0);
+    gap = Math.max(x ? x.offsetHeight + 12 : 0, parseFloat(L.style.scrollPaddingTop));
   if (first) L.scrollTop = Math.max(0, b.offsetTop - gap);
   else {
     /* the open card fits under its row where it can */
@@ -38115,7 +38965,12 @@ let itcId = 0,
   itcUp = false,
   itcN = false /* this note has been counted (gr-its): only once it is really seen */,
   itcSky = 0; /* upright phones: -1 above the slot, 1 in the sky, 0 not picked yet */
-const itcSeen = () => (String(ld('gr-its') || '').replace(/\D/g, '0') + '0000000').slice(0, 7);
+/* Older riders have seven digits. Keep those counters and start the new ones at zero. */
+const itcSeen = () =>
+  String(ld('gr-its') || '')
+    .replace(/\D/g, '0')
+    .padEnd(ITM.length - 1, '0')
+    .slice(0, ITM.length - 1);
 /* gr-its counts detailed cards per item. gr-itn also counts short notices, only up to the first three in total. */
 let itcHits = Math.min(
   ITC_N,

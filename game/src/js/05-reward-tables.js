@@ -1,5 +1,5 @@
 /* ===== levels, XP and rewards (cosmetic only): the tables and state the rest of the game reads ===== */
-const VER = '2.85.2',
+const VER = '2.86.0',
   MAXLV = 100,
   MAXXP = 2e6;
 function NEEDXP(l) {
@@ -116,26 +116,38 @@ const GLOW = [
   ['Thundercloud', 999, 'A storm cloud follows you, with rain and lightning', '$g_thunder'],
   ['Orbit', 999, 'Three orbs of light circle you, leaving trails', '$g_orbit']
 ];
-/* item boxes (2.8): [name, color, what it does]. 2.70: seven items: Slow Zone became part of the Pulse (it leaves a slowing field
-   behind) and Decoy is gone. Their numbers stay as they were (8 and 9 are free). The box types of 2.70.0 (red, blue, green) are gone
-   again in 2.71: every box is a mystery box that can give any item. */
-const SHIELD_S = 8; /* the Shield item only lasts this long, so nobody can hide behind it */
-const PULR = 75,
-  PULK = 30,
+/* Mystery box item IDs are shared with the network, telemetry and saved pickup history. */
+const SHIELD_S = 8,
+  PULR = 65,
+  PULK = 25,
+  PULS = 1.5,
+  PULD = 0.25,
   LZL = 130,
   LZW = 2.6,
-  SZR = 26 /* the Pulse's slowing field: its radius, and how long it stays (PZT) */,
-  PZT = 5;
-/* 2.77: the third field is the short line the Item guide (44-item-guide.js) and the caption beside the item slot show */
+  SZR = 22,
+  PZT = 3,
+  AIR_BRAKE_S = 1,
+  BLINK_D = 32,
+  CHANCE_S = 12,
+  BREAK_S = 2.2,
+  BREAK_R = 9,
+  BREAK_D = 42,
+  CHARGE_S = 4;
+/* Short descriptions are shared by the Item guide and optional pickup cards. */
 const ITM = [
   null,
-  ['Turbo', 0xffb347, 'Full boost bar and 2.5 seconds of free top speed'],
-  ['Shield', 0x7ff0ff, 'Blocks one hit for ' + SHIELD_S + ' seconds. Not towers or the edge'],
-  ['Phase', 0xb18cff, '3 seconds through light walls. Not towers or the edge'],
+  ['Turbo', 0xffb347, 'Full bar and 2.5 s of boost. Use again to cancel'],
+  ['Shield', 0x7ff0ff, 'One trail or item hit for ' + SHIELD_S + ' s. Avoid towers and edges'],
+  ['Phase', 0xb18cff, '3 seconds through light walls. Avoid towers and edges'],
   ['Mine', 0xff4d6d, 'Drops just ahead. Derezzes other players, never you'],
   ['Pulse', 0x5cf2ff, 'Derezzes riders right beside you, slows those near'],
-  ['Laser', 0xff3df2, 'Beam straight ahead: derezzes the first rider it hits'],
-  ['Trail Wipe', 0x9dff7a, 'Erases your own light wall. Other walls stay']
+  ['Laser', 0xff3df2, 'Hits the first rider ahead. Towers block the beam'],
+  ['Trail Wipe', 0x9dff7a, 'Erases your trail and lets you cross trails for 1 s'],
+  ['Air Brake', 0x79c7ff, 'Half speed for ' + AIR_BRAKE_S + ' s to line up a turn'],
+  ['Blink', 0xc694ff, 'Jump ' + BLINK_D + ' units ahead through light walls if safe'],
+  ['Second Chance', 0xffbd7a, 'One rescue from a fatal hit within ' + CHANCE_S + ' s'],
+  ['Trail Breaker', 0xadff47, 'Opens a gap in a nearby trail for ' + BREAK_S + ' s'],
+  ['Overcharge', 0xffdf56, 'Free boost on demand for ' + CHARGE_S + ' s']
 ];
 const DBR = [
   ['Standard', 1, 'The usual burst, bigger with your tier'],

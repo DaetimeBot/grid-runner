@@ -84,6 +84,9 @@ export default {
     if (request.headers.get('Upgrade') !== 'websocket') return new Response('Expected a WebSocket', { status: 426 });
     const origin = request.headers.get('Origin');
     if (origin && !originOk(origin, url, env)) return new Response('Forbidden', { status: 403 });
+    /* Earlier browser builds use different solid geometry. Let the built-in update
+       banner bring them forward before they can ride in the new rooms. */
+    if (origin && url.searchParams.get('grid') !== '2') return new Response('Refresh Grid Runner to ride', { status: 426 });
     const room = (url.searchParams.get('r') || 'main-1').toLowerCase();
     if (!ROOM_RE.test(room)) return new Response('Bad room', { status: 400 });
     const stub = arenaStub(env, room);
@@ -264,7 +267,7 @@ function cleanPresence(d) {
   if ('cc' in d) o.cc = int(d.cc, 0, 63);    /* calling card (2.60): the index in the game's CARD list */
   /* item boxes: ib = [pickup counter, box number] so every screen hides the box that was taken; mn = [counter, x, z, ...] the rider's mines (up to 3);
      pu = [counter, x, z] the last Pulse; ph = Phase bubble on. Each rider decides for itself whether any of them hit it, like walls. */
-  if ('ib' in d) o.ib = Array.isArray(d.ib) && d.ib.length === 2 ? [int(d.ib[0], 0, 999), int(d.ib[1], 0, 63)] : 0;
+  if ('ib' in d) o.ib = Array.isArray(d.ib) && d.ib.length === 2 ? [int(d.ib[0], 0, 999), int(d.ib[1], 0, 23)] : 0;
   if ('mn' in d) {
     const a = d.mn;
     o.mn = Array.isArray(a) && a.length % 2 === 1 && a.length <= 7 ? a.map((v, i) => (i === 0 ? int(v, 0, 999) : num(v, -1500, 1500))) : 0;
@@ -276,12 +279,27 @@ function cleanPresence(d) {
   if ('wi' in d) o.wi = int(d.wi, 0, 999);
   if ('sz' in d) o.sz = Array.isArray(d.sz) && d.sz.length === 2 ? [num(d.sz[0], -1500, 1500), num(d.sz[1], -1500, 1500)] : 0;
   if ('dc' in d) o.dc = Array.isArray(d.dc) && d.dc.length === 5 ? [int(d.dc[0], 0, 999), num(d.dc[1], -1500, 1500), num(d.dc[2], -1500, 1500), num(d.dc[3], -10, 10), num(d.dc[4], 0, 200)] : 0; /* Decoy, gone in 2.70: kept while older pages are still open */
-  /* 2.70 the bots' items, from the game that hosts them: ax = per bot [event counter, event (item 1 to 7, or -(box + 1) for a box taken), x, z, angle,
+  /* Jump serials for rider + four bots, and up to one short trail opening per bike.
+     Reject invalid entries rather than relocate a cut to another bike or arena edge. */
+  if ('jp' in d) o.jp = Array.isArray(d.jp) && d.jp.length === 5 && d.jp.every(Number.isInteger) ? d.jp.map(v => int(v, 0, 999)) : 0;
+  if ('br' in d) {
+    const a = d.br, seen = new Set();
+    o.br = 0;
+    if (Array.isArray(a) && a.length && a.length <= 20 && a.length % 4 === 0 && a.every(Number.isFinite)) {
+      for (let i = 0; i < a.length; i += 4) {
+        const k = a[i];
+        if (!Number.isInteger(k) || k < 0 || k > 4 || seen.has(k) || Math.abs(a[i+1]) > 450 || Math.abs(a[i+2]) > 450 || a[i+3] <= 0 || a[i+3] > 2200) break;
+        seen.add(k);
+      }
+      if (seen.size * 4 === a.length) o.br = a;
+    }
+  }
+  /* 2.70 the bots' items, from the game that hosts them: ax = per bot [event counter, event (item 1 to 12, or -(box + 1) for a box taken), x, z, angle,
      flags (1 shield, 2 phase)]; am = the bots' mines as [bot, x, z, ...] (up to 2 each) */
   if ('ax' in d) {
     const a = d.ax;
     o.ax = Array.isArray(a) && a.length <= 24 && a.length % 6 === 0
-      ? a.map((v, i) => (i % 6 === 0 ? int(v, 0, 999) : i % 6 === 1 ? int(v, -64, 9) : i % 6 === 4 ? num(v, -10, 10) : i % 6 === 5 ? int(v, 0, 3) : num(v, -1500, 1500)))
+      ? a.map((v, i) => (i % 6 === 0 ? int(v, 0, 999) : i % 6 === 1 ? int(v, -24, 12) : i % 6 === 4 ? num(v, -10, 10) : i % 6 === 5 ? int(v, 0, 3) : num(v, -1500, 1500)))
       : 0;
   }
   if ('am' in d) {
@@ -394,6 +412,7 @@ function take(b) {
   return true;
 }
 
+const RIDE_FIELDS = ['me','ai','mc','ac','jp','br','ib','mn','pu','ph','lz','wi','sz','ax','am','sd'];
 export class Arena extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
@@ -402,12 +421,22 @@ export class Arena extends DurableObject {
     this.flushT = null;
     this.banned = new Map(); /* ip -> until */
     this.streak = new Map(); /* peer id -> current derez streak, for the Discord feed */
+    this.boxAt = new Map(); /* pickup times for late joins, bounded by the 24 box ids */
     this.tour = null; /* a private match's tournament as the host last published it, for the Discord feed */
     this.site = '';
     /* Restore the match boundary before accepting scores from a hibernating room. */
     ctx.blockConcurrencyWhile(async () => {
       this.rwin = (await ctx.storage.get('rwin')) || null;
       this.roomRules = await ctx.storage.get('roomRules');
+      for (const ws of this.sockets()) {
+        const a = ws.deserializeAttachment();
+        if (a && a.grid !== 2) {
+          const s = this.st(ws);
+          s.rej = true;
+          s.hello = false;
+          try { ws.close(4012, 'Refresh Grid Runner'); } catch {}
+        }
+      }
       if (this.sockets().length) await this.admLoad();
     });
   }
@@ -428,7 +457,7 @@ export class Arena extends DurableObject {
     if (!force && t - s.attT < 1000) return;
     s.attT = t;
     const { me, ai, mc, ac, tn, tr, te, tl, tz, tw, tp, tq, tv, tj, ta, th, ...keep } = s.pres; /* the tournament keys are large, and the host sends them again every few seconds */
-    try { ws.serializeAttachment({ id: s.id, ip: s.ip, by: s.by, tok: s.tok, room: s.room, pres: keep, resetAt: s.resetAt, hello: s.hello, rid: s.rid || '', nm0: s.nm0 || '' }); } catch (e) {}
+    try { ws.serializeAttachment({ grid: 2, id: s.id, ip: s.ip, by: s.by, tok: s.tok, room: s.room, pres: keep, resetAt: s.resetAt, hello: s.hello, rid: s.rid || '', nm0: s.nm0 || '' }); } catch (e) {}
   }
   sockets() {
     return this.ctx.getWebSockets();
@@ -598,12 +627,27 @@ export class Arena extends DurableObject {
     }
     return { active: this.activeRules(), pending: this.localRules()?.pending || null };
   }
+  /* Echo remaining box lifetimes, never absolute client clocks. Active play
+     still uses the normal presence stream. A new rider needs its baseline. */
+  boxState(ws, s) {
+    const t = now(), boxes = [];
+    for (const [id, at] of this.boxAt) if (t - at < 10000) boxes.push([id, 10000 - (t - at)]);
+    this.send(ws, { t: 'boxes', round: this.rwin?.t || 0, boxes });
+  }
+  trackBoxes(s, patch) {
+    const ib = patch.ib;
+    if (ib && s.pres.ib && ib[0] !== s.pres.ib[0]) this.boxAt.set(ib[1], now());
+    if (patch.ax) for (let i = 0; i < patch.ax.length; i += 6) {
+      const k = patch.ax[i + 1];
+      if (k < 0 && s.pres.ax && patch.ax[i] !== s.pres.ax[i]) this.boxAt.set(-k - 1, now());
+    }
+  }
   roundState() {
-    const w = this.rwin, id = w?.t || 0, age = now() - id;
-    if (!w?.win || age > ROUND_WINDOW) return { id };
+    const w = this.rwin, id = w?.t || 0, age = now() - id, layout = w?.layout || 0;
+    if (!w?.win || age > ROUND_WINDOW) return { id, layout };
     /* A lost connection can take longer than the break to close. Keep the winning peer id available for the prize window. */
-    if (age >= ROUND_GAP) return { id, peer: w.peer };
-    return { id, left: ROUND_GAP - age, peer: w.peer, bot: w.bot, nm: w.nm, score: w.score, win: w.win, ...(w.changed ? { next: this.activeRules() } : {}) };
+    if (age >= ROUND_GAP) return { id, layout, peer: w.peer };
+    return { id, layout, left: ROUND_GAP - age, peer: w.peer, bot: w.bot, nm: w.nm, score: w.score, win: w.win, ...(w.changed ? { next: this.activeRules() } : {}) };
   }
   /* Match elect() in the game: a riding desktop first, then the lowest peer id. Only check on a potential bot win. */
   botHost(s) {
@@ -636,7 +680,8 @@ export class Arena extends DurableObject {
       score = patch.ai[bot * 7 + 5];
     }
     /* Decide synchronously, before another message can be processed. Flush the last positions ahead of the result. */
-    this.rwin = { t, win, score, bot, peer: bot < 0 ? s.id : '', nm: bot < 0 ? s.pres.nm || 'Rider' : '', tok: bot < 0 ? s.tok : '' };
+    this.boxAt.clear();
+    this.rwin = { layout: ((this.rwin?.layout || 0) + 1) % 3, t, win, score, bot, peer: bot < 0 ? s.id : '', nm: bot < 0 ? s.pres.nm || 'Rider' : '', tok: bot < 0 ? s.tok : '' };
     /* Freeze the old target in the result. Commit the new rules and result together, before the first frame of the next match. */
     const next = this.localRules()?.pending;
     if (next) {
@@ -753,6 +798,9 @@ export class Arena extends DurableObject {
     switch (m.t) {
       case 'k': this.send(ws, '{"t":"k"}'); return;
       case 'h': return this.hello(ws, s, m);
+      case 'boxes':
+        if (s.hello && now() - (s.boxT || 0) >= 1000) { s.boxT = now(); this.boxState(ws, s); }
+        return;
       case 'o': { /* 2.73: the owner's browser shows its private key; a few tries per connection (switching names sends it again) */
         if (!s.hello) return;
         s.oc = (s.oc | 0) + 1;
@@ -766,12 +814,14 @@ export class Arena extends DurableObject {
         const patch = cleanPresence(m.d);
         if (s.room.startsWith('main') && m.round !== undefined && m.round !== (this.rwin?.t || 0)) {
           /* An in-flight score must not replace the next match's positions or a new host's bot scores. */
-          if (patch.me) delete patch.me;
-          if (patch.ai) delete patch.ai;
+          for (const k of RIDE_FIELDS) if (patch[k]) delete patch[k];
         }
         if (!Object.keys(patch).length) return;
         if ('nm' in patch && s.nm0) { s.nm0 = patch.nm || s.nm0; patch.nm = HIDDEN_NM; } /* 2.75: a name the owner reset stays "Rider" */
         const mc0 = Array.isArray(s.pres.mc) ? s.pres.mc[0] : undefined, al0 = Array.isArray(s.pres.me) ? s.pres.me[4] : undefined;
+        const jumped = patch.jp && patch.jp.some((v,i) => v !== (s.pres.jp?.[i] || 0));
+        if (patch.me) s.epoch = this.rwin?.t || 0;
+        if (patch.ib || patch.ax) this.trackBoxes(s, patch);
         Object.assign(s.pres, patch);
         if ((Array.isArray(patch.tn) || patch.ta === 1) && s.room.startsWith('lb-') && on(this.env, 'DISCORD_TOURNAMENTS')) this.feedTourney(s);
         if (Array.isArray(patch.tn) && s.room.startsWith('lb-')) this.ctx.waitUntil(this.dailyWatch(s).catch((e) => console.log('daily watch failed', String(e && e.message || e).slice(0, 200))));
@@ -784,7 +834,7 @@ export class Arena extends DurableObject {
         if (s.room.startsWith('main') && (patch.me || patch.ai)) this.checkScore(s, patch, m.round);
         this.save(ws, s, false);
         /* a new corner (a turn) or a crash changes what everybody else has to draw, so that batch goes out now instead of waiting for the timer */
-        const urgent = (Array.isArray(patch.mc) && patch.mc[0] !== mc0) || (Array.isArray(patch.me) && al0 !== undefined && patch.me[4] !== al0);
+        const urgent = jumped || (Array.isArray(patch.mc) && patch.mc[0] !== mc0) || (Array.isArray(patch.me) && al0 !== undefined && patch.me[4] !== al0);
         if (urgent) this.flush(); else this.scheduleFlush();
         return;
       }
@@ -848,17 +898,26 @@ export class Arena extends DurableObject {
     s.by = typeof m.u === 'string' ? m.u.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 40) : '';
     if (admBanned(this.adm, s.by, now())) { this.admOut(ws, s); return; } /* 2.74: banned by the owner */
     s.pres = cleanPresence(m.p);
+    s.epoch = this.rwin?.t || 0;
     if (s.pres.me) s.meT = now();
     s.hello = true;
     this.save(ws, s, true);
     const list = [];
-    for (const [id, p] of peers) list.push({ id, by: p.by, p: p.pres });
+    for (const [id, p] of peers) {
+      let pres = p.pres;
+      if (s.room.startsWith('main') && (p.epoch || 0) !== s.epoch) {
+        pres = { ...pres };
+        for (const k of RIDE_FIELDS) delete pres[k];
+      }
+      list.push({ id, by: p.by, p: pres });
+    }
     /* tok: a secret for this connection only (never sent to anybody else). A rider who wins a public round shows it to claim the prize (src/chal.js). */
     s.tok = [...crypto.getRandomValues(new Uint8Array(12))].map((x) => x.toString(16).padStart(2, '0')).join('');
     this.save(ws, s, true);
     const ap = this.adm ? { ...admPublic(this.adm, now()), ru: this.activeRules() } : null;
     const round = s.room.startsWith('main') ? this.roundState() : undefined;
-    this.send(ws, { t: 'w', id: s.id, peers: list, tok: s.tok, round, ...(ap && (ap.bx || ap.ru || ap.ev) ? { adm: ap } : {}) });
+    this.send(ws, { t: 'w', grid: 2, id: s.id, peers: list, tok: s.tok, round, ...(ap && (ap.bx || ap.ru || ap.ev) ? { adm: ap } : {}) });
+    if (this.boxAt.size) this.boxState(ws, s);
     this.broadcast({ t: 'j', id: s.id, by: s.by, p: s.pres }, ws);
     this.reportStatus(s.room);
     if (s.pres.me) this.liveCheck(s.room);

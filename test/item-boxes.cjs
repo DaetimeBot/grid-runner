@@ -1,5 +1,5 @@
 /* Item boxes (2.71): one kind of rainbow mystery box again (2.70.0 had red, blue and green boxes, each with its own items); a roll gives
-   any of the seven items, the slot spins through all seven; the counts kept for /items; the boxes on the minimap as small hollow white
+   any of twelve items, the slot cycles their icons; the counts kept for /items; the boxes on the minimap as small hollow white
    squares. Runs on the game file, no server:
      node test/item-boxes.cjs [path to grid-runner.html]      (needs Playwright) */
 const { chromium } = require('playwright');
@@ -51,10 +51,10 @@ const ok = (c, m, x) => {
   ok(T.oneTex === 1, 'every box has the same "?" picture', T.oneTex);
   ok(T.cycle && T.diff && T.same4, 'the boxes cycle through the rainbow, each a little apart from the next', T);
 
-  /* ---- rolls: any of the seven, the old weights ---- */
+  /* ---- rolls: all twelve, blended catch-up weights ---- */
   const R = await p.evaluate(() => {
     const o = {};
-    o.any = [...new Set(Array.from({ length: 3000 }, () => itemPick()))].sort().join();
+    o.any = [...new Set(Array.from({ length: 3000 }, () => itemPick()))].sort((a,b)=>a-b).join();
     const pct = back => {
       const c = {};
       for (let i = 0; i < 20000; i++) { const x = itemPick(back); c[x] = (c[x] || 0) + 1; }
@@ -65,10 +65,10 @@ const ok = (c, m, x) => {
     o.last = pct(1);
     return o;
   });
-  ok(R.any === '1,2,3,4,5,6,7', 'a box can give any of the seven items', R.any);
-  ok(R.lead[4] > 18 && R.lead[5] < 7 && R.last[5] > 13 && R.last[4] < 12, 'the leader mostly gets Mines and few Pulses; the last rider the other way round', R);
+  ok(R.any === '1,2,3,4,5,6,7,8,9,10,11,12', 'a box can give any of the twelve items', R.any);
+  ok(R.lead[4] <= 12 && R.lead[5] <= 6 && R.last[5] >= 8 && R.last[4] < 7, 'less frequent Mines across the field and more Pulses for a trailing rider', R);
 
-  /* ---- taking a box: the slot spins through all seven, the counts ---- */
+  /* ---- taking a box: the slot cycles the pool, the counts ---- */
   const K = await p.evaluate(() => {
     const o = {};
     run = true; paused = false; duel = false; spawn(P, true); P.alive = true; P.g.visible = true; itemReset(); istReset(); invT = now + 9;
@@ -76,7 +76,7 @@ const ok = (c, m, x) => {
     P.p.set(b.x - 9, 0, b.z); bxPx = b.x - 9; bxPz = b.z;
     P.p.set(b.x + 3, 0, b.z);
     itemStep(0.016);
-    o.took = [b.gone, itmPend >= 1 && itmPend <= 7];
+    o.took = [b.gone, itmPend >= 1 && itmPend <= 12];
     const icons = new Set();
     const t0 = now;
     for (let i = 0; i < 60; i++) { now = t0 + i * 0.02; hudI = ''; itmUi(); icons.add(document.getElementById('itmi').innerHTML); }
@@ -85,13 +85,19 @@ const ok = (c, m, x) => {
     itmRoll = now - 1; itemStep(0.016);
     o.got = itm;
     o.ist1 = { bx: IST.bx, p: IST.p.slice() };
+    /* Provide a valid target/landing if this random roll needs one. */
+    if (itm===9||itm===11){
+      P.p.set(0,0,0);P.a=0;
+      for(const a of AIs){a.off=true;clearTrail(a)}
+      if(itm===11){const a=AIs[0];a.off=false;a.alive=true;addPt(a,0,20)}
+    }
     itemUse();
     o.ist2 = IST.u.slice();
     return o;
   });
   ok(K.took[0] && K.took[1], 'riding through a box takes it and rolls an item', K.took);
-  ok(K.icons === 7, 'while it rolls the slot spins through all seven items', K.icons);
-  ok(K.got >= 1 && K.got <= 7 && K.ist1.bx === 1 && K.ist1.p[K.got] === 1, 'the box and the roll are counted', K);
+  ok(K.icons === 12, 'the slot can display all twelve icons during a roll', K.icons);
+  ok(K.got >= 1 && K.got <= 12 && K.ist1.bx === 1 && K.ist1.p[K.got] === 1, 'the box and the roll are counted', K);
   ok(K.ist2[K.got] === 1, 'and so is using it', K.ist2);
 
   /* ---- derezzes and saves counted where they are decided ---- */

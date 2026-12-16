@@ -191,20 +191,60 @@ function checkWin() {
   const rs = rows(),
     w = rs[0];
   if (!w || w.k < WIN) return;
+  /* Private matches decide locally. Flush the winning human or bot score
+     even when the regular send interval has not elapsed before the break. */
+  if (room && lob.started && room === lob.r) netSend(true);
   finishMatch(rs, WIN, 7000);
+}
+/* Late joins receive a snapshot from the active room. Normal pickups still
+   arrive through presence, and never shorten an already known cooldown. */
+function arenaBoxSync(r, m) {
+  if (r !== room || m.peer !== 'srv' || !run || duel || tnOn() || over || admNoItems() || !Array.isArray(m.data)) return;
+  for (const [id, ms] of m.data) {
+    const b = BX[id];
+    if (!b || !(ms > 0 && ms <= 10000)) continue;
+    b.until = Math.max(b.gone ? b.until : 0, now + ms / 1000);
+    b.gone = true;
+  }
+}
+function arenaRestart(welcomed = false) {
+  resetScores();
+  itemReset();
+  if (!lob.started) arenaLayout(LIVE && room === mainRoom ? mainRoom?.layout || 0 : (arenaLayoutId + 1) % 3);
+  admRuleTick();
+  grace = now + 3;
+  invT = 0;
+  /* Old paths must never span the new geometry, even if the previous bot host left. */
+  for (const c of C) {
+    clearTrail(c);
+    c.wp.length = 0;
+    c.tcs = undefined;
+    c.net = null;
+    c.alive = c.g.visible = false;
+    c.inv = 0;
+    c.t = 0;
+  }
+  if (welcomed && room?.peers) ingest({ peers: room.peers() });
+  spawn(P, true);
+  for (const c of AIs) if (isHost && !c.off) spawn(c, false);
 }
 /* The shim delivers each public result once. A reconnect can recover it during the break using the original connection. */
 function arenaResult(m) {
   if (!LIVE || m.peer !== 'srv' || !run || duel || room !== mainRoom || lob.started || tnOn()) return;
   const d = m.data;
-  if (!m.previous || over) return;
+  if (over) return;
+  if (!m.previous) {
+    /* Joining a friend can start the ride while the new socket is still opening. */
+    if (arenaLayoutId !== mainRoom.layout || m.hopped) arenaRestart(true);
+    return;
+  }
   if (!d.left) {
     /* Catch up after a longer outage without replaying the old podium over a new match. */
     if (d.peer === m.previous.id) {
       rewardMatch(m.previous.tok);
       rpAuto();
     }
-    resetScores();
+    arenaRestart(true);
     return;
   }
   const rs = rows(),
@@ -246,12 +286,8 @@ function finishMatch(rs, win, delay, tok) {
     $('nextRules')?.remove();
     rpAuto();
     over = false;
-    resetScores();
-    admRuleTick();
-    itemReset();
-    grace = now + 3;
+    arenaRestart();
     $('win').style.display = 'none';
-    spawn(P, false);
     say('New match');
   }, delay);
 }

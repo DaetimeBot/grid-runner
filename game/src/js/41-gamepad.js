@@ -572,7 +572,7 @@ function padHow(h) {
 const PAD_MAP = [
   ['Turn left / right', 'D-pad, LB / RB (L1 / R1) or the left stick'],
   ['Boost', 'A (Cross), RT or LT (R2 or L2)'],
-  ['Use item', 'X (Square) or D-pad down'],
+  ['Use item', 'X (Square) or D-pad down. Press again to cancel Turbo.'],
   ['Watch a rider', 'Y (Triangle) after a derez'],
   ['Ride again', 'A while watching'],
   ['Leaderboard', 'hold View (Share)'],

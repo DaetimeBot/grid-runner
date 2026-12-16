@@ -35,7 +35,8 @@ async function mk(browser,peer,by,name,opts,solo){
  const st=pg=>pg.evaluate(()=>({alive:P.alive,sh:shield,score:P.score,stun:P.stun>now,invT:invT>now}));
  const use=(pg,id)=>pg.evaluate(id=>{itm=id;itmPend=0;itmRoll=0;itemUse();return 1},id);
  /* every case rides in its own lane, both riders heading the same way, so no rider ever meets a wall left by an earlier case */
- let lane=0;const nz=()=>-400+60*(lane++);
+ /* Stay off the shared 70-unit tower rows, including each Pulse offset. */
+ let lane=0;const nz=()=>[-385,-315,-245,-157,-35,35,105,175,245][lane++];
  /* ---------- Pulse: very close riders are derezzed and the kill is Alice's ---------- */
  const pulse=async(dz,extra)=>{const z0=nz();await prep(Al.page,-300,z0,Math.PI/2);await prep(Bo.page,-300,z0+dz,Math.PI/2);await settle();if(extra)await Bo.page.evaluate(extra);
   /* 2.70: Alice is protected for a moment after the jump; now and then she landed on a stray wall of Bob's and was derezzed, which failed the 50-unit case (it did on 2.69 too) */
@@ -62,7 +63,7 @@ async function mk(browser,peer,by,name,opts,solo){
  ok(w1[0].alive&&w1[0].n<w0[0].n/2,'Trail Wipe erases her wall and she keeps riding',[w0[0],w1[0]]);ok(w1[1].alive&&w1[1].n<w0[1].n/2,'and Bob sees the wall disappear too',[w0[1],w1[1]]);
  /* ---------- the Pulse's slowing field (2.70): Alice's Pulse goes off far from Bob, then Bob rides into the field ---------- */
  await prep(Al.page,-300,-300,Math.PI/2);await prep(Bo.page,300,300,Math.PI);await settle();await use(Al.page,5);
- const fz=await Al.page.evaluate(()=>({x:szx,z:szz,t:Math.round((szT-now)*10)/10}));ok(fz.t>4.5&&fz.t<=5,'the Pulse of Alice leaves a field for 5 seconds',fz);
+ const fz=await Al.page.evaluate(()=>({x:szx,z:szz,t:Math.round((szT-now)*10)/10}));ok(fz.t>2.5&&fz.t<=3,'the Pulse of Alice leaves a field for 3 seconds',fz);
  await Bo.page.waitForTimeout(300);await prep(Bo.page,fz.x,fz.z+10,Math.PI/2);await Bo.page.waitForTimeout(450);
  const z1=await Promise.all([st(Al.page),st(Bo.page),Bo.page.evaluate(()=>{const q=[...remotes.values()][0];return{zone:q.zone,vis:!!q.zg&&q.zg.visible,msg:$('msg').textContent}}),Al.page.evaluate(()=>({own:now<szT,vis:!!P.zg&&P.zg.visible}))]);
  ok(z1[1].stun&&z1[1].alive&&!z1[0].stun,'Bob riding into the field is slowed, Alice is not',[z1[0],z1[1]]);ok(z1[2].zone&&z1[2].vis&&z1[3].own&&z1[3].vis,'both screens draw the field',[z1[2],z1[3]]);
@@ -81,7 +82,7 @@ async function mk(browser,peer,by,name,opts,solo){
   reset();a=put(2,-300,-240);itm=5;itmRoll=0;itemUse();o.pulseSlow=a.alive&&a.stun>now;
   reset();itm=5;itmRoll=0;itemUse();a=put(3,-300,-290);a.stun=0;itemStep(.016);o.zoneSlow=a.alive&&a.stun>now;
   return o});
- ok(bot.laserKills,'Laser derezzes a bot in your game and you get the kill',bot);ok(bot.laserMiss,'Laser misses a bot off the line',bot);ok(bot.pulseKills,'Pulse derezzes a bot within 30 units',bot);
+ ok(bot.laserKills,'Laser derezzes a bot in your game and you get the kill',bot);ok(bot.laserMiss,'Laser misses a bot off the line',bot);ok(bot.pulseKills,'Pulse derezzes a bot within 25 units',bot);
  ok(bot.pulseShield,'a bot\'s shield soaks the Pulse',bot);ok(bot.pulseSlow,'a bot 60 units away is only slowed',bot);ok(bot.zoneSlow,'a bot that rides into a Pulse field is slowed',bot);
  ok(!S.errs.length,'solo: no errors',S.errs);
  await browser.close();console.log(fails?'FAILED '+fails:'ALL OK');process.exit(fails?1:0)})();

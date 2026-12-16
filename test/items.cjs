@@ -45,18 +45,18 @@ async function mk(browser,peer,by,name,opts,solo){
  ok(L.inArena&&L.noTower&&L.centre,'every box is inside the arena, clear of towers and away from the start',L);
  ok(L.minD>=6,'boxes never overlap each other (closest pair '+L.minD+')',L.minD);
  ok(L.small2[0]===24&&L.small2[1],'a smaller arena lays the boxes out again inside it',L.small2);ok(L.back,'and going back gives the same spots (no randomness)');
- ok(L.itm[1]==='Turbo,Shield,Phase,Mine,Pulse,Laser,Trail Wipe'&&L.ic===8,'seven items, each with an icon (2.70: Slow Zone went into the Pulse, Decoy is gone)',L.itm);
+ ok(L.itm[1]==='Turbo,Shield,Phase,Mine,Pulse,Laser,Trail Wipe,Air Brake,Blink,Second Chance,Trail Breaker,Overcharge'&&L.ic===13,'twelve items, each with an icon',L.itm);
  const S2=await mk(browser,'pS2','uS2','Dae2',{viewport:{width:640,height:360}},true);await S2.page.click('#go');await S2.page.waitForTimeout(700);
  const a2=await S2.page.evaluate(()=>JSON.stringify(BX.map(b=>[Math.round(b.x*100)/100,Math.round(b.z*100)/100])));ok(a2===L.a,'a second page lays them out in exactly the same spots');await S2.ctx.close();
  /* ---------- item roll weights ---------- */
  const W=await S.page.evaluate(()=>{const o={};const real=rows;
-  const fake=n=>{rows=()=>Array.from({length:n},(_,i)=>({me:i===FAKE,nm:'r'+i}))};
+  const fake=n=>{rows=()=>Array.from({length:n},(_,i)=>({me:i===FAKE,nm:'r'+i,k:n-i}))};
   const run_=(n,pos)=>{FAKE=pos;fake(n);const c=Array(ITM.length).fill(0);for(let i=0;i<60000;i++)c[itemPick()]++;return c.map(x=>Math.round(x/60)/10)};/* percent with one decimal: 60000 rolls (2.65.2; 6000 rolls rounded to whole percents left the Phase check 2 points of room, and it failed now and then) */
   window.FAKE=0;o.lead=run_(8,0);o.last=run_(8,7);o.mid=run_(8,3);o.alone=run_(1,0);rows=real;return o});
  console.log(JSON.stringify(W));
  ok(W.lead.slice(1).every(x=>x>0)&&W.last.slice(1).every(x=>x>0),'every item can come up for everyone',W);
- ok(W.lead[5]<W.last[5]-8&&W.lead[2]>W.last[2]+4&&W.lead[4]>W.last[4]+8&&W.last[3]>W.lead[3]+3&&W.last[6]>W.lead[6]+4,'the leader gets more Shield and Mine, the last rider more Phase, Pulse and Laser',[W.lead,W.last]);
- ok(W.last[5]>=11&&W.lead[5]<=8,'last place: Pulse about one roll in seven; leader under 8 percent',[W.lead[5],W.last[5]]);
+ ok(W.lead[5]<W.last[5]-4&&W.lead[2]>W.last[2]+5&&W.lead[4]>W.last[4]+3&&W.last[3]>W.lead[3]+3&&W.last[6]>W.lead[6]+1,'the leader gets more Shield and Mine, the last rider more Phase, Pulse and Laser',[W.lead,W.last]);
+ ok(W.last[5]>=8&&W.lead[5]<=6&&W.lead[4]<12,'a trailing rider sees more Pulses and even the leader has fewer than 12 percent Mines',[W.lead[5],W.last[5]]);
  ok(W.alone.slice(1).every(x=>x>0)&&Math.abs(W.mid[5]-W.alone[5])<=6,'alone or mid-table is somewhere in between',[W.mid,W.alone]);
  /* ---------- pickup ---------- */
  const K=await S.page.evaluate(()=>{const o={};run=true;paused=false;duel=false;spawn(P,true);P.g.visible=true;P.alive=true;itemReset();
@@ -86,7 +86,7 @@ async function mk(browser,peer,by,name,opts,solo){
  ok(K.near[0]===false&&K.near[1]===0,'a rider 9 units away does not take a box',K.near);
  ok(K.hit[0]&&K.hit[1]&&K.hit[2]&&K.hit[3]===3,'riding through a box in one frame takes it, counts it and says which one',K.hit);
  ok(K.rollWait===0,'the item is not there until the roll ends',K.rollWait);ok(K.noSecond,'no second box while rolling');
- ok(K.got[0]&&K.got[1]===0&&K.item>=1&&K.item<=7,'after the roll you hold an item',K);ok(K.holding,'holding an item, boxes are ignored');
+ ok(K.got[0]&&K.got[1]===0&&K.item>=1&&K.item<=12,'after the roll you hold an item',K);ok(K.holding,'holding an item, boxes are ignored');
  ok(K.resp[0]===false&&K.resp[1],'a box comes back after its time, with a pop-in',K.resp);
  ok(K.drawn&&K.goneHidden,'a box is drawn near you and not drawn while taken',K);ok(K.duelHidden&&K.menuHidden,'no boxes in duels or on the menu',K);
  ok(K.jump===true&&K.jump2===true,'after a long jump only the spot you land on counts',K);ok(K.dead,'a derezzed rider takes nothing');
@@ -141,14 +141,14 @@ async function mk(browser,peer,by,name,opts,solo){
  ok(U.mine.join()==='1,true,true,true,0','Mine: lobbed about 26 units ahead',U.mine);ok(U.max===3,'at most three mines at once (the oldest goes)',U.max);
  ok(U.dir[0]>=20&&U.dir[0]<=30&&U.dir[1],'a mine goes where you are facing',U.dir);ok(U.edge,'and never outside the arena',U.edge);
  ok(U.pulse[0]&&U.pulse[1]===0&&U.pulse[2]===0&&U.pulse[3]===0,'Pulse: counted and centred on you',U.pulse);
- ok(U.field[0]===0&&U.field[1]===0&&U.field[2]===5,'Pulse: leaves a slowing field on the spot for 5 seconds (2.70)',U.field);
+ ok(U.field[0]===0&&U.field[1]===0&&U.field[2]===3,'Pulse: leaves a slowing field on the spot for 3 seconds',U.field);
  ok(U.paused===1&&U.dead===1&&U.duel===1,'no use while paused, derezzed or in a duel',[U.paused,U.dead,U.duel]);
  /* ---------- effects in the ride ---------- */
  await S.page.evaluate(()=>{run=true;paused=false;duel=false;spawn(P,true);P.g.visible=true;P.alive=true;itemReset();invT=now+1});await S.page.waitForTimeout(1500);
  const R1=await S.page.evaluate(()=>{const o={};P.e=1;P.p.set(0,0,0);clearTrail(P);P.a=0;P.v=0;invT=0;itm=1;itemUse();return o});await S.page.waitForTimeout(1400);
  const R2=await S.page.evaluate(()=>({v:Math.round(P.v),e:Math.round(P.e*100)/100,alive:P.alive}));
  ok(R2.v>=100&&R2.e===1&&R2.alive,'Turbo: boost speed with no energy drain',R2);
- await S.page.evaluate(()=>{turboT=0;P.p.set(150,0,-300);clearTrail(P);P.a=Math.PI;P.v=74;P.stun=now+3});await S.page.waitForTimeout(1000);
+ await S.page.evaluate(()=>{turboT=0;P.p.set(0,0,-130);clearTrail(P);P.a=0;P.v=74;P.stun=now+3});await S.page.waitForTimeout(1000);
  const R3=await S.page.evaluate(()=>({v:Math.round(P.v),alive:P.alive}));
  ok(R3.v<60&&R3.alive,'a stunned rider is slowed to about half speed',R3);
  await S.page.evaluate(()=>{P.stun=0});await S.page.waitForTimeout(1000);
@@ -156,14 +156,14 @@ async function mk(browser,peer,by,name,opts,solo){
  /* ---------- remote pulse and mines (receiving) ---------- */
  const X=await S.page.evaluate(()=>{const o={};run=true;paused=false;duel=false;spawn(P,true);P.g.visible=true;P.alive=true;itemReset();shield=false;invT=0;P.e=1;P.p.set(0,0,0);
   const from={nm:'Rex'};
-  pulseHit(40,0,from);o.near=[P.stun>now,P.e<=.5];P.stun=0;P.e=1;
+  pulseHit(40,0,from);o.near=[P.stun>now,P.e===.75];P.stun=0;P.e=1;
   pulseHit(100,0,from);o.far=[P.stun===0,P.e];
   shield=true;pulseHit(30,0,from);o.sh=[shield,P.stun===0,P.alive];
   P.alive=false;pulseHit(10,0,from);o.dead=P.stun===0;P.alive=true;
   duel=true;pulseHit(10,0,from);o.duel=P.stun===0;duel=false;
   pulseHit(10,0,P);o.self=P.stun===0;
   return o});
- ok(X.near[0]&&X.near[1],'a Pulse 40 units away slows you and takes half your energy',X.near);ok(X.far[0]&&X.far[1]===1,'a Pulse 100 units away does nothing',X.far);
+ ok(X.near[0]&&X.near[1],'a Pulse 40 units away slows you and takes a quarter of your energy',X.near);ok(X.far[0]&&X.far[1]===1,'a Pulse 100 units away does nothing',X.far);
  ok(X.sh[0]===false&&X.sh[1]&&X.sh[2],'a Shield soaks a Pulse',X.sh);ok(X.dead&&X.duel&&X.self,'not while derezzed, in a duel, or from your own Pulse',X);
  const N=await S.page.evaluate(()=>{const o={};run=true;paused=false;duel=false;spawn(P,true);P.g.visible=true;P.alive=true;itemReset();shield=false;invT=0;P.p.set(100,0,100);bxPx=100;bxPz=100;
   const r=mk(0xff00ff,false,'Mx');r.kind='remote';r.peer='rm1';r.alive=true;r.g.visible=true;r.nm='Mx';remotes.set('rm1',r);
@@ -280,8 +280,8 @@ async function mk(browser,peer,by,name,opts,solo){
  const ph=await Bo.page.evaluate(()=>{const r=[...remotes.values()][0];return{ph:r.ph,b:!!r.phb&&r.phb.visible}});ok(ph.ph===1&&ph.b,'Bob sees the violet Phase bubble around Alice',ph);
  await Al.page.evaluate(()=>{phaseT=0;invT=0});await Al.page.waitForTimeout(400);const ph2=await Bo.page.evaluate(()=>{const r=[...remotes.values()][0];return{ph:r.ph,b:!!r.phb&&r.phb.visible}});ok(ph2.ph===0&&!ph2.b,'and it goes when Phase ends',ph2);
  /* Alice's mine reaches Bob's screen and kills Bob when he rides over it */
- await Al.page.evaluate(()=>{P.p.set(0,0,0);P.a=0;P.v=0;P.mines.length=0;P.mines.push([200,200,now]);mnSeq=(mnSeq+1)%1000});
- await Bo.page.evaluate(()=>{spawn(P,true);P.alive=true;P.g.visible=true;invT=0;P.e=1;P.p.set(200,0,230);P.a=Math.PI;P.v=74});
+ await Al.page.evaluate(()=>{P.p.set(0,0,0);P.a=0;P.v=0;P.mines.length=0;P.mines.push([0,200,now]);mnSeq=(mnSeq+1)%1000});
+ await Bo.page.evaluate(()=>{spawn(P,true);P.alive=true;P.g.visible=true;invT=0;P.e=1;P.p.set(0,0,230);P.a=Math.PI;P.v=74});
  await Al.page.evaluate(()=>{window.__k0=+$('k').textContent;window.__sc0=P.score||0});
  await Bo.page.waitForTimeout(150);
  const mseen=await Bo.page.evaluate(()=>{const r=[...remotes.values()][0];return r.mines.length});await Bo.page.waitForTimeout(1500);
@@ -291,14 +291,14 @@ async function mk(browser,peer,by,name,opts,solo){
  ok(mseen===1,'Bob sees Alice\'s mine (one of them)',mseen);ok(!bd.alive,'Bob rides into the mine and is derezzed on his own screen',bd);
  ok(ad.k===ad.k0+1,'Alice gets the kill',ad);ok(ad.mines===0&&bd.mines===0,'and the mine is gone on both screens',[ad.mines,bd.mines]);
  /* Shield soaks it */
- await prep(Bo.page,200,230,Math.PI);await Bo.page.evaluate(()=>{shield=true;invT=0;P.v=74});
- await Al.page.evaluate(()=>{P.mines.push([200,200,now]);mnSeq=(mnSeq+1)%1000});await Bo.page.waitForTimeout(1500);
+ await prep(Bo.page,105,230,Math.PI);await Bo.page.evaluate(()=>{shield=true;invT=0;P.v=74});
+ await Al.page.evaluate(()=>{P.mines.push([105,200,now]);mnSeq=(mnSeq+1)%1000});await Bo.page.waitForTimeout(1500);
  const bs=await Bo.page.evaluate(()=>({alive:P.alive,sh:shield}));ok(bs.alive&&bs.sh===false,'Bob\'s Shield soaks the mine and he rides on',bs);
  /* Pulse: near is stunned, far is not */
  await Al.page.evaluate(()=>{P.mines.length=0;mnSeq=(mnSeq+1)%1000;P.p.set(-300,0,-300);P.a=Math.PI/2;P.v=0});
  await prep(Bo.page,-300,-260,Math.PI);
  await Al.page.evaluate(()=>{P.p.set(-300,0,-300);itm=5;itmRoll=0;itemUse()});await Bo.page.waitForTimeout(600);
- const pn=await Bo.page.evaluate(()=>{const r=[...remotes.values()][0];return{stun:P.stun>now,e:P.e<=.7,alive:P.alive,pus:r.pus,p:[P.p.x|0,P.p.z|0],rp:[r.p.x|0,r.p.z|0],invT:invT>now,sh:shield}});if(0)console.log('PN',JSON.stringify(pn),JSON.stringify(await Al.page.evaluate(()=>({alive:P.alive,seq:puSeq,p:[P.p.x|0,P.p.z|0],run,paused}))));ok(pn.stun&&pn.e&&pn.alive,'Bob 40 units from Alice\'s Pulse is slowed and drained',pn);
+ const pn=await Bo.page.evaluate(()=>{const r=[...remotes.values()][0];return{stun:P.stun>now,e:P.e>=.75&&P.e<.9,alive:P.alive,pus:r.pus,p:[P.p.x|0,P.p.z|0],rp:[r.p.x|0,r.p.z|0],invT:invT>now,sh:shield}});if(0)console.log('PN',JSON.stringify(pn),JSON.stringify(await Al.page.evaluate(()=>({alive:P.alive,seq:puSeq,p:[P.p.x|0,P.p.z|0],run,paused}))));ok(pn.stun&&pn.e&&pn.alive,'Bob 40 units from Alice\'s Pulse is slowed and drained',pn);
  await prep(Bo.page,300,300,0);await Bo.page.waitForTimeout(400);await Al.page.evaluate(()=>{itm=5;itmRoll=0;itemUse()});await Bo.page.waitForTimeout(600);
  const pf=await Bo.page.evaluate(()=>({stun:P.stun>now,e:P.e}));ok(!pf.stun&&pf.e>.9,'Bob far away is not affected',pf);
  const errs=[...Al.errs,...Bo.errs];ok(!errs.length,'two pages: no errors',errs);

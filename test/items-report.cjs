@@ -27,11 +27,11 @@ const post = (body, h = {}) => fetch(SITE + '/items', { method: 'POST', headers:
   const page = await fetch(SITE + '/items');
   ok(page.ok && /text\/html/.test(page.headers.get('content-type')) && /No reports yet/.test(await page.text()), 'the /items page says there are none yet');
   const { bx: _bx, ...old } = good; /* a page on 2.70.0 sends the boxes by color (b) */
-  ok((await post({ ...old, v: '2.70.0-x', sec: 99999, d: 'toaster', k: 'nonsense', b: [-5, 1e9, 'a'], p: [1, 2, 3, 4, 5, 6, 7, 8, 9], s: -4 })).status === 204, 'a 2.70.0 report with silly numbers is accepted but tidied');
+  ok((await post({ ...old, v: '2.70.0-x', sec: 99999, d: 'toaster', k: 'nonsense', b: [-5, 1e9, 'a'], p: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13], s: -4 })).status === 204, 'a 2.70.0 report with silly numbers is accepted but tidied');
   let S = await sum();
   ok(S.n === 1 && S.min === 60 && S.versions[0].k === '2.70.0' && S.saves === 0, 'the riding time and version are tidied', S);
   ok(S.boxes === 999, 'its boxes by color are added up into one count, kept between 0 and 999', S.boxes);
-  ok(S.items.length === 7 && S.items.map((i) => i.got).join() === '1,2,3,4,5,6,7', 'only the seven items are kept', S.items.map((i) => i.got));
+  ok(S.items.length === 12 && S.items[11].k === 'Overcharge' && S.items.map((i) => i.got).join() === '1,2,3,4,5,6,7,8,9,10,11,12', 'only the twelve items are kept', S.items.map((i) => i.got));
   const codes = []; for (let i = 0; i < 7; i++) codes.push((await post(good, { 'CF-Connecting-IP': '10.4.4.4' })).status);
   ok(codes.filter((c) => c === 204).length === 6 && codes[6] === 429, 'one address can send 6 a minute', codes);
   ok((await post({ ...good, v: '1.2.3' })).status === 204, 'a report from another version');
@@ -62,13 +62,18 @@ const post = (body, h = {}) => fetch(SITE + '/items', { method: 'POST', headers:
   const got = await p.evaluate(() => {
     istReset(); itemReset(); invT = now + 9;
     const b = BX.find((x) => !x.gone);
+    // Pin this reporting fixture to Overcharge. Blink and Trail Breaker
+    // require safe/valid targets and can correctly decline to spend a roll.
+    const pick = itemPick;
+    itemPick = () => 12;
     P.p.set(b.x - 9, 0, b.z); bxPx = b.x - 9; bxPz = b.z; P.p.set(b.x + 3, 0, b.z); itemStep(0.016);
+    itemPick = pick;
     itmRoll = now - 1; itemStep(0.016); const id = itm; itemUse();
     IST.sec = 10; perfSend();
     return { id, bx: IST.bx, sec: IST.sec };
   });
   await sleep(800);
-  ok(got.id >= 1 && got.id <= 7 && got.bx === 1 && sent.length === 0, 'after a short ride nothing is sent and the counts are kept', [got, sent.length]);
+  ok(got.id === 12 && got.bx === 1 && sent.length === 0, 'after a short ride nothing is sent and the counts are kept', [got, sent.length]);
   const before = (await sum()).n;
   await p.evaluate(() => { IST.sec = 40; perfSend(); });
   ok(await until(async () => (await sum()).n > before), 'after a longer ride the counts are sent with the frame-rate summary');

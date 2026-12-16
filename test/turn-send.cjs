@@ -166,7 +166,11 @@ assert.deepEqual(extra, [0, 0, 0, 0], 'control messages do not consume a positio
 {
   const { frame, room, positions, advance } = fixture();
   frame(6, true);
+  room.setRound({ id: 71, layout: 2 }, true);
   room.hop(2);
+  room.hop(1);
+  room.setRound({ id: 71, layout: 2 }, true);
+  assert.equal(room.layout, 2, 'returning before a hop completes still restores the map');
   advance(32);
   assert.equal(positions.length, 1, 'a pending turn does not leak to a new socket');
 }

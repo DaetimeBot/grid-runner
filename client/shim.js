@@ -98,6 +98,7 @@
     this.kids = new Set();
   }
   var R = Room.prototype;
+  var rideFields = ['me','ai','mc','ac','jp','br','ib','mn','pu','ph','lz','wi','sz','ax','am','sd'];
 
   R.open = function () { return !!this.ws && this.ws.readyState === 1 && this.myId !== null; };
   R.target = function () { return this.root ? 'main-' + this.shard : this.name; };
@@ -213,6 +214,8 @@
     if (!this.root || n < 1 || n > SHARDS || this.left) return;
     if (this.shard === n && this.ws) return;
     this.shard = n;
+    this.roundShard = undefined; /* A full destination can route back to the same round. Always read its layout again. */
+    this.layout = 0;
     this.rtt = this.jit = this.pingAt = 0; /* a different arena needs its own measurement */
     this.tried = 0;
     clearTimeout(this.rt);
@@ -263,7 +266,7 @@
     var self = this;
     if (self.left || self.ws) return;
     var ws;
-    try { ws = new WebSocket(wsBase() + '?r=' + encodeURIComponent(self.target())); } catch (e) { self.lost(null, 0); return; }
+    try { ws = new WebSocket(wsBase() + '?r=' + encodeURIComponent(self.target()) + '&grid=2'); } catch (e) { self.lost(null, 0); return; }
     self.ws = ws;
     self.conns++;
     self.t0 = now();
@@ -272,7 +275,7 @@
       self.lastRecv = now();
       self.sent = {};
       var full = {};
-      for (var k in self.pres) { full[k] = self.pres[k]; self.sent[k] = JSON.stringify(self.pres[k]); }
+      for (var k in self.pres) { if (self.root && rideFields.indexOf(k) >= 0) continue; full[k] = self.pres[k]; self.sent[k] = JSON.stringify(self.pres[k]); }
       self.pend = {};
       try { ws.send(JSON.stringify({ t: 'h', u: uid, p: full })); ws.send(JSON.stringify({ t: 'o', k: lbCur })); self.lastPresence = now(); } catch (e) {}
     };
@@ -282,15 +285,22 @@
   };
   function mkPeer(id, by, p) { return { peer: id, kind: 'viewer', isMe: false, sameTab: false, by: by || '', presence: p || {} }; }
   /* Public matches use the previous result's timestamp as their id. Never retag queued scores from an earlier match. */
-  R.setRound = function (d) {
+  R.setRound = function (d, welcome) {
     if (!this.root || !d) return;
     var same = this.roundShard === this.shard;
     if (same && d.id <= this.round) return;
     this.roundShard = this.shard;
     this.round = d.id;
-    delete this.pend.me;
-    delete this.pend.ai;
-    this.fire('round', { peer: 'srv', data: d, previous: same ? this.roundPeer : null });
+    this.layout = d.layout === 1 || d.layout === 2 ? d.layout : 0;
+    /* Do not let a buffered position, mine, cut or attack cross the round boundary. */
+    for (var i = 0; i < rideFields.length; i++) {
+      var k = rideFields[i];
+      delete this.pend[k]; delete this.sent[k];
+    }
+    this.fire('round', { peer: 'srv', data: d, previous: same ? this.roundPeer : null, hopped: !same && !!this.roundPeer });
+    if (!welcome) this.rem.forEach(function (p) {
+      for (var j = 0; j < rideFields.length; j++) delete p.presence[rideFields[j]];
+    });
   };
   R.rx = function (data) {
     this.lastRecv = now();
@@ -301,6 +311,8 @@
     var i;
     switch (m.t) {
       case 'w':
+        /* During a rolling deploy an older relay cannot describe the new layouts. */
+        if (m.grid !== 2) { this.lost(this.ws, 0); return; }
         /* 2.74: the owner's Double XP and arena rules come with the welcome (and as 'adm' events later), from the server only */
         if (this.root) { NET.adm = m.adm || { bx: 0, ru: null }; NET.admT = now(); }
         this.myId = String(m.id);
@@ -313,7 +325,8 @@
         if (this.root) { NET.shard = this.shard; NET.tok = typeof m.tok === 'string' ? m.tok : ''; setNet('online'); } /* tok: this connection's secret, for claiming a round prize */
         if (this.root) {
           this.fire('adm', { peer: 'srv', data: NET.adm });
-          this.setRound(m.round);
+          this.rebuild(); /* current traffic for a spawn triggered inside setRound */
+          this.setRound(m.round, true);
           this.roundPeer = { id: this.myId, tok: this.tok };
         }
         this.notify();
@@ -321,6 +334,9 @@
         this.waiters = [];
         w.forEach(function (x) { x.ok(); });
         this.sched();
+        break;
+      case 'boxes':
+        if (!this.root || m.round === this.round) this.fire('boxes', { peer: 'srv', data: m.boxes });
         break;
       case 'round':
         this.setRound(m.d);

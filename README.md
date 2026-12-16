@@ -481,6 +481,28 @@ The Leaderboard, Global leaderboard, Settings, Friends and Progress panels (and 
 
 - **Tests:** `node test/xpweek.cjs` (the banner, the countdown, doubling, the end time, the XP table, no double payment, the help text, the Start button on eight screen sizes, and everything back to normal after the week) and the XP lines in `node test/tournament.cjs`.
 
+## Arena & Item Overhaul (version 2.86.0)
+
+The three full-size layouts each have 24 towers, four shortcuts with 46.6 units of usable space and 24 mystery pickups. Public arenas rotate independently. The relay commits the next layout index with the winning result. Riders keep the finished map through the break, then clear old paths and effects before spawning. A welcome carries the current index for late joins and reconnects. Private rooms keep one common layout, tournaments keep their bracket sizes and duels keep their opposing lanes. Browser relay connections and welcomes use grid protocol 2 so incompatible pages need to refresh. The box snapshot carries remaining cooldowns in milliseconds.
+
+Spawning checks a solid-free runway sized for two seconds at full boost, including a Speed Round, space for the chase camera, and room to turn both ways. Starts and retries consider existing traffic, mines and trails. A bounded search across verified lanes widens the search if necessary. A crowded recovery can extend trail protection to 2.15 seconds. Towers and arena edges stay solid. A moving opponent can still cross a lane after a rider starts.
+
+Boxes take 0.35 seconds to roll. Rank contributes one third of the catch-up adjustment and the point gap contributes the rest. No third identical roll in a row, and the pool skips an already active Shield. Use the item control again to stop Turbo. Phase warns before expiry. Mine appears less often, Pulse slows for less time and drains less energy, Laser gives clearer feedback, and Trail Wipe adds a second of trail protection. The item guide and HUD show the new actions.
+
+| Item | Use |
+| --- | --- |
+| Air Brake | Half speed for 1 second. |
+| Blink | Jump 32 units over trails. A blocked route or unsafe landing keeps the item. |
+| Second Chance | Prevent one fatal hit within 12 seconds, with a safe reposition and no score for the hit. |
+| Trail Breaker | Cut a temporary 9-unit-radius hole ahead for 2.2 seconds. |
+| Overcharge | Unlimited boost energy for 4 seconds with manual boost control. |
+
+The relay validates jump counters and temporary openings for players and bots. A jump resets trail interpolation. The item report covers all twelve IDs and accepts older counts. Item pickup pop-ups remain a separate switch in Settings.
+
+A Close Call earns 2 base XP and 5% boost, Thread the Needle earns 3 and 7.5%, and Escape Artist earns 4 and 10%. These moves give no match points. They share a nine-second cooldown and a four-per-minute cap. Repeating the same site or trail escape has a one-minute cooldown. Duels, tournaments and protected movement are excluded.
+
+After building, run node test/arena-safety.cjs, node test/close-passes.cjs, node test/item-overhaul.cjs and node test/item-guide-overhaul.cjs. The two-browser test/arena-overhaul.cjs needs a fresh local Worker with ACCT_OFF set to 1 and SITE pointing at its localhost URL. Run the existing match, pickup, bot, telemetry and relay suites as well.
+
 ## Quicker turn updates (version 2.85.2)
 
 The game now queues every live turn and life change with the socket. Previously a turn within 15 ms of a position sample lost priority and had to wait for the next regular sample. Only position messages and the opening rider state start the socket's 12 ms urgent or 30 ms ordinary interval. The normal 33/50 ms game intervals, relay limits, ping cadence, smoothing and collision rules are unchanged. Joining a friend in another public arena now clears the old latency estimate until the new room responds.

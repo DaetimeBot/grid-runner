@@ -429,6 +429,7 @@ async function enterLobby(code, host, tour, fromInvite = false, fromFriend = fal
           else beginLobbyGame(d.g);
         }
       }),
+      nr.on('boxes', m => arenaBoxSync(nr, m)),
       nr.on('derez', m => {
         if (room === nr) derezH(m);
       }),

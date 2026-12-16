@@ -4,6 +4,10 @@ The game uses short names to keep lines compact; this says what each one is. Sea
 
 ```
 The world
+  arenaLayoutId / arenaLayout    active map index / switch geometry and box locations [46]
+  arenaTowers / arenaStart       cached collision geometry / safe spawn search [46]
+  arenaRestart / arenaBoxSync    synchronized reset / cooldown snapshot [07]
+  passes / closePassTick         skill reward cooldowns / check completed maneuvers [48]
   T        three.js (THREE)                               [01]   S     the 3D scene                                    [01]
   R        the WebGL renderer                             [01]   C     every cycle (you, AI riders); AIs = the AI ones  [01]
   P        your own cycle                                 [01]   HALF  half the arena's width (450 full, smaller later)  [01]
@@ -47,6 +51,8 @@ Rider progress
   CR       credits: balance, pledge, pool                 [15]   SES   this month's season                              [15]
   RV...    rivals: RV per rider, RVT times, RVA/RVN       [14]   HVO   kill-streak glow strengths                       [13]
 Items and effects
+  itemGaps / itemJump            active trail cuts / position discontinuity [12]
+  itmTimers / itemUrgent         active effect countdowns [12] / send jumps and cuts promptly [06]
   ITM      the items (name, color, what it does)          [05]   itm   the item you hold (0 = none)                     [07]
   BX...    item boxes and their shapes (BXG/BXE/BXB...)   [12]   LZ... laser    SZ... the Pulse's slowing field         [12]
   BXQ/bxTex the box's "?" picture (made once)            [12]   PZT   how long a Pulse's field lasts (5 s)            [05]

@@ -105,19 +105,18 @@ const note = page =>
   {
     const { page, ctx, errs } = await open(browser, { viewport: { width: 1280, height: 800 } });
     const M = await page.evaluate(() => {
-      const b = $('itgb');
+      const b = $('itgb'),
+        r = b.getBoundingClientRect();
       return {
-        after: b.previousElementSibling === $('go'),
+        arena:
+          b.closest('#tgo') === $('go').closest('#tgo') &&
+          b.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)),
         nw: !b.querySelector('.nw').hidden,
         seen: localStorage.getItem('gr-itg'),
         tall: b.getBoundingClientRect().height
       };
     });
-    ok(
-      M.after && M.nw && M.seen === null && M.tall >= 44,
-      'the menu button sits right under Play, marked NEW until the guide is opened',
-      M
-    );
+    ok(M.arena && M.nw && M.seen === null && M.tall >= 40, 'the guide is reachable on the Play card and marked NEW until opened', M);
     await page.click('#itgb');
     await page.waitForTimeout(150);
     const G = await page.evaluate(() => {
@@ -138,7 +137,11 @@ const note = page =>
         x: !!L.querySelector('.pnx')
       };
     });
-    ok(G.vis === 'block' && G.rows === 7 && G.open === 0 && G.title === 'Item boxes', 'the guide opens with the seven items, none open', G);
+    ok(
+      G.vis === 'block' && G.rows === 12 && G.open === 0 && G.title === 'Item boxes',
+      'the guide opens with all twelve items, none open',
+      G
+    );
     ok(G.focus === 'igi1', 'the keyboard starts on the first item', G.focus);
     ok(G.use === 'Use it: press F, S or ↓', 'it says how to use an item with the keys set in Settings', G.use);
     ok(G.dz === 1 && !G.banned, 'derez is explained once, and no banned words anywhere in the item texts', G);
@@ -160,7 +163,7 @@ const note = page =>
         chips: [...d.querySelectorAll('.igch span')].map(s => s.textContent),
         dg: !!d.querySelector('svg.dg'),
         txt: d.innerText,
-        others: [1, 2, 3, 5, 6, 7].every(i => $('igd' + i).hidden)
+        others: [1, 2, 3, 5, 6, 7, 8, 9, 10, 11, 12].every(i => $('igd' + i).hidden)
       };
     });
     ok(C4.exp === 'true' && C4.vis && C4.others, 'a click opens the Mine card and only that one', C4);
@@ -169,11 +172,7 @@ const note = page =>
       'the Mine card shows its numbers and a picture',
       C4.chips
     );
-    ok(
-      /USE IT WELL/.test(C4.txt) && /23% when you lead, 8% when you're last/.test(C4.txt),
-      'with a tip and the real odds',
-      C4.txt.slice(-160)
-    );
+    ok(/USE IT WELL/.test(C4.txt) && /9% leading · 4% far behind/.test(C4.txt), 'with a tip and the real odds', C4.txt.slice(-160));
     await shot(page, 'pc-guide-mine');
     const XC = await page.evaluate(() => {
       const x = $('itg').querySelector('.pnx').getBoundingClientRect(),
@@ -213,15 +212,19 @@ const note = page =>
       long: ITM.filter(Boolean)
         .filter(i => i[2].length > 55)
         .map(i => i[0]),
-      lead: [1, 2, 3, 4, 5, 6, 7].reduce((a, i) => a + itgPct(i, 0), 0),
-      last: [1, 2, 3, 4, 5, 6, 7].reduce((a, i) => a + itgPct(i, 1), 0),
+      lead: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].reduce((a, i) => a + itgPct(i, 0), 0),
+      last: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].reduce((a, i) => a + itgPct(i, 1), 0),
       spot: mineSpot(0, 0, 0).map(Math.round),
       mph: [ITG_MPH(SPD), ITG_MPH(BST)],
       tip: TIPS.filter(t => t[0] === 'Items').length
     }));
     ok(!Q.long.length, 'every short line is at most 55 characters', Q.long);
     ok(Q.lead >= 99 && Q.lead <= 101 && Q.last >= 99 && Q.last <= 101, 'the odds add up to 100%', Q);
-    ok(Q.spot.join() === '0,26' && Q.mph.join() === '166,277' && Q.tip === 8, 'a Mine lands 26 ahead; 166 and 277 mph; eight item tips', Q);
+    ok(
+      Q.spot.join() === '0,26' && Q.mph.join() === '166,277' && Q.tip === 13,
+      'a Mine lands 26 ahead; 166 and 277 mph; thirteen item tips',
+      Q
+    );
     /* the item tips open the guide on their item */
     const T = await page.evaluate(() => {
       const t = TIPS.find(x => /Holding a Mine/.test(x[1]));
@@ -261,7 +264,7 @@ const note = page =>
       'the first Mine: a note beside the slot says what it does',
       N.txt
     );
-    ok(N.msg === '' && N.its === '0001000', 'instead of the old message, and it is counted', N);
+    ok(N.msg === '' && N.its === '000100000000', 'instead of the old message, and it is counted', N);
     const P1 = await page.evaluate(() => {
       const r = e => {
         const q = $(e).getBoundingClientRect();
@@ -357,6 +360,7 @@ const note = page =>
     const S = await page.evaluate(() => {
       const use = (i, f) => {
         if (f) f();
+        turboT = 0;
         itm = i;
         itmRoll = 0;
         itmPend = 0;
@@ -377,12 +381,12 @@ const note = page =>
       };
     });
     ok(
-      S.turbo === 'Turbo! 2.5 seconds of free boost' && S.phase === 'Phase: 3 seconds through light walls, safe from Mines and Lasers',
+      S.turbo === 'Turbo · use again to cancel' && S.phase === 'Phase: 3 seconds through light walls, safe from Mines and Lasers',
       'Turbo and Phase say what they do',
       S
     );
     ok(
-      S.shield === 'Shield: blocks one hit for 8 seconds' && S.streak === 'You already had a shield, so this one adds nothing',
+      S.shield === 'Shield · one hit for 8s, except towers and edges' && S.streak === 'Shield already active · item kept',
       'the Shield says so when a streak shield is already up',
       S
     );
@@ -513,7 +517,7 @@ const note = page =>
     });
     await page.waitForTimeout(200);
     N = await note(page);
-    ok(N.on && /^LASER press F/.test(N.txt) && N.its === '0000010', 'and shows (and counts) once the menu closes', N);
+    ok(N.on && /^LASER press F/.test(N.txt) && N.its === '000001000000', 'and shows (and counts) once the menu closes', N);
     ok(!errs.length, 'no errors in the ride', errs);
     await ctx.close();
   }
@@ -533,10 +537,16 @@ const note = page =>
         b = $('itgb');
       b.scrollIntoView({ block: 'nearest' });
       const r = b.getBoundingClientRect();
-      return { go: [g.top, g.bottom], vh: innerHeight, h: r.height, small: getComputedStyle(b.querySelector('small')).display };
+      return {
+        go: [g.top, g.bottom],
+        vh: innerHeight,
+        h: r.height,
+        tap: b.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)),
+        small: getComputedStyle(b.querySelector('small')).display
+      };
     });
     ok(
-      M.go[0] >= 0 && M.go[1] <= M.vh && M.h >= (up ? 44 : 38) && M.small === 'none',
+      M.go[0] >= 0 && M.go[1] <= M.vh && M.tap && M.h >= (up ? 44 : 34) && M.small === 'none',
       nm + ': Play stays on the screen; the guide button is big enough',
       M
     );

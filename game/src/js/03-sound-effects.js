@@ -471,6 +471,8 @@ function kill(c, by) {
   /* 2.77: an item's derez names the item ("Derezzed by Ember's Mine"); itDz sets dzIt right before this call */
   const zi = dzIt;
   dzIt = 0;
+  if (itemSecondChance(c, zi, by)) return;
+  itemDeath(c);
   if (c.kind === 'me') {
     padRumble(280, 0.9, 0.6); /* 2.65: a controller shakes when you are derezzed */
     P.streak = 0;
@@ -560,7 +562,7 @@ function slipScan(c) {
             dx = q.x - px,
             dz = q.z - pz,
             d2 = dx * dx + dz * dz;
-          if (d2 > SLR * SLR) continue;
+          if (q.cutUntil > now || d2 > SLR * SLR) continue;
           const d = Math.sqrt(d2),
             s = 1 - (d - SLNEAR) / (SLR - SLNEAR);
           if (s <= best) continue;
@@ -609,7 +611,7 @@ function step(c, dt, tn, bo) {
     (c.kind === 'ai' ? D.sp : 1) *
     ((c.streak | 0) >= 8 ? 1.06 : 1) *
     (1 + (bo ? SLBB : SLB) * c.slip) *
-    (now < (c.stun || 0) ? 0.55 : 1) *
+    (now < (c.brakeT || 0) ? 0.5 : now < (c.stun || 0) ? 0.55 : 1) *
     admSpd(); /* 2.76: the owner's speed round (js/43-admin.js), public arena only */
   c.v += (sp - c.v) * Math.min(1, dt * 4.5);
   c.p.x += Math.sin(c.a) * c.v * dt;

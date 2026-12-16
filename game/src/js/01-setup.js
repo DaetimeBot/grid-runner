@@ -363,6 +363,8 @@ const H = (x, z) => {
   },
   CH = 70;
 function tw(cx, cz) {
+  // The duel and smaller tournament maps retain their original dimensions and sight lines.
+  if (HALF === 450) return arenaPlans[arenaLayoutId].get((cx + 64) * 256 + cz + 64) || null;
   if (!cx && !cz) return null;
   if (Math.abs(cx * CH) > HALF - 45 || Math.abs(cz * CH) > HALF - 45) return null;
   if (H(cx, cz) > 0.2) return null;
@@ -530,6 +532,7 @@ function clearPts(c) {
 }
 function addPt(c, x = c.p.x, z = c.p.z) {
   const q = { x, z, i: c.nid++ };
+  if (typeof itemCutPoint === 'function') itemCutPoint(q);
   c.pts.push(q);
   const k = gk(Math.floor(x / GS), Math.floor(z / GS));
   let a = c.cells.get(k);
@@ -561,7 +564,7 @@ function trailFill(c) {
     p[o + 1] = 0.05;
     p[o + 2] = q.z;
     p[o + 3] = q.x;
-    p[o + 4] = 1.7;
+    p[o + 4] = q.cutUntil > now ? 0.05 : 1.7;
     p[o + 5] = q.z;
     if (s) styFill(c, q.i, cl, o);
   }
@@ -615,22 +618,9 @@ function hit(x, z, self, skip) {
         if (!a) continue;
         for (let j = 0; j < a.length; j++) {
           const q = a[j];
-          if (q.i < lim && (q.x - x) ** 2 + (q.z - z) ** 2 < 1.3) return c;
+          if (q.i < lim && !(q.cutUntil > now) && (q.x - x) ** 2 + (q.z - z) ** 2 < 1.3) return c;
         }
       }
   }
   return null;
 }
-const free = (x, z) =>
-  [
-    [0, 0],
-    [9, 0],
-    [-9, 0],
-    [0, 9],
-    [0, -9]
-  ].every(o => !hit(x + o[0], z + o[1], null, 0));
-const apart = (c, x, z) => C.every(o => o === c || !o.alive || Math.hypot(o.p.x - x, o.p.z - z) > (c.isP ? 45 : 80));
-const clr = (x, z, a, m) => {
-  for (let d = 6; d <= m; d += 6) if (hit(x + Math.sin(a) * d, z + Math.cos(a) * d, null, 0)) return d;
-  return m;
-};

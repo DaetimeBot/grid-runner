@@ -14,6 +14,7 @@ css/profile-bike.css
 css/menu-input.css
 page-body.html                # the page markup (menus, panels, HUD), the three.js tag, and the opening <script>
 js/01-setup.js                # graphics settings, renderer, glow, the arena (floor, walls, towers), cycles and light walls
+js/46-arena.js                # deterministic tower and pickup layouts, protected spawn lanes
 js/02-lagcomp.js              # lag compensation, particles
 js/03-sound-effects.js        # sound, multi-kill medals, slipstream, corner logging
 js/04-ai-minimap-input.js     # AI turning, minimap, keyboard bindings and input, phone HUD menu
@@ -42,6 +43,7 @@ js/26-settings-voice.js       # the settings panel, proximity voice chat
 js/27-pause-menu.js           # pause menu, join banners, AI riders, Call riders on Discord
 js/28-perf.js                 # frame times and ping while riding, sent to /perf now and then
 js/29-feedback.js             # after-round question and the Report a bug form, sent to /bugs
+js/48-close-passes.js         # close call, tight corridor and trail escape rewards
 js/30-main-loop.js            # the main loop (loop) and start-up
 js/31-tips.js                 # tips on the main menu
 js/32-level-rush.js           # Level Rush, the 3-day event (2.49): banner, announcement card, redeeming rewards

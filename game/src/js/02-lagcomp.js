@@ -27,20 +27,25 @@ function segD2(px, pz, ax, az, bx, bz) {
   return x * x + z * z;
 }
 function retro(c, q) {
-  if (!LAGC || !run || paused || duel || !P.alive || PH.length < 2) return;
-  const W = lagOf(c);
-  if (W <= 0) return;
-  const t0 = now - W;
+  if (q.cutUntil > now || !LAGC || !run || paused || duel || !P.alive || PH.length < 2) return;
+  const W = lagOf(c),
+    safeUntil = Math.max(invT, P.wipeT || 0);
+  if (W <= 0 || now < safeUntil) return;
+  const t0 = Math.max(now - W, safeUntil);
   let got = false;
   for (let i = PH.length - 1; i > 0; i--) {
     const a = PH[i];
     if (a.t < t0) break;
-    if (segD2(q.x, q.z, a.x, a.z, PH[i - 1].x, PH[i - 1].z) < 1.3) {
+    // A delayed trail can arrive after grace ends. Only the part of this
+    // segment ridden AFTER protection ended can count as a collision.
+    const b = PH[i - 1],
+      u = b.t < safeUntil ? (safeUntil - b.t) / (a.t - b.t) : 0;
+    if (segD2(q.x, q.z, a.x, a.z, b.x + (a.x - b.x) * u, b.z + (a.z - b.z) * u) < 1.3) {
       got = true;
       break;
     }
   }
-  if (!got || now < invT) return;
+  if (!got) return;
   if (shield) {
     shield = false;
     invT = now + 0.8;
@@ -52,33 +57,7 @@ function retro(c, q) {
   kill(P, c);
 }
 function spawn(c, first) {
-  /* pick a free spot AND a heading with lots of open road ahead and room to turn, so nobody spawns facing a wall */
-  let bx = null,
-    bs = -1e9;
-  for (let k = 0; k < 70 && bs < 175; k++) {
-    const a = Math.random() * 6.283,
-      d = c.isP ? (first ? Math.random() * 220 : 30 + Math.random() * 60) : 90 + Math.random() * 110,
-      b = c.isP ? (first ? { x: 0, z: 0 } : c.p) : P.p,
-      x = b.x + Math.cos(a) * d,
-      z = b.z + Math.sin(a) * d;
-    if (Math.abs(x) > HALF - 40 || Math.abs(z) > HALF - 40 || !free(x, z) || (k < 50 && !apart(c, x, z))) continue;
-    for (let q = 0; q < 4; q++) {
-      const h = (q * Math.PI) / 2,
-        f = clr(x, z, h, 170),
-        sd = Math.max(clr(x, z, h + Math.PI / 2, 60), clr(x, z, h - Math.PI / 2, 60)),
-        sc = f + 0.5 * sd + Math.random() * 8;
-      if (sc > bs) {
-        bs = sc;
-        bx = { x, z, h };
-      }
-    }
-  }
-  if (!bx) {
-    const m = HALF - 40,
-      x = Math.max(-m, Math.min(m, c.isP ? c.p.x : P.p.x + 100)),
-      z = Math.max(-m, Math.min(m, c.isP ? c.p.z : P.p.z + 100));
-    bx = { x, z, h: Math.abs(x) > Math.abs(z) ? (x > 0 ? -Math.PI / 2 : Math.PI / 2) : z > 0 ? Math.PI : 0 };
-  }
+  const bx = arenaStart(c, first);
   c.p.set(bx.x, 0, bx.z);
   c.a = bx.h;
   c.v = 52;
@@ -95,9 +74,14 @@ function spawn(c, first) {
   if (c.isP) {
     PH.length = 0;
     specOn = false;
-    invT = Math.max(invT, now + (rkOf(P) ? 3 : 1.1)); /* 2.66.4: 3 seconds for a new rider */
+    turnQ.length = 0;
+    arenaSnapCam();
+    const rookie = rkOf(P),
+      extra = bx.crowded && !rookie && invT < now + 2.15;
+    invT = Math.max(invT, now + (rookie ? 3 : extra ? 2.15 : 1.1));
+    if (extra && SET.tips && $('msg').style.opacity !== '1') say('Crowded grid · extra spawn protection', 1600);
     SND.play('spawn');
-  } else c.inv = now + 1.1;
+  } else c.inv = now + (bx.crowded ? 2.15 : 1.1);
 }
 /* particles */
 const PR = [];

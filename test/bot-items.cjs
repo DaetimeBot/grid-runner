@@ -39,7 +39,7 @@ async function mk(browser,peer,by,name,opts,solo){
  const A=await S.page.evaluate(()=>{const o={};__reset();
   /* a bot riding through a box takes it and rolls an item of its type */
   const b=BX[0],c=__put(0,b.x-6,b.z,Math.PI/2);aiItems();c.p.set(b.x+3,0,b.z);const s0=c.axs|0;aiItems();
-  o.take=[b.gone,c.itm>=1&&c.itm<=7,c.ix&&c.ix[1]===-(b.id+1),c.axs===(s0+1)%1000,c.itmT>now+1];
+  o.take=[b.gone,c.itm>=1&&c.itm<=12,c.ix&&c.ix[1]===-(b.id+1),c.axs===(s0+1)%1000,c.itmT>=now+.65&&c.itmT<=now+1.25];
   /* it waits out the roll */
   const it=c.itm;aiItems();o.wait=c.itm===it;
   /* Shield: at once, for 8 seconds, shown to others */
@@ -73,7 +73,7 @@ async function mk(browser,peer,by,name,opts,solo){
   __reset();const o2=__put(0,300,300,0);o2.mines.push([-100,-100,now]);P.p.set(-100,0,-110);bxPx=-100;bxPz=-110;P.p.set(-100,0,-98);itemStep(.016);o.mineMe=[P.alive,o2.mines.length,IST.y[4],$('msg').textContent];
   /* old bot mines run out */
   __reset();const o3=__put(0,300,300,0);o3.mines.push([0,0,now-31]);aiItems();o.mineOld=o3.mines.length;
-  /* Pulse: with a rider close; derezzes within 30 and leaves a field */
+  /* Pulse: with a rider close; derezzes within 25 and leaves a field */
   __reset();const pu=__put(0,0,0,0);P.p.set(20,0,0);invT=0;pu.itm=5;pu.itmH=now;pu.itmT=0;aiItems();o.pulse=[pu.itm,P.alive,!!zoneOf(pu),IST.y[5],IST.bu[5]];
   __reset();const pf=__put(0,0,0,0);P.p.set(200,0,200);pf.itm=5;pf.itmH=now;pf.itmT=0;aiItems();o.pulseKeep=pf.itm===5;pf.itmH=now-15;pf.itD=0;aiItems();o.pulseLate=pf.itm;
   spawn(P,true);P.alive=true;P.g.visible=true;invT=0;P.stun=0;P.p.set(5,0,5);bxPx=5;bxPz=5;itemStep(.016);o.field=P.stun>now;
@@ -91,7 +91,7 @@ async function mk(browser,peer,by,name,opts,solo){
  ok(B.mine[0]===0&&B.mine[1]===1&&B.mine[2]===26,'Mine: dropped with a rider near, 26 units ahead',B.mine);ok(B.mineMax===2,'at most two per bot',B.mineMax);ok(B.mineKeep,'with nobody near it keeps the Mine for now');
  ok(B.mineBot[0]===false&&B.mineBot[1]&&B.mineBot[2]===0&&B.mineBot[3]===1,'a bot mine derezzes another bot, not its owner, and counts as a bot derez',B.mineBot);
  ok(B.mineMe[0]===false&&B.mineMe[1]===0&&B.mineMe[2]===1&&/Ember/.test(B.mineMe[3]),'riding over a bot mine derezzes you and the mine goes',B.mineMe);ok(B.mineOld===0,'bot mines run out after 30 seconds',B.mineOld);
- ok(B.pulse[0]===0&&B.pulse[1]===false&&B.pulse[2]&&B.pulse[3]===1&&B.pulse[4]===1,'Pulse: used with a rider close, derezzes within 30, leaves a field, counted',B.pulse);
+ ok(B.pulse[0]===0&&B.pulse[1]===false&&B.pulse[2]&&B.pulse[3]===1&&B.pulse[4]===1,'Pulse: used with a rider close, derezzes within 25, leaves a field, counted',B.pulse);
  ok(B.pulseKeep&&B.pulseLate===0,'far from riders it waits, and uses it after a while',B);ok(B.field,'a bot Pulse field slows you',B.field);
  ok(B.laserOff&&B.laser[0]===0&&B.laser[1]===false&&B.laser[2]===1,'Laser: held while nobody is in line, fired at a rider straight ahead',B);
  ok(B.newbie[0]===5&&B.newbie[1],'no attack items while a new rider is close',B.newbie);

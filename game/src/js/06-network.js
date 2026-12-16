@@ -607,10 +607,15 @@ function emitDerez(to, n) {
 }
 let nsN = 0,
   netAl = 1;
+let itemUrgent = false;
 const sendGap = () => (LIVE && remotes.size <= 5 ? 0.033 : 0.05);
 /* how often the position goes out: 30 times a second while the arena is small (up to 6 riders, live site only), 20 otherwise. A turn or a crash goes out at once. */
 function netSend(urgent) {
   if (!room || duel || (over && LIVE && room === mainRoom)) return;
+  if (itemUrgent) {
+    urgent = true;
+    itemUrgent = false;
+  }
   const al = P.alive ? 1 : 0;
   if (al !== netAl) {
     netAl = al;
@@ -660,6 +665,7 @@ let mainRoom = null;
     mainRoom = r;
     r.onPeers(ingest);
     r.on('round', arenaResult);
+    r.on('boxes', m => arenaBoxSync(r, m));
     r.on('derez', m => {
       const d = m.data;
       if (room === r && run && !duel && !over && d && d.to === myPeer && !m.isMe) {

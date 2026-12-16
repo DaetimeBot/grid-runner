@@ -156,6 +156,9 @@ function admRuleTick() {
   if (!ADM) return;
   const ru = ADM.ru,
     pub = admPub();
+  const noItems = admNoItems();
+  if (noItems && !ADM.itemsOff) itemReset();
+  ADM.itemsOff = noItems;
   /* Keep the finished score and its denominator together until resetScores runs. */
   if (!pub || !over) matchTarget(pub || !run ? arenaTarget() : 30);
   const nob = pub && !!ru && ru.b === 0;

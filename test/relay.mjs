@@ -127,7 +127,7 @@ console.log('arena', room);
   a.send({ t: 'p', d: { me: [1, 2, 0, 70, 1, 0, 0], ib: [5000, 999], mn: [-4, 99999, -99999], pu: [-1, 1e9, -1e9], ph: 7 } });
   const ir = await b.wait((m) => m.t === 'u');
   const is = ir && ir.u[0][1];
-  ok(is && JSON.stringify(is.ib) === '[999,63]' && JSON.stringify(is.mn) === '[0,1500,-1500]' && JSON.stringify(is.pu) === '[0,1500,-1500]' && is.ph === 1, 'out-of-range values are clamped', is);
+  ok(is && JSON.stringify(is.ib) === '[999,23]' && JSON.stringify(is.mn) === '[0,1500,-1500]' && JSON.stringify(is.pu) === '[0,1500,-1500]' && is.ph === 1, 'out-of-range values are clamped', is);
   await sleep(120);
   b.msgs.length = 0;
   a.send({ t: 'p', d: { me: [1, 2, 0, 70, 1, 0, 0], ib: [1, 2, 3], mn: [1, 2], pu: [1, 2], ph: 0 } });
@@ -173,13 +173,28 @@ console.log('arena', room);
   a.send({ t: 'p', d: { me: [1, 2, 0, 70, 1, 0, 0], ax: [5000, -99, 1e9, -1e9, 99, 7], am: [9, 1e9, -1e9] } });
   const k3 = await b.wait((m) => m.t === 'u');
   const k4 = k3 && k3.u[0][1];
-  ok(k4 && JSON.stringify(k4.ax) === '[999,-64,1500,-1500,10,3]' && JSON.stringify(k4.am) === '[3,1500,-1500]', "the bots' item values are clamped", k4);
+  ok(k4 && JSON.stringify(k4.ax) === '[999,-24,1500,-1500,10,3]' && JSON.stringify(k4.am) === '[3,1500,-1500]', "the bots' item values are clamped", k4);
   await sleep(120);
   b.msgs.length = 0;
   a.send({ t: 'p', d: { me: [1, 2, 0, 70, 1, 0, 0], ax: Array(30).fill(0), am: [1, 2] } });
   const k5 = await b.wait((m) => m.t === 'u');
   const k6 = k5 && k5.u[0][1];
   ok(k6 && k6.ax === 0 && k6.am === 0, 'too many bots, or a broken mine list, become zero', k6);
+
+  /* 2.86: one serial and at most one timed opening per rider or bot. */
+  for (const [jp, br, valid] of [
+    [[999,1,2,3,4], [0,21,-30,2200,4,-10,40,500], true],
+    [[2,3], [0,0,0,500,0,1,2,500], false],
+    [[1,2,'3',4,5], [4,451,0,1000], false],
+    [null, [0,21,-30,2201], false]
+  ]) {
+    await sleep(120);
+    b.msgs.length = 0;
+    a.send({ t:'p', d:{jp,br,ax:[3,12,0,0,0,0]} });
+    const buf = await b.wait(m => m.t === 'u');
+    const patch = buf?.u[0][1];
+    ok(patch && patch.ax[1] === 12 && JSON.stringify(patch.jp) === JSON.stringify(valid ? jp : 0) && JSON.stringify(patch.br) === JSON.stringify(valid ? br : 0), 'jump, Overcharge and temporary gap validation', patch);
+  }
 
   /* tournament (2.9): the host's stage, riders, results, champion and prize travel with presence and are cleaned */
   await sleep(120);

@@ -40,7 +40,7 @@ function loop(t) {
   /* never negative: the first frame of a ride can be stamped slightly before the moment it started */ last = t;
   if (!paused) now += dt;
   padPoll(); /* 2.65: a controller (js/41-gamepad.js) */
-  if (run && !paused) {
+  if (run && !paused && !over) {
     perfFrame(fms, t); /* 2.39: frame times and ping for /perf (28-perf.js) */
     let tn = 0,
       tf = 0;
@@ -54,8 +54,9 @@ function loop(t) {
       tf = dt > 0 ? Math.max(0, Math.min(1, (tt - t0) / dt)) : 0;
       P.lt = t0 + tf * dt;
     }
+    if (now < (P.chargeT || 0)) P.e = 1;
     const tb = now < turboT,
-      sn = now < (P.stun || 0),
+      sn = now < (P.stun || 0) || now < (P.brakeT || 0),
       bk = boostKey(),
       bo = ((bk && P.e > 0.02) || tb) && !sn;
     if (P.alive) {
@@ -72,7 +73,10 @@ function loop(t) {
     boPrev = bo;
     bkPrev = bk;
     SND.tick(P.alive, P.v, bo, P.slip || 0, dt);
-    P.e = Math.max(0, Math.min(1, P.e + (bo && !tb ? (P.streak >= 3 ? -0.2 : -0.3) : P.streak >= 5 ? 0.2 : 0.1) * dt));
+    P.e =
+      now < (P.chargeT || 0)
+        ? 1
+        : Math.max(0, Math.min(1, P.e + (bo && !tb ? (P.streak >= 3 ? -0.2 : -0.3) : P.streak >= 5 ? 0.2 : 0.1) * dt));
     if (duel && duelRound && now >= duelT) duelResolve();
     for (const c of C.slice()) {
       if (c.off) continue;
@@ -91,19 +95,21 @@ function loop(t) {
         tnn = tn;
         bz = bo;
       } else {
+        if (now < (c.chargeT || 0)) c.e = 1;
         const d = Math.hypot(P.p.x - c.p.x, P.p.z - c.p.z),
           s = c.streak | 0,
           want =
             (duel && D.vor ? !!c.bw && d > 10 : d < 60 * D.boostR && d > 15 && !rkOf(P)) /* 2.66.4: not at a new rider */ &&
             c.e > 0.02 &&
-            !(now < (c.stun || 0));
-        c.e = Math.max(0, Math.min(1, c.e + (want ? (s >= 3 ? -0.2 : -0.3) : s >= 5 ? 0.2 : 0.1) * dt));
+            !(now < (c.stun || 0) || now < (c.brakeT || 0));
+        c.e = now < (c.chargeT || 0) ? 1 : Math.max(0, Math.min(1, c.e + (want ? (s >= 3 ? -0.2 : -0.3) : s >= 5 ? 0.2 : 0.1) * dt));
         tnn = duel ? duelTurn(c) : aiTurn(c);
-        bz = want || (now < (c.tb || 0) && !(now < (c.stun || 0))); /* 2.70: a bot's Turbo item */
+        bz = want || (now < (c.tb || 0) && !(now < (c.stun || 0) || now < (c.brakeT || 0))); /* 2.70: a bot's Turbo item */
       }
       /* small sub-steps keep every move under ~1.7 units, so a slow frame can't skip over a light wall */
       c.slipT = slipScan(c);
       /* your own turn is placed at the moment of the key press: ride up to it, turn, and ride the rest of the frame */
+      const jumpBefore = c.jumpSeq;
       const sgs =
         c.isP && tnn && tf > 0.04
           ? [
@@ -113,14 +119,14 @@ function loop(t) {
           : [[dt, tnn]];
       let off = 0;
       for (const sg of sgs) {
-        if (!c.alive) break;
+        if (!c.alive || c.jumpSeq !== jumpBefore) break;
         const sd = sg[0],
           ns = Math.min(8, Math.max(1, Math.ceil(((c.v + 8) * sd) / 1.7)));
-        for (let q = 0; q < ns && c.alive; q++) {
+        for (let q = 0; q < ns && c.alive && c.jumpSeq === jumpBefore; q++) {
           step(c, sd / ns, q ? 0 : sg[1], bz);
           if (c === P) phPush(now - dt + off + ((q + 1) * sd) / ns, c.p.x, c.p.z);
           const h = hit(c.p.x, c.p.z, c, 12);
-          if (h && !(h !== 'w' && (c === P ? now < invT : now < (c.inv || 0)))) {
+          if (h && !(h !== 'w' && (now < (c.wipeT || 0) || (c === P ? now < invT : now < (c.inv || 0))))) {
             if (h !== 'w' && (c === P ? shield : c.sh)) {
               if (c === P) {
                 itSave(); /* 2.70: counted for /items when it was the Shield item */
@@ -141,6 +147,7 @@ function loop(t) {
       c.inner.visible = !(now < (c === P ? invT : c.inv || 0)) || (c === P && now < phaseT) || ((now * 14) | 0) % 2 === 0;
     }
     chunks();
+    closePassTick();
     itemStep(dt);
     if (P.alive && !duel) {
       chAdd('time', dt);
@@ -177,7 +184,7 @@ function loop(t) {
     tnStep();
     checkWin();
     hudStreak();
-  } else if (paused) SND.tick(false, 0, false, 0, dt);
+  } else if (paused || over) SND.tick(false, 0, false, 0, dt);
   const fw = { x: Math.sin(P.va), z: Math.cos(P.va) };
   const pa = cam.aspect < 1 ? Math.min(0.6, 1 - cam.aspect) : 0;
   if (GAR.on && run) garShow(false); /* a ride started (a tournament move): leave the Garage */

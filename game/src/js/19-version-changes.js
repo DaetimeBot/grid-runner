@@ -30,6 +30,15 @@ function verText() {
 }
 const CHANGES = [
   [
+    '2.86.0',
+    'Arena & Item Overhaul',
+    [
+      'Three rotating public arenas, clearer tower edges and safer spawns with room to turn. The camera snaps behind your bike when you return.',
+      'Mystery boxes roll faster. Try Air Brake, Blink, Second Chance, Trail Breaker and Overcharge alongside seven rebalanced favorites.',
+      'Earn a little XP and boost for a Close Call, Thread the Needle or Escape Artist. These moves never change the match score.'
+    ]
+  ],
+  [
     '2.85.2',
     'Quicker turn updates',
     [

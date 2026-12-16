@@ -392,6 +392,7 @@ function duelReset() {
     c.e = 1;
     c.dv = 0;
   });
+  arenaSnapCam();
 }
 function duelKill(c) {
   if (duelOver) return;
@@ -565,6 +566,10 @@ addEventListener('keydown', e => {
 });
 function startDuel() {
   duel = true;
+  /* The public watch feed must not supply riders, old paths or a bot host here. */
+  for (const id of [...remotes.keys()]) dropRemote(id);
+  AIs[0].off = false;
+  AIs[0].net = null;
   D = diffD(dname);
   dser.me = dser.bot = 0;
   BR.s = { L: 0, R: 0, ns: 0, nn: 0 };

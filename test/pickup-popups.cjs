@@ -130,7 +130,7 @@ async function hide(p, touch = false) {
       assert(await p.isHidden('#itcOff'), 'no opt-out before third pickup');
     }
     const third = await roll(p, 2);
-    assert(third.card && third.history === '2100000', JSON.stringify(third));
+    assert(third.card && third.history === '210000000000', JSON.stringify(third));
     await p.waitForSelector('#itcOff');
     await shot(p, 'desktop');
     const angle = await p.evaluate(() => P.a);
@@ -148,7 +148,7 @@ async function hide(p, touch = false) {
       })
     );
     await silent(p, 3);
-    assert.equal(await p.evaluate(() => ld('gr-its')), '2100000', 'disabled help does not spend the per-item quota');
+    assert.equal(await p.evaluate(() => ld('gr-its')), '210000000000', 'disabled help does not spend the per-item quota');
     await p.reload();
     assert(await p.evaluate(() => !SET.pickups && SET.tips));
     await ride(p);
@@ -165,7 +165,7 @@ async function hide(p, touch = false) {
     await p.waitForFunction(() => !paused && !menuOpen);
     assert((await roll(p, 1)).card, 're-enable resumes previous quota');
     const short = await roll(p, 1);
-    assert(!short.card && short.msg === 'Turbo: press F' && short.history === '3100000', JSON.stringify(short));
+    assert(!short.card && short.msg === 'Turbo: press F' && short.history === '310000000000', JSON.stringify(short));
     await hide(p);
     assert(
       await p.evaluate(() => !$('msg').textContent || $('msg').style.opacity === '0' || $('msg').hidden),
@@ -223,10 +223,14 @@ async function hide(p, touch = false) {
     assert(!small.card && /^Phase: 3 seconds through light walls/.test(small.msg), JSON.stringify(small));
     await compact.waitForSelector('#itcOff');
     await shot(compact, 'landscape');
-    assert(await compact.evaluate(() => {
-      const off = $('itcOff').getBoundingClientRect(), slot = $('itm').getBoundingClientRect();
-      return off.bottom <= slot.top || off.left >= slot.right || off.right <= slot.left;
-    }), 'the fallback action leaves the item slot clear');
+    assert(
+      await compact.evaluate(() => {
+        const off = $('itcOff').getBoundingClientRect(),
+          slot = $('itm').getBoundingClientRect();
+        return off.bottom <= slot.top || off.left >= slot.right || off.right <= slot.left;
+      }),
+      'the fallback action leaves the item slot clear'
+    );
     await hide(compact, true);
     await silent(compact, 3);
     assert.deepEqual(errors, []);

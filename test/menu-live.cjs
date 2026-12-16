@@ -26,7 +26,7 @@ async function check(browser, w, h, owner) {
   await c.routeWebSocket(/.*/, ws =>
     ws.onMessage(data => {
       const msg = JSON.parse(data);
-      if (msg.t === 'h') ws.send(JSON.stringify({ t: 'w', id: '1', peers: [], round: { id: 0 } }));
+      if (msg.t === 'h') ws.send(JSON.stringify({ t: 'w', grid: 2, id: '1', peers: [], round: { id: 0, layout: 0 } }));
       if (msg.t === 'k') ws.send('{"t":"k"}');
     })
   );

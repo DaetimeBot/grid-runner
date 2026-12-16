@@ -1,87 +1,122 @@
-/* ===== the Item guide (2.77): what is in the item boxes and how to use each item well, so every rider can play them to their advantage.
-   It opens from "What's in the item boxes?" under Play, from Item guide in the pause menu (on the item you hold), and from an item tip on the
-   main menu. In a ride, the first 3 times each item comes up, a short note beside the item slot (#itc) says what it does, and while you
-   hold a Mine a white ring on the floor shows where it will land. All the numbers come from the game's own constants, so they never drift. ===== */
+/* Reach and duration constants are shared with the game. The quick card always uses ITM. */
 const ITG_MPH = v => Math.round(v * 2.23694);
-/* per item: chips (the numbers at a glance), what it does, and how to use it well */
 const ITG = [
   null,
   {
-    c: ['2.5 s top speed', 'Full boost bar'],
+    c: ['2.5 s top speed', 'Full boost bar', 'Use again to cancel'],
     l:
-      'Fills your boost bar and gives you 2.5 seconds at boost speed (' +
+      'Turbo refills your boost bar and takes you to ' +
       ITG_MPH(BST) +
-      ' mph instead of ' +
-      ITG_MPH(SPD) +
-      ') without using any of it. If a Pulse slows you, the speed stops until the slow wears off.',
-    t: 'Use it to cut in front of a rival so they ride into your wall, or to win the race to a gap or a box. It refills an empty bar too.'
+      ' mph for up to 2.5 seconds without draining it. A Pulse can still slow you.',
+    t: 'Use the item again to end Turbo before a turn or to pick up another box. On a phone, tap Cancel.'
   },
   {
-    c: [SHIELD_S + ' seconds', 'Blocks 1 hit', 'Not towers or the edge'],
+    c: [SHIELD_S + ' seconds', 'Blocks 1 hit', 'Avoid towers and edges'],
     l:
-      'For ' +
-      SHIELD_S +
-      ' seconds, the next light wall (yours too), Mine, Laser or Pulse that would derez you is blocked instead, and the shield is used up. A Pulse uses it up from as far as ' +
+      'Your next light wall, Mine, Laser or Pulse hit consumes the shield. Even a Pulse at the edge of its ' +
       PULR +
-      ' units away. Towers and the edge of the grid still derez you. The seconds left show under your derez count, top left. If a killstreak already gave you a shield, save this one: it adds nothing.',
-    t: "Use it just before you squeeze through a tight gap or cross a red Mine, not once you're already in trouble."
+      '-unit range can spend it. Towers and the arena edge are still fatal.',
+    t: 'Check the timer under your score before crossing a trail. A shield from a streak lasts until it blocks a hit.'
   },
   {
-    c: ['3 seconds', 'Through light walls', 'Not towers or the edge'],
-    l: "For 3 seconds, light walls pass right through you, other riders' Mines and Lasers can't hurt you (a Laser stops at you), and a Pulse can only slow you, not derez you. Towers and the edge of the grid still derez you. There is no countdown, so count to three and don't start a crossing at the last moment.",
-    t: "Use it when you're boxed in with no way out, or to cut straight through a tangle of walls toward a rival."
+    c: ['3 seconds', 'Through light walls', 'Avoid towers and edges'],
+    l: 'Cross any light wall for 3 seconds. Mines, Lasers and Pulse blasts cannot hit you. Towers and the arena edge are still fatal.',
+    t: 'Watch the Phase timer under your score. When it turns orange, you have one second or less to reach open ground.'
   },
   {
     c: ['Lands ' + MINED + ' ahead', 'Lasts ' + MINEL + ' s', 'Up to 3 out', 'Safe for you'],
     l:
-      'While you hold a Mine, a white ring on the floor shows where it will land: ' +
+      'The white ring marks the landing spot ' +
       MINED +
-      ' units ahead of you (a third of a second of riding), pulled back from towers and the edge. Another player who rides into its ring is derezzed. It lasts ' +
-      MINEL +
-      ' seconds, and you can have 3 out at once; a fourth removes your oldest. Your own Mines can never hurt you, so ride over them freely: on your screen they are white. Red Mines belong to other riders and bots: steer around the ring, or cross it with a Shield or Phase.',
-    t: 'Drop it right after you pass a box or slip through a gap: riders following you take the same line. With a rival riding toward you, drop it and turn away: they ride straight into it.'
+      ' units ahead, pulled back near a tower or edge. Your white Mines are safe for you. Red Mines belong to rivals. A fourth Mine replaces your oldest.',
+    t: 'Drop one in a gap as a rider follows you through. Shield and Phase let you cross a rival’s Mine.'
   },
   {
     c: ['Derez within ' + PULK, 'Slow within ' + PULR, 'Field ' + PZT + ' s'],
     l:
-      'Goes off where you are. Riders and bots within ' +
+      'Riders within ' +
       PULK +
-      ' units (less than half a second of riding) are derezzed. Those within ' +
+      ' units are derezzed. Up to ' +
       PULR +
-      " are slowed to about half speed for 2 seconds, can't boost, and lose half a boost bar. It leaves a blue field for " +
+      ' units away, the Pulse slows them, blocks boost for ' +
+      PULS +
+      ' seconds and drains ' +
+      PULD * 100 +
+      '% of a boost bar. A Shield or Phase blocks the blast.',
+    t:
+      'Fire as a rival closes in. Your blue field slows other riders within ' +
+      SZR +
+      ' units for another ' +
       PZT +
-      " seconds that slows anyone else who rides into it; your own field doesn't slow you. A Shield blocks it; Phase stops the derez but not the slow.",
-    t: "Ride right up beside a rival or into a crowd, then fire. It's the comeback item: riders at the back get it most."
+      ' seconds. You can ride through it freely.'
   },
   {
-    c: [LZL + ' ahead', 'Through walls and towers', 'First rider only'],
+    c: [LZL + ' ahead', 'Blocked by towers', 'First rider only'],
     l:
-      'Fires a beam ' +
+      'The beam travels up to ' +
       LZL +
-      ' units straight ahead (about 1.75 seconds of riding). It goes through light walls and towers and derezzes the first rider or bot in its path. A Shield blocks it. A rider in Phase, or just back from a derez, is safe, and the beam stops at them.',
-    t: 'Line up behind a rival, or ride straight at one, then fire. It only shoots forward, so riding side by side is too late.'
+      ' units through light walls. It stops at a tower or the first rider in its path. A Shield, Phase or spawn protection can save that rider.',
+    t: 'Line up behind your rival and wait until you have a clear lane. A second rider behind them is safe.'
   },
   {
-    c: ['Your wall only', 'Instant'],
-    l: "Erases your whole light wall at once, on every screen, and a new one starts behind you. Other riders' walls stay.",
-    t: "Use it when your own wall has boxed you in. It also frees anyone you were trapping, so don't wipe while a rival is cornered."
+    c: ['Erase your trail', 'Cross trails for 1 s'],
+    l: 'Clear your whole trail and cross any light wall for one second. Other riders keep their walls. Mines, towers and edges are still dangerous.',
+    t: 'Use it just before a crossing. Erasing your wall can also free a rival you had boxed in.'
+  },
+  {
+    c: ['Half speed', AIR_BRAKE_S + ' second'],
+    l: 'Slow to half speed for one second while you steer. Your bike keeps moving and every obstacle still counts.',
+    t: 'Tap it before a tight turn to line up the exit, or let a rider alongside you move ahead.'
+  },
+  {
+    c: [BLINK_D + ' ahead', 'Safe landing only'],
+    l:
+      'Jump ' +
+      BLINK_D +
+      ' units straight ahead, crossing light walls and clearing your old trail. Towers block the jump. If the landing is unsafe, you keep Blink.',
+    t: 'Face the open lane beyond a wall first. You keep your heading after you land.'
+  },
+  {
+    c: ['1 rescue', CHANCE_S + ' seconds'],
+    l:
+      'Use the item to arm a rescue for ' +
+      CHANCE_S +
+      ' seconds. A fatal hit during that time moves you to a clear spot. The rescue is then spent.',
+    t: 'Arm it before you enter traffic. Watch its timer under your score so you know how long you have cover.'
+  },
+  {
+    c: ['Reach ' + BREAK_D, 'Radius ' + BREAK_R, BREAK_S + ' seconds'],
+    l:
+      'Open a gap in a light wall up to ' +
+      BREAK_D +
+      ' units ahead. The gap lasts ' +
+      BREAK_S +
+      ' seconds. If there is no trail in range, you keep the item.',
+    t: 'Aim at the trail you want to cross and turn clear before the gap closes. Other riders can use the gap too.'
+  },
+  {
+    c: [CHARGE_S + ' seconds', 'Free boost'],
+    l:
+      'Overcharge refills your bar. Use your usual boost control for ' +
+      CHARGE_S +
+      ' seconds without spending energy. You choose when to speed up and when to coast.',
+    t: 'Boost across open lanes, release for turns, then boost again while the timer is running.'
   }
 ];
-const ITG_INTRO =
-    'Ride through a rainbow ? box to get an item. It rolls for about a second, then waits in your item slot until you use it.',
-  ITG_DZ =
-    'Derez means knocked out: a light wall, a tower, the edge of the grid or an item derezzes you, and you come back a moment later.',
+const ITG_INTRO = 'Ride through a rainbow ? box. One of 12 items lands in your slot after a 0.35-second roll.',
+  ITG_DZ = 'Derez means knocked out. You return to the grid a moment later.',
   ITG_GOOD = [
-    'You hold one item at a time. You keep it until you use it, but lose it if you are derezzed or the match ends.',
+    'You hold one item at a time. You lose it when you are derezzed or the match ends.',
     BXN +
-      ' boxes sit in rows of three, in the same spots every match. Nearby ones show as small white squares on the minimap. A taken box comes back after ' +
+      ' boxes share the grid. Some move between rounds. White squares on the minimap mark nearby boxes. A taken box normally returns in ' +
       BXR +
       ' seconds.',
-    'Bots pick up boxes and use items too.',
-    'Your place matters: leaders get more Mines and Shields, riders at the back get more Pulses, Phases and Lasers. When everyone is tied, as at the start of a match, you roll like the leader.'
+    'Bots can pick up and use items too. No items in Claude duels, tournaments or arenas with items switched off.',
+    'The chances below each item are estimates. Your position and score gap both affect the roll. You cannot roll the same item three times in a row.',
+    'To hide pickup notices, switch off Item pickup pop-ups under Gameplay in Settings. You can still open this guide from Pause.'
   ],
-  ITG_FOOT = 'No items in Claude duels or tournaments, or when the arena is set to no items.',
-  ITG_LIVE = 'The game is still running: your bike keeps riding while this is open.';
+  ITG_FOOT = 'Towers and the arena edge always stop your bike, even during Phase.',
+  ITG_LIVE = 'The game is still running. Your bike keeps riding while this is open.';
 /* small top-down pictures for the three items where distance matters, drawn to scale from the constants */
 function itgDg(i) {
   const f = 'font-family="Orbitron,Segoe UI,Arial,sans-serif" font-size="10"';
@@ -94,7 +129,7 @@ function itgDg(i) {
 <text x="8" y="91" fill="#cfeefa">1. drop it</text><text x="72" y="26" fill="#cfeefa">2. turn away</text>
 <text x="160" y="45" fill="#dfeaf2" text-anchor="middle">lasts ${MINEL} s</text><text x="241" y="62" fill="#ffc48f" text-anchor="middle">rival: derezzed</text></svg>`;
   if (i === 5) {
-    /* the two rings to scale: 75 units is 40 px */
+    /* the two rings use the same scale */
     const r1 = 40,
       r0 = Math.round((r1 * PULK) / PULR);
     return `<svg class="dg" viewBox="0 0 300 96" aria-hidden="true" ${f}>
@@ -102,17 +137,17 @@ function itgDg(i) {
 <circle cx="62" cy="48" r="${r0}" fill="rgba(255,77,109,.28)" stroke="#ff4d6d" stroke-width="2"/><path d="M62 41l-5 9h10z" fill="#fff"/>
 <circle cx="73" cy="38" r="3.5" fill="#ff7a18"/><path d="M69 34l8 8M77 34l-8 8" stroke="#fff" stroke-width="1.4"/><circle cx="92" cy="70" r="3.5" fill="#ff7a18"/>
 <rect x="128" y="14" width="12" height="12" rx="2" fill="rgba(255,77,109,.35)" stroke="#ff4d6d"/><text x="148" y="24" fill="#ffb3c0">${PULK} units: derezzed</text>
-<rect x="128" y="40" width="12" height="12" rx="6" fill="rgba(92,242,255,.15)" stroke="#5cf2ff"/><text x="148" y="50" fill="#bff8ff">${PULR} units: slowed 2 s</text>
+<rect x="128" y="40" width="12" height="12" rx="6" fill="rgba(92,242,255,.15)" stroke="#5cf2ff"/><text x="148" y="50" fill="#bff8ff">${PULR} units: slowed ${PULS} s</text>
 <rect x="128" y="66" width="12" height="12" rx="6" fill="rgba(60,120,255,.35)" stroke="#6c9bff"/><text x="148" y="76" fill="#c9d8ff">field: slows for ${PZT} s</text></svg>`;
   }
   if (i === 6)
     return `<svg class="dg" viewBox="0 0 300 84" aria-hidden="true" ${f}>
-<path d="M8 38v12l13-6z" fill="#fff"/><path d="M23 44H197" stroke="#ff3df2" stroke-width="4"/>
-<path d="M212 44H290" stroke="#ff3df2" stroke-width="1.2" stroke-dasharray="3 4" opacity=".7"/><path d="M290 36v16" stroke="#ff3df2" stroke-width="1.5"/>
-<path d="M80 28V60" stroke="#ff7a18" stroke-width="3"/><rect x="116" y="31" width="26" height="26" fill="none" stroke="#3aa7c4" stroke-width="1.5"/>
-<path d="M198 44l13-6v12z" fill="#ff7a18"/><path d="M198 35l13 18M211 35l-13 18" stroke="#fff" stroke-width="1.5"/><path d="M244 44l13-6v12z" fill="#ff7a18" opacity=".8"/>
-<text x="8" y="16" fill="#ffb3f9">reach: ${LZL} units</text><text x="80" y="76" fill="#cfeefa" text-anchor="middle">wall</text>
-<text x="129" y="76" fill="#cfeefa" text-anchor="middle">tower</text><text x="204" y="26" fill="#ffb3f9" text-anchor="middle">derezzed</text>
+<path d="M8 38v12l13-6z" fill="#fff"/><path d="M23 44H151" stroke="#ff3df2" stroke-width="4"/>
+<path d="M80 28V60" stroke="#ff7a18" stroke-width="3"/>
+<path d="M152 44l13-6v12z" fill="#ff7a18"/><path d="M152 35l13 18M163 35l-13 18" stroke="#fff" stroke-width="1.5"/>
+<path d="M244 44l13-6v12z" fill="#ff7a18" opacity=".8"/>
+<text x="8" y="16" fill="#ffb3f9">Reach up to ${LZL} units</text><text x="80" y="76" fill="#cfeefa" text-anchor="middle">light wall</text>
+<text x="158" y="76" fill="#ffb3f9" text-anchor="middle">derezzed</text>
 <text x="250" y="76" fill="#cfeefa" text-anchor="middle">safe</text></svg>`;
   return '';
 }
@@ -211,8 +246,8 @@ function itgShow(on, id) {
   r.append(btn('Close', () => itgShow(false), 'lbtn'));
   L.append(r);
   L.style.display = 'block';
-  const lv = L.querySelector('.igliv');
-  L.style.scrollPaddingTop = lv ? Math.round(parseFloat(getComputedStyle(L).paddingTop) + lv.offsetHeight + 8) + 'px' : '';
+  const sticky = L.querySelector('.igliv') || h;
+  L.style.scrollPaddingTop = Math.round(parseFloat(getComputedStyle(L).paddingTop) + sticky.offsetHeight + 8) + 'px';
   L.scrollTop = 0;
   itgSet(id > 0 && id < ITM.length ? id : 0, true);
   setTimeout(() => {
@@ -250,7 +285,7 @@ function itgRow(i) {
   d.append(mkEl('p', '', g.l));
   const tp = mkEl('p', 'tp');
   tp.append(mkEl('b', '', 'USE IT WELL'), g.t);
-  d.append(tp, mkEl('p', 'od', 'From a box: ' + itgPct(i, 0) + '% when you lead, ' + itgPct(i, 1) + "% when you're last"));
+  d.append(tp, mkEl('p', 'od', 'Base odds · ' + itgPct(i, 0) + '% leading · ' + itgPct(i, 1) + '% far behind'));
   return [b, d];
 }
 /* one item open at a time; opening the guide on an item puts that row at the top of the box */
@@ -268,8 +303,7 @@ function itgSet(i, first) {
   const L = $('itg'),
     /* room at the top for the corner x and the live warning, which stay in view, so they never sit on the row's arrow */
     x = L.querySelector('.pnx'),
-    lv = L.querySelector('.igliv'),
-    gap = 12 + Math.max(x ? x.offsetHeight + 4 : 0, lv ? lv.offsetHeight + 8 : 0);
+    gap = Math.max(x ? x.offsetHeight + 12 : 0, parseFloat(L.style.scrollPaddingTop));
   if (first) L.scrollTop = Math.max(0, b.offsetTop - gap);
   else {
     /* the open card fits under its row where it can */
@@ -314,7 +348,12 @@ let itcId = 0,
   itcUp = false,
   itcN = false /* this note has been counted (gr-its): only once it is really seen */,
   itcSky = 0; /* upright phones: -1 above the slot, 1 in the sky, 0 not picked yet */
-const itcSeen = () => (String(ld('gr-its') || '').replace(/\D/g, '0') + '0000000').slice(0, 7);
+/* Older riders have seven digits. Keep those counters and start the new ones at zero. */
+const itcSeen = () =>
+  String(ld('gr-its') || '')
+    .replace(/\D/g, '0')
+    .padEnd(ITM.length - 1, '0')
+    .slice(0, ITM.length - 1);
 /* gr-its counts detailed cards per item. gr-itn also counts short notices, only up to the first three in total. */
 let itcHits = Math.min(
   ITC_N,

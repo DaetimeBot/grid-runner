@@ -4253,6 +4253,24 @@ body.padnav :focus {
   padding-right: calc(18px + env(safe-area-inset-right, 0px) / 2);
   overscroll-behavior: contain;
 }
+/* Keep the title behind the fixed Close button as the twelve rows scroll.
+   When another rider joins, the live warning occupies this space instead. */
+#itg:not(:has(.igliv)) #itgh {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: #02060d;
+  box-shadow:
+    0 -18px 0 #02060d,
+    0 4px 0 #02060d;
+}
+#itg .igt span,
+#itg p,
+#itg .igg li {
+  font-family: system-ui, sans-serif;
+  font-size: 14px;
+  line-height: 1.4;
+}
 #itg .igtop {
   display: grid;
   grid-template-columns: 44px minmax(0, 1fr);

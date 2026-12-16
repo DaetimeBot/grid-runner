@@ -4,7 +4,7 @@
    on the screen that decides it, so nothing is counted twice. No names, no ids, no addresses are kept. Rows are kept in the Status
    Durable Object (table items) for 30 days, 30,000 at most.
 
-   POST /items  { v, d, k, sec, bx, p[7], u[7], x[7], y[7], bu[7], s }  ->  204
+   POST /items  { v, d, k, sec, bx, p[12], u[12], x[12], y[12], bu[12], s }  ->  204
                 (pages on 2.70.0 send b[3], the boxes by color; they are added up into bx)
    GET  /items[?days=1|7|30][&v=2.70.0]                                     ->  a page with the totals (?f=json for JSON)
 
@@ -14,7 +14,7 @@ const store = (env) => env.STATUS.get(env.STATUS.idFromName('global'));
 const IP_PER_MIN = 6;
 const KINDS = ['arena', 'private', 'solo'];
 /* the game's item list (ITM in game/src/js/05-reward-tables.js), in order */
-export const ITEM_NAMES = ['Turbo', 'Shield', 'Phase', 'Mine', 'Pulse', 'Laser', 'Trail Wipe'];
+export const ITEM_NAMES = ['Turbo', 'Shield', 'Phase', 'Mine', 'Pulse', 'Laser', 'Trail Wipe', 'Air Brake', 'Blink', 'Second Chance', 'Trail Breaker', 'Overcharge'];
 const NI = ITEM_NAMES.length;
 const ipN = new Map();
 let ipT = 0;

@@ -232,6 +232,7 @@ function applyAI(m) {
       c.net = null;
       clearTrail(c);
     } else if (!on && !c.off) {
+      aiItemClear(c);
       c.off = true;
       c.alive = false;
       c.g.visible = false;
@@ -461,6 +462,7 @@ function toMenu(keep) {
       room.presence(VC ? { me: 0, ai: 0, vc: 0 } : { me: 0, ai: 0 }).catch(() => {});
     } catch (e) {}
   }
+  itemReset();
   run = false;
   paused = false;
   menuOpen = false;

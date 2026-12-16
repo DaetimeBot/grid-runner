@@ -51,7 +51,7 @@ function aiTurn(c) {
   }
   /* 2.70: a bot with no item goes for a box: once level with one off to the side it turns toward it (so it rides straight through), and
      while one is straight ahead it holds its line */
-  if (!t && !duel && !c.itm && now >= (c.itmT || 0) && !tnOn()) {
+  if (!t && !duel && !c.itm && now >= (c.itmT || 0) && !tnOn() && !admNoItems()) {
     const sa = Math.sin(c.a),
       ca = Math.cos(c.a);
     for (const b of BX) {
@@ -209,7 +209,7 @@ function drawMM() {
     /* 2.71.7: counted through rather than for...of, which left a small object behind for every trail point */
     for (let i = 0, a = c.pts, n = a.length; i < n; i++) {
       const q = a[i];
-      if (Math.abs(q.x - P.p.x) > RNG * 1.5 || Math.abs(q.z - P.p.z) > RNG * 1.5) {
+      if (q.cutUntil > now || Math.abs(q.x - P.p.x) > RNG * 1.5 || Math.abs(q.z - P.p.z) > RNG * 1.5) {
         pen = 0;
         continue;
       }
@@ -646,6 +646,12 @@ $('go').onclick = () => {
   $('ov').style.display = 'none';
   if (!lob.started) $('lobby').style.display = 'none';
   run = true;
+  if (!duel) arenaLayout(!lob.started && room === mainRoom ? mainRoom?.layout || 0 : 0);
+  itemReset();
+  if (!duel && !tnOn()) {
+    if (room?.peers) ingest({ peers: room.peers() });
+    room?.tx?.({ t: 'boxes' });
+  }
   admRuleTick();
   applyMm();
   $('hb').style.display = 'flex';

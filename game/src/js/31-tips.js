@@ -29,10 +29,10 @@ const TIPS = [
   /* 2.77: every item tip opens the Item guide on its item */
   [
     'Items',
-    'Ride through a rainbow ? box for an item. Riders further behind get more Pulses, Phases and Lasers.',
+    'Ride through a rainbow ? box. Your position and the gap to the leader both affect the roll.',
     ['Item guide', () => itgShow(true)]
   ],
-  ['Items', 'Boxed in? The Trail Wipe item erases your own wall behind you, so you can ride out.', ['Item guide', () => itgShow(true, 7)]],
+  ['Items', 'Trail Wipe erases your wall and gives you one second to cross other trails.', ['Item guide', () => itgShow(true, 7)]],
   [
     'Items',
     'Phase lets you ride through light walls for 3 seconds, but not through towers or the edge of the grid.',
@@ -53,15 +53,28 @@ const TIPS = [
     "Holding a Mine? The white ring shows where it lands. Your own Mines can't hurt you; red ones are other riders'.",
     ['Item guide', () => itgShow(true, 4)]
   ],
+  ['Items', 'A Laser fires up to ' + LZL + ' units through light walls. Towers stop it.', ['Item guide', () => itgShow(true, 6)]],
   [
     'Items',
-    'A Laser fires ' + LZL + ' units straight ahead, through walls and towers. Line up behind a rival first.',
-    ['Item guide', () => itgShow(true, 6)]
+    'Turbo fills your bar and gives you 2.5 seconds of boost. Use the item control again to cancel.',
+    ['Item guide', () => itgShow(true, 1)]
+  ],
+  ['Items', 'Air Brake cuts your speed in half for a second to help you line up your exit.', ['Item guide', () => itgShow(true, 8)]],
+  ['Items', 'Aim Blink at open ground across a light wall. You keep it if the landing is unsafe.', ['Item guide', () => itgShow(true, 9)]],
+  [
+    'Items',
+    'Arm Second Chance before entering traffic to survive one fatal hit within ' + CHANCE_S + ' seconds.',
+    ['Item guide', () => itgShow(true, 10)]
   ],
   [
     'Items',
-    'Turbo fills your boost bar and gives 2.5 seconds of free top speed. Use it to cut in front of a rival.',
-    ['Item guide', () => itgShow(true, 1)]
+    'Trail Breaker opens a gap for ' + BREAK_S + ' seconds. Cross the trail before the gap closes.',
+    ['Item guide', () => itgShow(true, 11)]
+  ],
+  [
+    'Items',
+    'With Overcharge, boost as often as you want for ' + CHARGE_S + ' seconds. Release for corners.',
+    ['Item guide', () => itgShow(true, 12)]
   ],
   ['Claude duel', 'Beat Claude on Hard in a 1v1 duel to unlock the Neural glow.'],
   [

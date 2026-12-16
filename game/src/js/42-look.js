@@ -286,11 +286,16 @@ arenaG.children.forEach(o => {
 /* ---------- towers: glowing bands every few floors, scattered lit windows, and light where they meet the floor ---------- */
 const LK_TOWER = function (sh) {
   sh.uniforms.uLC = { value: this.userData.lc };
+  sh.uniforms.uHalfSide = { value: this.userData.halfSide };
+  sh.uniforms.uTowerT = IS_MOBILE || GFX.q === 0 || matchMedia('(prefers-reduced-motion: reduce)').matches ? { value: 0 } : LK.t;
   sh.vertexShader =
-    'varying vec3 vLW;\n' +
-    sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvLW = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+    'varying vec3 vLW;\nvarying vec2 vSide;\n' +
+    sh.vertexShader.replace(
+      '#include <begin_vertex>',
+      '#include <begin_vertex>\nvSide = position.xz; vLW = (modelMatrix * vec4(transformed, 1.0)).xyz;'
+    );
   sh.fragmentShader =
-    'uniform vec3 uLC;\nvarying vec3 vLW;\n' +
+    'uniform vec3 uLC;\nuniform float uHalfSide, uTowerT;\nvarying vec3 vLW;\nvarying vec2 vSide;\n' +
     sh.fragmentShader.replace(
       '#include <color_fragment>',
       `#include <color_fragment>
@@ -299,12 +304,18 @@ const LK_TOWER = function (sh) {
   vec2 lkF = fract(vec2(lkA, vLW.y / 1.8));
   float lkW = step(0.78, fract(sin(dot(lkC, vec2(12.9898, 78.233))) * 43758.5453)) * step(0.22, lkF.x) * step(lkF.x, 0.78) * step(0.3, lkF.y) * step(lkF.y, 0.7);
   float lkBand = smoothstep(0.09, 0.0, abs(fract(vLW.y / 9.0) - 0.5) - 0.01);
-  float lkFoot = smoothstep(2.5, 0.0, vLW.y);
-  diffuseColor.rgb += uLC * (lkW * 0.32 + lkBand * 0.5 + lkFoot * 0.35);`
+  // Keep corner rails and the ground line readable without bloom or extra meshes.
+  float edge = uHalfSide - min(abs(vSide.x), abs(vSide.y));
+  float rail = 1.0 - smoothstep(0.12, 0.66, edge);
+  float sweep = 1.0 - smoothstep(0.0, 0.15, abs(fract(vLW.y / 16.0 - uTowerT * 0.45) - 0.5));
+  float foot = 1.0 - smoothstep(0.22, 0.48, abs(vLW.y - 0.32));
+  diffuseColor.rgb += uLC * (lkW * 0.28 + lkBand * 0.45 + foot * 0.8 + rail * (0.82 + sweep * 0.4));
+  diffuseColor.rgb += rail * (0.10 + sweep * 0.22);`
     );
 };
 function lkTw(b, col) {
   b.material.userData.lc = new T.Color(col);
+  b.material.userData.halfSide = b.geometry.parameters.width / 2;
   b.material.onBeforeCompile = LK_TOWER;
   b.material.needsUpdate = true;
 }
