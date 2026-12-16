@@ -307,7 +307,7 @@ const GTAB = {
   life: { col: 'Game time', note: 'Your longest single life.', empty: 'No times yet. Ride to get on the board.' },
   rw: {
     col: 'Wins',
-    note: 'Public Arena matches won (first to 30 derezzes). Bots do not count.',
+    note: 'Public Arena matches won. Bot wins do not count.',
     empty: 'No match wins yet. Win a match in the Public Arena to be first.'
   },
   tw: {

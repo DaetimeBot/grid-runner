@@ -30,6 +30,15 @@ function verText() {
 }
 const CHANGES = [
   [
+    '2.80.0',
+    'Close finishes and private matches',
+    [
+      'The Public Arena now calls close finishes for everyone. The first rider the arena sees reach the target gets the win, the XP and the chance to collect the match prize.',
+      'The menu, live scores, ride counter and leaderboard show the current target when the arena rules change.',
+      'Open Friends and choose Play with friends to create a private match or join by code. You can also return to your lobby there.'
+    ]
+  ],
+  [
     '2.78.1',
     'Waiting coins, paid fairly',
     [

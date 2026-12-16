@@ -625,6 +625,7 @@ $('go').onclick = () => {
   $('ov').style.display = 'none';
   if (!lob.started) $('lobby').style.display = 'none';
   run = true;
+  admRuleTick();
   applyMm();
   $('hb').style.display = 'flex';
   prgShow(false);

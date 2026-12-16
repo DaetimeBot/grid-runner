@@ -610,7 +610,7 @@ let nsN = 0,
 const sendGap = () => (LIVE && remotes.size <= 5 ? 0.033 : 0.05);
 /* how often the position goes out: 30 times a second while the arena is small (up to 6 riders, live site only), 20 otherwise. A turn or a crash goes out at once. */
 function netSend(urgent) {
-  if (!room || duel) return;
+  if (!room || duel || (over && LIVE && room === mainRoom)) return;
   const al = P.alive ? 1 : 0;
   if (al !== netAl) {
     netAl = al;
@@ -657,9 +657,10 @@ let mainRoom = null;
     room = r;
     mainRoom = r;
     r.onPeers(ingest);
+    r.on('round', arenaResult);
     r.on('derez', m => {
       const d = m.data;
-      if (d && d.to === myPeer && !m.isMe) {
+      if (room === r && run && !duel && !over && d && d.to === myPeer && !m.isMe) {
         P.score++;
         $('k').textContent = P.score;
         addKill(clean(d.n) || 'a rider', derezHuman(m.peer, d.n));

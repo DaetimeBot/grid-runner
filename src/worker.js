@@ -3,7 +3,7 @@
    kinds of events (derez credit, killfeed, chat, match start). It checks and limits everything it receives. */
 import { degenTick, casinoInfo } from './degen.js';
 import { dlinkRoute, interactions, linkTick, setupNow } from './link.js';
-import { chalRoute } from './chal.js';
+import { chalRoute, ROUND_WINDOW } from './chal.js';
 import { shopRoute } from './shop.js';
 import { tschedRoute, tschedTick } from './tsched.js';
 import { brainRoute } from './brain.js';
@@ -103,12 +103,18 @@ export default {
 };
 
 /* GET /arena: the public arena right now, for the main menu's live card (the menu asks every few seconds) */
+const ROUND_GAP = 7000;
 async function arenaLive(env) {
   const rooms = [];
+  let win = 30;
   for (const room of ['main-1', 'main-2', 'main-3']) {
-    try { const v = await arenaStub(env, room).summary(); if (v.riders.length || v.watch) rooms.push({ room, ...v }); } catch (e) { console.log('arena summary failed', room, String(e && e.message || e)); }
+    try {
+      const v = await arenaStub(env, room).summary();
+      if (room === 'main-1') win = v.win;
+      if (v.riders.length || v.watch) rooms.push({ room, ...v });
+    } catch (e) { console.log('arena summary failed', room, String(e && e.message || e)); }
   }
-  return new Response(JSON.stringify({ now: Date.now(), win: 30, gap: 7000, rooms }), { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
+  return new Response(JSON.stringify({ now: Date.now(), win, gap: ROUND_GAP, rooms }), { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
 }
 
 async function announceRelease(env, site) {
@@ -397,6 +403,11 @@ export class Arena extends DurableObject {
     this.streak = new Map(); /* peer id -> current derez streak, for the Discord feed */
     this.tour = null; /* a private match's tournament as the host last published it, for the Discord feed */
     this.site = '';
+    /* Restore the match boundary before accepting scores from a hibernating room. */
+    ctx.blockConcurrencyWhile(async () => {
+      this.rwin = (await ctx.storage.get('rwin')) || null;
+      if (this.sockets().length) await this.admLoad();
+    });
   }
 
   /* state for a socket; after the object wakes from hibernation it is rebuilt from the saved attachment */
@@ -404,7 +415,7 @@ export class Arena extends DurableObject {
     let s = this.live.get(ws);
     if (!s) {
       const a = ws.deserializeAttachment() || {};
-      s = { id: a.id || null, ip: a.ip || '', by: a.by || '', tok: a.tok || '', room: a.room || '', pres: a.pres || {}, hello: !!a.hello, rid: a.rid || '', nm0: a.nm0 || '', seen: now(), born: now(), attT: 0,
+      s = { id: a.id || null, ip: a.ip || '', by: a.by || '', tok: a.tok || '', room: a.room || '', pres: a.pres || {}, resetAt: a.resetAt || 0, hello: !!a.hello, rid: a.rid || '', nm0: a.nm0 || '', seen: now(), born: now(), attT: 0,
         pb: bucket(80, 55), eb: bucket(14, 6), cb: bucket(4, 0.8), rb: bucket(100, 40), viol: 0, violT: now() };
       this.live.set(ws, s);
     }
@@ -415,7 +426,7 @@ export class Arena extends DurableObject {
     if (!force && t - s.attT < 1000) return;
     s.attT = t;
     const { me, ai, mc, ac, tn, tr, te, tl, tz, tw, tp, tq, tv, tj, ta, th, ...keep } = s.pres; /* the tournament keys are large, and the host sends them again every few seconds */
-    try { ws.serializeAttachment({ id: s.id, ip: s.ip, by: s.by, tok: s.tok, room: s.room, pres: keep, hello: s.hello, rid: s.rid || '', nm0: s.nm0 || '' }); } catch (e) {}
+    try { ws.serializeAttachment({ id: s.id, ip: s.ip, by: s.by, tok: s.tok, room: s.room, pres: keep, resetAt: s.resetAt, hello: s.hello, rid: s.rid || '', nm0: s.nm0 || '' }); } catch (e) {}
   }
   sockets() {
     return this.ctx.getWebSockets();
@@ -557,12 +568,52 @@ export class Arena extends DurableObject {
     }
   }
 
-  /* tell the live "riders online" board (src/status.js) who is in this room now */
-  /* the main menu's live card (GET /arena): who is on the grid in this public room, their round score, and when the last round ended */
-  /* who won the last public round (the first connection to report 30 derezzes) and when; src/chal.js pays them */
-  async roundWin() {
-    if (!this.rwin) this.rwin = (await this.ctx.storage.get('rwin')) || null;
+  /* Only the prize check in src/chal.js gets the secret. The public result uses the connection id, never a name or device id. */
+  roundWin() {
     return this.rwin ? { tok: this.rwin.tok, nm: this.rwin.nm, t: this.rwin.t } : null;
+  }
+  winTarget() { return this.adm?.rules?.w || 30; }
+  roundState() {
+    const w = this.rwin, id = w?.t || 0, age = now() - id;
+    if (!w?.win || age > ROUND_WINDOW) return { id };
+    /* A lost connection can take longer than the break to close. Keep the winning peer id available for the prize window. */
+    if (age >= ROUND_GAP) return { id, peer: w.peer };
+    return { id, left: ROUND_GAP - age, peer: w.peer, bot: w.bot, nm: w.nm, score: w.score, win: w.win };
+  }
+  /* Match elect() in the game: a riding desktop first, then the lowest peer id. Only check on a potential bot win. */
+  botHost(s) {
+    for (const p of this.peerMap().values()) {
+      if (p.rej || !p.pres.me) continue;
+      const rank = (p.pres.hp | 0) - (s.pres.hp | 0);
+      if (rank > 0 || (!rank && p.id < s.id)) return false;
+    }
+    return true;
+  }
+  checkScore(s, patch, round) {
+    const t = now(), id = this.rwin?.t || 0, win = this.winTarget();
+    /* Older pages have no match id. Require a reset from them before another finish. */
+    if (round === undefined) {
+      if (patch.me && !patch.me[5] && s.resetAt !== id) {
+        s.resetAt = id;
+        s.attT = 0; /* save the reset even when the previous update was less than a second ago */
+      }
+      round = s.resetAt;
+    }
+    if (round !== id || t < id + ROUND_GAP || !s.pres.me) return;
+    let score = patch.me?.[5] || 0, bot = -1;
+    if (score < win) {
+      if (!patch.ai || this.adm?.rules?.b === 0) return;
+      for (let i = 0; i < 4; i++) {
+        if ((s.pres.an & (1 << i)) && patch.ai[i * 7 + 5] >= win) { bot = i; break; }
+      }
+      if (bot < 0 || !this.botHost(s)) return;
+      score = patch.ai[bot * 7 + 5];
+    }
+    /* Decide synchronously, before another message can be processed. Flush the last positions ahead of the result. */
+    this.rwin = { t, win, score, bot, peer: bot < 0 ? s.id : '', nm: bot < 0 ? s.pres.nm || 'Rider' : '', tok: bot < 0 ? s.tok : '' };
+    this.ctx.storage.put('rwin', this.rwin);
+    this.flush();
+    this.broadcast({ t: 'round', d: this.roundState() });
   }
 
   /* The Daily Tournament (2.72, src/tsched.js pays it). Only in a lobby src/tsched.js made as a daily (dly:<code> in the Status store).
@@ -607,7 +658,8 @@ export class Arena extends DurableObject {
     return this.dres;
   }
 
-  summary() {
+  async summary() {
+    await this.admLoad();
     const t = now(), riders = [];
     let watch = 0;
     for (const w of this.sockets()) {
@@ -617,9 +669,10 @@ export class Arena extends DurableObject {
       else watch++;
     }
     riders.sort((a, b) => b.k - a.k);
-    return { riders, watch, re: this.roundEnd || 0 };
+    return { riders, watch, re: this.rwin?.t || 0, win: this.winTarget() };
   }
 
+  /* tell the live "riders online" board (src/status.js) who is in this room now */
   reportStatus(room, except) {
     if (!room || !this.env.STATUS || (!on(this.env, 'DISCORD_STATUS') && !on(this.env, 'DISCORD_RIDE') && !this.env.DISCORD_BOT_TOKEN)) return;
     const list = [];
@@ -669,11 +722,15 @@ export class Arena extends DurableObject {
         if (!s.hello) return;
         if (!take(s.pb)) { this.strike(ws, s); return; }
         const patch = cleanPresence(m.d);
+        if (s.room.startsWith('main') && m.round !== undefined && m.round !== (this.rwin?.t || 0)) {
+          /* An in-flight score must not replace the next match's positions or a new host's bot scores. */
+          if (patch.me) delete patch.me;
+          if (patch.ai) delete patch.ai;
+        }
         if (!Object.keys(patch).length) return;
         if ('nm' in patch && s.nm0) { s.nm0 = patch.nm || s.nm0; patch.nm = HIDDEN_NM; } /* 2.75: a name the owner reset stays "Rider" */
         const mc0 = Array.isArray(s.pres.mc) ? s.pres.mc[0] : undefined, al0 = Array.isArray(s.pres.me) ? s.pres.me[4] : undefined;
         Object.assign(s.pres, patch);
-        if (Array.isArray(patch.me) && +patch.me[5] >= ((this.adm && this.adm.rules && this.adm.rules.w) || 30) && s.room.startsWith('main') && (!this.roundEnd || now() - this.roundEnd > 20000)) { this.roundEnd = now(); this.rwin = { tok: s.tok || '', nm: String(s.pres.nm || '').slice(0, 16), t: this.roundEnd }; this.ctx.storage.put('rwin', this.rwin).catch(() => {}); } /* someone reached 30: the round is over and the next starts about 7 s later (the main menu shows it) */
         if ((Array.isArray(patch.tn) || patch.ta === 1) && s.room.startsWith('lb-') && on(this.env, 'DISCORD_TOURNAMENTS')) this.feedTourney(s);
         if (Array.isArray(patch.tn) && s.room.startsWith('lb-')) this.ctx.waitUntil(this.dailyWatch(s).catch((e) => console.log('daily watch failed', String(e && e.message || e).slice(0, 200))));
         if (patch.me) { /* sending its position: actually riding, not just sitting on the title screen */
@@ -682,6 +739,7 @@ export class Arena extends DurableObject {
           if (!was) { this.reportStatus(s.room); this.liveCheck(s.room); }
         } else if ('me' in patch) s.meT = 0; /* 2.71.3: off the grid (the main menu or a pause sends me: 0), so no longer riding. The main menu's live card used to list a rider who had just left, them included, as riding for 20 s more */
         this.dirty.set(s.id, Object.assign(this.dirty.get(s.id) || {}, patch));
+        if (s.room.startsWith('main') && (patch.me || patch.ai)) this.checkScore(s, patch, m.round);
         this.save(ws, s, false);
         /* a new corner (a turn) or a crash changes what everybody else has to draw, so that batch goes out now instead of waiting for the timer */
         const urgent = (Array.isArray(patch.mc) && patch.mc[0] !== mc0) || (Array.isArray(patch.me) && al0 !== undefined && patch.me[4] !== al0);
@@ -757,7 +815,8 @@ export class Arena extends DurableObject {
     s.tok = [...crypto.getRandomValues(new Uint8Array(12))].map((x) => x.toString(16).padStart(2, '0')).join('');
     this.save(ws, s, true);
     const ap = this.adm ? admPublic(this.adm, now()) : null;
-    this.send(ws, { t: 'w', id: s.id, peers: list, tok: s.tok, ...(ap && (ap.bx || ap.ru || ap.ev) ? { adm: ap } : {}) });
+    const round = s.room.startsWith('main') ? this.roundState() : undefined;
+    this.send(ws, { t: 'w', id: s.id, peers: list, tok: s.tok, round, ...(ap && (ap.bx || ap.ru || ap.ev) ? { adm: ap } : {}) });
     this.broadcast({ t: 'j', id: s.id, by: s.by, p: s.pres }, ws);
     this.reportStatus(s.room);
     if (s.pres.me) this.liveCheck(s.room);

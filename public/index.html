@@ -6171,6 +6171,15 @@ body.inmenu #bst2 {
   color: #7fb6c8;
   letter-spacing: 0.02em;
 }
+#frd .frplay {
+  width: 100%;
+  min-height: 42px;
+  margin: 0 0 8px;
+  background: rgba(25, 230, 255, 0.08);
+}
+#frd .frplay:hover {
+  background: rgba(25, 230, 255, 0.18);
+}
 #frd .row.fr {
   display: block;
   margin: 3px 0;
@@ -9630,10 +9639,10 @@ body.padnav :focus {
 </aside>
 <main id="mmain">
 <div id="mfeed" role="region" aria-roledescription="carousel" aria-label="News"><div id="evb" role="status" hidden></div><div id="dxp" role="status"><b>DOUBLE XP WEEK</b><small>All early beta testers earn 2x XP on everything. <i id="dxpt"></i></small></div><div id="prm" role="status" hidden></div><div id="dcw" role="status" hidden></div><div id="dlk" role="status" hidden></div><div id="nwr" role="status" hidden></div><div id="tsa" role="status" hidden></div><div id="tip" role="note" aria-label="Tip" hidden></div><div class="fnav"></div></div>
-<p id="intro">Ride the open grid and trap rivals behind your solid light wall. First to 30 derezzes wins the match, and walls and towers end your run too. Ride close beside a rival's wall to slipstream for a speed boost. Anyone who opens this page joins your arena, on PC or phone. Want a quieter fight? Duel Claude one on one, or start a private match with friends.</p>
+<p id="intro">Ride the open grid and trap rivals behind your solid light wall. First to <span class="arenaTarget">30</span> derezzes wins the match, and walls and towers end your run too. Ride close beside a rival's wall to slipstream for a speed boost. Anyone who opens this page joins your arena, on PC or phone. Want a quieter fight? Duel Claude one on one, or start a private match with friends.</p>
 <h2 id="mhd">Choose how to ride</h2>
 <div id="mtiles">
-<section id="tgo" class="mtile mgo"><div class="mimg"><svg aria-hidden="true" viewBox="0 0 220 120"><path d="M12 108V64h80V18h116" fill="none" stroke="#19e6ff" stroke-width="4" stroke-linejoin="round"/><path d="M208 108h-60V70h50V40" fill="none" stroke="#ff7a18" stroke-width="4" stroke-linejoin="round"/><circle cx="208" cy="18" r="6" fill="#19e6ff"/><circle cx="198" cy="40" r="6" fill="#ff7a18"/></svg></div><div class="mbody"><span class="mk">Public arena</span><h3>Start riding</h3><p>Jump into the live arena with riders on PC and phone. First to 30 derezzes wins the match.</p><span id="mnow"></span><div id="alive" hidden></div><button id="go" type="button">Play</button><button id="itgb" class="ui" type="button"><span class="igcube sm" aria-hidden="true">?</span><span class="igbt"><b class="igbl">What&#39;s in the item boxes?</b><b class="igbs">Item guide</b><small>7 items and how to use them</small></span><span class="nw">NEW</span><svg class="igcv" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button></div></section>
+<section id="tgo" class="mtile mgo"><div class="mimg"><svg aria-hidden="true" viewBox="0 0 220 120"><path d="M12 108V64h80V18h116" fill="none" stroke="#19e6ff" stroke-width="4" stroke-linejoin="round"/><path d="M208 108h-60V70h50V40" fill="none" stroke="#ff7a18" stroke-width="4" stroke-linejoin="round"/><circle cx="208" cy="18" r="6" fill="#19e6ff"/><circle cx="198" cy="40" r="6" fill="#ff7a18"/></svg></div><div class="mbody"><span class="mk">Public arena</span><h3>Start riding</h3><p>Jump into the live arena with riders on PC and phone. First to <span class="arenaTarget">30</span> derezzes wins the match.</p><span id="mnow"></span><div id="alive" hidden></div><button id="go" type="button">Play</button><button id="itgb" class="ui" type="button"><span class="igcube sm" aria-hidden="true">?</span><span class="igbt"><b class="igbl">What&#39;s in the item boxes?</b><b class="igbs">Item guide</b><small>7 items and how to use them</small></span><span class="nw">NEW</span><svg class="igcv" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button></div></section>
 <section id="tdu" class="mtile mdu"><div class="mimg"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4l9 9M13 13l-3 3M5 19l5-5M20 4l-9 9M11 13l3 3M19 19l-5-5"/></svg></div><div class="mbody"><span class="mk">One on one</span><h3>1v1 duel vs Claude</h3><p>Claude learns how humans ride and studies your moves as you play. Beat it on Hard for the Claude Slayer reward.</p><button id="duel" type="button">Duel</button></div></section>
 <section id="tnt" class="mtile mtn" style="display:none"><div class="mimg"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h5v4H4zM4 15h5v4H4zM15 10h5v4h-5z"/><path d="M9 7h3v10H9M12 12h3"/></svg></div><div class="mbody"><span class="mk">Private, with friends</span><h3>Tournament</h3><p>Brackets for 2 riders or more, no limit. Host one now or schedule it for later, and sign up for upcoming ones.</p><span class="msub">Brackets with friends and a prize pool</span><small id="tsn" hidden></small><button id="tnm" type="button" style="display:none">Host or sign up</button></div></section>
 </div>
@@ -9641,7 +9650,7 @@ body.padnav :focus {
 </main>
 </div>
 <script src="/vendor/three.min.js"></script>
-<script>window.GR_BUILD='19dc66d2a0';
+<script>window.GR_BUILD='6bcceffa59';
 /* Crash reports (2.36): when a JavaScript error happens in a player's browser, tell the site (POST /err, see src/errs.js), so a problem
    on a phone or browser we never tested shows up on the /err page the same day.
    Sent: the game version, the message, the place in the code, phone or computer, browser and system, and whether a ride was on.
@@ -9938,7 +9947,7 @@ window.GR_BAD=isBad;window.GR_MASK=mask;})();
       if (s !== this.sent[k]) { out[k] = this.pres[k] === undefined ? null : this.pres[k]; this.sent[k] = s; any = true; }
     }
     this.pend = {};
-    if (any) this.tx({ t: 'p', d: out });
+    if (any) this.tx({ t: 'p', d: out, round: this.root && (out.me || out.ai) ? this.round : undefined });
   };
   R.tx = function (obj) {
     if (!this.ws || this.ws.readyState !== 1) return false;
@@ -10038,6 +10047,17 @@ window.GR_BAD=isBad;window.GR_MASK=mask;})();
     ws.onerror = function () {};
   };
   function mkPeer(id, by, p) { return { peer: id, kind: 'viewer', isMe: false, sameTab: false, by: by || '', presence: p || {} }; }
+  /* Public matches use the previous result's timestamp as their id. Never retag queued scores from an earlier match. */
+  R.setRound = function (d) {
+    if (!this.root || !d) return;
+    var same = this.roundShard === this.shard;
+    if (same && d.id <= this.round) return;
+    this.roundShard = this.shard;
+    this.round = d.id;
+    delete this.pend.me;
+    delete this.pend.ai;
+    this.fire('round', { peer: 'srv', data: d, previous: same ? this.roundPeer : null });
+  };
   R.rx = function (data) {
     this.lastRecv = now();
     if (this.root && this.myId !== null && NET.state !== 'online') setNet('online'); /* hearing from the relay means the line is fine */
@@ -10057,11 +10077,19 @@ window.GR_BAD=isBad;window.GR_MASK=mask;})();
         this.everOn = true;
         this.tok = typeof m.tok === 'string' ? m.tok : ''; /* 2.72: every room's secret, so a rider can claim the Daily Tournament's coins (lob.r.tok) */
         if (this.root) { NET.shard = this.shard; NET.tok = typeof m.tok === 'string' ? m.tok : ''; setNet('online'); } /* tok: this connection's secret, for claiming a round prize */
+        if (this.root) {
+          this.fire('adm', { peer: 'srv', data: NET.adm });
+          this.setRound(m.round);
+          this.roundPeer = { id: this.myId, tok: this.tok };
+        }
         this.notify();
         var w = this.waiters;
         this.waiters = [];
         w.forEach(function (x) { x.ok(); });
         this.sched();
+        break;
+      case 'round':
+        this.setRound(m.d);
         break;
       case 'j':
         this.rem.set(m.id, mkPeer(m.id, m.by, m.p));
@@ -13165,6 +13193,7 @@ $('go').onclick = () => {
   $('ov').style.display = 'none';
   if (!lob.started) $('lobby').style.display = 'none';
   run = true;
+  admRuleTick();
   applyMm();
   $('hb').style.display = 'flex';
   prgShow(false);
@@ -13202,7 +13231,7 @@ let hostId = null,
   pzKey = '';
 const annT = new Map();
 /* ===== levels, XP and rewards (cosmetic only): the tables and state the rest of the game reads ===== */
-const VER = '2.78.1',
+const VER = '2.80.0',
   MAXLV = 100,
   MAXXP = 2e6;
 function NEEDXP(l) {
@@ -14288,7 +14317,7 @@ let nsN = 0,
 const sendGap = () => (LIVE && remotes.size <= 5 ? 0.033 : 0.05);
 /* how often the position goes out: 30 times a second while the arena is small (up to 6 riders, live site only), 20 otherwise. A turn or a crash goes out at once. */
 function netSend(urgent) {
-  if (!room || duel) return;
+  if (!room || duel || (over && LIVE && room === mainRoom)) return;
   const al = P.alive ? 1 : 0;
   if (al !== netAl) {
     netAl = al;
@@ -14335,9 +14364,10 @@ let mainRoom = null;
     room = r;
     mainRoom = r;
     r.onPeers(ingest);
+    r.on('round', arenaResult);
     r.on('derez', m => {
       const d = m.data;
-      if (d && d.to === myPeer && !m.isMe) {
+      if (room === r && run && !duel && !over && d && d.to === myPeer && !m.isMe) {
         P.score++;
         $('k').textContent = P.score;
         addKill(clean(d.n) || 'a rider', derezHuman(m.peer, d.n));
@@ -14353,7 +14383,7 @@ let mainRoom = null;
     room = null;
   }
 })();
-/* leaderboard + free-for-all rounds (first to 30) */
+/* leaderboard + free-for-all matches */
 /* TN is the tournament state a queued rider reads from the host, even while riding the main arena. tnOn() is true only while this screen is inside a tournament match room. */
 let WIN = 30;
 let TN = null,
@@ -14380,6 +14410,7 @@ function rows() {
     {
       n: myName ? myName + ' (you)' : 'You',
       k: P.score,
+      peer: myPeer,
       me: 1,
       s: P.streak | 0,
       pf: PF,
@@ -14392,6 +14423,7 @@ function rows() {
     r.push({
       n: c.nm || 'Rider',
       k: c.kills | 0,
+      peer: c.peer,
       s: c.streak | 0,
       pf: c.pf,
       by: c.by || c.peer,
@@ -14402,7 +14434,9 @@ function rows() {
       rv: rvFor(c),
       ow: c.ow
     });
-  for (const c of AIs) if (!c.off) r.push({ n: c.name, k: c.score | 0, ai: 1, s: c.streak | 0 });
+  AIs.forEach((c, bot) => {
+    if (!c.off) r.push({ n: c.name, k: c.score | 0, ai: 1, bot, s: c.streak | 0 });
+  });
   if (tnOn() && TN.st >= 1) return r.filter(x => !x.ai && tnIn(x.me ? myUid() : x.by)).sort((a, b) => b.k - a.k);
   return r.sort((a, b) => b.k - a.k);
 }
@@ -14475,9 +14509,20 @@ function showLB(on) {
   }
 }
 const toggleLB = () => showLB($('lb').style.display !== 'block');
+function matchTarget(win) {
+  if (duel || tnOn()) return;
+  const changed = WIN !== win;
+  WIN = win;
+  const hud = document.querySelector('#kills small').firstChild,
+    lb = $('lb').querySelector('p'),
+    label = 'Derezzes, first to ' + win,
+    note = 'Free for all. First to ' + win + ' derezzes wins the match.' + (LIVE ? " Mute silences a rider's chat and voice." : '');
+  if (hud.textContent !== label) hud.textContent = label;
+  if (lb.textContent !== note) lb.textContent = note;
+  if (changed && $('lb').style.display === 'block') fillRows($('lbr'), rows());
+}
 /* mute buttons in the leaderboard (live site): act on pointer-down, because the rows are redrawn every 0.4 s and a slow click would miss */
 if (LIVE) {
-  $('lb').querySelector('p').textContent = "Free for all. First to 30 derezzes wins the match. Mute silences a rider's chat and voice.";
   $('lbr').addEventListener('pointerdown', e => {
     const b = e.target.closest && e.target.closest('button.lmb');
     if (!b) return;
@@ -14519,44 +14564,83 @@ addEventListener('keyup', e => {
 });
 function checkWin() {
   if (duel || over || tnOn() || now < grace) return;
+  /* While connected (including a short reconnect), only the relay can finish this public match. */
+  if (LIVE && room && room === mainRoom && !lob.started && window.GR_NET && !['offline', 'removed', 'full', 'busy'].includes(GR_NET.state))
+    return;
   const rs = rows(),
     w = rs[0];
   if (!w || w.k < WIN) return;
+  finishMatch(rs, WIN, 7000);
+}
+/* The shim delivers each public result once. A reconnect can recover it during the break using the original connection. */
+function arenaResult(m) {
+  if (!LIVE || m.peer !== 'srv' || !run || duel || room !== mainRoom || lob.started || tnOn()) return;
+  const d = m.data;
+  if (!m.previous || over) return;
+  if (!d.left) {
+    /* Catch up after a longer outage without replaying the old podium over a new match. */
+    if (d.peer === m.previous.id) {
+      rewardMatch(m.previous.tok);
+      rpAuto();
+    }
+    resetScores();
+    return;
+  }
+  const rs = rows(),
+    bot = d.bot >= 0,
+    mine = !bot && m.previous.id === d.peer,
+    index = rs.findIndex(x => (bot ? x.bot === d.bot : mine ? x.me : !x.me && x.peer === d.peer)),
+    w = index < 0 ? {} : rs.splice(index, 1)[0];
+  /* The final position may be missing or behind, and two riders can even have the same name. */
+  if (!mine) w.n = bot ? AIN[d.bot] : d.nm;
+  w.ai = bot;
+  w.me = !!mine;
+  w.k = d.score;
+  rs.unshift(w);
+  finishMatch(rs, d.win, d.left, mine ? m.previous.tok : null);
+}
+function rewardMatch(tok) {
+  xpAdd(XPV.round, 'match win');
+  if (room === mainRoom && !lob.started) {
+    gRW++;
+    gDirty = true;
+    rpOffer(tok);
+  }
+}
+function finishMatch(rs, win, delay, tok) {
+  const w = rs[0];
   over = true;
   showLB(false);
   SND.play(w.me ? 'win' : 'lose');
-  if (w.me) {
-    xpAdd(XPV.round, 'match win');
-    if (room === mainRoom && !lob.started) {
-      gRW++;
-      gDirty = true;
-      rpOffer();
-    }
-  }
+  if (w.me) rewardMatch(tok);
   $('wb').textContent = '';
   $('wt').textContent = w.me ? 'You win the match' : w.n + ' wins the match';
-  fillRows($('wr'), rs);
+  fillRows($('wr'), rs, win);
   $('win').style.display = 'block';
   fbAsk(); /* 2.40: now and then, how did that ride feel? */
   winT = setTimeout(() => {
     rpAuto();
     over = false;
-    P.score = 0;
-    P.streak = 0;
-    shield = false;
-    AIs.forEach(c => {
-      c.score = 0;
-      c.streak = 0;
-      c.sh = false;
-      c.stun = 0;
-    });
+    resetScores();
     itemReset();
-    $('k').textContent = 0;
     grace = now + 3;
     $('win').style.display = 'none';
     spawn(P, false);
     say('New match');
-  }, 7000);
+  }, delay);
+}
+function resetScores() {
+  P.score = 0;
+  P.streak = 0;
+  shield = false;
+  for (const c of remotes.values()) c.kills = c.streak = 0;
+  AIs.forEach(c => {
+    c.score = 0;
+    c.streak = 0;
+    c.sh = false;
+    c.stun = 0;
+  });
+  $('k').textContent = 0;
 }
 /* rider profile: name and color, saved in this browser and shown to other riders */
 function sv(k, v) {
@@ -15930,7 +16014,7 @@ const GTAB = {
   life: { col: 'Game time', note: 'Your longest single life.', empty: 'No times yet. Ride to get on the board.' },
   rw: {
     col: 'Wins',
-    note: 'Public Arena matches won (first to 30 derezzes). Bots do not count.',
+    note: 'Public Arena matches won. Bot wins do not count.',
     empty: 'No match wins yet. Win a match in the Public Arena to be first.'
   },
   tw: {
@@ -22503,7 +22587,7 @@ function rpCoins() {
   const s = CHL.srv;
   return LIVE && s && s.on && s.rp > 0 ? s.rp | 0 : 0;
 }
-function rpOffer() {
+function rpOffer(tok) {
   const n = rpCoins(),
     e = $('rpz'),
     net = window.GR_NET,
@@ -22543,12 +22627,19 @@ function rpOffer() {
     );
     return;
   }
-  RP = { st: 'offer', r: 'main-' + ((window.GR_NET && GR_NET.shard) || 1), tok: (window.GR_NET && GR_NET.tok) || '', n, tries: 0, msg: '' };
+  RP = {
+    st: 'offer',
+    r: 'main-' + ((window.GR_NET && GR_NET.shard) || 1),
+    tok: tok || (window.GR_NET && GR_NET.tok) || '',
+    n,
+    tries: 0,
+    msg: ''
+  };
   rpRender();
 }
 function rpRender() {
   const e = $('rpz');
-  if (!e || !RP) return;
+  if (!e || !RP || RP.closed) return;
   e.textContent = '';
   e.hidden = false;
   e.append(mkEl('b', '', 'MATCH PRIZE'));
@@ -22592,6 +22683,7 @@ async function rpClaim(kind, auto) {
 }
 function rpAuto() {
   const e = $('rpz');
+  if (RP) RP.closed = true; /* a late payment or retry must not reopen this card on the next result */
   if (RP && RP.st === 'offer') rpClaim('c', true);
   if (e) e.hidden = true;
 }
@@ -22866,7 +22958,11 @@ function alNext(r) {
 function alRender() {
   const e = $('alive');
   if (!e) return;
-  const r = alRoom();
+  const r = alRoom(),
+    win = arenaTarget();
+  document.querySelectorAll('.arenaTarget').forEach(el => {
+    if (el.textContent !== String(win)) el.textContent = win;
+  });
   if (!LIVE || !r || !r.riders.length) {
     e.hidden = true;
     if (AL.q) {
@@ -22892,7 +22988,7 @@ function alRender() {
   const st = mkEl('div', 'als');
   st.textContent = nx
     ? 'Match over. Next match starts in ' + Math.ceil(nx / 1000) + 's'
-    : 'Match in progress · first to ' + AL.d.win + ' · leader ' + lead.k + '/' + AL.d.win;
+    : 'Match in progress · first to ' + win + ' · leader ' + lead.k + '/' + win;
   if (nx) st.classList.add('nx');
   e.append(st);
   const L = mkEl('div', 'all');
@@ -23202,6 +23298,11 @@ function frBuild() {
   n.id = 'frn';
   h.append(mkEl('span', '', 'Friends'), n);
   L.append(h);
+  if (rootRoom) {
+    const play = btn('Play with friends', openFriendMatch, 'lbtn frplay');
+    play.setAttribute('aria-controls', 'lobby');
+    L.append(play);
+  }
   const list = mkEl('div');
   list.id = 'frl';
   L.append(list);
@@ -23708,6 +23809,15 @@ function verText() {
   return 'v' + VER + (b ? ' · ' + b : LIVE ? '' : ' · Claude');
 }
 const CHANGES = [
+  [
+    '2.80.0',
+    'Close finishes and private matches',
+    [
+      'The Public Arena now calls close finishes for everyone. The first rider the arena sees reach the target gets the win, the XP and the chance to collect the match prize.',
+      'The menu, live scores, ride counter and leaderboard show the current target when the arena rules change.',
+      'Open Friends and choose Play with friends to create a private match or join by code. You can also return to your lobby there.'
+    ]
+  ],
   [
     '2.78.1',
     'Waiting coins, paid fairly',
@@ -25310,6 +25420,18 @@ function onlineIds() {
   for (const p of rootRoom.peers()) if (p.kind === 'viewer' && !p.isMe && p.by) s.add(p.by);
   return [...s];
 }
+function openFriendMatch() {
+  frShow(false);
+  prgShow(false);
+  showSet(false);
+  if (!lob.r) {
+    lobTour = false;
+    lobMsgT = '';
+  }
+  $('lobby').style.display = 'block';
+  renderLobby();
+  $('lobby').scrollTop = 0;
+}
 function renderLobby() {
   tqUi();
   const L = $('lobby');
@@ -25372,28 +25494,28 @@ function renderLobby() {
         'p',
         '',
         LIVE
-          ? 'Play only with the people you invite. Create a private match, then share the code or link with friends. Or enter a code to join one.'
+          ? 'Create a match and share the code or link with friends. If you already have a code, enter it below.'
           : 'Play only with the people you invite. Create a private match, then invite friends with a code or from your friends list. Or enter a code to join one.'
       )
     );
     const row = mkEl('div', 'lrow');
-    row.append(btn('Create private match', () => enterLobby(genCode(), true), 'lbtn go'));
+    row.append(btn('Create match', () => enterLobby(genCode(), true), 'lbtn go'));
     L.append(row);
-    L.append(mkEl('h2', 'sub', 'Join with a code'));
     const jr = mkEl('div', 'lrow'),
       inp = mkEl('input');
     inp.placeholder = 'Match code';
     inp.maxLength = 8;
     inp.setAttribute('aria-label', 'Match code');
+    const join = () => {
+      inp.blur();
+      enterLobby(inp.value, false);
+    };
     inp.addEventListener('keydown', e => {
       e.stopPropagation();
-      if (e.key === 'Enter') enterLobby(inp.value, false);
+      if (e.key === 'Enter') join();
     });
     inp.addEventListener('keyup', e => e.stopPropagation());
-    jr.append(
-      inp,
-      btn('Join', () => enterLobby(inp.value, false))
-    );
+    jr.append(inp, btn('Join by code', join));
     L.append(jr);
   } else {
     const hp = lobHost(),
@@ -29034,7 +29156,6 @@ const PZ_SVG =
   MENU_SVG =
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14"/></svg>';
 const AIN = AIs.map(c => c.name),
-  K0 = document.querySelector('#kills small').firstChild.textContent,
   W0 = $('win').querySelector('p').textContent;
 let pzOth = false;
 const humansIn = () => !!room && !duel && remotes.size > 0;
@@ -29559,7 +29680,7 @@ function toMenu(keep) {
   hudS = '';
   pkKey = '';
   hudSp = hudBe = hudSl = -1;
-  document.querySelector('#kills small').firstChild.textContent = K0;
+  admRuleTick();
   $('win').querySelector('p').textContent = W0;
   $('lbb').style.display = '';
   $('kf').textContent = '';
@@ -30407,7 +30528,7 @@ const TIPS = [
   ['Boxing in', 'Turns are always 90 degrees. Think two turns ahead and trap riders against walls, towers and the edge.'],
   ['Boost', 'Save your boost for the moment it counts: cutting off a rival or getting out of a box before it closes.'],
   ['Streaks', 'Derez riders in a row for streak XP: each derez in a streak is worth more, up to +30 XP extra.'],
-  ['XP', 'A human rider is worth 60 XP, a bot 25. Winning a match (first to 30 derezzes) gives 150 XP.'],
+  ['XP', 'A human rider is worth 60 XP, a bot 25. Winning a match gives 150 XP.'],
   ['Nemesis', 'A rider who keeps beating you becomes your Nemesis for the night. Derez them back for bonus revenge XP.'],
   /* 2.77: every item tip opens the Item guide on its item */
   [
@@ -32278,7 +32399,7 @@ function recStats() {
   return [
     [n(gKills), 'Derezzes', 'riders and bots, every ride'],
     [n(v.hk), 'Real riders derezzed', 'counted from 2.59'],
-    [n(gRW), 'Public Arena wins', 'first to 30 derezzes'],
+    [n(gRW), 'Public Arena wins', 'matches won'],
     [fmtT(gBest), 'Longest ride', 'minutes : seconds alive'],
     [n(CWN), 'Claude duels won', 'Normal or Hard' + (v.ch ? ', ' + n(v.ch) + ' on Hard' : '')],
     [n(myTw()), 'Tournaments won', ''],
@@ -34504,7 +34625,6 @@ var ADM = {
   bx: 0,
   ru: null,
   seen: 0,
-  wSet: 0,
   bSet: 0,
   cfg: null,
   log: [],
@@ -34544,6 +34664,7 @@ function admTake(d) {
   if ('bx' in d) admEvTake(d.ev); /* the public part always comes whole: no ev means none */
   ADM.seen = 1;
   admRuleTick();
+  if (ovOn()) alRender();
   if (ADM.open) admRender();
 }
 /* ===== 2.76: arena events ===== */
@@ -34616,19 +34737,17 @@ function admAnnounce(m, xp) {
     SND.play('ding');
   } catch (er) {}
 }
+/* A rule push takes precedence over a menu poll that may still be in flight. */
+function arenaTarget() {
+  if (ADM && ADM.seen) return ADM.ru?.w || 30;
+  return alRoom()?.win || AL.d?.win || 30;
+}
 /* the owner's rules, in the public arena only (tournaments, private matches and duels keep their own) */
 function admRuleTick() {
   if (!ADM) return;
   const ru = ADM.ru,
-    pub = admPub(),
-    w = pub && ru && ru.w ? ru.w | 0 : 0;
-  if (w && WIN !== w) {
-    ADM.wSet = 1;
-    WIN = w;
-  } else if (!w && ADM.wSet && !tnOn()) {
-    ADM.wSet = 0;
-    WIN = 30;
-  }
+    pub = admPub();
+  matchTarget(pub || !run ? arenaTarget() : 30);
   const nob = pub && !!ru && ru.b === 0;
   if (nob && aiM !== 0) {
     ADM.bSet = 1;
@@ -34648,7 +34767,12 @@ setInterval(() => {
   admEntry();
 }, 1000);
 function admHook(r) {
-  if (r && r.on) r.on('adm', m => m && m.peer === 'srv' && admTake(m.data));
+  if (r && r.on)
+    r.on('adm', m => {
+      if (!m || m.peer !== 'srv') return;
+      if (window.GR_NET) ADM.netT = GR_NET.admT;
+      admTake(m.data);
+    });
 }
 
 /* ===== the panel (the owner only) ===== */

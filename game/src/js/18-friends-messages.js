@@ -29,7 +29,11 @@ function alNext(r) {
 function alRender() {
   const e = $('alive');
   if (!e) return;
-  const r = alRoom();
+  const r = alRoom(),
+    win = arenaTarget();
+  document.querySelectorAll('.arenaTarget').forEach(el => {
+    if (el.textContent !== String(win)) el.textContent = win;
+  });
   if (!LIVE || !r || !r.riders.length) {
     e.hidden = true;
     if (AL.q) {
@@ -55,7 +59,7 @@ function alRender() {
   const st = mkEl('div', 'als');
   st.textContent = nx
     ? 'Match over. Next match starts in ' + Math.ceil(nx / 1000) + 's'
-    : 'Match in progress · first to ' + AL.d.win + ' · leader ' + lead.k + '/' + AL.d.win;
+    : 'Match in progress · first to ' + win + ' · leader ' + lead.k + '/' + win;
   if (nx) st.classList.add('nx');
   e.append(st);
   const L = mkEl('div', 'all');
@@ -365,6 +369,11 @@ function frBuild() {
   n.id = 'frn';
   h.append(mkEl('span', '', 'Friends'), n);
   L.append(h);
+  if (rootRoom) {
+    const play = btn('Play with friends', openFriendMatch, 'lbtn frplay');
+    play.setAttribute('aria-controls', 'lobby');
+    L.append(play);
+  }
   const list = mkEl('div');
   list.id = 'frl';
   L.append(list);

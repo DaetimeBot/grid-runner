@@ -427,6 +427,18 @@ function onlineIds() {
   for (const p of rootRoom.peers()) if (p.kind === 'viewer' && !p.isMe && p.by) s.add(p.by);
   return [...s];
 }
+function openFriendMatch() {
+  frShow(false);
+  prgShow(false);
+  showSet(false);
+  if (!lob.r) {
+    lobTour = false;
+    lobMsgT = '';
+  }
+  $('lobby').style.display = 'block';
+  renderLobby();
+  $('lobby').scrollTop = 0;
+}
 function renderLobby() {
   tqUi();
   const L = $('lobby');
@@ -489,28 +501,28 @@ function renderLobby() {
         'p',
         '',
         LIVE
-          ? 'Play only with the people you invite. Create a private match, then share the code or link with friends. Or enter a code to join one.'
+          ? 'Create a match and share the code or link with friends. If you already have a code, enter it below.'
           : 'Play only with the people you invite. Create a private match, then invite friends with a code or from your friends list. Or enter a code to join one.'
       )
     );
     const row = mkEl('div', 'lrow');
-    row.append(btn('Create private match', () => enterLobby(genCode(), true), 'lbtn go'));
+    row.append(btn('Create match', () => enterLobby(genCode(), true), 'lbtn go'));
     L.append(row);
-    L.append(mkEl('h2', 'sub', 'Join with a code'));
     const jr = mkEl('div', 'lrow'),
       inp = mkEl('input');
     inp.placeholder = 'Match code';
     inp.maxLength = 8;
     inp.setAttribute('aria-label', 'Match code');
+    const join = () => {
+      inp.blur();
+      enterLobby(inp.value, false);
+    };
     inp.addEventListener('keydown', e => {
       e.stopPropagation();
-      if (e.key === 'Enter') enterLobby(inp.value, false);
+      if (e.key === 'Enter') join();
     });
     inp.addEventListener('keyup', e => e.stopPropagation());
-    jr.append(
-      inp,
-      btn('Join', () => enterLobby(inp.value, false))
-    );
+    jr.append(inp, btn('Join by code', join));
     L.append(jr);
   } else {
     const hp = lobHost(),

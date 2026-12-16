@@ -630,7 +630,7 @@ function rpCoins() {
   const s = CHL.srv;
   return LIVE && s && s.on && s.rp > 0 ? s.rp | 0 : 0;
 }
-function rpOffer() {
+function rpOffer(tok) {
   const n = rpCoins(),
     e = $('rpz'),
     net = window.GR_NET,
@@ -670,12 +670,19 @@ function rpOffer() {
     );
     return;
   }
-  RP = { st: 'offer', r: 'main-' + ((window.GR_NET && GR_NET.shard) || 1), tok: (window.GR_NET && GR_NET.tok) || '', n, tries: 0, msg: '' };
+  RP = {
+    st: 'offer',
+    r: 'main-' + ((window.GR_NET && GR_NET.shard) || 1),
+    tok: tok || (window.GR_NET && GR_NET.tok) || '',
+    n,
+    tries: 0,
+    msg: ''
+  };
   rpRender();
 }
 function rpRender() {
   const e = $('rpz');
-  if (!e || !RP) return;
+  if (!e || !RP || RP.closed) return;
   e.textContent = '';
   e.hidden = false;
   e.append(mkEl('b', '', 'MATCH PRIZE'));
@@ -719,6 +726,7 @@ async function rpClaim(kind, auto) {
 }
 function rpAuto() {
   const e = $('rpz');
+  if (RP) RP.closed = true; /* a late payment or retry must not reopen this card on the next result */
   if (RP && RP.st === 'offer') rpClaim('c', true);
   if (e) e.hidden = true;
 }

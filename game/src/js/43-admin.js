@@ -14,7 +14,6 @@ var ADM = {
   bx: 0,
   ru: null,
   seen: 0,
-  wSet: 0,
   bSet: 0,
   cfg: null,
   log: [],
@@ -54,6 +53,7 @@ function admTake(d) {
   if ('bx' in d) admEvTake(d.ev); /* the public part always comes whole: no ev means none */
   ADM.seen = 1;
   admRuleTick();
+  if (ovOn()) alRender();
   if (ADM.open) admRender();
 }
 /* ===== 2.76: arena events ===== */
@@ -126,19 +126,17 @@ function admAnnounce(m, xp) {
     SND.play('ding');
   } catch (er) {}
 }
+/* A rule push takes precedence over a menu poll that may still be in flight. */
+function arenaTarget() {
+  if (ADM && ADM.seen) return ADM.ru?.w || 30;
+  return alRoom()?.win || AL.d?.win || 30;
+}
 /* the owner's rules, in the public arena only (tournaments, private matches and duels keep their own) */
 function admRuleTick() {
   if (!ADM) return;
   const ru = ADM.ru,
-    pub = admPub(),
-    w = pub && ru && ru.w ? ru.w | 0 : 0;
-  if (w && WIN !== w) {
-    ADM.wSet = 1;
-    WIN = w;
-  } else if (!w && ADM.wSet && !tnOn()) {
-    ADM.wSet = 0;
-    WIN = 30;
-  }
+    pub = admPub();
+  matchTarget(pub || !run ? arenaTarget() : 30);
   const nob = pub && !!ru && ru.b === 0;
   if (nob && aiM !== 0) {
     ADM.bSet = 1;
@@ -158,7 +156,12 @@ setInterval(() => {
   admEntry();
 }, 1000);
 function admHook(r) {
-  if (r && r.on) r.on('adm', m => m && m.peer === 'srv' && admTake(m.data));
+  if (r && r.on)
+    r.on('adm', m => {
+      if (!m || m.peer !== 'srv') return;
+      if (window.GR_NET) ADM.netT = GR_NET.admT;
+      admTake(m.data);
+    });
 }
 
 /* ===== the panel (the owner only) ===== */

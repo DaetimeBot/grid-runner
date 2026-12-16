@@ -178,7 +178,7 @@
       if (s !== this.sent[k]) { out[k] = this.pres[k] === undefined ? null : this.pres[k]; this.sent[k] = s; any = true; }
     }
     this.pend = {};
-    if (any) this.tx({ t: 'p', d: out });
+    if (any) this.tx({ t: 'p', d: out, round: this.root && (out.me || out.ai) ? this.round : undefined });
   };
   R.tx = function (obj) {
     if (!this.ws || this.ws.readyState !== 1) return false;
@@ -278,6 +278,17 @@
     ws.onerror = function () {};
   };
   function mkPeer(id, by, p) { return { peer: id, kind: 'viewer', isMe: false, sameTab: false, by: by || '', presence: p || {} }; }
+  /* Public matches use the previous result's timestamp as their id. Never retag queued scores from an earlier match. */
+  R.setRound = function (d) {
+    if (!this.root || !d) return;
+    var same = this.roundShard === this.shard;
+    if (same && d.id <= this.round) return;
+    this.roundShard = this.shard;
+    this.round = d.id;
+    delete this.pend.me;
+    delete this.pend.ai;
+    this.fire('round', { peer: 'srv', data: d, previous: same ? this.roundPeer : null });
+  };
   R.rx = function (data) {
     this.lastRecv = now();
     if (this.root && this.myId !== null && NET.state !== 'online') setNet('online'); /* hearing from the relay means the line is fine */
@@ -297,11 +308,19 @@
         this.everOn = true;
         this.tok = typeof m.tok === 'string' ? m.tok : ''; /* 2.72: every room's secret, so a rider can claim the Daily Tournament's coins (lob.r.tok) */
         if (this.root) { NET.shard = this.shard; NET.tok = typeof m.tok === 'string' ? m.tok : ''; setNet('online'); } /* tok: this connection's secret, for claiming a round prize */
+        if (this.root) {
+          this.fire('adm', { peer: 'srv', data: NET.adm });
+          this.setRound(m.round);
+          this.roundPeer = { id: this.myId, tok: this.tok };
+        }
         this.notify();
         var w = this.waiters;
         this.waiters = [];
         w.forEach(function (x) { x.ok(); });
         this.sched();
+        break;
+      case 'round':
+        this.setRound(m.d);
         break;
       case 'j':
         this.rem.set(m.id, mkPeer(m.id, m.by, m.p));

@@ -46,7 +46,7 @@ function recStats() {
   return [
     [n(gKills), 'Derezzes', 'riders and bots, every ride'],
     [n(v.hk), 'Real riders derezzed', 'counted from 2.59'],
-    [n(gRW), 'Public Arena wins', 'first to 30 derezzes'],
+    [n(gRW), 'Public Arena wins', 'matches won'],
     [fmtT(gBest), 'Longest ride', 'minutes : seconds alive'],
     [n(CWN), 'Claude duels won', 'Normal or Hard' + (v.ch ? ', ' + n(v.ch) + ' on Hard' : '')],
     [n(myTw()), 'Tournaments won', ''],

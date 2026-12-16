@@ -3,7 +3,7 @@
 Grid Runner as its own website: anyone with the link can play. A rider picks a name and a password (an account, version 2.15). It runs on one free Cloudflare Worker that does two jobs: it hands out the game files, and it relays live multiplayer between riders.
 
 - Public arenas: everyone who opens the site rides together (10 per arena, extra riders move to a new arena automatically).
-- Private matches: a 5-letter code or a link like `https://your-site/?m=K7M2Q`.
+- Open **Friends → Play with friends** to create a private match or join by code. Share the five-character code or a link like `https://your-site/?m=K7M2Q`.
 - Phones: install as an app (Android prompt, or iPhone "Add to Home Screen" guide), full screen, plays solo offline.
 - Connection dot on the title screen and pause menu: green Online, yellow Connecting/Reconnecting, red Offline. It reconnects by itself.
 - Voice chat ("Open Mic"): proximity voice on computers and phones. On for everyone by default (version 2.19), with a Mic button to mute or open the microphone; Settings has the microphone picker and an off switch. See "Voice chat" below.
@@ -455,7 +455,7 @@ The Leaderboard, Global leaderboard, Settings, Friends and Progress panels (and 
 
 **Discord and the Claude ladder.** When a check-in takes a rider past 5, 10, 25, 50 or 100 wins, the Worker posts it to the feed (`DISCORD_CLAUDE=0` turns that off). The Claude Slayer role (`giveSlayer` in `src/link.js`) was also given from the hub's `ex` bit: when a rider linked with `/gridlink`, and by the 2-hourly link check for riders who beat Claude on Hard on another device or before linking. That Discord role was retired in 2.77.2 (see "Claude Slayer role retired"); beating Hard still unlocks the in-game Claude Slayer reward.
 
-**Public Arena round prizes (2.29).** Winning a public round (first to 30, `checkWin`, `room===mainRoom` and no private match) shows a prize card on the win screen (`#rpz`, `rpOffer`); the player collects it there, or `rpAuto` collects it when the next round starts (or when they leave). For now the only kind is casino coins (`RPK`, `ROUND_COINS` = 500 in `src/chal.js`, `ROUND_PRIZE=0` turns it off); sportsbook units are left out because The Bookie has no API. The arena gives every connection a secret (`tok` in the welcome message, kept in `GR_NET.tok`) and remembers which connection reached 30 first (`roundWin()`), and `POST /chal { a: 'round' }` pays only that connection's rider, once per round (`Status.mark`), within 3 minutes. The casino channel gets one pinned "earn coins on Grid Runner" message (`casinoInfo` in `src/degen.js`, edited in place when its text changes, `CASINO_INFO=0` turns it off).
+**Public Arena round prizes (2.29).** Winning a public round (first to the current target, `arenaResult`, `room===mainRoom` and no private match) shows a prize card on the win screen (`#rpz`, `rpOffer`); the player collects it there, or `rpAuto` collects it when the next round starts (or when they leave). For now the only kind is casino coins (`RPK`, `ROUND_COINS` = 500 in `src/chal.js`, `ROUND_PRIZE=0` turns it off); sportsbook units are left out because The Bookie has no API. The arena gives every connection a secret (`tok` in the welcome message, kept in `GR_NET.tok`) and remembers which connection reached the target first (`roundWin()`), and `POST /chal { a: 'round' }` pays only that connection's rider, once per round (`Status.mark`), within 3 minutes. The casino channel gets one pinned "earn coins on Grid Runner" message (`casinoInfo` in `src/degen.js`, edited in place when its text changes, `CASINO_INFO=0` turns it off).
 
 **Scheduled tournaments in Discord.** `src/tsched.js`: the schedule post carries a sign-up link (`/?s=ID`, handled in `client/shim.js`, which opens the tournament list with that one highlighted), `tschedTick` (a cron every minute, see `wrangler.jsonc`) posts the reminder 10 minutes before and a start post, and opening the lobby posts a join link (`/?m=ID`).
 
@@ -813,6 +813,14 @@ Every rider shows an **emblem** (a small badge) and a **calling card** (a wide b
 - **Claude's look:** every duel (and every rematch) Claude gets a new emblem and calling card drawn from a random seed (`cldNew`, `CLK`): a sigil (one of three frames, 5 to 9 arms of rays, petals or links, a core), a neural-net card with its strongest path lit, one of six warm or violet color sets, a title such as "The Patient Architect" and a sigil number. The duel opens with his card ("Your opponent"), and it shows when he derezzes you or you derez him.
 - The in-match leaderboard shows each rider's emblem; bots have none.
 - Tests: `test/killcards.cjs` (a real derez between two riders, bots, the setting, the leaderboard, Claude's looks and the duel).
+
+## Close finishes and private matches (version 2.80.0)
+
+The public arena decides the finish in the order scores reach the relay. It sends one winner to the room and saves the same result for the prize check. A rider's connection identifies the winner even if two riders use the same name. Only the winner gets match XP, a win on the board and the prize offer. If a bot wins, nobody earns those rewards. Scores still come from riders' devices.
+
+The relay uses the last result's timestamp as the next match ID. A seven-second break and the ID keep delayed scores out of the next match. The welcome message lets a returning rider catch up during the break. A winner who missed the result can still recover the latest win within the three-minute prize window. Offline rides and private matches still finish locally. The menu, live card, ride counter and leaderboard follow the public target, normally 30. Private matches, duels and tournaments keep their own rules.
+
+**Friends → Play with friends** opens the private lobby. Choose **Create match** to get a code and invite link, or enter a match code and press **Join by code**. If you already have a match or tournament lobby, the button reopens it. Leave that lobby to create another.
 
 ## Coins counted per Discord member (version 2.78.1)
 
@@ -1271,6 +1279,8 @@ What players read now calls a Public Arena game (first to 30 derezzes) a **match
 - **Code names did not change**, so saved progress and the server keep working: `XPV.round`, the challenge type `round` and ids `d-round`, `w-round`, the `/chal` action `round`, `roundPrize`, `ROUND_COINS`, `js/07-rounds-profile.js` and the test files named round-prize. This manual still says "round" in older sections.
 
 ## Testing
+
+For the public finish, score target and Friends tests, use a fresh local state with `npx wrangler dev --local --port 8796 --var ACCT_OFF:1 --var OWNER_IDS:d5177b09dd3971a1`. Run `node test/arena-matches.cjs` and `node test/friend-matches.cjs` with Playwright. The first uses the test owner to change local rules and restores the defaults. For the payout check with local stand-ins, follow the header in `test/round-prize.mjs`.
 
 Run the site on your computer:
 

@@ -1263,6 +1263,15 @@
   color: #7fb6c8;
   letter-spacing: 0.02em;
 }
+#frd .frplay {
+  width: 100%;
+  min-height: 42px;
+  margin: 0 0 8px;
+  background: rgba(25, 230, 255, 0.08);
+}
+#frd .frplay:hover {
+  background: rgba(25, 230, 255, 0.18);
+}
 #frd .row.fr {
   display: block;
   margin: 3px 0;

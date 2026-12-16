@@ -79,7 +79,7 @@ Items and effects
 People and matches
   FR       friends: code, list snapshot, sync state       [05]   FRI   small icons for the friends list                  [18]
   AL       the arena live card                            [18]   DL    Discord linking state                            [17]
-  WIN      kills needed to win the round                  [07]   TN/TS tournament state (see tnRead())             [07]
+  WIN      current match target (see matchTarget)         [07]   TN/TS tournament state (see tnRead())             [07]
   TCDV     seconds between Start and the tournament move  [21]   TSC   scheduled tournaments list and form             [22]
   BR/CM/VG Claude's duel brain, moods, and its look-ahead [08]   RP    Public Arena round prizes                         [17]
   QCP      quick-chat phrases                             [25]   PNL   how to close each panel                           [20]

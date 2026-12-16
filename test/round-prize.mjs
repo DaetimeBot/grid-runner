@@ -67,6 +67,9 @@ ok(l && l.rp === 500 && l.linked, 'the challenge list says round wins pay 500', 
 let r = await claim(kA, 'main-1', wA.tok);
 ok(r.j && r.j.e === 'notyou', 'no round has been won yet: nothing to claim', r.j);
 A.score(29); await sleep(120); A.score(30); await sleep(250);
+const result = (rider) => rider.msgs.filter((m) => m.t === 'round').map((m) => m.d);
+ok(result(A).length === 1 && result(A)[0].peer === wA.id && JSON.stringify(result(A)) === JSON.stringify(result(B)), 'the same result reaches both riders');
+ok(!JSON.stringify(result(B)).includes(wA.tok), 'the result does not reveal the winning secret');
 r = await claim(kB, 'main-1', wB.tok);
 ok(r.j && r.j.e === 'notyou' && !pays.length, 'another rider in the room cannot claim it with their own secret', r.j);
 r = await claim(kB, 'main-1', 'f'.repeat(24));
@@ -105,6 +108,15 @@ r = await claim(kB, 'main-1', wB.tok);
 ok(r.j && r.j.ok && pays.some((p) => p.member === 'mB'), 'the next round is a new prize, for its own winner', r.j);
 r = await claim(kA, 'main-1', wA.tok);
 ok(r.j && r.j.e === 'notyou', 'and the last winner cannot claim this one', r.j);
+ok(result(B).length === 2 && result(B)[1].id > result(B)[0].id && result(B)[1].peer === wB.id, 'the new match gets its own result after idle');
+
+const bot = new Rider('main-3'), host = await bot.hello('Bot host');
+bot.ws.send(JSON.stringify({ t: 'p', round: host.round.id, d: { an: 1, ai: [0, 0, 0, 70, 1, 30, 0] } }));
+await sleep(250);
+ok(result(bot)[0]?.bot === 0 && !result(bot)[0]?.peer, 'a bot win has no winning human');
+r = await claim(kA, 'main-3', host.tok);
+ok(r.j?.e === 'notyou', 'the host cannot collect for a bot');
+bot.close();
 
 console.log('== the casino channel message');
 await fetch(BASE + '/__scheduled?cron=*+*+*+*+*');

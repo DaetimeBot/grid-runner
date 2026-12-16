@@ -1,4 +1,4 @@
-/* leaderboard + free-for-all rounds (first to 30) */
+/* leaderboard + free-for-all matches */
 /* TN is the tournament state a queued rider reads from the host, even while riding the main arena. tnOn() is true only while this screen is inside a tournament match room. */
 let WIN = 30;
 let TN = null,
@@ -25,6 +25,7 @@ function rows() {
     {
       n: myName ? myName + ' (you)' : 'You',
       k: P.score,
+      peer: myPeer,
       me: 1,
       s: P.streak | 0,
       pf: PF,
@@ -37,6 +38,7 @@ function rows() {
     r.push({
       n: c.nm || 'Rider',
       k: c.kills | 0,
+      peer: c.peer,
       s: c.streak | 0,
       pf: c.pf,
       by: c.by || c.peer,
@@ -47,7 +49,9 @@ function rows() {
       rv: rvFor(c),
       ow: c.ow
     });
-  for (const c of AIs) if (!c.off) r.push({ n: c.name, k: c.score | 0, ai: 1, s: c.streak | 0 });
+  AIs.forEach((c, bot) => {
+    if (!c.off) r.push({ n: c.name, k: c.score | 0, ai: 1, bot, s: c.streak | 0 });
+  });
   if (tnOn() && TN.st >= 1) return r.filter(x => !x.ai && tnIn(x.me ? myUid() : x.by)).sort((a, b) => b.k - a.k);
   return r.sort((a, b) => b.k - a.k);
 }
@@ -120,9 +124,20 @@ function showLB(on) {
   }
 }
 const toggleLB = () => showLB($('lb').style.display !== 'block');
+function matchTarget(win) {
+  if (duel || tnOn()) return;
+  const changed = WIN !== win;
+  WIN = win;
+  const hud = document.querySelector('#kills small').firstChild,
+    lb = $('lb').querySelector('p'),
+    label = 'Derezzes, first to ' + win,
+    note = 'Free for all. First to ' + win + ' derezzes wins the match.' + (LIVE ? " Mute silences a rider's chat and voice." : '');
+  if (hud.textContent !== label) hud.textContent = label;
+  if (lb.textContent !== note) lb.textContent = note;
+  if (changed && $('lb').style.display === 'block') fillRows($('lbr'), rows());
+}
 /* mute buttons in the leaderboard (live site): act on pointer-down, because the rows are redrawn every 0.4 s and a slow click would miss */
 if (LIVE) {
-  $('lb').querySelector('p').textContent = "Free for all. First to 30 derezzes wins the match. Mute silences a rider's chat and voice.";
   $('lbr').addEventListener('pointerdown', e => {
     const b = e.target.closest && e.target.closest('button.lmb');
     if (!b) return;
@@ -164,44 +179,83 @@ addEventListener('keyup', e => {
 });
 function checkWin() {
   if (duel || over || tnOn() || now < grace) return;
+  /* While connected (including a short reconnect), only the relay can finish this public match. */
+  if (LIVE && room && room === mainRoom && !lob.started && window.GR_NET && !['offline', 'removed', 'full', 'busy'].includes(GR_NET.state))
+    return;
   const rs = rows(),
     w = rs[0];
   if (!w || w.k < WIN) return;
+  finishMatch(rs, WIN, 7000);
+}
+/* The shim delivers each public result once. A reconnect can recover it during the break using the original connection. */
+function arenaResult(m) {
+  if (!LIVE || m.peer !== 'srv' || !run || duel || room !== mainRoom || lob.started || tnOn()) return;
+  const d = m.data;
+  if (!m.previous || over) return;
+  if (!d.left) {
+    /* Catch up after a longer outage without replaying the old podium over a new match. */
+    if (d.peer === m.previous.id) {
+      rewardMatch(m.previous.tok);
+      rpAuto();
+    }
+    resetScores();
+    return;
+  }
+  const rs = rows(),
+    bot = d.bot >= 0,
+    mine = !bot && m.previous.id === d.peer,
+    index = rs.findIndex(x => (bot ? x.bot === d.bot : mine ? x.me : !x.me && x.peer === d.peer)),
+    w = index < 0 ? {} : rs.splice(index, 1)[0];
+  /* The final position may be missing or behind, and two riders can even have the same name. */
+  if (!mine) w.n = bot ? AIN[d.bot] : d.nm;
+  w.ai = bot;
+  w.me = !!mine;
+  w.k = d.score;
+  rs.unshift(w);
+  finishMatch(rs, d.win, d.left, mine ? m.previous.tok : null);
+}
+function rewardMatch(tok) {
+  xpAdd(XPV.round, 'match win');
+  if (room === mainRoom && !lob.started) {
+    gRW++;
+    gDirty = true;
+    rpOffer(tok);
+  }
+}
+function finishMatch(rs, win, delay, tok) {
+  const w = rs[0];
   over = true;
   showLB(false);
   SND.play(w.me ? 'win' : 'lose');
-  if (w.me) {
-    xpAdd(XPV.round, 'match win');
-    if (room === mainRoom && !lob.started) {
-      gRW++;
-      gDirty = true;
-      rpOffer();
-    }
-  }
+  if (w.me) rewardMatch(tok);
   $('wb').textContent = '';
   $('wt').textContent = w.me ? 'You win the match' : w.n + ' wins the match';
-  fillRows($('wr'), rs);
+  fillRows($('wr'), rs, win);
   $('win').style.display = 'block';
   fbAsk(); /* 2.40: now and then, how did that ride feel? */
   winT = setTimeout(() => {
     rpAuto();
     over = false;
-    P.score = 0;
-    P.streak = 0;
-    shield = false;
-    AIs.forEach(c => {
-      c.score = 0;
-      c.streak = 0;
-      c.sh = false;
-      c.stun = 0;
-    });
+    resetScores();
     itemReset();
-    $('k').textContent = 0;
     grace = now + 3;
     $('win').style.display = 'none';
     spawn(P, false);
     say('New match');
-  }, 7000);
+  }, delay);
+}
+function resetScores() {
+  P.score = 0;
+  P.streak = 0;
+  shield = false;
+  for (const c of remotes.values()) c.kills = c.streak = 0;
+  AIs.forEach(c => {
+    c.score = 0;
+    c.streak = 0;
+    c.sh = false;
+    c.stun = 0;
+  });
+  $('k').textContent = 0;
 }
 /* rider profile: name and color, saved in this browser and shown to other riders */
 function sv(k, v) {

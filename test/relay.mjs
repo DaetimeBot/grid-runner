@@ -389,7 +389,8 @@ console.log('arena', room);
   const spam = new C(room); await spam.hello();
   const bystander = new C(room); await bystander.hello();
   for (let r = 0; r < 12 && spam.closed === null; r++) { for (let i = 0; i < 60; i++) { try { spam.send({ t: 'p', d: { me: [i, 0, 0, 70, 1, 0, 0] } }); } catch (e) {} } await sleep(40); }
-  await sleep(300);
+  /* Wait for the close event to reach Node, including when the local Worker is draining the burst. */
+  for (let i = 0; spam.closed === null && i < 80; i++) await sleep(25);
   ok(spam.closed === 4003, 'a rider who floods the relay is cut off (code 4003)', spam.closed);
   const again = new C(room);
   await again.opened;

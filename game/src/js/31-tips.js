@@ -33,7 +33,7 @@ const TIPS = [
   ['Boxing in', 'Turns are always 90 degrees. Think two turns ahead and trap riders against walls, towers and the edge.'],
   ['Boost', 'Save your boost for the moment it counts: cutting off a rival or getting out of a box before it closes.'],
   ['Streaks', 'Derez riders in a row for streak XP: each derez in a streak is worth more, up to +30 XP extra.'],
-  ['XP', 'A human rider is worth 60 XP, a bot 25. Winning a match (first to 30 derezzes) gives 150 XP.'],
+  ['XP', 'A human rider is worth 60 XP, a bot 25. Winning a match gives 150 XP.'],
   ['Nemesis', 'A rider who keeps beating you becomes your Nemesis for the night. Derez them back for bonus revenge XP.'],
   /* 2.77: every item tip opens the Item guide on its item */
   [

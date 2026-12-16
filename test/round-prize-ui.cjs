@@ -16,7 +16,11 @@ async function until(f,ms=6000,step=80){const t0=Date.now();while(Date.now()-t0<
   await p.evaluate(()=>{window.__rp=[];window.__ans={ok:1,coins:500};const of=window.fetch;window.fetch=async(u,o)=>{if(String(u).includes('/chal')){const bd=JSON.parse(o.body);if(bd.a==='round'){window.__rp.push(bd);return new Response(JSON.stringify(window.__ans))}if(bd.a==='list')return new Response(JSON.stringify(CHL.srv))}return of(u,o)}; /* the challenge list keeps whatever the test set */
    CHL.srv={on:true,rp:500,linked:true,daily:[],weekly:[],claimed:[]};$('go').click()});
   ok(await until(()=>p.evaluate(()=>run&&!!(window.GR_NET&&GR_NET.tok))),tag+': riding in the arena, with the connection secret');
-  const win=()=>p.evaluate(()=>{grace=-1;over=false;P.score=WIN;checkWin();return{shown:$('win').style.display,rpz:!$('rpz').hidden,txt:$('rpz').innerText,btn:[...$('rpz').querySelectorAll('button')].map(x=>x.textContent)}});
+  const win=async()=>{
+    await p.evaluate(()=>{P.score=WIN;netSend(true)});
+    await p.waitForFunction(()=>over && $('win').style.display==='block');
+    return p.evaluate(()=>({shown:$('win').style.display,rpz:!$('rpz').hidden,txt:$('rpz').innerText,btn:[...$('rpz').querySelectorAll('button')].map(x=>x.textContent)}));
+  };
   let w=await win();
   ok(w.shown==='block'&&w.rpz&&w.btn.length===1&&/Collect 500 casino coins/.test(w.btn[0]),tag+': winning a round shows the prize card with a Collect button',w);
   ok(/before the next match starts/.test(w.txt),tag+': and says to pick before the next match');

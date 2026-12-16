@@ -5,7 +5,6 @@ const PZ_SVG =
   MENU_SVG =
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14"/></svg>';
 const AIN = AIs.map(c => c.name),
-  K0 = document.querySelector('#kills small').firstChild.textContent,
   W0 = $('win').querySelector('p').textContent;
 let pzOth = false;
 const humansIn = () => !!room && !duel && remotes.size > 0;
@@ -530,7 +529,7 @@ function toMenu(keep) {
   hudS = '';
   pkKey = '';
   hudSp = hudBe = hudSl = -1;
-  document.querySelector('#kills small').firstChild.textContent = K0;
+  admRuleTick();
   $('win').querySelector('p').textContent = W0;
   $('lbb').style.display = '';
   $('kf').textContent = '';

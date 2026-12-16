@@ -10,10 +10,10 @@
    POST /chal { a: 'claim', k, id, v }    -> { ok: 1, coins } or { e: 'link' | 'goal' | 'done' | 'old' | 'pay' | ... }
    Needs UNB_TOKEN (the Live Degen token) and the rider linked. CHAL=0 turns claiming off.
 
-   Public Arena round prizes (2.29): the rider who wins a public round (first to 30 derezzes, as the arena saw it) picks a prize on the win
+   Public Arena round prizes (2.29): the rider who wins a public match (first to the arena's target) picks a prize on the win
    screen, or it is taken for them when the next round starts. For now that is ROUND_COINS casino coins (500); sportsbook units would need
    The Bookie to have an API. The claim carries the secret the arena gave that rider's connection (tok), and the arena remembers which
-   connection reached 30 first, so only the real winner can claim, once per round, within ROUND_WINDOW. ROUND_PRIZE=0 turns it off.
+   connection reached the target first, so only the real winner can claim, once per round, within ROUND_WINDOW. ROUND_PRIZE=0 turns it off.
    POST /chal { a: 'round', k, p: 'c', r: 'main-1', tok }  ->  { ok: 1, coins } or { e: 'link' | 'notyou' | 'late' | 'done' | 'pay' | 'off' }
 
    Offline play (2.57): nobody misses what they earned without a connection.
@@ -55,7 +55,8 @@ export const WEEKLY = [
   { id: 'w-tour', t: 'tour', n: 1, r: 2500, txt: 'Win a tournament' },
 ];
 
-const ROUND_COINS = 500, ROUND_WINDOW = 3 * 60000;
+const ROUND_COINS = 500;
+export const ROUND_WINDOW = 3 * 60000;
 const ORW_GAP = 2 * 60000, ORW_DAY = 40, ORW_AGE = 7 * 86400000, ORW_MAX = 20, DAY = 86400000;
 const envN = (v, d) => { const n = parseInt(v, 10); return Number.isFinite(n) && n >= 0 ? n : d; };
 const roundOn = (env) => String(env.ROUND_PRIZE ?? '1') !== '0' && !!env.UNB_TOKEN && envN(env.ROUND_COINS, ROUND_COINS) > 0;
