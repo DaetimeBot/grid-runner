@@ -256,7 +256,7 @@ function aiAnn(o, m, cp) {
   if (rm.length) annPost([document.createTextNode(who + ' removed ' + fmt(rm))], 'ai');
 }
 function aiCtl() {
-  if (!run || duel) return false;
+  if (!run || duel || admNoBots()) return false;
   if (paused) return !remotes.size;
   return lob.started && lob.r && room === lob.r ? lobHost() === myPeer : isHost;
 }
@@ -359,7 +359,7 @@ function pzAIFill(w) {
     } else row.append(mkEl('span', '', on ? 'riding' : 'out'));
     w.append(row);
   });
-  if (!ctl) w.append(mkEl('p', 'pzn', 'Only the host can add or remove AI riders.'));
+  if (!ctl) w.append(mkEl('p', 'pzn', admNoBots() ? 'Bots are off in this arena.' : 'Only the host can add or remove AI riders.'));
 }
 function openMenu() {
   if (!run || menuOpen) return;
@@ -446,6 +446,8 @@ function resumeGame() {
 }
 function toMenu(keep) {
   if (!run) return;
+  if (ADM?.open) admShow(false);
+  $('nextRules')?.remove();
   setTimeout(sesEnd, 80); /* 2.33: the Rewards earned box, unless another ride starts at once */
   if (typeof rpAuto === 'function') rpAuto();
   clearTimeout(winT);

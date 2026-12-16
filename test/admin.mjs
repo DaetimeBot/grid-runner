@@ -162,7 +162,8 @@ await O.evaluate(() => document.getElementById('tadm').click());
 ok(await until(() => O.evaluate(() => getComputedStyle(document.getElementById('adp')).display === 'block' && /Riders online/.test(document.getElementById('adp').textContent)), 4000), 'it opens the Admin panel');
 await V.evaluate(() => { for (const id of ['wnp', 'rwd']) { const e = document.getElementById(id); if (e) e.style.display = 'none'; } document.getElementById('go').click(); });
 await until(() => V.evaluate(() => run === true), 15000);
-ok(await until(async () => { await O.evaluate(() => admRefresh(true)); return O.evaluate(() => /Viewer/.test(document.getElementById('adp').textContent)); }, 10000), 'the panel lists the riding tab', await O.evaluate(() => ({ who: ADM.who, msg: ADM.msg, my: myUid() })));
+/* The stats can list Viewer before their riding presence reaches the arena. Wait for the actual moderation row. */
+ok(await until(async () => { await O.evaluate(() => admRefresh(true)); return O.evaluate(() => [...document.querySelectorAll('#adp .adr')].some(r => /Viewer/.test(r.textContent))); }, 10000), 'the panel lists the riding tab', await O.evaluate(() => ({ who: ADM.who, msg: ADM.msg, my: myUid() })));
 await O.fill('#adp input[data-k="ann"]', 'Tournament at 6 PM, sign up now!');
 await O.evaluate(() => [...document.querySelectorAll('#adp button')].find((b) => b.textContent === 'Send').click());
 ok(await until(() => V.evaluate(() => document.getElementById('admA') && document.getElementById('admA').classList.contains('on') && /Tournament at 6 PM/.test(document.getElementById('admA').textContent)), 5000), 'the rider sees the announcement', await V.evaluate(() => ({ a: document.getElementById('admA') && document.getElementById('admA').outerHTML.slice(0, 200), net: GR_NET.state, msgO: 0 })));
@@ -174,7 +175,7 @@ await O.selectOption('#adp select[data-k="w"]', '50');
 await O.evaluate(() => { document.querySelector('#adp input[data-c="i"]').checked = false; document.querySelector('#adp input[data-c="b"]').checked = false; [...document.querySelectorAll('#adp button')].find((b) => b.textContent === 'Apply to all arenas').click(); });
 ok(await until(() => V.evaluate(() => WIN === 50 && admNoItems() && aiM === 0), 5000), 'rules from the panel: the rider plays first to 50, no items, no bots');
 if (process.env.SHOTS) await O.screenshot({ path: process.env.SHOTS + '/admin-panel.png' });
-await O.evaluate(() => [...document.querySelectorAll('#adp button')].find((b) => b.textContent === 'Back to normal').click());
+await O.evaluate(() => [...document.querySelectorAll('#adp button')].find((b) => b.textContent === 'Reset all arenas now').click());
 ok(await until(() => V.evaluate(() => WIN === 30 && !admNoItems() && aiM === 15), 5000), 'and back to normal');
 await O.evaluate(() => [...document.querySelectorAll('#adp button')].find((b) => b.textContent === 'Stop').click());
 await O.evaluate(() => { window.confirm = () => true; [...[...document.querySelectorAll('#adp .adr')].find((r) => /Viewer/.test(r.textContent)).querySelectorAll('button')].find((x) => x.textContent === 'Kick').click(); });

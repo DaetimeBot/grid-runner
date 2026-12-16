@@ -131,7 +131,13 @@ function matchTarget(win) {
   const hud = document.querySelector('#kills small').firstChild,
     lb = $('lb').querySelector('p'),
     label = 'Derezzes, first to ' + win,
-    note = 'Free for all. First to ' + win + ' derezzes wins the match.' + (LIVE ? " Mute silences a rider's chat and voice." : '');
+    note =
+      'Free for all. First to ' +
+      win +
+      ' derezzes wins the match.' +
+      (admNoBots() ? ' Bots off.' : '') +
+      (admNoItems() ? ' Items off.' : '') +
+      (LIVE ? " Mute silences a rider's chat and voice." : '');
   if (hud.textContent !== label) hud.textContent = label;
   if (lb.textContent !== note) lb.textContent = note;
   if (changed && $('lb').style.display === 'block') fillRows($('lbr'), rows());
@@ -213,6 +219,7 @@ function arenaResult(m) {
   w.k = d.score;
   rs.unshift(w);
   finishMatch(rs, d.win, d.left, mine ? m.previous.tok : null);
+  if ('next' in d) admNotice(d.next);
 }
 function rewardMatch(tok) {
   xpAdd(XPV.round, 'match win');
@@ -223,9 +230,11 @@ function rewardMatch(tok) {
   }
 }
 function finishMatch(rs, win, delay, tok) {
+  $('nextRules')?.remove();
   const w = rs[0];
   over = true;
   showLB(false);
+  if (admPub()) matchTarget(win); /* A reconnect may have received the next rules before this result. */
   SND.play(w.me ? 'win' : 'lose');
   if (w.me) rewardMatch(tok);
   $('wb').textContent = '';
@@ -234,9 +243,11 @@ function finishMatch(rs, win, delay, tok) {
   $('win').style.display = 'block';
   fbAsk(); /* 2.40: now and then, how did that ride feel? */
   winT = setTimeout(() => {
+    $('nextRules')?.remove();
     rpAuto();
     over = false;
     resetScores();
+    admRuleTick();
     itemReset();
     grace = now + 3;
     $('win').style.display = 'none';

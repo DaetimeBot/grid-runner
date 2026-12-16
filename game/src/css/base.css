@@ -9,6 +9,8 @@
   padding-bottom: env(safe-area-inset-bottom, 0px);
   --sal: env(safe-area-inset-left, 0px);
   --sar: env(safe-area-inset-right, 0px);
+  --sat: env(safe-area-inset-top, 0px);
+  --sab: env(safe-area-inset-bottom, 0px);
 }
 html,
 body {
@@ -237,11 +239,11 @@ canvas {
   box-shadow: none;
 }
 /* 2.66.3: PC riders: the menu buttons fade while you ride (body.hbq, set in js/04-ai-minimap-input.js) */
-#hb > :is(#lbb, #glbb, #stgb, #tqb, #chb, #qcb) {
+#hb > :is(#lbb, #glbb, #stgb, #tqb, #chb, #qcb, #admb) {
   transition: opacity 0.3s;
 }
 @media not (pointer: coarse) {
-  body.hbq #hb > :is(#lbb, #glbb, #stgb, #tqb:not(.on), #chb, #qcb) {
+  body.hbq #hb > :is(#lbb, #glbb, #stgb, #tqb:not(.on), #chb, #qcb, #admb) {
     opacity: 0;
     pointer-events: none;
   }
@@ -262,6 +264,7 @@ canvas {
 #tqb,
 #chb,
 #qcb,
+#admb,
 #micb {
   font:
     800 12px Orbitron,
@@ -4589,7 +4592,7 @@ body.inmenu #bst2 {
   #hb:not(.open) {
     width: auto !important;
   }
-  #hb:not(.open) > :is(#lbb, #glbb, #stgb, #tqb, #chb, #qcb) {
+  #hb:not(.open) > :is(#lbb, #glbb, #stgb, #tqb, #chb, #qcb, #admb) {
     display: none !important;
   }
   #hb.open {
@@ -4609,7 +4612,7 @@ body.inmenu #bst2 {
   #hb.open > #hbt {
     flex: 1 1 100%;
   }
-  #hb.open > :is(#lbb, #glbb, #stgb, #tqb, #chb, #qcb) {
+  #hb.open > :is(#lbb, #glbb, #stgb, #tqb, #chb, #qcb, #admb) {
     flex: 1 1 calc(50% - 8px);
     min-height: 48px;
     font-size: 12px;
@@ -4812,6 +4815,170 @@ body.inmenu #bst2 {
 #adp .admsg {
   min-height: 1.2em;
   color: #7ff0a0;
+}
+#adp .admsg:empty {
+  display: none;
+}
+#adp .adhealth table {
+  width: 100%;
+  text-align: left;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  border-collapse: collapse;
+  margin: 6px 0;
+}
+#adp .adhealth :is(td, th) {
+  padding: 5px 6px;
+  overflow-wrap: anywhere;
+}
+#adp .adhealth th {
+  font-size: 12px;
+  color: #d8cba0;
+  overflow-wrap: normal;
+}
+#adp .adhealth td span {
+  white-space: nowrap;
+}
+#adp .adhealth td span + span::before {
+  content: ' · ';
+}
+#adp .adhealth tr:nth-child(2),
+#adp .adscore {
+  background: rgba(25, 230, 255, 0.08);
+  color: #aef6ff;
+}
+#adp .adsummary {
+  display: flex;
+  align-items: baseline;
+  font-size: 13px;
+  line-height: 1.5;
+  margin: 4px 0;
+}
+#adp .adsummary b {
+  width: 46px;
+  flex: none;
+  color: #aef6ff;
+}
+#adp .pending b {
+  color: #ffd23f;
+}
+#adp .adrules .adchk {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  cursor: pointer;
+  min-height: 34px;
+}
+#adp .adrules .adchk input {
+  accent-color: #ffd23f;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+}
+#adp .adrules select {
+  flex-basis: 112px;
+}
+#adp select option {
+  background: #100e07;
+}
+#adp .adnow {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px dashed rgba(255, 210, 63, 0.28);
+}
+#adp .adnow p {
+  color: #ffb596;
+}
+#adp.adquick {
+  left: auto;
+  right: calc(12px + var(--sar));
+  top: calc(64px + var(--sat));
+  transform: none;
+  width: min(316px, calc(100vw - var(--sal) - var(--sar) - 24px));
+  max-height: calc(100dvh - var(--sat) - var(--sab) - 76px);
+  padding: 10px 13px 12px;
+  background: rgba(8, 7, 2, 0.94);
+}
+#adp .adscore,
+#nextRules {
+  padding: 7px 8px;
+  font-size: 13px;
+  margin-bottom: 8px;
+  border-radius: 4px;
+  text-align: center;
+}
+#nextRules {
+  color: #ffe28a;
+  background: rgba(255, 210, 63, 0.12);
+}
+#adp .adlocal select {
+  width: 100%;
+}
+#adp .adfull {
+  margin-left: auto;
+  white-space: nowrap;
+}
+#adp.adquick h2 {
+  font-size: 14px;
+  flex-wrap: wrap;
+}
+#adp .adscore {
+  text-wrap: balance;
+}
+@media (pointer: coarse) {
+  #adp :is(.adrules, .adlocal) :is(.lbtn, select, .adchk),
+  #adp .adfull {
+    min-height: 40px;
+  }
+  #adp :is(.adrules, .adlocal) .lbtn {
+    flex: 1 1 auto;
+  }
+}
+/* The right boost sits under the rider controls on short landscape screens. Keep one usable even in single-button mode. */
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 570px) {
+  body.adRiding #bst {
+    display: none;
+  }
+  body.adRiding #bst2 {
+    display: block;
+  }
+}
+@media (max-height: 510px) {
+  #adp.adquick {
+    top: calc(8px + var(--sat));
+    max-height: calc(100dvh - var(--sat) - var(--sab) - 16px);
+  }
+  #adp.adquick .adsec {
+    padding: 6px 0 0;
+  }
+  #adp.adquick h3 {
+    margin-bottom: 3px;
+  }
+  #adp.adquick .adlocal {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  #adp.adquick .adlocal .adrow {
+    flex-wrap: nowrap;
+  }
+  #adp.adquick .adlocal .adrow:empty {
+    display: none;
+  }
+}
+@media (max-width: 450px) {
+  #adp .adhealth :is(td, th) {
+    font:
+      600 12px/1.35 system-ui,
+      sans-serif;
+    padding: 5px 3px;
+  }
+  #adp .adhealth td span {
+    display: block;
+  }
+  #adp .adhealth td span + span::before {
+    content: none;
+  }
 }
 #adp .adlist {
   display: flex;

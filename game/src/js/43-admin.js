@@ -22,6 +22,11 @@ var ADM = {
   msg: '',
   busy: false,
   open: false,
+  quick: false,
+  states: [],
+  scope: 'all',
+  poll: 0,
+  draft: null,
   stats: null,
   chat: null,
   card: null,
@@ -32,6 +37,20 @@ const admMe = () => LIVE && !!window.GR_OWN && GR_OWN.me();
 const admBx = () => !!ADM && Date.now() < ADM.bx;
 const admPub = () => LIVE && !duel && !tnOn() && /^main-/.test(curRoom());
 const admNoItems = () => !!ADM && !!ADM.ru && ADM.ru.i === 0 && admPub();
+const admNoBots = () => ADM?.ru?.b === 0 && admPub();
+const admRuleText = ru =>
+  'First to ' + (ru?.w || 30) + ' · Bots ' + (ru?.b === 0 ? 'off' : 'on') + ' · Items ' + (ru?.i === 0 ? 'off' : 'on');
+function admNotice(rules = ADM.ru) {
+  if (!over || !admPub()) return;
+  let e = $('nextRules');
+  if (!e) {
+    e = mkEl('div', '');
+    e.id = 'nextRules';
+    e.setAttribute('role', 'status');
+    $('wt').after(e);
+  }
+  e.textContent = 'Next match · ' + admRuleText(rules);
+}
 
 /* what the server says the owner set */
 function admTake(d) {
@@ -54,7 +73,8 @@ function admTake(d) {
   ADM.seen = 1;
   admRuleTick();
   if (ovOn()) alRender();
-  if (ADM.open) admRender();
+  if ('ru' in d && $('nextRules')) admNotice();
+  if (ADM.open && 'ru' in d) admLoadRules();
 }
 /* ===== 2.76: arena events ===== */
 const ADM_BOUNTY = 300;
@@ -136,7 +156,8 @@ function admRuleTick() {
   if (!ADM) return;
   const ru = ADM.ru,
     pub = admPub();
-  matchTarget(pub || !run ? arenaTarget() : 30);
+  /* Keep the finished score and its denominator together until resetScores runs. */
+  if (!pub || !over) matchTarget(pub || !run ? arenaTarget() : 30);
   const nob = pub && !!ru && ru.b === 0;
   if (nob && aiM !== 0) {
     ADM.bSet = 1;
@@ -167,6 +188,7 @@ function admHook(r) {
 /* ===== the panel (the owner only) ===== */
 function admEntry() {
   const me = admMe();
+  if (ADM.open && !me) admShow(false);
   let b = $('admb');
   if (!b && me && $('hb')) {
     b = btn('Admin', () => admShow(!ADM.open), 'ui');
@@ -182,7 +204,7 @@ function admEntry() {
     body.append(
       mkEl('span', 'mk', 'Owner only'),
       mkEl('h3', '', 'Admin panel'),
-      mkEl('p', '', 'Live stats, chat log, announcements, Double XP, arena rules, warn, mute, kick and ban riders, rider cards.')
+      mkEl('p', '', 'Release health, next-round rules, live stats, announcements and rider controls.')
     );
     t.append(body);
     t.tabIndex = 0;
@@ -201,6 +223,7 @@ async function admCall(body) {
   }
 }
 const ADM_ERR = {
+  partial: 'Some arenas could not be reached. Check each queue before retrying.',
   owner: 'Only the owner can do that (sign in as Cook).',
   down: 'Could not reach the server. Try again.',
   bad: 'That did not look right.',
@@ -223,6 +246,10 @@ function admDo(body, okMsg) {
     const j = await admCall(body);
     ADM.msg = j.ok ? (typeof okMsg === 'function' ? okMsg(j) : okMsg) : ADM_ERR[j.e] || 'That did not work (' + (j.e || 'error') + ').';
     if (j.cfg) ADM.cfg = j.cfg;
+    if (['rules', 'queueRules', 'cancelRules'].includes(body.a)) {
+      if (j.ok) ADM.draft = null;
+      await admLoadRules();
+    }
     await admRefresh(['ban', 'unban', 'mute', 'name', 'gift'].includes(body.a));
     return j;
   });
@@ -236,14 +263,14 @@ async function admRefresh(who) {
     ADM.log = j.log || [];
     ADM.off = Date.now() - j.now;
   }
-  if (who) {
+  if (who && !ADM.quick) {
     const [w, s] = await Promise.all([admCall({ a: 'who' }), admCall({ a: 'stats' })]);
     if (w.ok) ADM.who = w.list || [];
     if (s.ok) ADM.stats = s;
   }
   admRender();
 }
-function admShow(on) {
+function admShow(on, quick = run) {
   let P = $('adp');
   if (on && !admMe()) return;
   if (!P) {
@@ -251,18 +278,258 @@ function admShow(on) {
     P.id = 'adp';
     P.setAttribute('role', 'dialog');
     P.setAttribute('aria-label', 'Admin panel');
+    P.addEventListener('keydown', e => e.stopPropagation());
     document.body.append(P);
     PNL.adp = () => admShow(false);
     pnlX('adp');
   }
   ADM.open = !!on;
+  document.body.classList.toggle('adRiding', !!on && quick);
+  clearInterval(ADM.tick);
+  ADM.poll++;
   P.style.display = on ? 'block' : 'none';
   if (on) {
+    clearInput();
+    hbOpen(false);
+    ADM.quick = quick;
+    ADM.scope = quick ? curRoom() : 'all';
+    ADM.states = [];
+    ADM.draft = ADM.rider = ADM.health = null;
+    P.classList.toggle('adquick', quick);
+    P.scrollTop = 0;
     ADM.msg = '';
     admRender();
     admRefresh(true);
+    admLoadRules();
+    if (!quick) admLoadHealth();
+    let lastPoll = Date.now();
+    ADM.tick = setInterval(() => {
+      if (ADM.quick) {
+        if (ADM.scope !== curRoom()) return admShow(false);
+        admRideTick();
+      }
+      if (Date.now() - lastPoll >= 10000 && !document.hidden) {
+        lastPoll = Date.now();
+        admLoadRules();
+      }
+    }, 400);
   }
 }
+/* Refresh only the rules section when another arena finishes. Leave the other inputs alone. */
+async function admLoadRules() {
+  if (!ADM.open || (ADM.quick && !admPub())) return;
+  const seq = ++ADM.poll;
+  const j = await admCall({ a: 'rulesState', room: ADM.quick ? ADM.scope : 'all' });
+  if (seq !== ADM.poll || !ADM.open) return;
+  const states = j.states || [{ room: ADM.scope, unavailable: true }];
+  if (JSON.stringify(ADM.states) === JSON.stringify(states)) return;
+  ADM.states = states;
+  $('adRules')?.refresh();
+}
+function admRulesView(row) {
+  const box = mkEl('div', 'adrules');
+  box.id = 'adRules';
+  const select = (label, options, value) => {
+    const s = document.createElement('select');
+    s.setAttribute('aria-label', label);
+    for (const [v, text] of options) {
+      const o = mkEl('option', '', text);
+      o.value = v;
+      s.append(o);
+    }
+    s.value = value;
+    return s;
+  };
+  box.refresh = () => {
+    box.textContent = '';
+    const room = ADM.scope,
+      all = room === 'all';
+    if (!ADM.quick) {
+      const scope = select(
+        'Public arenas',
+        [['all', 'All public arenas'], ...Array.from({ length: 6 }, (_, i) => ['main-' + (i + 1), 'Arena ' + (i + 1)])],
+        room
+      );
+      scope.onchange = () => {
+        ADM.scope = scope.value;
+        ADM.draft = null;
+        ADM.msg = $('adp').querySelector('.admsg').textContent = '';
+        box.refresh();
+      };
+      box.append(row(scope, mkEl('span', 'adnote', 'At each arena’s next finish')));
+    }
+    const states = ADM.states.filter(s => all || s.room === room);
+    if (!states.length) {
+      box.append(mkEl('p', 'adnote', ADM.states.length ? 'Rules unavailable' : 'Checking rules…'));
+      return;
+    }
+    const live = states.filter(s => !s.unavailable);
+    const summary = (key, label) => {
+      const groups = new Map();
+      for (const s of states) {
+        const value = s.unavailable ? 'Unavailable' : key === 'pending' && !s.pending ? 'Nothing queued' : admRuleText(s[key]);
+        if (!groups.has(value)) groups.set(value, []);
+        groups.get(value).push(s.room.slice(5));
+      }
+      const line = mkEl('div', 'adsummary ' + key);
+      line.append(mkEl('b', '', label));
+      const list = mkEl('div', '');
+      for (const [text, ids] of groups) list.append(mkEl('div', '', (groups.size > 1 ? 'A' + ids.join(', ') + ' · ' : '') + text));
+      line.append(list);
+      box.append(line);
+    };
+    if (!ADM.quick) summary('active', 'Now');
+    summary('pending', 'Next');
+    if (!live.length) return;
+    const pending = live.some(s => s.pending);
+    const ru = ADM.draft || live[0].pending || live[0].active || {};
+    const options = [0, 10, 20, 50, 100];
+    if (ru.w && !options.includes(ru.w)) options.push(ru.w);
+    const w = select(
+      'Score target',
+      options.map(n => [n, 'First to ' + (n || 30)]),
+      ru.w || 0
+    );
+    w.dataset.k = 'w';
+    const toggle = (k, label) => {
+      const l = mkEl('label', 'adchk'),
+        x = document.createElement('input');
+      x.type = 'checkbox';
+      x.dataset.c = k;
+      x.checked = ru[k] !== 0;
+      l.append(x, ' ' + label);
+      return l;
+    };
+    const bots = toggle('b', 'Bots'),
+      items = toggle('i', 'Items');
+    const read = () => ({ w: +w.value, b: +bots.firstChild.checked, i: +items.firstChild.checked });
+    const editor = row(w, bots, items);
+    editor.onchange = () => (ADM.draft = read());
+    const actions = row(
+      btn(
+        pending ? 'Replace queue' : 'Queue next round',
+        () =>
+          admDo(
+            { a: 'queueRules', room, ...read() },
+            all ? 'Queued for each arena’s next finish.' : 'Queued for Arena ' + room.slice(5) + '.'
+          ),
+        'lbtn sm go'
+      )
+    );
+    if (pending) actions.append(btn('Cancel queue', () => admDo({ a: 'cancelRules', room }, 'Queue cancelled.'), 'lbtn sm'));
+    box.append(editor, actions);
+    if (all) {
+      const now = mkEl('div', 'adnow');
+      now.append(
+        mkEl('p', 'adnote', 'Apply immediately · changes live matches and clears all queues'),
+        row(
+          btn('Apply to all arenas', () => admDo({ a: 'rules', ...read() }, 'Applied now to every public arena.'), 'lbtn sm'),
+          btn('Reset all arenas now', () => admDo({ a: 'rules', rules: null }, 'All arenas back to normal.'), 'lbtn sm')
+        )
+      );
+      box.append(now);
+    }
+  };
+  box.refresh();
+  return box;
+}
+
+/* The live score and rider picker never rebuild the rules form. Require an explicit rider selection, even after one leaves. */
+function admRideTick() {
+  const score = $('adp').querySelector('.adscore');
+  if (!score) return;
+  const text = admPub()
+    ? over
+      ? 'Up next · ' + admRuleText(ADM.ru)
+      : 'Score ' + P.score + ' / ' + WIN + ' · Bots ' + (admNoBots() ? 'off' : 'on') + ' · Items ' + (admNoItems() ? 'off' : 'on')
+    : 'Score ' + P.score;
+  if (score.textContent !== text) score.textContent = text;
+  const area = $('adp').querySelector('.adlocal');
+  if (!area) return;
+  const me = admUid(),
+    riders = [...remotes.values()].filter(r => r.by && !r.ow && r.by !== me);
+  const key = JSON.stringify(riders.map(r => [r.by, r.nm]));
+  if (area.dataset.key === key) return;
+  area.dataset.key = key;
+  area.textContent = '';
+  if (!riders.some(r => r.by === ADM.rider)) ADM.rider = null;
+  if (!riders.length) return area.append(mkEl('p', 'adnote', 'No other riders here.'));
+  const select = document.createElement('select'),
+    actions = mkEl('div', 'adrow');
+  select.setAttribute('aria-label', 'Rider in this arena');
+  select.add(new Option('Select a rider', ''));
+  for (const r of riders) select.add(new Option(r.nm, r.by));
+  select.value = ADM.rider || '';
+  select.onchange = () => {
+    ADM.rider = select.value;
+    actions.textContent = '';
+    const r = riders.find(r => r.by === select.value);
+    if (r && ADM.cfg) actions.append(...admModBtns(r.by, '', r.nm, ADM.cfg).slice(0, 2));
+  };
+  select.onchange();
+  area.append(select, actions);
+}
+
+/* The running tab may predate the served build. Only compare releases we can identify. */
+async function admLoadHealth() {
+  const request = (ADM.healthRequest || 0) + 1;
+  ADM.healthRequest = request;
+  let data = {};
+  try {
+    const res = await fetch('/build.json', { cache: 'no-store' });
+    if (!res.ok) throw Error('No build');
+    const { v, b } = await res.json();
+    if (typeof v !== 'string' || !v) throw Error('No version');
+    data = { v, b };
+    const i = CHANGES.findIndex(change => change[0] === v);
+    /* Two local changes can ship together. Skip a version that never received reports. */
+    const versions = i < 0 ? [v] : CHANGES.slice(i, i + 3).map(change => change[0]);
+    const j = await admCall({ a: 'health', versions });
+    if (j.ok) data.rows = j.rows;
+  } catch {}
+  if (request !== ADM.healthRequest || !ADM.open || ADM.quick) return;
+  ADM.health = data;
+  $('adp').querySelector('.adhealth')?.replaceWith(admHealthView());
+}
+function admHealthView() {
+  const d = ADM.health,
+    box = mkEl('div', 'adhealth');
+  if (!d || !d.v) {
+    box.append(mkEl('p', 'adnote', d ? 'Served build unavailable' : 'Checking served build…'));
+    return box;
+  }
+  box.append(mkEl('p', 'adnote', 'Serving v' + d.v + (d.b ? ' · ' + d.b : '')));
+  if (!d.rows?.length) {
+    box.append(mkEl('p', 'adnote', 'Reports unavailable'));
+    return box;
+  }
+  const table = mkEl('table', '');
+  const head = table.insertRow();
+  for (const label of ['Version', 'Crashes', 'Lag reports', 'Lag votes', 'Median']) head.append(mkEl('th', '', label));
+  for (const r of d.rows) {
+    if (r.v !== d.v && !r.crashes && !r.votes?.n && !r.votes?.reports && !r.perf?.n) continue;
+    const row = table.insertRow(),
+      p = r.perf,
+      votes = r.votes;
+    row.insertCell().textContent = r.v;
+    row.insertCell().textContent = r.crashes ?? 'Unavailable';
+    row.insertCell().textContent = votes?.reports ?? 'Unavailable';
+    row.insertCell().textContent = !votes ? 'Unavailable' : votes.n ? votes.laggy + ' / ' + votes.n : 'No votes';
+    const median = row.insertCell();
+    if (!p || !p.n) median.textContent = p ? 'No samples' : 'Unavailable';
+    else {
+      median.append(mkEl('span', '', p.fps + ' fps'));
+      if (p.ping) median.append(mkEl('span', '', p.ping + ' ms'));
+    }
+    if (r.v !== d.v) break;
+  }
+  box.append(
+    table,
+    mkEl('p', 'adnote', 'Crashes count errors last seen within 14 days. Lag reports, Laggy votes / all votes and performance cover 7 days.')
+  );
+  return box;
+}
+
 function admRender() {
   const P = $('adp');
   if (!P || !ADM.open) return;
@@ -294,11 +561,32 @@ function admRender() {
     return r;
   };
   const h = mkEl('h2', '');
-  h.append(ownTag(), document.createTextNode(' Admin panel'));
+  h.append(
+    ownTag(),
+    document.createTextNode(
+      ADM.quick
+        ? ' ' + (admPub() ? 'Arena ' + ADM.scope.slice(5) : duel ? 'Duel' : tnOn() ? 'Tournament' : 'Private match')
+        : ' Admin panel'
+    )
+  );
   P.append(h);
   const st = mkEl('p', 'admsg', ADM.msg || '');
   st.setAttribute('aria-live', 'polite');
   P.append(st);
+
+  if (ADM.quick) {
+    P.append(mkEl('div', 'adscore'));
+    if (admPub()) {
+      sec('Next round', admRulesView(row));
+      sec('Riders here', mkEl('div', 'adlocal'));
+    } else P.append(mkEl('p', 'adnote', 'Public arena rules do not apply here.'));
+    h.append(btn('Full panel', () => admShow(true, false), 'lbtn sm adfull'));
+    admRideTick();
+    return;
+  }
+  if (run) h.append(btn('Compact', () => admShow(true, true), 'lbtn sm'));
+  sec('Release health', admHealthView());
+  sec('Public arena rules', admRulesView(row));
 
   /* 2.75: live stats */
   sec('Live stats', admStatsView());
@@ -355,55 +643,6 @@ function admRender() {
   sec('Arena events', ...admEvView(c, t, row));
   sec("Owner's Cup", ...admCupView(inp, row));
   sec('Gift everyone online', ...admGiftView(inp, row));
-
-  /* arena rules */
-  const ru = c.rules || {},
-    sel = document.createElement('select');
-  sel.dataset.k = 'w';
-  for (const [v, l] of [
-    ['0', 'First to 30 (normal)'],
-    ['10', 'First to 10'],
-    ['20', 'First to 20'],
-    ['50', 'First to 50'],
-    ['100', 'First to 100']
-  ]) {
-    const o = mkEl('option', '', l);
-    o.value = v;
-    sel.append(o);
-  }
-  sel.value = vals.w || String(ru.w || 0);
-  const tog = (k, l, off) => {
-    const lb = mkEl('label', 'adchk'),
-      x = document.createElement('input');
-    x.type = 'checkbox';
-    x.checked = !off;
-    x.dataset.c = k;
-    lb.append(x, document.createTextNode(' ' + l));
-    return lb;
-  };
-  const tb = tog('b', 'Bots', ru.b === 0),
-    ti = tog('i', 'Items', ru.i === 0);
-  sec(
-    'Public arena rules',
-    mkEl(
-      'p',
-      'adnote',
-      c.rules ? 'Custom rules are on for every public arena.' : 'Normal rules. Tournaments, private matches and duels are never changed.'
-    ),
-    row(sel, tb, ti),
-    row(
-      btn(
-        'Apply to all arenas',
-        () => {
-          const b = tb.querySelector('input').checked ? 1 : 0,
-            i = ti.querySelector('input').checked ? 1 : 0;
-          admDo({ a: 'rules', w: +sel.value, b, i }, 'Rules applied to every public arena.');
-        },
-        'lbtn sm go'
-      ),
-      ...(c.rules ? [btn('Back to normal', () => admDo({ a: 'rules', rules: null }, 'Rules back to normal.'), 'lbtn sm')] : [])
-    )
-  );
 
   /* riders online */
   const myBy = admUid();

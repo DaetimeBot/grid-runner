@@ -8,10 +8,11 @@ async function alPoll() {
   if (!LIVE || AL.busy || document.hidden || !ovOn()) return;
   AL.busy = true;
   try {
-    const r = await fetch('/arena', { cache: 'no-store' });
+    const shard = window.GR_NET?.shard || 1;
+    const r = await fetch('/arena?room=main-' + shard, { cache: 'no-store' });
     const j = await r.json();
     j.off = Date.now() - j.now;
-    AL.d = j;
+    if (shard === (window.GR_NET?.shard || 1)) AL.d = j;
   } catch (e) {}
   AL.busy = false;
   alRender();
@@ -19,7 +20,7 @@ async function alPoll() {
 function alRoom() {
   const d = AL.d;
   if (!d || !d.rooms || !d.rooms.length) return null;
-  return d.rooms.slice().sort((a, b) => b.riders.length - a.riders.length)[0];
+  return d.rooms.find(r => r.room === 'main-' + (window.GR_NET?.shard || 1));
 }
 function alNext(r) {
   if (!r || !r.re) return 0;
@@ -53,7 +54,8 @@ function alRender() {
       r.riders.length +
       (r.riders.length === 1 ? ' riding' : ' riding') +
       (r.watch ? ', ' + r.watch + ' on the menu' : '') +
-      ' · plus bots'
+      (ADM.ru?.b === 0 ? ' · bots off' : ' · plus bots') +
+      (ADM.ru?.i === 0 ? ' · items off' : '')
   );
   e.append(h);
   const st = mkEl('div', 'als');

@@ -464,7 +464,7 @@ function ingest(ch) {
   const host = elect();
   /* the host's AI mask is the rule for everyone: in a private match that is its creator, in the arena the rider who runs the bots */
   const ctl = lob.started && lob.r && room === lob.r ? lobHost() : host;
-  if (ctl && ctl !== myPeer) {
+  if (ctl && ctl !== myPeer && !admNoBots()) {
     const cp = ps.find(p => p.peer === ctl),
       m = cp && cp.presence && cp.presence.an;
     if (Number.isInteger(m) && m >= 0 && m <= 15) {

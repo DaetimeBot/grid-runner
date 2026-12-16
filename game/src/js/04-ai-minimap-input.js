@@ -397,7 +397,7 @@ const kTyping = e => {
   return g === 'INPUT' || g === 'TEXTAREA' || g === 'SELECT' || !!(t && t.isContentEditable);
 };
 const kPanel = e =>
-  !!(e.target && e.target.closest && e.target.closest('#itg,#stg,#lobby,#glb,#lb,#win,#tnp,#inv,#pz,#prg,#frd,#wn,#wnp,#dmn'));
+  !!(e.target && e.target.closest && e.target.closest('#adp,#itg,#stg,#lobby,#glb,#lb,#win,#tnp,#inv,#pz,#prg,#frd,#wn,#wnp,#dmn'));
 let kCap = null,
   kMsg = '';
 function kHow() {
@@ -619,6 +619,7 @@ let run = false,
   bkPrev = false,
   boSnd = -9;
 $('go').onclick = () => {
+  if (ADM?.open) admShow(false);
   sesBegin();
   rwdShow(null);
   lockScreen();

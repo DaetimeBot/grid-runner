@@ -16,7 +16,7 @@ import { DurableObject } from 'cloudflare:workers';
 import { isBad, mask } from './filter.js';
 import { boardRoute, Board, idOf } from './board.js';
 import { ownerIds } from './owner.js';
-import { adminRoute, admTick, admCfg, admPublic, admBanned, admMuted, admRidBanned, admHidden } from './admin.js';
+import { adminRoute, admTick, admCfg, admPublic, admBanned, admMuted, admRidBanned, admHidden, MAIN_ROOMS } from './admin.js';
 import { HIDDEN_NM } from './admhide.js';
 import { acctRoute } from './acct.js';
 import { hubRoute, Hub } from './hub.js';
@@ -70,7 +70,7 @@ export default {
     if (url.pathname === '/admin') return adminRoute(request, env, originOk, ctx, (room) => arenaStub(env, room));
     if (url.pathname === '/tsched') return tschedRoute(request, env, originOk, url, ctx, (room) => arenaStub(env, room));
     if (url.pathname === '/ai') return brainRoute(request, env);
-    if (url.pathname === '/arena' && request.method === 'GET') return arenaLive(env);
+    if (url.pathname === '/arena' && request.method === 'GET') return arenaLive(env, url.searchParams.get('room'));
     if (url.pathname === '/dlink/setup' && request.method === 'GET') return setupNow(env);
     if (url.pathname === '/discord/interactions' && request.method === 'POST') return interactions(request, env);
     if (url.pathname === '/ev') return evRoute(request, env, url);
@@ -104,13 +104,14 @@ export default {
 
 /* GET /arena: the public arena right now, for the main menu's live card (the menu asks every few seconds) */
 const ROUND_GAP = 7000;
-async function arenaLive(env) {
+async function arenaLive(env, requested) {
   const rooms = [];
   let win = 30;
-  for (const room of ['main-1', 'main-2', 'main-3']) {
+  const names = MAIN_ROOMS.includes(requested) ? [requested] : ['main-1', 'main-2', 'main-3'];
+  for (const room of names) {
     try {
       const v = await arenaStub(env, room).summary();
-      if (room === 'main-1') win = v.win;
+      if (room === names[0]) win = v.win;
       if (v.riders.length || v.watch) rooms.push({ room, ...v });
     } catch (e) { console.log('arena summary failed', room, String(e && e.message || e)); }
   }
@@ -406,6 +407,7 @@ export class Arena extends DurableObject {
     /* Restore the match boundary before accepting scores from a hibernating room. */
     ctx.blockConcurrencyWhile(async () => {
       this.rwin = (await ctx.storage.get('rwin')) || null;
+      this.roomRules = await ctx.storage.get('roomRules');
       if (this.sockets().length) await this.admLoad();
     });
   }
@@ -455,6 +457,7 @@ export class Arena extends DurableObject {
     const cap = room.startsWith('main') ? envInt(this.env.MAIN_CAP, MAIN_CAP) : envInt(this.env.PRIVATE_CAP, PRIVATE_CAP);
     const ipCap = room.startsWith('main') ? envInt(this.env.IP_CAP, IP_CAP) : envInt(this.env.PRIVATE_IP_CAP, PRIVATE_IP_CAP);
     await this.admLoad(); /* 2.74: the owner's bans, mutes and rules */
+    if (!this.adm) return new Response('Settings unavailable', { status: 503 });
     const pair = new WebSocketPair();
     const [client, server] = Object.values(pair);
     this.ctx.acceptWebSocket(server);
@@ -498,9 +501,15 @@ export class Arena extends DurableObject {
      pushed at once by admPush when the owner changes them ===== */
   async admLoad(force) {
     const t = now();
-    if (!force && this.adm && t - this.admT < 60000) return;
-    try { this.adm = await admCfg(this.env.STATUS.get(this.env.STATUS.idFromName('global'))); } catch (e) { this.adm = this.adm || null; }
-    this.admT = t;
+    if (!force && this.adm && t - this.admT < 60000) return true;
+    const before = this.adm;
+    try {
+      const cfg = await admCfg(this.env.STATUS.get(this.env.STATUS.idFromName('global')));
+      if (this.adm !== before) return true; /* A newer push arrived while reading the global rules. */
+      this.adm = cfg;
+      this.admT = t;
+      return true;
+    } catch { return false; } /* Keep the last valid revision and let the next read retry. */
   }
   admOut(ws, s) {
     s.rej = true;
@@ -548,7 +557,7 @@ export class Arena extends DurableObject {
   admPush(msg) {
     this.adm = msg.cfg;
     this.admT = now();
-    this.broadcast({ t: 'e', k: 'adm', d: msg.ann ? { m: msg.ann } : msg.pub, f: 'srv' });
+    this.broadcast({ t: 'e', k: 'adm', d: msg.ann ? { m: msg.ann } : { ...msg.pub, ru: this.activeRules() }, f: 'srv' });
     this.admEnforce();
     return true;
   }
@@ -572,13 +581,29 @@ export class Arena extends DurableObject {
   roundWin() {
     return this.rwin ? { tok: this.rwin.tok, nm: this.rwin.nm, t: this.rwin.t } : null;
   }
-  winTarget() { return this.adm?.rules?.w || 30; }
+  /* Each public room owns its schedule. An unrelated global admin push must not reset it. */
+  localRules() {
+    return this.roomRules && this.roomRules.rev === this.adm?.ruleRev ? this.roomRules : null;
+  }
+  activeRules() {
+    const local = this.localRules();
+    return local ? local.active : this.adm?.rules || null;
+  }
+  winTarget() { return this.activeRules()?.w || 30; }
+  async admRules(action, pending, rev) {
+    if (!await this.admLoad(this.adm?.ruleRev !== rev) || this.adm?.ruleRev !== rev) throw new Error('Rules unavailable');
+    if (action === 'queueRules' || action === 'cancelRules') {
+      this.roomRules = { rev: this.adm.ruleRev, active: this.activeRules(), pending };
+      await this.ctx.storage.put('roomRules', this.roomRules);
+    }
+    return { active: this.activeRules(), pending: this.localRules()?.pending || null };
+  }
   roundState() {
     const w = this.rwin, id = w?.t || 0, age = now() - id;
     if (!w?.win || age > ROUND_WINDOW) return { id };
     /* A lost connection can take longer than the break to close. Keep the winning peer id available for the prize window. */
     if (age >= ROUND_GAP) return { id, peer: w.peer };
-    return { id, left: ROUND_GAP - age, peer: w.peer, bot: w.bot, nm: w.nm, score: w.score, win: w.win };
+    return { id, left: ROUND_GAP - age, peer: w.peer, bot: w.bot, nm: w.nm, score: w.score, win: w.win, ...(w.changed ? { next: this.activeRules() } : {}) };
   }
   /* Match elect() in the game: a riding desktop first, then the lowest peer id. Only check on a potential bot win. */
   botHost(s) {
@@ -590,6 +615,7 @@ export class Arena extends DurableObject {
     return true;
   }
   checkScore(s, patch, round) {
+    if (!this.adm) return; /* A cold room must recover its target before deciding a finish. */
     const t = now(), id = this.rwin?.t || 0, win = this.winTarget();
     /* Older pages have no match id. Require a reset from them before another finish. */
     if (round === undefined) {
@@ -602,7 +628,7 @@ export class Arena extends DurableObject {
     if (round !== id || t < id + ROUND_GAP || !s.pres.me) return;
     let score = patch.me?.[5] || 0, bot = -1;
     if (score < win) {
-      if (!patch.ai || this.adm?.rules?.b === 0) return;
+      if (!patch.ai || this.activeRules()?.b === 0) return;
       for (let i = 0; i < 4; i++) {
         if ((s.pres.an & (1 << i)) && patch.ai[i * 7 + 5] >= win) { bot = i; break; }
       }
@@ -611,9 +637,16 @@ export class Arena extends DurableObject {
     }
     /* Decide synchronously, before another message can be processed. Flush the last positions ahead of the result. */
     this.rwin = { t, win, score, bot, peer: bot < 0 ? s.id : '', nm: bot < 0 ? s.pres.nm || 'Rider' : '', tok: bot < 0 ? s.tok : '' };
-    this.ctx.storage.put('rwin', this.rwin);
+    /* Freeze the old target in the result. Commit the new rules and result together, before the first frame of the next match. */
+    const next = this.localRules()?.pending;
+    if (next) {
+      this.roomRules = { rev: this.adm.ruleRev, active: Object.keys(next).length ? next : null, pending: null };
+      this.rwin.changed = true;
+      this.ctx.storage.put({ rwin: this.rwin, roomRules: this.roomRules });
+    } else this.ctx.storage.put('rwin', this.rwin);
     this.flush();
     this.broadcast({ t: 'round', d: this.roundState() });
+    if (next) this.broadcast({ t: 'e', k: 'adm', d: { ru: this.activeRules() }, f: 'srv' });
   }
 
   /* The Daily Tournament (2.72, src/tsched.js pays it). Only in a lobby src/tsched.js made as a daily (dly:<code> in the Status store).
@@ -669,7 +702,7 @@ export class Arena extends DurableObject {
       else watch++;
     }
     riders.sort((a, b) => b.k - a.k);
-    return { riders, watch, re: this.rwin?.t || 0, win: this.winTarget() };
+    return { riders, watch, re: this.rwin?.t || 0, win: this.winTarget(), ru: this.activeRules() };
   }
 
   /* tell the live "riders online" board (src/status.js) who is in this room now */
@@ -814,7 +847,7 @@ export class Arena extends DurableObject {
     /* tok: a secret for this connection only (never sent to anybody else). A rider who wins a public round shows it to claim the prize (src/chal.js). */
     s.tok = [...crypto.getRandomValues(new Uint8Array(12))].map((x) => x.toString(16).padStart(2, '0')).join('');
     this.save(ws, s, true);
-    const ap = this.adm ? admPublic(this.adm, now()) : null;
+    const ap = this.adm ? { ...admPublic(this.adm, now()), ru: this.activeRules() } : null;
     const round = s.room.startsWith('main') ? this.roundState() : undefined;
     this.send(ws, { t: 'w', id: s.id, peers: list, tok: s.tok, round, ...(ap && (ap.bx || ap.ru || ap.ev) ? { adm: ap } : {}) });
     this.broadcast({ t: 'j', id: s.id, by: s.by, p: s.pres }, ws);

@@ -814,6 +814,18 @@ Every rider shows an **emblem** (a small badge) and a **calling card** (a wide b
 - The in-match leaderboard shows each rider's emblem; bots have none.
 - Tests: `test/killcards.cjs` (a real derez between two riders, bots, the setting, the leaderboard, Claude's looks and the duel).
 
+## Next-round arena rules (version 2.82.0)
+
+Open **Admin panel → Public arena rules** on the main menu. Select one arena or all six. Choose a score target, bots and items, then **Queue next round**. The Now and Next rows show which arenas have different rules. Replace or cancel the queue any time before that arena finishes. Each arena switches at its own next recorded finish, including a bot win. An idle arena waits for its first finish. Changes queued during a break wait for the following finish.
+
+The relay saves the result and that room's new rules together. The results and ride counter keep the finished target until scores reset. The break banner shows the next rules. Immediate controls are under **All public arenas** and supersede every room's overrides and queues. Other owner actions leave them in place. Duels, tournaments and private matches keep their own rules.
+
+While riding, **Admin** opens a compact panel. Public arenas have their own queue here. Select a rider in the same arena to warn or mute them. **Full panel** opens the rest of the owner tools. Escape, the close button or a tap outside dismisses the panel.
+
+**Release health** reads the served version and build from `/build.json`. The owner endpoint returns only aggregates. Crash counts sum retained occurrences of errors last seen within 14 days. The error store has one last-seen time per signature, so some occurrences can be older. The seven-day columns separate reports filed under Lag or slow from Laggy votes out of all post-match votes. Median frame rate and ping come from performance samples. The comparison uses the most recent of the two preceding versions with reports, so a skipped release can be left out. Counts are per release and may reflect different amounts of play time.
+
+Run `node test/admin-config.mjs` to check settings failures and recovery. Run `test/admin-matches.cjs` against a fresh local relay as described at the top of the test. It uses synthetic reports, local riders in separate arenas and desktop and phone browser views.
+
 ## A tougher Claude (version 2.81)
 
 Riders said Claude was too easy, especially on Hard. Measured with a test rider that plays like a skilled human (it decides every 0.10-0.14 s and its turns land 0.15-0.21 s later; `test/duel-rider.js`), the old Hard lost about 2 rounds in 3. Daelan chose "tough but beatable": on Hard a skilled rider should win about 1 round in 3 (about 1 match in 5).

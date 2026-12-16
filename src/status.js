@@ -147,6 +147,32 @@ export class Status extends DurableObject {
     return this.sql.exec('SELECT v, m, s, b, n, ph, pc, rd, t0, t1 FROM cerr WHERE t1 > ? ORDER BY n DESC, t1 DESC LIMIT 100', Date.now() - 14 * 86400000).toArray();
   }
 
+  /* Owner view. Return counts and medians only. Never return feedback text or error details here. */
+  releaseHealth(versions) {
+    const day = 86400000, t = Date.now();
+    const rows = versions.map((v) => ({ v, crashes: null, votes: null, perf: null }));
+    for (const row of rows) {
+      /* cerr counts occurrences per error signature, with one last-seen date. */
+      try {
+        row.crashes = this.sql.exec('SELECT COALESCE(SUM(n), 0) AS n FROM cerr WHERE v = ? AND t1 > ?', row.v, t - 14 * day).one().n;
+      } catch {}
+      try {
+        this.bugTable();
+        row.votes = this.sql.exec(`SELECT COUNT(CASE WHEN t = 'r' THEN 1 END) AS n,
+          COUNT(CASE WHEN t = 'r' AND r = 'laggy' THEN 1 END) AS laggy,
+          COUNT(CASE WHEN t = 'b' AND c = 'lag' THEN 1 END) AS reports
+          FROM bugs WHERE v = ? AND ts > ?`, row.v, t - 7 * day).one();
+      } catch {}
+      try {
+        this.perfTable();
+        const samples = this.sql.exec('SELECT f, p FROM perf WHERE v = ? AND t > ? ORDER BY t DESC LIMIT 30000', row.v, t - 7 * day).toArray();
+        const med = (a) => a.sort((a, b) => a - b)[Math.floor(a.length / 2)] || null;
+        row.perf = { n: samples.length, fps: med(samples.map((x) => x.f)), ping: med(samples.map((x) => x.p).filter((p) => p > 0)) };
+      } catch {}
+    }
+    return rows;
+  }
+
   editMs() { const n = parseInt(this.env.STATUS_EDIT_MS, 10); return Number.isFinite(n) && n >= 0 ? n : EDIT_MS; } /* tests set it short */
 
   get(k) { const r = this.sql.exec('SELECT v FROM meta WHERE k = ?', k).toArray()[0]; return r ? r.v : ''; }

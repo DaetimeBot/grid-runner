@@ -30,6 +30,15 @@ function verText() {
 }
 const CHANGES = [
   [
+    '2.82.0',
+    'Next-round arena rules',
+    [
+      'The owner can set the score target, bots and items for the next match in each public arena. Look for the new rules on the results screen.',
+      'A smaller owner panel keeps the arena in view while changing rules or helping riders.',
+      'The owner can check crash reports, lag votes and performance by version on the main menu.'
+    ]
+  ],
+  [
     '2.81.0',
     'A tougher Claude',
     [

@@ -36,7 +36,12 @@
                                           100,000), pr to every other rider (0 to 25,000); src/tsched.js cupMake
      gift   { lv?, n? }                   every rider online now (one per rider, the owner left out) gets lv levels (1 to 5) and/or n casino
                                           coins (1 to 10,000; riders with Discord linked)
-   The settings live in the Status store under 'admcfg' and every public arena gets them at once (Arena.admPush in src/worker.js);
+   2.82:
+     health { versions }                  aggregate crash, lag and performance data for up to three releases
+     rulesState { room }                  active and pending rules for 'all' or one public room
+     queueRules { room, w, b, i }         replace the queue at each selected arena's next finish
+     cancelRules { room }                 clear the queue without changing the current match
+   The queues and local overrides live in each Arena. Global settings live in Status under 'admcfg' and are pushed to every arena;
    an arena also reads them when it wakes, and lobbies (tournaments) read them each minute. */
 import { idOf, cleanName } from './board.js';
 import { ownerIds } from './owner.js';
@@ -57,9 +62,18 @@ export const MAIN_ROOMS = ['main-1', 'main-2', 'main-3', 'main-4', 'main-5', 'ma
 const BY = /^[a-zA-Z0-9_-]{4,40}$/, RID = /^[a-f0-9]{16}$/;
 
 export async function admCfg(st) {
-  let c = {};
-  try { c = JSON.parse((await st.get('admcfg')) || '{}') || {}; } catch (e) {}
-  return { boost: +c.boost || 0, mutes: c.mutes || {}, bans: c.bans || {}, rbans: c.rbans || {}, names: c.names || {}, rules: c.rules || null, sched: Array.isArray(c.sched) ? c.sched : [], ev: c.ev || null };
+  /* Status.get returns '' for a missing key. An outage or damaged JSON must never look like a reset. */
+  const raw = await st.get('admcfg');
+  const c = raw === '' ? {} : JSON.parse(raw);
+  if (!c || typeof c !== 'object' || Array.isArray(c) || ('ruleRev' in c && typeof c.ruleRev !== 'string')) throw new Error('Invalid admin settings');
+  return { boost: +c.boost || 0, mutes: c.mutes || {}, bans: c.bans || {}, rbans: c.rbans || {}, names: c.names || {}, rules: c.rules || null, ruleRev: c.ruleRev || '', sched: Array.isArray(c.sched) ? c.sched : [], ev: c.ev || null };
+}
+/* An empty object queues normal rules. null means there is nothing queued. */
+function matchRules(d) {
+  const w = d.w ?? 0;
+  if (!Number.isInteger(w) || (w !== 0 && (w < 10 || w > 100))) return null;
+  if ([d.b, d.i].some((v) => v !== undefined && v !== 0 && v !== 1)) return null;
+  return { ...(w && w !== 30 ? { w } : {}), ...(d.b === 0 ? { b: 0 } : {}), ...(d.i === 0 ? { i: 0 } : {}) };
 }
 /* drop what has run out, so the list does not grow forever */
 function prune(c, t) {
@@ -107,7 +121,9 @@ export async function adminRoute(request, env, originOk, ctx, arenaOf) {
   const k = d && typeof d.k === 'string' ? d.k : '';
   if (!/^[a-z0-9]{24,32}$/.test(k) || !ownerIds(env).includes(await idOf(k))) return json({ e: 'owner' }, 403);
   const st = store(env), t = Date.now(), a = String(d.a || '');
-  const c = prune(await admCfg(st), t);
+  let c;
+  try { c = prune(await admCfg(st), t); }
+  catch { return json({ e: 'down' }, 503); }
   const save = async (extra) => {
     await st.set('admcfg', JSON.stringify(c));
     const msg = { cfg: c, pub: admPublic(c, t), ...(extra || {}) };
@@ -128,6 +144,29 @@ export async function adminRoute(request, env, originOk, ctx, arenaOf) {
   const isOwner = (id) => ownerIds(env).includes(id);
 
   switch (a) {
+    case 'health': {
+      const versions = d.versions;
+      if (!Array.isArray(versions) || !versions.length || versions.length > 3 ||
+          versions.some((v) => typeof v !== 'string' || !/^\d{1,4}\.\d{1,4}\.\d{1,4}$/.test(v))) return json({ e: 'bad' }, 400);
+      try { return json({ ok: 1, rows: await st.releaseHealth(versions) }); }
+      catch { return json({ e: 'down' }, 503); }
+    }
+    case 'rulesState':
+    case 'queueRules':
+    case 'cancelRules': {
+      if (d.room !== 'all' && !MAIN_ROOMS.includes(d.room)) return json({ e: 'bad' }, 400);
+      const rooms = d.room === 'all' ? MAIN_ROOMS : [d.room];
+      const rules = a === 'queueRules' ? matchRules(d) : null;
+      if (a === 'queueRules' && !rules) return json({ e: 'bad' }, 400);
+      const states = await Promise.all(rooms.map(async (room) => {
+        try { return { room, ...await arenaOf(room).admRules(a, rules, c.ruleRev) }; }
+        catch { return { room, unavailable: true }; }
+      }));
+      const failed = states.filter((s) => s.unavailable);
+      if (a !== 'rulesState' && failed.length !== rooms.length)
+        await log((a === 'queueRules' ? 'Queued rules' : 'Cancelled queued rules') + ' for ' + states.filter((s) => !s.unavailable).map((s) => s.room).join(', '));
+      return json(failed.length ? { e: 'partial', states } : { ok: 1, states });
+    }
     case 'cfg': {
       let L = [];
       try { L = JSON.parse((await st.get('admlog')) || '[]'); } catch (e) {}
@@ -216,16 +255,11 @@ export async function adminRoute(request, env, originOk, ctx, arenaOf) {
       return json({ ok: 1, nm: r.nm, n });
     }
     case 'rules': {
-      if (d.rules === null) c.rules = null;
-      else {
-        const w = Math.round(+d.w || 0);
-        if (w !== 0 && (w < 10 || w > 100)) return json({ e: 'bad' }, 400);
-        const ru = {};
-        if (w) ru.w = w;
-        if (d.b === 0) ru.b = 0;
-        if (d.i === 0) ru.i = 0;
-        c.rules = Object.keys(ru).length ? ru : null;
-      }
+      const ru = d.rules === null ? {} : matchRules(d);
+      if (!ru) return json({ e: 'bad' }, 400);
+      c.rules = Object.keys(ru).length ? ru : null;
+      /* Only an explicit global reset/apply supersedes the rooms' local rules and queues. */
+      c.ruleRev = crypto.randomUUID();
       await save();
       await log(c.rules ? 'Arena rules: ' + [c.rules.w ? 'first to ' + c.rules.w : '', c.rules.b === 0 ? 'no bots' : '', c.rules.i === 0 ? 'no items' : ''].filter(Boolean).join(', ') : 'Arena rules back to normal');
       return json({ ok: 1, cfg: c });

@@ -24,6 +24,7 @@ addEventListener(
       return;
     }
     const cl = {
+      adp: () => admShow(false),
       itg: () => itgShow(false) /* 2.77: the Item guide can sit over the pause menu, so it closes first */,
       pfd: () => pfHide() /* 2.48: the profile card sits above the leaderboard, so it closes first */,
       evp: () => evClose(),
