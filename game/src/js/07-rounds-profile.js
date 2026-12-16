@@ -174,12 +174,12 @@ $('glr').before(pfLegend());
 $('lbb').onclick = toggleLB;
 $('lbx').onclick = () => showLB(false);
 addEventListener('keydown', e => {
-  if (kCap || KM[nk(e.code)] !== 'LB' || e.metaKey || kTyping(e) || kPanel(e) || menuOpen) return;
+  if (!run || kCap || KM[nk(e.code)] !== 'LB' || e.metaKey || kTyping(e) || kPanel(e) || menuOpen) return;
   e.preventDefault();
-  if (run && !duel && !e.repeat) showLB(true);
+  if (!duel && !e.repeat) showLB(true);
 });
 addEventListener('keyup', e => {
-  if (kCap || KM[nk(e.code)] !== 'LB' || kTyping(e)) return;
+  if (!run || kCap || KM[nk(e.code)] !== 'LB' || kTyping(e)) return;
   e.preventDefault();
   showLB(false);
 });

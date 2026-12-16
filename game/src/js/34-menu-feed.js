@@ -125,16 +125,24 @@ function fdSync(top) {
 /* phones held upright: the tip stays under the ride cards (as in 2.46), out of the box. Tips change length every few seconds, and on a
    small phone the longest is the tallest card, so in the box it would make Play move. */
 const FD_PH = matchMedia('(max-width: 860px) and (min-height: 521px)');
-function fdTip() {
+function fdLayout() {
   const t = $('tip'),
     f = $('mfeed'),
     h = $('modeHead');
   if (!t || !f || !h) return;
   if (FD_PH.matches && t.parentElement === f) {
-    h.before(t);
+    /* Match tab order to the phone layout. New events, coin balances and
+       guest prompts can now appear without moving any of the game modes. */
+    $('mtiles').after($('mgst'), $('mcoin'), f, t);
+    $('rideActions').before($('itgb'));
     t.inert = false;
     t.removeAttribute('data-fon');
-  } else if (!FD_PH.matches && t.parentElement !== f) f.insertBefore(t, f.querySelector('.fnav'));
+  } else if (!FD_PH.matches && t.parentElement !== f) {
+    $('mcard').append($('mgst'), $('mcoin'));
+    $('alive').after($('itgb'));
+    h.before(f);
+    f.insertBefore(t, f.querySelector('.fnav'));
+  }
 }
 {
   const f = $('mfeed');
@@ -181,10 +189,10 @@ function fdTip() {
       if (now - FD.at >= FD_MS) fdGo(1);
     }, 1000);
     FD_PH.addEventListener('change', () => {
-      fdTip();
+      fdLayout();
       fdSync();
     });
-    fdTip();
+    fdLayout();
     fdSync(true);
   }
 }

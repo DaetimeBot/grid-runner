@@ -814,6 +814,12 @@ Every rider shows an **emblem** (a small badge) and a **calling card** (a wide b
 - The in-match leaderboard shows each rider's emblem; bots have none.
 - Tests: `test/killcards.cjs` (a real derez between two riders, bots, the setting, the leaderboard, Claude's looks and the duel).
 
+## All three modes on your phone (version 2.85.1)
+
+On upright phones the three game cards precede news, tips and optional profile prompts. The public arena reserves the same space for the score and queue as it does for idle status. Tap the score for standings, **Details** for the selected difficulty or **Item guide** beside Public arena. Expanded lists and shorter windows scroll above the bottom navigation.
+
+Run `node test/menu-live.cjs` after building for the busy and idle layouts, owner navigation, safe areas, queue and tournament taps.
+
 ## A steadier ride menu (version 2.85.0)
 
 - Play stays above the live scores. On upright phones the news carousel follows the public arena. Tap the leader and target to expand standings. Queue for next match stays available with the list open or closed. Joining a private room cancels the public queue.

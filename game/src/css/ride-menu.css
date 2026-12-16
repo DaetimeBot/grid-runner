@@ -243,11 +243,6 @@ body #prg,
   }
 }
 @media (max-width: 860px) and (min-height: 521px) {
-  #ov,
-  #ov.dx {
-    row-gap: 9px;
-    padding-top: calc(env(safe-area-inset-top, 0px) + 9px);
-  }
   #ov #mav {
     width: 34px;
     height: 34px;
@@ -275,48 +270,27 @@ body #prg,
     line-height: 1.3;
     letter-spacing: 0.025em;
   }
-  #ov #mgst,
-  #ov #mcoin {
-    grid-column: 2/4;
-    min-height: 30px;
-  }
   #ov #rideActions {
     margin: 5px 0 0;
     gap: 8px;
   }
   #ov #rideActions #mprivate {
     min-height: 48px;
-    flex: 1.5;
+    flex: 0 0 57%;
+    box-sizing: border-box;
+    min-width: 0;
   }
   #ov #rideActions #go {
     min-width: 80px;
+    font-size: 18px;
   }
   #ov #tgo .mimg {
     display: flex;
     position: absolute;
-    right: 12px;
-    top: 9px;
     height: 44px;
-    width: 104px;
     border: 0;
     background: none;
     pointer-events: none;
-  }
-  #ov #tgo .mimg svg {
-    height: 42px;
-    width: 94px;
-  }
-  #ov #tgo .mbody {
-    padding: 12px 14px;
-    gap: 6px;
-  }
-  #ov #tgo h3 {
-    font-size: clamp(17px, 5.2vw, 20px);
-  }
-  #ov #tdu,
-  #ov #tnt {
-    padding: 14px;
-    row-gap: 8px;
   }
   #ov #tdu .dfi {
     font:
@@ -342,9 +316,6 @@ body #prg,
   }
   #ov #mcard {
     padding: 8px;
-  }
-  #ov #tgo .mimg {
-    width: 76px;
   }
   #ov #mnav button:first-child {
     flex: 1.2;
@@ -705,19 +676,7 @@ body #prg,
   #ov #tgo {
     order: 4;
   }
-  #ov #mfeed {
-    order: 5;
-  }
-  #ov #rideActions #mprivate {
-    flex: 0 0 57%;
-    box-sizing: border-box;
-  }
-  #ov #rideActions #go {
-    font-size: 18px;
-  }
-  #ov #tgo #itgb {
-    padding-block: 2px;
-  }
+
   #ov #itgb .igbl {
     display: none;
   }
@@ -818,5 +777,386 @@ body #prg,
     width: 6px;
     height: 6px;
     border-radius: 50%;
+  }
+}
+
+/* 2.85.1: the upright ride menu has one stable slot for the live score
+   or idle arena status. Only opening details adds rows between modes. */
+.phoneRide,
+#duelInfo {
+  display: none;
+}
+@media (max-width: 860px) and (min-height: 521px) {
+  #ov,
+  #ov.dx {
+    --mode-pad: clamp(10px, 1.7dvh, 16px);
+    --mode-gap: clamp(6px, 1.1dvh, 10px);
+    --live-h: 56px;
+    row-gap: var(--mode-gap);
+    padding-top: calc(var(--sat) + var(--mode-gap));
+    padding-bottom: calc(84px + var(--sab));
+    scroll-padding-block: calc(6px + var(--sat)) calc(76px + var(--sab));
+    overflow-anchor: none;
+  }
+  #ov.fsb,
+  #ov.dx.fsb {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  #ov :is(#mcard, .mtile, #mfeed, #tip, #mfoot, #mst) {
+    min-width: 0;
+  }
+  #ov #mfoot {
+    max-width: 42vw;
+  }
+  #ov #mst {
+    font:
+      600 13px/1.25 'Segoe UI',
+      system-ui,
+      sans-serif;
+  }
+  #ov #mbrand h1 {
+    font-size: clamp(20px, 6.2vw, 24px);
+  }
+  #ov #tag {
+    letter-spacing: 0.15em;
+  }
+  #ov #mnav {
+    padding-bottom: var(--sab);
+    height: 64px; /* content-box, with the safe area added as padding */
+  }
+  #ov #inst {
+    order: 9;
+    min-height: 40px;
+  }
+  #ov #mgst,
+  #ov #mcoin,
+  #ov #mfeed {
+    order: 8;
+    grid-column: 1/-1;
+    margin-top: 0;
+  }
+  #ov #mgst,
+  #ov #mcoin {
+    min-height: 44px;
+    padding-inline: var(--mode-pad);
+  }
+  #ov #tgo .mk,
+  #ov #tgo .wideRide,
+  #ov #tnt .msub {
+    display: none;
+  }
+  #ov #tgo .phoneRide {
+    display: inline;
+  }
+  #ov #tgo .mbody {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    padding: 4px var(--mode-pad) var(--mode-pad);
+    gap: var(--mode-gap) 4px;
+  }
+  #ov #tgo .mimg {
+    left: var(--mode-pad);
+    top: 4px;
+    width: 30px;
+    height: 44px;
+  }
+  #ov #tgo .mimg svg {
+    width: 30px;
+    height: 22px;
+  }
+  #ov #tgo .mimg path {
+    stroke-width: 11;
+  }
+  #ov #tgo .mimg circle {
+    r: 11;
+  }
+  #ov #tgo h3 {
+    padding-left: 38px;
+    font-size: clamp(16px, 4.7vw, 19px);
+  }
+  #ov #tgo #itgb {
+    grid-column: 2;
+    grid-row: 1;
+    order: 0;
+    width: 104px;
+    min-height: 44px;
+    padding: 0;
+    justify-content: flex-end;
+    gap: 6px;
+    font-size: 13px;
+    color: #b1dbe5;
+  }
+  #ov #itgb .igbt {
+    flex: none;
+  }
+  #ov #itgb .igcube {
+    display: grid;
+    width: 19px;
+    height: 19px;
+  }
+  #ov #itgb .igcv {
+    display: none;
+  }
+  #ov #itgb .nw:not([hidden]) {
+    background: #ffcd57;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    font-size: 0;
+  }
+  #ov #rideActions,
+  #ov #mnow,
+  #ov #alive,
+  #ov #tgo .mbody > p {
+    grid-column: 1/-1;
+  }
+  #ov #tgo #rideActions {
+    grid-row: 2;
+    margin: 0;
+  }
+
+  #ov #tgo #mnow:not(:empty),
+  #ov #tgo .mbody > p {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: var(--live-h);
+    box-sizing: border-box;
+    background: #061c28;
+    border: 1px solid #20505e;
+    border-radius: 10px;
+    font:
+      500 14px/1.3 'Segoe UI',
+      system-ui,
+      sans-serif;
+    text-align: center;
+    color: #bde8f5;
+  }
+  #ov #tgo .mbody > p {
+    display: block;
+    align-content: center;
+  }
+  #ov #tgo:has(#mnow:not(:empty)) .mbody > p,
+  #ov #tgo:has(#alive:not([hidden])) .mbody > :is(p, #mnow:not(:empty)) {
+    display: none;
+  }
+  #ov #tgo #alive:not([hidden]) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 43%;
+    grid-template-rows: calc(var(--live-h) - 2px);
+  }
+  #ov #alToggle {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) 16px;
+    grid-template-rows: 1fr 1fr;
+    gap: 0 8px;
+    padding: 5px 10px;
+    border-radius: 8px 0 0 8px;
+  }
+  #alFlag {
+    grid-row: 1;
+    grid-column: 1;
+    font-size: 10px;
+  }
+  #alScore {
+    grid-row: 1;
+    grid-column: 2;
+    white-space: nowrap;
+  }
+  #alLead {
+    grid-row: 2;
+    grid-column: 1/3;
+    font-size: 13px;
+    line-height: 1.2;
+  }
+  #alToggle svg {
+    grid-row: 1/3;
+    grid-column: 3;
+  }
+  #ov #alive.break #alScore {
+    font:
+      700 13px/1 'Segoe UI',
+      system-ui,
+      sans-serif;
+  }
+  #ov #alive #alQueue {
+    border: 0;
+    border-left: 1px solid #275161;
+    border-radius: 0 8px 8px 0;
+    padding: 3px 8px;
+    font-size: 14px;
+    line-height: 1.2;
+    text-wrap: balance;
+  }
+  #alDetails {
+    grid-column: 1/-1;
+  }
+  #ov #tdu {
+    grid-template-columns: 22px minmax(0, 1fr) 25%;
+    padding: 4px var(--mode-pad) var(--mode-pad);
+    gap: 4px 8px;
+  }
+  #ov #tdu h3 {
+    grid-column: 2;
+    font-size: clamp(14px, 4vw, 17px);
+  }
+  #ov #tdu .diff {
+    gap: 5px;
+  }
+  #ov #tdu #duel {
+    width: 100%;
+  }
+  #ov #duelInfo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    grid-column: 3;
+    grid-row: 1;
+    min-height: 44px;
+    border: 0;
+    background: transparent;
+    color: #a9d8e4;
+    padding: 0;
+    font:
+      600 13px/1 'Segoe UI',
+      system-ui,
+      sans-serif;
+    cursor: pointer;
+  }
+  #duelInfo:focus-visible {
+    outline: 2px solid var(--or);
+    border-radius: 6px;
+  }
+  #duelInfo[aria-expanded='true'] svg {
+    transform: rotate(180deg);
+  }
+  #ov #tdu #duelInfo[aria-expanded='false'] ~ .dfi {
+    display: none;
+  }
+  #ov #tdu .dfi {
+    padding-top: 6px;
+  }
+  #ov #tnt {
+    grid-template-columns: 22px minmax(0, 1fr) 44%;
+    grid-template-rows: auto;
+    padding: var(--mode-pad);
+    min-height: 0;
+    gap: 0 8px;
+  }
+  #ov #tnt h3 {
+    grid-row: 1;
+    align-self: center;
+    font-size: clamp(14px, 4vw, 17px);
+  }
+  #ov #tnt .mimg {
+    width: 22px;
+    grid-row: 1;
+  }
+  #ov #tnt .mimg svg {
+    width: 22px;
+    height: 22px;
+  }
+  #ov #tnt #tnm {
+    grid-row: 1;
+    height: 44px;
+    padding: 2px 5px;
+    font-size: 12px;
+    line-height: 1.25;
+  }
+  #ov #tsn {
+    grid-column: 1/-1;
+    grid-row: 2;
+    font:
+      500 13px/1.3 'Segoe UI',
+      system-ui,
+      sans-serif;
+    overflow-wrap: anywhere;
+    margin-top: 9px;
+  }
+}
+@media (max-width: 860px) and (min-height: 521px) and (max-height: 720px) {
+  #ov,
+  #ov.dx {
+    --mode-gap: 6px;
+    --mode-pad: 10px;
+    --live-h: 50px;
+  }
+  #ov #mcard {
+    padding: 5px 10px;
+    row-gap: 2px;
+  }
+  #ov #tgo .mbody,
+  #ov #tdu {
+    padding-block: 0 9px;
+    row-gap: 3px;
+  }
+  #ov #tgo .mimg {
+    top: 0;
+  }
+  #ov #tnt {
+    padding-block: 9px;
+  }
+  #ov #alToggle {
+    padding-block: 3px;
+  }
+}
+@media (max-width: 365px) and (min-height: 521px) {
+  #ov,
+  #ov.dx {
+    padding-inline: max(10px, var(--sal)) max(10px, var(--sar));
+  }
+  #ov #tgo #itgb {
+    width: 94px;
+    font-size: 12px;
+  }
+  #ov #tgo .mimg,
+  #ov #tgo .mimg svg {
+    width: 24px;
+  }
+  #ov #tgo h3 {
+    font-size: 15px;
+    padding-left: 30px;
+  }
+  #ov #tgo #alToggle {
+    padding-inline: 7px;
+    column-gap: 5px;
+  }
+  #ov #tgo #alQueue {
+    font-size: 13px;
+  }
+  #ov #tnt #tnm {
+    font:
+      700 13px/1.2 'Segoe UI',
+      system-ui,
+      sans-serif;
+  }
+  #ov #tdu .diff button {
+    font:
+      700 13px/1 'Segoe UI',
+      system-ui,
+      sans-serif;
+  }
+  #ov #tdu #duelInfo {
+    font-size: 12px;
+  }
+  #ov #tdu,
+  #ov #tnt {
+    column-gap: 6px;
+  }
+  #ov #tdu h3 {
+    font-size: 13px;
+  }
+}
+
+/* If the news controls are below the fold, keep transient messages over
+   the masthead and clear of the ride and tournament buttons. */
+@media (max-width: 860px) and (min-height: 521px) and (max-height: 720px) {
+  body.inmenu #pk:not(.at) {
+    top: calc(var(--sat) + 6px);
+    bottom: auto;
+    padding-block: 7px;
+    font-size: 13px;
   }
 }

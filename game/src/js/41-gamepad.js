@@ -65,7 +65,10 @@ function padTop(e) {
   const sc = padScroller(e);
   if (sc) {
     const s = sc.getBoundingClientRect();
-    if (y < s.top || y > s.bottom || x < s.left || x > s.right) {
+    /* Portrait mode keeps its navigation bar fixed over the lower edge of
+       the scrolling menu. Include controls we can scroll clear of it. */
+    const bar = sc.id === 'ov' && !e.closest('#mnav') && getComputedStyle($('mnav')).position === 'fixed';
+    if (y < s.top || y > s.bottom || x < s.left || x > s.right || (bar && y >= $('mnav').getBoundingClientRect().top)) {
       /* scrolled out of its panel: it counts if the panel itself is not covered */
       host = sc;
       x = (Math.max(s.left, 0) + Math.min(s.right, innerWidth)) / 2;

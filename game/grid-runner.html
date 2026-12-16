@@ -10070,11 +10070,6 @@ body #prg,
   }
 }
 @media (max-width: 860px) and (min-height: 521px) {
-  #ov,
-  #ov.dx {
-    row-gap: 9px;
-    padding-top: calc(env(safe-area-inset-top, 0px) + 9px);
-  }
   #ov #mav {
     width: 34px;
     height: 34px;
@@ -10102,48 +10097,27 @@ body #prg,
     line-height: 1.3;
     letter-spacing: 0.025em;
   }
-  #ov #mgst,
-  #ov #mcoin {
-    grid-column: 2/4;
-    min-height: 30px;
-  }
   #ov #rideActions {
     margin: 5px 0 0;
     gap: 8px;
   }
   #ov #rideActions #mprivate {
     min-height: 48px;
-    flex: 1.5;
+    flex: 0 0 57%;
+    box-sizing: border-box;
+    min-width: 0;
   }
   #ov #rideActions #go {
     min-width: 80px;
+    font-size: 18px;
   }
   #ov #tgo .mimg {
     display: flex;
     position: absolute;
-    right: 12px;
-    top: 9px;
     height: 44px;
-    width: 104px;
     border: 0;
     background: none;
     pointer-events: none;
-  }
-  #ov #tgo .mimg svg {
-    height: 42px;
-    width: 94px;
-  }
-  #ov #tgo .mbody {
-    padding: 12px 14px;
-    gap: 6px;
-  }
-  #ov #tgo h3 {
-    font-size: clamp(17px, 5.2vw, 20px);
-  }
-  #ov #tdu,
-  #ov #tnt {
-    padding: 14px;
-    row-gap: 8px;
   }
   #ov #tdu .dfi {
     font:
@@ -10169,9 +10143,6 @@ body #prg,
   }
   #ov #mcard {
     padding: 8px;
-  }
-  #ov #tgo .mimg {
-    width: 76px;
   }
   #ov #mnav button:first-child {
     flex: 1.2;
@@ -10532,19 +10503,7 @@ body #prg,
   #ov #tgo {
     order: 4;
   }
-  #ov #mfeed {
-    order: 5;
-  }
-  #ov #rideActions #mprivate {
-    flex: 0 0 57%;
-    box-sizing: border-box;
-  }
-  #ov #rideActions #go {
-    font-size: 18px;
-  }
-  #ov #tgo #itgb {
-    padding-block: 2px;
-  }
+
   #ov #itgb .igbl {
     display: none;
   }
@@ -10645,6 +10604,387 @@ body #prg,
     width: 6px;
     height: 6px;
     border-radius: 50%;
+  }
+}
+
+/* 2.85.1: the upright ride menu has one stable slot for the live score
+   or idle arena status. Only opening details adds rows between modes. */
+.phoneRide,
+#duelInfo {
+  display: none;
+}
+@media (max-width: 860px) and (min-height: 521px) {
+  #ov,
+  #ov.dx {
+    --mode-pad: clamp(10px, 1.7dvh, 16px);
+    --mode-gap: clamp(6px, 1.1dvh, 10px);
+    --live-h: 56px;
+    row-gap: var(--mode-gap);
+    padding-top: calc(var(--sat) + var(--mode-gap));
+    padding-bottom: calc(84px + var(--sab));
+    scroll-padding-block: calc(6px + var(--sat)) calc(76px + var(--sab));
+    overflow-anchor: none;
+  }
+  #ov.fsb,
+  #ov.dx.fsb {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  #ov :is(#mcard, .mtile, #mfeed, #tip, #mfoot, #mst) {
+    min-width: 0;
+  }
+  #ov #mfoot {
+    max-width: 42vw;
+  }
+  #ov #mst {
+    font:
+      600 13px/1.25 'Segoe UI',
+      system-ui,
+      sans-serif;
+  }
+  #ov #mbrand h1 {
+    font-size: clamp(20px, 6.2vw, 24px);
+  }
+  #ov #tag {
+    letter-spacing: 0.15em;
+  }
+  #ov #mnav {
+    padding-bottom: var(--sab);
+    height: 64px; /* content-box, with the safe area added as padding */
+  }
+  #ov #inst {
+    order: 9;
+    min-height: 40px;
+  }
+  #ov #mgst,
+  #ov #mcoin,
+  #ov #mfeed {
+    order: 8;
+    grid-column: 1/-1;
+    margin-top: 0;
+  }
+  #ov #mgst,
+  #ov #mcoin {
+    min-height: 44px;
+    padding-inline: var(--mode-pad);
+  }
+  #ov #tgo .mk,
+  #ov #tgo .wideRide,
+  #ov #tnt .msub {
+    display: none;
+  }
+  #ov #tgo .phoneRide {
+    display: inline;
+  }
+  #ov #tgo .mbody {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    padding: 4px var(--mode-pad) var(--mode-pad);
+    gap: var(--mode-gap) 4px;
+  }
+  #ov #tgo .mimg {
+    left: var(--mode-pad);
+    top: 4px;
+    width: 30px;
+    height: 44px;
+  }
+  #ov #tgo .mimg svg {
+    width: 30px;
+    height: 22px;
+  }
+  #ov #tgo .mimg path {
+    stroke-width: 11;
+  }
+  #ov #tgo .mimg circle {
+    r: 11;
+  }
+  #ov #tgo h3 {
+    padding-left: 38px;
+    font-size: clamp(16px, 4.7vw, 19px);
+  }
+  #ov #tgo #itgb {
+    grid-column: 2;
+    grid-row: 1;
+    order: 0;
+    width: 104px;
+    min-height: 44px;
+    padding: 0;
+    justify-content: flex-end;
+    gap: 6px;
+    font-size: 13px;
+    color: #b1dbe5;
+  }
+  #ov #itgb .igbt {
+    flex: none;
+  }
+  #ov #itgb .igcube {
+    display: grid;
+    width: 19px;
+    height: 19px;
+  }
+  #ov #itgb .igcv {
+    display: none;
+  }
+  #ov #itgb .nw:not([hidden]) {
+    background: #ffcd57;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    font-size: 0;
+  }
+  #ov #rideActions,
+  #ov #mnow,
+  #ov #alive,
+  #ov #tgo .mbody > p {
+    grid-column: 1/-1;
+  }
+  #ov #tgo #rideActions {
+    grid-row: 2;
+    margin: 0;
+  }
+
+  #ov #tgo #mnow:not(:empty),
+  #ov #tgo .mbody > p {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: var(--live-h);
+    box-sizing: border-box;
+    background: #061c28;
+    border: 1px solid #20505e;
+    border-radius: 10px;
+    font:
+      500 14px/1.3 'Segoe UI',
+      system-ui,
+      sans-serif;
+    text-align: center;
+    color: #bde8f5;
+  }
+  #ov #tgo .mbody > p {
+    display: block;
+    align-content: center;
+  }
+  #ov #tgo:has(#mnow:not(:empty)) .mbody > p,
+  #ov #tgo:has(#alive:not([hidden])) .mbody > :is(p, #mnow:not(:empty)) {
+    display: none;
+  }
+  #ov #tgo #alive:not([hidden]) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 43%;
+    grid-template-rows: calc(var(--live-h) - 2px);
+  }
+  #ov #alToggle {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) 16px;
+    grid-template-rows: 1fr 1fr;
+    gap: 0 8px;
+    padding: 5px 10px;
+    border-radius: 8px 0 0 8px;
+  }
+  #alFlag {
+    grid-row: 1;
+    grid-column: 1;
+    font-size: 10px;
+  }
+  #alScore {
+    grid-row: 1;
+    grid-column: 2;
+    white-space: nowrap;
+  }
+  #alLead {
+    grid-row: 2;
+    grid-column: 1/3;
+    font-size: 13px;
+    line-height: 1.2;
+  }
+  #alToggle svg {
+    grid-row: 1/3;
+    grid-column: 3;
+  }
+  #ov #alive.break #alScore {
+    font:
+      700 13px/1 'Segoe UI',
+      system-ui,
+      sans-serif;
+  }
+  #ov #alive #alQueue {
+    border: 0;
+    border-left: 1px solid #275161;
+    border-radius: 0 8px 8px 0;
+    padding: 3px 8px;
+    font-size: 14px;
+    line-height: 1.2;
+    text-wrap: balance;
+  }
+  #alDetails {
+    grid-column: 1/-1;
+  }
+  #ov #tdu {
+    grid-template-columns: 22px minmax(0, 1fr) 25%;
+    padding: 4px var(--mode-pad) var(--mode-pad);
+    gap: 4px 8px;
+  }
+  #ov #tdu h3 {
+    grid-column: 2;
+    font-size: clamp(14px, 4vw, 17px);
+  }
+  #ov #tdu .diff {
+    gap: 5px;
+  }
+  #ov #tdu #duel {
+    width: 100%;
+  }
+  #ov #duelInfo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    grid-column: 3;
+    grid-row: 1;
+    min-height: 44px;
+    border: 0;
+    background: transparent;
+    color: #a9d8e4;
+    padding: 0;
+    font:
+      600 13px/1 'Segoe UI',
+      system-ui,
+      sans-serif;
+    cursor: pointer;
+  }
+  #duelInfo:focus-visible {
+    outline: 2px solid var(--or);
+    border-radius: 6px;
+  }
+  #duelInfo[aria-expanded='true'] svg {
+    transform: rotate(180deg);
+  }
+  #ov #tdu #duelInfo[aria-expanded='false'] ~ .dfi {
+    display: none;
+  }
+  #ov #tdu .dfi {
+    padding-top: 6px;
+  }
+  #ov #tnt {
+    grid-template-columns: 22px minmax(0, 1fr) 44%;
+    grid-template-rows: auto;
+    padding: var(--mode-pad);
+    min-height: 0;
+    gap: 0 8px;
+  }
+  #ov #tnt h3 {
+    grid-row: 1;
+    align-self: center;
+    font-size: clamp(14px, 4vw, 17px);
+  }
+  #ov #tnt .mimg {
+    width: 22px;
+    grid-row: 1;
+  }
+  #ov #tnt .mimg svg {
+    width: 22px;
+    height: 22px;
+  }
+  #ov #tnt #tnm {
+    grid-row: 1;
+    height: 44px;
+    padding: 2px 5px;
+    font-size: 12px;
+    line-height: 1.25;
+  }
+  #ov #tsn {
+    grid-column: 1/-1;
+    grid-row: 2;
+    font:
+      500 13px/1.3 'Segoe UI',
+      system-ui,
+      sans-serif;
+    overflow-wrap: anywhere;
+    margin-top: 9px;
+  }
+}
+@media (max-width: 860px) and (min-height: 521px) and (max-height: 720px) {
+  #ov,
+  #ov.dx {
+    --mode-gap: 6px;
+    --mode-pad: 10px;
+    --live-h: 50px;
+  }
+  #ov #mcard {
+    padding: 5px 10px;
+    row-gap: 2px;
+  }
+  #ov #tgo .mbody,
+  #ov #tdu {
+    padding-block: 0 9px;
+    row-gap: 3px;
+  }
+  #ov #tgo .mimg {
+    top: 0;
+  }
+  #ov #tnt {
+    padding-block: 9px;
+  }
+  #ov #alToggle {
+    padding-block: 3px;
+  }
+}
+@media (max-width: 365px) and (min-height: 521px) {
+  #ov,
+  #ov.dx {
+    padding-inline: max(10px, var(--sal)) max(10px, var(--sar));
+  }
+  #ov #tgo #itgb {
+    width: 94px;
+    font-size: 12px;
+  }
+  #ov #tgo .mimg,
+  #ov #tgo .mimg svg {
+    width: 24px;
+  }
+  #ov #tgo h3 {
+    font-size: 15px;
+    padding-left: 30px;
+  }
+  #ov #tgo #alToggle {
+    padding-inline: 7px;
+    column-gap: 5px;
+  }
+  #ov #tgo #alQueue {
+    font-size: 13px;
+  }
+  #ov #tnt #tnm {
+    font:
+      700 13px/1.2 'Segoe UI',
+      system-ui,
+      sans-serif;
+  }
+  #ov #tdu .diff button {
+    font:
+      700 13px/1 'Segoe UI',
+      system-ui,
+      sans-serif;
+  }
+  #ov #tdu #duelInfo {
+    font-size: 12px;
+  }
+  #ov #tdu,
+  #ov #tnt {
+    column-gap: 6px;
+  }
+  #ov #tdu h3 {
+    font-size: 13px;
+  }
+}
+
+/* If the news controls are below the fold, keep transient messages over
+   the masthead and clear of the ride and tournament buttons. */
+@media (max-width: 860px) and (min-height: 521px) and (max-height: 720px) {
+  body.inmenu #pk:not(.at) {
+    top: calc(var(--sat) + 6px);
+    bottom: auto;
+    padding-block: 7px;
+    font-size: 13px;
   }
 }
 /* Progress overview and exact reward previews */
@@ -11736,13 +12076,13 @@ body.padnav :is(#stg, #lobby, #frd, #gar, #prg, #glb, #dci, #adp) :focus {
 <p id="intro">Ride the open grid and trap rivals behind your solid light wall. First to <span class="arenaTarget">30</span> derezzes wins the match, and walls and towers end your run too. Ride close beside a rival's wall to slipstream for a speed boost. Anyone who opens this page joins your arena, on PC or phone. Want a quieter fight? Duel Claude one on one, or start a private match with friends.</p>
 <div id="modeHead"><h2 id="mhd">Choose how to ride</h2></div>
 <div id="mtiles">
-<section id="tgo" class="mtile mgo"><div class="mimg"><svg aria-hidden="true" viewBox="0 0 220 120"><path d="M12 108V64h80V18h116" fill="none" stroke="#19e6ff" stroke-width="4" stroke-linejoin="round"/><path d="M208 108h-60V70h50V40" fill="none" stroke="#ff7a18" stroke-width="4" stroke-linejoin="round"/><circle cx="208" cy="18" r="6" fill="#19e6ff"/><circle cx="198" cy="40" r="6" fill="#ff7a18"/></svg></div><div class="mbody"><span class="mk">Public arena</span><h3>Start riding</h3><p>Jump into the live arena with riders on PC and phone. First to <span class="arenaTarget">30</span> derezzes wins the match.</p><div id="rideActions"><button id="go" type="button">Play</button><button type="button" id="mprivate" hidden aria-controls="lobby"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="9" cy="7" r="4"/><path d="M2 21v-2a7 7 0 0 1 14 0v2M19 6v8M15 10h8"/></svg>Play with friends</button></div><span id="mnow"></span>
+<section id="tgo" class="mtile mgo"><div class="mimg"><svg aria-hidden="true" viewBox="0 0 220 120"><path d="M12 108V64h80V18h116" fill="none" stroke="#19e6ff" stroke-width="4" stroke-linejoin="round"/><path d="M208 108h-60V70h50V40" fill="none" stroke="#ff7a18" stroke-width="4" stroke-linejoin="round"/><circle cx="208" cy="18" r="6" fill="#19e6ff"/><circle cx="198" cy="40" r="6" fill="#ff7a18"/></svg></div><div class="mbody"><span class="mk">Public arena</span><h3><span class="wideRide">Start riding</span><span class="phoneRide">Public arena</span></h3><p><span class="wideRide">Jump into the live arena with riders on PC and phone. </span>First to <span class="arenaTarget">30</span> derezzes wins the match.</p><div id="rideActions"><button id="go" type="button">Play</button><button type="button" id="mprivate" hidden aria-controls="lobby"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="9" cy="7" r="4"/><path d="M2 21v-2a7 7 0 0 1 14 0v2M19 6v8M15 10h8"/></svg>Play with friends</button></div><span id="mnow"></span>
 <div id="alive" hidden>
 <button type="button" id="alToggle" aria-controls="alDetails" aria-expanded="false"><span id="alFlag">LIVE</span><span id="alLead"></span><b id="alScore"></b><svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6l5 5 5-5"/></svg></button>
 <button type="button" id="alQueue" aria-pressed="false">Queue for next match</button>
 <div id="alDetails" hidden><div class="als"></div><div class="alh"></div><div class="all" id="alRows" role="region" aria-label="Match standings"></div></div>
 </div><button id="itgb" class="ui" type="button"><span class="igcube sm" aria-hidden="true">?</span><span class="igbt"><b class="igbl">What&#39;s in the item boxes?</b><b class="igbs">Item guide</b><small>7 items and how to use them</small></span><span class="nw">NEW</span><svg class="igcv" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button></div></section>
-<section id="tdu" class="mtile mdu"><div class="mimg"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4l9 9M13 13l-3 3M5 19l5-5M20 4l-9 9M11 13l3 3M19 19l-5-5"/></svg></div><div class="mbody"><span class="mk">One on one</span><h3>1v1 duel vs Claude</h3><p>Claude learns how humans ride and studies your moves as you play. Beat it on Hard for the Claude Slayer reward.</p><button id="duel" type="button">Duel</button></div></section>
+<section id="tdu" class="mtile mdu"><div class="mimg"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4l9 9M13 13l-3 3M5 19l5-5M20 4l-9 9M11 13l3 3M19 19l-5-5"/></svg></div><div class="mbody"><span class="mk">One on one</span><h3>1v1 duel vs Claude</h3><button id="duelInfo" type="button" aria-controls="duelCopy" aria-expanded="false" aria-label="Duel difficulty details">Details<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></button><p>Claude learns how humans ride and studies your moves as you play. Beat it on Hard for the Claude Slayer reward.</p><button id="duel" type="button">Duel</button></div></section>
 <section id="tnt" class="mtile mtn" style="display:none"><div class="mimg"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h5v4H4zM4 15h5v4H4zM15 10h5v4h-5z"/><path d="M9 7h3v10H9M12 12h3"/></svg></div><div class="mbody"><span class="mk">Competitive brackets</span><h3>Tournament</h3><p>Host a bracket now, schedule one for later or sign up for an upcoming tournament.</p><span class="msub">Scheduled and live brackets</span><small id="tsn" hidden></small><button id="tnm" type="button" style="display:none">Host or sign up</button></div></section>
 </div>
 <div id="how"></div>
@@ -13924,7 +14264,7 @@ let hostId = null,
   pzKey = '';
 const annT = new Map();
 /* ===== levels, XP and rewards (cosmetic only): the tables and state the rest of the game reads ===== */
-const VER = '2.85.0',
+const VER = '2.85.1',
   MAXLV = 100,
   MAXXP = 2e6;
 function NEEDXP(l) {
@@ -15252,12 +15592,12 @@ $('glr').before(pfLegend());
 $('lbb').onclick = toggleLB;
 $('lbx').onclick = () => showLB(false);
 addEventListener('keydown', e => {
-  if (kCap || KM[nk(e.code)] !== 'LB' || e.metaKey || kTyping(e) || kPanel(e) || menuOpen) return;
+  if (!run || kCap || KM[nk(e.code)] !== 'LB' || e.metaKey || kTyping(e) || kPanel(e) || menuOpen) return;
   e.preventDefault();
-  if (run && !duel && !e.repeat) showLB(true);
+  if (!duel && !e.repeat) showLB(true);
 });
 addEventListener('keyup', e => {
-  if (kCap || KM[nk(e.code)] !== 'LB' || kTyping(e)) return;
+  if (!run || kCap || KM[nk(e.code)] !== 'LB' || kTyping(e)) return;
   e.preventDefault();
   showLB(false);
 });
@@ -16427,8 +16767,11 @@ function diffUI() {
 $('duel').before(diffUI());
 {
   const i = mkEl('p', 'dfi');
+  i.id = 'duelCopy';
   i.setAttribute('aria-live', 'polite');
   $('duel').before(i);
+  const info = $('duelInfo');
+  info.onclick = () => info.setAttribute('aria-expanded', String(info.getAttribute('aria-expanded') !== 'true'));
 }
 syncDiff();
 $('duel').onclick = () => {
@@ -24896,6 +25239,14 @@ function verText() {
 }
 const CHANGES = [
   [
+    '2.85.1',
+    'All three modes on your phone',
+    [
+      'Play, Duel and Tournament stay together above the news on upright phones. The live score and queue share a row.',
+      'Tap the score for standings or Details for the selected duel difficulty. The Item guide is beside Public arena.'
+    ]
+  ],
+  [
     '2.85.0',
     'A steadier ride menu',
     [
@@ -32976,16 +33327,24 @@ function fdSync(top) {
 /* phones held upright: the tip stays under the ride cards (as in 2.46), out of the box. Tips change length every few seconds, and on a
    small phone the longest is the tallest card, so in the box it would make Play move. */
 const FD_PH = matchMedia('(max-width: 860px) and (min-height: 521px)');
-function fdTip() {
+function fdLayout() {
   const t = $('tip'),
     f = $('mfeed'),
     h = $('modeHead');
   if (!t || !f || !h) return;
   if (FD_PH.matches && t.parentElement === f) {
-    h.before(t);
+    /* Match tab order to the phone layout. New events, coin balances and
+       guest prompts can now appear without moving any of the game modes. */
+    $('mtiles').after($('mgst'), $('mcoin'), f, t);
+    $('rideActions').before($('itgb'));
     t.inert = false;
     t.removeAttribute('data-fon');
-  } else if (!FD_PH.matches && t.parentElement !== f) f.insertBefore(t, f.querySelector('.fnav'));
+  } else if (!FD_PH.matches && t.parentElement !== f) {
+    $('mcard').append($('mgst'), $('mcoin'));
+    $('alive').after($('itgb'));
+    h.before(f);
+    f.insertBefore(t, f.querySelector('.fnav'));
+  }
 }
 {
   const f = $('mfeed');
@@ -33032,10 +33391,10 @@ function fdTip() {
       if (now - FD.at >= FD_MS) fdGo(1);
     }, 1000);
     FD_PH.addEventListener('change', () => {
-      fdTip();
+      fdLayout();
       fdSync();
     });
-    fdTip();
+    fdLayout();
     fdSync(true);
   }
 }
@@ -35220,7 +35579,10 @@ function padTop(e) {
   const sc = padScroller(e);
   if (sc) {
     const s = sc.getBoundingClientRect();
-    if (y < s.top || y > s.bottom || x < s.left || x > s.right) {
+    /* Portrait mode keeps its navigation bar fixed over the lower edge of
+       the scrolling menu. Include controls we can scroll clear of it. */
+    const bar = sc.id === 'ov' && !e.closest('#mnav') && getComputedStyle($('mnav')).position === 'fixed';
+    if (y < s.top || y > s.bottom || x < s.left || x > s.right || (bar && y >= $('mnav').getBoundingClientRect().top)) {
       /* scrolled out of its panel: it counts if the panel itself is not covered */
       host = sc;
       x = (Math.max(s.left, 0) + Math.min(s.right, innerWidth)) / 2;

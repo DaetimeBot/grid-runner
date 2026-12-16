@@ -670,8 +670,11 @@ function diffUI() {
 $('duel').before(diffUI());
 {
   const i = mkEl('p', 'dfi');
+  i.id = 'duelCopy';
   i.setAttribute('aria-live', 'polite');
   $('duel').before(i);
+  const info = $('duelInfo');
+  info.onclick = () => info.setAttribute('aria-expanded', String(info.getAttribute('aria-expanded') !== 'true'));
 }
 syncDiff();
 $('duel').onclick = () => {

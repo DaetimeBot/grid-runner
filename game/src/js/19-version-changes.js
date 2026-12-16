@@ -30,6 +30,14 @@ function verText() {
 }
 const CHANGES = [
   [
+    '2.85.1',
+    'All three modes on your phone',
+    [
+      'Play, Duel and Tournament stay together above the news on upright phones. The live score and queue share a row.',
+      'Tap the score for standings or Details for the selected duel difficulty. The Item guide is beside Public arena.'
+    ]
+  ],
+  [
     '2.85.0',
     'A steadier ride menu',
     [

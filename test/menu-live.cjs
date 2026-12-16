@@ -9,6 +9,7 @@ const pub = path.join(__dirname, '..', 'public'),
 const errs = [];
 async function check(browser, w, h, owner) {
   const phone = w <= 860,
+    portrait = phone && h > w,
     name = w + 'x' + h + (owner ? '-owner' : '');
   const c = await browser.newContext({
     ...(phone ? devices['iPhone 13'] : {}),
@@ -45,21 +46,25 @@ async function check(browser, w, h, owner) {
     if (n === '/acct') json = { off: true };
     return r.fulfill({ json });
   });
-  await p.addInitScript(() => {
-    const data = {
-      'gr-name': 'Pilot',
-      'gr-acask': String(Date.now()),
-      'gr-gfx': '{"v":2,"cap":30,"q":0,"bl":0,"rf":0}',
-      'gr-itg': '1',
-      'gr-voice': '{"on":0}',
-      'gr-ex': '{"_":1,"pilot":1}',
-      'gr-pro': JSON.stringify({
-        cur: 'pilot',
-        p: { pilot: { n: 'Pilot', key: 'p'.repeat(32), x: 4850, k: 64, b: 106, w: 3, c: 0x19e6ff } }
-      })
-    };
-    for (const [k, v] of Object.entries(data)) localStorage.setItem(k, v);
-  });
+  await p.addInitScript(
+    rider => {
+      const key = rider.toLowerCase();
+      const data = {
+        'gr-name': rider,
+        'gr-acask': String(Date.now()),
+        'gr-gfx': '{"v":2,"cap":30,"q":0,"bl":0,"rf":0}',
+        'gr-itg': '1',
+        'gr-voice': '{"on":0}',
+        'gr-ex': JSON.stringify({ _: 1, [key]: 1 }),
+        'gr-pro': JSON.stringify({
+          cur: key,
+          p: { [key]: { n: rider, key: 'p'.repeat(32), x: 4850, k: 64, b: 106, w: 3, c: 0x19e6ff } }
+        })
+      };
+      for (const [k, v] of Object.entries(data)) localStorage.setItem(k, v);
+    },
+    portrait && owner ? 'WestWindWanderer' : 'Pilot'
+  );
   await p.goto(site);
   await p.evaluate(() => document.fonts.ready);
   await p.waitForFunction(() => rootRoom?.open() && $('mprivate').offsetWidth && $('mav').dataset.bike);
@@ -103,42 +108,96 @@ async function check(browser, w, h, owner) {
     }
   };
   const measure = () =>
-    p.evaluate(() => {
+    p.evaluate(portrait => {
       const nav = $('mnav').getBoundingClientRect(),
-        limit = getComputedStyle($('mnav')).position === 'fixed' ? nav.top : innerHeight;
-      const bad = ['go', 'mprivate', 'alToggle', 'alQueue', ...($('tadm') ? ['tadm'] : [])].filter(id => {
-        const r = $(id).getBoundingClientRect();
+        limit = getComputedStyle($('mnav')).position === 'fixed' ? nav.top : innerHeight,
+        modes = portrait ? ['duel', 'tnm'] : [];
+      const bad = ['go', 'mprivate', ...modes, 'alToggle', 'alQueue', ...($('tadm') ? ['tadm'] : [])].filter(id => {
+        const el = $(id),
+          r = el.getBoundingClientRect();
+        if (!r.width || !r.height) return !['alToggle', 'alQueue', 'tadm'].includes(id);
+        if (modes.includes(id)) {
+          if (el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1) return true;
+          for (const x of [r.left + 9, r.right - 9])
+            for (const y of [r.top + 9, r.bottom - 9]) if (!el.contains(document.elementFromPoint(x, y))) return true;
+        }
         return (
-          r.width &&
-          (r.left < 0 ||
-            r.right > innerWidth + 1 ||
-            r.top < 0 ||
-            r.bottom > (id === 'tadm' ? innerHeight : limit) + 1 ||
-            !$(id).contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)))
+          r.left < 0 ||
+          r.right > innerWidth + 1 ||
+          r.top < 0 ||
+          r.bottom > (id === 'tadm' ? innerHeight : limit) + 1 ||
+          !el.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2))
         );
       });
       return {
         row: [box('go'), box('mprivate')],
+        modes: Object.fromEntries(modes.map(id => [id, box(id)])),
         score: box('alToggle'),
         queue: box('alQueue'),
         limit,
         bad,
         overflow: $('ov').scrollWidth - innerWidth
       };
-    });
+    }, portrait);
   const empty = await measure();
+  const stable = (state, stage) => {
+    assert.deepEqual(state.row, empty.row, name + ' stable primary buttons ' + stage);
+    if (!portrait) return;
+    assert.deepEqual(state.bad, [], name + ' all portrait actions visible and hittable ' + stage);
+    assert.deepEqual(state.modes, empty.modes, name + ' stable Duel and Tournament ' + stage);
+    assert(state.overflow <= 0, name + ' horizontal clipping ' + stage);
+  };
+  stable(empty, 'while idle');
   if (w === 390 || w === 1440) await shot('ready');
   await p.evaluate(() => live(9));
   await p.waitForTimeout(150);
   const live = await measure();
   console.log(name, JSON.stringify(live));
   await shot('live');
-  assert.deepEqual(live.row, empty.row, name + ' stable on first live result');
+  stable(live, 'on first live result');
   assert.deepEqual(live.bad, [], name + ' all primary buttons visible and hittable');
   assert(live.overflow <= 0 && live.queue[2] > 0 && live.score[2] > 0);
   assert.equal(await p.locator('#alScore').innerText(), '18/30');
   assert.equal(await p.locator('#alLead').innerText(), 'Nova');
   const tap = async id => (phone ? p.tap(id) : p.click(id));
+  // Viewport coordinates prevent Playwright from scrolling a clipped button into view.
+  const tapMode = ([x, y, width, height]) => p.touchscreen.tap(x + width / 2, y + height / 2);
+  if (portrait) {
+    await p.evaluate(() => {
+      alRoom().riders[0].nm = 'WideWorldWinner9';
+      alRender();
+      TSC.L = [{ id: 'ABCD', in: true, at: tsNow() + 1200000, t: 'Midnight Championship Finals', n: 15, mx: 16 }];
+      tsUi();
+      fdSync(true);
+    });
+    assert.equal(await p.locator('#alLead').innerText(), 'WideWorldWinner9');
+    assert(await p.evaluate(() => !$('tsn').hidden && !$('tsa').hidden));
+    stable(await measure(), 'with a long leader name and scheduled tournament');
+    await p.evaluate(() => {
+      TSC.L = [];
+      tsUi();
+      fdSync(true);
+    });
+    stable(await measure(), 'after the event ends');
+    if (owner && w >= 360) {
+      // Simulate phone insets while browser chrome reduces the available viewport.
+      const safe = await p.addStyleTag({ content: ':root {--sat: 44px; --sab: 34px;}' });
+      assert.deepEqual((await measure()).bad, [], name + ' clears both safe areas');
+      assert.equal((await measure()).limit, h - 99);
+      await safe.evaluate(el => el.remove());
+    }
+    await p.tap('#duelInfo');
+    assert(await p.isVisible('#duelCopy'));
+    await p.tap('#tdu .diff button[data-k="hard"]');
+    assert.match(await p.innerText('#duelCopy'), /Claude Slayer/);
+    await p.tap('#duelInfo');
+    assert(await p.isHidden('#duelCopy'));
+    stable(await measure(), 'after closing difficulty details');
+    await tapMode(live.modes.tnm);
+    assert.equal(await p.locator('#lobby:visible h2').first().innerText(), 'Tournament');
+    await p.keyboard.press('Escape');
+    await p.locator('#lobby').waitFor({ state: 'hidden' });
+  }
   if (phone || h <= 720) {
     assert(await p.locator('#alDetails').isHidden());
     await tap('#alToggle');
@@ -173,7 +232,7 @@ async function check(browser, w, h, owner) {
     true,
     '7/10'
   ]);
-  assert.deepEqual((await measure()).row, empty.row, name + ' stable on reward removal and target change');
+  stable(await measure(), 'on reward removal and target change');
   await tap('#alQueue');
   assert(await p.evaluate(() => AL.q));
   await p.evaluate(() => {
@@ -181,7 +240,7 @@ async function check(browser, w, h, owner) {
     fdGo(1, true);
     $('mfeed').hidden = true;
   });
-  assert.deepEqual((await measure()).row, empty.row, name + ' stable when last announcement expires');
+  stable(await measure(), 'when last announcement expires');
   assert(await p.evaluate(() => AL.q && $('alQueue').textContent.includes('Cancel')));
   await tap('#alQueue');
   assert(!(await p.evaluate(() => AL.q)));
@@ -189,12 +248,18 @@ async function check(browser, w, h, owner) {
     fdSync(true);
     live(3, 30, 10, Date.now());
   });
-  assert.deepEqual((await measure()).row, empty.row);
+  stable(await measure(), 'during break');
   assert(await p.evaluate(() => $('alLead').textContent.includes('Next in')));
   if (w === 390) await shot('break');
   await p.evaluate(() => live(0));
-  assert.deepEqual((await measure()).row, empty.row);
+  stable(await measure(), 'after returning to idle');
+  if (portrait) {
+    await tapMode(empty.modes.duel);
+    assert(await p.evaluate(() => run && duel), name + ' tapping Duel starts a duel');
+  }
   if (w === 390) {
+    await p.evaluate(() => toMenu());
+    await p.waitForFunction(() => ovOn() && !duel);
     await p.evaluate(() => live(2, 19));
     await tap('#alQueue');
     await p.evaluate(() => live(2, 30, 30, Date.now() - 9350));
@@ -209,15 +274,19 @@ async function check(browser, w, h, owner) {
   try {
     for (const [w, h, owner] of [
       [390, 844, false],
+      [390, 844, true],
+      [360, 640, false],
+      [360, 640, true],
+      [320, 568, false],
+      [320, 568, true],
       [844, 390, true],
       [1440, 900, true],
-      [320, 568, true],
       [740, 360, false],
       [1024, 640, false]
     ])
       await check(browser, w, h, owner);
     assert.deepEqual(errs, []);
-    console.log('ALL PASSED: live positions, standings, owner, changing targets, cancellation and auto-start');
+    console.log('ALL PASSED: phone mode positions and taps, standings, owner, changing targets, cancellation and auto-start');
   } finally {
     await browser.close();
   }
