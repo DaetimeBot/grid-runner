@@ -2,7 +2,9 @@
    Needs Playwright. Run: node test/claude-duel.cjs [path to grid-runner.html]
    The strength check plays Claude against a scripted rider with the page's own game loop stepped by hand (no drawing), so it runs in seconds.
    Easy, Normal and Hard are measured in round wins against that rider: the 2.24 brain (vor 0) scored 55 to 57% on Normal and Hard; 2.27 scores about 70% on Normal and 80 to 85% on Hard.
-   2.71.5: Normal is a bit harder, about 77% (68% before); Hard about 94%. */
+   2.71.5: Normal is a bit harder, about 77% (68% before); Hard about 94%.
+   2.81: Normal is the old Hard, and Hard is a new brain (cbBrain, js/45-claude-brain.js) set so a human-style rider (test/duel-rider.js,
+   reacting like a skilled player) wins about 35% of rounds; it won about 69% against the old Hard. */
 const {chromium}=require('playwright');const fs=require('fs');const path=require('path');
 const THREE=fs.readFileSync(path.join(__dirname,'..','public','vendor','three.min.js'),'utf8');
 const FILE=process.argv[2]||path.join(__dirname,'..','game','grid-runner.html');
@@ -60,7 +62,7 @@ async function open(browser,ctx){const page=await ctx.newPage();const errs=[];
   ok(M.seen==='0,1,2'&&M.beh>170&&M.ah>150,'behind it hunts more, ahead it builds more (Hunter '+M.beh+'/400 when behind, Architect '+M.ah+'/400 when ahead)',M);
 
   /* ---- the space-reading brain on a built position ---- */
-  const B=await page.evaluate(()=>{dname='hard';D=Object.assign({},DIFFS.hard,{vor:1});$('duel').onclick();duelReset();window.tw=()=>null;TWC.clear();vgInit();/* an empty arena: the towers are the same every time, but this position should not depend on where they stand */
+  const B=await page.evaluate(()=>{dname='hard';$('duel').onclick();duelReset();D=Object.assign({},DIFFS.hard,{vor:1});window.tw=()=>null;TWC.clear();vgInit();/* an empty arena: the towers are the same every time, but this position should not depend on where they stand */
    const c=AIs[0],o=P;const wall=(r,x0,z0,x1,z1)=>{const n=Math.max(Math.abs(x1-x0),Math.abs(z1-z0));for(let i=0;i<=n;i++){r.p.set(x0+(x1-x0)*i/n,0,z0+(z1-z0)*i/n);addPt(r)}};
    clearTrail(o);clearTrail(c);
    /* a wall across the arena at z=-70, and to Claude's left (+x) a corridor that is shut at the far end and, behind Claude, by its own light wall; to its right (-x) the arena is open */
@@ -69,9 +71,12 @@ async function open(browser,ctx){const page=await ctx.newPage();const errs=[];
    const e=vgEval(c,o),out={S:e.S};
    const turns=[];for(let i=0;i<40;i++){c.dT=0;c.vt=0;c.pt=0;c.p.set(0,0,-80);c.a=0;turns.push(duelBrain(c,o))}
    out.turns=turns.reduce((a,t)=>{a[t]=(a[t]||0)+1;return a},{});
+   D=diffD('hard');out.v2=D.v2;const t2=[];for(let i=0;i<40;i++){c.cbdT=c.cbvt=c.cbpt=0;c.cbPA=undefined;c.p.set(0,0,-80);c.a=0;t2.push(cbBrain(c,o))}
+   out.t2=t2.reduce((a,t)=>{a[t]=(a[t]||0)+1;return a},{});
    toMenu();return out});
   ok(B.S[0]>B.S[2]+1500&&B.S[2]<-1000,'the grid prefers the open side (right '+B.S[0]+') over the dead-end corridor (left '+B.S[2]+')',B.S);
   ok((B.turns['-1']|0)===40,'against the wall Claude turns right, into the open arena, every time',B.turns);
+  ok(B.v2===1&&(B.t2['-1']|0)===40,'so does the new Hard brain (cbBrain)',B);
 
   /* ---- new rewards draw without errors ---- */
   const V=await page.evaluate(()=>{const o={};try{SET.fx=true;run=true;paused=false;spawn(P,true);P.alive=true;P.g.visible=true;
@@ -84,32 +89,40 @@ async function open(browser,ctx){const page=await ctx.newPage();const errs=[];
   ok(errs.length===0,'no page errors',errs.slice(0,3));
   await page.close()}
 
- /* ---- strength: round wins against a scripted rider, the game loop stepped by hand ---- */
+ /* ---- strength: round wins, the game loop stepped by hand ----
+   Two riders: the scripted one (the old brain, slowed: react .11, no board reading, small mistakes) and the human-style one
+   (test/duel-rider.js). Claude's settings are the duel's own (diffD: DIFFS with DUELD laid over), set after the duel starts. */
  {const {page,errs}=await open(browser,ctx);
+  await page.addScriptTag({content:fs.readFileSync(path.join(__dirname,'duel-rider.js'),'utf8')});
   await page.evaluate(()=>{window.requestAnimationFrame=()=>0;window.frame=()=>{};GFX.cap=0;SET.fx=false;SND.play=()=>{};window.say=()=>{};window.banner=()=>{};
    let s=12345;Math.random=()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}});
-  const play=(base,over,rounds)=>page.evaluate(({base,over,rounds})=>{
-   const CD=Object.assign({},DIFFS[base],over),PD=Object.assign({},DIFFS.hard,{sp:1,react:.11,err:.05,vor:0,learn:.2,lead:.6,look:1});
-   dname=base;D=CD;$('duel').onclick();let T=1000,w={me:0,bot:0},ticks=0,rt=0,rd=0;const B=AIs[0];BR.rounds=2;
-   while(rd<rounds&&ticks<3e6){ticks++;T+=1000/60;
-    if(!duelOver&&P.alive){const sv=D;D=PD;let tn=0;try{tn=duelBrain(P,B)}finally{D=sv}if(tn)turnQ.push({d:tn,ts:T})}
-    const a=dw.me,b=dw.bot;loop(T);if(dw.me!==a||dw.bot!==b){rd++;if(dw.me>a)w.me++;else w.bot++;rt=0}
-    if(duelOver)duelNew();rt++;if(rt>6000&&duelRound==null){duelRound={l:'me',draw:true};duelT=now+.01;rt=0}}
-   toMenu();return Math.round(100*w.bot/(w.me+w.bot))},{base,over,rounds});
-  const N=120,hard=await play('hard',{},N),hard24=await play('hard',{vor:0},N),normal=await play('normal',{},N),easy=await play('easy',{},N);
-  /* 2.64.4: the new Hard (reads the board on every move) against the Hard before it (vor .6) riding as the player */
-  const vsOld=await page.evaluate(rounds=>{const CD=DIFFS.hard,PD=Object.assign({},DIFFS.hard,{vor:.6});dname='hard';D=CD;$('duel').onclick();let T=1000,w={me:0,bot:0},ticks=0,rt=0,rd=0;const B=AIs[0];BR.rounds=2;
-   while(rd<rounds&&ticks<3e6){ticks++;T+=1000/60;if(!duelOver&&P.alive){const sv=D;D=PD;let tn=0;try{tn=duelBrain(P,B)}finally{D=sv}if(tn)turnQ.push({d:tn,ts:T})}
-    const a=dw.me,b=dw.bot;loop(T);if(dw.me!==a||dw.bot!==b){rd++;if(dw.me>a)w.me++;else w.bot++;rt=0}if(duelOver)duelNew();rt++;if(rt>6000&&duelRound==null){duelRound={l:'me',draw:true};duelT=now+.01;rt=0}}
-   toMenu();return Math.round(100*w.bot/(w.me+w.bot))},N);
-  console.log('     Hard against the Hard before 2.64.4 riding as the player: '+vsOld+'% (the old Hard against itself: about 60%)');
-  ok(await page.evaluate(()=>DIFFS.hard.vor)===1,'Hard reads the board on every move');ok(vsOld>=72,'the new Hard beats the old Hard in at least 72% of rounds ('+vsOld+'%)');
-  console.log('     Claude round wins vs the scripted rider ('+N+' rounds each): Easy '+easy+'%, Normal '+normal+'%, Hard '+hard+'%, Hard with the 2.24 brain '+hard24+'%');
-  ok(hard>=85,'Hard wins at least 85% of rounds ('+hard+'%)');
-  ok(hard24<=66,'the 2.24 brain stays at or under 66% on the same setup ('+hard24+'%), so the new brain is the difference');
-  ok(hard-hard24>=10,'the new Hard is at least 10 points stronger than the 2.24 Hard ('+(hard-hard24)+')');
-  ok(normal>=68&&normal<=88&&hard-normal>=5,'Normal is harder than before but beatable: 68 to 88%, and below Hard ('+normal+'%; it was about 68% before 2.71.5)');
-  ok(easy<=55&&normal-easy>=15,'Easy stays easy: 55% or less, and Normal is 15 points above it ('+easy+'%)');
+  /* who: 'scripted' or 'human'. old: Claude on the settings and brain before 2.81 (DIFFS alone). Returns Claude's round win % and the
+     rounds that ran past 100 s (counted as neither) */
+  const play=(base,over,who,rounds,old)=>page.evaluate(({base,over,who,rounds,old})=>{
+   const PD=who==='human'?DIFFS.hard:Object.assign({},DIFFS.hard,{sp:1,react:.11,err:.05,vor:0,learn:.2,lead:.6,look:1}),pf=who==='human'?xpSurvivorBrain:duelBrain;
+   dname=base;$('duel').onclick();D=Object.assign({},old?DIFFS[base]:diffD(base),over);const CD=D;let T=1000,w={me:0,bot:0},ticks=0,rt=0,rd=0,slow=0;const B=AIs[0];BR.rounds=2;
+   while(rd<rounds&&ticks<6e6){ticks++;T+=1000/60;
+    if(!duelOver&&P.alive){D=PD;let tn=0;try{tn=pf(P,B)}finally{D=CD}if(tn)turnQ.push({d:tn,ts:T});keys.Boost=!!P.bw&&Math.hypot(B.p.x-P.p.x,B.p.z-P.p.z)>10}
+    const a=dw.me,b=dw.bot;loop(T);rt++;if(dw.me!==a||dw.bot!==b){rd++;if(dw.me>a)w.me++;else w.bot++;rt=0}
+    if(duelOver)duelNew();if(rt>6000&&duelRound==null){duelRound={l:'me',draw:true};duelT=now+.01;rt=0;rd++;slow++}}
+   keys.Boost=false;toMenu();return{pct:Math.round(100*w.bot/Math.max(1,w.me+w.bot)),slow}},{base,over,who,rounds,old:!!old});
+  const N=120,easy=await play('easy',{},'scripted',N),normal=await play('normal',{},'scripted',N),hard=await play('hard',{},'scripted',N);
+  console.log('     Claude round wins vs the scripted rider ('+N+' rounds each): Easy '+easy.pct+'%, Normal '+normal.pct+'%, Hard '+hard.pct+'% (past 100 s: '+hard.slow+')');
+  const hN=await play('normal',{},'human',N),hH=await play('hard',{},'human',N),hOld=await play('hard',{},'human',N,true);
+  console.log('     Claude round wins vs the human-style rider: Normal '+hN.pct+'%, Hard '+hH.pct+'%, the Hard before 2.81 '+hOld.pct+'% (past 100 s: Normal '+hN.slow+', Hard '+hH.slow+')');
+  ok(await page.evaluate(()=>DUELD.hard.v2===1&&Object.keys(DUELD.normal).every(k=>DUELD.normal[k]===DIFFS.hard[k])),'Hard uses the new brain, and Normal is the old Hard (its settings are the old DIFFS.hard)');
+  ok(hH.pct>=55&&hH.pct<=75,'Hard is tough but beatable: it wins 55 to 75% of rounds against the human-style rider (aim 65%; '+hH.pct+'%)');
+  ok(hN.pct>=20&&hN.pct<=45&&Math.abs(hN.pct-hOld.pct)<=10,'Normal plays like the old Hard: 20 to 45% against the same rider ('+hN.pct+'%; the old Hard '+hOld.pct+'%)');
+  ok(hH.pct-hN.pct>=20,'Hard is at least 20 points above Normal against that rider ('+(hH.pct-hN.pct)+')');
+  ok(hard.pct>=85&&normal.pct>=85,'Normal and Hard beat the scripted rider at least 85% of the time (Normal '+normal.pct+'%, Hard '+hard.pct+'%)');
+  ok(hard.slow===0,'Hard finishes its rounds against the scripted rider: none past 100 s ('+hard.slow+'; it used to shadow it round the edge)');
+  ok(easy.pct<=55&&normal.pct-easy.pct>=15,'Easy stays easy: 55% or less, and Normal is 15 points above it ('+easy.pct+'%)');
+  /* the brain itself, at the old Hard's pace (it looks again every 0.025 s and thinks every 0.08 s), against the old Hard */
+  const brain=await page.evaluate(rounds=>{const PD=DIFFS.hard;dname='hard';$('duel').onclick();D=Object.assign({},diffD('hard'),{react:.025,think:.08});const CD=D;let T=1000,w={me:0,bot:0},ticks=0,rt=0,rd=0;const B=AIs[0];BR.rounds=2;
+   while(rd<rounds&&ticks<3e6){ticks++;T+=1000/60;if(!duelOver&&P.alive){D=PD;let tn=0;try{tn=duelBrain(P,B)}finally{D=CD}if(tn)turnQ.push({d:tn,ts:T})}
+    const a=dw.me,b=dw.bot;loop(T);rt++;if(dw.me!==a||dw.bot!==b){rd++;if(dw.me>a)w.me++;else w.bot++;rt=0}if(duelOver)duelNew();if(rt>6000&&duelRound==null){duelRound={l:'me',draw:true};duelT=now+.01;rt=0;rd++}}
+   toMenu();return Math.round(100*w.bot/Math.max(1,w.me+w.bot))},N);
+  ok(brain>=85,'at the old Hard\'s pace the new brain beats the old Hard in at least 85% of rounds ('+brain+'%)');
   ok(errs.length===0,'no page errors in the simulation',errs.slice(0,3));
   await page.close()}
  await browser.close();console.log(fails?fails+' FAILED':'all passed');process.exit(fails?1:0)})();

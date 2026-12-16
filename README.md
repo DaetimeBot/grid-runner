@@ -814,6 +814,16 @@ Every rider shows an **emblem** (a small badge) and a **calling card** (a wide b
 - The in-match leaderboard shows each rider's emblem; bots have none.
 - Tests: `test/killcards.cjs` (a real derez between two riders, bots, the setting, the leaderboard, Claude's looks and the duel).
 
+## A tougher Claude (version 2.81)
+
+Riders said Claude was too easy, especially on Hard. Measured with a test rider that plays like a skilled human (it decides every 0.10-0.14 s and its turns land 0.15-0.21 s later; `test/duel-rider.js`), the old Hard lost about 2 rounds in 3. Daelan chose "tough but beatable": on Hard a skilled rider should win about 1 round in 3 (about 1 match in 5).
+
+- **The duel has its own settings.** `DUELD` in `game/src/js/08-claude-duel.js` is laid over `DIFFS` while you duel Claude (`diffD`, set by `startDuel`); the arena's AI riders still use `DIFFS`, so they are unchanged. Easy is unchanged. **Normal is the old Hard** (its old settings and the 2.27 brain). **Hard uses a new brain**, `cbBrain` in `game/src/js/45-claude-brain.js` (`duelTurn` picks it when `D.v2`).
+- **The new brain** is the 2.27 brain (floor counting, the learned cut-off `duelAim`, the race boost `duelBoost`) with its weak spots fixed: it checks walls in 1.5-unit steps close by (`clearDist` steps 6, so a wall 2-5 units ahead was invisible) and sees its own fresh wall; its floor count starts before a near wall instead of jumping over it; with a wall ahead it weighs going straight on as well as turning; it turns into 12-unit gaps (was 22) and waits 0.06-0.16 s between turns (was 0.14-0.24); a crossing you reach first counts heavily against a way (`cbCross`); when it is faster it races you for contested floor and boosts to close in (`cbAgg`, `cbChase`), less so against riders who boost a lot; and after riding beside you for 0.8 s it boosts ahead and cuts in (`cbFlank`), which ended the endless laps round the edge.
+- **How hard it plays** is set in `DUELD.hard`: it looks again every 0.08 s (`react`) but decides open-floor moves only about 4 times a second (`think` 0.25), and races less hard (`cbRace` 1.4; higher is weaker). A slower `react` was tried first: it made Claude crash into walls instead of playing weaker.
+- **Measured** (round wins for Claude, test seeds): against the human-style riders about 65-69% (old Hard about 31-35%), against an aggressive boosting rider about 69-76%, against an average rider (0.25-0.35 s reactions) about 86%. The brain costs about 0.01 ms a call. At the old Hard's pace it beats the old Hard in 90% of rounds.
+- **Tests:** `test/claude-duel.cjs` now plays Easy, Normal and Hard against the scripted rider and Normal, Hard and the old Hard against `test/duel-rider.js`, and checks Hard lands at 55-75%, Normal 20-45%, Hard at least 20 points above Normal, and no endless rounds. The difficulty line (`DINFO`) says what each level is now.
+
 ## Close finishes and private matches (version 2.80.0)
 
 The public arena decides the finish in the order scores reach the relay. It sends one winner to the room and saves the same result for the prize check. A rider's connection identifies the winner even if two riders use the same name. Only the winner gets match XP, a win on the board and the prize offer. If a bot wins, nobody earns those rewards. Scores still come from riders' devices.

@@ -338,7 +338,7 @@ function duelBrain(c, o) {
   return best;
 }
 function duelTurn(c) {
-  return duelBrain(c, P);
+  return D.v2 ? cbBrain(c, P) : duelBrain(c, P);
 }
 /* 1v1 duel vs Claude: smaller arena, one smarter bot, first to 5 round wins */
 let dw = { me: 0, bot: 0 },
@@ -565,6 +565,7 @@ addEventListener('keydown', e => {
 });
 function startDuel() {
   duel = true;
+  D = diffD(dname);
   dser.me = dser.bot = 0;
   BR.s = { L: 0, R: 0, ns: 0, nn: 0 };
   BR.rounds = 0;
@@ -597,14 +598,39 @@ const DIFFS = {
   normal: { sp: 1, look: 1, chase: 1, boostR: 1, react: 0.05, err: 0.02, lead: 0.75, learn: 0.7, vor: 0.65, think: 0.22, mg: 32 },
   hard: { sp: 1.04, look: 1.5, chase: 1.7, boostR: 1.6, react: 0.025, err: 0, lead: 1.05, learn: 1, vor: 1, think: 0.08, mg: 10 }
 }; /* 2.64.4: Hard reads the board on every move (vor 1; it was 0.6, so 4 moves in 10 fell back on the simple chase and a rider could lead it into a dead end). In the strength harness it wins 90 to 95% of rounds against the scripted rider (78% before) and about 80% against the old Hard. */
+/* 2.81: the duel's own settings, laid over DIFFS while you duel Claude (the arena's AI riders keep DIFFS). Normal Claude is the old
+   Hard. Hard is the new brain (v2: cbBrain in js/45-claude-brain.js), set so a skilled human-style test rider wins about 35% of rounds
+   (it won about 69% against the old Hard): it looks again every 0.08 s (react) but decides open-floor moves only about 4 times a
+   second (think 0.25), races less hard for contested floor (cbRace 1.4; higher is weaker) and keeps racing riders who boost often
+   (cbObF 0.25). A slower react made it crash into walls rather than play weaker. */
+const DUELD = {
+  normal: { sp: 1.04, look: 1.5, chase: 1.7, boostR: 1.6, react: 0.025, err: 0, lead: 1.05, learn: 1, vor: 1, think: 0.08, mg: 10 },
+  hard: {
+    sp: 1.04,
+    look: 1.5,
+    chase: 1.7,
+    boostR: 1.6,
+    react: 0.08,
+    err: 0,
+    lead: 1.05,
+    learn: 1,
+    vor: 1,
+    think: 0.25,
+    mg: 10,
+    v2: 1,
+    cbRace: 1.4,
+    cbObF: 0.25
+  }
+};
+const diffD = k => (duel && DUELD[k] ? Object.assign({}, DIFFS[k], DUELD[k]) : DIFFS[k]);
 let dname = ld('gr-diff');
 if (!DIFFS[dname]) dname = 'normal';
 let D = DIFFS[dname];
-/* 2.47: what each difficulty means, shown under the buttons for the one picked (and on each button as a hover title). Keep in step with DIFFS. */
+/* 2.47: what each difficulty means (2.81: Normal is the old Hard, Hard the new brain), shown under the buttons for the one picked (and on each button as a hover title). Keep in step with DIFFS. */
 const DINFO = {
   easy: 'Slower, reacts late and makes mistakes. Good for learning. Wins do not count toward the Claude rewards.',
-  normal: 'Full speed, reads the space around you and learns your habits. Wins count toward the Claude rewards.',
-  hard: 'Faster, reads the whole arena on every move, chases hard and never slips. Win for Claude Slayer and the Neural glow.'
+  normal: 'A little faster than you, reads the whole arena and learns your habits. Wins count toward the Claude rewards.',
+  hard: 'Plays like a skilled rider: sees tight gaps, cuts across your path, races you for open floor. Win for Claude Slayer and the Neural glow.'
 };
 function syncDiff() {
   document.querySelectorAll('.diff button').forEach(b => {
@@ -633,7 +659,7 @@ function diffUI() {
     b.title = DINFO[k] || '';
     b.onclick = () => {
       dname = k;
-      D = DIFFS[k];
+      D = diffD(k);
       sv('gr-diff', k);
       syncDiff();
     };

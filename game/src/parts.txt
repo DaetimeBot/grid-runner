@@ -51,4 +51,5 @@ js/41-gamepad.js              # controllers (2.65): riding and menus with an Xbo
 js/42-look.js                 # the new look (2.68): sky, skyline, glossy floor and reflections, light walls, barrier, towers, streaks, bike lights
 js/43-admin.js                # the owner's Admin panel (2.74): announcements, Double XP, arena rules, mute, kick and ban, give XP or coins
 js/44-item-guide.js           # the Item guide (2.77): what is in the item boxes, the note beside the item slot, the Mine's landing ring
+js/45-claude-brain.js         # Claude's duel brain for Hard (2.81): sees walls up close, weighs straight on, guards crossings, races for floor
 page-end.html                 # closing </script></body></html>

@@ -30,6 +30,16 @@ function verText() {
 }
 const CHANGES = [
   [
+    '2.81.0',
+    'A tougher Claude',
+    [
+      'Claude on Hard has a new brain. It sees tight gaps and walls up close, weighs riding straight on as well as turning, will not ride into a crossing you reach first, and races you for open floor.',
+      'Hard is tough but beatable: in our tests a rider with quick, human reactions wins about 1 round in 3 against it, against about 2 in 3 before.',
+      'Normal Claude now plays like the old Hard. Easy is unchanged, and so are the AI riders in the arena.',
+      'Claude no longer rides beside you round the edge for ages: after a moment it boosts ahead and cuts in.'
+    ]
+  ],
+  [
     '2.80.0',
     'Close finishes and private matches',
     [
