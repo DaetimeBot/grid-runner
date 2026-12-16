@@ -37,6 +37,7 @@ async function shWallet(force) {
     shSave();
   }
   mcoinShow();
+  profileBike();
   if (GAR.on) garRender();
 }
 /* the rider's casino coins, cash and bank together (2.56), or -1 when not known (not linked, offline, or the casino did not answer).

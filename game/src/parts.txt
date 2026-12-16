@@ -10,6 +10,8 @@ css/ride-menu.css             # shared panel and main menu layout
 css/rewards.css
 css/settings.css
 css/social.css
+css/profile-bike.css
+css/menu-input.css
 page-body.html                # the page markup (menus, panels, HUD), the three.js tag, and the opening <script>
 js/01-setup.js                # graphics settings, renderer, glow, the arena (floor, walls, towers), cycles and light walls
 js/02-lagcomp.js              # lag compensation, particles

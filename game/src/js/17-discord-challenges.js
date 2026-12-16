@@ -93,6 +93,7 @@ function frCommunity(L) {
   const join = btn(
     'Discord community',
     () => {
+      menuVisit('dci');
       frShow(false);
       dcShow(true);
     },
@@ -937,11 +938,7 @@ function dcOpen() {
 function dcShow(on) {
   const L = $('dci');
   L.style.display = on ? 'block' : 'none';
-  if (!on) {
-    frShow(true);
-    $('dcm')?.focus();
-    return;
-  }
+  if (!on) return;
   L.textContent = '';
   L.append(mkEl('h2', '', "Daetimeboy's Club on Discord"), mkEl('p', '', 'The home of Grid Runner riders. Here is what you can do there:'));
   const ul = mkEl('ul', 'dcl');
@@ -954,7 +951,7 @@ function dcShow(on) {
   const r = mkEl('div', 'lrow');
   r.append(
     btn('Join the Discord', dcOpen, 'lbtn go'),
-    btn('Close', () => dcShow(false), 'lbtn')
+    btn('Back', () => menuBack('dci') || dcShow(false), 'lbtn')
   );
   L.append(r);
 }

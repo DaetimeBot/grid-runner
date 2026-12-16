@@ -814,6 +814,15 @@ Every rider shows an **emblem** (a small badge) and a **calling card** (a wide b
 - The in-match leaderboard shows each rider's emblem; bots have none.
 - Tests: `test/killcards.cjs` (a real derez between two riders, bots, the setting, the leaderboard, Claude's looks and the duel).
 
+## A steadier ride menu (version 2.85.0)
+
+- Play stays above the live scores. On upright phones the news carousel follows the public arena. Tap the leader and target to expand standings. Queue for next match stays available with the list open or closed. Joining a private room cancels the public queue.
+- **Return to lobby** in the menu or Friends reopens the same private room. A temporary disconnect shows the reconnecting state. Leave, or a permanent disconnect, clears it.
+- The rider card draws the equipped bike once per change using the existing model geometry. A locked Garage preview does not change the card. A color chip remains available when the miniature cannot draw.
+- Back returns to the parent panel with its selection and scroll position. Menu hints follow the most recent keyboard, controller or touch input.
+
+After building, run `node test/menu-live.cjs`, `node test/profile-bike.cjs` and `node test/menu-navigation.cjs`. Run `node test/lobby-return.cjs` against a fresh local Worker on port 8877 with `--var ACCT_OFF:1`. These checks use synthetic riders.
+
 ## Main menu, Friends, Leaderboard, Progress, Garage and Settings (version 2.84.0)
 
 The main menu keeps the three modes together and adds **Play with friends** beside the mode choices. On phones it sits alongside Play. **What's new** marks unread notes without opening a dialog. The refresh alert for an older client is separate.

@@ -136,17 +136,37 @@ function garReward(name) {
   const x = garItems(tab).find(x => x.ok && garRewardName(tab, x) === name);
   return x ? { tab, v: x.v } : null;
 }
+profileBike();
 function garOpenReward(name) {
   const item = garReward(name);
   if (!item || run || !document.body.classList.contains('inmenu')) return false;
-  rwdShow(null);
   garShow(true, item);
   return GAR.on;
+}
+/* Return from the linking panel to the same preview, never to a pending purchase.
+   Read available items again in case the rider's wallet changed while away. */
+function garResume(state) {
+  garShow(true);
+  if (!GAR.on || !state || !GTABS.some(([k]) => k === state.tab)) return;
+  GAR.tab = state.tab;
+  GAR.filter = ['new', 'owned'].includes(state.filter) ? state.filter : 'all';
+  for (const [k] of GTABS) {
+    const key = garKey[k],
+      item = garItems(k).find(x => x.v === state.pv?.[key]);
+    if (item && (GAR.filter === 'all' || item.ok)) {
+      GAR.pv[key] = item.v;
+      if (k === GAR.tab && item.ok && state.notice === garRewardName(k, item)) GAR.notice = state.notice;
+    }
+  }
+  garApply();
+  garRender();
 }
 function garShow(on, item) {
   if (on === GAR.on) return;
   if (on && (run || !document.body.classList.contains('inmenu'))) return;
   if (on) {
+    menuVisit('gar');
+    rwdShow(null);
     ['prg', 'glb', 'frd', 'stg', 'pfd', 'evp'].forEach(id => $(id) && $(id).style.display === 'block' && (PNL[id] || (() => {}))());
     if ($('evp')) $('evp').style.display = 'none';
     GAR.on = true;
@@ -364,7 +384,13 @@ function garBuild() {
   g.setAttribute('aria-label', 'Garage');
   const top = mkEl('div', 'gtop');
   top.append(
-    btn('← Back', () => garShow(false), 'lbtn gback'),
+    btn(
+      '← Back',
+      () => {
+        if (!menuBack('gar')) garShow(false);
+      },
+      'lbtn gback'
+    ),
     mkEl('div', 'gttl')
   );
   const stage = mkEl('div', 'gstage');
@@ -515,6 +541,7 @@ function garRender() {
       b = btn(
         '🪙 ' + w.n.toLocaleString() + ' coins waiting · Collect in Friends',
         () => {
+          menuVisit('frd');
           garShow(false);
           acctGo(true);
         },
@@ -630,6 +657,7 @@ function garShop(tab, row, s) {
       btn(
         'Link Discord to buy',
         () => {
+          menuVisit('frd');
           garShow(false);
           acctGo(true);
         },

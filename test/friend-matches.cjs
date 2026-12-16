@@ -30,7 +30,7 @@ async function fits(p, selector) {
   assert(fits, selector + ' fits on screen');
 }
 async function friends(p) {
-  await p.click('#frm');
+  if (!await p.isVisible('#frd')) await p.click('#frm');
   await fits(p, '#frd');
   await p.locator('#frd .frplay').click();
   await fits(p, '#lobby');
@@ -48,6 +48,8 @@ async function friends(p) {
     await button(a, 'Copy link').click();
     assert.equal(await a.evaluate(() => window.copied), site + '/?m=' + code);
     await a.locator('#lobby').getByText('Close', { exact: true }).click();
+    await a.locator('#frd .frplay').waitFor();
+    assert.equal(await a.innerText('#frd .frplay'), 'Return to lobby');
     await friends(a);
     assert.equal(await a.evaluate(() => lob.code), code);
     console.log('ok  desktop created a match, copied its link and reopened the same lobby');

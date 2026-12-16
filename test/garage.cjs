@@ -133,7 +133,9 @@ const inside = (v) => v.bike[0] >= v.open[0] - 2 && v.bike[2] <= v.open[2] + 2 &
     ok(await pg.evaluate(() => GAR.on && $('prg').style.display !== 'block'), nm + ': the Garage card in Progress opens it');
     await pg.keyboard.press('Escape');
     await w(200);
-    ok(await pg.evaluate(() => !GAR.on && getComputedStyle($('ov')).visibility === 'visible'), nm + ': Escape leaves the Garage');
+    ok(await pg.evaluate(() => !GAR.on && $('prg').style.display==='block' && PTAB==='prog'), nm + ': Escape returns to the Progress record');
+    await pg.keyboard.press('Escape');
+    ok(await pg.evaluate(() => $('prg').style.display!=='block' && getComputedStyle($('ov')).visibility === 'visible'), nm + ': Back from the record reaches the menu');
     await c.close();
   }
   ok(errs.length === 0, 'no page errors', errs);

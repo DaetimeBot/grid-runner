@@ -1080,6 +1080,7 @@ function acRefresh() {
 }
 /* Open Account in Settings or the linking controls in Friends. */
 function acctGo(dl) {
+  if (dl) menuVisit('frd');
   prgShow(false);
   if (dl) {
     showSet(false);

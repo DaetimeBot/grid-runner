@@ -168,3 +168,10 @@ People and matches
   acAutoName an automatic name free on this device     [16]   proKey  the private key of the rider in use (2.78) [09]
 All the js files are one <script> on the page, so a name made in one file can be used in any other (after its file has run).
 ```
+
+Menu navigation and previews (2.85)
+  alExpand  toggles the public standings below the live score and queue [18]
+  profileBike / bikePortrait  cache and draw the equipped bike on the rider card [15]
+  lobEntrySync  keeps the lobby action and public queue in sync with room membership [20]
+  menuVisit / menuBack  remember the opening panel and return to it [41]
+  menuRemember / menuResume  restore focus and scroll after a nested overlay [41]

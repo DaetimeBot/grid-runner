@@ -82,8 +82,12 @@ function recTag(L) {
 /* Keep the next two goals on screen even when one level jump earned a long list of rewards. */
 function recHome(L) {
   recTag(L);
+  const pending = nwList().slice().reverse(),
+    seen = L._preview;
+  /* Keep the button that led to the Garage until the rider leaves this view.
+     The NEW mark itself has been consumed and is never put back. */
+  if (seen && !pending.includes(seen.name) && garReward(seen.name)) pending.splice(seen.index, 0, seen.name);
   const pair = mkEl('div', 'recPair'),
-    pending = nwList().slice().reverse(),
     latest = svc().lastUnlock || pending[0],
     lastLevel =
       !latest &&
@@ -129,7 +133,7 @@ function recHome(L) {
   goal.append(jump);
   const rest = pending.filter(name => name !== shown);
   if (rest.length) {
-    const more = block('More new rewards · ' + rest.length, 'recLatest');
+    const more = block((seen && rest.includes(seen.name) ? 'More rewards · ' : 'More new rewards · ') + rest.length, 'recLatest');
     rest.forEach(name => more.append(nwRow(name)));
     if (!active) L.append(goal);
   }
@@ -248,7 +252,6 @@ function recRender(L) {
       btn(
         'Open the Garage',
         () => {
-          prgShow(false);
           garShow(true);
         },
         'lbtn go'

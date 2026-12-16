@@ -30,6 +30,15 @@ function verText() {
 }
 const CHANGES = [
   [
+    '2.85.0',
+    'A steadier ride menu',
+    [
+      'Play stays in place as the arena changes. Tap the live score to see the standings, or queue for the next match.',
+      'Return to lobby takes you back to your private room. Your rider card shows the bike you have equipped.',
+      'Back remembers where you were, and menu hints follow your keyboard, controller or touch controls.'
+    ]
+  ],
+  [
     '2.84.0',
     'A new ride menu and Garage',
     [

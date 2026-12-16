@@ -586,6 +586,7 @@ if (VC) {
   });
 }
 /* Measure the actual drawn frames after the FPS limiter, even on the menu or with the HUD counter off. */
+const stPositions = new Map();
 let stTab = 'gameplay',
   stPerf = null;
 function stFrame(ms) {
@@ -609,12 +610,14 @@ function stFrame(ms) {
 }
 function stSelect(name) {
   const host = $('stg');
+  if (host.firstChild && stTab === name) return;
+  if (host.firstChild) stPositions.set(stTab, host.scrollTop);
   stTab = name;
   kCap = null;
   kMsg = '';
   const key = host.querySelector('[data-panel="' + name + '"]');
   renderSet();
-  host.scrollTop = 0;
+  host.scrollTop = stPositions.get(name) || 0;
   if (key) host.querySelector('[data-panel="' + name + '"]')?.focus({ preventScroll: true });
 }
 function renderSet() {
@@ -951,10 +954,12 @@ function renderSet() {
 function showSet(on, section = 'gameplay') {
   kCap = null;
   kMsg = '';
+  if (on && run) clearInput();
   $('stg').style.display = on ? 'block' : 'none';
   if (VC) VC.preview(!!on);
   if (on) stSelect(section);
   else {
+    stPositions.clear();
     stPerf = null;
     $('stg').textContent = '';
   }
@@ -989,7 +994,8 @@ addEventListener('keydown', e => {
   openMenu();
 });
 addEventListener('keydown', e => {
-  if (e.code !== 'KeyP' || e.repeat || kCap || e.metaKey || e.ctrlKey || e.altKey || kTyping(e) || KM[nk(e.code)] || !run) return;
+  if (e.code !== 'KeyP' || e.repeat || kCap || kDialog() || e.metaKey || e.ctrlKey || e.altKey || kTyping(e) || KM[nk(e.code)] || !run)
+    return;
   e.preventDefault();
   menuOpen ? closeMenu() : openMenu();
 });

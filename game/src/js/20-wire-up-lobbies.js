@@ -25,6 +25,11 @@ addEventListener(
   'keydown',
   e => {
     if (e.code !== 'Escape') return;
+    if (!kCap && menuBack()) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      return;
+    }
     if (GAR.on) {
       e.preventDefault();
       e.stopImmediatePropagation();
@@ -60,6 +65,7 @@ addEventListener(
 );
 /* the tournament and private match screen: hidden, not left (the rider stays in a lobby they joined; Leave does that) */
 function lobHide() {
+  lobJoin = null;
   $('lobby').style.display = 'none';
   if (!lob.r) lobTour = false;
 }
@@ -118,7 +124,7 @@ addEventListener(
     if (top === 'rwd') return PNL.rwd();
     e.preventDefault();
     e.stopPropagation();
-    PNL[top]();
+    if (!menuBack(top)) PNL[top]();
   },
   true
 );
@@ -136,7 +142,7 @@ function pnlX(id) {
       '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg>';
     b.onclick = e => {
       e.stopPropagation();
-      PNL[id]();
+      if (!menuBack(id)) PNL[id]();
     };
     w.append(b);
     el.prepend(w);
@@ -159,7 +165,7 @@ addEventListener(
       ['frd', () => frShow(false)]
     ].filter(o => $(o[0]).style.display === 'block');
     if (!open.length || open.some(o => t.closest('#' + o[0]))) return;
-    for (const o of open) o[1]();
+    for (const o of open) if (!menuBack(o[0])) o[1]();
     const sw = ev => {
         ev.stopPropagation();
         ev.preventDefault();
@@ -194,6 +200,7 @@ const ALPH = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789',
   CODE_RE = /^[A-HJ-NP-Z2-9]{4,8}$/;
 const lobNew = () => ({ r: null, code: null, rd: 0, members: [], started: false, unsubs: [], inv: new Set(), sending: new Set() });
 let lob = lobNew(),
+  lobJoin = null,
   friends = [],
   fDoc = null,
   rootRoom = null,
@@ -345,7 +352,7 @@ function startMatch(sec) {
     .emit('go', { c: lob.code, g: lobCfg(), s: typeof sec === 'number' ? sec | 0 : 0 })
     .catch(() => lobMsg('Only contributors can start a private match.'));
 }
-async function enterLobby(code, host, tour, fromInvite = false) {
+async function enterLobby(code, host, tour, fromInvite = false, fromFriend = false) {
   code = String(code || '')
     .toUpperCase()
     .replace(/[^A-Z0-9]/g, '')
@@ -358,21 +365,31 @@ async function enterLobby(code, host, tour, fromInvite = false) {
     lobMsg('Private matches need the live room feature, which is not available here.');
     return;
   }
-  if (fromInvite && (run || lob.r)) return;
-  if (lob.r) await leaveLobby();
-  const prior = lob,
+  /* Return is a view change, never a second connection. A delayed invitation
+     or scheduled callback cannot replace a lobby the rider has already joined. */
+  if (lob.r) {
+    if (lob.code !== code) lobMsg('Leave your current lobby before joining another.');
+    else renderLobby();
+    return;
+  }
+  if (lobJoin || ((fromInvite || fromFriend) && run)) return;
+  const attempt = (lobJoin = {}),
     rider = PRO.cur;
   try {
     const nr = await rootRoom.join('lb-' + code.toLowerCase());
+    if (lobJoin !== attempt || lob.r || PRO.cur !== rider) {
+      await nr.leave();
+      return;
+    }
     /* An old invitation must not create a new empty lobby or replace a match the
        rider entered while the handshake was in flight. Manual codes keep their old behavior. */
-    if (fromInvite) {
-      if (run || lob !== prior || PRO.cur !== rider || $('lobby').style.display !== 'block') {
+    if (fromInvite || fromFriend) {
+      if (run || $('lobby').style.display !== 'block') {
         await nr.leave();
         return;
       }
-      if (!nr.peers().some(p => !p.isMe && p.presence?.hs && !p.presence.tn && !p.presence.pl)) {
-        lobMsg('This invite has ended. Ask your friend for a new one.');
+      if (!nr.peers().some(p => !p.isMe && (fromFriend ? p.presence?.pl : p.presence?.hs && !p.presence.tn && !p.presence.pl))) {
+        lobMsg(fromFriend ? 'Your friend’s match has ended.' : 'This invite has ended. Ask your friend for a new one.');
         await nr.leave();
         return;
       }
@@ -393,9 +410,16 @@ async function enterLobby(code, host, tour, fromInvite = false) {
       nd: dlMissing() ? 1 : 0
     }).catch(() => {});
     lob.unsubs = [
+      nr.on('roomClosed', () => {
+        if (lob.r !== nr) return;
+        if (run && lob.started) toMenu();
+        else leaveLobby();
+        lobMsg('Disconnected from the lobby. Use its code to rejoin.');
+      }),
       nr.onPeers(ch => {
+        if (lob.r !== nr) return;
         lob.members = ch.peers.filter(p => p.kind === 'viewer');
-        tourSync();
+        if (!lobReconnecting()) tourSync();
         renderLobby();
       }),
       nr.on('go', m => {
@@ -418,10 +442,13 @@ async function enterLobby(code, host, tour, fromInvite = false) {
     if (host && tour) tnNew();
     renderLobby();
   } catch (e) {
-    lobMsg('Could not open that match. Try again.');
+    if (lobJoin === attempt) lobMsg('Could not open that match. Try again.');
+  } finally {
+    if (lobJoin === attempt) lobJoin = null;
   }
 }
 async function leaveLobby() {
+  lobJoin = null;
   if (!lob.r) return;
   tcdStop();
   crLeft();
@@ -433,6 +460,7 @@ async function leaveLobby() {
   const r = lob.r;
   lob = lobNew();
   tnReset();
+  lobEntrySync();
   try {
     await r.leave();
   } catch (e) {}
@@ -444,7 +472,31 @@ function onlineIds() {
   for (const p of rootRoom.peers()) if (p.kind === 'viewer' && !p.isMe && p.by) s.add(p.by);
   return [...s];
 }
-function openFriendMatch() {
+function lobReconnecting() {
+  return !!(LIVE && lob.r && lob.r.open && !lob.r.open());
+}
+function lobEntryLabel() {
+  if (!lob.r || !lob.code || TN || TS) return 'Play with friends';
+  return lobReconnecting() ? 'Reconnecting…' : 'Return to lobby';
+}
+/* Keep the button and its SVG in place so a peer refresh cannot steal focus. */
+let lobEntryState = '';
+function lobEntrySync() {
+  const label = lobEntryLabel(),
+    state = (lob.code || '') + '/' + label;
+  if (state === lobEntryState) return;
+  lobEntryState = state;
+  $('mprivate').lastChild.textContent = label;
+  const play = $('frd').querySelector('.frplay');
+  if (play) {
+    play.textContent = label;
+    $('frsend').textContent = frHosting() ? 'Hosting match ' + lob.code + ' · Invite an online friend.' : '';
+    frList();
+  }
+  if (ovOn()) alRender();
+}
+function openFriendMatch(restoring) {
+  if (restoring !== true) menuVisit('lobby');
   frShow(false);
   prgShow(false);
   showSet(false);
@@ -457,6 +509,7 @@ function openFriendMatch() {
   $('lobby').scrollTop = 0;
 }
 function renderLobby() {
+  lobEntrySync();
   tqUi();
   const L = $('lobby');
   if (!L || L.style.display !== 'block') return;
@@ -467,6 +520,13 @@ function renderLobby() {
   L.append(mkEl('h2', '', tsx ? tsx.t : tour ? 'Tournament' : 'Private match'));
   if (tsx && !tsx.op) L.append(mkEl('p', '', 'Scheduled for ' + tsWhen(tsx.at) + '. ' + tsx.n + ' signed up.'));
   if (lobMsgT) L.append(mkEl('p', 'warn', lobMsgT));
+  if (lobReconnecting()) {
+    const actions = mkEl('div', 'lrow');
+    if (!lob.started) actions.append(btn(tour ? 'Leave tournament' : 'Leave match', leaveLobby));
+    actions.append(btn('Close', () => menuBack('lobby') || lobHide(), 'lbtn go'));
+    L.append(mkEl('p', 'warn', 'Reconnecting to lobby ' + lob.code + '…'), actions);
+    return;
+  }
   const on = new Set(onlineIds()),
     inM = new Set(lob.members.map(p => p.by).filter(Boolean)),
     ids = [];
@@ -574,6 +634,7 @@ function renderLobby() {
         btn(
           'Invite friends',
           () => {
+            menuVisit('frd');
             lobHide();
             frShow(true);
           },
@@ -727,7 +788,7 @@ function renderLobby() {
   if (!LIVE) L.append(s, res);
   const foot = mkEl('div', 'lrow');
   if (lob.r && !lob.started) foot.append(btn(tour ? 'Leave tournament' : 'Leave match', leaveLobby));
-  foot.append(btn('Close', lobHide, 'lbtn go'));
+  foot.append(btn('Close', () => menuBack('lobby') || lobHide(), 'lbtn go'));
   L.append(foot);
 }
 function friendRows(L, on, inM, canInvite) {

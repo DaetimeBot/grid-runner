@@ -347,7 +347,146 @@ function plvFill(pc, i) {
     if (br) pc.append(br);
   }
 }
+/* A single still of the equipped bike. Defer until after startup, and never draw during a ride
+   or from the Garage's temporary preview. The existing color chip remains the fallback. */
+function profileBike() {
+  if (!GAR || run || GAR.on || profileBike.pending) return;
+  profileBike.pending = true;
+  const paint = () => {
+    profileBike.pending = false;
+    const av = $('mav');
+    if (!av || run || GAR.on) return;
+    try {
+      const col = colOK(myCol) ? myCol : BASEPAL[0],
+        body = bdIdx(bdEq()),
+        wheels = whIdx(whEq()),
+        fx = GLOW[PROG.gfx],
+        glow = fx && okL(fx[1], fx[3]) ? PROG.gfx : 0,
+        key = [col, body, wheels, glow].join('/');
+      if (key === av.dataset.bike) return;
+      const image = bikePortrait(col, body, wheels, glow);
+      av.replaceChildren(image);
+      av.dataset.bike = key;
+      av.title = [BODY[body][1], WHL[wheels][1], GLOW[glow][0] + ' glow'].join(' · ');
+    } catch {
+      av.replaceChildren();
+      delete av.dataset.bike;
+      av.removeAttribute('title');
+    }
+  };
+  if (window.requestIdleCallback) requestIdleCallback(paint, { timeout: 450 });
+  else setTimeout(paint, 0);
+}
+/* Project the game's actual meshes in bike-local space. One small 2D canvas, with no
+   animation loop or GPU readback. Use the canonical parts if ownership changed since the last ride. */
+function bikePortrait(col, body, wheels, glow) {
+  const canvas = document.createElement('canvas');
+  canvas.width = 216;
+  canvas.height = 152;
+  const ctx = canvas.getContext('2d'),
+    color = hx(col),
+    accent =
+      [
+        color,
+        color,
+        '#ff6a1a',
+        '#4fd8ff',
+        '#bfeaff',
+        '#ffd86b',
+        '#ff4cad',
+        '#4affab',
+        '#995aff',
+        '#ffc94a',
+        '#d97757',
+        '#ffb084',
+        color,
+        '#ff52ac',
+        '#8a5cff',
+        '#b8ff4a',
+        '#5fd7ff',
+        '#dff6ff',
+        '#00ff41',
+        '#9db6ff',
+        color
+      ][glow] || color;
+  ctx.fillStyle = '#030913';
+  ctx.fillRect(0, 0, 216, 152);
+  const aura = ctx.createRadialGradient(96, glow ? 104 : 72, 4, 96, glow ? 104 : 72, 122);
+  aura.addColorStop(0, accent + (glow ? 'ad' : '42'));
+  aura.addColorStop(1, accent + '00');
+  ctx.fillStyle = aura;
+  ctx.fillRect(0, 0, 216, 152);
+  ctx.translate(110, 78);
+  ctx.rotate(-0.15);
+  ctx.scale(55, 55);
+  ctx.shadowColor = color;
+  ctx.shadowBlur = 8;
+  ctx.fillStyle = color;
+  ctx.fillRect(-2.2, -0.05, 1.45, 0.055);
+  ctx.fillRect(-2.2, 0.14, 1.1, 0.025);
+  if (glow) {
+    ctx.shadowColor = accent;
+    ctx.fillStyle = accent;
+    ctx.beginPath();
+    ctx.ellipse(0, 0.72, 1.47, 0.05, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  const draw = (mesh, parent) => {
+    const transform = new T.Matrix4().compose(mesh.position, mesh.quaternion, mesh.scale);
+    if (parent) transform.premultiply(parent);
+    if (mesh.geometry) {
+      const geom = mesh.geometry,
+        pos = geom.attributes.position,
+        path = new Path2D(),
+        v = new T.Vector3(),
+        pts = Array.from({ length: pos.count }, (_, i) => {
+          v.fromBufferAttribute(pos, i).applyMatrix4(transform);
+          return [v.z * 0.98 + v.x * 0.2, 0.72 - v.y + v.x * 0.18];
+        });
+      const edge = mesh.isLineSegments;
+      if (edge) {
+        for (let i = 0; i < pts.length; i += 2) {
+          path.moveTo(...pts[i]);
+          path.lineTo(...pts[i + 1]);
+        }
+        ctx.shadowColor = color;
+        ctx.shadowBlur = 4;
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 0.042;
+        ctx.stroke(path);
+      } else {
+        const indices = geom.index?.array,
+          point = i => pts[indices ? indices[i] : i];
+        for (let i = 0; i < (indices?.length || pts.length); i += 3) {
+          const a = point(i),
+            b = point(i + 1),
+            c = point(i + 2);
+          /* A single winding fills the whole projected silhouette without seams. */
+          if ((b[0] - a[0]) * (c[1] - a[1]) < (c[0] - a[0]) * (b[1] - a[1])) continue;
+          path.moveTo(...a);
+          path.lineTo(...b);
+          path.lineTo(...c);
+          path.closePath();
+        }
+        const dark = mesh.material.color.getHex() === BD_DARK;
+        ctx.globalAlpha = mesh.material.opacity;
+        ctx.fillStyle = dark ? '#071527' : color;
+        ctx.shadowColor = color;
+        ctx.shadowBlur = dark ? 0 : 8;
+        ctx.fill(path);
+        ctx.globalAlpha = 1;
+      }
+    }
+    for (const child of mesh.children) draw(child, transform);
+  };
+  const rims = P.whi === wheels ? P.wl : whPut(new T.Group(), wheels, P.wmat);
+  for (const rim of rims) draw(rim);
+  const shell = P.bdi === body ? P.bl : bodyMake(body, col);
+  for (const part of shell) draw(part);
+  return canvas;
+}
 function progUI() {
+  profileBike();
   try {
     nwLoad();
     nwUI();
@@ -390,8 +529,9 @@ function rewardMap() {
   RANK.slice(1).forEach(([l, n]) => add(l, 'Title: ' + n));
   return [...m.entries()].filter(e => e[0] <= MAXLV).sort((a, b) => a[0] - b[0]);
 }
-function prgShow(on, tab) {
+function prgShow(on, tab, preview) {
   const panel = $('prg');
+  panel._preview = preview;
   panel.style.display = on ? 'block' : 'none';
   if (on) {
     PTAB = tab || 'home';
@@ -460,6 +600,7 @@ function nwRow(name) {
     if (run) row.append(mkEl('span', '', 'Try on from the main menu'));
     else {
       const b = btn('Try on', () => garOpenReward(name), 'lbtn sm go');
+      b.dataset.reward = name;
       b.setAttribute('aria-label', 'Try on ' + name + ' in Garage');
       row.append(b);
     }

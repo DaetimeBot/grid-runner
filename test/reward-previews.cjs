@@ -101,6 +101,8 @@ async function check(browser, label, width, height) {
     });
   assert.equal(await p.evaluate(() => PROG.gfx), 2);
   await p.keyboard.press('Escape');
+  assert(await p.evaluate(()=> PTAB==='home' && $('prg').style.display==='block' && document.activeElement.dataset.reward==='Flame glow'
+    && !document.activeElement.closest('.rewardRow').querySelector('.rewardNew')), 'Back restores the same item without restoring its NEW mark');
   await p.reload();
   await p.waitForFunction(() => PROG.gfx === 2);
   assert.deepEqual(await pending(), ['Gradient trail']);

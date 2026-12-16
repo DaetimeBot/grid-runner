@@ -417,6 +417,7 @@ function gRowEl(r, i) {
   if (r.ac && LIVE && window.GR_LB && GR_LB.profile) {
     const nb = mkEl('button', 'gnm gpl', shown);
     nb.type = 'button';
+    nb.dataset.rider = r.id;
     nb.title = 'Open the profile of ' + shown;
     nb.onclick = () => pfShow(r.id, shown);
     a.append(nb);
@@ -702,6 +703,7 @@ addEventListener('gr-wins', () => {
    the account name, when the account was made, the board numbers, and from the friends hub the level, badges and Claude wins. ===== */
 let pfFor = '';
 function pfShow(id, nm) {
+  menuRemember();
   let L = $('pfd');
   if (!L) {
     L = mkEl('div', 'ui');
@@ -715,6 +717,8 @@ function pfShow(id, nm) {
   L.textContent = '';
   L.append(mkEl('h2', '', clean(nm) || 'Rider'), mkEl('p', 'pfw', 'Loading the profile...'));
   L.style.display = 'block';
+  L.tabIndex = -1;
+  L.focus({ preventScroll: true });
   GR_LB.profile(id)
     .then(j => {
       if (pfFor !== id || L.style.display !== 'block') return;
@@ -726,13 +730,19 @@ function pfShow(id, nm) {
       pfFill(L, id, j);
     })
     .catch(() => {
-      if (pfFor === id)
-        L.querySelector('.pfw') && (L.querySelector('.pfw').textContent = 'Cannot reach the site right now. Try again in a moment.');
+      if (pfFor === id && L.querySelector('.pfw')) {
+        L.querySelector('.pfw').textContent = 'Cannot reach the site right now. Try again in a moment.';
+        L.append(pfBtns(id, nm));
+      }
+    })
+    .finally(() => {
+      if (pfFor === id && document.activeElement === L) L.querySelector('.pfbt button:last-child')?.focus({ preventScroll: true });
     });
 }
 function pfHide() {
   pfFor = '';
   if ($('pfd')) $('pfd').style.display = 'none';
+  menuResume();
 }
 function pfBtns(id, nm) {
   const r = mkEl('div', 'lrow pfbt');

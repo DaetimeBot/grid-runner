@@ -950,7 +950,7 @@ setInterval(() => {
 function tqOpen() {
   if (!lob.r && acNeed('tour', tqOpen))
     return; /* 2.66: guests make an account first (a guest already in a lobby can still go back to it) */
-  lobTour = true;
+  if (!lob.r) lobTour = true;
   showSet(false);
   $('lobby').style.display = 'block';
   renderLobby();

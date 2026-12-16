@@ -27,6 +27,32 @@ function alNext(r) {
   const t = r.re + AL.d.gap - (Date.now() - AL.d.off);
   return t > 0 && t < AL.d.gap + 3000 ? t : 0;
 }
+/* Keep the action buttons mounted across live updates. Only the rows change, so
+   holding a finger down, tabbing or reading a list survives the next poll. */
+function alExpand(open) {
+  $('alDetails').hidden = !open;
+  $('alToggle').setAttribute('aria-expanded', String(open));
+}
+{
+  const compact = matchMedia('(max-width: 860px), (max-height: 720px), (pointer: coarse)');
+  alExpand(!compact.matches);
+  compact.addEventListener('change', () => {
+    alExpand(!compact.matches);
+    alRender();
+  });
+  $('alToggle').onclick = () => {
+    alExpand($('alDetails').hidden);
+    alRender();
+  };
+  $('alQueue').onclick = () => {
+    const r = alRoom();
+    if (run || lob.r || !r?.riders.length) return;
+    AL.q = !AL.q;
+    AL.queuedRoom = r.room;
+    AL.re0 = r.re || 0;
+    alRender();
+  };
+}
 function alRender() {
   const e = $('alive');
   if (!e) return;
@@ -35,61 +61,69 @@ function alRender() {
   document.querySelectorAll('.arenaTarget').forEach(el => {
     if (el.textContent !== String(win)) el.textContent = win;
   });
-  if (!LIVE || !r || !r.riders.length) {
+  if (!LIVE || !r?.riders.length) {
+    if (e.contains(document.activeElement) && ovOn()) $('go').focus({ preventScroll: true });
     e.hidden = true;
-    if (AL.q) {
-      AL.q = false;
-    }
+    AL.q = false;
     return;
   }
   e.hidden = false;
-  e.textContent = '';
   const nx = alNext(r),
-    lead = r.riders[0];
-  const h = mkEl('div', 'alh');
-  h.append(
-    mkEl('i', 'mdot'),
-    mkEl('b', '', 'LIVE'),
-    ' ' +
-      r.riders.length +
-      (r.riders.length === 1 ? ' riding' : ' riding') +
-      (r.watch ? ', ' + r.watch + ' on the menu' : '') +
-      (ADM.ru?.b === 0 ? ' · bots off' : ' · plus bots') +
-      (ADM.ru?.i === 0 ? ' · items off' : '')
+    lead = r.riders[0],
+    seconds = Math.ceil(nx / 1000),
+    rules = ADM.seen ? ADM.ru : r.ru,
+    score = lead.k + '/' + win,
+    label = nx ? 'Next in ' + seconds + 's' : lead.nm,
+    queue = $('alQueue');
+  if (run || lob.r || AL.queuedRoom !== r.room) AL.q = false;
+  const start = AL.q && ((nx && nx < 1200) || (!nx && r.re && r.re !== AL.re0));
+  if (start) AL.q = false;
+  const put = (node, text) => {
+    if (node.textContent !== text) node.textContent = text;
+  };
+  e.classList.toggle('break', !!nx);
+  put($('alFlag'), nx ? 'BREAK' : 'LIVE');
+  put($('alLead'), label);
+  put($('alScore'), nx ? 'First to ' + win : score);
+  $('alToggle').setAttribute(
+    'aria-label',
+    'Standings, ' + (nx ? label + ', first to ' + win : lead.nm + ' leads with ' + lead.k + ' of ' + win)
   );
-  e.append(h);
-  const st = mkEl('div', 'als');
-  st.textContent = nx
-    ? 'Match over. Next match starts in ' + Math.ceil(nx / 1000) + 's'
-    : 'Match in progress · first to ' + win + ' · leader ' + lead.k + '/' + win;
-  if (nx) st.classList.add('nx');
-  e.append(st);
-  const L = mkEl('div', 'all');
-  r.riders.slice(0, 6).forEach((p, i) => {
-    const d = mkEl('div', 'alr'),
-      n = mkEl('span', '');
-    const sw = mkEl('i', 'alc');
-    sw.style.background = hx(colMig(p.c || 0x19e6ff));
-    n.append(mkEl('em', '', i + 1 + '.'), sw, p.nm);
-    if (p.lv) n.append(lvBadge(p.lv));
-    d.append(n, mkEl('b', '', String(p.k)));
-    L.append(d);
-  });
-  if (r.riders.length > 6) L.append(mkEl('small', '', 'and ' + (r.riders.length - 6) + ' more'));
-  e.append(L);
-  const b = btn(
-    AL.q ? 'Queued for the next match · Cancel' : 'Queue for the next match',
-    () => {
-      AL.q = !AL.q;
-      AL.re0 = r.re || 0;
-      if (AL.q) say('Queued: you will drop in when the next match starts');
-      alRender();
-    },
-    'lbtn sm' + (AL.q ? ' go' : '')
+  $('alToggle').title = 'Match standings';
+  queue.disabled = !!lob.r;
+  put(queue, lob.r ? 'Leave lobby to queue' : AL.q ? 'Queued · Cancel' : 'Queue for next match');
+  queue.setAttribute('aria-pressed', String(AL.q));
+
+  const details = $('alDetails');
+  put(
+    details.querySelector('.als'),
+    nx ? 'Match over · next match starts in ' + seconds + 's' : 'Match in progress · first to ' + win + ' · leader ' + score
   );
-  e.append(b);
-  if (AL.q && ((nx && nx < 1200) || (!nx && r.re && r.re !== AL.re0 && !alNext(r)))) {
-    AL.q = false;
+  put(
+    details.querySelector('.alh'),
+    r.riders.length +
+      ' riding' +
+      (r.watch ? ' · ' + r.watch + ' on the menu' : '') +
+      (rules?.b === 0 ? ' · bots off' : ' · plus bots') +
+      (rules?.i === 0 ? ' · items off' : '')
+  );
+  if (!details.hidden) {
+    const L = $('alRows');
+    const rows = document.createDocumentFragment();
+    r.riders.forEach((p, i) => {
+      const d = mkEl('div', 'alr'),
+        n = mkEl('span', ''),
+        sw = mkEl('i', 'alc');
+      sw.style.background = hx(colMig(p.c || 0x19e6ff));
+      n.append(mkEl('em', '', i + 1 + '.'), sw, mkEl('span', 'alName', p.nm));
+      if (p.lv) n.append(lvBadge(p.lv));
+      d.append(n, mkEl('b', '', String(p.k)));
+      rows.append(d);
+    });
+    L.replaceChildren(rows);
+    L.tabIndex = L.scrollHeight > L.clientHeight ? 0 : -1;
+  }
+  if (start && ovOn()) {
     banner('The new match is starting. Good luck!', 2600);
     try {
       SND.play('perk');
@@ -296,15 +330,21 @@ function frAct(a, id) {
 function frJoin(f) {
   const r = String(f.room || '');
   if (!r) return;
+  if (lob.r && r === 'lb-' + lob.code.toLowerCase()) return openFriendMatch();
+  if (lob.r || (run && r.startsWith('lb-'))) {
+    const msg = $('frsend');
+    if (msg) msg.textContent = 'Leave your current ride or lobby first.';
+    return;
+  }
+  if (/^lb-[a-z0-9]{4,8}$/.test(r)) {
+    openFriendMatch();
+    enterLobby(r.slice(3).toUpperCase(), false, false, false, true);
+    return;
+  }
   frShow(false);
   prgShow(false);
   if (run) toMenu();
-  if (/^lb-[a-z0-9]{4,8}$/.test(r)) {
-    showSet(false);
-    $('lobby').style.display = 'block';
-    enterLobby(r.slice(3).toUpperCase(), false);
-  } else if (/^main-[1-9]$/.test(r) && window.GR_ROOT && GR_ROOT.hop) {
-    if (lob.r && lob.started) leaveLobby();
+  if (/^main-[1-9]$/.test(r) && window.GR_ROOT && GR_ROOT.hop) {
     GR_ROOT.hop(+r.slice(5));
     $('go').onclick();
   }
@@ -440,7 +480,7 @@ function frBuild() {
   h.append(mkEl('span', '', 'Friends'), n);
   L.append(h);
   if (rootRoom) {
-    const play = btn('Play with friends', openFriendMatch, 'lbtn frplay');
+    const play = btn(lobEntryLabel(), openFriendMatch, 'lbtn frplay');
     play.setAttribute('aria-controls', 'lobby');
     L.append(play);
     const msg = mkEl('p', 'frnote', frHosting() ? 'Hosting match ' + lob.code + ' · Invite an online friend.' : '');
@@ -567,6 +607,8 @@ function frStat(f) {
 function frList() {
   const e = $('frl');
   if (!e || $('frd').style.display !== 'block') return;
+  const focus = document.activeElement;
+  const activeFriend = e.contains(focus) && focus.closest('.fr')?.dataset.rider;
   const cd = $('frcode');
   if (cd && FR.code) {
     cd.textContent = FR.code;
@@ -619,6 +661,7 @@ function frList() {
         nm = f.nm || 'Rider',
         d = mkEl('div', 'row fr' + (f.un ? ' unr' : '') + (off ? ' off' : '')),
         l = mkEl('div', 'frl1');
+      d.dataset.rider = f.id;
       const m = mkEl('button', 'frmain');
       m.type = 'button';
       m.setAttribute('aria-label', 'Message ' + nm + (f.un ? ', ' + (f.un | 0) + ' new' : ''));
@@ -679,6 +722,10 @@ function frList() {
         if (!ev.target.closest('button')) frThread(f);
       };
       e.append(d);
+      if (activeFriend === f.id) {
+        const next = [...d.querySelectorAll('button')].find(b => !b.disabled && b.className === focus.className);
+        (next || m).focus({ preventScroll: true });
+      }
     });
   if (s.out.length) {
     const w = mkEl('div', 'frwt');
@@ -704,6 +751,7 @@ function dmTime(t) {
   return d.toDateString() === n.toDateString() ? hm : d.toLocaleDateString([], { month: 'short', day: 'numeric' }) + ' ' + hm;
 }
 function frThread(f) {
+  if (FR.view === 'list') menuRemember();
   clearInterval(FR.thPoll);
   FR.view = 'th';
   FR.th = { id: f.id, nm: f.nm || 'Rider', lv: f.lv || 1, last: 0, msgs: [], loaded: false };
@@ -719,6 +767,7 @@ function frBack() {
   FR.view = 'list';
   frBuild();
   frSync();
+  menuResume();
 }
 function frThBuild() {
   const L = $('frd'),

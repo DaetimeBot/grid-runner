@@ -1,0 +1,41 @@
+/* One set of hints, for the last device used. Short landscape keeps the space for Play. */
+#ov #how[data-input] {
+  color: #acd6e1;
+  font:
+    600 13px/1.35 'Segoe UI',
+    system-ui,
+    sans-serif;
+  gap: 6px 16px;
+}
+#ov #how kbd {
+  font:
+    700 12px/1.2 'Segoe UI',
+    system-ui,
+    sans-serif;
+}
+#ov #how[data-input='touch'] .kg + .kg::before {
+  content: '·';
+  color: var(--cy);
+}
+@media (max-width: 860px) and (min-height: 521px) {
+  #ov #how[data-input] {
+    gap: 5px 10px;
+    font-size: 12px;
+  }
+  #ov #how .kg {
+    gap: 4px;
+  }
+  #ov #how[data-input='touch'] {
+    justify-content: center;
+    gap: 5px;
+  }
+}
+@media (max-width: 360px) {
+  #ov #how[data-input='touch'] {
+    font-size: 11px;
+  }
+}
+body.padnav :is(#stg, #lobby, #frd, #gar, #prg, #glb, #dci, #adp) :focus {
+  outline: 2px solid var(--or);
+  outline-offset: 2px;
+}

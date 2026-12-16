@@ -60,6 +60,9 @@ const PARTS = ['Your rider names', 'Back up this name', 'Restore a name'];
     ok(!(await shown('stg')) && (await shown('frd')) && (await p.isVisible('#frLink')), tag + ': linking shortcut opens Friends at Discord and closes Settings');
     await p.locator('#frLink button').filter({hasText:/Link Discord|New code/}).first().click();
     ok(await (async () => { for (let i = 0; i < 40; i++) { if (await p.evaluate(() => /Play a match first|gridlink in any channel|Could not get a code|Wait a few seconds/.test($('frLink').innerText))) return true; await sleep(150); } return false; })(), tag + ': Link Discord answers inline in Friends');
+    await p.click('#dcm');
+    await p.keyboard.press('Escape');
+    ok(await p.evaluate(()=>document.activeElement===$('dcm') && !$('frLink').hidden), tag + ': Back from the community returns to Friends with the link area expanded');
     await p.evaluate(() => {frShow(false);acctGo();});
 
     await p.evaluate(() => { const i = document.querySelector('#stac input[placeholder="Paste a recovery code"]'); i.value = 'nonsense'; [...document.querySelectorAll('#stac button')].find((x) => x.textContent === 'Restore').click(); });

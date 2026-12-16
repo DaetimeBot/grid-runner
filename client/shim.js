@@ -226,6 +226,7 @@
     this.connect();
   };
   R.leave = function () {
+    if (this.left) return Promise.resolve();
     this.left = true;
     clearInterval(this.kt);
     clearInterval(this.pt);
@@ -237,6 +238,7 @@
     if (ws) { ws.onopen = ws.onmessage = ws.onclose = ws.onerror = null; try { ws.close(1000); } catch (e) {} }
     this.rem.clear();
     this.myId = null;
+    if (!this.root) this.fire('roomClosed', {});
     this.subs.clear();
     var w = this.waiters;
     this.waiters = [];

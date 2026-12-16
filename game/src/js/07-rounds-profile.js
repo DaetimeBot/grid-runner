@@ -340,6 +340,7 @@ $('mrow').insertBefore(profileUI(), $('mpen'));
 /* 2.71.3: the name on the menu card gets smaller to fit (down to 13 px) before it is cut short with "...". On a computer the card is
    narrow, and even a starting name like Rider7897 lost its last letters ("Rider7..."). */
 function mnFit() {
+  profileBike();
   const i = $('mrow').querySelector('.prof input');
   if (!i || !i.clientWidth) return;
   i.style.fontSize = '';

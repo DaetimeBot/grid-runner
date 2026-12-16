@@ -9837,9 +9837,6 @@ body.inmenu #itcOff {
 #modeHead {
   justify-content: space-between;
 }
-#rideActions {
-  margin-top: auto;
-}
 #ov #rideActions #go {
   margin-top: 0;
   flex: 1;
@@ -10001,15 +9998,6 @@ body #prg,
   #ov #mnow:not(:empty) {
     font-family: 'Segoe UI', system-ui, sans-serif;
   }
-  #ov .mgo:has(#alive:not([hidden])) .mimg {
-    height: 76px;
-  }
-  #ov .mgo:has(#alive:not([hidden])) .mimg svg {
-    max-height: 72px;
-  }
-  #ov .mgo:has(#alive:not([hidden])) p {
-    display: none;
-  }
 }
 @media (min-width: 861px) and (max-width: 1100px) and (min-height: 521px) {
   #mside {
@@ -10152,11 +10140,6 @@ body #prg,
   #ov #tgo h3 {
     font-size: clamp(17px, 5.2vw, 20px);
   }
-  #ov #tgo #itgb {
-    min-height: 40px;
-    margin-top: 3px;
-    padding-block: 5px;
-  }
   #ov #tdu,
   #ov #tnt {
     padding: 14px;
@@ -10173,15 +10156,6 @@ body #prg,
   }
   #ov #mnav .mnl {
     font-size: clamp(10px, 3vw, 12px);
-  }
-  #ov #alive {
-    order: 2;
-  }
-  #ov #itgb {
-    order: 3;
-  }
-  #ov #mnow {
-    order: 1;
   }
 }
 @media (max-width: 365px) and (min-height: 521px) {
@@ -10236,15 +10210,6 @@ body #prg,
     padding: 9px;
     gap: 5px;
   }
-  #ov #mnow {
-    order: 1;
-  }
-  #ov #alive {
-    order: 2;
-  }
-  #ov #itgb {
-    order: 3;
-  }
 }
 
 /* Keep the reward action beside its title. Short landscape has room for status below the Play buttons. */
@@ -10290,9 +10255,6 @@ body #prg,
     padding: 8px;
     gap: 4px;
   }
-  #ov #tgo #itgb {
-    margin-top: 2px;
-  }
   #ov #tgo:has(#alive:not([hidden])) #mnow {
     display: none;
   }
@@ -10325,6 +10287,364 @@ body #prg,
   #ov #mnav:has(#tadm) {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     grid-auto-flow: row;
+  }
+}
+
+/* A live poll can change everything below Play without moving the action row. */
+#ov #rideActions {
+  margin: 5px 0 0;
+  flex: none;
+}
+#ov #rideActions #go {
+  background: #19e6ff;
+  color: #00161f;
+  box-shadow: 0 0 18px #19e6ff58;
+}
+#ov #tgo .mbody > p,
+#ov #mnow {
+  order: 1;
+}
+#ov #alive {
+  order: 2;
+}
+#ov #tgo #itgb {
+  order: 3;
+  margin: 0;
+  border: 0;
+  background: transparent;
+  min-height: 40px;
+  color: #b4dbe8;
+  font:
+    600 14px/1.25 'Segoe UI',
+    system-ui,
+    sans-serif;
+  padding: 4px 6px;
+}
+#ov #tgo #itgb:hover {
+  background: #19e6ff10;
+}
+#ov #itgb .igcube {
+  width: 22px;
+  height: 22px;
+  border: 1px solid #7db9c9;
+  font-size: 12px;
+  background: #153648;
+  color: #b4dbe8;
+  box-shadow: none;
+  animation: none;
+}
+#ov #itgb .igbt b {
+  font: inherit;
+}
+#ov #itgb .igbt small {
+  display: none;
+}
+#ov #itgb .nw {
+  position: static;
+  color: #ffd87e;
+  background: none;
+  padding: 0;
+}
+#ov #tgo:has(#alive:not([hidden])) :is(#mnow, p) {
+  display: none;
+}
+#ov #alive {
+  margin: 0;
+  padding: 0;
+  gap: 0;
+  background: #061c28;
+  border-color: #20505e;
+  font:
+    500 14px/1.35 'Segoe UI',
+    system-ui,
+    sans-serif;
+}
+#alive button {
+  cursor: pointer;
+  font: inherit;
+  font-weight: 650;
+  color: #dcf9ff;
+  border: none;
+  background: transparent;
+  min-height: 42px;
+  border-radius: 8px;
+}
+#alive button:focus-visible {
+  outline: 2px solid var(--or);
+  outline-offset: -2px;
+}
+#alive button:hover:enabled {
+  background: #0d3540;
+}
+#alive #alToggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 10px;
+  text-align: left;
+}
+#alFlag {
+  color: #68ffa9;
+  letter-spacing: 0.09em;
+  font:
+    800 11px/1 Orbitron,
+    sans-serif;
+}
+#alLead,
+.alr .alName {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.alr .alName {
+  display: block;
+}
+#alScore {
+  font:
+    750 14px/1.3 Orbitron,
+    sans-serif;
+  color: var(--cy);
+}
+#alToggle svg {
+  color: #95cedb;
+}
+#alToggle[aria-expanded='true'] svg {
+  transform: rotate(180deg);
+}
+#alive.break :is(#alFlag, #alScore) {
+  color: #ffd23f;
+}
+#alive #alQueue {
+  color: #7defff;
+  border-top: 1px solid #20505e;
+  border-radius: 0 0 8px 8px;
+  padding: 4px 6px;
+}
+#alive #alQueue[aria-pressed='true'] {
+  color: #9bffbd;
+  background: #154738;
+}
+#alive #alQueue:disabled {
+  cursor: default;
+  color: #a0bdc8;
+  font-weight: 500;
+}
+#alDetails:not([hidden]) {
+  display: grid;
+  gap: 4px;
+  padding: 8px 10px;
+  border-top: 1px solid #20505e;
+  font-size: 13px;
+}
+#alDetails .als {
+  color: #bde8f5;
+}
+#alDetails .alh {
+  display: block;
+  color: #96bbc6;
+}
+#alDetails .all {
+  max-height: 127px;
+  overflow: auto;
+}
+#alDetails .alr > span {
+  flex: 1;
+  margin-right: 6px;
+}
+#alDetails .alr {
+  min-height: 23px;
+}
+
+/* Keep the news slot a consistent size above the wide layout. On upright
+   phones the arena comes first, before the carousel, even for urgent cards. */
+#ov #mfeed > :not(.fnav):not([hidden]) {
+  background: #091721;
+  border-radius: 9px;
+  border-color: #244150;
+  box-shadow: none;
+  padding-block: 5px;
+}
+#ov #mfeed > :is(#tsa, #evb.rdy, #prm.on) {
+  border-color: #bc8a47;
+}
+#ov #mfeed button.lbtn {
+  background: #0d2833;
+  color: #b2f5ff;
+  border-color: #317181;
+}
+#ov #mfeed button.lbtn:hover {
+  background: #184452;
+}
+@media (min-width: 861px) and (min-height: 521px), (max-height: 520px) {
+  #ov #mfeed {
+    height: 94px;
+    grid-template-rows: minmax(0, 1fr) 26px;
+    row-gap: 4px;
+  }
+  #ov #mfeed[hidden] {
+    display: block;
+    visibility: hidden;
+  }
+
+  #ov #mfeed > :not(.fnav) {
+    box-sizing: border-box;
+    min-height: 0;
+    overflow: auto;
+    align-content: safe center;
+    padding-inline: 14px;
+    gap: 4px 12px;
+  }
+  #ov #mfeed small {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    font-size: 14px;
+    line-height: 1.25;
+  }
+}
+@media (min-width: 861px) and (min-height: 521px) {
+  #ov #mprivate {
+    width: 216px;
+  }
+  #ov #tgo:not(:has(#alive:not([hidden]))) #itgb {
+    margin-top: auto;
+  }
+  #ov #mtiles {
+    max-height: none;
+    flex: 0 0 auto;
+    min-height: clamp(320px, calc(100vh - 255px), 560px);
+  }
+  #ov .mimg {
+    height: clamp(68px, calc(28vh - 136px), 114px);
+  }
+  #ov .mimg svg {
+    max-height: 84%;
+  }
+  #ov #alDetails .all {
+    max-height: 101px;
+  }
+  #ov .mbody {
+    gap: 8px;
+    padding-block: 16px;
+  }
+}
+@media (max-width: 860px) and (min-height: 521px) {
+  #ov #tgo {
+    order: 4;
+  }
+  #ov #mfeed {
+    order: 5;
+  }
+  #ov #rideActions #mprivate {
+    flex: 0 0 57%;
+    box-sizing: border-box;
+  }
+  #ov #rideActions #go {
+    font-size: 18px;
+  }
+  #ov #tgo #itgb {
+    padding-block: 2px;
+  }
+  #ov #itgb .igbl {
+    display: none;
+  }
+  #ov #itgb .igbs {
+    display: block;
+  }
+}
+@media (max-height: 520px) {
+  #ov #mfeed {
+    height: 76px;
+    row-gap: 0;
+    grid-template-rows: minmax(0, 1fr) 28px;
+  }
+  #ov #mfeed .fnav button {
+    height: 28px;
+  }
+  #ov #mfeed small {
+    font-size: 12px;
+  }
+  #ov #mfeed #nwr:not([hidden]) {
+    gap: 0 6px;
+    padding-block: 3px;
+  }
+  #ov #rideActions {
+    margin: 0;
+    gap: 4px;
+  }
+  #ov #alive button {
+    min-height: 36px;
+    font-size: 12px;
+  }
+  #ov #alive #alToggle {
+    gap: 4px;
+    padding: 4px;
+  }
+  #ov #alFlag {
+    font-size: 9px;
+  }
+  #ov #alScore {
+    font-size: 12px;
+  }
+  #ov #tgo #itgb {
+    min-height: 34px;
+    font-size: 12px;
+  }
+  #ov #mtiles .mk {
+    line-height: 1.1;
+  }
+}
+
+#ov #mfeed.one {
+  grid-template-rows: auto;
+}
+#ov #mfeed #nwr {
+  animation: none;
+}
+@media (min-width: 861px) and (min-height: 521px) {
+  #ov #mfeed .lbtn {
+    min-height: 36px;
+    padding-inline: 12px;
+  }
+  #ov #mfeed #nwr b {
+    font-size: 12px;
+  }
+}
+@media (min-height: 521px) {
+  #alive:not(.break) #alLead::after {
+    content: ' leads';
+    color: #a4cbd8;
+    font-weight: 500;
+  }
+}
+#alRows:focus-visible {
+  outline: 2px solid var(--or);
+  outline-offset: 2px;
+}
+@media (max-height: 520px) {
+  #alive.break #alFlag {
+    display: none;
+  }
+  #alive.break #alScore {
+    font:
+      700 12px/1.25 'Segoe UI',
+      system-ui,
+      sans-serif;
+  }
+  #ov #alive.break #alLead {
+    white-space: normal;
+  }
+  #ov #mtiles:has(#tnm:not([style*='display: none'])) {
+    grid-template-columns: 1.14fr 0.93fr 1fr;
+  }
+}
+@media (max-height: 520px) and (max-width: 800px) {
+  #ov #alive:not(.break) #alFlag {
+    background: currentColor;
+    font-size: 0;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
   }
 }
 /* Progress overview and exact reward previews */
@@ -11318,6 +11638,77 @@ body.inmenu #stg {
     min-height: 34px;
   }
 }
+/* The paint chip behind the bike doubles as its rim and the non-canvas fallback. */
+#ov #mav {
+  position: relative;
+  overflow: hidden;
+  width: 54px;
+  border-radius: 9px;
+}
+#ov #mav canvas {
+  position: absolute;
+  inset: 1px;
+  width: calc(100% - 2px);
+  height: calc(100% - 2px);
+  border-radius: 8px;
+  pointer-events: none;
+}
+@media (min-width: 861px) and (min-height: 521px) {
+  #ov #mrow {
+    gap: 7px;
+  }
+}
+@media (max-width: 860px), (max-height: 680px) {
+  #ov #mav {
+    width: 46px;
+  }
+}
+@media (max-width: 360px) {
+  #ov #mav {
+    width: 40px;
+  }
+}
+/* One set of hints, for the last device used. Short landscape keeps the space for Play. */
+#ov #how[data-input] {
+  color: #acd6e1;
+  font:
+    600 13px/1.35 'Segoe UI',
+    system-ui,
+    sans-serif;
+  gap: 6px 16px;
+}
+#ov #how kbd {
+  font:
+    700 12px/1.2 'Segoe UI',
+    system-ui,
+    sans-serif;
+}
+#ov #how[data-input='touch'] .kg + .kg::before {
+  content: '·';
+  color: var(--cy);
+}
+@media (max-width: 860px) and (min-height: 521px) {
+  #ov #how[data-input] {
+    gap: 5px 10px;
+    font-size: 12px;
+  }
+  #ov #how .kg {
+    gap: 4px;
+  }
+  #ov #how[data-input='touch'] {
+    justify-content: center;
+    gap: 5px;
+  }
+}
+@media (max-width: 360px) {
+  #ov #how[data-input='touch'] {
+    font-size: 11px;
+  }
+}
+body.padnav :is(#stg, #lobby, #frd, #gar, #prg, #glb, #dci, #adp) :focus {
+  outline: 2px solid var(--or);
+  outline-offset: 2px;
+}
 </style></head><body>
 <canvas id="c"></canvas>
 <div id="hv"></div><div id="hud"><div class="t" id="kills"><span id="k">0</span><small>Derezzes, first to 30<br><b id="stk"></b><b id="lvl"></b></small></div>
@@ -11345,7 +11736,12 @@ body.inmenu #stg {
 <p id="intro">Ride the open grid and trap rivals behind your solid light wall. First to <span class="arenaTarget">30</span> derezzes wins the match, and walls and towers end your run too. Ride close beside a rival's wall to slipstream for a speed boost. Anyone who opens this page joins your arena, on PC or phone. Want a quieter fight? Duel Claude one on one, or start a private match with friends.</p>
 <div id="modeHead"><h2 id="mhd">Choose how to ride</h2></div>
 <div id="mtiles">
-<section id="tgo" class="mtile mgo"><div class="mimg"><svg aria-hidden="true" viewBox="0 0 220 120"><path d="M12 108V64h80V18h116" fill="none" stroke="#19e6ff" stroke-width="4" stroke-linejoin="round"/><path d="M208 108h-60V70h50V40" fill="none" stroke="#ff7a18" stroke-width="4" stroke-linejoin="round"/><circle cx="208" cy="18" r="6" fill="#19e6ff"/><circle cx="198" cy="40" r="6" fill="#ff7a18"/></svg></div><div class="mbody"><span class="mk">Public arena</span><h3>Start riding</h3><p>Jump into the live arena with riders on PC and phone. First to <span class="arenaTarget">30</span> derezzes wins the match.</p><span id="mnow"></span><div id="alive" hidden></div><div id="rideActions"><button id="go" type="button">Play</button><button type="button" id="mprivate" hidden aria-controls="lobby"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="9" cy="7" r="4"/><path d="M2 21v-2a7 7 0 0 1 14 0v2M19 6v8M15 10h8"/></svg>Play with friends</button></div><button id="itgb" class="ui" type="button"><span class="igcube sm" aria-hidden="true">?</span><span class="igbt"><b class="igbl">What&#39;s in the item boxes?</b><b class="igbs">Item guide</b><small>7 items and how to use them</small></span><span class="nw">NEW</span><svg class="igcv" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button></div></section>
+<section id="tgo" class="mtile mgo"><div class="mimg"><svg aria-hidden="true" viewBox="0 0 220 120"><path d="M12 108V64h80V18h116" fill="none" stroke="#19e6ff" stroke-width="4" stroke-linejoin="round"/><path d="M208 108h-60V70h50V40" fill="none" stroke="#ff7a18" stroke-width="4" stroke-linejoin="round"/><circle cx="208" cy="18" r="6" fill="#19e6ff"/><circle cx="198" cy="40" r="6" fill="#ff7a18"/></svg></div><div class="mbody"><span class="mk">Public arena</span><h3>Start riding</h3><p>Jump into the live arena with riders on PC and phone. First to <span class="arenaTarget">30</span> derezzes wins the match.</p><div id="rideActions"><button id="go" type="button">Play</button><button type="button" id="mprivate" hidden aria-controls="lobby"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="9" cy="7" r="4"/><path d="M2 21v-2a7 7 0 0 1 14 0v2M19 6v8M15 10h8"/></svg>Play with friends</button></div><span id="mnow"></span>
+<div id="alive" hidden>
+<button type="button" id="alToggle" aria-controls="alDetails" aria-expanded="false"><span id="alFlag">LIVE</span><span id="alLead"></span><b id="alScore"></b><svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6l5 5 5-5"/></svg></button>
+<button type="button" id="alQueue" aria-pressed="false">Queue for next match</button>
+<div id="alDetails" hidden><div class="als"></div><div class="alh"></div><div class="all" id="alRows" role="region" aria-label="Match standings"></div></div>
+</div><button id="itgb" class="ui" type="button"><span class="igcube sm" aria-hidden="true">?</span><span class="igbt"><b class="igbl">What&#39;s in the item boxes?</b><b class="igbs">Item guide</b><small>7 items and how to use them</small></span><span class="nw">NEW</span><svg class="igcv" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button></div></section>
 <section id="tdu" class="mtile mdu"><div class="mimg"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4l9 9M13 13l-3 3M5 19l5-5M20 4l-9 9M11 13l3 3M19 19l-5-5"/></svg></div><div class="mbody"><span class="mk">One on one</span><h3>1v1 duel vs Claude</h3><p>Claude learns how humans ride and studies your moves as you play. Beat it on Hard for the Claude Slayer reward.</p><button id="duel" type="button">Duel</button></div></section>
 <section id="tnt" class="mtile mtn" style="display:none"><div class="mimg"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h5v4H4zM4 15h5v4H4zM15 10h5v4h-5z"/><path d="M9 7h3v10H9M12 12h3"/></svg></div><div class="mbody"><span class="mk">Competitive brackets</span><h3>Tournament</h3><p>Host a bracket now, schedule one for later or sign up for an upcoming tournament.</p><span class="msub">Scheduled and live brackets</span><small id="tsn" hidden></small><button id="tnm" type="button" style="display:none">Host or sign up</button></div></section>
 </div>
@@ -13244,10 +13640,32 @@ const kPanel = e =>
   !!(e.target && e.target.closest && e.target.closest('#adp,#itg,#stg,#lobby,#glb,#lb,#win,#tnp,#inv,#pz,#prg,#frd,#wn,#dci,#dmn'));
 let kCap = null,
   kMsg = '';
+/* Non-pausing dialogs still own navigation. The compact riding admin controls
+   deliberately leave the bike accessible outside the panel. */
+function kDialog() {
+  return (
+    $('stg').style.display === 'block' ||
+    $('glb').style.display === 'block' ||
+    $('itg').style.display === 'block' ||
+    $('lobby').style.display === 'block'
+  );
+}
+let menuInput = IS_MOBILE ? 'touch' : 'keys';
+function menuInputSet(source) {
+  if (PAD) PAD.act = source === 'pad';
+  if (menuInput === source) return;
+  menuInput = source;
+  kHow();
+}
 function kHow() {
   const h = $('how');
-  if (IS_MOBILE) return;
   h.textContent = '';
+  h.dataset.input = menuInput;
+  if (menuInput === 'pad' && PAD?.on) return padHow(h);
+  if (menuInput === 'touch') {
+    for (const txt of ['Tap sides to turn', 'Hold Boost', 'Tap item to use']) h.append(mkEl('span', 'kg', txt));
+    return;
+  }
   const cap = c => mkEl('kbd', '', kLabel(c)),
     f = a => KB[a].filter(Boolean),
     l = f('L'),
@@ -13270,7 +13688,6 @@ function kHow() {
     g3.append(mkEl('i', '', (it.length > 1 ? 'or ' + it.slice(1).map(kLabel).join(' ') + ', ' : '') + 'use item'));
     h.append(g3);
   }
-  padHow(h);
 }
 function kLabels() {
   if (IS_MOBILE) return;
@@ -13291,11 +13708,11 @@ addEventListener(
   true
 );
 addEventListener('keydown', e => {
-  if (kCap || e.metaKey || kTyping(e) || menuOpen) return;
+  if (kCap || e.metaKey || kTyping(e) || menuOpen || kDialog()) return;
   const c = nk(e.code);
   keys[c] = 1;
   const a = KM[c];
-  if (a && PAD) PAD.act = false; /* 2.77: riding with the keys again: the item slot shows the key, not X */
+  if (a && PAD) menuInputSet('keys');
   if (!e.repeat && run) {
     if (a === 'L' || a === 'R') kArrows = /^Arrow/.test(c);
     if (a === 'L') qTurn(1, evT(e));
@@ -13322,7 +13739,8 @@ addEventListener('blur', () => {
 });
 function tch(e) {
   tl = tr = 0;
-  if (PAD) PAD.act = false;
+  menuInputSet('touch');
+  if (kDialog() || menuOpen) return;
   for (const t of e.touches) {
     if (/^bst/.test(t.target.id) || (t.target.closest && t.target.closest('.ui'))) continue;
     t.clientX < innerWidth / 2 ? (tl = 1) : (tr = 1);
@@ -13377,7 +13795,7 @@ addEventListener(
 addEventListener(
   'touchstart',
   e => {
-    if (!run) return;
+    if (!run || kDialog() || menuOpen) return;
     for (const t of e.changedTouches) {
       if (/^bst/.test(t.target.id) || (t.target.closest && t.target.closest('.ui,#itm'))) continue;
       qTurn(t.clientX < innerWidth / 2 ? 1 : -1, evT(e));
@@ -13388,6 +13806,7 @@ addEventListener(
 const bps = new Set(); /* either boost button holds boost; it stays on until every finger on a boost button has lifted */
 ['bst', 'bst2'].forEach(i =>
   $(i).addEventListener('pointerdown', e => {
+    if (kDialog() || menuOpen) return;
     if (specOn && !P.alive) {
       specStop(); /* 2.64.4: BOOST rides again while you watch a rider, like the boost key on a computer (it did nothing on phones) */
       return;
@@ -13440,10 +13859,7 @@ function lockScreen() {
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden && run) lockScreen();
 });
-if (IS_MOBILE)
-  $('how').innerHTML =
-    '<span class="kg"><kbd>Tap left / right</kbd><i>turn 90&deg;</i></span><span class="kg"><kbd>Hold BOOST</kbd><i>go faster</i></span><span class="kg"><i>Landscape = widest view</i></span>';
-else kHow();
+kHow();
 if (IS_MOBILE) {
   $('lbb').textContent = 'Leaderboard';
 }
@@ -13508,7 +13924,7 @@ let hostId = null,
   pzKey = '';
 const annT = new Map();
 /* ===== levels, XP and rewards (cosmetic only): the tables and state the rest of the game reads ===== */
-const VER = '2.84.0',
+const VER = '2.85.0',
   MAXLV = 100,
   MAXXP = 2e6;
 function NEEDXP(l) {
@@ -15002,6 +15418,7 @@ $('mrow').insertBefore(profileUI(), $('mpen'));
 /* 2.71.3: the name on the menu card gets smaller to fit (down to 13 px) before it is cut short with "...". On a computer the card is
    narrow, and even a starting name like Rider7897 lost its last letters ("Rider7..."). */
 function mnFit() {
+  profileBike();
   const i = $('mrow').querySelector('.prof input');
   if (!i || !i.clientWidth) return;
   i.style.fontSize = '';
@@ -16438,6 +16855,7 @@ function gRowEl(r, i) {
   if (r.ac && LIVE && window.GR_LB && GR_LB.profile) {
     const nb = mkEl('button', 'gnm gpl', shown);
     nb.type = 'button';
+    nb.dataset.rider = r.id;
     nb.title = 'Open the profile of ' + shown;
     nb.onclick = () => pfShow(r.id, shown);
     a.append(nb);
@@ -16723,6 +17141,7 @@ addEventListener('gr-wins', () => {
    the account name, when the account was made, the board numbers, and from the friends hub the level, badges and Claude wins. ===== */
 let pfFor = '';
 function pfShow(id, nm) {
+  menuRemember();
   let L = $('pfd');
   if (!L) {
     L = mkEl('div', 'ui');
@@ -16736,6 +17155,8 @@ function pfShow(id, nm) {
   L.textContent = '';
   L.append(mkEl('h2', '', clean(nm) || 'Rider'), mkEl('p', 'pfw', 'Loading the profile...'));
   L.style.display = 'block';
+  L.tabIndex = -1;
+  L.focus({ preventScroll: true });
   GR_LB.profile(id)
     .then(j => {
       if (pfFor !== id || L.style.display !== 'block') return;
@@ -16747,13 +17168,19 @@ function pfShow(id, nm) {
       pfFill(L, id, j);
     })
     .catch(() => {
-      if (pfFor === id)
-        L.querySelector('.pfw') && (L.querySelector('.pfw').textContent = 'Cannot reach the site right now. Try again in a moment.');
+      if (pfFor === id && L.querySelector('.pfw')) {
+        L.querySelector('.pfw').textContent = 'Cannot reach the site right now. Try again in a moment.';
+        L.append(pfBtns(id, nm));
+      }
+    })
+    .finally(() => {
+      if (pfFor === id && document.activeElement === L) L.querySelector('.pfbt button:last-child')?.focus({ preventScroll: true });
     });
 }
 function pfHide() {
   pfFor = '';
   if ($('pfd')) $('pfd').style.display = 'none';
+  menuResume();
 }
 function pfBtns(id, nm) {
   const r = mkEl('div', 'lrow pfbt');
@@ -20735,7 +21162,146 @@ function plvFill(pc, i) {
     if (br) pc.append(br);
   }
 }
+/* A single still of the equipped bike. Defer until after startup, and never draw during a ride
+   or from the Garage's temporary preview. The existing color chip remains the fallback. */
+function profileBike() {
+  if (!GAR || run || GAR.on || profileBike.pending) return;
+  profileBike.pending = true;
+  const paint = () => {
+    profileBike.pending = false;
+    const av = $('mav');
+    if (!av || run || GAR.on) return;
+    try {
+      const col = colOK(myCol) ? myCol : BASEPAL[0],
+        body = bdIdx(bdEq()),
+        wheels = whIdx(whEq()),
+        fx = GLOW[PROG.gfx],
+        glow = fx && okL(fx[1], fx[3]) ? PROG.gfx : 0,
+        key = [col, body, wheels, glow].join('/');
+      if (key === av.dataset.bike) return;
+      const image = bikePortrait(col, body, wheels, glow);
+      av.replaceChildren(image);
+      av.dataset.bike = key;
+      av.title = [BODY[body][1], WHL[wheels][1], GLOW[glow][0] + ' glow'].join(' · ');
+    } catch {
+      av.replaceChildren();
+      delete av.dataset.bike;
+      av.removeAttribute('title');
+    }
+  };
+  if (window.requestIdleCallback) requestIdleCallback(paint, { timeout: 450 });
+  else setTimeout(paint, 0);
+}
+/* Project the game's actual meshes in bike-local space. One small 2D canvas, with no
+   animation loop or GPU readback. Use the canonical parts if ownership changed since the last ride. */
+function bikePortrait(col, body, wheels, glow) {
+  const canvas = document.createElement('canvas');
+  canvas.width = 216;
+  canvas.height = 152;
+  const ctx = canvas.getContext('2d'),
+    color = hx(col),
+    accent =
+      [
+        color,
+        color,
+        '#ff6a1a',
+        '#4fd8ff',
+        '#bfeaff',
+        '#ffd86b',
+        '#ff4cad',
+        '#4affab',
+        '#995aff',
+        '#ffc94a',
+        '#d97757',
+        '#ffb084',
+        color,
+        '#ff52ac',
+        '#8a5cff',
+        '#b8ff4a',
+        '#5fd7ff',
+        '#dff6ff',
+        '#00ff41',
+        '#9db6ff',
+        color
+      ][glow] || color;
+  ctx.fillStyle = '#030913';
+  ctx.fillRect(0, 0, 216, 152);
+  const aura = ctx.createRadialGradient(96, glow ? 104 : 72, 4, 96, glow ? 104 : 72, 122);
+  aura.addColorStop(0, accent + (glow ? 'ad' : '42'));
+  aura.addColorStop(1, accent + '00');
+  ctx.fillStyle = aura;
+  ctx.fillRect(0, 0, 216, 152);
+  ctx.translate(110, 78);
+  ctx.rotate(-0.15);
+  ctx.scale(55, 55);
+  ctx.shadowColor = color;
+  ctx.shadowBlur = 8;
+  ctx.fillStyle = color;
+  ctx.fillRect(-2.2, -0.05, 1.45, 0.055);
+  ctx.fillRect(-2.2, 0.14, 1.1, 0.025);
+  if (glow) {
+    ctx.shadowColor = accent;
+    ctx.fillStyle = accent;
+    ctx.beginPath();
+    ctx.ellipse(0, 0.72, 1.47, 0.05, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  const draw = (mesh, parent) => {
+    const transform = new T.Matrix4().compose(mesh.position, mesh.quaternion, mesh.scale);
+    if (parent) transform.premultiply(parent);
+    if (mesh.geometry) {
+      const geom = mesh.geometry,
+        pos = geom.attributes.position,
+        path = new Path2D(),
+        v = new T.Vector3(),
+        pts = Array.from({ length: pos.count }, (_, i) => {
+          v.fromBufferAttribute(pos, i).applyMatrix4(transform);
+          return [v.z * 0.98 + v.x * 0.2, 0.72 - v.y + v.x * 0.18];
+        });
+      const edge = mesh.isLineSegments;
+      if (edge) {
+        for (let i = 0; i < pts.length; i += 2) {
+          path.moveTo(...pts[i]);
+          path.lineTo(...pts[i + 1]);
+        }
+        ctx.shadowColor = color;
+        ctx.shadowBlur = 4;
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 0.042;
+        ctx.stroke(path);
+      } else {
+        const indices = geom.index?.array,
+          point = i => pts[indices ? indices[i] : i];
+        for (let i = 0; i < (indices?.length || pts.length); i += 3) {
+          const a = point(i),
+            b = point(i + 1),
+            c = point(i + 2);
+          /* A single winding fills the whole projected silhouette without seams. */
+          if ((b[0] - a[0]) * (c[1] - a[1]) < (c[0] - a[0]) * (b[1] - a[1])) continue;
+          path.moveTo(...a);
+          path.lineTo(...b);
+          path.lineTo(...c);
+          path.closePath();
+        }
+        const dark = mesh.material.color.getHex() === BD_DARK;
+        ctx.globalAlpha = mesh.material.opacity;
+        ctx.fillStyle = dark ? '#071527' : color;
+        ctx.shadowColor = color;
+        ctx.shadowBlur = dark ? 0 : 8;
+        ctx.fill(path);
+        ctx.globalAlpha = 1;
+      }
+    }
+    for (const child of mesh.children) draw(child, transform);
+  };
+  const rims = P.whi === wheels ? P.wl : whPut(new T.Group(), wheels, P.wmat);
+  for (const rim of rims) draw(rim);
+  const shell = P.bdi === body ? P.bl : bodyMake(body, col);
+  for (const part of shell) draw(part);
+  return canvas;
+}
 function progUI() {
+  profileBike();
   try {
     nwLoad();
     nwUI();
@@ -20778,8 +21344,9 @@ function rewardMap() {
   RANK.slice(1).forEach(([l, n]) => add(l, 'Title: ' + n));
   return [...m.entries()].filter(e => e[0] <= MAXLV).sort((a, b) => a[0] - b[0]);
 }
-function prgShow(on, tab) {
+function prgShow(on, tab, preview) {
   const panel = $('prg');
+  panel._preview = preview;
   panel.style.display = on ? 'block' : 'none';
   if (on) {
     PTAB = tab || 'home';
@@ -20848,6 +21415,7 @@ function nwRow(name) {
     if (run) row.append(mkEl('span', '', 'Try on from the main menu'));
     else {
       const b = btn('Try on', () => garOpenReward(name), 'lbtn sm go');
+      b.dataset.reward = name;
       b.setAttribute('aria-label', 'Try on ' + name + ' in Garage');
       row.append(b);
     }
@@ -22305,6 +22873,7 @@ function acRefresh() {
 }
 /* Open Account in Settings or the linking controls in Friends. */
 function acctGo(dl) {
+  if (dl) menuVisit('frd');
   prgShow(false);
   if (dl) {
     showSet(false);
@@ -22444,6 +23013,7 @@ function frCommunity(L) {
   const join = btn(
     'Discord community',
     () => {
+      menuVisit('dci');
       frShow(false);
       dcShow(true);
     },
@@ -23288,11 +23858,7 @@ function dcOpen() {
 function dcShow(on) {
   const L = $('dci');
   L.style.display = on ? 'block' : 'none';
-  if (!on) {
-    frShow(true);
-    $('dcm')?.focus();
-    return;
-  }
+  if (!on) return;
   L.textContent = '';
   L.append(mkEl('h2', '', "Daetimeboy's Club on Discord"), mkEl('p', '', 'The home of Grid Runner riders. Here is what you can do there:'));
   const ul = mkEl('ul', 'dcl');
@@ -23305,7 +23871,7 @@ function dcShow(on) {
   const r = mkEl('div', 'lrow');
   r.append(
     btn('Join the Discord', dcOpen, 'lbtn go'),
-    btn('Close', () => dcShow(false), 'lbtn')
+    btn('Back', () => menuBack('dci') || dcShow(false), 'lbtn')
   );
   L.append(r);
 }
@@ -23338,6 +23904,32 @@ function alNext(r) {
   const t = r.re + AL.d.gap - (Date.now() - AL.d.off);
   return t > 0 && t < AL.d.gap + 3000 ? t : 0;
 }
+/* Keep the action buttons mounted across live updates. Only the rows change, so
+   holding a finger down, tabbing or reading a list survives the next poll. */
+function alExpand(open) {
+  $('alDetails').hidden = !open;
+  $('alToggle').setAttribute('aria-expanded', String(open));
+}
+{
+  const compact = matchMedia('(max-width: 860px), (max-height: 720px), (pointer: coarse)');
+  alExpand(!compact.matches);
+  compact.addEventListener('change', () => {
+    alExpand(!compact.matches);
+    alRender();
+  });
+  $('alToggle').onclick = () => {
+    alExpand($('alDetails').hidden);
+    alRender();
+  };
+  $('alQueue').onclick = () => {
+    const r = alRoom();
+    if (run || lob.r || !r?.riders.length) return;
+    AL.q = !AL.q;
+    AL.queuedRoom = r.room;
+    AL.re0 = r.re || 0;
+    alRender();
+  };
+}
 function alRender() {
   const e = $('alive');
   if (!e) return;
@@ -23346,61 +23938,69 @@ function alRender() {
   document.querySelectorAll('.arenaTarget').forEach(el => {
     if (el.textContent !== String(win)) el.textContent = win;
   });
-  if (!LIVE || !r || !r.riders.length) {
+  if (!LIVE || !r?.riders.length) {
+    if (e.contains(document.activeElement) && ovOn()) $('go').focus({ preventScroll: true });
     e.hidden = true;
-    if (AL.q) {
-      AL.q = false;
-    }
+    AL.q = false;
     return;
   }
   e.hidden = false;
-  e.textContent = '';
   const nx = alNext(r),
-    lead = r.riders[0];
-  const h = mkEl('div', 'alh');
-  h.append(
-    mkEl('i', 'mdot'),
-    mkEl('b', '', 'LIVE'),
-    ' ' +
-      r.riders.length +
-      (r.riders.length === 1 ? ' riding' : ' riding') +
-      (r.watch ? ', ' + r.watch + ' on the menu' : '') +
-      (ADM.ru?.b === 0 ? ' · bots off' : ' · plus bots') +
-      (ADM.ru?.i === 0 ? ' · items off' : '')
+    lead = r.riders[0],
+    seconds = Math.ceil(nx / 1000),
+    rules = ADM.seen ? ADM.ru : r.ru,
+    score = lead.k + '/' + win,
+    label = nx ? 'Next in ' + seconds + 's' : lead.nm,
+    queue = $('alQueue');
+  if (run || lob.r || AL.queuedRoom !== r.room) AL.q = false;
+  const start = AL.q && ((nx && nx < 1200) || (!nx && r.re && r.re !== AL.re0));
+  if (start) AL.q = false;
+  const put = (node, text) => {
+    if (node.textContent !== text) node.textContent = text;
+  };
+  e.classList.toggle('break', !!nx);
+  put($('alFlag'), nx ? 'BREAK' : 'LIVE');
+  put($('alLead'), label);
+  put($('alScore'), nx ? 'First to ' + win : score);
+  $('alToggle').setAttribute(
+    'aria-label',
+    'Standings, ' + (nx ? label + ', first to ' + win : lead.nm + ' leads with ' + lead.k + ' of ' + win)
   );
-  e.append(h);
-  const st = mkEl('div', 'als');
-  st.textContent = nx
-    ? 'Match over. Next match starts in ' + Math.ceil(nx / 1000) + 's'
-    : 'Match in progress · first to ' + win + ' · leader ' + lead.k + '/' + win;
-  if (nx) st.classList.add('nx');
-  e.append(st);
-  const L = mkEl('div', 'all');
-  r.riders.slice(0, 6).forEach((p, i) => {
-    const d = mkEl('div', 'alr'),
-      n = mkEl('span', '');
-    const sw = mkEl('i', 'alc');
-    sw.style.background = hx(colMig(p.c || 0x19e6ff));
-    n.append(mkEl('em', '', i + 1 + '.'), sw, p.nm);
-    if (p.lv) n.append(lvBadge(p.lv));
-    d.append(n, mkEl('b', '', String(p.k)));
-    L.append(d);
-  });
-  if (r.riders.length > 6) L.append(mkEl('small', '', 'and ' + (r.riders.length - 6) + ' more'));
-  e.append(L);
-  const b = btn(
-    AL.q ? 'Queued for the next match · Cancel' : 'Queue for the next match',
-    () => {
-      AL.q = !AL.q;
-      AL.re0 = r.re || 0;
-      if (AL.q) say('Queued: you will drop in when the next match starts');
-      alRender();
-    },
-    'lbtn sm' + (AL.q ? ' go' : '')
+  $('alToggle').title = 'Match standings';
+  queue.disabled = !!lob.r;
+  put(queue, lob.r ? 'Leave lobby to queue' : AL.q ? 'Queued · Cancel' : 'Queue for next match');
+  queue.setAttribute('aria-pressed', String(AL.q));
+
+  const details = $('alDetails');
+  put(
+    details.querySelector('.als'),
+    nx ? 'Match over · next match starts in ' + seconds + 's' : 'Match in progress · first to ' + win + ' · leader ' + score
   );
-  e.append(b);
-  if (AL.q && ((nx && nx < 1200) || (!nx && r.re && r.re !== AL.re0 && !alNext(r)))) {
-    AL.q = false;
+  put(
+    details.querySelector('.alh'),
+    r.riders.length +
+      ' riding' +
+      (r.watch ? ' · ' + r.watch + ' on the menu' : '') +
+      (rules?.b === 0 ? ' · bots off' : ' · plus bots') +
+      (rules?.i === 0 ? ' · items off' : '')
+  );
+  if (!details.hidden) {
+    const L = $('alRows');
+    const rows = document.createDocumentFragment();
+    r.riders.forEach((p, i) => {
+      const d = mkEl('div', 'alr'),
+        n = mkEl('span', ''),
+        sw = mkEl('i', 'alc');
+      sw.style.background = hx(colMig(p.c || 0x19e6ff));
+      n.append(mkEl('em', '', i + 1 + '.'), sw, mkEl('span', 'alName', p.nm));
+      if (p.lv) n.append(lvBadge(p.lv));
+      d.append(n, mkEl('b', '', String(p.k)));
+      rows.append(d);
+    });
+    L.replaceChildren(rows);
+    L.tabIndex = L.scrollHeight > L.clientHeight ? 0 : -1;
+  }
+  if (start && ovOn()) {
     banner('The new match is starting. Good luck!', 2600);
     try {
       SND.play('perk');
@@ -23607,15 +24207,21 @@ function frAct(a, id) {
 function frJoin(f) {
   const r = String(f.room || '');
   if (!r) return;
+  if (lob.r && r === 'lb-' + lob.code.toLowerCase()) return openFriendMatch();
+  if (lob.r || (run && r.startsWith('lb-'))) {
+    const msg = $('frsend');
+    if (msg) msg.textContent = 'Leave your current ride or lobby first.';
+    return;
+  }
+  if (/^lb-[a-z0-9]{4,8}$/.test(r)) {
+    openFriendMatch();
+    enterLobby(r.slice(3).toUpperCase(), false, false, false, true);
+    return;
+  }
   frShow(false);
   prgShow(false);
   if (run) toMenu();
-  if (/^lb-[a-z0-9]{4,8}$/.test(r)) {
-    showSet(false);
-    $('lobby').style.display = 'block';
-    enterLobby(r.slice(3).toUpperCase(), false);
-  } else if (/^main-[1-9]$/.test(r) && window.GR_ROOT && GR_ROOT.hop) {
-    if (lob.r && lob.started) leaveLobby();
+  if (/^main-[1-9]$/.test(r) && window.GR_ROOT && GR_ROOT.hop) {
     GR_ROOT.hop(+r.slice(5));
     $('go').onclick();
   }
@@ -23751,7 +24357,7 @@ function frBuild() {
   h.append(mkEl('span', '', 'Friends'), n);
   L.append(h);
   if (rootRoom) {
-    const play = btn('Play with friends', openFriendMatch, 'lbtn frplay');
+    const play = btn(lobEntryLabel(), openFriendMatch, 'lbtn frplay');
     play.setAttribute('aria-controls', 'lobby');
     L.append(play);
     const msg = mkEl('p', 'frnote', frHosting() ? 'Hosting match ' + lob.code + ' · Invite an online friend.' : '');
@@ -23878,6 +24484,8 @@ function frStat(f) {
 function frList() {
   const e = $('frl');
   if (!e || $('frd').style.display !== 'block') return;
+  const focus = document.activeElement;
+  const activeFriend = e.contains(focus) && focus.closest('.fr')?.dataset.rider;
   const cd = $('frcode');
   if (cd && FR.code) {
     cd.textContent = FR.code;
@@ -23930,6 +24538,7 @@ function frList() {
         nm = f.nm || 'Rider',
         d = mkEl('div', 'row fr' + (f.un ? ' unr' : '') + (off ? ' off' : '')),
         l = mkEl('div', 'frl1');
+      d.dataset.rider = f.id;
       const m = mkEl('button', 'frmain');
       m.type = 'button';
       m.setAttribute('aria-label', 'Message ' + nm + (f.un ? ', ' + (f.un | 0) + ' new' : ''));
@@ -23990,6 +24599,10 @@ function frList() {
         if (!ev.target.closest('button')) frThread(f);
       };
       e.append(d);
+      if (activeFriend === f.id) {
+        const next = [...d.querySelectorAll('button')].find(b => !b.disabled && b.className === focus.className);
+        (next || m).focus({ preventScroll: true });
+      }
     });
   if (s.out.length) {
     const w = mkEl('div', 'frwt');
@@ -24015,6 +24628,7 @@ function dmTime(t) {
   return d.toDateString() === n.toDateString() ? hm : d.toLocaleDateString([], { month: 'short', day: 'numeric' }) + ' ' + hm;
 }
 function frThread(f) {
+  if (FR.view === 'list') menuRemember();
   clearInterval(FR.thPoll);
   FR.view = 'th';
   FR.th = { id: f.id, nm: f.nm || 'Rider', lv: f.lv || 1, last: 0, msgs: [], loaded: false };
@@ -24030,6 +24644,7 @@ function frBack() {
   FR.view = 'list';
   frBuild();
   frSync();
+  menuResume();
 }
 function frThBuild() {
   const L = $('frd'),
@@ -24280,6 +24895,15 @@ function verText() {
   return 'v' + VER + (b ? ' · ' + b : LIVE ? '' : ' · Claude');
 }
 const CHANGES = [
+  [
+    '2.85.0',
+    'A steadier ride menu',
+    [
+      'Play stays in place as the arena changes. Tap the live score to see the standings, or queue for the next match.',
+      'Return to lobby takes you back to your private room. Your rider card shows the bike you have equipped.',
+      'Back remembers where you were, and menu hints follow your keyboard, controller or touch controls.'
+    ]
+  ],
   [
     '2.84.0',
     'A new ride menu and Garage',
@@ -25500,6 +26124,11 @@ addEventListener(
   'keydown',
   e => {
     if (e.code !== 'Escape') return;
+    if (!kCap && menuBack()) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      return;
+    }
     if (GAR.on) {
       e.preventDefault();
       e.stopImmediatePropagation();
@@ -25535,6 +26164,7 @@ addEventListener(
 );
 /* the tournament and private match screen: hidden, not left (the rider stays in a lobby they joined; Leave does that) */
 function lobHide() {
+  lobJoin = null;
   $('lobby').style.display = 'none';
   if (!lob.r) lobTour = false;
 }
@@ -25593,7 +26223,7 @@ addEventListener(
     if (top === 'rwd') return PNL.rwd();
     e.preventDefault();
     e.stopPropagation();
-    PNL[top]();
+    if (!menuBack(top)) PNL[top]();
   },
   true
 );
@@ -25611,7 +26241,7 @@ function pnlX(id) {
       '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg>';
     b.onclick = e => {
       e.stopPropagation();
-      PNL[id]();
+      if (!menuBack(id)) PNL[id]();
     };
     w.append(b);
     el.prepend(w);
@@ -25634,7 +26264,7 @@ addEventListener(
       ['frd', () => frShow(false)]
     ].filter(o => $(o[0]).style.display === 'block');
     if (!open.length || open.some(o => t.closest('#' + o[0]))) return;
-    for (const o of open) o[1]();
+    for (const o of open) if (!menuBack(o[0])) o[1]();
     const sw = ev => {
         ev.stopPropagation();
         ev.preventDefault();
@@ -25669,6 +26299,7 @@ const ALPH = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789',
   CODE_RE = /^[A-HJ-NP-Z2-9]{4,8}$/;
 const lobNew = () => ({ r: null, code: null, rd: 0, members: [], started: false, unsubs: [], inv: new Set(), sending: new Set() });
 let lob = lobNew(),
+  lobJoin = null,
   friends = [],
   fDoc = null,
   rootRoom = null,
@@ -25820,7 +26451,7 @@ function startMatch(sec) {
     .emit('go', { c: lob.code, g: lobCfg(), s: typeof sec === 'number' ? sec | 0 : 0 })
     .catch(() => lobMsg('Only contributors can start a private match.'));
 }
-async function enterLobby(code, host, tour, fromInvite = false) {
+async function enterLobby(code, host, tour, fromInvite = false, fromFriend = false) {
   code = String(code || '')
     .toUpperCase()
     .replace(/[^A-Z0-9]/g, '')
@@ -25833,21 +26464,31 @@ async function enterLobby(code, host, tour, fromInvite = false) {
     lobMsg('Private matches need the live room feature, which is not available here.');
     return;
   }
-  if (fromInvite && (run || lob.r)) return;
-  if (lob.r) await leaveLobby();
-  const prior = lob,
+  /* Return is a view change, never a second connection. A delayed invitation
+     or scheduled callback cannot replace a lobby the rider has already joined. */
+  if (lob.r) {
+    if (lob.code !== code) lobMsg('Leave your current lobby before joining another.');
+    else renderLobby();
+    return;
+  }
+  if (lobJoin || ((fromInvite || fromFriend) && run)) return;
+  const attempt = (lobJoin = {}),
     rider = PRO.cur;
   try {
     const nr = await rootRoom.join('lb-' + code.toLowerCase());
+    if (lobJoin !== attempt || lob.r || PRO.cur !== rider) {
+      await nr.leave();
+      return;
+    }
     /* An old invitation must not create a new empty lobby or replace a match the
        rider entered while the handshake was in flight. Manual codes keep their old behavior. */
-    if (fromInvite) {
-      if (run || lob !== prior || PRO.cur !== rider || $('lobby').style.display !== 'block') {
+    if (fromInvite || fromFriend) {
+      if (run || $('lobby').style.display !== 'block') {
         await nr.leave();
         return;
       }
-      if (!nr.peers().some(p => !p.isMe && p.presence?.hs && !p.presence.tn && !p.presence.pl)) {
-        lobMsg('This invite has ended. Ask your friend for a new one.');
+      if (!nr.peers().some(p => !p.isMe && (fromFriend ? p.presence?.pl : p.presence?.hs && !p.presence.tn && !p.presence.pl))) {
+        lobMsg(fromFriend ? 'Your friend’s match has ended.' : 'This invite has ended. Ask your friend for a new one.');
         await nr.leave();
         return;
       }
@@ -25868,9 +26509,16 @@ async function enterLobby(code, host, tour, fromInvite = false) {
       nd: dlMissing() ? 1 : 0
     }).catch(() => {});
     lob.unsubs = [
+      nr.on('roomClosed', () => {
+        if (lob.r !== nr) return;
+        if (run && lob.started) toMenu();
+        else leaveLobby();
+        lobMsg('Disconnected from the lobby. Use its code to rejoin.');
+      }),
       nr.onPeers(ch => {
+        if (lob.r !== nr) return;
         lob.members = ch.peers.filter(p => p.kind === 'viewer');
-        tourSync();
+        if (!lobReconnecting()) tourSync();
         renderLobby();
       }),
       nr.on('go', m => {
@@ -25893,10 +26541,13 @@ async function enterLobby(code, host, tour, fromInvite = false) {
     if (host && tour) tnNew();
     renderLobby();
   } catch (e) {
-    lobMsg('Could not open that match. Try again.');
+    if (lobJoin === attempt) lobMsg('Could not open that match. Try again.');
+  } finally {
+    if (lobJoin === attempt) lobJoin = null;
   }
 }
 async function leaveLobby() {
+  lobJoin = null;
   if (!lob.r) return;
   tcdStop();
   crLeft();
@@ -25908,6 +26559,7 @@ async function leaveLobby() {
   const r = lob.r;
   lob = lobNew();
   tnReset();
+  lobEntrySync();
   try {
     await r.leave();
   } catch (e) {}
@@ -25919,7 +26571,31 @@ function onlineIds() {
   for (const p of rootRoom.peers()) if (p.kind === 'viewer' && !p.isMe && p.by) s.add(p.by);
   return [...s];
 }
-function openFriendMatch() {
+function lobReconnecting() {
+  return !!(LIVE && lob.r && lob.r.open && !lob.r.open());
+}
+function lobEntryLabel() {
+  if (!lob.r || !lob.code || TN || TS) return 'Play with friends';
+  return lobReconnecting() ? 'Reconnecting…' : 'Return to lobby';
+}
+/* Keep the button and its SVG in place so a peer refresh cannot steal focus. */
+let lobEntryState = '';
+function lobEntrySync() {
+  const label = lobEntryLabel(),
+    state = (lob.code || '') + '/' + label;
+  if (state === lobEntryState) return;
+  lobEntryState = state;
+  $('mprivate').lastChild.textContent = label;
+  const play = $('frd').querySelector('.frplay');
+  if (play) {
+    play.textContent = label;
+    $('frsend').textContent = frHosting() ? 'Hosting match ' + lob.code + ' · Invite an online friend.' : '';
+    frList();
+  }
+  if (ovOn()) alRender();
+}
+function openFriendMatch(restoring) {
+  if (restoring !== true) menuVisit('lobby');
   frShow(false);
   prgShow(false);
   showSet(false);
@@ -25932,6 +26608,7 @@ function openFriendMatch() {
   $('lobby').scrollTop = 0;
 }
 function renderLobby() {
+  lobEntrySync();
   tqUi();
   const L = $('lobby');
   if (!L || L.style.display !== 'block') return;
@@ -25942,6 +26619,13 @@ function renderLobby() {
   L.append(mkEl('h2', '', tsx ? tsx.t : tour ? 'Tournament' : 'Private match'));
   if (tsx && !tsx.op) L.append(mkEl('p', '', 'Scheduled for ' + tsWhen(tsx.at) + '. ' + tsx.n + ' signed up.'));
   if (lobMsgT) L.append(mkEl('p', 'warn', lobMsgT));
+  if (lobReconnecting()) {
+    const actions = mkEl('div', 'lrow');
+    if (!lob.started) actions.append(btn(tour ? 'Leave tournament' : 'Leave match', leaveLobby));
+    actions.append(btn('Close', () => menuBack('lobby') || lobHide(), 'lbtn go'));
+    L.append(mkEl('p', 'warn', 'Reconnecting to lobby ' + lob.code + '…'), actions);
+    return;
+  }
   const on = new Set(onlineIds()),
     inM = new Set(lob.members.map(p => p.by).filter(Boolean)),
     ids = [];
@@ -26049,6 +26733,7 @@ function renderLobby() {
         btn(
           'Invite friends',
           () => {
+            menuVisit('frd');
             lobHide();
             frShow(true);
           },
@@ -26202,7 +26887,7 @@ function renderLobby() {
   if (!LIVE) L.append(s, res);
   const foot = mkEl('div', 'lrow');
   if (lob.r && !lob.started) foot.append(btn(tour ? 'Leave tournament' : 'Leave match', leaveLobby));
-  foot.append(btn('Close', lobHide, 'lbtn go'));
+  foot.append(btn('Close', () => menuBack('lobby') || lobHide(), 'lbtn go'));
   L.append(foot);
 }
 function friendRows(L, on, inM, canInvite) {
@@ -27182,7 +27867,7 @@ setInterval(() => {
 function tqOpen() {
   if (!lob.r && acNeed('tour', tqOpen))
     return; /* 2.66: guests make an account first (a guest already in a lobby can still go back to it) */
-  lobTour = true;
+  if (!lob.r) lobTour = true;
   showSet(false);
   $('lobby').style.display = 'block';
   renderLobby();
@@ -29324,6 +30009,7 @@ if (VC) {
   });
 }
 /* Measure the actual drawn frames after the FPS limiter, even on the menu or with the HUD counter off. */
+const stPositions = new Map();
 let stTab = 'gameplay',
   stPerf = null;
 function stFrame(ms) {
@@ -29347,12 +30033,14 @@ function stFrame(ms) {
 }
 function stSelect(name) {
   const host = $('stg');
+  if (host.firstChild && stTab === name) return;
+  if (host.firstChild) stPositions.set(stTab, host.scrollTop);
   stTab = name;
   kCap = null;
   kMsg = '';
   const key = host.querySelector('[data-panel="' + name + '"]');
   renderSet();
-  host.scrollTop = 0;
+  host.scrollTop = stPositions.get(name) || 0;
   if (key) host.querySelector('[data-panel="' + name + '"]')?.focus({ preventScroll: true });
 }
 function renderSet() {
@@ -29689,10 +30377,12 @@ function renderSet() {
 function showSet(on, section = 'gameplay') {
   kCap = null;
   kMsg = '';
+  if (on && run) clearInput();
   $('stg').style.display = on ? 'block' : 'none';
   if (VC) VC.preview(!!on);
   if (on) stSelect(section);
   else {
+    stPositions.clear();
     stPerf = null;
     $('stg').textContent = '';
   }
@@ -29727,7 +30417,8 @@ addEventListener('keydown', e => {
   openMenu();
 });
 addEventListener('keydown', e => {
-  if (e.code !== 'KeyP' || e.repeat || kCap || e.metaKey || e.ctrlKey || e.altKey || kTyping(e) || KM[nk(e.code)] || !run) return;
+  if (e.code !== 'KeyP' || e.repeat || kCap || kDialog() || e.metaKey || e.ctrlKey || e.altKey || kTyping(e) || KM[nk(e.code)] || !run)
+    return;
   e.preventDefault();
   menuOpen ? closeMenu() : openMenu();
 });
@@ -31602,17 +32293,37 @@ function garReward(name) {
   const x = garItems(tab).find(x => x.ok && garRewardName(tab, x) === name);
   return x ? { tab, v: x.v } : null;
 }
+profileBike();
 function garOpenReward(name) {
   const item = garReward(name);
   if (!item || run || !document.body.classList.contains('inmenu')) return false;
-  rwdShow(null);
   garShow(true, item);
   return GAR.on;
+}
+/* Return from the linking panel to the same preview, never to a pending purchase.
+   Read available items again in case the rider's wallet changed while away. */
+function garResume(state) {
+  garShow(true);
+  if (!GAR.on || !state || !GTABS.some(([k]) => k === state.tab)) return;
+  GAR.tab = state.tab;
+  GAR.filter = ['new', 'owned'].includes(state.filter) ? state.filter : 'all';
+  for (const [k] of GTABS) {
+    const key = garKey[k],
+      item = garItems(k).find(x => x.v === state.pv?.[key]);
+    if (item && (GAR.filter === 'all' || item.ok)) {
+      GAR.pv[key] = item.v;
+      if (k === GAR.tab && item.ok && state.notice === garRewardName(k, item)) GAR.notice = state.notice;
+    }
+  }
+  garApply();
+  garRender();
 }
 function garShow(on, item) {
   if (on === GAR.on) return;
   if (on && (run || !document.body.classList.contains('inmenu'))) return;
   if (on) {
+    menuVisit('gar');
+    rwdShow(null);
     ['prg', 'glb', 'frd', 'stg', 'pfd', 'evp'].forEach(id => $(id) && $(id).style.display === 'block' && (PNL[id] || (() => {}))());
     if ($('evp')) $('evp').style.display = 'none';
     GAR.on = true;
@@ -31830,7 +32541,13 @@ function garBuild() {
   g.setAttribute('aria-label', 'Garage');
   const top = mkEl('div', 'gtop');
   top.append(
-    btn('← Back', () => garShow(false), 'lbtn gback'),
+    btn(
+      '← Back',
+      () => {
+        if (!menuBack('gar')) garShow(false);
+      },
+      'lbtn gback'
+    ),
     mkEl('div', 'gttl')
   );
   const stage = mkEl('div', 'gstage');
@@ -31981,6 +32698,7 @@ function garRender() {
       b = btn(
         '🪙 ' + w.n.toLocaleString() + ' coins waiting · Collect in Friends',
         () => {
+          menuVisit('frd');
           garShow(false);
           acctGo(true);
         },
@@ -32096,6 +32814,7 @@ function garShop(tab, row, s) {
       btn(
         'Link Discord to buy',
         () => {
+          menuVisit('frd');
           garShow(false);
           acctGo(true);
         },
@@ -32860,6 +33579,7 @@ async function shWallet(force) {
     shSave();
   }
   mcoinShow();
+  profileBike();
   if (GAR.on) garRender();
 }
 /* the rider's casino coins, cash and bank together (2.56), or -1 when not known (not linked, offline, or the casino did not answer).
@@ -33117,8 +33837,12 @@ function recTag(L) {
 /* Keep the next two goals on screen even when one level jump earned a long list of rewards. */
 function recHome(L) {
   recTag(L);
+  const pending = nwList().slice().reverse(),
+    seen = L._preview;
+  /* Keep the button that led to the Garage until the rider leaves this view.
+     The NEW mark itself has been consumed and is never put back. */
+  if (seen && !pending.includes(seen.name) && garReward(seen.name)) pending.splice(seen.index, 0, seen.name);
   const pair = mkEl('div', 'recPair'),
-    pending = nwList().slice().reverse(),
     latest = svc().lastUnlock || pending[0],
     lastLevel =
       !latest &&
@@ -33164,7 +33888,7 @@ function recHome(L) {
   goal.append(jump);
   const rest = pending.filter(name => name !== shown);
   if (rest.length) {
-    const more = block('More new rewards · ' + rest.length, 'recLatest');
+    const more = block((seen && rest.includes(seen.name) ? 'More rewards · ' : 'More new rewards · ') + rest.length, 'recLatest');
     rest.forEach(name => more.append(nwRow(name)));
     if (!active) L.append(goal);
   }
@@ -33283,7 +34007,6 @@ function recRender(L) {
       btn(
         'Open the Garage',
         () => {
-          prgShow(false);
           garShow(true);
         },
         'lbtn go'
@@ -34456,7 +35179,7 @@ const padName = g =>
   ).slice(0, 40);
 /* menus and the end-of-match card take the controller; riding takes it everywhere else */
 function padRiding() {
-  return run && !menuOpen && !paused && !GAR.on && $('win').style.display !== 'block' && !padShown('acg') && !padShown('upd');
+  return run && !menuOpen && !paused && !GAR.on && !kDialog() && $('win').style.display !== 'block' && !padShown('acg') && !padShown('upd');
 }
 const padShown = id => {
   const e = $(id);
@@ -34508,22 +35231,139 @@ function padTop(e) {
   const t = document.elementFromPoint(x, y);
   return !!t && (host.contains(t) || t.contains(host) || (!!t.closest('#itg .igliv') && $('itg').contains(e)));
 }
-/* When a menu dialog opens, its controls own navigation until Back. A keyboard
-   or controller user returns to the button they pressed, including on phones. */
-const menuPanels = ['acg', 'pfd', 'itg', 'dci', 'stg', 'frd', 'wn', 'prg', 'glb', 'lobby', 'rwd'];
+/* Back remembers the panel that actually launched the next one. Keep only UI
+   selections and scroll offsets, never form values or account credentials. */
+const menuPanels = ['acg', 'pfd', 'itg', 'adp', 'dci', 'stg', 'frd', 'wn', 'prg', 'glb', 'lobby', 'rwd', 'gar'];
+const menuTrail = [],
+  menuMarks = new Map();
+const menuButtons = 'button, a[href], input, select, textarea, [tabindex]';
+let menuPressed = null;
 function menuPanel() {
   if (GAR.on) return $('gar');
-  if (padShown('adp')) return $('adp');
   if (padShown('dmn') || padShown('tnp') || padShown('evp')) return null;
   const id = menuPanels.find(padShown);
   return id ? $(id) : null;
 }
+function menuTarget(e) {
+  if (!e) return '';
+  if (e.id) return '#' + e.id;
+  const rider = e.closest('[data-rider]')?.dataset.rider;
+  if (rider) return 'rider:' + rider + ':' + e.classList[0];
+  const group = e.closest('[role="group"]')?.getAttribute('aria-label') || '';
+  return (
+    group + '|' + (e.getAttribute('aria-label') || e.title || (e.tagName === 'BUTTON' ? e.textContent.trim().slice(0, 100) : e.className))
+  );
+}
+function menuSnapshot(el, button = menuPressed || document.activeElement) {
+  const e = button && el.contains(button) ? button : null;
+  const scroll = [el, ...el.querySelectorAll('[id],.gitems,.glist')].filter(p => p === el || p.scrollTop || p.scrollLeft);
+  return { id: el.id, key: menuTarget(e), scroll: scroll.map(p => [p.id, p.classList[0], p.scrollLeft, p.scrollTop]) };
+}
+function menuRestore(s) {
+  const el = $(s.id);
+  if (!el || !padShown(s.id)) return;
+  for (const [id, cls, x, y] of s.scroll) {
+    const sc = id ? $(id) : cls && el.getElementsByClassName(cls)[0];
+    if (sc && el.contains(sc)) sc.scrollTo(x, y);
+  }
+  const list = [...el.querySelectorAll(menuButtons)];
+  const e = list.find(n => !n.disabled && menuTarget(n) === s.key && n.getClientRects().length);
+  if (e) e.focus({ preventScroll: true });
+}
+function menuRemember() {
+  const panel = menuPanel();
+  if (panel) menuMarks.set(panel.id, menuSnapshot(panel));
+}
+function menuResume() {
+  const panel = menuPanel(),
+    mark = menuMarks.get(panel?.id);
+  if (mark) {
+    menuMarks.delete(panel.id);
+    menuRestore(mark);
+  }
+}
+function menuVisit(child) {
+  if (run) return;
+  const origin = menuPanel();
+  if (!origin || origin.id === child || !['frd', 'prg', 'lobby', 'gar'].includes(origin.id)) return;
+  const saved = menuSnapshot(origin);
+  if (saved.id === 'frd') saved.link = !!$('frLink') && !$('frLink').hidden;
+  if (saved.id === 'lobby') saved.tour = lobTour;
+  if (saved.id === 'prg') {
+    saved.tab = PTAB;
+    const name = (menuPressed || document.activeElement)?.dataset.reward;
+    if (name && PTAB === 'home') saved.preview = { name, index: Math.max(0, nwList().slice().reverse().indexOf(name)) };
+  }
+  if (saved.id === 'gar') saved.gar = { tab: GAR.tab, filter: GAR.filter, pv: { ...GAR.pv }, notice: GAR.notice };
+  /* Friends and the lobby link to each other. Re-entering a parent unwinds that step. */
+  const prev = menuTrail.findIndex(frame => frame.id === child);
+  if (prev >= 0) menuTrail.length = prev;
+  else menuTrail.push({ ...saved, child });
+}
+function menuBack(id) {
+  const active = menuPanel();
+  if (!active || (id && id !== active.id)) return false;
+  if (active.id === 'frd' && FR.view === 'th') {
+    frBack();
+    return true;
+  }
+  if (active.id === 'stg' && !kCap) {
+    showSet(false);
+    return true;
+  }
+  const top = menuTrail.at(-1);
+  if (!top || top.child !== active.id || run) return false;
+  menuTrail.pop();
+  if (active.id === 'gar') garShow(false);
+  else PNL[active.id]();
+  if (top.id === 'prg') prgShow(true, top.tab, top.preview);
+  if (top.id === 'frd') {
+    frShow(true);
+    if (top.link) frLinkOpen();
+  }
+  if (top.id === 'gar') garResume(top.gar);
+  if (top.id === 'lobby') {
+    if (top.tour && !lob.r) {
+      lobTour = true;
+      $('lobby').style.display = 'block';
+      renderLobby();
+    } else openFriendMatch(true);
+  }
+  menuRestore(top);
+  return true;
+}
 {
   let last = null,
-    opener = null;
+    opener = null,
+    tracked = null;
+  /* Tapping a button needn't focus it (notably on iOS). Remember the actual
+     control for this activation, including calls to click() from a gamepad. */
+  addEventListener(
+    'click',
+    e => {
+      menuPressed = e.target.closest?.(menuButtons);
+      setTimeout(() => {
+        menuPressed = null;
+      }, 0);
+      if (!menuPanel() && menuPressed?.closest('#ov,#pz,#hb')) opener = menuPressed;
+    },
+    true
+  );
+  addEventListener('focusin', e => {
+    if (last?.contains(e.target)) tracked = { el: e.target, key: menuTarget(e.target) };
+  });
+  /* Only watch the open panel for content changes. A refresh of scores,
+     invites or a lobby can replace the focused button without user input. */
+  const live = new MutationObserver(() => {
+    if (!last || !padShown(last.id) || document.activeElement !== document.body || !tracked || tracked.el.isConnected) return;
+    const key = tracked.key;
+    tracked = null;
+    if (key) menuRestore({ id: last.id, key, scroll: [] });
+  });
   const sync = () => {
     const active = menuPanel();
     if (active === last) return;
+    live.disconnect();
     const cur = document.activeElement;
     if (active) {
       if (!last && cur?.closest('#ov,#pz,#hb')) opener = cur;
@@ -34532,21 +35372,41 @@ function menuPanel() {
         const target = active.id === 'wn' ? active.querySelector('.pnx') : first;
         if (target?.getClientRects().length) target.focus({ preventScroll: true });
       }
+      live.observe(active, { childList: true, subtree: true });
     } else {
-      if (opener?.getClientRects().length && (!cur || cur === document.body || last?.contains(cur))) opener.focus({ preventScroll: true });
+      if (
+        opener?.getClientRects().length &&
+        !padShown('upd') &&
+        !padShown('evp') &&
+        (cur === document.body || last?.contains(cur) || cur.closest('#ov,#hb,#pz'))
+      )
+        opener.focus({ preventScroll: true });
       opener = null;
+      menuMarks.clear();
+      menuTrail.length = 0;
     }
     last = active;
+    const el = document.activeElement;
+    tracked = active?.contains(el) ? { el, key: menuTarget(el) } : null;
   };
   const panels = new MutationObserver(sync);
-  for (const id of menuPanels) if ($(id)) panels.observe($(id), { attributes: true, attributeFilter: ['style'] });
+  const watch = el => panels.observe(el, { attributes: true, attributeFilter: ['style'] });
+  for (const id of menuPanels) if ($(id)) watch($(id));
+  /* Garage, profiles and admin can be created on first use. */
+  new MutationObserver(changes => {
+    for (const change of changes)
+      for (const el of change.addedNodes) {
+        if (menuPanels.includes(el.id)) {
+          watch(el);
+          sync();
+        }
+      }
+  }).observe(document.body, { childList: true });
   addEventListener('keydown', e => {
     if (e.code !== 'Tab' || kCap || padShown('upd')) return;
     const el = menuPanel();
-    if (!el || !['glb', 'frd', 'stg', 'lobby', 'wn', 'dci', 'prg', 'gar', 'adp'].includes(el.id)) return;
-    const controls = [...el.querySelectorAll('button, input, a[href], select, textarea, [tabindex]')].filter(
-      c => !c.disabled && c.tabIndex >= 0 && c.getClientRects().length
-    );
+    if (!el || ['acg', 'itg'].includes(el.id)) return;
+    const controls = [...el.querySelectorAll(menuButtons)].filter(c => !c.disabled && c.tabIndex >= 0 && c.getClientRects().length);
     if (!controls.length) return;
     const first = controls[0],
       end = controls[controls.length - 1];
@@ -34578,7 +35438,7 @@ function padFocus(e) {
   document.body.classList.add('padnav');
   try {
     e.focus({ preventScroll: true });
-    e.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    if (!e.closest('#stg .sthd')) e.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   } catch (x) {}
 }
 function padStart(cs) {
@@ -34601,6 +35461,14 @@ function padStart(cs) {
 }
 function padMove(d, kb) {
   const cur = document.activeElement;
+  if (
+    cur?.id === 'alRows' &&
+    !menuPanel() &&
+    ((d === 'u' && cur.scrollTop > 0) || (d === 'd' && cur.scrollHeight > cur.clientHeight + cur.scrollTop + 1))
+  ) {
+    cur.scrollBy(0, d === 'u' ? -52 : 52);
+    return;
+  }
   if (cur && cur.type === 'range' && (d === 'l' || d === 'r') && document.body.classList.contains('padnav')) {
     d === 'r' ? cur.stepUp() : cur.stepDown();
     cur.dispatchEvent(new Event('input', { bubbles: true }));
@@ -34613,6 +35481,19 @@ function padMove(d, kb) {
     /* the keyboard (2.69): a button the mouse or Tab already picked just gets the ring, so the next press moves on from there */
     padFocus(kb && cur && cs.includes(cur) ? cur : padStart(cs));
     return;
+  }
+  /* A live score row or a taller description must not redirect a move between
+     ride tiles onto a difficulty button. Vertical moves stay within the tile. */
+  if (cur.closest('#mtiles') && $('tdu').getBoundingClientRect().left > $('tgo').getBoundingClientRect().left) {
+    const neighbor =
+      (cur === $('go') || cur === $('itgb')) && d === 'r'
+        ? $('duel')
+        : cur === $('duel') && d === 'l'
+          ? $('itgb')
+          : cur === $('duel') && d === 'u'
+            ? document.querySelector('#tdu .diff [aria-pressed=true]')
+            : null;
+    if (neighbor && cs.includes(neighbor)) return padFocus(neighbor);
   }
   /* like a console menu: the nearest button straight that way (overlapping across), else the nearest within 45 degrees, else stay */
   const a = cur.getBoundingClientRect(),
@@ -34678,13 +35559,19 @@ const kText = t =>
     t.tagName === 'SELECT' ||
     (t.tagName === 'INPUT' && !/^(range|checkbox|radio|button|submit|reset|color)$/.test(t.type)));
 /* the end-of-match card stays up for 7 seconds while the bikes ride on, so a living bike keeps the keys */
-const kRiding = () => padRiding() || (run && P.alive && !menuOpen && !paused && !GAR.on && !padShown('acg') && !padShown('upd'));
+const kRiding = () =>
+  padRiding() || (run && P.alive && !menuOpen && !paused && !GAR.on && !kDialog() && !padShown('acg') && !padShown('upd'));
 addEventListener('keydown', e => {
   if (kCap || e.metaKey || e.ctrlKey || e.altKey || kText(e.target) || kRiding()) return;
+  if (e.code !== 'Escape') menuInputSet('keys');
   const d = KNAV[e.code],
     a = KM[nk(e.code)],
     cur = document.activeElement,
     ring = document.body.classList.contains('padnav');
+  if (e.repeat && (e.code === 'Enter' || e.code === 'NumpadEnter' || e.code === 'Space')) {
+    e.preventDefault();
+    return;
+  }
   if (d) {
     if (a && !/^(L|R|B|IT)$/.test(a)) return;
     /* a slider the mouse picked keeps the arrows for itself; the news box's dots flip its cards */
@@ -34723,7 +35610,7 @@ function padPoll() {
     sxHit = sx && sx !== PAD.sx,
     syHit = sy && sy !== PAD.sy;
   for (const i of [...PAD.used]) if (!dn(i)) PAD.used.delete(i);
-  if (sxHit || syHit || b.some((x, i) => dn(i) && !PAD.prev[i])) PAD.act = true;
+  if (sxHit || syHit || b.some((x, i) => dn(i) && !PAD.prev[i])) menuInputSet('pad');
   if (padRiding()) {
     const ts0 = g.timestamp,
       ts = ts0 > 0 && ts0 <= now_ + 5 && now_ - ts0 < 500 ? ts0 : now_;
@@ -34758,7 +35645,7 @@ function padPoll() {
       PAD.rep = now_ + 120;
       padMove(d);
     }
-    if (hit(PB.A)) {
+    if (hit(PB.A) && !hit(PB.B) && !hit(PB.MENU)) {
       PAD.used.add(PB.A);
       padPress();
     }
@@ -34766,7 +35653,7 @@ function padPoll() {
       PAD.used.add(PB.B);
       padKey('Escape');
     }
-    if (hit(PB.MENU)) {
+    if (hit(PB.MENU) && !hit(PB.B)) {
       PAD.used.add(PB.MENU);
       if (!run && !pnlOpen().length && padShown('ov') && $('go') && padCands().includes($('go'))) $('go').click();
       else padKey('Escape');
@@ -34786,50 +35673,52 @@ function padFound(g) {
   /* 2.77: a PlayStation pad (Sony's vendor id 054c): its bottom button (Cross, the game's A) boosts and Square uses the item */
   PAD.ps = /054c|dualsense|dualshock|playstation/i.test(String((g && g.id) || ''));
   PAD.prev = [];
+  menuInputSet('pad');
   banner(
     'Controller connected: ' + PAD.nm + '. Settings lists its buttons.',
     3500
   ); /* 2.65.1: a banner, as say() cannot be seen on the menu */
   kHow();
-  if (padShown('stg')) renderSet();
+  if (padShown('stg') && stTab === 'controls') renderSet();
 }
 function padLost() {
   PAD.on = false;
   PAD.boost = false;
+  PAD.act = false;
+  if (menuInput === 'pad') menuInputSet(IS_MOBILE ? 'touch' : 'keys');
   if (PAD.lb) {
     PAD.lb = false;
     showLB(false);
   }
   banner('Controller disconnected', 2600);
   kHow();
-  if (padShown('stg')) renderSet();
+  if (padShown('stg') && stTab === 'controls') renderSet();
 }
 /* the mouse or a key takes over again: the controller's focus ring goes */
-['mousedown', 'mousemove'].forEach(n =>
+['pointerdown', 'mousemove'].forEach(n =>
   addEventListener(
     n,
     e => {
       if (n === 'mousemove' && !(e.movementX || e.movementY)) return;
+      if (n === 'pointerdown') menuInputSet(e.pointerType === 'touch' ? 'touch' : 'keys');
       document.body.classList.remove('padnav');
     },
     { passive: true, capture: true }
   )
 );
-/* the menu's key hints get a controller line once one is connected */
+/* Show the active device's controls, including PlayStation button names. */
 function padHow(h) {
   if (!PAD || !PAD.on) return;
-  const g = mkEl('span', 'kg');
-  g.append(
-    mkEl('kbd', '', 'D-pad'),
-    mkEl('kbd', '', PAD.ps ? 'L1 R1' : 'LB RB'),
-    mkEl('i', '', 'turn,'),
-    mkEl('kbd', '', PAD.ps ? 'Cross' : 'A'),
-    mkEl('kbd', '', PAD.ps ? 'R2' : 'RT'),
-    mkEl('i', '', 'boost,'),
-    mkEl('kbd', '', PAD.ps ? 'Square' : 'X'),
-    mkEl('i', '', 'use item')
-  );
-  h.append(g);
+  for (const [key, action] of [
+    ['D-pad', 'turn'],
+    [PAD.ps ? 'Cross' : 'A', 'boost'],
+    [PAD.ps ? 'Square' : 'X', 'use item'],
+    [PAD.ps ? 'Circle' : 'B', 'back']
+  ]) {
+    const group = mkEl('span', 'kg');
+    group.append(mkEl('kbd', '', key), mkEl('i', '', action));
+    h.append(group);
+  }
 }
 /* Settings, under Controls */
 const PAD_MAP = [

@@ -400,10 +400,32 @@ const kPanel = e =>
   !!(e.target && e.target.closest && e.target.closest('#adp,#itg,#stg,#lobby,#glb,#lb,#win,#tnp,#inv,#pz,#prg,#frd,#wn,#dci,#dmn'));
 let kCap = null,
   kMsg = '';
+/* Non-pausing dialogs still own navigation. The compact riding admin controls
+   deliberately leave the bike accessible outside the panel. */
+function kDialog() {
+  return (
+    $('stg').style.display === 'block' ||
+    $('glb').style.display === 'block' ||
+    $('itg').style.display === 'block' ||
+    $('lobby').style.display === 'block'
+  );
+}
+let menuInput = IS_MOBILE ? 'touch' : 'keys';
+function menuInputSet(source) {
+  if (PAD) PAD.act = source === 'pad';
+  if (menuInput === source) return;
+  menuInput = source;
+  kHow();
+}
 function kHow() {
   const h = $('how');
-  if (IS_MOBILE) return;
   h.textContent = '';
+  h.dataset.input = menuInput;
+  if (menuInput === 'pad' && PAD?.on) return padHow(h);
+  if (menuInput === 'touch') {
+    for (const txt of ['Tap sides to turn', 'Hold Boost', 'Tap item to use']) h.append(mkEl('span', 'kg', txt));
+    return;
+  }
   const cap = c => mkEl('kbd', '', kLabel(c)),
     f = a => KB[a].filter(Boolean),
     l = f('L'),
@@ -426,7 +448,6 @@ function kHow() {
     g3.append(mkEl('i', '', (it.length > 1 ? 'or ' + it.slice(1).map(kLabel).join(' ') + ', ' : '') + 'use item'));
     h.append(g3);
   }
-  padHow(h);
 }
 function kLabels() {
   if (IS_MOBILE) return;
@@ -447,11 +468,11 @@ addEventListener(
   true
 );
 addEventListener('keydown', e => {
-  if (kCap || e.metaKey || kTyping(e) || menuOpen) return;
+  if (kCap || e.metaKey || kTyping(e) || menuOpen || kDialog()) return;
   const c = nk(e.code);
   keys[c] = 1;
   const a = KM[c];
-  if (a && PAD) PAD.act = false; /* 2.77: riding with the keys again: the item slot shows the key, not X */
+  if (a && PAD) menuInputSet('keys');
   if (!e.repeat && run) {
     if (a === 'L' || a === 'R') kArrows = /^Arrow/.test(c);
     if (a === 'L') qTurn(1, evT(e));
@@ -478,7 +499,8 @@ addEventListener('blur', () => {
 });
 function tch(e) {
   tl = tr = 0;
-  if (PAD) PAD.act = false;
+  menuInputSet('touch');
+  if (kDialog() || menuOpen) return;
   for (const t of e.touches) {
     if (/^bst/.test(t.target.id) || (t.target.closest && t.target.closest('.ui'))) continue;
     t.clientX < innerWidth / 2 ? (tl = 1) : (tr = 1);
@@ -533,7 +555,7 @@ addEventListener(
 addEventListener(
   'touchstart',
   e => {
-    if (!run) return;
+    if (!run || kDialog() || menuOpen) return;
     for (const t of e.changedTouches) {
       if (/^bst/.test(t.target.id) || (t.target.closest && t.target.closest('.ui,#itm'))) continue;
       qTurn(t.clientX < innerWidth / 2 ? 1 : -1, evT(e));
@@ -544,6 +566,7 @@ addEventListener(
 const bps = new Set(); /* either boost button holds boost; it stays on until every finger on a boost button has lifted */
 ['bst', 'bst2'].forEach(i =>
   $(i).addEventListener('pointerdown', e => {
+    if (kDialog() || menuOpen) return;
     if (specOn && !P.alive) {
       specStop(); /* 2.64.4: BOOST rides again while you watch a rider, like the boost key on a computer (it did nothing on phones) */
       return;
@@ -596,10 +619,7 @@ function lockScreen() {
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden && run) lockScreen();
 });
-if (IS_MOBILE)
-  $('how').innerHTML =
-    '<span class="kg"><kbd>Tap left / right</kbd><i>turn 90&deg;</i></span><span class="kg"><kbd>Hold BOOST</kbd><i>go faster</i></span><span class="kg"><i>Landscape = widest view</i></span>';
-else kHow();
+kHow();
 if (IS_MOBILE) {
   $('lbb').textContent = 'Leaderboard';
 }

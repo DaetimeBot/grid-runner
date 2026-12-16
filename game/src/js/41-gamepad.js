@@ -24,7 +24,7 @@ const padName = g =>
   ).slice(0, 40);
 /* menus and the end-of-match card take the controller; riding takes it everywhere else */
 function padRiding() {
-  return run && !menuOpen && !paused && !GAR.on && $('win').style.display !== 'block' && !padShown('acg') && !padShown('upd');
+  return run && !menuOpen && !paused && !GAR.on && !kDialog() && $('win').style.display !== 'block' && !padShown('acg') && !padShown('upd');
 }
 const padShown = id => {
   const e = $(id);
@@ -76,22 +76,139 @@ function padTop(e) {
   const t = document.elementFromPoint(x, y);
   return !!t && (host.contains(t) || t.contains(host) || (!!t.closest('#itg .igliv') && $('itg').contains(e)));
 }
-/* When a menu dialog opens, its controls own navigation until Back. A keyboard
-   or controller user returns to the button they pressed, including on phones. */
-const menuPanels = ['acg', 'pfd', 'itg', 'dci', 'stg', 'frd', 'wn', 'prg', 'glb', 'lobby', 'rwd'];
+/* Back remembers the panel that actually launched the next one. Keep only UI
+   selections and scroll offsets, never form values or account credentials. */
+const menuPanels = ['acg', 'pfd', 'itg', 'adp', 'dci', 'stg', 'frd', 'wn', 'prg', 'glb', 'lobby', 'rwd', 'gar'];
+const menuTrail = [],
+  menuMarks = new Map();
+const menuButtons = 'button, a[href], input, select, textarea, [tabindex]';
+let menuPressed = null;
 function menuPanel() {
   if (GAR.on) return $('gar');
-  if (padShown('adp')) return $('adp');
   if (padShown('dmn') || padShown('tnp') || padShown('evp')) return null;
   const id = menuPanels.find(padShown);
   return id ? $(id) : null;
 }
+function menuTarget(e) {
+  if (!e) return '';
+  if (e.id) return '#' + e.id;
+  const rider = e.closest('[data-rider]')?.dataset.rider;
+  if (rider) return 'rider:' + rider + ':' + e.classList[0];
+  const group = e.closest('[role="group"]')?.getAttribute('aria-label') || '';
+  return (
+    group + '|' + (e.getAttribute('aria-label') || e.title || (e.tagName === 'BUTTON' ? e.textContent.trim().slice(0, 100) : e.className))
+  );
+}
+function menuSnapshot(el, button = menuPressed || document.activeElement) {
+  const e = button && el.contains(button) ? button : null;
+  const scroll = [el, ...el.querySelectorAll('[id],.gitems,.glist')].filter(p => p === el || p.scrollTop || p.scrollLeft);
+  return { id: el.id, key: menuTarget(e), scroll: scroll.map(p => [p.id, p.classList[0], p.scrollLeft, p.scrollTop]) };
+}
+function menuRestore(s) {
+  const el = $(s.id);
+  if (!el || !padShown(s.id)) return;
+  for (const [id, cls, x, y] of s.scroll) {
+    const sc = id ? $(id) : cls && el.getElementsByClassName(cls)[0];
+    if (sc && el.contains(sc)) sc.scrollTo(x, y);
+  }
+  const list = [...el.querySelectorAll(menuButtons)];
+  const e = list.find(n => !n.disabled && menuTarget(n) === s.key && n.getClientRects().length);
+  if (e) e.focus({ preventScroll: true });
+}
+function menuRemember() {
+  const panel = menuPanel();
+  if (panel) menuMarks.set(panel.id, menuSnapshot(panel));
+}
+function menuResume() {
+  const panel = menuPanel(),
+    mark = menuMarks.get(panel?.id);
+  if (mark) {
+    menuMarks.delete(panel.id);
+    menuRestore(mark);
+  }
+}
+function menuVisit(child) {
+  if (run) return;
+  const origin = menuPanel();
+  if (!origin || origin.id === child || !['frd', 'prg', 'lobby', 'gar'].includes(origin.id)) return;
+  const saved = menuSnapshot(origin);
+  if (saved.id === 'frd') saved.link = !!$('frLink') && !$('frLink').hidden;
+  if (saved.id === 'lobby') saved.tour = lobTour;
+  if (saved.id === 'prg') {
+    saved.tab = PTAB;
+    const name = (menuPressed || document.activeElement)?.dataset.reward;
+    if (name && PTAB === 'home') saved.preview = { name, index: Math.max(0, nwList().slice().reverse().indexOf(name)) };
+  }
+  if (saved.id === 'gar') saved.gar = { tab: GAR.tab, filter: GAR.filter, pv: { ...GAR.pv }, notice: GAR.notice };
+  /* Friends and the lobby link to each other. Re-entering a parent unwinds that step. */
+  const prev = menuTrail.findIndex(frame => frame.id === child);
+  if (prev >= 0) menuTrail.length = prev;
+  else menuTrail.push({ ...saved, child });
+}
+function menuBack(id) {
+  const active = menuPanel();
+  if (!active || (id && id !== active.id)) return false;
+  if (active.id === 'frd' && FR.view === 'th') {
+    frBack();
+    return true;
+  }
+  if (active.id === 'stg' && !kCap) {
+    showSet(false);
+    return true;
+  }
+  const top = menuTrail.at(-1);
+  if (!top || top.child !== active.id || run) return false;
+  menuTrail.pop();
+  if (active.id === 'gar') garShow(false);
+  else PNL[active.id]();
+  if (top.id === 'prg') prgShow(true, top.tab, top.preview);
+  if (top.id === 'frd') {
+    frShow(true);
+    if (top.link) frLinkOpen();
+  }
+  if (top.id === 'gar') garResume(top.gar);
+  if (top.id === 'lobby') {
+    if (top.tour && !lob.r) {
+      lobTour = true;
+      $('lobby').style.display = 'block';
+      renderLobby();
+    } else openFriendMatch(true);
+  }
+  menuRestore(top);
+  return true;
+}
 {
   let last = null,
-    opener = null;
+    opener = null,
+    tracked = null;
+  /* Tapping a button needn't focus it (notably on iOS). Remember the actual
+     control for this activation, including calls to click() from a gamepad. */
+  addEventListener(
+    'click',
+    e => {
+      menuPressed = e.target.closest?.(menuButtons);
+      setTimeout(() => {
+        menuPressed = null;
+      }, 0);
+      if (!menuPanel() && menuPressed?.closest('#ov,#pz,#hb')) opener = menuPressed;
+    },
+    true
+  );
+  addEventListener('focusin', e => {
+    if (last?.contains(e.target)) tracked = { el: e.target, key: menuTarget(e.target) };
+  });
+  /* Only watch the open panel for content changes. A refresh of scores,
+     invites or a lobby can replace the focused button without user input. */
+  const live = new MutationObserver(() => {
+    if (!last || !padShown(last.id) || document.activeElement !== document.body || !tracked || tracked.el.isConnected) return;
+    const key = tracked.key;
+    tracked = null;
+    if (key) menuRestore({ id: last.id, key, scroll: [] });
+  });
   const sync = () => {
     const active = menuPanel();
     if (active === last) return;
+    live.disconnect();
     const cur = document.activeElement;
     if (active) {
       if (!last && cur?.closest('#ov,#pz,#hb')) opener = cur;
@@ -100,21 +217,41 @@ function menuPanel() {
         const target = active.id === 'wn' ? active.querySelector('.pnx') : first;
         if (target?.getClientRects().length) target.focus({ preventScroll: true });
       }
+      live.observe(active, { childList: true, subtree: true });
     } else {
-      if (opener?.getClientRects().length && (!cur || cur === document.body || last?.contains(cur))) opener.focus({ preventScroll: true });
+      if (
+        opener?.getClientRects().length &&
+        !padShown('upd') &&
+        !padShown('evp') &&
+        (cur === document.body || last?.contains(cur) || cur.closest('#ov,#hb,#pz'))
+      )
+        opener.focus({ preventScroll: true });
       opener = null;
+      menuMarks.clear();
+      menuTrail.length = 0;
     }
     last = active;
+    const el = document.activeElement;
+    tracked = active?.contains(el) ? { el, key: menuTarget(el) } : null;
   };
   const panels = new MutationObserver(sync);
-  for (const id of menuPanels) if ($(id)) panels.observe($(id), { attributes: true, attributeFilter: ['style'] });
+  const watch = el => panels.observe(el, { attributes: true, attributeFilter: ['style'] });
+  for (const id of menuPanels) if ($(id)) watch($(id));
+  /* Garage, profiles and admin can be created on first use. */
+  new MutationObserver(changes => {
+    for (const change of changes)
+      for (const el of change.addedNodes) {
+        if (menuPanels.includes(el.id)) {
+          watch(el);
+          sync();
+        }
+      }
+  }).observe(document.body, { childList: true });
   addEventListener('keydown', e => {
     if (e.code !== 'Tab' || kCap || padShown('upd')) return;
     const el = menuPanel();
-    if (!el || !['glb', 'frd', 'stg', 'lobby', 'wn', 'dci', 'prg', 'gar', 'adp'].includes(el.id)) return;
-    const controls = [...el.querySelectorAll('button, input, a[href], select, textarea, [tabindex]')].filter(
-      c => !c.disabled && c.tabIndex >= 0 && c.getClientRects().length
-    );
+    if (!el || ['acg', 'itg'].includes(el.id)) return;
+    const controls = [...el.querySelectorAll(menuButtons)].filter(c => !c.disabled && c.tabIndex >= 0 && c.getClientRects().length);
     if (!controls.length) return;
     const first = controls[0],
       end = controls[controls.length - 1];
@@ -146,7 +283,7 @@ function padFocus(e) {
   document.body.classList.add('padnav');
   try {
     e.focus({ preventScroll: true });
-    e.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    if (!e.closest('#stg .sthd')) e.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   } catch (x) {}
 }
 function padStart(cs) {
@@ -169,6 +306,14 @@ function padStart(cs) {
 }
 function padMove(d, kb) {
   const cur = document.activeElement;
+  if (
+    cur?.id === 'alRows' &&
+    !menuPanel() &&
+    ((d === 'u' && cur.scrollTop > 0) || (d === 'd' && cur.scrollHeight > cur.clientHeight + cur.scrollTop + 1))
+  ) {
+    cur.scrollBy(0, d === 'u' ? -52 : 52);
+    return;
+  }
   if (cur && cur.type === 'range' && (d === 'l' || d === 'r') && document.body.classList.contains('padnav')) {
     d === 'r' ? cur.stepUp() : cur.stepDown();
     cur.dispatchEvent(new Event('input', { bubbles: true }));
@@ -181,6 +326,19 @@ function padMove(d, kb) {
     /* the keyboard (2.69): a button the mouse or Tab already picked just gets the ring, so the next press moves on from there */
     padFocus(kb && cur && cs.includes(cur) ? cur : padStart(cs));
     return;
+  }
+  /* A live score row or a taller description must not redirect a move between
+     ride tiles onto a difficulty button. Vertical moves stay within the tile. */
+  if (cur.closest('#mtiles') && $('tdu').getBoundingClientRect().left > $('tgo').getBoundingClientRect().left) {
+    const neighbor =
+      (cur === $('go') || cur === $('itgb')) && d === 'r'
+        ? $('duel')
+        : cur === $('duel') && d === 'l'
+          ? $('itgb')
+          : cur === $('duel') && d === 'u'
+            ? document.querySelector('#tdu .diff [aria-pressed=true]')
+            : null;
+    if (neighbor && cs.includes(neighbor)) return padFocus(neighbor);
   }
   /* like a console menu: the nearest button straight that way (overlapping across), else the nearest within 45 degrees, else stay */
   const a = cur.getBoundingClientRect(),
@@ -246,13 +404,19 @@ const kText = t =>
     t.tagName === 'SELECT' ||
     (t.tagName === 'INPUT' && !/^(range|checkbox|radio|button|submit|reset|color)$/.test(t.type)));
 /* the end-of-match card stays up for 7 seconds while the bikes ride on, so a living bike keeps the keys */
-const kRiding = () => padRiding() || (run && P.alive && !menuOpen && !paused && !GAR.on && !padShown('acg') && !padShown('upd'));
+const kRiding = () =>
+  padRiding() || (run && P.alive && !menuOpen && !paused && !GAR.on && !kDialog() && !padShown('acg') && !padShown('upd'));
 addEventListener('keydown', e => {
   if (kCap || e.metaKey || e.ctrlKey || e.altKey || kText(e.target) || kRiding()) return;
+  if (e.code !== 'Escape') menuInputSet('keys');
   const d = KNAV[e.code],
     a = KM[nk(e.code)],
     cur = document.activeElement,
     ring = document.body.classList.contains('padnav');
+  if (e.repeat && (e.code === 'Enter' || e.code === 'NumpadEnter' || e.code === 'Space')) {
+    e.preventDefault();
+    return;
+  }
   if (d) {
     if (a && !/^(L|R|B|IT)$/.test(a)) return;
     /* a slider the mouse picked keeps the arrows for itself; the news box's dots flip its cards */
@@ -291,7 +455,7 @@ function padPoll() {
     sxHit = sx && sx !== PAD.sx,
     syHit = sy && sy !== PAD.sy;
   for (const i of [...PAD.used]) if (!dn(i)) PAD.used.delete(i);
-  if (sxHit || syHit || b.some((x, i) => dn(i) && !PAD.prev[i])) PAD.act = true;
+  if (sxHit || syHit || b.some((x, i) => dn(i) && !PAD.prev[i])) menuInputSet('pad');
   if (padRiding()) {
     const ts0 = g.timestamp,
       ts = ts0 > 0 && ts0 <= now_ + 5 && now_ - ts0 < 500 ? ts0 : now_;
@@ -326,7 +490,7 @@ function padPoll() {
       PAD.rep = now_ + 120;
       padMove(d);
     }
-    if (hit(PB.A)) {
+    if (hit(PB.A) && !hit(PB.B) && !hit(PB.MENU)) {
       PAD.used.add(PB.A);
       padPress();
     }
@@ -334,7 +498,7 @@ function padPoll() {
       PAD.used.add(PB.B);
       padKey('Escape');
     }
-    if (hit(PB.MENU)) {
+    if (hit(PB.MENU) && !hit(PB.B)) {
       PAD.used.add(PB.MENU);
       if (!run && !pnlOpen().length && padShown('ov') && $('go') && padCands().includes($('go'))) $('go').click();
       else padKey('Escape');
@@ -354,50 +518,52 @@ function padFound(g) {
   /* 2.77: a PlayStation pad (Sony's vendor id 054c): its bottom button (Cross, the game's A) boosts and Square uses the item */
   PAD.ps = /054c|dualsense|dualshock|playstation/i.test(String((g && g.id) || ''));
   PAD.prev = [];
+  menuInputSet('pad');
   banner(
     'Controller connected: ' + PAD.nm + '. Settings lists its buttons.',
     3500
   ); /* 2.65.1: a banner, as say() cannot be seen on the menu */
   kHow();
-  if (padShown('stg')) renderSet();
+  if (padShown('stg') && stTab === 'controls') renderSet();
 }
 function padLost() {
   PAD.on = false;
   PAD.boost = false;
+  PAD.act = false;
+  if (menuInput === 'pad') menuInputSet(IS_MOBILE ? 'touch' : 'keys');
   if (PAD.lb) {
     PAD.lb = false;
     showLB(false);
   }
   banner('Controller disconnected', 2600);
   kHow();
-  if (padShown('stg')) renderSet();
+  if (padShown('stg') && stTab === 'controls') renderSet();
 }
 /* the mouse or a key takes over again: the controller's focus ring goes */
-['mousedown', 'mousemove'].forEach(n =>
+['pointerdown', 'mousemove'].forEach(n =>
   addEventListener(
     n,
     e => {
       if (n === 'mousemove' && !(e.movementX || e.movementY)) return;
+      if (n === 'pointerdown') menuInputSet(e.pointerType === 'touch' ? 'touch' : 'keys');
       document.body.classList.remove('padnav');
     },
     { passive: true, capture: true }
   )
 );
-/* the menu's key hints get a controller line once one is connected */
+/* Show the active device's controls, including PlayStation button names. */
 function padHow(h) {
   if (!PAD || !PAD.on) return;
-  const g = mkEl('span', 'kg');
-  g.append(
-    mkEl('kbd', '', 'D-pad'),
-    mkEl('kbd', '', PAD.ps ? 'L1 R1' : 'LB RB'),
-    mkEl('i', '', 'turn,'),
-    mkEl('kbd', '', PAD.ps ? 'Cross' : 'A'),
-    mkEl('kbd', '', PAD.ps ? 'R2' : 'RT'),
-    mkEl('i', '', 'boost,'),
-    mkEl('kbd', '', PAD.ps ? 'Square' : 'X'),
-    mkEl('i', '', 'use item')
-  );
-  h.append(g);
+  for (const [key, action] of [
+    ['D-pad', 'turn'],
+    [PAD.ps ? 'Cross' : 'A', 'boost'],
+    [PAD.ps ? 'Square' : 'X', 'use item'],
+    [PAD.ps ? 'Circle' : 'B', 'back']
+  ]) {
+    const group = mkEl('span', 'kg');
+    group.append(mkEl('kbd', '', key), mkEl('i', '', action));
+    h.append(group);
+  }
 }
 /* Settings, under Controls */
 const PAD_MAP = [
