@@ -23,8 +23,8 @@ async function open(browser, phone) {
     phone ? 'Guest' : 'Host'
   );
   await p.goto(site);
-  await p.waitForFunction(() => rootRoom?.open() && !$('mprivate').hidden);
-  assert.equal(await p.innerText('#mprivate'), 'Play with friends');
+  await p.waitForFunction(() => rootRoom?.open() && $('frm').offsetWidth);
+  assert(await p.isHidden('#mprivate'));
   return p;
 }
 async function same(p, expectedCode, host) {
@@ -50,12 +50,15 @@ async function same(p, expectedCode, host) {
     await a.evaluate(() => alPoll());
     await a.click('#alQueue');
     assert(await a.evaluate(() => AL.q));
-    await a.click('#mprivate');
-    assert.equal(await a.innerText('#mprivate'), 'Play with friends');
+    await a.click('#frm');
+    assert.equal(await a.innerText('#frd .frplay'), 'Private match');
+    await a.click('#frd .frplay');
+    assert(await a.isHidden('#mprivate'));
     await button(a, 'Create match').click();
     await a.waitForFunction(() => frHosting() && !AL.q && $('alQueue').disabled);
     const code = await a.evaluate(() => lob.code);
-    await b.tap('#mprivate');
+    await b.tap('#frm');
+    await b.tap('#frd .frplay');
     await b.getByRole('textbox', { name: 'Match code' }).fill(code);
     await button(b, 'Join by code').tap();
     await button(b, 'Ready').tap();
@@ -66,6 +69,9 @@ async function same(p, expectedCode, host) {
         window.savedPeer = lob.r.myId;
       });
       await p.keyboard.press('Escape');
+      await p.waitForFunction(() => $('frd').contains(document.activeElement));
+      await p.keyboard.press('Escape');
+      await p.waitForFunction(() => $('mprivate').offsetWidth && !menuPanel());
       assert.equal(await p.innerText('#mprivate'), 'Return to lobby');
       await p.click('#mprivate');
       await same(p, code, p === a);
@@ -115,10 +121,10 @@ async function same(p, expectedCode, host) {
     console.log('ok  Invite friends and Back return to the same host, temporary loss recovers without a second connection');
     await b.click('#mprivate');
     await button(b, 'Leave match').tap();
-    await b.waitForFunction(() => !lob.r && $('mprivate').textContent === 'Play with friends');
+    await b.waitForFunction(() => !lob.r && $('mprivate').hidden);
     await b.keyboard.press('Escape');
     await a.evaluate(() => lob.r.lost(lob.r.ws, 4001));
-    await a.waitForFunction(() => !lob.r && $('mprivate').textContent === 'Play with friends' && !$('alQueue').disabled);
+    await a.waitForFunction(() => !lob.r && $('mprivate').hidden && !$('alQueue').disabled);
     assert.equal(await a.evaluate(() => rootRoom.kids.size), 0);
     await a.keyboard.press('Escape');
     await a.keyboard.press('Escape');
@@ -127,8 +133,8 @@ async function same(p, expectedCode, host) {
     await a.waitForFunction(() => !!TN && !!TS && lob.r?.open());
     const id = await a.evaluate(() => lob.code);
     await a.keyboard.press('Escape');
-    assert.equal(await a.innerText('#mprivate'), 'Play with friends');
-    await a.click('#mprivate');
+    assert(await a.isHidden('#mprivate'));
+    await a.click('#tnm');
     await a.evaluate(() => enterLobby('Z9J2K', false, false, true));
     assert.deepEqual(await a.evaluate(() => [lob.code, !!TS, !!TN, rootRoom.kids.size]), [id, true, true, 1]);
     console.log('ok  explicit leave and terminal loss clear the room, tournament state survives return and a stale invite');

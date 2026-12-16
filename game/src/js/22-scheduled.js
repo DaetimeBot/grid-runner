@@ -539,7 +539,6 @@ function tqUi() {
   m.textContent = q ? 'Tournament queue (' + n + ')' : 'Host or sign up';
 }
 function tnmShow(on) {
-  $('mprivate').hidden = !on;
   $('tnm').style.display = on ? '' : 'none';
   $('tnt').style.display = on ? '' : 'none';
 }

@@ -9895,7 +9895,10 @@ body.inmenu #itcOff {
     padding-right: 48px;
   }
 }
-/* 2.84: private play stays next to the modes on a wide screen and beside Play in portrait. */
+/* Play fills the row. Only an existing private room gets a return shortcut. */
+#ov #mprivate[hidden] {
+  display: none;
+}
 #modeHead,
 #rideActions,
 #ov #mprivate:not([hidden]),
@@ -12146,7 +12149,7 @@ body.padnav :is(#stg, #lobby, #frd, #gar, #prg, #glb, #dci, #adp) :focus {
 <p id="intro">Ride the open grid and trap rivals behind your solid light wall. First to <span class="arenaTarget">30</span> derezzes wins the match, and walls and towers end your run too. Ride close beside a rival's wall to slipstream for a speed boost. Anyone who opens this page joins your arena, on PC or phone. Want a quieter fight? Duel Claude one on one, or start a private match with friends.</p>
 <div id="modeHead"><h2 id="mhd">Choose how to ride</h2></div>
 <div id="mtiles">
-<section id="tgo" class="mtile mgo"><div class="mimg"><svg aria-hidden="true" viewBox="0 0 220 120"><path d="M12 108V64h80V18h116" fill="none" stroke="#19e6ff" stroke-width="4" stroke-linejoin="round"/><path d="M208 108h-60V70h50V40" fill="none" stroke="#ff7a18" stroke-width="4" stroke-linejoin="round"/><circle cx="208" cy="18" r="6" fill="#19e6ff"/><circle cx="198" cy="40" r="6" fill="#ff7a18"/></svg></div><div class="mbody"><span class="mk">Public arena</span><h3><span class="wideRide">Start riding</span><span class="phoneRide">Public arena</span></h3><p><span class="wideRide">Jump into the live arena with riders on PC and phone. </span>First to <span class="arenaTarget">30</span> derezzes wins the match.</p><div id="rideActions"><button id="go" type="button">Play</button><button type="button" id="mprivate" hidden aria-controls="lobby"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="9" cy="7" r="4"/><path d="M2 21v-2a7 7 0 0 1 14 0v2M19 6v8M15 10h8"/></svg>Play with friends</button></div><span id="mnow"></span>
+<section id="tgo" class="mtile mgo"><div class="mimg"><svg aria-hidden="true" viewBox="0 0 220 120"><path d="M12 108V64h80V18h116" fill="none" stroke="#19e6ff" stroke-width="4" stroke-linejoin="round"/><path d="M208 108h-60V70h50V40" fill="none" stroke="#ff7a18" stroke-width="4" stroke-linejoin="round"/><circle cx="208" cy="18" r="6" fill="#19e6ff"/><circle cx="198" cy="40" r="6" fill="#ff7a18"/></svg></div><div class="mbody"><span class="mk">Public arena</span><h3><span class="wideRide">Start riding</span><span class="phoneRide">Public arena</span></h3><p><span class="wideRide">Jump into the live arena with riders on PC and phone. </span>First to <span class="arenaTarget">30</span> derezzes wins the match.</p><div id="rideActions"><button id="go" type="button">Play</button><button type="button" id="mprivate" hidden aria-controls="lobby"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="9" cy="7" r="4"/><path d="M2 21v-2a7 7 0 0 1 14 0v2M19 6v8M15 10h8"/></svg>Return to lobby</button></div><span id="mnow"></span>
 <div id="alive" hidden>
 <button type="button" id="alToggle" aria-controls="alDetails" aria-expanded="false"><span id="alFlag">LIVE</span><span id="alLead"></span><b id="alScore"></b><svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6l5 5 5-5"/></svg></button>
 <button type="button" id="alQueue" aria-pressed="false">Queue for next match</button>
@@ -12159,7 +12162,7 @@ body.padnav :is(#stg, #lobby, #frd, #gar, #prg, #glb, #dci, #adp) :focus {
 </main>
 </div>
 <script src="/vendor/three.min.js"></script>
-<script>window.GR_BUILD='bc52f7dd29';
+<script>window.GR_BUILD='467d646997';
 /* Crash reports (2.36): when a JavaScript error happens in a player's browser, tell the site (POST /err, see src/errs.js), so a problem
    on a phone or browser we never tested shows up on the /err page the same day.
    Sent: the game version, the message, the place in the code, phone or computer, browser and system, and whether a ride was on.
@@ -16012,7 +16015,7 @@ let hostId = null,
   pzKey = '';
 const annT = new Map();
 /* ===== levels, XP and rewards (cosmetic only): the tables and state the rest of the game reads ===== */
-const VER = '2.86.0',
+const VER = '2.86.1',
   MAXLV = 100,
   MAXXP = 2e6;
 function NEEDXP(l) {
@@ -27351,6 +27354,13 @@ function verText() {
 }
 const CHANGES = [
   [
+    '2.86.1',
+    'One big Play button',
+    [
+      'Play fills the public arena card. To host a private match or join by code, open Friends and choose Private match. Return to lobby appears on the menu while you’re in a private room.'
+    ]
+  ],
+  [
     '2.86.0',
     'Arena & Item Overhaul',
     [
@@ -29056,7 +29066,8 @@ function lobReconnecting() {
   return !!(LIVE && lob.r && lob.r.open && !lob.r.open());
 }
 function lobEntryLabel() {
-  if (!lob.r || !lob.code || TN || TS) return 'Play with friends';
+  if (!lob.r || !lob.code) return 'Private match';
+  if (TN || TS) return 'Return to tournament';
   return lobReconnecting() ? 'Reconnecting…' : 'Return to lobby';
 }
 /* Keep the button and its SVG in place so a peer refresh cannot steal focus. */
@@ -29066,7 +29077,10 @@ function lobEntrySync() {
     state = (lob.code || '') + '/' + label;
   if (state === lobEntryState) return;
   lobEntryState = state;
-  $('mprivate').lastChild.textContent = label;
+  const shortcut = $('mprivate');
+  shortcut.hidden = !lob.r || !lob.code || !!TN || !!TS;
+  if (!shortcut.hidden) shortcut.lastChild.textContent = label;
+  else if (document.activeElement === shortcut) $('go').focus({ preventScroll: true });
   const play = $('frd').querySelector('.frplay');
   if (play) {
     play.textContent = label;
@@ -30896,7 +30910,6 @@ function tqUi() {
   m.textContent = q ? 'Tournament queue (' + n + ')' : 'Host or sign up';
 }
 function tnmShow(on) {
-  $('mprivate').hidden = !on;
   $('tnm').style.display = on ? '' : 'none';
   $('tnt').style.display = on ? '' : 'none';
 }

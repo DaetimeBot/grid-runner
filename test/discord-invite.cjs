@@ -32,7 +32,7 @@ assert(['localhost', '127.0.0.1'].includes(new URL(site).hostname));
       });
       p.setDefaultTimeout(9000);
       await p.goto(site);
-      await p.waitForFunction(() => rootRoom?.open() && $('mprivate').offsetWidth);
+      await p.waitForFunction(() => rootRoom?.open() && $('go').offsetWidth);
       await p.waitForTimeout(750);
       assert(
         await p.evaluate(
@@ -50,18 +50,19 @@ assert(['localhost', '127.0.0.1'].includes(new URL(site).hostname));
         nwAdd(['Gradient trail', 'Seafoam color']);
         fdSync(true);
         const bar = getComputedStyle($('mnav')).position === 'fixed' ? $('mnav').getBoundingClientRect().top : innerHeight;
-        return ['go', 'mprivate'].every(id => {
+        return $('mprivate').hidden && ['go', 'frm'].every(id => {
           const b = $(id).getBoundingClientRect();
-          return b.height >= 38 && b.top >= 0 && b.bottom <= bar && b.right <= innerWidth && b.left >= 0;
+          return b.height >= 38 && b.top >= 0 && b.bottom <= (id === 'frm' ? innerHeight : bar) && b.right <= innerWidth && b.left >= 0;
         });
       });
-      assert(fits, 'both public and private play visible before scrolling at ' + width);
-      await click('#mprivate');
+      assert(fits, 'public play and Friends visible before scrolling at ' + width);
+      await click('#frm');
+      await click('#frd .frplay');
       await p.locator('#lobby').waitFor({ state: 'visible' });
       assert.match(await p.innerText('#lobby'), /Create match[\s\S]+Join by code/);
       assert(await p.evaluate(() => $('lobby').contains(document.activeElement) && padCands().every(x => $('lobby').contains(x))));
       await p.keyboard.press('Escape');
-      await click('#frm');
+      await p.waitForFunction(() => $('frd').contains(document.activeElement));
       await p.locator('#frCommunity').waitFor({ state: 'visible' });
       assert(await p.evaluate(() => $('frd').contains(document.activeElement)));
       await click('#frDiscord');

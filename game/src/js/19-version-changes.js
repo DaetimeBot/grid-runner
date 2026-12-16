@@ -30,6 +30,13 @@ function verText() {
 }
 const CHANGES = [
   [
+    '2.86.1',
+    'One big Play button',
+    [
+      'Play fills the public arena card. To host a private match or join by code, open Friends and choose Private match. Return to lobby appears on the menu while you’re in a private room.'
+    ]
+  ],
+  [
     '2.86.0',
     'Arena & Item Overhaul',
     [

@@ -1,4 +1,7 @@
-/* 2.84: private play stays next to the modes on a wide screen and beside Play in portrait. */
+/* Play fills the row. Only an existing private room gets a return shortcut. */
+#ov #mprivate[hidden] {
+  display: none;
+}
 #modeHead,
 #rideActions,
 #ov #mprivate:not([hidden]),

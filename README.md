@@ -481,6 +481,10 @@ The Leaderboard, Global leaderboard, Settings, Friends and Progress panels (and 
 
 - **Tests:** `node test/xpweek.cjs` (the banner, the countdown, doubling, the end time, the XP table, no double payment, the help text, the Start button on eight screen sizes, and everything back to normal after the week) and the XP lines in `node test/tournament.cjs`.
 
+## One big Play button (version 2.86.1)
+
+Play fills the public arena action row by default. Use Friends → Private match to create a match or join by code. The main menu shows Return to lobby only for a private room you are in, including a reconnecting state while the room recovers. Leaving removes the shortcut. Tournament queues keep their own entry. Friends still has Join beside a rider in a public arena.
+
 ## Arena & Item Overhaul (version 2.86.0)
 
 The three full-size layouts each have 24 towers, four shortcuts with 46.6 units of usable space and 24 mystery pickups. Public arenas rotate independently. The relay commits the next layout index with the winning result. Riders keep the finished map through the break, then clear old paths and effects before spawning. A welcome carries the current index for late joins and reconnects. Private rooms keep one common layout, tournaments keep their bracket sizes and duels keep their opposing lanes. Browser relay connections and welcomes use grid protocol 2 so incompatible pages need to refresh. The box snapshot carries remaining cooldowns in milliseconds.

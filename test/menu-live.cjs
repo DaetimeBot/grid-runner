@@ -67,7 +67,7 @@ async function check(browser, w, h, owner) {
   );
   await p.goto(site);
   await p.evaluate(() => document.fonts.ready);
-  await p.waitForFunction(() => rootRoom?.open() && $('mprivate').offsetWidth && $('mav').dataset.bike);
+  await p.waitForFunction(() => rootRoom?.open() && $('go').offsetWidth && $('mav').dataset.bike);
   /* Finish the initial request before handing the score feed to the fixture. */
   await p.waitForFunction(() => {
     if (AL.busy || !AL.d) return false;
@@ -112,7 +112,7 @@ async function check(browser, w, h, owner) {
       const nav = $('mnav').getBoundingClientRect(),
         limit = getComputedStyle($('mnav')).position === 'fixed' ? nav.top : innerHeight,
         modes = portrait ? ['duel', 'tnm'] : [];
-      const bad = ['go', 'mprivate', ...modes, 'alToggle', 'alQueue', ...($('tadm') ? ['tadm'] : [])].filter(id => {
+      const bad = ['go', ...modes, 'alToggle', 'alQueue', ...($('tadm') ? ['tadm'] : [])].filter(id => {
         const el = $(id),
           r = el.getBoundingClientRect();
         if (!r.width || !r.height) return !['alToggle', 'alQueue', 'tadm'].includes(id);
@@ -130,7 +130,8 @@ async function check(browser, w, h, owner) {
         );
       });
       return {
-        row: [box('go'), box('mprivate')],
+        row: box('go'),
+        single: $('mprivate').hidden && !$('mprivate').offsetWidth && Math.abs($('rideActions').clientWidth - $('go').offsetWidth) < 2,
         modes: Object.fromEntries(modes.map(id => [id, box(id)])),
         score: box('alToggle'),
         queue: box('alQueue'),
@@ -141,7 +142,8 @@ async function check(browser, w, h, owner) {
     }, portrait);
   const empty = await measure();
   const stable = (state, stage) => {
-    assert.deepEqual(state.row, empty.row, name + ' stable primary buttons ' + stage);
+    assert(state.single, name + ' Play alone fills the action row ' + stage);
+    assert.deepEqual(state.row, empty.row, name + ' stable Play button ' + stage);
     if (!portrait) return;
     assert.deepEqual(state.bad, [], name + ' all portrait actions visible and hittable ' + stage);
     assert.deepEqual(state.modes, empty.modes, name + ' stable Duel and Tournament ' + stage);

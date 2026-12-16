@@ -477,7 +477,8 @@ function lobReconnecting() {
   return !!(LIVE && lob.r && lob.r.open && !lob.r.open());
 }
 function lobEntryLabel() {
-  if (!lob.r || !lob.code || TN || TS) return 'Play with friends';
+  if (!lob.r || !lob.code) return 'Private match';
+  if (TN || TS) return 'Return to tournament';
   return lobReconnecting() ? 'Reconnecting…' : 'Return to lobby';
 }
 /* Keep the button and its SVG in place so a peer refresh cannot steal focus. */
@@ -487,7 +488,10 @@ function lobEntrySync() {
     state = (lob.code || '') + '/' + label;
   if (state === lobEntryState) return;
   lobEntryState = state;
-  $('mprivate').lastChild.textContent = label;
+  const shortcut = $('mprivate');
+  shortcut.hidden = !lob.r || !lob.code || !!TN || !!TS;
+  if (!shortcut.hidden) shortcut.lastChild.textContent = label;
+  else if (document.activeElement === shortcut) $('go').focus({ preventScroll: true });
   const play = $('frd').querySelector('.frplay');
   if (play) {
     play.textContent = label;
