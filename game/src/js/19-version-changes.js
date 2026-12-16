@@ -30,6 +30,14 @@ function verText() {
 }
 const CHANGES = [
   [
+    '2.85.2',
+    'Quicker turn updates',
+    [
+      'Turns and crashes reach other riders sooner on high-refresh screens. A ping or game event no longer holds up your next position update.',
+      'When you switch public arenas, your ping now starts with a measurement from the new arena.'
+    ]
+  ],
+  [
     '2.85.1',
     'All three modes on your phone',
     [

@@ -5,7 +5,7 @@
   'use strict';
   var W = window;
   var MIN_GAP = 30; /* presence is sent at most about 33 times a second; the game decides how often it actually sends (every 30 to 50 ms) */
-  var URGENT_GAP = 12; /* a turn or a crash may go out this soon after the last message */
+  var URGENT_GAP = 12; /* a turn or a crash may go out this soon after the last presence */
   var SHARDS = 6; /* public arenas main-1 .. main-6; a full one sends newcomers to the next */
   var HELLO_WAIT = 7000;
 
@@ -81,7 +81,7 @@
     this.tried = 0;
     this.everOn = false;
     this.shard = 1;
-    this.lastSend = 0;
+    this.lastPresence = 0;
     this.lastRecv = 0;
     this.ft = 0;
     this.rt = 0;
@@ -151,11 +151,11 @@
     this.sched(!!(opts && opts.urgent));
     return Promise.resolve();
   };
-  /* send now when the last message is old enough, otherwise on a timer; an urgent update (a turn, a crash) may overtake a timer that is waiting longer */
+  /* send now when the last presence is old enough, otherwise on a timer; an urgent update (a turn, a crash) may overtake a timer that is waiting longer */
   R.sched = function (urgent) {
     var self = this;
     if (!self.open()) return;
-    var wait = (urgent ? URGENT_GAP : MIN_GAP) - (now() - self.lastSend);
+    var wait = (urgent ? URGENT_GAP : MIN_GAP) - (now() - self.lastPresence);
     if (wait <= 0) {
       if (self.ft) { clearTimeout(self.ft); self.ft = 0; }
       self.flush();
@@ -176,11 +176,13 @@
       if (s !== this.sent[k]) { out[k] = this.pres[k] === undefined ? null : this.pres[k]; this.sent[k] = s; any = true; }
     }
     this.pend = {};
-    if (any) this.tx({ t: 'p', d: out, round: this.root && (out.me || out.ai) ? this.round : undefined });
+    /* The relay budgets positions separately from events and pings. A ping
+       just before a turn must not restart the position timer. */
+    if (any && this.tx({ t: 'p', d: out, round: this.root && (out.me || out.ai) ? this.round : undefined })) this.lastPresence = now();
   };
   R.tx = function (obj) {
     if (!this.ws || this.ws.readyState !== 1) return false;
-    try { this.ws.send(JSON.stringify(obj)); this.lastSend = now(); return true; } catch (e) { return false; }
+    try { this.ws.send(JSON.stringify(obj)); return true; } catch (e) { return false; }
   };
   R.emit = function (topic, data) {
     var self = this;
@@ -211,6 +213,7 @@
     if (!this.root || n < 1 || n > SHARDS || this.left) return;
     if (this.shard === n && this.ws) return;
     this.shard = n;
+    this.rtt = this.jit = this.pingAt = 0; /* a different arena needs its own measurement */
     this.tried = 0;
     clearTimeout(this.rt);
     this.rt = 0;
@@ -271,7 +274,7 @@
       var full = {};
       for (var k in self.pres) { full[k] = self.pres[k]; self.sent[k] = JSON.stringify(self.pres[k]); }
       self.pend = {};
-      try { ws.send(JSON.stringify({ t: 'h', u: uid, p: full })); ws.send(JSON.stringify({ t: 'o', k: lbCur })); self.lastSend = now(); } catch (e) {}
+      try { ws.send(JSON.stringify({ t: 'h', u: uid, p: full })); ws.send(JSON.stringify({ t: 'o', k: lbCur })); self.lastPresence = now(); } catch (e) {}
     };
     ws.onmessage = function (ev) { if (self.ws === ws) self.rx(ev.data); };
     ws.onclose = function (ev) { if (self.ws === ws) self.lost(ws, ev.code); };

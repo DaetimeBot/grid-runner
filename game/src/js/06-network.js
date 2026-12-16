@@ -617,7 +617,9 @@ function netSend(urgent) {
     urgent = true;
   }
   if (!LIVE) urgent = false;
-  if (now - lastSend < (urgent ? 0.015 : sendGap())) return;
+  /* A turn or life change lasts one frame. Always hand it to the live
+     socket, which queues it for the 12 ms minimum gap if necessary. */
+  if (!urgent && now - lastSend < sendGap()) return;
   lastSend = now;
   nsN++;
   const pr = {

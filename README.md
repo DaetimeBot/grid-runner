@@ -481,6 +481,12 @@ The Leaderboard, Global leaderboard, Settings, Friends and Progress panels (and 
 
 - **Tests:** `node test/xpweek.cjs` (the banner, the countdown, doubling, the end time, the XP table, no double payment, the help text, the Start button on eight screen sizes, and everything back to normal after the week) and the XP lines in `node test/tournament.cjs`.
 
+## Quicker turn updates (version 2.85.2)
+
+The game now queues every live turn and life change with the socket. Previously a turn within 15 ms of a position sample lost priority and had to wait for the next regular sample. Only position messages and the opening rider state start the socket's 12 ms urgent or 30 ms ordinary interval. The normal 33/50 ms game intervals, relay limits, ping cadence, smoothing and collision rules are unchanged. Joining a friend in another public arena now clears the old latency estimate until the new room responds.
+
+Run `node test/turn-send.cjs` for deterministic 60–240 Hz timing, coalescing, room changes and ping checks. It measures the wait from a simulated turn frame to a socket write. The network trip and the other screen's rendering are separate.
+
 ## Latency (version 2.11)
 
 Version 2.11.1 also made other riders' bikes and walls catch up with the network faster (`RGK` in `netStep`, 30 instead of 14, so the glide is about 0.033 s instead of 0.07 s). In the lag compensation test a rider's wall is drawn about 55 ms sooner, which narrows the window where a cut-off looks like a hit on your screen but the other rider passed first and lives. `lagOf` was not changed: with the faster glide the benefit of the doubt it gives the other rider is about 0.04 s again, as designed.

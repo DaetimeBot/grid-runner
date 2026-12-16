@@ -14264,7 +14264,7 @@ let hostId = null,
   pzKey = '';
 const annT = new Map();
 /* ===== levels, XP and rewards (cosmetic only): the tables and state the rest of the game reads ===== */
-const VER = '2.85.1',
+const VER = '2.85.2',
   MAXLV = 100,
   MAXXP = 2e6;
 function NEEDXP(l) {
@@ -15357,7 +15357,9 @@ function netSend(urgent) {
     urgent = true;
   }
   if (!LIVE) urgent = false;
-  if (now - lastSend < (urgent ? 0.015 : sendGap())) return;
+  /* A turn or life change lasts one frame. Always hand it to the live
+     socket, which queues it for the 12 ms minimum gap if necessary. */
+  if (!urgent && now - lastSend < sendGap()) return;
   lastSend = now;
   nsN++;
   const pr = {
@@ -25238,6 +25240,14 @@ function verText() {
   return 'v' + VER + (b ? ' · ' + b : LIVE ? '' : ' · Claude');
 }
 const CHANGES = [
+  [
+    '2.85.2',
+    'Quicker turn updates',
+    [
+      'Turns and crashes reach other riders sooner on high-refresh screens. A ping or game event no longer holds up your next position update.',
+      'When you switch public arenas, your ping now starts with a measurement from the new arena.'
+    ]
+  ],
   [
     '2.85.1',
     'All three modes on your phone',
