@@ -178,6 +178,14 @@ export class Status extends DurableObject {
   get(k) { const r = this.sql.exec('SELECT v FROM meta WHERE k = ?', k).toArray()[0]; return r ? r.v : ''; }
   /* raise a number kept under k to v, only if it is higher: true if it was raised (one step, so two claims at once cannot both win) */
   mark(k, v) { const cur = parseInt(this.get(k), 10) || 0; if (cur >= v) return false; this.set(k, String(v)); return true; }
+  // Atomic per-member cooldown across overlapping Discord button presses.
+  claimDeskOpen(user) {
+    if (!/^[1-9][0-9]{15,19}$/.test(user)) return false;
+    const key = 'ah:open:' + user, now = Date.now();
+    if (Number(this.get(key)) > now) return false;
+    this.set(key, String(now + 60000));
+    return true;
+  }
   set(k, v) { this.sql.exec('INSERT INTO meta (k, v) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v', k, String(v)); }
   /* 2.78.1: set k to b only if it still holds a (what was read before; '' when nothing is kept): false if something changed it since, so
      two claims at once cannot both build on the same old value (the offline-win payout, src/chal.js) */

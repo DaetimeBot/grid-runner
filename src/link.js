@@ -19,6 +19,7 @@
    In the Discord developer portal the app's Interactions Endpoint URL must be https://<site>/discord/interactions.
    DISCORD_LINK=0 turns the whole thing off. */
 import { idOf } from './board.js';
+import { deskInteraction } from './desk.js';
 
 const APP = '1579467892431261746';
 const GUILD = '1376703290284179476';
@@ -131,16 +132,20 @@ async function verified(request, body) {
 const say = (content) => json({ type: 4, data: { content, flags: 64, allowed_mentions: { parse: [] } } }); /* 64: only the person who typed it sees the reply */
 
 /* POST /discord/interactions */
-export async function interactions(request, env) {
+export async function interactions(request, env, ctx) {
   const body = await request.text();
-  if (!(await verified(request, body)) && !(env.DISCORD_API_TEST && env.DISCORD_INTERACTIONS_TEST === '1')) return new Response('Bad signature', { status: 401 });
+  const signed = await verified(request, body);
+  if (!signed && !(env.DISCORD_API_TEST && env.DISCORD_INTERACTIONS_TEST === '1')) return new Response('Bad signature', { status: 401 });
   let i = null; try { i = JSON.parse(body); } catch (e) {}
   if (!i) return new Response('Bad request', { status: 400 });
   if (i.type === 1) return json({ type: 1 }); /* Discord checking the endpoint */
+  if (i.type === 3 && signed && i.data?.custom_id?.startsWith('ah:')) {
+    return deskInteraction(i, env, ctx, request.headers.get('X-Signature-Timestamp'));
+  }
   if (i.type !== 2) return say('Unknown action.');
   if (off(env) || !env.DISCORD_BOT_TOKEN) return say('Grid Runner Discord linking is switched off right now.');
   const member = i.member?.user?.id;
-  if (!member || (i.guild_id && i.guild_id !== (env.DEGEN_GUILD || GUILD))) return say('Use this in Daetimeboy\'s Club.');
+  if (!member || (i.guild_id && i.guild_id !== (env.DEGEN_GUILD || GUILD))) return say('Use this in After Hours.');
   const st = store(env), L = await links(st), name = i.data?.name;
   try {
     if (name === 'unlink' || name === 'gridunlink') {

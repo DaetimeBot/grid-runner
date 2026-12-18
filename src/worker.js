@@ -3,6 +3,8 @@
    kinds of events (derez credit, killfeed, chat, match start). It checks and limits everything it receives. */
 import { degenTick, casinoInfo } from './degen.js';
 import { dlinkRoute, interactions, linkTick, setupNow } from './link.js';
+import { deskTick, deskHealth } from './desk.js';
+import { probeFeed } from './desk-probe.js';
 import { chalRoute, ROUND_WINDOW } from './chal.js';
 import { shopRoute } from './shop.js';
 import { tschedRoute, tschedTick } from './tsched.js';
@@ -57,6 +59,7 @@ let releaseChecked = false;
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
+    if (url.pathname === '/discord/interactions' && request.method === 'HEAD') return deskHealth(env);
     if (!releaseChecked && on(env, 'DISCORD_RELEASES')) {
       releaseChecked = true; /* once per Worker instance; the Board remembers which version was already announced */
       ctx.waitUntil(announceRelease(env, url.origin));
@@ -72,7 +75,7 @@ export default {
     if (url.pathname === '/ai') return brainRoute(request, env);
     if (url.pathname === '/arena' && request.method === 'GET') return arenaLive(env, url.searchParams.get('room'));
     if (url.pathname === '/dlink/setup' && request.method === 'GET') return setupNow(env);
-    if (url.pathname === '/discord/interactions' && request.method === 'POST') return interactions(request, env);
+    if (url.pathname === '/discord/interactions' && request.method === 'POST') return interactions(request, env, ctx);
     if (url.pathname === '/ev') return evRoute(request, env, url);
     if (url.pathname === '/fr') return hubRoute(request, url, env, originOk, ctx);
     if (url.pathname === '/ride') { const o = request.headers.get('Origin'); if (o && !originOk(o, url, env)) return new Response('Forbidden', { status: 403 }); return rideRoute(request, env); }
@@ -99,6 +102,10 @@ export default {
 
   /* scheduled jobs; the schedules are in wrangler.jsonc (triggers, crons): the weekly Discord post, and Live Degen every 2 hours */
   async scheduled(event, env, ctx) {
+    if (event.cron === MINUTE_CRON) {
+      ctx.waitUntil(deskTick(env));
+      ctx.waitUntil(probeFeed(env));
+    }
     if (event.cron === MINUTE_CRON) { ctx.waitUntil(eventTick(env)); ctx.waitUntil(tschedTick(env)); ctx.waitUntil(casinoInfo(env)); ctx.waitUntil(primeTick(env)); ctx.waitUntil(admTick(env, (room) => arenaStub(env, room))); }
     else if (event.cron === DEGEN_CRON) { ctx.waitUntil(degenTick(env)); ctx.waitUntil(linkTick(env)); }
     else if (on(env, 'DISCORD_WEEKLY')) ctx.waitUntil(weeklyPost(env));
