@@ -176,14 +176,6 @@ export class Status extends DurableObject {
   editMs() { const n = parseInt(this.env.STATUS_EDIT_MS, 10); return Number.isFinite(n) && n >= 0 ? n : EDIT_MS; } /* tests set it short */
 
   get(k) { const r = this.sql.exec('SELECT v FROM meta WHERE k = ?', k).toArray()[0]; return r ? r.v : ''; }
-  // Temporary one-time retirement. Never match the feed probe or other game records.
-  async retiredSupport(clear = false) {
-    const selector = `k IN ('ah:state','ah:panel','ah:setupTick','ah:panelClaim','ah:panelHistory')
-      OR (substr(k,1,8) IN ('ah:user:','ah:open:') AND length(k) BETWEEN 24 AND 28 AND substr(k,9) NOT GLOB '*[^0-9]*')
-      OR (substr(k,1,10)='ah:ticket:' AND length(k) BETWEEN 26 AND 30 AND substr(k,11) NOT GLOB '*[^0-9]*')`;
-    if (clear) this.sql.exec('DELETE FROM meta WHERE ' + selector);
-    return this.sql.exec('SELECT count(*) AS n FROM meta WHERE ' + selector).toArray()[0].n === 0;
-  }
   /* raise a number kept under k to v, only if it is higher: true if it was raised (one step, so two claims at once cannot both win) */
   mark(k, v) { const cur = parseInt(this.get(k), 10) || 0; if (cur >= v) return false; this.set(k, String(v)); return true; }
   set(k, v) { this.sql.exec('INSERT INTO meta (k, v) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v', k, String(v)); }
