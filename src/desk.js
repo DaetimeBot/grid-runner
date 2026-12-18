@@ -30,7 +30,9 @@ async function api(env, path, method = 'GET', data, callback = false) {
   if (!callback) headers.Authorization = 'Bot ' + env.DISCORD_BOT_TOKEN;
   const r = await fetch(API + path, {
     method, headers, body: data === undefined ? undefined : JSON.stringify(data),
-    redirect: 'error', signal: AbortSignal.timeout(4000)
+    // The game's workerd compatibility date supports manual redirects. Never
+    // follow one with the bot authorization header, and reject every 3xx below.
+    redirect: 'manual', signal: AbortSignal.timeout(4000)
   });
   if (!r.ok) throw Object.assign(new Error('Discord request failed'), { status: r.status });
   return r.status === 204 || callback ? null : r.json();
@@ -91,8 +93,11 @@ export async function deskTick(env, now = Date.now()) {
     if (!ID(msg?.id) || msg.channel_id !== room.id || msg.author?.id !== APP) return;
     await st.set('ah:panel', JSON.stringify({ room: room.id, message: msg.id }));
     await st.set('ah:state', 'ready');
-  } catch {
+  } catch (e) {
     // A transport error following a post is ambiguous. Never re-post a claimed panel.
+    try {
+      await store(env).set('ah:state', e?.status ? 'discord' : 'transport');
+    } catch {}
   }
 }
 
@@ -102,8 +107,9 @@ export async function deskHealth(env) {
   try {
     const st = store(env);
     const phase = await st.get('ah:state');
-    if (['channel','bot','members','moderator','data','endpoint','pending','ready'].includes(phase))
+    if (['channel','bot','members','moderator','data','endpoint','pending','ready','discord','transport'].includes(phase))
       headers['X-AH-Desk'] = phase;
+    if (!active(env)) headers['X-AH-Desk'] = 'inactive';
     const probe = await st.get('ah:probe');
     if (['accepted','claimed','unconfirmed'].includes(probe)) headers['X-AH-Feed'] = probe;
   } catch {}

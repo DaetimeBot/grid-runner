@@ -23,6 +23,8 @@ function fixture() {
 }
 Object.defineProperty(globalThis,'fetch',{value:async (where,init)=>{
   f.calls.push([where,init.method]);
+  assert.equal(init.redirect,'manual');
+  if(f.redirect) return Response.redirect('https://example.invalid/',302);
   if(where===prefix+'/guilds/'+guild+'/channels')return Response.json(f.channels);
   if(where===prefix+'/guilds/'+guild+'/roles')return Response.json(f.roles);
   if(where===prefix+'/guilds/'+guild+'/members/'+app)return Response.json(f.member);
@@ -48,6 +50,14 @@ test('concurrent cron events provision one silent, mention-free panel only in th
   assert.equal(health.status,204);
   assert.equal(health.headers.get('X-AH-Desk'),'ready');
   assert.equal(await health.text(),'');
+});
+test('the Worker uses manual redirect mode and stops at an unexpected redirect',async()=>{
+  const {env,sent,db}=fixture();
+  f.redirect=true;
+  await deskTick(env,first);
+  assert.equal(db.get('ah:state'),'discord');
+  assert.equal(sent.length,0);
+  assert.equal(f.calls.length,1);
 });
 test('wait on missing permissions and post only after access becomes available',async()=>{
   const {env,sent,roles,db}=fixture();
