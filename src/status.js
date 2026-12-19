@@ -17,6 +17,7 @@ import { perfSummary } from './perf.js';
 import { itemsSummary } from './items.js';
 import { bugSummary } from './bugs.js';
 import { dayKey } from './daytime.js';
+import { retireOverride } from './retire-override.js';
 
 const EDIT_MS = 30000;     /* least time between two edits of the Discord message */
 const STALE_MS = 90000;    /* an arena silent this long counts as empty */
@@ -174,6 +175,14 @@ export class Status extends DurableObject {
   }
 
   editMs() { const n = parseInt(this.env.STATUS_EDIT_MS, 10); return Number.isFinite(n) && n >= 0 ? n : EDIT_MS; } /* tests set it short */
+
+  // In-memory result only. Only the cron initiates a change.
+  async retireTicketOverride() {
+    if (this.retirement) return;
+    this.retirement = 'checking';
+    this.retirement = await retireOverride(this.env);
+  }
+  overrideState() { return this.retirement || 'waiting'; }
 
   get(k) { const r = this.sql.exec('SELECT v FROM meta WHERE k = ?', k).toArray()[0]; return r ? r.v : ''; }
   /* raise a number kept under k to v, only if it is higher: true if it was raised (one step, so two claims at once cannot both win) */

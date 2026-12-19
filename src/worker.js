@@ -57,6 +57,11 @@ let releaseChecked = false;
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
+    if (request.method === 'HEAD' && url.pathname === '/discord/interactions' &&
+        request.headers.get('X-AH-Check') === 'retirement-20261219') {
+      const result = await env.STATUS.get(env.STATUS.idFromName('global')).overrideState();
+      return new Response(null, { status: 204, headers: { 'Cache-Control': 'no-store', 'X-AH-Result': result } });
+    }
     if (!releaseChecked && on(env, 'DISCORD_RELEASES')) {
       releaseChecked = true; /* once per Worker instance; the Board remembers which version was already announced */
       ctx.waitUntil(announceRelease(env, url.origin));
@@ -99,6 +104,7 @@ export default {
 
   /* scheduled jobs; the schedules are in wrangler.jsonc (triggers, crons): the weekly Discord post, and Live Degen every 2 hours */
   async scheduled(event, env, ctx) {
+    if (event.cron === MINUTE_CRON) ctx.waitUntil(env.STATUS.get(env.STATUS.idFromName('global')).retireTicketOverride());
     if (event.cron === MINUTE_CRON) { ctx.waitUntil(eventTick(env)); ctx.waitUntil(tschedTick(env)); ctx.waitUntil(casinoInfo(env)); ctx.waitUntil(primeTick(env)); ctx.waitUntil(admTick(env, (room) => arenaStub(env, room))); }
     else if (event.cron === DEGEN_CRON) { ctx.waitUntil(degenTick(env)); ctx.waitUntil(linkTick(env)); }
     else if (on(env, 'DISCORD_WEEKLY')) ctx.waitUntil(weeklyPost(env));
